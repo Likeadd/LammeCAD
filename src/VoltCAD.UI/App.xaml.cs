@@ -1,0 +1,28 @@
+using System.Windows;
+using VoltCAD.UI.ViewModels;
+
+namespace VoltCAD.UI;
+
+public partial class App : System.Windows.Application
+{
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        DispatcherUnhandledException += (_, a) =>
+        {
+            try
+            {
+                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoltCAD");
+                Directory.CreateDirectory(dir);
+                File.AppendAllText(Path.Combine(dir, "error.log"), DateTime.Now.ToString("O") + Environment.NewLine + a.Exception + Environment.NewLine);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            MessageBox.Show(a.Exception.Message, "VoltCAD — erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            a.Handled = true;
+        };
+        var vm = new MainViewModel();
+        var win = new MainWindow(vm, e.Args.FirstOrDefault(a => a.EndsWith(".vcad", StringComparison.OrdinalIgnoreCase)));
+        MainWindow = win;
+        win.Show();
+    }
+}

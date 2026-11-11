@@ -1,0 +1,156 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using VoltCAD.Application.Commands;
+using VoltCAD.UI.ViewModels;
+
+namespace VoltCAD.UI;
+
+/// <summary>Saisie d'une ligne de texte.</summary>
+public sealed class PromptWindow : Window
+{
+    private readonly TextBox _box = new() { Margin = new Thickness(0, 6, 0, 10), MinWidth = 300 };
+
+    private PromptWindow(string title, string label, string initial)
+    {
+        Title = title;
+        SizeToContent = SizeToContent.WidthAndHeight;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        _box.Text = initial;
+        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 0, 6, 0) };
+        ok.Click += (_, _) => DialogResult = true;
+        var cancel = new Button { Content = "Annuler", IsCancel = true, MinWidth = 70 };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } };
+        Content = new StackPanel { Margin = new Thickness(12), Children = { new TextBlock { Text = label }, _box, buttons } };
+        Loaded += (_, _) => { _box.Focus(); _box.SelectAll(); };
+    }
+
+    /// <summary>Retourne le texte saisi, ou nul si annulé.</summary>
+    public static string? Ask(Window? owner, string title, string label, string initial = "")
+    {
+        var w = new PromptWindow(title, label, initial) { Owner = owner };
+        return w.ShowDialog() == true ? w._box.Text : null;
+    }
+}
+
+/// <summary>Palette de commandes (Ctrl+Maj+P) : recherche dans le registre.</summary>
+public sealed class PaletteWindow : Window
+{
+    private readonly CommandRegistry _registry;
+    private readonly TextBox _query = new() { Margin = new Thickness(0, 0, 0, 6) };
+    private readonly ListBox _list = new() { Height = 320 };
+
+    public PaletteWindow(CommandRegistry registry)
+    {
+        _registry = registry;
+        Title = "Palette de commandes";
+        Width = 520;
+        SizeToContent = SizeToContent.Height;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ShowInTaskbar = false;
+        _list.DisplayMemberPath = nameof(Row.Text);
+        Content = new StackPanel { Margin = new Thickness(10), Children = { _query, _list } };
+        _query.TextChanged += (_, _) => Fill();
+        _query.PreviewKeyDown += OnKey;
+        _list.MouseDoubleClick += (_, _) => Accept();
+        Loaded += (_, _) => _query.Focus();
+        Fill();
+    }
+
+    public string? Chosen { get; private set; }
+
+    private sealed record Row(string Id, string Text);
+
+    private void Fill()
+    {
+        _list.ItemsSource = _registry.Search(_query.Text).Select(d =>
+        {
+            var sc = _registry.ShortcutOf(d.Id);
+            return new Row(d.Id, $"{d.Menu} › {d.Title}" + (sc == null ? "" : $"   [{sc}]"));
+        }).ToList();
+        if (_list.Items.Count > 0) _list.SelectedIndex = 0;
+    }
+
+    private void OnKey(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Down: _list.SelectedIndex = Math.Min(_list.SelectedIndex + 1, _list.Items.Count - 1); e.Handled = true; break;
+            case Key.Up: _list.SelectedIndex = Math.Max(_list.SelectedIndex - 1, 0); e.Handled = true; break;
+            case Key.Enter: Accept(); e.Handled = true; break;
+            case Key.Escape: DialogResult = false; e.Handled = true; break;
+        }
+    }
+
+    private void Accept()
+    {
+        if (_list.SelectedItem is not Row r) return;
+        Chosen = r.Id;
+        DialogResult = true;
+    }
+}
+
+/// <summary>Configuration des raccourcis : appuyer sur la combinaison dans la zone de saisie ; Retour arrière retire le raccourci.</summary>
+public sealed class ShortcutsWindow : Window
+{
+    private readonly MainViewModel _main;
+    private readonly StackPanel _rows = new();
+    private readonly TextBlock _status = new() { Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap };
+
+    public ShortcutsWindow(MainViewModel main)
+    {
+        _main = main;
+        Title = "Configurer les raccourcis";
+        Width = 560;
+        Height = 520;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ShowInTaskbar = false;
+        var import = new Button { Content = "Importer…", Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2) };
+        import.Click += (_, _) => { main.ImportShortcuts(); Fill(); };
+        var export = new Button { Content = "Exporter…", Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2) };
+        export.Click += (_, _) => main.ExportShortcuts();
+        var reset = new Button { Content = "Réinitialiser", Padding = new Thickness(8, 2, 8, 2) };
+        reset.Click += (_, _) => { main.Registry.ResetShortcuts(); Fill(); };
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6), Children = { import, export, reset } };
+        var scroll = new ScrollViewer { Content = _rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var dock = new DockPanel { Margin = new Thickness(10) };
+        DockPanel.SetDock(bar, Dock.Top);
+        DockPanel.SetDock(_status, Dock.Bottom);
+        dock.Children.Add(bar);
+        dock.Children.Add(_status);
+        dock.Children.Add(scroll);
+        Content = dock;
+        Fill();
+    }
+
+    private void Fill()
+    {
+        _rows.Children.Clear();
+        foreach (var d in _main.Registry.All)
+        {
+            var box = new TextBox { Text = _main.Registry.ShortcutOf(d.Id) ?? "", IsReadOnly = true, Width = 180, Tag = d.Id };
+            box.PreviewKeyDown += OnKey;
+            var grid = new Grid { Margin = new Thickness(0, 1, 0, 1) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition());
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.Children.Add(new TextBlock { Text = $"{d.Menu} › {d.Title}", VerticalAlignment = VerticalAlignment.Center });
+            Grid.SetColumn(box, 1);
+            grid.Children.Add(box);
+            _rows.Children.Add(grid);
+        }
+    }
+
+    private void OnKey(object sender, KeyEventArgs e)
+    {
+        e.Handled = true;
+        var box = (TextBox)sender;
+        var id = (string)box.Tag;
+        string? gesture = e.Key == Key.Back && Keyboard.Modifiers == ModifierKeys.None ? "" : Gestures.From(e);
+        if (gesture == null) return;
+        var conflict = _main.Registry.SetShortcut(id, gesture);
+        box.Text = gesture;
+        _status.Text = conflict == null ? "" : $"Attention : « {gesture} » est aussi affecté à {conflict}.";
+    }
+}

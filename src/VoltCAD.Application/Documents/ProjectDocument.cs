@@ -12,10 +12,18 @@ public sealed class ProjectDocument
 {
     private readonly Dictionary<EntityId, Entity> _store = new();
     private readonly Dictionary<EntityId, HashSet<EntityId>> _byFolio = new();
+    private readonly Dictionary<EntityId, HashSet<EntityId>> _byComponent = new();
     private readonly List<ChangeSet> _undo = new();
     private readonly List<ChangeSet> _redo = new();
+    private readonly IReadOnlyList<ChangeSet> _undoView;
     private Guid _savedTop = Guid.Empty;
+    /// <summary>Identifiant de l'état atteint quand la pile d'annulation est vide (≠ vide après éviction par <see cref="UndoLimit"/>).</summary>
+    private Guid _baseId = Guid.Empty;
+    /// <summary>Transaction la plus interne (sommet de la pile des transactions ouvertes).</summary>
     private Transaction? _active;
+    private bool _notifying;
+
+    public ProjectDocument() => _undoView = _undo.AsReadOnly();
 
     public event EventHandler<DocumentChangedEventArgs>? Changed;
 
@@ -29,14 +37,22 @@ public sealed class ProjectDocument
     public bool CanRedo => _active == null && _redo.Count > 0;
     public string? UndoName => _undo.Count > 0 ? _undo[^1].Name : null;
     public string? RedoName => _redo.Count > 0 ? _redo[^1].Name : null;
-    public IReadOnlyList<ChangeSet> UndoHistory => _undo;
+    public IReadOnlyList<ChangeSet> UndoHistory => _undoView;
 
-    private Guid TopId => _undo.Count == 0 ? Guid.Empty : _undo[^1].Id;
+    /// <summary>Vrai si une transaction est ouverte : l'état courant contient des changements non validés.</summary>
+    public bool InTransaction => _active != null;
+
+    private Guid TopId => _undo.Count == 0 ? _baseId : _undo[^1].Id;
 
     /// <summary>Vrai si l'état diffère de la dernière sauvegarde (revenir à l'état sauvegardé par annulation le remet à faux).</summary>
     public bool IsDirty => TopId != _savedTop;
 
-    public void MarkSaved() => _savedTop = TopId;
+    /// <summary>Déclare l'état courant enregistré. Refusé pendant une transaction (l'état écrit pourrait encore être annulé).</summary>
+    public void MarkSaved()
+    {
+        if (_active != null) throw new InvalidOperationException("transaction en cours : l'état courant n'est pas validé");
+        _savedTop = TopId;
+    }
 
     // ---------- lecture ----------
 
@@ -52,6 +68,10 @@ public sealed class ProjectDocument
     public IEnumerable<FolioEntity> EntitiesOf(EntityId folioId) =>
         _byFolio.TryGetValue(folioId, out var set) ? set.Select(id => (FolioEntity)_store[id]) : Enumerable.Empty<FolioEntity>();
 
+    /// <summary>Symboles rattachés à un composant (index maintenu par le document).</summary>
+    public IEnumerable<SymbolInstance> SymbolsOf(EntityId componentId) =>
+        _byComponent.TryGetValue(componentId, out var set) ? set.Select(id => (SymbolInstance)_store[id]) : Enumerable.Empty<SymbolInstance>();
+
     // ---------- création / chargement ----------
 
     /// <summary>Nouveau projet : informations + un premier folio, sans historique.</summary>
@@ -66,44 +86,102 @@ public sealed class ProjectDocument
         return doc;
     }
 
-    /// <summary>Remplace tout le contenu (ouverture de fichier). Efface l'historique ; l'état chargé est « enregistré ».</summary>
+    /// <summary>
+    /// Remplace tout le contenu (ouverture de fichier, récupération). Efface l'historique ; l'état chargé est « enregistré ».
+    /// Le contenu est validé en entier avant d'être appliqué (identifiants uniques, un seul <see cref="ProjectInfo"/>,
+    /// références et règles de <see cref="Validate"/>) : sinon <see cref="InvalidDataException"/> nommant l'entité fautive,
+    /// et le document est inchangé.
+    /// </summary>
     public void Load(IEnumerable<Entity> entities)
     {
         if (_active != null) throw new InvalidOperationException("transaction en cours");
-        _store.Clear(); _byFolio.Clear(); _undo.Clear(); _redo.Clear();
-        foreach (var e in entities) SetRaw(e.Id, e);
-        _savedTop = Guid.Empty;
+        if (_notifying) throw new InvalidOperationException("chargement interdit pendant une notification Changed");
+        var list = entities.ToList();
+        var staged = new ProjectDocument();
+        foreach (var e in list)
+        {
+            if (e == null) throw new InvalidDataException("entité nulle");
+            if (staged.Contains(e.Id)) throw new InvalidDataException($"identifiant en double : {e.Id}");
+            staged.SetRaw(e.Id, e);
+        }
+        if (list.Count(e => e is ProjectInfo) > 1) throw new InvalidDataException("plusieurs ProjectInfo");
+        foreach (var e in list)
+        {
+            try { staged.ValidateCore(e); }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+            {
+                throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : {ex.Message}", ex);
+            }
+        }
+        _store.Clear(); _byFolio.Clear(); _byComponent.Clear(); _undo.Clear(); _redo.Clear();
+        foreach (var e in list) SetRaw(e.Id, e);
+        _savedTop = _baseId = Guid.Empty;
         Revision++;
-        Changed?.Invoke(this, new DocumentChangedEventArgs(new ChangeSet("Chargement", Array.Empty<EntityChange>()), ChangeKind.Load));
+        Notify(new DocumentChangedEventArgs(new ChangeSet("Chargement", Array.Empty<EntityChange>()), ChangeKind.Load));
+    }
+
+    /// <summary>
+    /// Diffuse <see cref="Changed"/> à chaque abonné même si l'un d'eux lève (les suivants — index, potentiels — restent synchronisés) ;
+    /// les exceptions sont relancées à la fin. Pendant la diffusion, toute modification du document est interdite.
+    /// </summary>
+    private void Notify(DocumentChangedEventArgs args)
+    {
+        var handlers = Changed;
+        if (handlers == null) return;
+        List<Exception>? errors = null;
+        _notifying = true;
+        try
+        {
+            foreach (EventHandler<DocumentChangedEventArgs> h in handlers.GetInvocationList())
+            {
+                try { h(this, args); }
+                catch (Exception ex) { (errors ??= new()).Add(ex); }
+            }
+        }
+        finally { _notifying = false; }
+        if (errors != null) throw errors.Count == 1 ? errors[0] : new AggregateException(errors);
     }
 
     // ---------- transactions ----------
 
-    /// <summary>Ouvre une transaction. Imbriquée, elle est fusionnée dans la transaction parente (une seule étape d'annulation).</summary>
+    /// <summary>
+    /// Ouvre une transaction. Imbriquée, elle est fusionnée dans la transaction parente (une seule étape d'annulation).
+    /// Discipline de pile : seule la transaction la plus interne est utilisable, et elle doit être terminée avant sa parente.
+    /// </summary>
     public Transaction Begin(string name)
     {
+        if (_notifying) throw new InvalidOperationException("transaction interdite pendant une notification Changed");
         var tx = new Transaction(this, name, _active);
-        _active ??= tx;
+        _active = tx;
         return tx;
     }
 
-    internal bool IsRoot(Transaction tx) => ReferenceEquals(_active, tx);
+    internal Transaction? Active => _active;
 
-    internal void Finish(Transaction root, List<EntityChange> changes, string name, bool commit)
+    /// <summary>Dépile la transaction au sommet ; si c'est la racine et qu'elle est validée, empile l'étape d'annulation.</summary>
+    internal void Finish(Transaction? parent, List<EntityChange> changes, string name, bool commit)
     {
-        _active = null;
-        if (!commit) return;
+        _active = parent;
+        if (parent != null || !commit) return;
         var coalesced = Coalesce(changes);
         if (coalesced.Count == 0) return;
         var cs = new ChangeSet(name, coalesced);
         _undo.Add(cs);
-        if (_undo.Count > UndoLimit) _undo.RemoveAt(0);
+        while (_undo.Count > Math.Max(0, UndoLimit))
+        {
+            _baseId = _undo[0].Id;
+            _undo.RemoveAt(0);
+        }
         _redo.Clear();
         Revision++;
-        Changed?.Invoke(this, new DocumentChangedEventArgs(cs, ChangeKind.Commit));
+        Notify(new DocumentChangedEventArgs(cs, ChangeKind.Commit));
     }
 
-    /// <summary>Fusionne les changements successifs d'une même entité ; supprime les changements nuls (ajout puis suppression, retour à l'identique).</summary>
+    /// <summary>
+    /// Fusionne les changements successifs d'une même entité ; supprime les changements nuls (ajout puis suppression, retour à l'identique).
+    /// Une suppression suivie d'une recréation avec un autre type ou un autre folio reste une suppression puis une insertion :
+    /// jamais une « mise à jour » de type ou de folio, que les abonnés incrémentaux (index par folio) ne savent pas traiter.
+    /// </summary>
     private static List<EntityChange> Coalesce(List<EntityChange> raw)
     {
         var order = new List<EntityId>();
@@ -113,12 +191,27 @@ public sealed class ProjectDocument
             if (map.TryGetValue(c.Id, out var prev)) map[c.Id] = new EntityChange(c.Id, prev.Before, c.After);
             else { map[c.Id] = c; order.Add(c.Id); }
         }
-        return order.Select(id => map[id]).Where(c => !c.IsNoOp).ToList();
+        var result = new List<EntityChange>(order.Count);
+        foreach (var c in order.Select(id => map[id]))
+        {
+            if (c.IsNoOp) continue;
+            if (c.Before != null && c.After != null && !SameSlot(c.Before, c.After))
+            {
+                result.Add(new EntityChange(c.Id, c.Before, null));
+                result.Add(new EntityChange(c.Id, null, c.After));
+            }
+            else result.Add(c);
+        }
+        return result;
     }
+
+    private static bool SameSlot(Entity a, Entity b) =>
+        a.GetType() == b.GetType() && (a as FolioEntity)?.FolioId == (b as FolioEntity)?.FolioId;
 
     public void Undo()
     {
         if (_active != null) throw new InvalidOperationException("transaction en cours");
+        if (_notifying) throw new InvalidOperationException("annulation interdite pendant une notification Changed");
         if (_undo.Count == 0) return;
         var cs = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
@@ -126,59 +219,90 @@ public sealed class ProjectDocument
         foreach (var c in inv.Changes) SetRaw(c.Id, c.After);
         _redo.Add(cs);
         Revision++;
-        Changed?.Invoke(this, new DocumentChangedEventArgs(inv, ChangeKind.Undo));
+        Notify(new DocumentChangedEventArgs(inv, ChangeKind.Undo));
     }
 
     public void Redo()
     {
         if (_active != null) throw new InvalidOperationException("transaction en cours");
+        if (_notifying) throw new InvalidOperationException("rétablissement interdit pendant une notification Changed");
         if (_redo.Count == 0) return;
         var cs = _redo[^1];
         _redo.RemoveAt(_redo.Count - 1);
         foreach (var c in cs.Changes) SetRaw(c.Id, c.After);
         _undo.Add(cs);
         Revision++;
-        Changed?.Invoke(this, new DocumentChangedEventArgs(cs, ChangeKind.Redo));
+        Notify(new DocumentChangedEventArgs(cs, ChangeKind.Redo));
     }
 
     // ---------- accès interne ----------
 
-    /// <summary>Écrit (ou supprime si <paramref name="e"/> est nul) sans validation ; maintient l'index par folio.</summary>
+    /// <summary>Écrit (ou supprime si <paramref name="e"/> est nul) sans validation ; maintient les index par folio et par composant.</summary>
     internal void SetRaw(EntityId id, Entity? e)
     {
-        if (_store.TryGetValue(id, out var old) && old is FolioEntity of && _byFolio.TryGetValue(of.FolioId, out var oldSet))
+        if (_store.TryGetValue(id, out var old))
         {
-            oldSet.Remove(id);
-            if (oldSet.Count == 0) _byFolio.Remove(of.FolioId);
+            if (old is FolioEntity of) Unindex(_byFolio, of.FolioId, id);
+            if (old is SymbolInstance { ComponentId: { } oc }) Unindex(_byComponent, oc, id);
         }
         if (e == null) { _store.Remove(id); return; }
         _store[id] = e;
-        if (e is FolioEntity fe)
-        {
-            if (!_byFolio.TryGetValue(fe.FolioId, out var set)) _byFolio[fe.FolioId] = set = new HashSet<EntityId>();
-            set.Add(id);
-        }
+        if (e is FolioEntity fe) Index(_byFolio, fe.FolioId, id);
+        if (e is SymbolInstance { ComponentId: { } c }) Index(_byComponent, c, id);
+    }
+
+    private static void Index(Dictionary<EntityId, HashSet<EntityId>> ix, EntityId key, EntityId id)
+    {
+        if (!ix.TryGetValue(key, out var set)) ix[key] = set = new HashSet<EntityId>();
+        set.Add(id);
+    }
+
+    private static void Unindex(Dictionary<EntityId, HashSet<EntityId>> ix, EntityId key, EntityId id)
+    {
+        if (!ix.TryGetValue(key, out var set)) return;
+        set.Remove(id);
+        if (set.Count == 0) ix.Remove(key);
     }
 
     /// <summary>Règles d'intégrité vérifiées à chaque ajout/mise à jour (pas à l'annulation : l'état restauré était valide).</summary>
     internal void Validate(Entity e, Entity? before)
     {
-        switch (e)
+        if (e is ProjectInfo && before == null && _store.Values.Any(v => v is ProjectInfo))
+            throw new InvalidOperationException("un projet n'a qu'un seul ProjectInfo");
+        if (before is FolioEntity b && e is FolioEntity nf && b.FolioId != nf.FolioId)
+            throw new InvalidOperationException("le folio d'une entité ne peut pas changer (supprimer puis recréer)");
+        ValidateCore(e);
+    }
+
+    /// <summary>Règles propres à l'entité et à ses références, partagées par l'édition et le chargement. Toute valeur réelle doit être finie.</summary>
+    private void ValidateCore(Entity e)
+    {
+        if (e is FolioEntity fe)
         {
-            case FolioEntity fe:
-                if (_store.GetValueOrDefault(fe.FolioId) is not Folio) throw new InvalidOperationException($"folio inconnu : {fe.FolioId}");
-                if (before is FolioEntity b && b.FolioId != fe.FolioId) throw new InvalidOperationException("le folio d'une entité ne peut pas changer (supprimer puis recréer)");
-                break;
-            case ProjectInfo when before == null && _store.Values.Any(v => v is ProjectInfo):
-                throw new InvalidOperationException("un projet n'a qu'un seul ProjectInfo");
+            if (_store.GetValueOrDefault(fe.FolioId) is not Folio) throw new InvalidOperationException($"folio inconnu : {fe.FolioId}");
+            if (fe.Layer == null) throw new ArgumentException("calque nul");
         }
         switch (e)
         {
-            case SymbolInstance { ComponentId: { } cid } when _store.GetValueOrDefault(cid) is not Component:
-                throw new InvalidOperationException($"composant inconnu : {cid}");
-            case Wire w when !Wire.IsOrthogonal(w.Points):
-                throw new ArgumentException("un fil est une polyligne orthogonale d'au moins 2 points");
+            case SymbolInstance si:
+                if (string.IsNullOrEmpty(si.SymbolKey)) throw new ArgumentException("clé de symbole vide");
+                Finite(si.Position, "position");
+                if (!Enum.IsDefined(si.Rotation)) throw new ArgumentException($"rotation invalide : {(int)si.Rotation}");
+                if (si.Tag == null) throw new ArgumentException("repère nul");
+                if (si.ComponentId is { } cid && _store.GetValueOrDefault(cid) is not Component)
+                    throw new InvalidOperationException($"composant inconnu : {cid}");
+                break;
+            case Wire w:
+                foreach (var p in w.Points) Finite(p, "point de fil");
+                if (!Wire.IsOrthogonal(w.Points)) throw new ArgumentException("un fil est une polyligne orthogonale d'au moins 2 points");
+                break;
             case GraphicShape s:
+                foreach (var p in s.Points) Finite(p, "point de forme");
+                Finite(s.Radius, "rayon");
+                Finite(s.StartAngle, "angle de départ");
+                Finite(s.SweepAngle, "angle d'ouverture");
+                if (s.Stroke == null) throw new ArgumentException("style de trait nul");
+                if (!(double.IsFinite(s.Stroke.Width) && s.Stroke.Width >= 0)) throw new ArgumentException($"épaisseur de trait invalide : {s.Stroke.Width}");
                 int n = s.Points.Count;
                 bool ok = s.Kind switch
                 {
@@ -190,9 +314,29 @@ public sealed class ProjectDocument
                 };
                 if (!ok) throw new ArgumentException($"forme {s.Kind} invalide");
                 break;
-            case Folio f when f.Width <= 0 || f.Height <= 0:
-                throw new ArgumentException("format de folio invalide");
+            case TextItem t:
+                Finite(t.Position, "position");
+                Finite(t.Height, "hauteur");
+                Finite(t.Angle, "angle");
+                if (t.Text == null) throw new ArgumentException("texte nul");
+                break;
+            case Folio f:
+                if (!(double.IsFinite(f.Width) && f.Width > 0 && double.IsFinite(f.Height) && f.Height > 0))
+                    throw new ArgumentException($"format de folio invalide : {f.Width} × {f.Height}");
+                if (!(double.IsFinite(f.GridSpacing) && f.GridSpacing > 0)) throw new ArgumentException($"pas de grille invalide : {f.GridSpacing}");
+                if (f.Name == null) throw new ArgumentException("nom de folio nul");
+                break;
         }
+    }
+
+    private static void Finite(double v, string what)
+    {
+        if (!double.IsFinite(v)) throw new ArgumentException($"{what} non finie : {v}");
+    }
+
+    private static void Finite(Point2 p, string what)
+    {
+        if (!double.IsFinite(p.X) || !double.IsFinite(p.Y)) throw new ArgumentException($"{what} non finie : ({p.X} ; {p.Y})");
     }
 }
 
@@ -219,6 +363,7 @@ public sealed class Transaction : IDisposable
     private void Check()
     {
         if (_done) throw new InvalidOperationException("transaction terminée");
+        if (!ReferenceEquals(_doc.Active, this)) throw new InvalidOperationException("une transaction imbriquée est encore ouverte : la terminer d'abord");
     }
 
     public void Add(Entity e)
@@ -243,6 +388,7 @@ public sealed class Transaction : IDisposable
     /// <summary>Met à jour une entité par transformation fonctionnelle (<c>e =&gt; e with { … }</c>).</summary>
     public void Update<T>(EntityId id, Func<T, T> change) where T : Entity
     {
+        Check();
         var cur = _doc.Get<T>(id) ?? throw new InvalidOperationException($"entité absente ou de type inattendu : {id}");
         Update(change(cur));
     }
@@ -253,7 +399,7 @@ public sealed class Transaction : IDisposable
         Check();
         var before = _doc.Get(id) ?? throw new InvalidOperationException($"entité absente : {id}");
         if (before is Folio && _doc.EntitiesOf(id).Any()) throw new InvalidOperationException("le folio n'est pas vide (utiliser RemoveCascade)");
-        if (before is Component && _doc.All<SymbolInstance>().Any(s => s.ComponentId == id)) throw new InvalidOperationException("composant encore utilisé (utiliser RemoveCascade)");
+        if (before is Component && _doc.SymbolsOf(id).Any()) throw new InvalidOperationException("composant encore utilisé (utiliser RemoveCascade)");
         _doc.SetRaw(id, null);
         _changes.Add(new EntityChange(id, before, null));
     }
@@ -269,23 +415,25 @@ public sealed class Transaction : IDisposable
                 foreach (var child in _doc.EntitiesOf(id).Select(c => c.Id).ToList()) Remove(child);
                 break;
             case Component:
-                foreach (var s in _doc.All<SymbolInstance>().Where(s => s.ComponentId == id).ToList()) Update(s with { ComponentId = null });
+                foreach (var s in _doc.SymbolsOf(id).ToList()) Update(s with { ComponentId = null });
                 break;
         }
         Remove(id);
     }
 
+    /// <summary>Valide. Imbriquée : rend la main à la parente (ses changements sont déjà dans la liste commune). Refusé si une enfant est ouverte.</summary>
     public void Commit()
     {
         Check();
         _done = true;
-        if (_parent == null) _doc.Finish(this, _changes, Name, commit: true);
-        // transaction imbriquée : les changements sont déjà dans la liste du parent
+        _doc.Finish(_parent, _changes, Name, commit: true);
     }
 
+    /// <summary>Annule cette transaction, après avoir annulé ses transactions imbriquées encore ouvertes. Sans effet si elle est terminée.</summary>
     public void Rollback()
     {
         if (_done) return;
+        while (_doc.Active is { } inner && !ReferenceEquals(inner, this)) inner.Rollback();
         _done = true;
         for (int i = _changes.Count - 1; i >= _start; i--)
         {
@@ -293,7 +441,7 @@ public sealed class Transaction : IDisposable
             _doc.SetRaw(c.Id, c.Before);
         }
         _changes.RemoveRange(_start, _changes.Count - _start);
-        if (_parent == null) _doc.Finish(this, _changes, Name, commit: false);
+        _doc.Finish(_parent, _changes, Name, commit: false);
     }
 
     /// <summary>Sans <see cref="Commit"/>, la fin de portée annule tout (sécurité en cas d'exception).</summary>

@@ -31,7 +31,18 @@ internal static class SqliteFile
         var cs = new SqliteConnectionStringBuilder { DataSource = path, Mode = mode, Pooling = false }.ToString();
         var c = new SqliteConnection(cs);
         c.Open();
+        // Fichier non fiable : les vues/déclencheurs du fichier ne peuvent appeler que des fonctions sans effet de bord.
+        Exec(c, "PRAGMA trusted_schema=OFF");
         return c;
+    }
+
+    /// <summary>Vrai si <paramref name="name"/> est une table (et non une vue, potentiellement coûteuse ou récursive).</summary>
+    public static bool IsTable(SqliteConnection c, string name)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT count(*) FROM sqlite_master WHERE type='table' AND name=$n";
+        cmd.Parameters.AddWithValue("$n", name);
+        return cmd.ExecuteScalar() is long n && n > 0;
     }
 
     public static void Exec(SqliteConnection c, string sql, params (string, object?)[] args)
@@ -62,6 +73,7 @@ internal static class SqliteFile
         var dir = Path.GetDirectoryName(full)!;
         Directory.CreateDirectory(dir);
         var tmp = Path.Combine(dir, $"{Path.GetFileName(full)}.{Guid.NewGuid():N}.tmp");
+        bool replacing = false;
         try
         {
             using (var c = Connect(tmp, SqliteOpenMode.ReadWriteCreate))
@@ -72,13 +84,62 @@ internal static class SqliteFile
             }
             if (new FileInfo(tmp).Length > MaxFileBytes) throw new InvalidDataException("fichier supérieur à 2 Go refusé");
             onTempWritten?.Invoke(tmp);
-            if (File.Exists(full)) File.Replace(tmp, full, null);
-            else File.Move(tmp, full);
+            replacing = true;
+            ReplaceFile(tmp, full);
         }
         finally
         {
-            foreach (var f in new[] { tmp, tmp + "-journal" })
-                try { if (File.Exists(f)) File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            // Une fois le remplacement entamé, le temporaire n'est supprimé que si la cible existe : sinon il est peut-être la seule copie restante.
+            if (!replacing || File.Exists(full)) TryDelete(tmp);
+            TryDelete(tmp + "-journal");
         }
+    }
+
+    /// <summary>
+    /// Remplace <paramref name="target"/> par <paramref name="replacement"/> (même dossier). <c>File.Replace</c> avec copie de
+    /// sauvegarde : si le remplacement échoue après avoir déplacé la cible (ERROR_UNABLE_TO_MOVE_REPLACEMENT_2), la cible est
+    /// reconstituée (nouvelle version, sinon ancienne) ; aucune copie n'est supprimée tant que la cible n'existe pas.
+    /// Quelques tentatives espacées absorbent les verrous transitoires (antivirus, indexeur).
+    /// <paramref name="replace"/> : point d'injection pour les tests (défaut <see cref="File.Replace(string, string, string?, bool)"/>).
+    /// </summary>
+    internal static void ReplaceFile(string replacement, string target, Action<string, string, string>? replace = null)
+    {
+        if (!File.Exists(target)) { File.Move(replacement, target); return; }
+        replace ??= (r, t, b) => File.Replace(r, t, b, ignoreMetadataErrors: true);
+        var bak = replacement + ".bak";
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                replace(replacement, target, bak);
+                TryDelete(bak);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (File.Exists(target))
+                {
+                    TryDelete(bak);
+                    if (attempt < 3) { Thread.Sleep(150 * attempt); continue; }
+                    throw;
+                }
+                if (TryMove(replacement, target)) { TryDelete(bak); return; }   // nouvelle version en place malgré l'erreur
+                if (TryMove(bak, target)) throw new IOException($"remplacement de {target} impossible : version précédente restaurée", ex);
+                throw new IOException($"remplacement de {target} impossible ; copies conservées : {replacement}, {bak}", ex);
+            }
+        }
+    }
+
+    private static bool TryMove(string from, string to)
+    {
+        if (!File.Exists(from)) return false;
+        try { File.Move(from, to); return true; }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
+    internal static void TryDelete(string f)
+    {
+        try { if (File.Exists(f)) File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
 }

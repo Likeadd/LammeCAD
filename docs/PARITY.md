@@ -8,12 +8,12 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Nouveau projet | `file.new` | F-01 | à faire | |
-| Ouvrir un projet | `file.open` | F-01 | à faire | |
-| Enregistrer le projet | `file.save` | F-01 | à faire | |
-| Enregistrer sous | `file.save.as` | F-01 | à faire | |
+| Nouveau projet | `file.new` | F-01 | partiel | |
+| Ouvrir un projet | `file.open` | F-01 | partiel | |
+| Enregistrer le projet | `file.save` | F-01 | partiel | |
+| Enregistrer sous | `file.save.as` | F-01 | partiel | |
 | Fermer le projet | `file.close` | F-01 | à faire | |
-| Liste des projets récents | `file.recent.list` | F-01 | à faire | |
+| Liste des projets récents | `file.recent.list` | F-01 | partiel | |
 | Enregistrement automatique | `file.autosave.toggle` | F-01 | à faire | |
 | Sauvegarde de secours | `file.backup.create` | F-14 | à faire | |
 | Restaurer une sauvegarde | `file.backup.restore` | F-14 | à faire | |
@@ -28,14 +28,14 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Annuler | `edit.undo` | F-02 | à faire | |
-| Rétablir | `edit.redo` | F-02 | à faire | |
+| Annuler | `edit.undo` | F-02 | partiel | |
+| Rétablir | `edit.redo` | F-02 | partiel | |
 | Couper | `edit.cut` | F-02 | à faire | |
 | Copier | `edit.copy` | F-02 | à faire | |
 | Coller | `edit.paste` | F-02 | à faire | |
 | Coller en place | `edit.paste.in.place` | F-02 | à faire | |
-| Supprimer la sélection | `edit.delete` | F-02 | à faire | |
-| Tout sélectionner | `edit.select.all` | F-02 | à faire | |
+| Supprimer la sélection | `edit.delete` | F-02 | partiel | |
+| Tout sélectionner | `edit.select.all` | F-02 | partiel | |
 | Dupliquer | `edit.duplicate` | F-02 | à faire | |
 | Rechercher et remplacer | `edit.find.replace` | F-02 | à faire | |
 | Renommer l'élément | `edit.rename` | F-02 | à faire | |
@@ -45,27 +45,27 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Zoom avant | `view.zoom.in` | F-02 | à faire | |
-| Zoom arrière | `view.zoom.out` | F-02 | à faire | |
-| Ajuster à la feuille | `view.zoom.fit` | F-02 | à faire | |
+| Zoom avant | `view.zoom.in` | F-02 | partiel | |
+| Zoom arrière | `view.zoom.out` | F-02 | partiel | |
+| Ajuster à la feuille | `view.zoom.fit` | F-02 | partiel | |
 | Afficher / masquer la grille | `view.grid.toggle` | F-02 | à faire | |
 | Accrochage à la grille | `view.snap.toggle` | F-02 | à faire | |
 | Panneau des calques | `view.layers.panel` | F-17 | à faire | |
 | Afficher / masquer les barres d'outils | `view.toolbar.toggle` | F-17 | à faire | |
 | Plein écran | `view.fullscreen` | F-17 | à faire | |
 | Rafraîchir l'affichage | `view.refresh` | F-17 | à faire | |
-| Déplacer la vue | `view.pan` | F-02 | à faire | |
+| Déplacer la vue | `view.pan` | F-02 | partiel | |
 
 ## Insertion
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Insérer un symbole | `symbol.insert` | F-03 | à faire | |
-| Parcourir la bibliothèque de symboles | `symbol.library.browse` | F-03 | à faire | |
+| Insérer un symbole | `symbol.insert` | F-03 | partiel | |
+| Parcourir la bibliothèque de symboles | `symbol.library.browse` | F-03 | partiel | |
 | Remplacer un symbole | `symbol.replace` | F-03 | à faire | |
-| Dessiner un fil | `draw.wire` | F-04 | à faire | |
+| Dessiner un fil | `draw.wire` | F-04 | partiel | |
 | Dessiner un bus | `draw.bus` | F-04 | à faire | |
-| Dessiner une polyligne | `draw.polyline` | F-02 | à faire | |
+| Dessiner une polyligne | `draw.polyline` | F-02 | partiel | |
 | Insérer un texte | `text.insert` | F-02 | à faire | |
 | Insérer un cartouche | `titleblock.insert` | F-13 | à faire | |
 | Créer un bloc | `block.create` | F-13 | à faire | |
@@ -188,7 +188,7 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Choisir les unités | `env.units.set` | F-21 | à faire | |
 | Choisir la norme de dessin | `env.standards.set` | F-21 | à faire | |
 | Configurer l'enregistrement automatique | `env.autosave.config` | F-21 | à faire | |
-| Configurer les raccourcis | `env.shortcuts.config` | F-21 | à faire | |
+| Configurer les raccourcis | `env.shortcuts.config` | F-21 | partiel | |
 | Configurer les chemins | `env.paths.config` | F-21 | à faire | |
 | Gérer les extensions | `env.plugins.manage` | F-21 | à faire | |
 | Vérifier les mises à jour | `env.update.check` | F-21 | à faire | |

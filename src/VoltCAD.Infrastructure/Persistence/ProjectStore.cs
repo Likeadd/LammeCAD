@@ -20,8 +20,16 @@ public sealed class MigrationV0ToV1 : IMigration
 
     public void Apply(SqliteConnection c)
     {
-        if (SqliteFile.Scalar(c, "SELECT count(*) FROM sqlite_master WHERE name='entities'") is not long and > 0)
-            throw new ProjectCorruptedException("table entities absente");
+        if (!SqliteFile.IsTable(c, "entities")) throw new ProjectCorruptedException("table entities absente");
+        // Copie de migration issue d'un fichier non fiable : aucun déclencheur ne doit s'exécuter pendant les mises à jour.
+        var triggers = new List<string>();
+        using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "SELECT name FROM sqlite_master WHERE type='trigger'";
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) triggers.Add(r.GetString(0));
+        }
+        foreach (var t in triggers) SqliteFile.Exec(c, $"DROP TRIGGER \"{t.Replace("\"", "\"\"")}\"");
         bool hasFolio = false;
         using (var cmd = c.CreateCommand())
         {
@@ -35,9 +43,13 @@ public sealed class MigrationV0ToV1 : IMigration
             var rows = new List<(string Id, string Json)>();
             using (var cmd = c.CreateCommand())
             {
-                cmd.CommandText = "SELECT id, json FROM entities";
+                cmd.CommandText = "SELECT id, length(CAST(json AS BLOB)), json FROM entities";
                 using var r = cmd.ExecuteReader();
-                while (r.Read()) rows.Add((r.GetString(0), r.GetString(1)));
+                while (r.Read())
+                {
+                    if (r.GetInt64(1) > ProjectStore.MaxEntityJsonBytes) throw new ProjectCorruptedException($"entité {r.GetString(0)} : JSON supérieur à 16 Mo");
+                    rows.Add((r.GetString(0), r.GetString(2)));
+                }
             }
             foreach (var (id, json) in rows)
             {
@@ -72,6 +84,8 @@ public static class ProjectStore
     /// <summary>Enregistre le projet. <paramref name="onTempWritten"/> (diagnostic/tests) est appelé une fois le temporaire validé, avant le remplacement.</summary>
     public static void Save(ProjectDocument doc, string path, Action<string>? onTempWritten)
     {
+        // L'état courant contient des changements non validés : l'écrire puis le déclarer « enregistré » mentirait après un rollback.
+        if (doc.InTransaction) throw new InvalidOperationException("enregistrement impossible pendant une opération en cours");
         WriteAtomic(doc.Entities.ToList(), path, null, onTempWritten);
         doc.MarkSaved();
     }
@@ -115,7 +129,8 @@ public static class ProjectStore
     public static ProjectDocument Open(string path, IEnumerable<IMigration> migrations, int targetVersion)
     {
         var doc = new ProjectDocument();
-        doc.Load(ReadEntities(path, migrations, targetVersion));
+        try { doc.Load(ReadEntities(path, migrations, targetVersion)); }
+        catch (InvalidDataException ex) { throw new ProjectCorruptedException($"{path} : {ex.Message}", ex); }
         return doc;
     }
 
@@ -129,10 +144,11 @@ public static class ProjectStore
             using var cmd = c.CreateCommand();
             cmd.CommandText = "SELECT key, value FROM meta";
             using var r = cmd.ExecuteReader();
-            while (r.Read()) d[r.GetString(0)] = r.GetString(1);
+            while (r.Read())
+                if (!r.IsDBNull(0) && !r.IsDBNull(1)) d[r.GetString(0)] = r.GetString(1);
             return d;
         }
-        catch (SqliteException ex) { throw new ProjectCorruptedException($"{path} : {ex.Message}", ex); }
+        catch (Exception ex) when (IsCorruption(ex)) { throw new ProjectCorruptedException($"{path} : {ex.Message}", ex); }
     }
 
     private static List<Entity> ReadEntities(string path, IEnumerable<IMigration> migrations, int target)
@@ -154,9 +170,21 @@ public static class ProjectStore
             }
             return Read(source, path);
         }
-        catch (SqliteException ex) { throw new ProjectCorruptedException($"{path} : {ex.Message}", ex); }
-        finally { if (temp != null) try { File.Delete(temp); } catch (IOException) { } }
+        catch (Exception ex) when (IsCorruption(ex)) { throw new ProjectCorruptedException($"{path} : {ex.Message}", ex); }
+        finally
+        {
+            if (temp != null)
+                foreach (var f in new[] { temp, temp + "-journal", temp + "-wal", temp + "-shm" })
+                    try { File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
     }
+
+    /// <summary>
+    /// Toute exception levée en lisant un fichier non fiable (SQLite, JSON, colonne NULL, cast…) signale un fichier corrompu,
+    /// sauf les erreurs d'accès au disque et les exceptions déjà typées.
+    /// </summary>
+    internal static bool IsCorruption(Exception ex) =>
+        ex is not (ProjectCorruptedException or UnsupportedVersionException or IOException or UnauthorizedAccessException or OutOfMemoryException);
 
     private static int ReadVersion(string path)
     {
@@ -181,6 +209,8 @@ public static class ProjectStore
     private static List<Entity> Read(string file, string displayPath)
     {
         using var c = SqliteFile.Connect(file, SqliteOpenMode.ReadOnly);
+        if (!SqliteFile.IsTable(c, "meta") || !SqliteFile.IsTable(c, "entities"))
+            throw new ProjectCorruptedException($"{displayPath} n'est pas un projet VoltCAD (tables meta/entities absentes)");
         var meta = new Dictionary<string, string>();
         using (var cmd = c.CreateCommand())
         {
@@ -206,9 +236,9 @@ public static class ProjectStore
                     if (e.Id.ToString() != id) throw new JsonException("identifiant incohérent");
                     list.Add(e);
                 }
-                catch (Exception ex) when (ex is JsonException or NotSupportedException or FormatException)
+                catch (Exception ex) when (IsCorruption(ex))
                 {
-                    throw new ProjectCorruptedException($"entité {id} ({r.GetString(1)}) illisible : {ex.Message}", ex);
+                    throw new ProjectCorruptedException($"entité {id} illisible : {ex.Message}", ex);
                 }
             }
         }

@@ -15,10 +15,16 @@ public readonly record struct EntityId(Guid Value)
 
 internal sealed class EntityIdConverter : JsonConverter<EntityId>
 {
-    public override EntityId Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) => EntityId.Parse(r.GetString()!);
+    public override EntityId Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) => ReadId(ref r);
     public override void Write(Utf8JsonWriter w, EntityId v, JsonSerializerOptions o) => w.WriteStringValue(v.ToString());
-    public override EntityId ReadAsPropertyName(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) => EntityId.Parse(r.GetString()!);
+    public override EntityId ReadAsPropertyName(ref Utf8JsonReader r, Type t, JsonSerializerOptions o) => ReadId(ref r);
     public override void WriteAsPropertyName(Utf8JsonWriter w, EntityId v, JsonSerializerOptions o) => w.WritePropertyName(v.ToString());
+
+    /// <summary>Entrée non fiable : null, non-chaîne ou GUID invalide → <see cref="JsonException"/> (jamais d'exception brute).</summary>
+    private static EntityId ReadId(ref Utf8JsonReader r) =>
+        r.TokenType is JsonTokenType.String or JsonTokenType.PropertyName && Guid.TryParse(r.GetString(), out var g)
+            ? new EntityId(g)
+            : throw new JsonException($"identifiant d'entité invalide ({r.TokenType})");
 }
 
 /// <summary>Entité persistée, immuable. Toute modification = nouvelle instance (<c>with</c>) via une transaction.</summary>

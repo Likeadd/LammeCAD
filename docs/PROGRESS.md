@@ -9,3 +9,5 @@
 | P4-P11 | à faire |
 
 Écarts : 581 symboles sur ~600 visés ; symboles non relus par un électricien (échantillon contrôlé visuellement).
+
+Revue P0 (2026-11-11) : bloquant et 9 majeurs corrigés, voir « Suites données » dans `docs/reviews/review-p0-critical.md`. Reports : m12 (verrou à trois états + ouverture en lecture seule — demande une évolution de l'UI) ; côté UI, `AutosaveNow` doit capturer `SqliteException`/`InvalidDataException` (m10) et le panneau Propriétés peut rejeter NaN/Infini dès la saisie (le document les refuse déjà).

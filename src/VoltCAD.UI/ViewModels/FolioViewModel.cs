@@ -1,0 +1,148 @@
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using SkiaSharp;
+using VoltCAD.Application;
+using VoltCAD.Application.Tools;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Geometry;
+using VoltCAD.Rendering;
+
+namespace VoltCAD.UI.ViewModels;
+
+/// <summary>État d'un onglet de folio : caméra, sélection, contexte d'outils, outil courant. L'index spatial et l'accrocheur sont partagés par document.</summary>
+public sealed class FolioViewModel : ObservableObject, IDisposable
+{
+    private readonly MainViewModel _owner;
+    private readonly SceneRenderer _renderer;
+    private bool _needsFit = true;
+    private string _title = "";
+    private int _number;
+    private string _name = "";
+    private string _cursorText = "X —  Y —";
+    private string _snapText = "Accrochage : —";
+    private string _toolName = "";
+
+    public FolioViewModel(MainViewModel owner, Folio folio)
+    {
+        _owner = owner;
+        FolioId = folio.Id;
+        Refresh(folio);
+        Camera = new Camera();
+        Selection = new Selection();
+        Selection.Attach(owner.Doc);
+        Context = new ToolContext(owner.Doc, Selection, owner.Index, owner.Snapper, folio.Id) { PromptText = owner.PromptText };
+        _renderer = new SceneRenderer(owner.Doc, owner.Index);
+        Camera.Changed += OnCamera;
+        Selection.Changed += OnRedraw;
+        Context.Invalidated += RaiseRedraw;
+        owner.Doc.Changed += OnDocChanged;
+        Tool = new SelectTool(Context);
+        _toolName = Tool.Name;
+        Context.Zoom = Camera.Zoom;
+    }
+
+    public EntityId FolioId { get; }
+    public Camera Camera { get; }
+    public Selection Selection { get; }
+    public ToolContext Context { get; }
+    public Tool Tool { get; private set; }
+    public double ViewWidth { get; private set; }
+    public double ViewHeight { get; private set; }
+
+    /// <summary>Demande de repaint adressée au contrôle de rendu.</summary>
+    public event Action? Redraw;
+
+    public string Title { get => _title; private set => SetProperty(ref _title, value); }
+    public int Number { get => _number; private set => SetProperty(ref _number, value); }
+    public string Name => _name;
+    public string CursorText { get => _cursorText; private set => SetProperty(ref _cursorText, value); }
+    public string SnapText { get => _snapText; private set => SetProperty(ref _snapText, value); }
+    public string ToolName { get => _toolName; private set => SetProperty(ref _toolName, value); }
+
+    public void Refresh(Folio f)
+    {
+        _name = f.Name;
+        Number = f.Number;
+        Title = $"{f.Number} - {f.Name}";
+        OnPropertyChanged(nameof(Name));
+    }
+
+    public void Dispose()
+    {
+        Camera.Changed -= OnCamera;
+        Selection.Changed -= OnRedraw;
+        Context.Invalidated -= RaiseRedraw;
+        _owner.Doc.Changed -= OnDocChanged;
+        Tool.Cancel();
+    }
+
+    // ---------- outils ----------
+
+    public void SetTool(Tool tool)
+    {
+        Tool.Cancel();
+        Tool = tool;
+        ToolName = tool.Name;
+        SnapText = "Accrochage : —";
+        RaiseRedraw();
+    }
+
+    /// <summary>Échap / clic droit : annule l'action en cours puis revient à l'outil de sélection.</summary>
+    public void ExitTool()
+    {
+        Tool.KeyDown(ToolKey.Escape);
+        if (Tool is SelectTool) Selection.Clear();
+        else _owner.ReturnToSelect(this);
+        RaiseRedraw();
+    }
+
+    public void SendKey(ToolKey key)
+    {
+        if (key == ToolKey.Escape) { ExitTool(); return; }
+        Tool.KeyDown(key);
+        RaiseRedraw();
+    }
+
+    private PointerInfo Info(Point2 w, ModifierKeys m)
+    {
+        _owner.Snapper.ObjectTolerance = 8 / Camera.Zoom;
+        return new PointerInfo(w, m.HasFlag(ModifierKeys.Shift), m.HasFlag(ModifierKeys.Control), m.HasFlag(ModifierKeys.Alt));
+    }
+
+    public void PointerDown(Point2 w, ModifierKeys m) { Tool.PointerDown(Info(w, m)); RaiseRedraw(); }
+    public void PointerUp(Point2 w, ModifierKeys m) { Tool.PointerUp(Info(w, m)); RaiseRedraw(); }
+
+    public void PointerMove(Point2 w, ModifierKeys m)
+    {
+        Tool.PointerMove(Info(w, m));
+        CursorText = FormattableString.Invariant($"X {w.X:0.0}  Y {w.Y:0.0} mm");
+        SnapText = "Accrochage : " + (Tool.CurrentSnap?.Kind switch
+        {
+            SnapKind.Grid => "grille", SnapKind.Endpoint => "extrémité", SnapKind.Midpoint => "milieu",
+            SnapKind.Center => "centre", SnapKind.Pin => "broche", _ => "—",
+        });
+        RaiseRedraw();
+    }
+
+    // ---------- vue ----------
+
+    public void ZoomBy(double factor) => Camera.ZoomAt(ViewWidth / 2, ViewHeight / 2, factor);
+
+    /// <summary>Zoom étendu : cadre toute la feuille.</summary>
+    public void ZoomExtents()
+    {
+        if (_owner.Doc.Get<Folio>(FolioId) is { } f) Camera.Fit(new Rect2(0, 0, f.Width, f.Height), ViewWidth, ViewHeight);
+    }
+
+    public void Render(SKCanvas canvas, int w, int h)
+    {
+        ViewWidth = w; ViewHeight = h;
+        if (_needsFit && w > 0 && h > 0) { _needsFit = false; ZoomExtents(); }
+        _renderer.Render(canvas, w, h, FolioId, Camera, _owner.Options, Selection, Tool);
+    }
+
+    private void OnCamera(object? s, EventArgs e) { Context.Zoom = Camera.Zoom; RaiseRedraw(); }
+    private void OnRedraw(object? s, EventArgs e) => RaiseRedraw();
+    private void OnDocChanged(object? s, VoltCAD.Application.Documents.DocumentChangedEventArgs e) => RaiseRedraw();
+    public void RaiseRedraw() => Redraw?.Invoke();
+}

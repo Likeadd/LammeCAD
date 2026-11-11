@@ -20,5 +20,10 @@
     <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" />
     <PackageReference Include="SkiaSharp.Views.WPF" />
   </ItemGroup>
-  <ItemGroup><Resource Include="app.ico" /></ItemGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Resource Include="app.ico" />
+    <!-- Symboles copiés à côté de l'exe : la bibliothèque .vlib en est construite au premier lancement. -->
+    <Content Include="..\..\assets\symbols\**\*.json" Link="assets\symbols\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

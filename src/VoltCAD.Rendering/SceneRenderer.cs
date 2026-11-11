@@ -34,7 +34,38 @@ public sealed class SceneRenderer
     private readonly SceneIndex _index;
     private readonly SKTypeface _face = SKTypeface.FromFamilyName("Arial") ?? SKTypeface.Default;
 
+    private readonly Dictionary<(SKColor Color, double Width, DashStyle Dash, bool Fill), SKPaint> _paints = new();
+
+    // Cache d'images de symboles (unités locales) : un SKPicture par (définition, encre, miroir, étiquettes). Les largeurs de trait
+    // dépendent du zoom (plancher d'1 px) : le cache est vidé quand le zoom change. Une définition remplacée dans le catalogue est détectée par référence.
+    private sealed record SymPic(SymbolDefinition Def, SKPicture Picture, float Size);
+    private readonly Dictionary<(string Key, SKColor Ink, bool Mirror, bool Labels), SymPic> _pics = new();
+    private double _picsPx;
+    private readonly List<(int Z, int Seq, FolioEntity E)> _visible = new();
+    private SKPaint? _meas;
+    private readonly SKPath _batch = new();                 // segments consécutifs de même pinceau : un seul DrawPath (ordre Z conservé)
+    private SKPaint? _batchPen;
+    private SKFont? _tagFont;
+
     public SceneRenderer(ProjectDocument doc, SceneIndex index) { _doc = doc; _index = index; }
+
+    private void ClearPics() { foreach (var v in _pics.Values) v.Picture.Dispose(); _pics.Clear(); }
+
+    /// <summary>Pinceau partagé pendant une image (évite des milliers d'allocations natives) ; libéré en fin de <see cref="Render"/>.</summary>
+    private SKPaint Pen(SKColor color, double width, double px, DashStyle dash = DashStyle.Solid)
+    {
+        var key = (color, width, dash, false);
+        if (_paints.TryGetValue(key, out var p)) return p;
+        p = Stroke(color, width, px);
+        p.PathEffect = Dash(dash, width, px);
+        return _paints[key] = p;
+    }
+
+    private SKPaint Brush(SKColor color)
+    {
+        var key = (color, 0d, DashStyle.Solid, true);
+        return _paints.TryGetValue(key, out var p) ? p : _paints[key] = Fill(color);
+    }
 
     public void Render(SKCanvas canvas, int widthPx, int heightPx, EntityId folioId, Camera cam, RenderOptions? options = null,
         Selection? selection = null, Tool? tool = null)
@@ -55,9 +86,17 @@ public sealed class SceneRenderer
         if (options.ShowGrid) DrawGrid(canvas, folio, th, cam, view);
         DrawFrame(canvas, folio, th, px);
 
-        var visible = _index.Query(folioId, view.Inflate(2))
-            .Select(id => _doc.Get(id)).OfType<FolioEntity>().OrderBy(e => e.ZOrder).ToList();
-        foreach (var e in visible) DrawEntity(canvas, e, th, px, cam, options, null);
+        if (_picsPx != px) { ClearPics(); _picsPx = px; }
+        _visible.Clear();
+        foreach (var id in _index.Query(folioId, view.Inflate(2)))
+            if (_doc.Get(id) is FolioEntity fe) _visible.Add((fe.ZOrder, _visible.Count, fe));
+        _visible.Sort(static (a, b) => a.Z != b.Z ? a.Z.CompareTo(b.Z) : a.Seq.CompareTo(b.Seq));   // tri stable par ZOrder
+        foreach (var v in _visible)
+        {
+            if (!TryBatch(v.E, th, px)) { FlushBatch(canvas); if (!TryBatch(v.E, th, px)) DrawEntity(canvas, v.E, th, px, cam, options, null); }
+        }
+        FlushBatch(canvas);
+        _visible.Clear();
 
         DrawTitleBlock(canvas, folio, th, px);
 
@@ -67,6 +106,9 @@ public sealed class SceneRenderer
 
         if (tool != null) DrawTool(canvas, tool, th, px, options);
         canvas.Restore();
+        foreach (var p in _paints.Values) p.Dispose();
+        _paints.Clear();
+        _tagFont?.Dispose(); _tagFont = null;
     }
 
     // ---------- feuille ----------
@@ -154,10 +196,15 @@ public sealed class SceneRenderer
     }
 
     /// <summary>Texte aligné (SkiaSharp 2.88 n'a pas de surcharge avec alignement).</summary>
-    private static void Txt(SKCanvas c, string text, float x, float y, SKTextAlign align, SKFont font, SKPaint paint)
+    private void Txt(SKCanvas c, string text, float x, float y, SKTextAlign align, SKFont font, SKPaint paint)
     {
-        using var meas = new SKPaint { Typeface = font.Typeface, TextSize = font.Size };
-        float w = align == SKTextAlign.Left ? 0 : meas.MeasureText(text);
+        float w = 0;
+        if (align != SKTextAlign.Left)
+        {
+            var meas = _meas ??= new SKPaint();
+            meas.Typeface = font.Typeface; meas.TextSize = font.Size;
+            w = meas.MeasureText(text);
+        }
         c.DrawText(text, align == SKTextAlign.Center ? x - (w / 2) : align == SKTextAlign.Right ? x - w : x, y, font, paint);
     }
 
@@ -172,11 +219,43 @@ public sealed class SceneRenderer
             case GraphicShape s: DrawShape(c, s, th, px, tint); break;
             case TextItem t: DrawText(c, t, th, tint); break;
             case Wire w:
-                using (var p = Stroke(tint ?? th.Wire, 0.4, px))
-                    c.DrawPoints(SKPointMode.Polygon, w.Points.Select(q => new SKPoint((float)q.X, (float)q.Y)).ToArray(), p);
+                c.DrawPoints(SKPointMode.Polygon, ToSk(w.Points), Pen(tint ?? th.Wire, 0.4, px));
                 break;
             case SymbolInstance i: DrawSymbol(c, i, th, px, cam, o, tint, 1f); break;
         }
+    }
+
+    private bool TryBatch(FolioEntity e, Theme th, double px)
+    {
+        SKPaint pen;
+        IReadOnlyList<Point2> pts;
+        switch (e)
+        {
+            case Wire w when w.Points.Count >= 2: pen = Pen(th.Wire, 0.4, px); pts = w.Points; break;
+            case GraphicShape { Kind: ShapeKind.Line or ShapeKind.Polyline, Filled: false } s when s.Points.Count >= 2:
+                pen = Pen(s.Stroke.Color == 0xFF000000 ? th.Ink : Argb(s.Stroke.Color), s.Stroke.Width, px, s.Stroke.Dash);
+                pts = s.Points; break;
+            default: return false;
+        }
+        if (e is GraphicShape { Kind: ShapeKind.Line } ls && ls.Points.Count != 2) return false;
+        if (!ReferenceEquals(pen, _batchPen)) { if (_batchPen != null) return false; _batchPen = pen; }
+        _batch.MoveTo((float)pts[0].X, (float)pts[0].Y);
+        for (int k = 1; k < pts.Count; k++) _batch.LineTo((float)pts[k].X, (float)pts[k].Y);
+        return true;
+    }
+
+    private void FlushBatch(SKCanvas c)
+    {
+        if (_batchPen == null) return;
+        c.DrawPath(_batch, _batchPen);
+        _batch.Reset(); _batchPen = null;
+    }
+
+    private static SKPoint[] ToSk(IReadOnlyList<Point2> pts)
+    {
+        var a = new SKPoint[pts.Count];
+        for (int k = 0; k < a.Length; k++) a[k] = new SKPoint((float)pts[k].X, (float)pts[k].Y);
+        return a;
     }
 
     private static SKColor Argb(uint c) => new(c);
@@ -197,23 +276,22 @@ public sealed class SceneRenderer
     {
         // Le noir pur d'une forme suit l'encre du thème (lisible en thème sombre) ; les autres couleurs sont conservées.
         var col = tint ?? (s.Stroke.Color == 0xFF000000 ? th.Ink : Argb(s.Stroke.Color));
-        using var p = Stroke(col, s.Stroke.Width, px);
-        p.PathEffect = Dash(s.Stroke.Dash, s.Stroke.Width, px);
-        using var f = Fill(new SKColor(col.Red, col.Green, col.Blue, 90));
+        var p = Pen(col, s.Stroke.Width, px, s.Stroke.Dash);
+        var f = s.Filled ? Brush(new SKColor(col.Red, col.Green, col.Blue, 90)) : null;
         var pts = s.Points;
         switch (s.Kind)
         {
             case ShapeKind.Line when pts.Count == 2:
                 c.DrawLine((float)pts[0].X, (float)pts[0].Y, (float)pts[1].X, (float)pts[1].Y, p); break;
             case ShapeKind.Polyline when pts.Count >= 2:
-                c.DrawPoints(SKPointMode.Polygon, pts.Select(q => new SKPoint((float)q.X, (float)q.Y)).ToArray(), p); break;
+                c.DrawPoints(SKPointMode.Polygon, ToSk(pts), p); break;
             case ShapeKind.Rect when pts.Count == 2:
                 var r = Rect2.FromPoints(pts[0], pts[1]);
                 var sk = SKRect.Create((float)r.X, (float)r.Y, (float)r.Width, (float)r.Height);
-                if (s.Filled) c.DrawRect(sk, f);
+                if (f != null) c.DrawRect(sk, f);
                 c.DrawRect(sk, p); break;
             case ShapeKind.Circle when pts.Count == 1:
-                if (s.Filled) c.DrawCircle((float)pts[0].X, (float)pts[0].Y, (float)s.Radius, f);
+                if (f != null) c.DrawCircle((float)pts[0].X, (float)pts[0].Y, (float)s.Radius, f);
                 c.DrawCircle((float)pts[0].X, (float)pts[0].Y, (float)s.Radius, p); break;
             case ShapeKind.Arc when pts.Count == 1:
                 c.DrawArc(SKRect.Create((float)(pts[0].X - s.Radius), (float)(pts[0].Y - s.Radius), (float)(2 * s.Radius), (float)(2 * s.Radius)),
@@ -240,13 +318,11 @@ public sealed class SceneRenderer
         var def = _index.Catalog.Find(i.SymbolKey);
         var ink = tint ?? th.Ink;
         if (alpha < 1) ink = ink.WithAlpha((byte)(255 * alpha));
-        using var p = Stroke(ink, 0.35, px);
-        using var f = Fill(ink);
-        using var font = new SKFont(_face, 2.5f) { Subpixel = true };
+        bool labels = o.ShowPinLabels && cam.Zoom >= 4;     // niveau de détail : pas d'étiquettes de broches sous 4 px/mm
+
+        var m = SymbolMatrix(i);
         c.Save();
-        c.Translate((float)i.Position.X, (float)i.Position.Y);
-        c.RotateDegrees((int)i.Rotation);
-        c.Scale(i.Mirror ? -1 : 1, 1);
+        c.Concat(ref m);
         if (def == null)
         {
             using var warn = Stroke(th.Pin, 0.4, px, dashed: true);
@@ -255,22 +331,65 @@ public sealed class SceneRenderer
         }
         else
         {
-            foreach (var pr in def.Primitives) DrawPrimitive(c, pr, p, f, font, i.Mirror);
-            if (o.ShowPinLabels && cam.Zoom >= 4)
+            var pic = GetPicture(def, i, ink, th, px, tint, labels);
+            if (pic.Size * cam.Zoom < 0.5f)                  // sous 0,5 px : un simple point
             {
-                using var pinPaint = Fill((tint ?? th.Muted).WithAlpha(ink.Alpha));
-                using var small = new SKFont(_face, 1.8f) { Subpixel = true };
-                foreach (var pin in def.ConnectionPoints.Where(q => q.Label.Length > 0))
-                    DrawLabelUnmirrored(c, pin.Label, pin.Position.X + 0.8, pin.Position.Y - 0.8, small, pinPaint, i.Mirror);
+                c.DrawPoint(0, 0, Pen(ink, 0.35, px));
             }
+            else c.DrawPicture(pic.Picture);
         }
         c.Restore();
-        if (o.ShowTags && i.Tag.Length > 0 && def != null)
+        // étiquette de repère : illisible (< 2,5 px de haut) => ignorée
+        if (o.ShowTags && i.Tag.Length > 0 && def != null && 3 * cam.Zoom >= 2.5)
         {
             var b = EntityGeometry.SymbolBounds(i, _index.Catalog);
-            using var tagFont = new SKFont(_face, 3f) { Subpixel = true, Embolden = true };
-            using var tp = Fill(th.Ink.WithAlpha(ink.Alpha));
+            var tagFont = _tagFont ??= new SKFont(_face, 3f) { Subpixel = true, Embolden = true };
+            var tp = Brush(th.Ink.WithAlpha(ink.Alpha));
             Txt(c, i.Tag, (float)(b.X - 1.2), (float)(b.Y + 3.5), SKTextAlign.Right, tagFont, tp);
+        }
+    }
+
+    /// <summary>Translation · rotation (multiples de 90°, valeurs exactes) · miroir horizontal — équivalent à Translate/RotateDegrees/Scale(±1, 1).</summary>
+    private static SKMatrix SymbolMatrix(SymbolInstance i)
+    {
+        int deg = (((int)i.Rotation % 360) + 360) % 360;
+        float cs = deg == 90 || deg == 270 ? 0 : deg == 180 ? -1 : 1;
+        float sn = deg == 90 ? 1 : deg == 270 ? -1 : 0;
+        float mx = i.Mirror ? -1 : 1;
+        return new SKMatrix(cs * mx, -sn, (float)i.Position.X, sn * mx, cs, (float)i.Position.Y, 0, 0, 1);
+    }
+
+    private SymPic GetPicture(SymbolDefinition def, SymbolInstance i, SKColor ink, Theme th, double px, SKColor? tint, bool labels)
+    {
+        var key = (i.SymbolKey, ink, i.Mirror, labels);
+        if (_pics.TryGetValue(key, out var e) && ReferenceEquals(e.Def, def)) return e;
+        if (e != null) e.Picture.Dispose();
+        var bb = def.Bounds();
+        var rec = new SKPictureRecorder();
+        var rc = rec.BeginRecording(SKRect.Create((float)bb.X - 30, (float)bb.Y - 30, (float)bb.Width + 60, (float)bb.Height + 60));
+        DrawSymbolBody(rc, def, ink, th, px, tint, labels, i.Mirror);
+        var entry = new SymPic(def, rec.EndRecording(), (float)Math.Max(bb.Width, bb.Height));
+        rec.Dispose();
+        return _pics[key] = entry;
+    }
+
+    private void DrawSymbolBody(SKCanvas c, SymbolDefinition def, SKColor ink, Theme th, double px, SKColor? tint, bool labels, bool mirror)
+    {
+        var p = Pen(ink, 0.35, px);
+        var f = Brush(ink);
+        SKFont? font = null;
+        foreach (var pr in def.Primitives)
+        {
+            if (pr.Kind == PrimitiveKind.Text) font ??= new SKFont(_face, 2.5f) { Subpixel = true };
+            DrawPrimitive(c, pr, p, f, font!, mirror);
+        }
+        font?.Dispose();
+        if (labels)
+        {
+            using var pinPaint = Fill((tint ?? th.Muted).WithAlpha(ink.Alpha));
+            using var small = new SKFont(_face, 1.8f) { Subpixel = true };
+            foreach (var pin in def.ConnectionPoints)
+                if (pin.Label.Length > 0) DrawLabelUnmirrored(c, pin.Label, pin.Position.X + 0.8, pin.Position.Y - 0.8, small, pinPaint, mirror);
         }
     }
 

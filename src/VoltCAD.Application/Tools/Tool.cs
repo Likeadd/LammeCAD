@@ -72,6 +72,9 @@ public abstract class Tool
     public virtual Rect2? Marquee => null;
     public virtual bool MarqueeCrossing => false;
 
+    /// <summary>Vrai quand l'outil demande à l'interface de le quitter (Échap dans un outil persistant).</summary>
+    public bool Completed { get; protected set; }
+
     /// <summary>Dernier point d'accrochage (pour afficher le marqueur).</summary>
     public SnapResult? CurrentSnap { get; protected set; }
 

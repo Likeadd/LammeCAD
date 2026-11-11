@@ -1,4 +1,5 @@
 using System.Text.Json;
+using VoltCAD.Infrastructure.Persistence;
 
 namespace VoltCAD.Infrastructure.Settings;
 
@@ -22,7 +23,8 @@ public sealed class AppSettings
         {
             var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath(directory)), Json);
             if (s == null) return new AppSettings();
-            s.RecentProjects ??= new(); s.ShortcutOverrides ??= new();
+            s.RecentProjects = (s.RecentProjects ?? new()).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+            s.ShortcutOverrides = (s.ShortcutOverrides ?? new()).Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value);
             return s;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return new AppSettings(); }
@@ -32,9 +34,19 @@ public sealed class AppSettings
     {
         var path = FilePath(directory);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var tmp = path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(this, Json));
-        if (File.Exists(path)) File.Replace(tmp, path, null); else File.Move(tmp, path);
+        // Temporaire unique : deux instances qui enregistrent en même temps ne se marchent pas dessus.
+        var tmp = $"{path}.{Guid.NewGuid():N}.tmp";
+        bool replacing = false;
+        try
+        {
+            File.WriteAllText(tmp, JsonSerializer.Serialize(this, Json));
+            replacing = true;
+            SqliteFile.ReplaceFile(tmp, path);
+        }
+        finally
+        {
+            if (!replacing || File.Exists(path)) SqliteFile.TryDelete(tmp);
+        }
     }
 
     /// <summary>Place le projet en tête des récents (sans doublon, borné à <see cref="MaxRecent"/>).</summary>

@@ -33,7 +33,7 @@ public static class SymbolLibraryStore
             var name = Path.GetFileName(file);
             SymbolJson.LibraryFile lib;
             try { lib = SymbolJson.ParseLibrary(ReadWithRetry(file)); }
-            catch (Exception ex) when (ex is JsonException or IOException)
+            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or InvalidDataException)
             {
                 errors.Add($"{name} : {ex.Message}");
                 continue;
@@ -50,10 +50,14 @@ public static class SymbolLibraryStore
         return all;
     }
 
+    /// <summary>Taille maximale d'un fichier de symboles importé (entrée non fiable).</summary>
+    public const long MaxJsonFileBytes = 16 * 1024 * 1024;
+
     private static string ReadWithRetry(string file)
     {
+        if (new FileInfo(file).Length > MaxJsonFileBytes) throw new InvalidDataException("fichier supérieur à 16 Mo refusé");
         try { return File.ReadAllText(file); }
-        catch (IOException) { Thread.Sleep(200); return File.ReadAllText(file); }
+        catch (IOException ex) when (ex is not FileNotFoundException) { Thread.Sleep(200); return File.ReadAllText(file); }
     }
 
     /// <summary>Écrit une bibliothèque (validée, clés uniques) de façon atomique.</summary>
@@ -84,20 +88,42 @@ public static class SymbolLibraryStore
         {
             using var c = SqliteFile.Connect(path, SqliteOpenMode.ReadOnly);
             SqliteFile.CheckIntegrity(c);
-            if (SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='format'") as string != FormatName)
+            if (!SqliteFile.IsTable(c, "meta") || !SqliteFile.IsTable(c, "symbols")
+                || SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='format'") as string != FormatName)
                 throw new ProjectCorruptedException($"{path} n'est pas une bibliothèque VoltCAD");
             var list = new List<SymbolDefinition>();
-            using var cmd = c.CreateCommand();
-            cmd.CommandText = "SELECT key, json FROM symbols ORDER BY key";
-            using var r = cmd.ExecuteReader();
-            while (r.Read())
+            using (var cmd = c.CreateCommand())
             {
-                try { list.Add(JsonSerializer.Deserialize<SymbolDefinition>(r.GetString(1), SymbolJson.Options)!); }
-                catch (JsonException ex) { throw new ProjectCorruptedException($"symbole {r.GetString(0)} illisible : {ex.Message}", ex); }
+                cmd.CommandText = "SELECT key, length(CAST(json AS BLOB)), json FROM symbols ORDER BY key";
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                {
+                    var key = r.IsDBNull(0) ? "(clé nulle)" : r.GetString(0);
+                    try
+                    {
+                        if (r.GetInt64(1) > ProjectStore.MaxEntityJsonBytes) throw new InvalidDataException("JSON supérieur à 16 Mo");
+                        var s = JsonSerializer.Deserialize<SymbolDefinition>(r.GetString(2), SymbolJson.Options)
+                            ?? throw new JsonException("symbole nul");
+                        if (s.Key != key) throw new JsonException($"clé incohérente ({s.Key})");
+                        list.Add(s);
+                    }
+                    catch (Exception ex) when (ProjectStore.IsCorruption(ex))
+                    {
+                        throw new ProjectCorruptedException($"symbole {key} illisible : {ex.Message}", ex);
+                    }
+                }
             }
+            if (SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='count'") is string n && int.TryParse(n, out var count) && count != list.Count)
+                throw new ProjectCorruptedException($"{path} : {list.Count} symboles lus sur {count} attendus");
+            // Un .vlib échangé est une entrée non fiable : mêmes règles qu'à l'écriture (clés uniques, géométrie valide).
+            var errors = SymbolValidator.ValidateLibrary(list);
+            if (errors.Count > 0) throw new LibraryValidationException(errors.ToList());
             return list;
         }
-        catch (SqliteException ex) { throw new ProjectCorruptedException($"{path} : {ex.Message}", ex); }
+        catch (Exception ex) when (ProjectStore.IsCorruption(ex) && ex is not LibraryValidationException)
+        {
+            throw new ProjectCorruptedException($"{path} : {ex.Message}", ex);
+        }
     }
 }
 

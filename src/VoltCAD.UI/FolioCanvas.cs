@@ -1,0 +1,112 @@
+using System.Windows;
+using System.Windows.Input;
+using SkiaSharp.Views.Desktop;
+using SkiaSharp.Views.WPF;
+using VoltCAD.UI.ViewModels;
+
+namespace VoltCAD.UI;
+
+/// <summary>Hôte de rendu d'un folio : peint via <c>SceneRenderer</c> et traduit la souris en <c>PointerInfo</c> / navigation.</summary>
+public sealed class FolioCanvas : SKElement
+{
+    private FolioViewModel? _vm;
+    private double _scale = 1;
+    private bool _panning;
+    private System.Windows.Point _last;
+
+    public FolioCanvas()
+    {
+        Focusable = true;
+        ClipToBounds = true;
+        Cursor = Cursors.Cross;
+        DataContextChanged += (_, e) => Bind(e.NewValue as FolioViewModel);
+        Loaded += (_, _) => Bind(DataContext as FolioViewModel);
+        Unloaded += (_, _) => Bind(null);
+    }
+
+    private void Bind(FolioViewModel? vm)
+    {
+        if (ReferenceEquals(_vm, vm)) return;
+        if (_vm != null) _vm.Redraw -= Repaint;
+        _vm = vm;
+        if (_vm != null) _vm.Redraw += Repaint;
+        InvalidateVisual();
+    }
+
+    private void Repaint() => InvalidateVisual();
+
+    protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)
+    {
+        base.OnPaintSurface(e);
+        if (_vm == null) { e.Surface.Canvas.Clear(SkiaSharp.SKColors.Gray); return; }
+        _scale = ActualWidth > 0 ? e.Info.Width / ActualWidth : 1;
+        _vm.Render(e.Surface.Canvas, e.Info.Width, e.Info.Height);
+    }
+
+    private (double X, double Y) Px(MouseEventArgs e)
+    {
+        var p = e.GetPosition(this);
+        return (p.X * _scale, p.Y * _scale);
+    }
+
+    private VoltCAD.Domain.Geometry.Point2 World(MouseEventArgs e)
+    {
+        var (x, y) = Px(e);
+        return _vm!.Camera.ViewToWorld(x, y);
+    }
+
+    protected override void OnMouseWheel(MouseWheelEventArgs e)
+    {
+        if (_vm == null) return;
+        var (x, y) = Px(e);
+        _vm.Camera.ZoomAt(x, y, Math.Pow(1.15, e.Delta / 120.0));
+        e.Handled = true;
+    }
+
+    protected override void OnMouseDown(MouseButtonEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (_vm == null) return;
+        Focus();
+        if (e.ChangedButton == MouseButton.Middle || (e.ChangedButton == MouseButton.Left && Keyboard.IsKeyDown(Key.Space)))
+        {
+            _panning = true; _last = e.GetPosition(this); Cursor = Cursors.SizeAll; CaptureMouse();
+        }
+        else if (e.ChangedButton == MouseButton.Left)
+        {
+            CaptureMouse();
+            _vm.PointerDown(World(e), Keyboard.Modifiers);
+        }
+        e.Handled = true;
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_vm == null) return;
+        if (_panning)
+        {
+            var p = e.GetPosition(this);
+            _vm.Camera.PanByPixels((p.X - _last.X) * _scale, (p.Y - _last.Y) * _scale);
+            _last = p;
+        }
+        else _vm.PointerMove(World(e), Keyboard.Modifiers);
+    }
+
+    protected override void OnMouseUp(MouseButtonEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (_vm == null) return;
+        if (_panning && e.ChangedButton is MouseButton.Middle or MouseButton.Left)
+        {
+            _panning = false; Cursor = Cursors.Cross; ReleaseMouseCapture();
+        }
+        else if (e.ChangedButton == MouseButton.Left)
+        {
+            ReleaseMouseCapture();
+            _vm.PointerUp(World(e), Keyboard.Modifiers);
+        }
+        else if (e.ChangedButton == MouseButton.Right) _vm.ExitTool();
+        e.Handled = true;
+    }
+}

@@ -127,8 +127,10 @@ internal sealed class ValueMapConverter : JsonConverter<ValueMap>
     public override ValueMap Read(ref Utf8JsonReader r, Type t, JsonSerializerOptions o)
     {
         if (r.TokenType == JsonTokenType.Null) return ValueMap.Empty;
-        var d = JsonSerializer.Deserialize<Dictionary<string, string>>(ref r, o) ?? new Dictionary<string, string>();
-        return new ValueMap(d);
+        var d = JsonSerializer.Deserialize<Dictionary<string, string?>>(ref r, o) ?? new Dictionary<string, string?>();
+        foreach (var kv in d)
+            if (kv.Value == null) throw new JsonException($"valeur nulle pour la clé « {kv.Key} »");
+        return new ValueMap(d!);
     }
 
     public override void Write(Utf8JsonWriter w, ValueMap v, JsonSerializerOptions o)
