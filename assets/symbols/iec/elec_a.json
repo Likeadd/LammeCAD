@@ -1,0 +1,394 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.elec.plc_cpu", "name": "CPU d'automate générique", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["cpu", "automate", "processeur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -12], [30, 12]] },
+        { "kind": "text", "pts": [[-8, 3]], "text": "CPU", "h": 4.5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[0, -15], [0, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] }, { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [0, -15], "type": "power", "label": "M" },
+        { "id": "PE", "position": [5, -15], "type": "earth", "label": "PE" },
+        { "id": "P1", "position": [-7.5, 15], "type": "signal", "label": "P1" },
+        { "id": "P2", "position": [-2.5, 15], "type": "signal", "label": "P2" },
+        { "id": "P3", "position": [2.5, 15], "type": "signal", "label": "P3" },
+        { "id": "P4", "position": [7.5, 15], "type": "signal", "label": "P4" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_psu", "name": "Alimentation d'automate 24 V DC", "standard": "iec", "category": "Automate",
+      "functionLetter": "G", "role": "plcModule", "keywords": ["alimentation", "24v", "automate", "psu"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-25, -12], [25, 12]] },
+        { "kind": "text", "pts": [[-12, 3]], "text": "24 V DC", "h": 4 },
+        { "kind": "text", "pts": [[-20, -5]], "text": "~", "h": 3.5 },
+        { "kind": "text", "pts": [[15, -5]], "text": "=", "h": 3.5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] }, { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L", "position": [-5, -15], "type": "power", "label": "L" },
+        { "id": "N", "position": [5, -15], "type": "power", "label": "N" },
+        { "id": "+", "position": [-5, 15], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, 15], "type": "power", "label": "-" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_di4", "name": "Module 4 entrées TOR", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["entrées", "di", "tor", "automate"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-14, 3]], "text": "DI 4 x 24 V DC", "h": 2.6 },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "I0", "position": [-7.5, -15], "type": "signal", "label": "I0" },
+        { "id": "I1", "position": [-2.5, -15], "type": "signal", "label": "I1" },
+        { "id": "I2", "position": [2.5, -15], "type": "signal", "label": "I2" },
+        { "id": "I3", "position": [7.5, -15], "type": "signal", "label": "I3" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_di8", "name": "Module 8 entrées TOR", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["entrées", "di", "tor", "automate"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -12], [30, 12]] },
+        { "kind": "text", "pts": [[-17, 3]], "text": "DI 8 x 24 V DC", "h": 2.6 },
+        { "kind": "line", "pts": [[-17.5, -15], [-17.5, -12]] }, { "kind": "line", "pts": [[-12.5, -15], [-12.5, -12]] },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[12.5, -15], [12.5, -12]] }, { "kind": "line", "pts": [[17.5, -15], [17.5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "I0", "position": [-17.5, -15], "type": "signal", "label": "I0" },
+        { "id": "I1", "position": [-12.5, -15], "type": "signal", "label": "I1" },
+        { "id": "I2", "position": [-7.5, -15], "type": "signal", "label": "I2" },
+        { "id": "I3", "position": [-2.5, -15], "type": "signal", "label": "I3" },
+        { "id": "I4", "position": [2.5, -15], "type": "signal", "label": "I4" },
+        { "id": "I5", "position": [7.5, -15], "type": "signal", "label": "I5" },
+        { "id": "I6", "position": [12.5, -15], "type": "signal", "label": "I6" },
+        { "id": "I7", "position": [17.5, -15], "type": "signal", "label": "I7" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_di16", "name": "Module 16 entrées TOR", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["entrées", "di", "tor", "automate", "16"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-42, -12], [42, 12]] },
+        { "kind": "text", "pts": [[-22, 3]], "text": "DI 16 x 24 V DC", "h": 2.6 },
+        { "kind": "line", "pts": [[-37.5, -15], [-37.5, -12]] }, { "kind": "line", "pts": [[-32.5, -15], [-32.5, -12]] },
+        { "kind": "line", "pts": [[-27.5, -15], [-27.5, -12]] }, { "kind": "line", "pts": [[-22.5, -15], [-22.5, -12]] },
+        { "kind": "line", "pts": [[-17.5, -15], [-17.5, -12]] }, { "kind": "line", "pts": [[-12.5, -15], [-12.5, -12]] },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[12.5, -15], [12.5, -12]] }, { "kind": "line", "pts": [[17.5, -15], [17.5, -12]] },
+        { "kind": "line", "pts": [[22.5, -15], [22.5, -12]] }, { "kind": "line", "pts": [[27.5, -15], [27.5, -12]] },
+        { "kind": "line", "pts": [[32.5, -15], [32.5, -12]] }, { "kind": "line", "pts": [[37.5, -15], [37.5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "I0", "position": [-37.5, -15], "type": "signal", "label": "I0" },
+        { "id": "I1", "position": [-32.5, -15], "type": "signal", "label": "I1" },
+        { "id": "I2", "position": [-27.5, -15], "type": "signal", "label": "I2" },
+        { "id": "I3", "position": [-22.5, -15], "type": "signal", "label": "I3" },
+        { "id": "I4", "position": [-17.5, -15], "type": "signal", "label": "I4" },
+        { "id": "I5", "position": [-12.5, -15], "type": "signal", "label": "I5" },
+        { "id": "I6", "position": [-7.5, -15], "type": "signal", "label": "I6" },
+        { "id": "I7", "position": [-2.5, -15], "type": "signal", "label": "I7" },
+        { "id": "I8", "position": [2.5, -15], "type": "signal", "label": "I8" },
+        { "id": "I9", "position": [7.5, -15], "type": "signal", "label": "I9" },
+        { "id": "I10", "position": [12.5, -15], "type": "signal", "label": "I10" },
+        { "id": "I11", "position": [17.5, -15], "type": "signal", "label": "I11" },
+        { "id": "I12", "position": [22.5, -15], "type": "signal", "label": "I12" },
+        { "id": "I13", "position": [27.5, -15], "type": "signal", "label": "I13" },
+        { "id": "I14", "position": [32.5, -15], "type": "signal", "label": "I14" },
+        { "id": "I15", "position": [37.5, -15], "type": "signal", "label": "I15" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_di32", "name": "Module 32 entrées TOR (2 rangées)", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["entrées", "di", "tor", "automate", "32"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-42, -20], [42, 20]] },
+        { "kind": "text", "pts": [[-22, -1]], "text": "DI 32 x 24 V DC", "h": 2.6 },
+        { "kind": "line", "pts": [[-37.5, -25], [-37.5, -20]] }, { "kind": "line", "pts": [[-32.5, -25], [-32.5, -20]] },
+        { "kind": "line", "pts": [[-27.5, -25], [-27.5, -20]] }, { "kind": "line", "pts": [[-22.5, -25], [-22.5, -20]] },
+        { "kind": "line", "pts": [[-17.5, -25], [-17.5, -20]] }, { "kind": "line", "pts": [[-12.5, -25], [-12.5, -20]] },
+        { "kind": "line", "pts": [[-7.5, -25], [-7.5, -20]] }, { "kind": "line", "pts": [[-2.5, -25], [-2.5, -20]] },
+        { "kind": "line", "pts": [[2.5, -25], [2.5, -20]] }, { "kind": "line", "pts": [[7.5, -25], [7.5, -20]] },
+        { "kind": "line", "pts": [[12.5, -25], [12.5, -20]] }, { "kind": "line", "pts": [[17.5, -25], [17.5, -20]] },
+        { "kind": "line", "pts": [[22.5, -25], [22.5, -20]] }, { "kind": "line", "pts": [[27.5, -25], [27.5, -20]] },
+        { "kind": "line", "pts": [[32.5, -25], [32.5, -20]] }, { "kind": "line", "pts": [[37.5, -25], [37.5, -20]] },
+        { "kind": "line", "pts": [[-37.5, 25], [-37.5, 20]] }, { "kind": "line", "pts": [[-32.5, 25], [-32.5, 20]] },
+        { "kind": "line", "pts": [[-27.5, 25], [-27.5, 20]] }, { "kind": "line", "pts": [[-22.5, 25], [-22.5, 20]] },
+        { "kind": "line", "pts": [[-17.5, 25], [-17.5, 20]] }, { "kind": "line", "pts": [[-12.5, 25], [-12.5, 20]] },
+        { "kind": "line", "pts": [[-7.5, 25], [-7.5, 20]] }, { "kind": "line", "pts": [[-2.5, 25], [-2.5, 20]] },
+        { "kind": "line", "pts": [[2.5, 25], [2.5, 20]] }, { "kind": "line", "pts": [[7.5, 25], [7.5, 20]] },
+        { "kind": "line", "pts": [[12.5, 25], [12.5, 20]] }, { "kind": "line", "pts": [[17.5, 25], [17.5, 20]] },
+        { "kind": "line", "pts": [[22.5, 25], [22.5, 20]] }, { "kind": "line", "pts": [[27.5, 25], [27.5, 20]] },
+        { "kind": "line", "pts": [[32.5, 25], [32.5, 20]] }, { "kind": "line", "pts": [[37.5, 25], [37.5, 20]] }
+      ],
+      "connectionPoints": [
+        { "id": "I0", "position": [-37.5, -25], "type": "signal", "label": "I0" },
+        { "id": "I1", "position": [-32.5, -25], "type": "signal", "label": "I1" },
+        { "id": "I2", "position": [-27.5, -25], "type": "signal", "label": "I2" },
+        { "id": "I3", "position": [-22.5, -25], "type": "signal", "label": "I3" },
+        { "id": "I4", "position": [-17.5, -25], "type": "signal", "label": "I4" },
+        { "id": "I5", "position": [-12.5, -25], "type": "signal", "label": "I5" },
+        { "id": "I6", "position": [-7.5, -25], "type": "signal", "label": "I6" },
+        { "id": "I7", "position": [-2.5, -25], "type": "signal", "label": "I7" },
+        { "id": "I8", "position": [2.5, -25], "type": "signal", "label": "I8" },
+        { "id": "I9", "position": [7.5, -25], "type": "signal", "label": "I9" },
+        { "id": "I10", "position": [12.5, -25], "type": "signal", "label": "I10" },
+        { "id": "I11", "position": [17.5, -25], "type": "signal", "label": "I11" },
+        { "id": "I12", "position": [22.5, -25], "type": "signal", "label": "I12" },
+        { "id": "I13", "position": [27.5, -25], "type": "signal", "label": "I13" },
+        { "id": "I14", "position": [32.5, -25], "type": "signal", "label": "I14" },
+        { "id": "I15", "position": [37.5, -25], "type": "signal", "label": "I15" },
+        { "id": "I16", "position": [-37.5, 25], "type": "signal", "label": "I16" },
+        { "id": "I17", "position": [-32.5, 25], "type": "signal", "label": "I17" },
+        { "id": "I18", "position": [-27.5, 25], "type": "signal", "label": "I18" },
+        { "id": "I19", "position": [-22.5, 25], "type": "signal", "label": "I19" },
+        { "id": "I20", "position": [-17.5, 25], "type": "signal", "label": "I20" },
+        { "id": "I21", "position": [-12.5, 25], "type": "signal", "label": "I21" },
+        { "id": "I22", "position": [-7.5, 25], "type": "signal", "label": "I22" },
+        { "id": "I23", "position": [-2.5, 25], "type": "signal", "label": "I23" },
+        { "id": "I24", "position": [2.5, 25], "type": "signal", "label": "I24" },
+        { "id": "I25", "position": [7.5, 25], "type": "signal", "label": "I25" },
+        { "id": "I26", "position": [12.5, 25], "type": "signal", "label": "I26" },
+        { "id": "I27", "position": [17.5, 25], "type": "signal", "label": "I27" },
+        { "id": "I28", "position": [22.5, 25], "type": "signal", "label": "I28" },
+        { "id": "I29", "position": [27.5, 25], "type": "signal", "label": "I29" },
+        { "id": "I30", "position": [32.5, 25], "type": "signal", "label": "I30" },
+        { "id": "I31", "position": [37.5, 25], "type": "signal", "label": "I31" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_do4_relay", "name": "Module 4 sorties à relais", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["sorties", "do", "relais", "automate"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-12, 3]], "text": "DO 4 relais", "h": 2.6 },
+        { "kind": "line", "pts": [[0, -15], [0, -12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "COM", "position": [0, -15], "type": "power", "label": "COM" },
+        { "id": "Q0", "position": [-7.5, 15], "type": "signal", "label": "Q0" },
+        { "id": "Q1", "position": [-2.5, 15], "type": "signal", "label": "Q1" },
+        { "id": "Q2", "position": [2.5, 15], "type": "signal", "label": "Q2" },
+        { "id": "Q3", "position": [7.5, 15], "type": "signal", "label": "Q3" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_do8_relay", "name": "Module 8 sorties à relais", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["sorties", "do", "relais", "automate", "8"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -12], [30, 12]] },
+        { "kind": "text", "pts": [[-12, 3]], "text": "DO 8 relais", "h": 2.6 },
+        { "kind": "line", "pts": [[0, -15], [0, -12]] },
+        { "kind": "line", "pts": [[-17.5, 15], [-17.5, 12]] }, { "kind": "line", "pts": [[-12.5, 15], [-12.5, 12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] },
+        { "kind": "line", "pts": [[12.5, 15], [12.5, 12]] }, { "kind": "line", "pts": [[17.5, 15], [17.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "COM", "position": [0, -15], "type": "power", "label": "COM" },
+        { "id": "Q0", "position": [-17.5, 15], "type": "signal", "label": "Q0" },
+        { "id": "Q1", "position": [-12.5, 15], "type": "signal", "label": "Q1" },
+        { "id": "Q2", "position": [-7.5, 15], "type": "signal", "label": "Q2" },
+        { "id": "Q3", "position": [-2.5, 15], "type": "signal", "label": "Q3" },
+        { "id": "Q4", "position": [2.5, 15], "type": "signal", "label": "Q4" },
+        { "id": "Q5", "position": [7.5, 15], "type": "signal", "label": "Q5" },
+        { "id": "Q6", "position": [12.5, 15], "type": "signal", "label": "Q6" },
+        { "id": "Q7", "position": [17.5, 15], "type": "signal", "label": "Q7" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_do16_relay", "name": "Module 16 sorties à relais", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["sorties", "do", "relais", "automate", "16"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-42, -12], [42, 12]] },
+        { "kind": "text", "pts": [[-18, 3]], "text": "DO 16 relais", "h": 2.6 },
+        { "kind": "line", "pts": [[0, -15], [0, -12]] },
+        { "kind": "line", "pts": [[-37.5, 15], [-37.5, 12]] }, { "kind": "line", "pts": [[-32.5, 15], [-32.5, 12]] },
+        { "kind": "line", "pts": [[-27.5, 15], [-27.5, 12]] }, { "kind": "line", "pts": [[-22.5, 15], [-22.5, 12]] },
+        { "kind": "line", "pts": [[-17.5, 15], [-17.5, 12]] }, { "kind": "line", "pts": [[-12.5, 15], [-12.5, 12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] },
+        { "kind": "line", "pts": [[12.5, 15], [12.5, 12]] }, { "kind": "line", "pts": [[17.5, 15], [17.5, 12]] },
+        { "kind": "line", "pts": [[22.5, 15], [22.5, 12]] }, { "kind": "line", "pts": [[27.5, 15], [27.5, 12]] },
+        { "kind": "line", "pts": [[32.5, 15], [32.5, 12]] }, { "kind": "line", "pts": [[37.5, 15], [37.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "COM", "position": [0, -15], "type": "power", "label": "COM" },
+        { "id": "Q0", "position": [-37.5, 15], "type": "signal", "label": "Q0" },
+        { "id": "Q1", "position": [-32.5, 15], "type": "signal", "label": "Q1" },
+        { "id": "Q2", "position": [-27.5, 15], "type": "signal", "label": "Q2" },
+        { "id": "Q3", "position": [-22.5, 15], "type": "signal", "label": "Q3" },
+        { "id": "Q4", "position": [-17.5, 15], "type": "signal", "label": "Q4" },
+        { "id": "Q5", "position": [-12.5, 15], "type": "signal", "label": "Q5" },
+        { "id": "Q6", "position": [-7.5, 15], "type": "signal", "label": "Q6" },
+        { "id": "Q7", "position": [-2.5, 15], "type": "signal", "label": "Q7" },
+        { "id": "Q8", "position": [2.5, 15], "type": "signal", "label": "Q8" },
+        { "id": "Q9", "position": [7.5, 15], "type": "signal", "label": "Q9" },
+        { "id": "Q10", "position": [12.5, 15], "type": "signal", "label": "Q10" },
+        { "id": "Q11", "position": [17.5, 15], "type": "signal", "label": "Q11" },
+        { "id": "Q12", "position": [22.5, 15], "type": "signal", "label": "Q12" },
+        { "id": "Q13", "position": [27.5, 15], "type": "signal", "label": "Q13" },
+        { "id": "Q14", "position": [32.5, 15], "type": "signal", "label": "Q14" },
+        { "id": "Q15", "position": [37.5, 15], "type": "signal", "label": "Q15" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_do4_transistor", "name": "Module 4 sorties transistor 24 V DC", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["sorties", "do", "transistor", "24v", "automate"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-14, 3]], "text": "DO 4 x 24 V DC", "h": 2.6 },
+        { "kind": "line", "pts": [[0, -15], [0, -12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [0, -15], "type": "power", "label": "L+" },
+        { "id": "Q0", "position": [-7.5, 15], "type": "signal", "label": "Q0" },
+        { "id": "Q1", "position": [-2.5, 15], "type": "signal", "label": "Q1" },
+        { "id": "Q2", "position": [2.5, 15], "type": "signal", "label": "Q2" },
+        { "id": "Q3", "position": [7.5, 15], "type": "signal", "label": "Q3" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_do8_transistor", "name": "Module 8 sorties transistor 24 V DC", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["sorties", "do", "transistor", "24v", "automate", "8"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -12], [30, 12]] },
+        { "kind": "text", "pts": [[-17, 3]], "text": "DO 8 x 24 V DC", "h": 2.6 },
+        { "kind": "line", "pts": [[0, -15], [0, -12]] },
+        { "kind": "line", "pts": [[-17.5, 15], [-17.5, 12]] }, { "kind": "line", "pts": [[-12.5, 15], [-12.5, 12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] },
+        { "kind": "line", "pts": [[12.5, 15], [12.5, 12]] }, { "kind": "line", "pts": [[17.5, 15], [17.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [0, -15], "type": "power", "label": "L+" },
+        { "id": "Q0", "position": [-17.5, 15], "type": "signal", "label": "Q0" },
+        { "id": "Q1", "position": [-12.5, 15], "type": "signal", "label": "Q1" },
+        { "id": "Q2", "position": [-7.5, 15], "type": "signal", "label": "Q2" },
+        { "id": "Q3", "position": [-2.5, 15], "type": "signal", "label": "Q3" },
+        { "id": "Q4", "position": [2.5, 15], "type": "signal", "label": "Q4" },
+        { "id": "Q5", "position": [7.5, 15], "type": "signal", "label": "Q5" },
+        { "id": "Q6", "position": [12.5, 15], "type": "signal", "label": "Q6" },
+        { "id": "Q7", "position": [17.5, 15], "type": "signal", "label": "Q7" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_do16_transistor", "name": "Module 16 sorties transistor 24 V DC", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["sorties", "do", "transistor", "24v", "automate", "16"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-42, -12], [42, 12]] },
+        { "kind": "text", "pts": [[-22, 3]], "text": "DO 16 x 24 V DC", "h": 2.6 },
+        { "kind": "line", "pts": [[0, -15], [0, -12]] },
+        { "kind": "line", "pts": [[-37.5, 15], [-37.5, 12]] }, { "kind": "line", "pts": [[-32.5, 15], [-32.5, 12]] },
+        { "kind": "line", "pts": [[-27.5, 15], [-27.5, 12]] }, { "kind": "line", "pts": [[-22.5, 15], [-22.5, 12]] },
+        { "kind": "line", "pts": [[-17.5, 15], [-17.5, 12]] }, { "kind": "line", "pts": [[-12.5, 15], [-12.5, 12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] },
+        { "kind": "line", "pts": [[12.5, 15], [12.5, 12]] }, { "kind": "line", "pts": [[17.5, 15], [17.5, 12]] },
+        { "kind": "line", "pts": [[22.5, 15], [22.5, 12]] }, { "kind": "line", "pts": [[27.5, 15], [27.5, 12]] },
+        { "kind": "line", "pts": [[32.5, 15], [32.5, 12]] }, { "kind": "line", "pts": [[37.5, 15], [37.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [0, -15], "type": "power", "label": "L+" },
+        { "id": "Q0", "position": [-37.5, 15], "type": "signal", "label": "Q0" },
+        { "id": "Q1", "position": [-32.5, 15], "type": "signal", "label": "Q1" },
+        { "id": "Q2", "position": [-27.5, 15], "type": "signal", "label": "Q2" },
+        { "id": "Q3", "position": [-22.5, 15], "type": "signal", "label": "Q3" },
+        { "id": "Q4", "position": [-17.5, 15], "type": "signal", "label": "Q4" },
+        { "id": "Q5", "position": [-12.5, 15], "type": "signal", "label": "Q5" },
+        { "id": "Q6", "position": [-7.5, 15], "type": "signal", "label": "Q6" },
+        { "id": "Q7", "position": [-2.5, 15], "type": "signal", "label": "Q7" },
+        { "id": "Q8", "position": [2.5, 15], "type": "signal", "label": "Q8" },
+        { "id": "Q9", "position": [7.5, 15], "type": "signal", "label": "Q9" },
+        { "id": "Q10", "position": [12.5, 15], "type": "signal", "label": "Q10" },
+        { "id": "Q11", "position": [17.5, 15], "type": "signal", "label": "Q11" },
+        { "id": "Q12", "position": [22.5, 15], "type": "signal", "label": "Q12" },
+        { "id": "Q13", "position": [27.5, 15], "type": "signal", "label": "Q13" },
+        { "id": "Q14", "position": [32.5, 15], "type": "signal", "label": "Q14" },
+        { "id": "Q15", "position": [37.5, 15], "type": "signal", "label": "Q15" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_ai2", "name": "Module 2 entrées analogiques", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["analogique", "ai", "4-20 mA", "pt100"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-18, -12], [18, 12]] },
+        { "kind": "text", "pts": [[-7, 2]], "text": "AI 2", "h": 4.5 },
+        { "kind": "text", "pts": [[-14, -6]], "text": "4-20 mA / 0-10 V / PT100", "h": 2.2 },
+        { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] }, { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "AI0", "position": [-2.5, -15], "type": "signal", "label": "AI0" },
+        { "id": "AI1", "position": [2.5, -15], "type": "signal", "label": "AI1" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_ai4", "name": "Module 4 entrées analogiques", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["analogique", "ai", "4-20 mA", "pt100"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-7, 2]], "text": "AI 4", "h": 4.5 },
+        { "kind": "text", "pts": [[-14, -6]], "text": "4-20 mA / 0-10 V / PT100", "h": 2.2 },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "AI0", "position": [-7.5, -15], "type": "signal", "label": "AI0" },
+        { "id": "AI1", "position": [-2.5, -15], "type": "signal", "label": "AI1" },
+        { "id": "AI2", "position": [2.5, -15], "type": "signal", "label": "AI2" },
+        { "id": "AI3", "position": [7.5, -15], "type": "signal", "label": "AI3" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_ai8", "name": "Module 8 entrées analogiques", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["analogique", "ai", "4-20 mA", "pt100", "8"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -12], [30, 12]] },
+        { "kind": "text", "pts": [[-7, 2]], "text": "AI 8", "h": 4.5 },
+        { "kind": "text", "pts": [[-14, -6]], "text": "4-20 mA / 0-10 V / PT100", "h": 2.2 },
+        { "kind": "line", "pts": [[-17.5, -15], [-17.5, -12]] }, { "kind": "line", "pts": [[-12.5, -15], [-12.5, -12]] },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[12.5, -15], [12.5, -12]] }, { "kind": "line", "pts": [[17.5, -15], [17.5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "AI0", "position": [-17.5, -15], "type": "signal", "label": "AI0" },
+        { "id": "AI1", "position": [-12.5, -15], "type": "signal", "label": "AI1" },
+        { "id": "AI2", "position": [-7.5, -15], "type": "signal", "label": "AI2" },
+        { "id": "AI3", "position": [-2.5, -15], "type": "signal", "label": "AI3" },
+        { "id": "AI4", "position": [2.5, -15], "type": "signal", "label": "AI4" },
+        { "id": "AI5", "position": [7.5, -15], "type": "signal", "label": "AI5" },
+        { "id": "AI6", "position": [12.5, -15], "type": "signal", "label": "AI6" },
+        { "id": "AI7", "position": [17.5, -15], "type": "signal", "label": "AI7" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" }
+      ]
+    }
+  ]
+}

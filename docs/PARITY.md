@@ -1,0 +1,243 @@
+# Matrice de parité fonctionnelle — VoltCAD
+
+Objectif : suivre, commande par commande, la couverture fonctionnelle de VoltCAD face à un logiciel de CAO électrique professionnel de référence, en ne décrivant que des commandes génériques.
+Légende des statuts : `à faire` (non implémenté) · `partiel` (implémenté avec lacunes) · `fait` (implémenté et testé) · `écart documenté` (différence volontaire, justifiée dans la doc).
+Conventions : l'id registre est en notation pointée minuscule ; la colonne Test renvoie au test automatisé qui valide la commande, laissée vide tant qu'il n'existe pas.
+
+## Fichier
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Nouveau projet | `file.new` | F-01 | à faire | |
+| Ouvrir un projet | `file.open` | F-01 | à faire | |
+| Enregistrer le projet | `file.save` | F-01 | à faire | |
+| Enregistrer sous | `file.save.as` | F-01 | à faire | |
+| Fermer le projet | `file.close` | F-01 | à faire | |
+| Liste des projets récents | `file.recent.list` | F-01 | à faire | |
+| Enregistrement automatique | `file.autosave.toggle` | F-01 | à faire | |
+| Sauvegarde de secours | `file.backup.create` | F-14 | à faire | |
+| Restaurer une sauvegarde | `file.backup.restore` | F-14 | à faire | |
+| Exporter en PDF | `file.export.pdf` | F-14 | à faire | |
+| Exporter les données | `file.export.data` | F-14 | à faire | |
+| Importer des données | `file.import.data` | F-14 | à faire | |
+| Aperçu avant impression | `file.print.preview` | F-14 | à faire | |
+| Imprimer | `file.print` | F-14 | à faire | |
+| Propriétés du projet | `file.project.properties` | F-01 | à faire | |
+
+## Édition
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Annuler | `edit.undo` | F-02 | à faire | |
+| Rétablir | `edit.redo` | F-02 | à faire | |
+| Couper | `edit.cut` | F-02 | à faire | |
+| Copier | `edit.copy` | F-02 | à faire | |
+| Coller | `edit.paste` | F-02 | à faire | |
+| Coller en place | `edit.paste.in.place` | F-02 | à faire | |
+| Supprimer la sélection | `edit.delete` | F-02 | à faire | |
+| Tout sélectionner | `edit.select.all` | F-02 | à faire | |
+| Dupliquer | `edit.duplicate` | F-02 | à faire | |
+| Rechercher et remplacer | `edit.find.replace` | F-02 | à faire | |
+| Renommer l'élément | `edit.rename` | F-02 | à faire | |
+| Inverser la sélection | `edit.select.invert` | F-02 | à faire | |
+
+## Affichage
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Zoom avant | `view.zoom.in` | F-02 | à faire | |
+| Zoom arrière | `view.zoom.out` | F-02 | à faire | |
+| Ajuster à la feuille | `view.zoom.fit` | F-02 | à faire | |
+| Afficher / masquer la grille | `view.grid.toggle` | F-02 | à faire | |
+| Accrochage à la grille | `view.snap.toggle` | F-02 | à faire | |
+| Panneau des calques | `view.layers.panel` | F-17 | à faire | |
+| Afficher / masquer les barres d'outils | `view.toolbar.toggle` | F-17 | à faire | |
+| Plein écran | `view.fullscreen` | F-17 | à faire | |
+| Rafraîchir l'affichage | `view.refresh` | F-17 | à faire | |
+| Déplacer la vue | `view.pan` | F-02 | à faire | |
+
+## Insertion
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Insérer un symbole | `symbol.insert` | F-03 | à faire | |
+| Parcourir la bibliothèque de symboles | `symbol.library.browse` | F-03 | à faire | |
+| Remplacer un symbole | `symbol.replace` | F-03 | à faire | |
+| Dessiner un fil | `draw.wire` | F-04 | à faire | |
+| Dessiner un bus | `draw.bus` | F-04 | à faire | |
+| Dessiner une polyligne | `draw.polyline` | F-02 | à faire | |
+| Insérer un texte | `text.insert` | F-02 | à faire | |
+| Insérer un cartouche | `titleblock.insert` | F-13 | à faire | |
+| Créer un bloc | `block.create` | F-13 | à faire | |
+| Insérer un bloc | `block.insert` | F-13 | à faire | |
+| Enregistrer une macro | `macro.record` | F-13 | à faire | |
+| Exécuter une macro | `macro.run` | F-13 | à faire | |
+
+## Composants
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Modifier les propriétés du composant | `component.edit.properties` | F-05 | à faire | |
+| Affecter un repère | `component.tag.assign` | F-05 | à faire | |
+| Remplacer le composant | `component.replace` | F-09 | à faire | |
+| Pivoter le composant | `component.rotate` | F-05 | à faire | |
+| Rechercher un composant | `component.search` | F-09 | à faire | |
+| Lier au catalogue fabricant | `component.catalog.link` | F-09 | à faire | |
+| Modifier les attributs | `component.attribute.edit` | F-05 | à faire | |
+| Réinitialiser la numérotation | `component.number.reset` | F-05 | à faire | |
+| Ouvrir la fiche technique | `component.datasheet.open` | F-09 | à faire | |
+| Lister les composants du projet | `component.list` | F-09 | à faire | |
+
+## Fils/Câbles
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Repérage automatique des fils | `wire.number.auto` | F-04 | à faire | |
+| Repérage manuel d'un fil | `wire.number.manual` | F-04 | à faire | |
+| Créer un câble | `cable.create` | F-06 | à faire | |
+| Propriétés du câble | `cable.properties` | F-06 | à faire | |
+| Affecter un fil à un câble | `cable.wire.assign` | F-06 | à faire | |
+| Affecter une couleur de fil | `wire.color.assign` | F-06 | à faire | |
+| Calculer la longueur des fils | `wire.length.calc` | F-06 | à faire | |
+| Suivre un fil (tracé) | `wire.trace` | F-04 | à faire | |
+| Couper un fil en deux | `wire.break` | F-04 | à faire | |
+| Liste des câbles | `cable.list.report` | F-06 | à faire | |
+
+## Borniers/Connecteurs
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Générer une réglette de bornes | `terminal.strip.generate` | F-06 | à faire | |
+| Ajouter une borne | `terminal.add` | F-06 | à faire | |
+| Numérotation automatique des bornes | `terminal.number.auto` | F-06 | à faire | |
+| Ajouter un pont entre bornes | `terminal.bridge.add` | F-06 | à faire | |
+| Ajouter un cavalier | `terminal.jumper.add` | F-06 | à faire | |
+| Réordonner les bornes | `terminal.reorder` | F-06 | à faire | |
+| Vue schéma des bornes | `terminal.diagram.view` | F-06 | à faire | |
+| Créer un connecteur | `connector.create` | F-06 | à faire | |
+| Affecter une broche de connecteur | `connector.pin.assign` | F-06 | à faire | |
+| Liste des bornes | `terminal.strip.report` | F-06 | à faire | |
+
+## Automates
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Assistant d'entrées/sorties | `plc.io.wizard` | F-07 | à faire | |
+| Affecter une entrée/sortie | `plc.io.assign` | F-07 | à faire | |
+| Ajouter un module d'automate | `plc.module.add` | F-07 | à faire | |
+| Adressage automatique | `plc.address.auto` | F-07 | à faire | |
+| Liste des entrées/sorties | `plc.io.list.report` | F-07 | à faire | |
+| Importer des entrées/sorties | `plc.io.import` | F-07 | à faire | |
+| Lier un symbole à une entrée/sortie | `plc.symbol.link` | F-07 | à faire | |
+| Vérifier les entrées/sorties | `plc.io.check` | F-07 | à faire | |
+| Table de références croisées | `plc.io.cross.reference` | F-07 | à faire | |
+| Lier un programme d'automate | `plc.program.link` | F-07 | à faire | |
+
+## Rapports
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Nomenclature (liste de matériel) | `report.bom` | F-08 | à faire | |
+| Liste des câbles | `report.cable.list` | F-08 | à faire | |
+| Liste des bornes | `report.terminal.list` | F-08 | à faire | |
+| Liste des entrées/sorties | `report.plc.io` | F-08 | à faire | |
+| Liste des fils | `report.wire.list` | F-08 | à faire | |
+| Créer un rapport personnalisé | `report.custom.create` | F-23 | à faire | |
+| Appliquer un modèle de rapport | `report.template.apply` | F-23 | à faire | |
+| Exporter vers tableur | `report.export.excel` | F-23 | à faire | |
+| Exporter en CSV | `report.export.csv` | F-23 | à faire | |
+| Index des feuilles | `report.sheet.index` | F-08 | à faire | |
+
+## Implantation
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Placer une armoire | `layout.panel.place` | F-12 | à faire | |
+| Placer un composant en implantation | `layout.component.place` | F-12 | à faire | |
+| Ajouter une cote | `layout.dimension.add` | F-12 | à faire | |
+| Ajouter un rail DIN | `layout.rail.add` | F-12 | à faire | |
+| Créer une zone | `layout.zone.create` | F-12 | à faire | |
+| Disposition automatique | `layout.auto.arrange` | F-22 | à faire | |
+| Contrôle des distances d'isolement | `layout.clearance.check` | F-22 | à faire | |
+| Synchroniser avec la nomenclature | `layout.bom.sync` | F-22 | à faire | |
+| Exporter le plan d'implantation (DXF) | `layout.export.dxf` | F-22 | à faire | |
+| Afficher / masquer la grille d'implantation | `layout.grid.toggle` | F-12 | à faire | |
+
+## Outils
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Vérifier le projet | `check.project` | F-15 | à faire | |
+| Repérage automatique | `tag.auto` | F-05 | à faire | |
+| Renuméroter par feuille | `tag.renumber.sheet` | F-05 | à faire | |
+| Détecter les repères en double | `check.duplicate.tags` | F-15 | à faire | |
+| Calcul de chute de tension | `calc.voltage.drop` | F-11 | à faire | |
+| Dimensionnement de câble | `calc.cable.sizing` | F-11 | à faire | |
+| Dimensionnement de disjoncteur | `calc.breaker.sizing` | F-11 | à faire | |
+| Équilibrage des charges | `calc.load.balance` | F-11 | à faire | |
+| Mettre à jour la bibliothèque | `library.update` | F-09 | à faire | |
+| Réparer le projet | `project.repair` | F-23 | à faire | |
+
+## Environnement
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Réglages généraux | `env.settings.general` | F-21 | à faire | |
+| Choisir la langue | `env.language.set` | F-21 | à faire | |
+| Choisir le thème | `env.theme.set` | F-21 | à faire | |
+| Choisir les unités | `env.units.set` | F-21 | à faire | |
+| Choisir la norme de dessin | `env.standards.set` | F-21 | à faire | |
+| Configurer l'enregistrement automatique | `env.autosave.config` | F-21 | à faire | |
+| Configurer les raccourcis | `env.shortcuts.config` | F-21 | à faire | |
+| Configurer les chemins | `env.paths.config` | F-21 | à faire | |
+| Gérer les extensions | `env.plugins.manage` | F-21 | à faire | |
+| Vérifier les mises à jour | `env.update.check` | F-21 | à faire | |
+
+## Fenêtre
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Explorateur de données | `window.data.explorer` | F-20 | à faire | |
+| Aller à un élément | `window.goto` | F-20 | à faire | |
+| Enregistrer l'espace de travail | `window.workspace.save` | F-20 | à faire | |
+| Charger un espace de travail | `window.workspace.load` | F-20 | à faire | |
+| Mosaïque des fenêtres | `window.tile` | F-17 | à faire | |
+| Fenêtres en cascade | `window.cascade` | F-17 | à faire | |
+| Fermer toutes les fenêtres | `window.close.all` | F-17 | à faire | |
+| Basculer vers une feuille | `window.switch.sheet` | F-17 | à faire | |
+| Ouvrir la palette de commandes | `window.palette.open` | F-17 | à faire | |
+| Afficher / masquer un panneau | `window.panel.toggle` | F-17 | à faire | |
+
+## Aide
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Ouvrir la documentation | `help.docs.open` | F-17 | à faire | |
+| Afficher les raccourcis | `help.shortcuts.show` | F-17 | à faire | |
+| Démarrer le didacticiel | `help.tutorial.start` | F-17 | à faire | |
+| Rechercher dans l'aide | `help.search` | F-17 | à faire | |
+| Nouveautés de la version | `help.whats.new` | F-17 | à faire | |
+| Ouvrir le journal d'événements | `help.log.open` | F-17 | à faire | |
+| Signaler un problème | `help.report.issue` | F-17 | à faire | |
+| Informations sur la licence | `help.license.info` | F-17 | à faire | |
+| À propos | `help.about` | F-17 | à faire | |
+
+## Raccourcis par défaut
+
+Ces raccourcis sont les valeurs par défaut. Ils sont reconfigurables dans Environnement > Configurer les raccourcis (`env.shortcuts.config`).
+
+| Raccourci | Action |
+|---|---|
+| Ctrl+Z | Annuler (`edit.undo`) |
+| Ctrl+Y | Rétablir (`edit.redo`) |
+| Ctrl+C | Copier (`edit.copy`) |
+| Ctrl+V | Coller (`edit.paste`) |
+| Suppr | Supprimer la sélection (`edit.delete`) |
+| F2 | Renommer l'élément (`edit.rename`) |
+| F3 | Rechercher (`edit.find.replace`) |
+| F5 | Rafraîchir l'affichage (`view.refresh`) |
+| Molette de la souris | Zoom avant / arrière (`view.zoom.in`, `view.zoom.out`) |
+| Clic molette maintenu | Déplacer la vue (`view.pan`) |
+| Espace | Rotation du composant sélectionné (`component.rotate`) |
+| Échap | Quitter l'outil en cours |
+| Ctrl+Shift+P | Ouvrir la palette de commandes (`window.palette.open`) |

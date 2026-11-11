@@ -1,0 +1,210 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.relay.coil_aux", "name": "Bobine de relais auxiliaire", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais", "auxiliaire", "bobine"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_delay_on", "name": "Bobine de relais à retard à l'appel", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais", "retard", "appel", "temporisé"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "polyline", "pts": [[-3.5, 2.2], [-1, 2.2], [1.5, -1.8], [3.5, -1.8]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_delay_off", "name": "Bobine de relais à retard à la chute", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais", "retard", "chute", "temporisé"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "polyline", "pts": [[-3.5, -1.8], [-1, -1.8], [1.5, 2.2], [3.5, 2.2]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_delay_both", "name": "Bobine de relais à retard à l'appel et à la chute", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais", "retard", "appel", "chute"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-1.5, 2]], "text": "T", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_latching", "name": "Bobine de relais à accrochage (bistable)", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["bistable", "accrochage", "relais", "mémoire"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-1.5, 2]], "text": "L", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_impulse", "name": "Bobine de télérupteur (impulsion)", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["télérupteur", "impulsion", "bobine"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "polyline", "pts": [[-3.5, 2], [-2, 2], [-2, -2], [2, -2], [2, 2], [3.5, 2]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_thermal", "name": "Élément chauffant de relais thermique", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "F", "role": "protection", "keywords": ["relais thermique", "bilame", "surcharge", "chauffant"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[0, -10], [0, -6.5], [-3, -5], [3, -3], [-3, -1], [3, 1], [-3, 3], [3, 5], [0, 6.5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_measuring_current", "name": "Bobine de relais de mesure (courant)", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais de mesure", "courant", "surintensité", "I>"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-3.2, 2]], "text": "I>", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_measuring_voltage", "name": "Bobine de relais de mesure (tension)", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais de mesure", "tension", "sous-tension", "U<"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-3.2, 2]], "text": "U<", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_ac", "name": "Bobine de relais en courant alternatif", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["bobine", "alternatif", "AC", "~"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-1.5, 2.4]], "text": "~", "h": 4 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_dc", "name": "Bobine de relais en courant continu", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["bobine", "continu", "DC", "="],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-1.5, 2.4]], "text": "=", "h": 4 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_safety", "name": "Bobine de relais de sécurité", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais de sécurité", "sécurité", "bobine", "safety"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-1.5, 2.4]], "text": "S", "h": 4 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_static_input", "name": "Entrée de relais statique (LED)", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais statique", "entrée", "LED", "diode"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -3]] },
+        { "kind": "line", "pts": [[0, 3], [0, 10]] },
+        { "kind": "polyline", "pts": [[-3, -3], [3, -3], [0, 3], [-3, -3]] },
+        { "kind": "line", "pts": [[-3, 3], [3, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_no", "name": "Contact de relais à fermeture (13-14)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["contact", "relais", "fermeture", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_nc", "name": "Contact de relais à ouverture (11-12)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["contact", "relais", "ouverture", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    }
+  ]
+}

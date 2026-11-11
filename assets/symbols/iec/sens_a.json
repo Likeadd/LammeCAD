@@ -1,0 +1,241 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.sens.prox_inductive_2w", "name": "Détecteur de proximité inductif 2 fils", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["détecteur", "proximité", "inductif", "2 fils"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "arc", "pts": [[0, 0]], "r": 3, "start": 180, "sweep": 180 },
+        { "kind": "line", "pts": [[-4, 0], [4, 0]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.prox_inductive_3w_pnp", "name": "Détecteur inductif 3 fils PNP", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["détecteur", "inductif", "PNP", "3 fils"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "arc", "pts": [[0, 0]], "r": 3, "start": 180, "sweep": 180 },
+        { "kind": "line", "pts": [[-4, 0], [4, 0]] },
+        { "kind": "polyline", "pts": [[-1.5, 3], [1.5, 3], [0, 1.5], [-1.5, 3]], "filled": true },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "BN", "position": [-5, -10], "type": "power", "label": "BN" },
+        { "id": "BU", "position": [5, -10], "type": "power", "label": "BU" },
+        { "id": "BK", "position": [0, 10], "type": "signal", "label": "BK" }
+      ]
+    },
+    {
+      "key": "iec.sens.prox_inductive_3w_npn", "name": "Détecteur inductif 3 fils NPN", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["détecteur", "inductif", "NPN", "3 fils"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "arc", "pts": [[0, 0]], "r": 3, "start": 180, "sweep": 180 },
+        { "kind": "line", "pts": [[-4, 0], [4, 0]] },
+        { "kind": "polyline", "pts": [[-1.5, 1.5], [1.5, 1.5], [0, 3], [-1.5, 1.5]], "filled": true },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "BN", "position": [-5, -10], "type": "power", "label": "BN" },
+        { "id": "BU", "position": [5, -10], "type": "power", "label": "BU" },
+        { "id": "BK", "position": [0, 10], "type": "signal", "label": "BK" }
+      ]
+    },
+    {
+      "key": "iec.sens.prox_capacitive_3w_pnp", "name": "Détecteur capacitif 3 fils PNP", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["détecteur", "capacitif", "PNP", "3 fils"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "line", "pts": [[-4, -1.5], [4, -1.5]] },
+        { "kind": "line", "pts": [[-4, 1.5], [4, 1.5]] },
+        { "kind": "polyline", "pts": [[-1.5, 5], [1.5, 5], [0, 3.5], [-1.5, 5]], "filled": true },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "BN", "position": [-5, -10], "type": "power", "label": "BN" },
+        { "id": "BU", "position": [5, -10], "type": "power", "label": "BU" },
+        { "id": "BK", "position": [0, 10], "type": "signal", "label": "BK" }
+      ]
+    },
+    {
+      "key": "iec.sens.photo_emitter", "name": "Émetteur photoélectrique", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["photoélectrique", "émetteur", "barrage", "optique"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[1.4, -1.4], [5.5, -5.5]] },
+        { "kind": "polyline", "pts": [[3.4, -5.5], [5.5, -5.5], [5.5, -3.4]] },
+        { "kind": "line", "pts": [[-1.4, 1.4], [-5.5, 5.5]] },
+        { "kind": "polyline", "pts": [[-3.4, 5.5], [-5.5, 5.5], [-5.5, 3.4]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.photo_receiver", "name": "Récepteur photoélectrique", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["photoélectrique", "récepteur", "barrage", "optique"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[5.5, -5.5], [2.8, -2.8]] },
+        { "kind": "polyline", "pts": [[2.8, -2.8], [1.6, -2.6], [2.6, -1.6], [2.8, -2.8]], "filled": true },
+        { "kind": "line", "pts": [[-5.5, 5.5], [-2.8, 2.8]] },
+        { "kind": "polyline", "pts": [[-2.8, 2.8], [-1.6, 2.6], [-2.6, 1.6], [-2.8, 2.8]], "filled": true },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.photo_reflex_3w_pnp", "name": "Cellule photoélectrique reflex 3 fils PNP", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["photoélectrique", "reflex", "PNP", "3 fils"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "circle", "pts": [[0, -2.5]], "r": 1.5 },
+        { "kind": "polyline", "pts": [[-1.5, 3], [1.5, 3], [0, 1.5], [-1.5, 3]], "filled": true },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "BN", "position": [-5, -10], "type": "power", "label": "BN" },
+        { "id": "BU", "position": [5, -10], "type": "power", "label": "BU" },
+        { "id": "BK", "position": [0, 10], "type": "signal", "label": "BK" }
+      ]
+    },
+    {
+      "key": "iec.sens.ultrasonic_3w", "name": "Capteur ultrasons 3 fils", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["ultrasons", "distance", "détecteur", "3 fils"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-3, -1.5]], "text": "US", "h": 2.8 },
+        { "kind": "polyline", "pts": [[-1.5, 1.5], [1.5, 1.5], [0, 3], [-1.5, 1.5]], "filled": true },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "BN", "position": [-5, -10], "type": "power", "label": "BN" },
+        { "id": "BU", "position": [5, -10], "type": "power", "label": "BU" },
+        { "id": "BK", "position": [0, 10], "type": "signal", "label": "BK" }
+      ]
+    },
+    {
+      "key": "iec.sens.magnetic_ils_no", "name": "Contact ILS à fermeture (détecteur magnétique)", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["ILS", "reed", "magnétique", "détecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "line", "pts": [[0, -6], [0, -3]] },
+        { "kind": "line", "pts": [[0, 3], [0, 6]] },
+        { "kind": "line", "pts": [[0, 3], [-2.5, -2.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.pressure_switch_no", "name": "Pressostat à fermeture", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["pressostat", "pression", "seuil", "contact"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "text", "pts": [[-8, 3]], "text": "P", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.thermostat_no", "name": "Thermostat à fermeture", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["thermostat", "température", "seuil", "contact"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "text", "pts": [[-8, 3]], "text": "T", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.level_switch_no", "name": "Détecteur de niveau à fermeture", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["niveau", "détecteur", "seuil", "contact"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "text", "pts": [[-8, 3]], "text": "L", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.flow_switch_no", "name": "Détecteur de débit à fermeture", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["débit", "détecteur", "seuil", "contact"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "text", "pts": [[-8, 3]], "text": "Q", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.thermocouple", "name": "Thermocouple", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["thermocouple", "température", "sonde", "mesure"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-5, -10], [-5, -5], [0, 0]] },
+        { "kind": "polyline", "pts": [[5, -10], [5, -5], [0, 0]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 1, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [-5, -10], "type": "signal", "label": "+" },
+        { "id": "-", "position": [5, -10], "type": "signal", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.sens.pt100", "name": "Sonde de température Pt100", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["pt100", "sonde", "température", "platine"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "text", "pts": [[-2, 2.5]], "text": "Pt", "h": 3 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "jic.sen.prox", "name": "Détecteur de proximité inductif (3 fils, PNP)", "standard": "jic", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["proximité", "inductif", "détecteur", "capteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[0, 7.5], [0, 10]] },
+        { "kind": "text", "pts": [[-4.5, -1.3]], "text": "PROX", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [-5, -10], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, -10], "type": "power", "label": "-" },
+        { "id": "S", "position": [0, 10], "type": "signal", "label": "S" }
+      ]
+    },
+    {
+      "key": "jic.sen.photo", "name": "Cellule photoélectrique (3 fils)", "standard": "jic", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["photoélectrique", "cellule", "optique", "capteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[0, 7.5], [0, 10]] },
+        { "kind": "text", "pts": [[-4.5, -1.3]], "text": "PHOTO", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [-5, -10], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, -10], "type": "power", "label": "-" },
+        { "id": "S", "position": [0, 10], "type": "signal", "label": "S" }
+      ]
+    },
+    {
+      "key": "jic.sen.pressure", "name": "Pressostat (contact NO)", "standard": "jic", "category": "Capteurs",
+      "functionLetter": "B", "role": "contactNo", "keywords": ["pressostat", "pression", "membrane", "contact"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-4.5, 0], [-2.5, 0]] },
+        { "kind": "circle", "pts": [[-7, 0]], "r": 2.5 },
+        { "kind": "text", "pts": [[-7.5, -7]], "text": "P", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "jic.sen.thermostat", "name": "Thermostat (contact NF, bilame)", "standard": "jic", "category": "Capteurs",
+      "functionLetter": "B", "role": "contactNc", "keywords": ["thermostat", "température", "bilame", "nf"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "polyline", "pts": [[2.5, 0], [4, -2], [6, 2], [7.5, -2], [9, 0]] },
+        { "kind": "text", "pts": [[4.5, -8.5]], "text": "T°", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "jic.sen.level", "name": "Détecteur de niveau à flotteur (NO)", "standard": "jic", "category": "Capteurs",
+      "functionLetter": "B", "role": "contactNo", "keywords": ["niveau", "flotteur", "détecteur", "cuve"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[-2.5, 0], [-6, -1], [-6, -5]] },
+        { "kind": "circle", "pts": [[-6, -7.5]], "r": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "jic.ctl.pb_no", "name": "Bouton poussoir marche (NO, vert)", "standard": "jic", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["bouton", "marche", "start", "vert"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-7, 0], [-2.5, 0]] },
+        { "kind": "line", "pts": [[-7, -3], [-7, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "3", "position": [0, -10], "type": "control", "label": "3" },
+        { "id": "4", "position": [0, 10], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "jic.ctl.pb_nc", "name": "Bouton poussoir arrêt (NF, rouge)", "standard": "jic", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["bouton", "arrêt", "stop", "rouge"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "line", "pts": [[2.5, 0], [7, 0]] },
+        { "kind": "line", "pts": [[7, -3], [7, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "jic.ctl.estop", "name": "Arrêt d'urgence coup de poing (NF)", "standard": "jic", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["arrêt d'urgence", "coup de poing", "nf", "sécurité"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "line", "pts": [[2.5, 0], [5.5, 0]] },
+        { "kind": "circle", "pts": [[8, 0]], "r": 2.5, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "jic.ctl.pb_lit", "name": "Bouton lumineux (NO, lampe intégrée)", "standard": "jic", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["bouton", "lumineux", "lampe", "voyant"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-7, 0], [-2.5, 0]] },
+        { "kind": "line", "pts": [[-7, -3], [-7, 3]] },
+        { "kind": "circle", "pts": [[6, 0]], "r": 2 }
+      ],
+      "connectionPoints": [
+        { "id": "3", "position": [0, -10], "type": "control", "label": "3" },
+        { "id": "4", "position": [0, 10], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "jic.ctl.sel_2p", "name": "Sélecteur 2 positions maintenu (NO)", "standard": "jic", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["sélecteur", "2 positions", "maintenu", "commutateur"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-2.5, 0], [-7, -3.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "jic.ctl.sel_3p", "name": "Sélecteur 3 positions maintenu", "standard": "jic", "category": "Commande",
+      "functionLetter": "S", "role": "contactCo", "keywords": ["sélecteur", "3 positions", "maintenu", "commutateur"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -3]] },
+        { "kind": "line", "pts": [[0, -3], [-5, 5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [-5, 10], "type": "control", "label": "2" },
+        { "id": "3", "position": [5, 10], "type": "control", "label": "3" }
+      ]
+    },
+    {
+      "key": "jic.ctl.lim_no", "name": "Fin de course à galet (NO)", "standard": "jic", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["fin de course", "galet", "détecteur", "position"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[-10, -6], [-6, -6], [-2.5, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "jic.ctl.lim_nc", "name": "Fin de course à galet (NF)", "standard": "jic", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["fin de course", "galet", "nf", "position"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "polyline", "pts": [[10, -6], [6, -6], [1.8, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    },
+    {
+      "key": "jic.ctl.cr_no", "name": "Contact relais de commande CR (NO)", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["relais", "CR", "contact", "fermeture"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "jic.ctl.cr_nc", "name": "Contact relais de commande CR (NF)", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["relais", "CR", "contact", "ouverture"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    },
+    {
+      "key": "jic.ctl.coil_cr", "name": "Bobine relais de commande CR", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "coil", "keywords": ["bobine", "relais", "CR", "commande"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-3.4, -1.3]], "text": "CR", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "jic.ctl.coil_m", "name": "Bobine contacteur M", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "coil", "keywords": ["bobine", "contacteur", "M", "coil"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-1.2, -1.3]], "text": "M", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "jic.ctl.coil_tr", "name": "Bobine temporisateur TR", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "coil", "keywords": ["bobine", "temporisateur", "TR", "retard"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-3.4, -1.3]], "text": "TR", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "jic.ctl.coil_sol", "name": "Bobine électrovanne SOL", "standard": "jic", "category": "Commande",
+      "functionLetter": "Y", "role": "coil", "keywords": ["bobine", "électrovanne", "SOL", "solénoïde"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-3.8, -1.1]], "text": "SOL", "h": 2.2 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "jic.ctl.m_no", "name": "Contact auxiliaire M (NO)", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["contacteur", "auxiliaire", "M", "fermeture"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    }
+  ]
+}

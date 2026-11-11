@@ -1,0 +1,254 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "jic.pwr.motor_dc", "name": "Moteur à courant continu", "standard": "jic", "category": "Puissance",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "continu", "DC", "motor"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -15], [5, -7.5]] },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-3.5, 5]], "text": "DC", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [-5, -15], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, -15], "type": "power", "label": "-" }
+      ]
+    },
+    {
+      "key": "jic.pwr.motor_brake", "name": "Moteur triphasé avec frein", "standard": "jic", "category": "Puissance",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "frein", "triphasé", "brake"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[5, -15], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 15]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 15]] },
+        { "kind": "rect", "pts": [[-7, 11], [7, 12.5]] },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.2, 6]], "text": "3~", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-5, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [5, -15], "type": "power", "label": "W" },
+        { "id": "B1", "position": [-5, 15], "type": "control", "label": "B1" },
+        { "id": "B2", "position": [5, 15], "type": "control", "label": "B2" }
+      ]
+    },
+    {
+      "key": "jic.pwr.starter_combo", "name": "Démarreur combiné (contacteur et protection)", "standard": "jic", "category": "Puissance",
+      "functionLetter": "K", "role": "generic", "keywords": ["démarreur", "combiné", "DOL", "moteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -10], [10, 10]] },
+        { "kind": "line", "pts": [[-10, -15], [-10, -10]] },
+        { "kind": "line", "pts": [[0, -15], [0, -10]] },
+        { "kind": "line", "pts": [[10, -15], [10, -10]] },
+        { "kind": "line", "pts": [[-10, 10], [-10, 15]] },
+        { "kind": "line", "pts": [[0, 10], [0, 15]] },
+        { "kind": "line", "pts": [[10, 10], [10, 15]] },
+        { "kind": "text", "pts": [[-4, -1.3]], "text": "DOL", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -15], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -15], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -15], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-10, 15], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 15], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [10, 15], "type": "power", "label": "T3" }
+      ]
+    },
+    {
+      "key": "jic.pwr.vfd", "name": "Variateur de fréquence (VFD)", "standard": "jic", "category": "Puissance",
+      "functionLetter": "V", "role": "generic", "keywords": ["variateur", "VFD", "fréquence", "drive"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-12.5, -10], [12.5, 10]] },
+        { "kind": "line", "pts": [[-10, -15], [-10, -10]] },
+        { "kind": "line", "pts": [[0, -15], [0, -10]] },
+        { "kind": "line", "pts": [[10, -15], [10, -10]] },
+        { "kind": "line", "pts": [[-10, 10], [-10, 15]] },
+        { "kind": "line", "pts": [[0, 10], [0, 15]] },
+        { "kind": "line", "pts": [[10, 10], [10, 15]] },
+        { "kind": "text", "pts": [[-4, -6]], "text": "VFD", "h": 2.6 },
+        { "kind": "polyline", "pts": [[-8, 4], [-6, 1], [-4, 4], [-2, 1], [0, 4], [2, 1], [4, 4], [6, 1], [8, 4]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -15], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -15], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -15], "type": "power", "label": "L3" },
+        { "id": "U", "position": [-10, 15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, 15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, 15], "type": "power", "label": "W" }
+      ]
+    },
+    {
+      "key": "jic.pwr.heater", "name": "Résistance chauffante", "standard": "jic", "category": "Puissance",
+      "functionLetter": "R", "role": "load", "keywords": ["résistance", "chauffante", "chauffage", "heater"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "line", "pts": [[4, -3], [6.5, -5.5]] },
+        { "kind": "line", "pts": [[4, 1], [6.5, -1.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "jic.pwr.psu_24vdc", "name": "Alimentation 24 VDC", "standard": "jic", "category": "Puissance",
+      "functionLetter": "G", "role": "source", "keywords": ["alimentation", "24 VDC", "24V", "source"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] },
+        { "kind": "text", "pts": [[-5, -1.3]], "text": "24VDC", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "L", "position": [-5, -10], "type": "power", "label": "L" },
+        { "id": "N", "position": [5, -10], "type": "power", "label": "N" },
+        { "id": "+", "position": [-5, 10], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, 10], "type": "power", "label": "-" }
+      ]
+    },
+    {
+      "key": "jic.pwr.ground", "name": "Prise de terre (masse)", "standard": "jic", "category": "Puissance",
+      "functionLetter": "", "role": "earth", "keywords": ["terre", "masse", "prise de terre", "PE"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2]] },
+        { "kind": "line", "pts": [[-5, -2], [5, -2]] },
+        { "kind": "line", "pts": [[-3.5, 0.5], [3.5, 0.5]] },
+        { "kind": "line", "pts": [[-2, 3], [2, 3]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -10], "type": "earth", "label": "PE" } ]
+    },
+    {
+      "key": "jic.pwr.terminal", "name": "Borne de raccordement", "standard": "jic", "category": "Puissance",
+      "functionLetter": "X", "role": "terminal", "keywords": ["borne", "raccordement", "terminal"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 2.5 },
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2"] } ]
+    },
+    {
+      "key": "jic.pwr.terminal_block", "name": "Bornier à 4 positions", "standard": "jic", "category": "Puissance",
+      "functionLetter": "X", "role": "terminal", "keywords": ["bornier", "borne", "répartiteur", "terminal block"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -5], [10, 5]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -5]] }, { "kind": "line", "pts": [[-2.5, -10], [-2.5, -5]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -5]] }, { "kind": "line", "pts": [[7.5, -10], [7.5, -5]] },
+        { "kind": "line", "pts": [[-7.5, 5], [-7.5, 10]] }, { "kind": "line", "pts": [[-2.5, 5], [-2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, 5], [2.5, 10]] }, { "kind": "line", "pts": [[7.5, 5], [7.5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-7.5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-2.5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [2.5, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [7.5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [-7.5, 10], "type": "any", "label": "5" },
+        { "id": "6", "position": [-2.5, 10], "type": "any", "label": "6" },
+        { "id": "7", "position": [2.5, 10], "type": "any", "label": "7" },
+        { "id": "8", "position": [7.5, 10], "type": "any", "label": "8" }
+      ],
+      "internalLinks": [
+        { "pins": ["1", "5"] }, { "pins": ["2", "6"] }, { "pins": ["3", "7"] }, { "pins": ["4", "8"] }
+      ]
+    },
+    {
+      "key": "jic.sig.pilot_red", "name": "Voyant de signalisation rouge (R)", "standard": "jic", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["voyant", "rouge", "signalisation", "pilot light"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.6]], "text": "R", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "jic.sig.pilot_green", "name": "Voyant de signalisation vert (G)", "standard": "jic", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["voyant", "vert", "signalisation", "pilot light"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.6]], "text": "G", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "jic.sig.pilot_amber", "name": "Voyant de signalisation ambre (A)", "standard": "jic", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["voyant", "ambre", "orange", "pilot light"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.6]], "text": "A", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "jic.sig.pilot_blue", "name": "Voyant de signalisation bleu (B)", "standard": "jic", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["voyant", "bleu", "signalisation", "pilot light"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.6]], "text": "B", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "jic.sig.pilot_white", "name": "Voyant de signalisation blanc (W)", "standard": "jic", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["voyant", "blanc", "signalisation", "pilot light"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "text", "pts": [[-1.8, 1.6]], "text": "W", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "jic.sig.horn", "name": "Avertisseur sonore (klaxon)", "standard": "jic", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["avertisseur", "klaxon", "sonore", "alarme"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-4, -2], [0, -4], [0, 4], [-4, 2], [-4, -2]] },
+        { "kind": "line", "pts": [[2.5, -2.5], [4.5, -4]] },
+        { "kind": "line", "pts": [[2.5, 2.5], [4.5, 4]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    }
+  ]
+}

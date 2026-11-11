@@ -1,0 +1,159 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.sld.coupler", "name": "Coupleur (disjoncteur de couplage)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "Q", "role": "protection", "keywords": ["coupleur", "couplage", "disjoncteur"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [-4, 0]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "line", "pts": [[4, 0], [10, 0]] },
+        { "kind": "line", "pts": [[-2.5, 2.5], [2.5, -2.5]] },
+        { "kind": "line", "pts": [[-8, 1], [-6, -1]] },
+        { "kind": "text", "pts": [[-7, -3]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, 0], "type": "power", "label": "1" },
+        { "id": "2", "position": [10, 0], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.source_changeover", "name": "Inverseur de sources", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "Q", "role": "generic", "keywords": ["inverseur", "sources", "ATS"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 10], [0, 3]] },
+        { "kind": "line", "pts": [[0, 3], [-4, -4]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "I" },
+        { "id": "2", "position": [5, -10], "type": "power", "label": "II" },
+        { "id": "3", "position": [0, 10], "type": "power", "label": "OUT" }
+      ]
+    },
+    {
+      "key": "iec.sld.switchboard_frame", "name": "Tableau électrique (cadre repérable)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "generic", "keywords": ["tableau", "TGBT", "cadre"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -20], [30, 20]] },
+        { "kind": "text", "pts": [[-27, -16]], "text": "TGBT", "h": 4 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -20], "type": "any", "label": "IN" },
+        { "id": "2", "position": [0, 20], "type": "any", "label": "OUT" }
+      ]
+    },
+    {
+      "key": "iec.sld.cell_hv_switch", "name": "Cellule HTA interrupteur", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "Q", "role": "protection", "keywords": ["cellule HTA", "interrupteur", "HTA"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-8, -10], [8, 10]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, -5], [-4, 2]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-6, -6]], "text": "HTA", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.cell_hv_breaker", "name": "Cellule HTA disjoncteur", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "Q", "role": "protection", "keywords": ["cellule HTA", "disjoncteur", "HTA"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-8, -10], [8, 10]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "line", "pts": [[-2.5, 2.5], [2.5, -2.5]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "text", "pts": [[-6, -6]], "text": "HTA", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.cell_hv_earth_switch", "name": "Cellule HTA sectionneur de terre", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "Q", "role": "protection", "keywords": ["cellule HTA", "sectionneur de terre", "mise à la terre"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-8, -10], [8, 10]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, -5], [-4, 1]] },
+        { "kind": "line", "pts": [[-4, 6], [4, 6]] },
+        { "kind": "line", "pts": [[-2.5, 8], [2.5, 8]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "text", "pts": [[-6, -6]], "text": "HTA", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "earth", "label": "PE" }
+      ]
+    },
+    {
+      "key": "iec.sld.breaker_withdrawable", "name": "Disjoncteur débrochable tripolaire", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "Q", "role": "protection", "keywords": ["débrochable", "disjoncteur", "tripolaire"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-4, -5], [4, 5]] },
+        { "kind": "line", "pts": [[-2.5, 2.5], [2.5, -2.5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -7.5], [4, -7.5]] },
+        { "kind": "line", "pts": [[-4, 7.5], [4, 7.5]] },
+        { "kind": "text", "pts": [[5, -6]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.earth_tn", "name": "Mise à la terre régime TN (PEN)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "earth", "keywords": ["terre", "régime TN", "PEN"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, 0]] },
+        { "kind": "rect", "pts": [[-5, 0], [5, 2.5]], "filled": true },
+        { "kind": "text", "pts": [[6, -1]], "text": "TN", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "earth", "label": "PEN" }
+      ]
+    },
+    {
+      "key": "iec.sld.earth_it", "name": "Mise à la terre régime IT (impédance)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "earth", "keywords": ["terre", "régime IT", "impédance"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "rect", "pts": [[-2.5, -6], [2.5, -3]] },
+        { "kind": "line", "pts": [[0, -3], [0, 0]] },
+        { "kind": "line", "pts": [[-5, 0], [5, 0]] },
+        { "kind": "line", "pts": [[-3.5, 2.5], [3.5, 2.5]] },
+        { "kind": "line", "pts": [[-2, 5], [2, 5]] },
+        { "kind": "text", "pts": [[6, -1]], "text": "IT", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "earth", "label": "PE" }
+      ]
+    },
+    {
+      "key": "iec.sld.junction_node", "name": "Point de jonction de câbles", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "generic", "keywords": ["jonction", "nœud", "dérivation"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, 0]] },
+        { "kind": "line", "pts": [[0, 0], [0, 10]] },
+        { "kind": "line", "pts": [[-10, 0], [0, 0]] },
+        { "kind": "line", "pts": [[0, 0], [10, 0]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 1, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "" },
+        { "id": "2", "position": [10, 0], "type": "any", "label": "" },
+        { "id": "3", "position": [0, 10], "type": "any", "label": "" },
+        { "id": "4", "position": [-10, 0], "type": "any", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2", "3", "4"] } ]
+    }
+  ]
+}

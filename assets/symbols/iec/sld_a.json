@@ -1,0 +1,234 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.sld.busbar_h_20", "name": "Jeu de barres horizontal 20 mm", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "generic", "keywords": ["jeu de barres", "barre", "busbar"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [10, 0]], "w": 0.7 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, 0], "type": "bus", "label": "" },
+        { "id": "2", "position": [0, 0], "type": "bus", "label": "" },
+        { "id": "3", "position": [10, 0], "type": "bus", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2", "3"] } ]
+    },
+    {
+      "key": "iec.sld.busbar_h_40", "name": "Jeu de barres horizontal 40 mm", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "generic", "keywords": ["jeu de barres", "barre", "busbar"],
+      "primitives": [
+        { "kind": "line", "pts": [[-20, 0], [20, 0]], "w": 0.7 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-20, 0], "type": "bus", "label": "" },
+        { "id": "2", "position": [-10, 0], "type": "bus", "label": "" },
+        { "id": "3", "position": [0, 0], "type": "bus", "label": "" },
+        { "id": "4", "position": [10, 0], "type": "bus", "label": "" },
+        { "id": "5", "position": [20, 0], "type": "bus", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2", "3", "4", "5"] } ]
+    },
+    {
+      "key": "iec.sld.busbar_h_60", "name": "Jeu de barres horizontal 60 mm", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "generic", "keywords": ["jeu de barres", "barre", "busbar"],
+      "primitives": [
+        { "kind": "line", "pts": [[-30, 0], [30, 0]], "w": 0.7 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-30, 0], "type": "bus", "label": "" },
+        { "id": "2", "position": [-20, 0], "type": "bus", "label": "" },
+        { "id": "3", "position": [-10, 0], "type": "bus", "label": "" },
+        { "id": "4", "position": [0, 0], "type": "bus", "label": "" },
+        { "id": "5", "position": [10, 0], "type": "bus", "label": "" },
+        { "id": "6", "position": [20, 0], "type": "bus", "label": "" },
+        { "id": "7", "position": [30, 0], "type": "bus", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2", "3", "4", "5", "6", "7"] } ]
+    },
+    {
+      "key": "iec.sld.busbar_v_40", "name": "Jeu de barres vertical 40 mm", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "generic", "keywords": ["jeu de barres", "barre verticale", "busbar"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -20], [0, 20]], "w": 0.7 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -20], "type": "bus", "label": "" },
+        { "id": "2", "position": [0, -10], "type": "bus", "label": "" },
+        { "id": "3", "position": [0, 0], "type": "bus", "label": "" },
+        { "id": "4", "position": [0, 10], "type": "bus", "label": "" },
+        { "id": "5", "position": [0, 20], "type": "bus", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2", "3", "4", "5"] } ]
+    },
+    {
+      "key": "iec.sld.busbar_v_60", "name": "Jeu de barres vertical 60 mm", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "generic", "keywords": ["jeu de barres", "barre verticale", "busbar"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -30], [0, 30]], "w": 0.7 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -30], "type": "bus", "label": "" },
+        { "id": "2", "position": [0, -20], "type": "bus", "label": "" },
+        { "id": "3", "position": [0, -10], "type": "bus", "label": "" },
+        { "id": "4", "position": [0, 0], "type": "bus", "label": "" },
+        { "id": "5", "position": [0, 10], "type": "bus", "label": "" },
+        { "id": "6", "position": [0, 20], "type": "bus", "label": "" },
+        { "id": "7", "position": [0, 30], "type": "bus", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2", "3", "4", "5", "6", "7"] } ]
+    },
+    {
+      "key": "iec.sld.busbar_tee", "name": "Jonction en T de jeu de barres", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "generic", "keywords": ["jonction", "T", "jeu de barres"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [10, 0]], "w": 0.7 },
+        { "kind": "line", "pts": [[0, 0], [0, 10]], "w": 0.7 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, 0], "type": "bus", "label": "" },
+        { "id": "2", "position": [10, 0], "type": "bus", "label": "" },
+        { "id": "3", "position": [0, 10], "type": "bus", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2", "3"] } ]
+    },
+    {
+      "key": "iec.sld.feeder_breaker", "name": "Départ disjoncteur tripolaire", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "départ", "tripolaire"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-4, -5], [4, 5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-2.5, 2.5], [2.5, -2.5]] },
+        { "kind": "line", "pts": [[-1.5, -6], [1.5, -9]] },
+        { "kind": "text", "pts": [[2.5, -7]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.feeder_switch_disconnector", "name": "Interrupteur-sectionneur tripolaire", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "Q", "role": "protection", "keywords": ["interrupteur", "sectionneur", "tripolaire"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, -4], [-4, 3]] },
+        { "kind": "line", "pts": [[0, 3], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -5.5], [1.5, -8.5]] },
+        { "kind": "text", "pts": [[2.5, -6.5]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.fuse_3p", "name": "Fusibles tripolaires", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "F", "role": "protection", "keywords": ["fusible", "fusibles", "tripolaire"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-2.5, -5], [2.5, 5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -6], [1.5, -9]] },
+        { "kind": "text", "pts": [[2.5, -7]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.contactor_3p", "name": "Contacteur tripolaire", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "K", "role": "generic", "keywords": ["contacteur", "tripolaire", "puissance"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-5, -5], [5, 5]] },
+        { "kind": "text", "pts": [[-1.8, 2]], "text": "K", "h": 4 },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -6], [1.5, -9]] },
+        { "kind": "text", "pts": [[2.5, -7]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.thermal_relay_3p", "name": "Relais thermique tripolaire", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "F", "role": "protection", "keywords": ["relais thermique", "surcharge", "tripolaire"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-5, -5], [5, 5]] },
+        { "kind": "polyline", "pts": [[-3, -2.5], [-1.5, 2.5], [0, -2.5], [1.5, 2.5], [3, -2.5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -6], [1.5, -9]] },
+        { "kind": "text", "pts": [[2.5, -7]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.transformer_hv_bt", "name": "Transformateur HTA/BT", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "HTA", "BT"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -8]] },
+        { "kind": "circle", "pts": [[0, -4]], "r": 4 },
+        { "kind": "circle", "pts": [[0, 4]], "r": 4 },
+        { "kind": "line", "pts": [[0, 8], [0, 10]] },
+        { "kind": "text", "pts": [[6, -4]], "text": "HT", "h": 2.5 },
+        { "kind": "text", "pts": [[6, 4]], "text": "BT", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "HT", "position": [0, -10], "type": "power", "label": "HT" },
+        { "id": "BT", "position": [0, 10], "type": "power", "label": "BT" }
+      ]
+    },
+    {
+      "key": "iec.sld.generator_set", "name": "Groupe électrogène", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "G", "role": "source", "keywords": ["groupe électrogène", "générateur", "secours"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -8]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 8 },
+        { "kind": "text", "pts": [[-2, 2]], "text": "G", "h": 4 },
+        { "kind": "line", "pts": [[0, 8], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.ups", "name": "Onduleur (ASI)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "G", "role": "source", "keywords": ["onduleur", "ASI", "UPS"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "rect", "pts": [[-8, -6], [8, 6]] },
+        { "kind": "text", "pts": [[-4, 1]], "text": "ASI", "h": 3.5 },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.capacitor_bank", "name": "Batterie de condensateurs", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "C", "role": "generic", "keywords": ["condensateurs", "compensation", "batterie"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[-5, -2.5], [5, -2.5]] },
+        { "kind": "line", "pts": [[-5, 2.5], [5, 2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -4.5], [1.5, -7.5]] },
+        { "kind": "text", "pts": [[2.5, -5.5]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    }
+  ]
+}

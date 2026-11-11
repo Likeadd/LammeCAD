@@ -1,0 +1,188 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.nfc.outlet_2pt", "name": "Prise de courant 2P+T (simple)", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "2p+t", "socket"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.outlet_double", "name": "Prise de courant double 2P+T", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "double", "2p+t"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] },
+        { "kind": "text", "pts": [[-1.1, 2.4]], "text": "2", "h": 2.5 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.outlet_20a", "name": "Prise de courant 20 A", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "20 a", "socket"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] },
+        { "kind": "text", "pts": [[4, 1]], "text": "20 A", "h": 2.5 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.outlet_32a", "name": "Prise de courant 32 A", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "32 a", "cuisson"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] },
+        { "kind": "text", "pts": [[4, 1]], "text": "32 A", "h": 2.5 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.outlet_specialized", "name": "Prise spécialisée", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "spécialisée", "dédiée"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] },
+        { "kind": "text", "pts": [[4, 1]], "text": "SP", "h": 2.5 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.outlet_controlled", "name": "Prise commandée", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "commandée", "interrupteur"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] },
+        { "kind": "text", "pts": [[4, 1]], "text": "CMD", "h": 2.5 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.outlet_waterproof", "name": "Prise étanche IP44", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "étanche", "ip44"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] },
+        { "kind": "text", "pts": [[4, 1]], "text": "IP44", "h": 2.5 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.outlet_tv", "name": "Prise TV", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "tv", "antenne"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "rect", "pts": [[-3, -3], [3, 3]] },
+        { "kind": "text", "pts": [[-1.8, 1.2]], "text": "TV", "h": 2.2 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.socket_rj45", "name": "Prise RJ45 (données)", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["rj45", "prise", "réseau", "ethernet"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-3.2, 1.2]], "text": "RJ45", "h": 2.2 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.socket_phone", "name": "Prise téléphone (TEL)", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "", "role": "load", "keywords": ["prise", "téléphone", "tel"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2.6, 1.2]], "text": "TEL", "h": 2.2 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.switch_simple", "name": "Interrupteur simple allumage", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["interrupteur", "simple", "allumage"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 5]] },
+        { "kind": "line", "pts": [[0, -2.5], [-2.5, 1.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.switch_double", "name": "Interrupteur double (deux directions)", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "generic", "keywords": ["interrupteur", "double", "deux"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -5], [-5, -2.5]] },
+        { "kind": "line", "pts": [[-5, 2.5], [-5, 5]] },
+        { "kind": "line", "pts": [[-5, -2.5], [-7.5, 1.5]] },
+        { "kind": "line", "pts": [[5, -5], [5, -2.5]] },
+        { "kind": "line", "pts": [[5, 2.5], [5, 5]] },
+        { "kind": "line", "pts": [[5, -2.5], [2.5, 1.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [-5, 5], "type": "control", "label": "2" },
+        { "id": "3", "position": [5, -5], "type": "control", "label": "3" },
+        { "id": "4", "position": [5, 5], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.nfc.switch_two_way", "name": "Interrupteur va-et-vient", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "contactCo", "keywords": ["va-et-vient", "interrupteur", "deux points"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -5], [-5, -2.5]] },
+        { "kind": "line", "pts": [[5, -5], [5, -2.5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [-5, -2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [5, -5], "type": "control", "label": "2" },
+        { "id": "3", "position": [0, 5], "type": "control", "label": "3" }
+      ]
+    },
+    {
+      "key": "iec.nfc.switch_crossover", "name": "Permutateur (inverseur à 2 directions)", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "generic", "keywords": ["permutateur", "inverseur", "commutateur"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -5], [-5, -2.5]] },
+        { "kind": "line", "pts": [[5, -5], [5, -2.5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 2.5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 2.5]] },
+        { "kind": "line", "pts": [[-5, -2.5], [5, 2.5]] },
+        { "kind": "line", "pts": [[5, -2.5], [-5, 2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [5, -5], "type": "control", "label": "2" },
+        { "id": "3", "position": [-5, 5], "type": "control", "label": "3" },
+        { "id": "4", "position": [5, 5], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.nfc.pushbutton_plan", "name": "Bouton poussoir (plan)", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["poussoir", "bouton", "commande"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -2]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 2 },
+        { "kind": "line", "pts": [[0, 2], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "control", "label": "2" }
+      ]
+    }
+  ]
+}

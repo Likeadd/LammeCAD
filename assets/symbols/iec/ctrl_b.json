@@ -1,0 +1,244 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.ctrl.foot_pedal", "name": "Pédale à contact (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["pédale", "pied", "commande", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-2.1, 0], [-9, 0]] },
+        { "kind": "rect", "pts": [[-12.5, -1.5], [-9, 1.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.pull_cord", "name": "Commande à tirette (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["tirette", "câble", "arrêt", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-2.1, 0], [-11, 0]] },
+        { "kind": "circle", "pts": [[-12.5, 0]], "r": 1.5 },
+        { "kind": "line", "pts": [[-12.5, -1.5], [-12.5, -6]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.limit_no", "name": "Fin de course à tige (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["fin de course", "tige", "position", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-10, 0], [-2.1, 0]] },
+        { "kind": "line", "pts": [[-10, -3.5], [-10, 3.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.limit_nc", "name": "Fin de course à tige (NF)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["fin de course", "tige", "position", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -4]] },
+        { "kind": "line", "pts": [[10, 0], [2.2, 0]] },
+        { "kind": "line", "pts": [[10, -3.5], [10, 3.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.limit_nono_nc", "name": "Fin de course double (NO + NF)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["fin de course", "NO", "NF", "double"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[-5, 5], [-9, -4.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[5, 5], [9, -4]] },
+        { "kind": "line", "pts": [[-7.1, 0], [7.2, 0]] },
+        { "kind": "line", "pts": [[0, -14], [0, 0]] },
+        { "kind": "line", "pts": [[-4, -14], [4, -14]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [-5, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [-5, 10], "type": "control", "label": "14" },
+        { "id": "21", "position": [5, -10], "type": "control", "label": "21" },
+        { "id": "22", "position": [5, 10], "type": "control", "label": "22" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.limit_roller", "name": "Fin de course à galet (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["fin de course", "galet", "roulette", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-2.1, 0], [-9.3, -4.8]] },
+        { "kind": "circle", "pts": [[-10.2, -6]], "r": 1.5 }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.limit_lever", "name": "Fin de course à levier (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["fin de course", "levier", "bras", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[-2.1, 0], [-6.5, 0], [-9.5, -4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.float_switch", "name": "Interrupteur à flotteur (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["flotteur", "niveau", "liquide", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "circle", "pts": [[-9, -5]], "r": 2 },
+        { "kind": "line", "pts": [[-7.2, -4.5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-14, 3.5], [-6, 3.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.reset_button", "name": "Bouton de réarmement (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["réarmement", "reset", "réarme", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-10, 0], [-2.1, 0]] },
+        { "kind": "rect", "pts": [[-12.5, -2.5], [-10, 2.5]] },
+        { "kind": "text", "pts": [[-9, -6]], "text": "R", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.button_box", "name": "Boîte à deux boutons", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["boîte", "boutons", "poste", "coffret"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] },
+        { "kind": "circle", "pts": [[-3.5, 0]], "r": 1.5 },
+        { "kind": "circle", "pts": [[3.5, 0]], "r": 1.5 }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [-5, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [-5, 10], "type": "control", "label": "14" },
+        { "id": "21", "position": [5, -10], "type": "control", "label": "21" },
+        { "id": "22", "position": [5, 10], "type": "control", "label": "22" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.timer_contact", "name": "Contact temporisé (minuterie NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["minuterie", "temporisé", "retard", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "circle", "pts": [[-7, -6]], "r": 3 },
+        { "kind": "line", "pts": [[-7, -6], [-7, -8]] },
+        { "kind": "line", "pts": [[-7, -6], [-5, -6]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.clock", "name": "Horloge programmable", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["horloge", "programmateur", "temps"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, 0], [0, -3]] },
+        { "kind": "line", "pts": [[0, 0], [2, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.door_switch", "name": "Interrupteur de porte (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["porte", "sécurité", "portillon", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-12.5, -7], [-9, 5]] },
+        { "kind": "line", "pts": [[-9, 1], [-2.1, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.pb_guard", "name": "Bouton protégé contre les appuis (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["bouton", "protégé", "capot", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-10, 0], [-2.1, 0]] },
+        { "kind": "rect", "pts": [[-12.5, -2.5], [-10, 2.5]] },
+        { "kind": "polyline", "pts": [[-6, -7], [-14, -7], [-14, 7], [-6, 7]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.enable_switch", "name": "Commutateur d'homme mort 3 positions", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["homme mort", "validation", "sécurité", "3 positions"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[-2.1, 0], [-8, 0], [-10, -4]] },
+        { "kind": "line", "pts": [[-8, -2], [-8, 2]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.ctrl.led", "name": "Voyant à LED", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["voyant", "LED", "diode", "signal"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "polyline", "pts": [[-2, -2], [2, -2], [0, 2], [-2, -2]] },
+        { "kind": "line", "pts": [[-2.5, 2.5], [2.5, 2.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.lamp_flash", "name": "Voyant clignotant", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["voyant", "clignotant", "flash", "signal"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "polyline", "pts": [[-2.5, -3], [0.5, -0.5], [-0.5, 0.5], [2.5, 3]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.lamp_neon", "name": "Voyant néon", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["voyant", "néon", "présence tension"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "arc", "pts": [[0, 0]], "r": 2.5, "start": 90, "sweep": 180 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.beacon", "name": "Feu à éclats", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["feu", "éclats", "gyrophare", "balise"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[6, -2], [9, -3]] },
+        { "kind": "line", "pts": [[6, 2], [9, 3]] },
+        { "kind": "line", "pts": [[-6, -2], [-9, -3]] },
+        { "kind": "line", "pts": [[-6, 2], [-9, 3]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.horn", "name": "Avertisseur sonore", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["avertisseur", "klaxon", "sonore", "alarme"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-5, -2.5], [-2, -2.5], [2.5, -6], [2.5, 6], [-2, 2.5], [-5, 2.5], [-5, -2.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.siren", "name": "Sirène", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["sirène", "alarme", "sonore", "évacuation"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[-5, 0], [5, 0]] },
+        { "kind": "polyline", "pts": [[7, -3], [9, 0], [7, 3]] },
+        { "kind": "polyline", "pts": [[-7, -3], [-9, 0], [-7, 3]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.buzzer", "name": "Ronfleur", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["ronfleur", "buzzer", "signal sonore"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "polyline", "pts": [[-3, 0], [-1.5, -1.5], [0, 0], [1.5, 1.5], [3, 0]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.bell", "name": "Sonnerie (cloche)", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "H", "role": "indicator", "keywords": ["sonnerie", "cloche", "timbre", "appel"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-4, 3], [-4, -1], [-2, -4], [2, -4], [4, -1], [4, 3], [-4, 3]] },
+        { "kind": "line", "pts": [[-5.5, 3], [5.5, 3]] },
+        { "kind": "circle", "pts": [[0, 5]], "r": 1 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.counter", "name": "Compteur d'impulsions", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "P", "role": "generic", "keywords": ["compteur", "impulsions", "comptage"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -5], [7.5, 5]] },
+        { "kind": "text", "pts": [[-4, -1.5]], "text": "000", "h": 3.5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.hour_counter", "name": "Compteur horaire", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "P", "role": "generic", "keywords": ["compteur", "horaire", "heures de marche"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -5], [7.5, 5]] },
+        { "kind": "text", "pts": [[-6, -1.5]], "text": "0000 h", "h": 3 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.display", "name": "Afficheur numérique", "standard": "iec", "category": "Signalisation",
+      "functionLetter": "P", "role": "indicator", "keywords": ["afficheur", "affichage", "digital", "valeur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -6], [10, 6]] },
+        { "kind": "text", "pts": [[-6.5, -2.5]], "text": "88.8", "h": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "X1", "position": [0, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "control", "label": "X2" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.elec.plc_ao2", "name": "Module 2 sorties analogiques", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["analogique", "ao", "sortie", "4-20 mA"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-18, -12], [18, 12]] },
+        { "kind": "text", "pts": [[-7, 2]], "text": "AO 2", "h": 4.5 },
+        { "kind": "text", "pts": [[-14, -6]], "text": "4-20 mA / 0-10 V", "h": 2.2 },
+        { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] }, { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "AO0", "position": [-2.5, -15], "type": "signal", "label": "AO0" },
+        { "id": "AO1", "position": [2.5, -15], "type": "signal", "label": "AO1" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_ao4", "name": "Module 4 sorties analogiques", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["analogique", "ao", "sortie", "4-20 mA"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-7, 2]], "text": "AO 4", "h": 4.5 },
+        { "kind": "text", "pts": [[-14, -6]], "text": "4-20 mA / 0-10 V", "h": 2.2 },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "AO0", "position": [-7.5, -15], "type": "signal", "label": "AO0" },
+        { "id": "AO1", "position": [-2.5, -15], "type": "signal", "label": "AO1" },
+        { "id": "AO2", "position": [2.5, -15], "type": "signal", "label": "AO2" },
+        { "id": "AO3", "position": [7.5, -15], "type": "signal", "label": "AO3" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_counter", "name": "Module de comptage rapide", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["comptage", "rapide", "compteur", "automate"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-8, 2]], "text": "CNT", "h": 4.5 },
+        { "kind": "text", "pts": [[-12, -6]], "text": "comptage rapide", "h": 2.2 },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] }, { "kind": "line", "pts": [[0, 15], [0, 12]] }, { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "IN1", "position": [-7.5, -15], "type": "signal", "label": "IN1" },
+        { "id": "IN2", "position": [-2.5, -15], "type": "signal", "label": "IN2" },
+        { "id": "DIR", "position": [2.5, -15], "type": "signal", "label": "DIR" },
+        { "id": "RST", "position": [7.5, -15], "type": "signal", "label": "RST" },
+        { "id": "Q1", "position": [-5, 15], "type": "signal", "label": "Q1" },
+        { "id": "M", "position": [0, 15], "type": "power", "label": "M" },
+        { "id": "Q2", "position": [5, 15], "type": "signal", "label": "Q2" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_comm_ethernet", "name": "Module de communication Ethernet", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["ethernet", "communication", "réseau", "rj45"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-9, 2]], "text": "ETH", "h": 4.5 },
+        { "kind": "text", "pts": [[-8, -6]], "text": "Ethernet", "h": 2.2 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] }, { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -15], "type": "power", "label": "M" },
+        { "id": "TX", "position": [-5, 15], "type": "signal", "label": "TX" },
+        { "id": "RX", "position": [5, 15], "type": "signal", "label": "RX" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_comm_fieldbus", "name": "Module bus de terrain", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["bus de terrain", "fieldbus", "communication", "profibus"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-8, 2]], "text": "BUS", "h": 4.5 },
+        { "kind": "text", "pts": [[-12, -6]], "text": "bus de terrain", "h": 2.2 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[0, 15], [0, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -15], "type": "power", "label": "M" },
+        { "id": "BUS", "position": [0, 15], "type": "signal", "label": "BUS" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_comm_rs485", "name": "Module liaison série RS-485", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["rs485", "série", "communication", "bus"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-12, 2]], "text": "RS485", "h": 3.5 },
+        { "kind": "text", "pts": [[-10, -6]], "text": "liaison série", "h": 2.2 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] }, { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -15], "type": "power", "label": "M" },
+        { "id": "A", "position": [-5, 15], "type": "signal", "label": "A" },
+        { "id": "B", "position": [5, 15], "type": "signal", "label": "B" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_comm_can", "name": "Module bus CAN", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["can", "bus", "communication", "canopen"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-8, 2]], "text": "CAN", "h": 4.5 },
+        { "kind": "text", "pts": [[-14, -6]], "text": "CAN High / CAN Low", "h": 2.2 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] }, { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -15], "type": "power", "label": "M" },
+        { "id": "CANH", "position": [-5, 15], "type": "signal", "label": "CANH" },
+        { "id": "CANL", "position": [5, 15], "type": "signal", "label": "CANL" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_remote_io", "name": "Station d'E/S distribuées", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["entrées sorties", "distribuées", "station", "bus"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -12], [30, 12]] },
+        { "kind": "text", "pts": [[-14, 3]], "text": "E/S distribuées", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[0, -15], [0, -12]] },
+        { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-17.5, 15], [-17.5, 12]] }, { "kind": "line", "pts": [[-12.5, 15], [-12.5, 12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] },
+        { "kind": "line", "pts": [[12.5, 15], [12.5, 12]] }, { "kind": "line", "pts": [[17.5, 15], [17.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "BUS", "position": [-5, -15], "type": "signal", "label": "BUS" },
+        { "id": "L+", "position": [0, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -15], "type": "power", "label": "M" },
+        { "id": "I0", "position": [-17.5, 15], "type": "signal", "label": "I0" },
+        { "id": "I1", "position": [-12.5, 15], "type": "signal", "label": "I1" },
+        { "id": "I2", "position": [-7.5, 15], "type": "signal", "label": "I2" },
+        { "id": "I3", "position": [-2.5, 15], "type": "signal", "label": "I3" },
+        { "id": "I4", "position": [2.5, 15], "type": "signal", "label": "I4" },
+        { "id": "I5", "position": [7.5, 15], "type": "signal", "label": "I5" },
+        { "id": "I6", "position": [12.5, 15], "type": "signal", "label": "I6" },
+        { "id": "I7", "position": [17.5, 15], "type": "signal", "label": "I7" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_safety", "name": "Module de sécurité", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["sécurité", "arrêt d'urgence", "safety", "automate"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-12, 2]], "text": "SÉCURITÉ", "h": 2.8 },
+        { "kind": "text", "pts": [[-12, -6]], "text": "arrêt d'urgence", "h": 2.2 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] }, { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -15], "type": "power", "label": "M" },
+        { "id": "IN1", "position": [-5, 15], "type": "signal", "label": "IN1" },
+        { "id": "IN2", "position": [5, 15], "type": "signal", "label": "IN2" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_gateway", "name": "Passerelle de communication", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["passerelle", "gateway", "communication", "protocole"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-7, 2]], "text": "GW", "h": 4.5 },
+        { "kind": "text", "pts": [[-8, -6]], "text": "passerelle", "h": 2.2 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] }, { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -15], "type": "power", "label": "M" },
+        { "id": "PORT1", "position": [-5, 15], "type": "signal", "label": "PORT1" },
+        { "id": "PORT2", "position": [5, 15], "type": "signal", "label": "PORT2" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_hmi", "name": "Panneau opérateur (IHM)", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["ihm", "panneau opérateur", "écran", "hmi"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -14], [30, 14]] },
+        { "kind": "rect", "pts": [[-22, -8], [22, 8]] },
+        { "kind": "text", "pts": [[-6, -2]], "text": "IHM", "h": 4 },
+        { "kind": "text", "pts": [[-12, 11]], "text": "panneau opérateur", "h": 2.2 },
+        { "kind": "line", "pts": [[-5, -17.5], [-5, -14]] }, { "kind": "line", "pts": [[5, -17.5], [5, -14]] },
+        { "kind": "line", "pts": [[0, 17.5], [0, 14]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -17.5], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -17.5], "type": "power", "label": "M" },
+        { "id": "ETH", "position": [0, 17.5], "type": "signal", "label": "ETH" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_drive", "name": "Variateur à bornier de commande", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["variateur", "moteur", "bornier", "commande"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-30, -12], [30, 12]] },
+        { "kind": "text", "pts": [[-8, 2]], "text": "VAR", "h": 4.5 },
+        { "kind": "text", "pts": [[-14, -6]], "text": "bornier de commande", "h": 2.2 },
+        { "kind": "line", "pts": [[-17.5, -15], [-17.5, -12]] }, { "kind": "line", "pts": [[-12.5, -15], [-12.5, -12]] },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[12.5, -15], [12.5, -12]] }, { "kind": "line", "pts": [[17.5, -15], [17.5, -12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] }, { "kind": "line", "pts": [[0, 15], [0, 12]] }, { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "DI1", "position": [-17.5, -15], "type": "signal", "label": "DI1" },
+        { "id": "DI2", "position": [-12.5, -15], "type": "signal", "label": "DI2" },
+        { "id": "DI3", "position": [-7.5, -15], "type": "signal", "label": "DI3" },
+        { "id": "DI4", "position": [-2.5, -15], "type": "signal", "label": "DI4" },
+        { "id": "+24V", "position": [2.5, -15], "type": "power", "label": "+24V" },
+        { "id": "0V", "position": [7.5, -15], "type": "power", "label": "0V" },
+        { "id": "AI1", "position": [12.5, -15], "type": "signal", "label": "AI1" },
+        { "id": "AO1", "position": [17.5, -15], "type": "signal", "label": "AO1" },
+        { "id": "U", "position": [-5, 15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, 15], "type": "power", "label": "V" },
+        { "id": "W", "position": [5, 15], "type": "power", "label": "W" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_switch_ethernet", "name": "Commutateur Ethernet", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["switch", "ethernet", "commutateur", "réseau"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-12, 2]], "text": "SWITCH", "h": 3 },
+        { "kind": "text", "pts": [[-8, -6]], "text": "Ethernet", "h": 2.2 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -12]] }, { "kind": "line", "pts": [[5, -15], [5, -12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "L+", "position": [-5, -15], "type": "power", "label": "L+" },
+        { "id": "M", "position": [5, -15], "type": "power", "label": "M" },
+        { "id": "P1", "position": [-7.5, 15], "type": "signal", "label": "P1" },
+        { "id": "P2", "position": [-2.5, 15], "type": "signal", "label": "P2" },
+        { "id": "P3", "position": [2.5, 15], "type": "signal", "label": "P3" },
+        { "id": "P4", "position": [7.5, 15], "type": "signal", "label": "P4" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_dc_distributor", "name": "Répartiteur 24 V DC", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcModule", "keywords": ["répartiteur", "24v", "distribution", "alimentation"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-22, -12], [22, 12]] },
+        { "kind": "text", "pts": [[-10, 2]], "text": "24 V DC", "h": 3.5 },
+        { "kind": "text", "pts": [[-10, -6]], "text": "répartiteur", "h": 2.2 },
+        { "kind": "line", "pts": [[-7.5, -15], [-7.5, -12]] }, { "kind": "line", "pts": [[-2.5, -15], [-2.5, -12]] },
+        { "kind": "line", "pts": [[2.5, -15], [2.5, -12]] }, { "kind": "line", "pts": [[7.5, -15], [7.5, -12]] },
+        { "kind": "line", "pts": [[-7.5, 15], [-7.5, 12]] }, { "kind": "line", "pts": [[-2.5, 15], [-2.5, 12]] },
+        { "kind": "line", "pts": [[2.5, 15], [2.5, 12]] }, { "kind": "line", "pts": [[7.5, 15], [7.5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "+1", "position": [-7.5, -15], "type": "power", "label": "+" },
+        { "id": "+2", "position": [-2.5, -15], "type": "power", "label": "+" },
+        { "id": "+3", "position": [2.5, -15], "type": "power", "label": "+" },
+        { "id": "+4", "position": [7.5, -15], "type": "power", "label": "+" },
+        { "id": "-1", "position": [-7.5, 15], "type": "power", "label": "-" },
+        { "id": "-2", "position": [-2.5, 15], "type": "power", "label": "-" },
+        { "id": "-3", "position": [2.5, 15], "type": "power", "label": "-" },
+        { "id": "-4", "position": [7.5, 15], "type": "power", "label": "-" }
+      ]
+    },
+    {
+      "key": "iec.elec.terminal_pcb", "name": "Bornier de carte (2 points)", "standard": "iec", "category": "Électronique",
+      "functionLetter": "X", "role": "generic", "keywords": ["bornier", "carte", "borne", "pcb"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -4], [10, 4]] },
+        { "kind": "line", "pts": [[0, -4], [0, 4]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -4]] },
+        { "kind": "line", "pts": [[5, -10], [5, -4]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [5, -10], "type": "any", "label": "2" }
+      ]
+    }
+  ]
+}

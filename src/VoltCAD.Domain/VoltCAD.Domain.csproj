@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>VoltCAD.Domain</RootNamespace></PropertyGroup>
+</Project>

@@ -1,0 +1,234 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.sens.current_sensor_hall", "name": "Capteur de courant à effet Hall", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["courant", "effet Hall", "mesure", "transducteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-1.5, 2.5]], "text": "I", "h": 4 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [-5, -10], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, -10], "type": "power", "label": "−" },
+        { "id": "S", "position": [0, 10], "type": "signal", "label": "S" }
+      ]
+    },
+    {
+      "key": "iec.sens.voltage_sensor", "name": "Capteur de tension", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["tension", "mesure", "transducteur", "voltage"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-1.5, 2.5]], "text": "U", "h": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -10], "type": "signal", "label": "+" },
+        { "id": "-", "position": [0, 10], "type": "signal", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.sens.gas_detector", "name": "Détecteur de gaz", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["gaz", "détecteur", "sécurité", "mesure"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-1.5, 2.5]], "text": "G", "h": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.solenoid_valve_2_2", "name": "Bobine d'électrovanne 2/2 (monostable)", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["électrovanne", "2/2", "monostable", "bobine"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "text", "pts": [[-3, 1.5]], "text": "2/2", "h": 3 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.sens.solenoid_valve_3_2", "name": "Bobine d'électrovanne 3/2 (monostable)", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["électrovanne", "3/2", "monostable", "bobine"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "text", "pts": [[-3, 1.5]], "text": "3/2", "h": 3 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.sens.solenoid_valve_5_2", "name": "Bobines d'électrovanne 5/2 (bistable)", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["électrovanne", "5/2", "bistable", "double bobine"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-8, -4], [-2, 4]] },
+        { "kind": "rect", "pts": [[2, -4], [8, 4]] },
+        { "kind": "text", "pts": [[-3, 8]], "text": "5/2", "h": 2.5 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -4]] },
+        { "kind": "line", "pts": [[-5, 4], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -4]] },
+        { "kind": "line", "pts": [[5, 4], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [-5, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [-5, 10], "type": "control", "label": "A2" },
+        { "id": "B1", "position": [5, -10], "type": "control", "label": "B1" },
+        { "id": "B2", "position": [5, 10], "type": "control", "label": "B2" }
+      ]
+    },
+    {
+      "key": "iec.sens.brake_electromagnetic", "name": "Frein électromagnétique", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["frein", "électromagnétique", "bobine", "moteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "text", "pts": [[-3.5, 1.5]], "text": "BR", "h": 3 },
+        { "kind": "line", "pts": [[6, 0], [9, 0]] },
+        { "kind": "line", "pts": [[9, -6], [9, 6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.sens.clutch_electromagnetic", "name": "Embrayage électromagnétique", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["embrayage", "électromagnétique", "bobine", "transmission"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "text", "pts": [[-3.5, 1.5]], "text": "EM", "h": 3 },
+        { "kind": "line", "pts": [[6, 0], [9, 0]] },
+        { "kind": "line", "pts": [[9, -6], [9, 6]] },
+        { "kind": "line", "pts": [[11.5, -6], [11.5, 6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.sens.solenoid_lock", "name": "Serrure électromagnétique", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["serrure", "verrou", "électro-aimant", "bobine"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "rect", "pts": [[6, -1.5], [12, 1.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.sens.vibrator", "name": "Vibreur", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["vibreur", "bobine", "alimentation", "vibration"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "polyline", "pts": [[8, -4], [10, -2], [8, 0], [10, 2], [8, 4]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.sens.heater_resistor", "name": "Résistance chauffante", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "R", "role": "load", "keywords": ["résistance chauffante", "chauffage", "thermique", "réchauffeur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "line", "pts": [[4, -4], [7, -6]] },
+        { "kind": "line", "pts": [[4, -1], [7, -3]] },
+        { "kind": "line", "pts": [[4, 2], [7, 0]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.fan", "name": "Ventilateur", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "M", "role": "load", "keywords": ["ventilateur", "ventilation", "moteur", "fan"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 6 },
+        { "kind": "line", "pts": [[0, 0], [0, -4.5]] },
+        { "kind": "line", "pts": [[0, 0], [3.9, 2.25]] },
+        { "kind": "line", "pts": [[0, 0], [-3.9, 2.25]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.buzzer", "name": "Avertisseur sonore (buzzer)", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "H", "role": "load", "keywords": ["buzzer", "avertisseur", "sonore", "alarme"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "text", "pts": [[-3, 1.5]], "text": "BZ", "h": 3 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.linear_actuator_electric", "name": "Vérin électrique", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "M", "role": "load", "keywords": ["vérin", "électrique", "linéaire", "actionneur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-2, 2.5]], "text": "M", "h": 4 },
+        { "kind": "line", "pts": [[6, 0], [12, 0]] },
+        { "kind": "line", "pts": [[12, -2], [12, 2]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.dc_motor", "name": "Moteur à courant continu", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "M", "role": "load", "keywords": ["moteur", "continu", "DC", "courant continu"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 8 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-1.5, 6.5]], "text": "=", "h": 2.5 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6.24]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6.24]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [-5, -10], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, -10], "type": "power", "label": "−" }
+      ]
+    }
+  ]
+}

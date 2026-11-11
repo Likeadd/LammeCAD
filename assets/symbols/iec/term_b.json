@@ -1,0 +1,356 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.term.plug_5p", "name": "Fiche mâle 5 broches", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["fiche", "mâle", "5 broches", "connecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-12.5, -6], [12.5, 4]] },
+        { "kind": "line", "pts": [[-10, -10], [-10, -6]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[10, -10], [10, -6]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "any", "label": "5" }
+      ]
+    },
+    {
+      "key": "iec.term.socket_5p", "name": "Prise femelle 5 broches", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["prise", "femelle", "5 broches", "connecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-12.5, -6], [12.5, 4]] },
+        { "kind": "line", "pts": [[-10, -10], [-10, -6]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[10, -10], [10, -6]] },
+        { "kind": "circle", "pts": [[-10, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[0, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[10, -4.5]], "r": 1 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "any", "label": "5" }
+      ]
+    },
+    {
+      "key": "iec.term.plug_6p", "name": "Fiche mâle 6 broches", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["fiche", "mâle", "6 broches", "connecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-15, -6], [15, 4]] },
+        { "kind": "line", "pts": [[-12.5, -10], [-12.5, -6]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -6]] },
+        { "kind": "line", "pts": [[12.5, -10], [12.5, -6]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-12.5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-7.5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [-2.5, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [2.5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [7.5, -10], "type": "any", "label": "5" },
+        { "id": "6", "position": [12.5, -10], "type": "any", "label": "6" }
+      ]
+    },
+    {
+      "key": "iec.term.socket_6p", "name": "Prise femelle 6 broches", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["prise", "femelle", "6 broches", "connecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-15, -6], [15, 4]] },
+        { "kind": "line", "pts": [[-12.5, -10], [-12.5, -6]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -6]] },
+        { "kind": "line", "pts": [[12.5, -10], [12.5, -6]] },
+        { "kind": "circle", "pts": [[-12.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-7.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-2.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[2.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[7.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[12.5, -4.5]], "r": 1 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-12.5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-7.5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [-2.5, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [2.5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [7.5, -10], "type": "any", "label": "5" },
+        { "id": "6", "position": [12.5, -10], "type": "any", "label": "6" }
+      ]
+    },
+    {
+      "key": "iec.term.plug_7p", "name": "Fiche mâle 7 pôles", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["fiche", "7 pôles", "connecteur", "multipolaire"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-17.5, -6], [17.5, 4]] },
+        { "kind": "line", "pts": [[-15, -10], [-15, -6]] },
+        { "kind": "line", "pts": [[-10, -10], [-10, -6]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[10, -10], [10, -6]] },
+        { "kind": "line", "pts": [[15, -10], [15, -6]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-15, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-10, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [-5, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [0, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [5, -10], "type": "any", "label": "5" },
+        { "id": "6", "position": [10, -10], "type": "any", "label": "6" },
+        { "id": "7", "position": [15, -10], "type": "any", "label": "7" }
+      ]
+    },
+    {
+      "key": "iec.term.plug_8p", "name": "Fiche mâle 8 broches", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["fiche", "mâle", "8 broches", "connecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-20, -6], [20, 4]] },
+        { "kind": "line", "pts": [[-17.5, -10], [-17.5, -6]] },
+        { "kind": "line", "pts": [[-12.5, -10], [-12.5, -6]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -6]] },
+        { "kind": "line", "pts": [[12.5, -10], [12.5, -6]] },
+        { "kind": "line", "pts": [[17.5, -10], [17.5, -6]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-17.5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-12.5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [-7.5, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [-2.5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [2.5, -10], "type": "any", "label": "5" },
+        { "id": "6", "position": [7.5, -10], "type": "any", "label": "6" },
+        { "id": "7", "position": [12.5, -10], "type": "any", "label": "7" },
+        { "id": "8", "position": [17.5, -10], "type": "any", "label": "8" }
+      ]
+    },
+    {
+      "key": "iec.term.socket_8p", "name": "Prise femelle 8 broches", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["prise", "femelle", "8 broches", "connecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-20, -6], [20, 4]] },
+        { "kind": "line", "pts": [[-17.5, -10], [-17.5, -6]] },
+        { "kind": "line", "pts": [[-12.5, -10], [-12.5, -6]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -6]] },
+        { "kind": "line", "pts": [[12.5, -10], [12.5, -6]] },
+        { "kind": "line", "pts": [[17.5, -10], [17.5, -6]] },
+        { "kind": "circle", "pts": [[-17.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-12.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-7.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-2.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[2.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[7.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[12.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[17.5, -4.5]], "r": 1 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-17.5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-12.5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [-7.5, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [-2.5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [2.5, -10], "type": "any", "label": "5" },
+        { "id": "6", "position": [7.5, -10], "type": "any", "label": "6" },
+        { "id": "7", "position": [12.5, -10], "type": "any", "label": "7" },
+        { "id": "8", "position": [17.5, -10], "type": "any", "label": "8" }
+      ]
+    },
+    {
+      "key": "iec.term.plug_10p", "name": "Fiche mâle 10 broches", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["fiche", "mâle", "10 broches", "connecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-25, -6], [25, 4]] },
+        { "kind": "line", "pts": [[-22.5, -10], [-22.5, -6]] },
+        { "kind": "line", "pts": [[-17.5, -10], [-17.5, -6]] },
+        { "kind": "line", "pts": [[-12.5, -10], [-12.5, -6]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -6]] },
+        { "kind": "line", "pts": [[12.5, -10], [12.5, -6]] },
+        { "kind": "line", "pts": [[17.5, -10], [17.5, -6]] },
+        { "kind": "line", "pts": [[22.5, -10], [22.5, -6]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-22.5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-17.5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [-12.5, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [-7.5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [-2.5, -10], "type": "any", "label": "5" },
+        { "id": "6", "position": [2.5, -10], "type": "any", "label": "6" },
+        { "id": "7", "position": [7.5, -10], "type": "any", "label": "7" },
+        { "id": "8", "position": [12.5, -10], "type": "any", "label": "8" },
+        { "id": "9", "position": [17.5, -10], "type": "any", "label": "9" },
+        { "id": "10", "position": [22.5, -10], "type": "any", "label": "10" }
+      ]
+    },
+    {
+      "key": "iec.term.socket_10p", "name": "Prise femelle 10 broches", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["prise", "femelle", "10 broches", "connecteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-25, -6], [25, 4]] },
+        { "kind": "line", "pts": [[-22.5, -10], [-22.5, -6]] },
+        { "kind": "line", "pts": [[-17.5, -10], [-17.5, -6]] },
+        { "kind": "line", "pts": [[-12.5, -10], [-12.5, -6]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -6]] },
+        { "kind": "line", "pts": [[12.5, -10], [12.5, -6]] },
+        { "kind": "line", "pts": [[17.5, -10], [17.5, -6]] },
+        { "kind": "line", "pts": [[22.5, -10], [22.5, -6]] },
+        { "kind": "circle", "pts": [[-22.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-17.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-12.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-7.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[-2.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[2.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[7.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[12.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[17.5, -4.5]], "r": 1 },
+        { "kind": "circle", "pts": [[22.5, -4.5]], "r": 1 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-22.5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-17.5, -10], "type": "any", "label": "2" },
+        { "id": "3", "position": [-12.5, -10], "type": "any", "label": "3" },
+        { "id": "4", "position": [-7.5, -10], "type": "any", "label": "4" },
+        { "id": "5", "position": [-2.5, -10], "type": "any", "label": "5" },
+        { "id": "6", "position": [2.5, -10], "type": "any", "label": "6" },
+        { "id": "7", "position": [7.5, -10], "type": "any", "label": "7" },
+        { "id": "8", "position": [12.5, -10], "type": "any", "label": "8" },
+        { "id": "9", "position": [17.5, -10], "type": "any", "label": "9" },
+        { "id": "10", "position": [22.5, -10], "type": "any", "label": "10" }
+      ]
+    },
+    {
+      "key": "iec.term.socket_2pt", "name": "Prise de courant 2P+T", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["prise", "2P+T", "courant", "terre"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -6], [7.5, 6]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "circle", "pts": [[-3.5, -1]], "r": 1 },
+        { "kind": "circle", "pts": [[3.5, -1]], "r": 1 },
+        { "kind": "line", "pts": [[-2, 3], [2, 3]] },
+        { "kind": "line", "pts": [[-1.2, 4.5], [1.2, 4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "L" },
+        { "id": "2", "position": [5, -10], "type": "power", "label": "N" },
+        { "id": "3", "position": [0, 10], "type": "earth", "label": "PE" }
+      ]
+    },
+    {
+      "key": "iec.term.socket_3pnt", "name": "Prise 3P+N+T", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["prise", "3P+N+T", "industrielle", "5 pôles"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -6], [10, 6]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "circle", "pts": [[-7.5, -1]], "r": 1 },
+        { "kind": "circle", "pts": [[-2.5, -1]], "r": 1 },
+        { "kind": "circle", "pts": [[2.5, -1]], "r": 1 },
+        { "kind": "circle", "pts": [[7.5, -1]], "r": 1 },
+        { "kind": "line", "pts": [[-2, 3], [2, 3]] },
+        { "kind": "line", "pts": [[-1.2, 4.5], [1.2, 4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-7.5, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [-2.5, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [2.5, -10], "type": "power", "label": "L3" },
+        { "id": "N", "position": [7.5, -10], "type": "power", "label": "N" },
+        { "id": "PE", "position": [0, 10], "type": "earth", "label": "PE" }
+      ]
+    },
+    {
+      "key": "iec.term.m12", "name": "Connecteur circulaire M12", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "connector", "keywords": ["M12", "circulaire", "capteur", "connecteur"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 6 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[6, 0], [10, 0]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "line", "pts": [[-10, 0], [-6, 0]] },
+        { "kind": "circle", "pts": [[-2.5, -2.5]], "r": 0.8, "filled": true },
+        { "kind": "circle", "pts": [[2.5, -2.5]], "r": 0.8, "filled": true },
+        { "kind": "circle", "pts": [[2.5, 2.5]], "r": 0.8, "filled": true },
+        { "kind": "circle", "pts": [[-2.5, 2.5]], "r": 0.8, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [10, 0], "type": "any", "label": "2" },
+        { "id": "3", "position": [0, 10], "type": "any", "label": "3" },
+        { "id": "4", "position": [-10, 0], "type": "any", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.term.shunt", "name": "Shunt de mesure", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "jumper", "keywords": ["shunt", "mesure", "courant", "résistance"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-4, -2], [4, 2]] },
+        { "kind": "line", "pts": [[-10, 0], [-4, 0]] },
+        { "kind": "line", "pts": [[4, 0], [10, 0]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -2]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -2]] }
+      ],
+      "connectionPoints": [
+        { "id": "I1", "position": [-10, 0], "type": "any", "label": "I1" },
+        { "id": "I2", "position": [10, 0], "type": "any", "label": "I2" },
+        { "id": "U1", "position": [-2.5, -10], "type": "signal", "label": "U1" },
+        { "id": "U2", "position": [2.5, -10], "type": "signal", "label": "U2" }
+      ]
+    },
+    {
+      "key": "iec.term.jumper", "name": "Pont de liaison", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "X", "role": "jumper", "keywords": ["pont", "liaison", "cavalier", "jumper"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [10, 0]] },
+        { "kind": "line", "pts": [[-10, -2.5], [-10, 2.5]] },
+        { "kind": "line", "pts": [[10, -2.5], [10, 2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, 0], "type": "any", "label": "" },
+        { "id": "2", "position": [10, 0], "type": "any", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2"] } ]
+    },
+    {
+      "key": "iec.term.shield_link", "name": "Lien de blindage", "standard": "iec", "category": "Bornes et connecteurs",
+      "functionLetter": "W", "role": "jumper", "keywords": ["blindage", "écran", "lien", "shield"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-4, -5], [4, 5]] },
+        { "kind": "polyline", "pts": [[-2, -5], [2, -3], [-2, -1], [2, 1], [-2, 3], [2, 5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2"] } ]
+    }
+  ]
+}

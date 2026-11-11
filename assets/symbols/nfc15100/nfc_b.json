@@ -1,0 +1,189 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.nfc.pushbutton_lit", "name": "Bouton poussoir lumineux (plan)", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["poussoir", "lumineux", "voyant"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -2]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 2 },
+        { "kind": "circle", "pts": [[0, 0]], "r": 0.8, "filled": true },
+        { "kind": "line", "pts": [[0, 2], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.relay_impulse", "name": "Télérupteur", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "K", "role": "generic", "keywords": ["télérupteur", "impulsion", "commande"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2, 1.2]], "text": "TR", "h": 2.5 },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.timer", "name": "Minuterie", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "generic", "keywords": ["minuterie", "temporisation", "éclairage"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2.8, 1.2]], "text": "MIN", "h": 2.2 },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.dimmer", "name": "Variateur de lumière", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "generic", "keywords": ["variateur", "dimmer", "gradateur"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-1, 2]], "text": "V", "h": 3 },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.shutter_control", "name": "Commande de volet roulant", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "S", "role": "generic", "keywords": ["volet", "roulant", "store", "montée", "descente"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "line", "pts": [[-2, 1.5], [-2, -1.5]] },
+        { "kind": "polyline", "pts": [[-3, -0.5], [-2, -1.5], [-1, -0.5]] },
+        { "kind": "line", "pts": [[2, -1.5], [2, 1.5]] },
+        { "kind": "polyline", "pts": [[1, 0.5], [2, 1.5], [3, 0.5]] },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.motion_detector", "name": "Détecteur de mouvement", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["détecteur", "mouvement", "présence"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "text", "pts": [[-1.6, 1.6]], "text": "DM", "h": 2.2 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.twilight_switch", "name": "Interrupteur crépusculaire", "standard": "iec", "category": "Prises et interrupteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["crépusculaire", "luminosité", "capteur"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2.2, 1.2]], "text": "CR", "h": 2.5 },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.ceiling_light", "name": "Point lumineux plafond", "standard": "iec", "category": "Éclairage",
+      "functionLetter": "E", "role": "load", "keywords": ["plafond", "point lumineux", "plafonnier"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-2.1, -2.1], [2.1, 2.1]] },
+        { "kind": "line", "pts": [[2.1, -2.1], [-2.1, 2.1]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.wall_light", "name": "Applique murale", "standard": "iec", "category": "Éclairage",
+      "functionLetter": "E", "role": "load", "keywords": ["applique", "murale", "mur"],
+      "primitives": [
+        { "kind": "arc", "pts": [[0, 0]], "r": 3, "start": 0, "sweep": 180 },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] },
+        { "kind": "line", "pts": [[0, 3], [0, 5]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, 5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.recessed_spot", "name": "Spot encastré", "standard": "iec", "category": "Éclairage",
+      "functionLetter": "E", "role": "load", "keywords": ["spot", "encastré", "downlight"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -2.5]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 2.5, "filled": true }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.linear_fixture", "name": "Réglette lumineuse", "standard": "iec", "category": "Éclairage",
+      "functionLetter": "E", "role": "load", "keywords": ["réglette", "linéaire", "tube"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -2.5]] },
+        { "kind": "rect", "pts": [[-8, -2.5], [8, 2.5]] },
+        { "kind": "line", "pts": [[-6, 0], [6, 0]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.emergency_light", "name": "Bloc autonome de sécurité (BAES)", "standard": "iec", "category": "Éclairage",
+      "functionLetter": "E", "role": "load", "keywords": ["baes", "sécurité", "secours", "bloc autonome"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-3.2, 1.2]], "text": "BAES", "h": 2 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.floodlight_outdoor", "name": "Projecteur extérieur", "standard": "iec", "category": "Éclairage",
+      "functionLetter": "E", "role": "load", "keywords": ["projecteur", "extérieur", "façade"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[3.5, -2], [6, -3]] },
+        { "kind": "line", "pts": [[4, 0], [6.5, 0]] },
+        { "kind": "line", "pts": [[3.5, 2], [6, 3]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.lamp", "name": "Lampe (sur prise ou pendante)", "standard": "iec", "category": "Éclairage",
+      "functionLetter": "E", "role": "load", "keywords": ["lampe", "luminaire", "pendante"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[0, -3], [0, 3]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.junction_box", "name": "Boîte de dérivation", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "X", "role": "generic", "keywords": ["boîte", "dérivation", "jonction"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -3], [3, 3]] },
+        { "kind": "text", "pts": [[-2, 1.2]], "text": "BD", "h": 2 },
+        { "kind": "line", "pts": [[-5, 0], [-3, 0]] },
+        { "kind": "line", "pts": [[3, 0], [5, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, 0], "type": "any", "label": "" },
+        { "id": "2", "position": [5, 0], "type": "any", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2"] } ]
+    }
+  ]
+}

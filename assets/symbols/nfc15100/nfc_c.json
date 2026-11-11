@@ -1,0 +1,178 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.nfc.distribution_board", "name": "Tableau de répartition (TD)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "Q", "role": "generic", "keywords": ["tableau", "répartition", "td"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-7.5, -5], [7.5, 5]] },
+        { "kind": "text", "pts": [[-2.8, 2]], "text": "TD", "h": 4 },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.main_breaker", "name": "Disjoncteur de branchement (DB)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "branchement", "db", "coupe-circuit"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2, 1.2]], "text": "DB", "h": 2.6 },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.surge_arrester", "name": "Parafoudre", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "F", "role": "protection", "keywords": ["parafoudre", "surtension", "spd"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-3, -4], [3, 4]] },
+        { "kind": "polyline", "pts": [[-1.5, -3.5], [1.5, -1], [-1.5, 1], [1.5, 3.5]] },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "earth", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.communication_board", "name": "Tableau de communication (VDI)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "", "role": "generic", "keywords": ["tableau", "communication", "vdi", "coffret"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-6, -5], [6, 5]] },
+        { "kind": "text", "pts": [[-4, 1.8]], "text": "VDI", "h": 3 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -10], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.doorbell", "name": "Sonnette", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "H", "role": "indicator", "keywords": ["sonnette", "bouton", "appel", "porte"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "text", "pts": [[-1, 1.2]], "text": "S", "h": 3.2 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.chime", "name": "Carillon", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "H", "role": "indicator", "keywords": ["carillon", "sonnerie", "gong"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "text", "pts": [[-1, 1.2]], "text": "C", "h": 3.2 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.videophone", "name": "Vidéophone (portier)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "", "role": "generic", "keywords": ["vidéophone", "portier", "visiophone", "interphone"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2.2, 1.2]], "text": "VP", "h": 2.6 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.smoke_detector", "name": "Détecteur de fumée (DF)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "B", "role": "sensor", "keywords": ["détecteur", "fumée", "incendie", "df"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "text", "pts": [[-1.7, 1.5]], "text": "DF", "h": 2 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.alarm_panel", "name": "Centrale d'alarme", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "A", "role": "generic", "keywords": ["centrale", "alarme", "intrusion", "ca"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "text", "pts": [[-2.2, 1.2]], "text": "CA", "h": 3 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.thermostat", "name": "Thermostat d'ambiance", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "B", "role": "sensor", "keywords": ["thermostat", "température", "ambiance", "chauffage"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -3]] },
+        { "kind": "rect", "pts": [[-3, -3], [3, 3]] },
+        { "kind": "text", "pts": [[-1.8, 1.2]], "text": "TH", "h": 2.4 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "signal", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.electric_heater", "name": "Radiateur électrique", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "R", "role": "load", "keywords": ["radiateur", "chauffage", "électrique"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -2.5]] },
+        { "kind": "rect", "pts": [[-6, -2.5], [6, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [-4, 2.5]] },
+        { "kind": "line", "pts": [[-2, -2.5], [-2, 2.5]] },
+        { "kind": "line", "pts": [[2, -2.5], [2, 2.5]] },
+        { "kind": "line", "pts": [[4, -2.5], [4, 2.5]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.water_heater", "name": "Chauffe-eau électrique (CE)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "R", "role": "load", "keywords": ["chauffe-eau", "ballon", "eau chaude"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2.2, 1.2]], "text": "CE", "h": 3 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.vmc", "name": "VMC (ventilation mécanique)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "M", "role": "load", "keywords": ["vmc", "ventilation", "extraction"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2.8, 1.2]], "text": "VMC", "h": 2.2 },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.nfc.ev_charger", "name": "Borne de recharge véhicule électrique (IRVE)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "", "role": "load", "keywords": ["borne", "recharge", "véhicule", "irve", "ve"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-2, 1.2]], "text": "VE", "h": 3 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, -5], "type": "power", "label": "" } ]
+    },
+    {
+      "key": "iec.nfc.meter", "name": "Compteur d'énergie (kWh)", "standard": "iec", "category": "Tableau et communication",
+      "functionLetter": "P", "role": "generic", "keywords": ["compteur", "énergie", "kwh", "mesure"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -5], [0, -4]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "text", "pts": [[-1.8, 0.6]], "text": "kWh", "h": 2 },
+        { "kind": "line", "pts": [[0, 4], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -5], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 5], "type": "power", "label": "2" }
+      ]
+    }
+  ]
+}

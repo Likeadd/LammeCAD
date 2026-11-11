@@ -1,0 +1,49 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.relay.coil_polarised", "name": "Bobine de relais polarisé", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["polarisé", "polarité", "relais", "bobine"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "line", "pts": [[-3, 0], [3, 0]] },
+        { "kind": "polyline", "pts": [[1.5, -1.5], [3, 0], [1.5, 1.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_reed", "name": "Bobine de relais à lames (reed)", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["reed", "lames", "relais", "bobine"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "line", "pts": [[-3, -1], [3, -1]] },
+        { "kind": "line", "pts": [[-3, 1], [3, 1]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.relay.coil_frequency", "name": "Bobine de relais de fréquence", "standard": "iec", "category": "Bobines et relais",
+      "functionLetter": "K", "role": "coil", "keywords": ["relais de mesure", "fréquence", "f", "bobine"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
+        { "kind": "text", "pts": [[-1.2, 2.4]], "text": "f", "h": 4 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    }
+  ]
+}

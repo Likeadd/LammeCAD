@@ -1,0 +1,96 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.ctrl.pressure_switch", "name": "Pressostat (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["pressostat", "pression", "capteur", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "circle", "pts": [[-9, 0]], "r": 3 },
+        { "kind": "line", "pts": [[-9, 0], [-7.5, -1.5]] },
+        { "kind": "line", "pts": [[-6, 0], [-2.1, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.thermostat_nc", "name": "Thermostat à lame bilame (NF)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["thermostat", "bilame", "température", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -4]] },
+        { "kind": "line", "pts": [[10, 0], [2.2, 0]] },
+        { "kind": "polyline", "pts": [[10, -3], [12, -1.5], [10, 0], [12, 1.5], [10, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.timer_on", "name": "Temporisation à l'enclenchement (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["temporisé", "retard", "enclenchement", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[-13, -3], [-9, -3], [-9, -8], [-5, -8]] }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "18", "position": [0, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.timer_off", "name": "Temporisation au déclenchement (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["temporisé", "retard", "déclenchement", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[-13, -8], [-9, -8], [-9, -3], [-5, -3]] }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "18", "position": [0, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.flow_switch", "name": "Contrôleur de débit à clapet (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["débit", "clapet", "flux", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-7, -5], [-7, 5]] },
+        { "kind": "line", "pts": [[-7, 0], [-2.1, 0]] },
+        { "kind": "line", "pts": [[-13, 7], [-6, 7]] },
+        { "kind": "polyline", "pts": [[-7.5, 5.5], [-6, 7], [-7.5, 8.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.pb_flush", "name": "Bouton affleurant (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["bouton", "affleurant", "poussoir", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-9.5, 0], [-2.1, 0]] },
+        { "kind": "circle", "pts": [[-12, 0]], "r": 2.5, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    }
+  ]
+}

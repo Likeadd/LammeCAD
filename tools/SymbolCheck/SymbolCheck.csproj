@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SymbolCheck</RootNamespace>
+    <AssemblyName>SymbolCheck</AssemblyName>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\..\src\VoltCAD.Domain\VoltCAD.Domain.csproj" /></ItemGroup>
+</Project>

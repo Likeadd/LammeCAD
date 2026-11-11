@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>VoltCAD.Application</RootNamespace></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\VoltCAD.Domain\VoltCAD.Domain.csproj" /></ItemGroup>
+</Project>

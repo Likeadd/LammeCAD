@@ -1,0 +1,245 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "jic.ctl.m_nc", "name": "Contact auxiliaire M (NF)", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["contacteur", "auxiliaire", "M", "ouverture"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    },
+    {
+      "key": "jic.ctl.tr_no", "name": "Contact temporisé NO (retard à la fermeture)", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["temporisé", "retard", "fermeture", "TR"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "arc", "pts": [[-7, 0]], "r": 3, "start": -90, "sweep": -180 }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "16", "position": [0, 10], "type": "control", "label": "16" }
+      ]
+    },
+    {
+      "key": "jic.ctl.tr_nc", "name": "Contact temporisé NF (retard à l'ouverture)", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["temporisé", "retard", "ouverture", "TR"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "arc", "pts": [[7, 0]], "r": 3, "start": -90, "sweep": 180 }
+      ],
+      "connectionPoints": [
+        { "id": "17", "position": [0, -10], "type": "control", "label": "17" },
+        { "id": "18", "position": [0, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "jic.ctl.ol_nc", "name": "Contact relais de surcharge OL (NF)", "standard": "jic", "category": "Commande",
+      "functionLetter": "F", "role": "contactNc", "keywords": ["surcharge", "OL", "thermique", "nf"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "polyline", "pts": [[2.5, 0], [4, -2], [6, 2], [7.5, -2], [9, 0]] },
+        { "kind": "text", "pts": [[4.5, -8.5]], "text": "OL", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "95", "position": [0, -10], "type": "control", "label": "95" },
+        { "id": "96", "position": [0, 10], "type": "control", "label": "96" }
+      ]
+    },
+    {
+      "key": "jic.ctl.ol_no", "name": "Contact relais de surcharge OL (NO)", "standard": "jic", "category": "Commande",
+      "functionLetter": "F", "role": "contactNo", "keywords": ["surcharge", "OL", "thermique", "no"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[-2.5, 0], [-4, -2], [-6, 2], [-7.5, -2], [-9, 0]] },
+        { "kind": "text", "pts": [[-10.5, -8.5]], "text": "OL", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "97", "position": [0, -10], "type": "control", "label": "97" },
+        { "id": "98", "position": [0, 10], "type": "control", "label": "98" }
+      ]
+    },
+    {
+      "key": "jic.ctl.relay_ctrl", "name": "Relais de contrôle (bobine et contact)", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "generic", "keywords": ["relais", "contrôle", "surveillance", "bloc"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] },
+        { "kind": "text", "pts": [[-5, -1.3]], "text": "CTRL", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [-5, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [-5, 10], "type": "control", "label": "A2" },
+        { "id": "13", "position": [5, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [5, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "jic.ctl.relay_safety", "name": "Relais de sécurité (2 contacts NO)", "standard": "jic", "category": "Commande",
+      "functionLetter": "K", "role": "generic", "keywords": ["relais", "sécurité", "safety", "contacts"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-12.5, -7.5], [12.5, 7.5]] },
+        { "kind": "line", "pts": [[-10, -10], [-10, -7.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[10, -10], [10, -7.5]] },
+        { "kind": "line", "pts": [[-10, 7.5], [-10, 10]] },
+        { "kind": "line", "pts": [[0, 7.5], [0, 10]] },
+        { "kind": "line", "pts": [[10, 7.5], [10, 10]] },
+        { "kind": "text", "pts": [[-5, -1.3]], "text": "SAFE", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [-10, -10], "type": "control", "label": "A1" },
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "23", "position": [10, -10], "type": "control", "label": "23" },
+        { "id": "A2", "position": [-10, 10], "type": "control", "label": "A2" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" },
+        { "id": "24", "position": [10, 10], "type": "control", "label": "24" }
+      ]
+    },
+    {
+      "key": "jic.pwr.contactor_3p", "name": "Contacteur de puissance tripolaire (pôles 1 à 6)", "standard": "jic", "category": "Puissance",
+      "functionLetter": "K", "role": "powerContact", "keywords": ["contacteur", "puissance", "3 pôles", "moteur"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 10]] }, { "kind": "line", "pts": [[-10, 5], [-14, -4.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] }, { "kind": "line", "pts": [[0, 5], [0, 10]] }, { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] }, { "kind": "line", "pts": [[10, 5], [10, 10]] }, { "kind": "line", "pts": [[10, 5], [6, -4.5]] },
+        { "kind": "line", "pts": [[-12, 0], [12, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "power", "label": "3" }, { "id": "4", "position": [0, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "power", "label": "5" }, { "id": "6", "position": [10, 10], "type": "power", "label": "6" }
+      ]
+    },
+    {
+      "key": "jic.pwr.mcp_3p", "name": "Disjoncteur-moteur MCP tripolaire", "standard": "jic", "category": "Puissance",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur-moteur", "MCP", "protection", "3 pôles"],
+      "primitives": [
+        { "kind": "line", "pts": [[-12, -8], [12, -8]] },
+        { "kind": "line", "pts": [[-10, -10], [-10, -2.5]] }, { "kind": "polyline", "pts": [[-10, -2.5], [-11.5, -1], [-8.5, 1], [-11.5, 3], [-10, 5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 10]] },
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] }, { "kind": "polyline", "pts": [[0, -2.5], [-1.5, -1], [1.5, 1], [-1.5, 3], [0, 5]] }, { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[10, -10], [10, -2.5]] }, { "kind": "polyline", "pts": [[10, -2.5], [8.5, -1], [11.5, 1], [8.5, 3], [10, 5]] }, { "kind": "line", "pts": [[10, 5], [10, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "power", "label": "3" }, { "id": "4", "position": [0, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "power", "label": "5" }, { "id": "6", "position": [10, 10], "type": "power", "label": "6" }
+      ]
+    },
+    {
+      "key": "jic.pwr.breaker_3p", "name": "Disjoncteur tripolaire (3P)", "standard": "jic", "category": "Puissance",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "3P", "tripolaire", "protection"],
+      "primitives": [
+        { "kind": "line", "pts": [[-12, -8], [12, -8]] },
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 10]] }, { "kind": "line", "pts": [[-10, -5], [-6, 4]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] }, { "kind": "line", "pts": [[0, 5], [0, 10]] }, { "kind": "line", "pts": [[0, -5], [-4, 4]] },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] }, { "kind": "line", "pts": [[10, 5], [10, 10]] }, { "kind": "line", "pts": [[10, -5], [6, 4]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "power", "label": "3" }, { "id": "4", "position": [0, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "power", "label": "5" }, { "id": "6", "position": [10, 10], "type": "power", "label": "6" }
+      ]
+    },
+    {
+      "key": "jic.pwr.disconnect_ds", "name": "Sectionneur tripolaire à couteaux (DS)", "standard": "jic", "category": "Puissance",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "DS", "couteau", "isolement"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 10]] }, { "kind": "line", "pts": [[-10, -5], [-6, 3]], "w": 0.7 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] }, { "kind": "line", "pts": [[0, 5], [0, 10]] }, { "kind": "line", "pts": [[0, -5], [-4, 3]], "w": 0.7 },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] }, { "kind": "line", "pts": [[10, 5], [10, 10]] }, { "kind": "line", "pts": [[10, -5], [6, 3]], "w": 0.7 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "power", "label": "3" }, { "id": "4", "position": [0, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "power", "label": "5" }, { "id": "6", "position": [10, 10], "type": "power", "label": "6" }
+      ]
+    },
+    {
+      "key": "jic.ctl.fuse_ctl", "name": "Fusible de commande FU", "standard": "jic", "category": "Commande",
+      "functionLetter": "F", "role": "protection", "keywords": ["fusible", "FU", "commande", "protection"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-2, -4], [2, 4]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "jic.pwr.transformer_ctl", "name": "Transformateur de commande avec fusibles primaire et secondaire", "standard": "jic", "category": "Puissance",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "commande", "fusible", "primaire", "secondaire"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-2.5, 0]], "r": 5 },
+        { "kind": "circle", "pts": [[2.5, 0]], "r": 5 },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -5]] },
+        { "kind": "line", "pts": [[-2.5, 5], [-2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -5]] },
+        { "kind": "line", "pts": [[2.5, 5], [2.5, 10]] },
+        { "kind": "rect", "pts": [[-3.5, -8.5], [-1.5, -6.5]] },
+        { "kind": "rect", "pts": [[-3.5, 6.5], [-1.5, 8.5]] },
+        { "kind": "rect", "pts": [[1.5, -8.5], [3.5, -6.5]] },
+        { "kind": "rect", "pts": [[1.5, 6.5], [3.5, 8.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "H1", "position": [-2.5, -10], "type": "power", "label": "H1" },
+        { "id": "H2", "position": [-2.5, 10], "type": "power", "label": "H2" },
+        { "id": "X1", "position": [2.5, -10], "type": "control", "label": "X1" },
+        { "id": "X2", "position": [2.5, 10], "type": "control", "label": "X2" }
+      ]
+    },
+    {
+      "key": "jic.pwr.motor_1p", "name": "Moteur monophasé", "standard": "jic", "category": "Puissance",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "monophasé", "1~", "motor"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -15], [5, -7.5]] },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.2, 6]], "text": "1~", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "T1", "position": [-5, -15], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [5, -15], "type": "power", "label": "T2" }
+      ]
+    },
+    {
+      "key": "jic.pwr.motor_3p", "name": "Moteur triphasé (U, V, W)", "standard": "jic", "category": "Puissance",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "triphasé", "3~", "motor"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[5, -15], [5, -7.5]] },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.2, 6]], "text": "3~", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-5, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [5, -15], "type": "power", "label": "W" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.relay.contact_co_11_12_14", "name": "Inverseur de relais (11-12-14)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactCo", "keywords": ["inverseur", "relais", "11-12-14", "contact"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 5]] },
+        { "kind": "line", "pts": [[5, 10], [5, 5]] },
+        { "kind": "line", "pts": [[0, -4], [-5, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [-5, 10], "type": "control", "label": "12" },
+        { "id": "14", "position": [5, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_co_21_22_24", "name": "Inverseur de relais (21-22-24)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactCo", "keywords": ["inverseur", "relais", "21-22-24", "contact"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 5]] },
+        { "kind": "line", "pts": [[5, 10], [5, 5]] },
+        { "kind": "line", "pts": [[0, -4], [-5, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "21", "position": [0, -10], "type": "control", "label": "21" },
+        { "id": "22", "position": [-5, 10], "type": "control", "label": "22" },
+        { "id": "24", "position": [5, 10], "type": "control", "label": "24" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_co_timed_on", "name": "Inverseur temporisé à l'appel (15-16-18)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactCo", "keywords": ["inverseur", "temporisé", "retard", "appel"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 5]] },
+        { "kind": "line", "pts": [[5, 10], [5, 5]] },
+        { "kind": "line", "pts": [[0, -4], [-5, 5]] },
+        { "kind": "arc", "pts": [[-9, 0]], "r": 3, "start": -90, "sweep": 90 }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "16", "position": [-5, 10], "type": "control", "label": "16" },
+        { "id": "18", "position": [5, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_co_timed_off", "name": "Inverseur temporisé à la chute (15-16-18)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactCo", "keywords": ["inverseur", "temporisé", "retard", "chute"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 5]] },
+        { "kind": "line", "pts": [[5, 10], [5, 5]] },
+        { "kind": "line", "pts": [[0, -4], [-5, 5]] },
+        { "kind": "arc", "pts": [[9, 0]], "r": 3, "start": -90, "sweep": -90 }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "16", "position": [-5, 10], "type": "control", "label": "16" },
+        { "id": "18", "position": [5, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_co_timed_both", "name": "Inverseur temporisé à l'appel et à la chute (15-16-18)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactCo", "keywords": ["inverseur", "temporisé", "appel", "chute"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 5]] },
+        { "kind": "line", "pts": [[5, 10], [5, 5]] },
+        { "kind": "line", "pts": [[0, -4], [-5, 5]] },
+        { "kind": "arc", "pts": [[-9, 0]], "r": 3, "start": -90, "sweep": 90 },
+        { "kind": "arc", "pts": [[9, 0]], "r": 3, "start": -90, "sweep": -90 }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "16", "position": [-5, 10], "type": "control", "label": "16" },
+        { "id": "18", "position": [5, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_no_delay_on", "name": "Contact temporisé à l'appel, NO (17-18)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["contact", "temporisé", "retard", "appel", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "arc", "pts": [[-8, 0]], "r": 3.5, "start": -90, "sweep": 90 }
+      ],
+      "connectionPoints": [
+        { "id": "17", "position": [0, -10], "type": "control", "label": "17" },
+        { "id": "18", "position": [0, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_nc_delay_on", "name": "Contact temporisé à l'appel, NF (15-16)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["contact", "temporisé", "retard", "appel", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "arc", "pts": [[-8, 0]], "r": 3.5, "start": -90, "sweep": 90 }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "16", "position": [0, 10], "type": "control", "label": "16" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_no_delay_off", "name": "Contact temporisé à la chute, NO (17-18)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["contact", "temporisé", "retard", "chute", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "arc", "pts": [[8, 0]], "r": 3.5, "start": -90, "sweep": -90 }
+      ],
+      "connectionPoints": [
+        { "id": "17", "position": [0, -10], "type": "control", "label": "17" },
+        { "id": "18", "position": [0, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_nc_delay_off", "name": "Contact temporisé à la chute, NF (15-16)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["contact", "temporisé", "retard", "chute", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "arc", "pts": [[-8, 0]], "r": 3.5, "start": -90, "sweep": 90 }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "16", "position": [0, 10], "type": "control", "label": "16" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_no_delay_both", "name": "Contact temporisé à l'appel et à la chute, NO (17-18)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["contact", "temporisé", "appel", "chute", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "arc", "pts": [[-8, 0]], "r": 3.5, "start": -90, "sweep": 90 },
+        { "kind": "arc", "pts": [[8, 0]], "r": 3.5, "start": -90, "sweep": -90 }
+      ],
+      "connectionPoints": [
+        { "id": "17", "position": [0, -10], "type": "control", "label": "17" },
+        { "id": "18", "position": [0, 10], "type": "control", "label": "18" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_nc_delay_both", "name": "Contact temporisé à l'appel et à la chute, NF (15-16)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["contact", "temporisé", "appel", "chute", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "arc", "pts": [[-8, 0]], "r": 3.5, "start": -90, "sweep": 90 },
+        { "kind": "arc", "pts": [[8, 0]], "r": 3.5, "start": -90, "sweep": -90 }
+      ],
+      "connectionPoints": [
+        { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
+        { "id": "16", "position": [0, 10], "type": "control", "label": "16" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_no_impulse", "name": "Contact d'impulsion NO (télérupteur)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["impulsion", "télérupteur", "contact", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[4, -5], [6, -5], [6, 1], [8, 1], [8, -5], [10, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_nc_impulse", "name": "Contact d'impulsion NF (télérupteur)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["impulsion", "télérupteur", "contact", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
+        { "kind": "polyline", "pts": [[4, -5], [6, -5], [6, 1], [8, 1], [8, -5], [10, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_thermal_nc", "name": "Contact de relais thermique NF (95-96)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "F", "role": "contactNc", "keywords": ["relais thermique", "95-96", "NF", "surcharge"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -6]] },
+        { "kind": "line", "pts": [[0, -5], [4.5, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "95", "position": [0, -10], "type": "control", "label": "95" },
+        { "id": "96", "position": [0, 10], "type": "control", "label": "96" }
+      ]
+    },
+    {
+      "key": "iec.relay.contact_thermal_no", "name": "Contact de relais thermique NO (97-98)", "standard": "iec", "category": "Contacts",
+      "functionLetter": "F", "role": "contactNo", "keywords": ["relais thermique", "97-98", "NO", "surcharge"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "97", "position": [0, -10], "type": "control", "label": "97" },
+        { "id": "98", "position": [0, 10], "type": "control", "label": "98" }
+      ]
+    }
+  ]
+}

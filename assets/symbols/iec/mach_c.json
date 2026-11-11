@@ -1,0 +1,247 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.mach.vfd", "name": "Variateur de fréquence", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "A", "role": "load", "keywords": ["variateur", "fréquence", "VFD", "drive", "moteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-12, -10], [12, 10]] },
+        { "kind": "text", "pts": [[-6.5, 1.5]], "text": "VFD", "h": 3.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -10]] }, { "kind": "line", "pts": [[0, -15], [0, -10]] }, { "kind": "line", "pts": [[10, -15], [10, -10]] },
+        { "kind": "line", "pts": [[-10, 10], [-10, 15]] }, { "kind": "line", "pts": [[0, 10], [0, 15]] }, { "kind": "line", "pts": [[10, 10], [10, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -15], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -15], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -15], "type": "power", "label": "L3" },
+        { "id": "U", "position": [-10, 15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, 15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, 15], "type": "power", "label": "W" }
+      ]
+    },
+    {
+      "key": "iec.mach.soft_starter", "name": "Démarreur progressif", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "Q", "role": "load", "keywords": ["démarreur", "progressif", "soft starter", "rampe", "moteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-12, -10], [12, 10]] },
+        { "kind": "text", "pts": [[-6, 1.5]], "text": "Ramp", "h": 3.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -10]] }, { "kind": "line", "pts": [[0, -15], [0, -10]] }, { "kind": "line", "pts": [[10, -15], [10, -10]] },
+        { "kind": "line", "pts": [[-10, 10], [-10, 15]] }, { "kind": "line", "pts": [[0, 10], [0, 15]] }, { "kind": "line", "pts": [[10, 10], [10, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -15], "type": "power", "label": "1" },
+        { "id": "3", "position": [0, -15], "type": "power", "label": "3" },
+        { "id": "5", "position": [10, -15], "type": "power", "label": "5" },
+        { "id": "2", "position": [-10, 15], "type": "power", "label": "2" },
+        { "id": "4", "position": [0, 15], "type": "power", "label": "4" },
+        { "id": "6", "position": [10, 15], "type": "power", "label": "6" }
+      ]
+    },
+    {
+      "key": "iec.mach.smps_24v", "name": "Alimentation à découpage AC/DC 24 V", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["alimentation", "découpage", "24 V", "AC/DC", "SMPS"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -10], [10, 10]] },
+        { "kind": "text", "pts": [[-6, -5]], "text": "~ / =", "h": 3.5 },
+        { "kind": "text", "pts": [[-6, 0.5]], "text": "24 V", "h": 3.5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -10]] }, { "kind": "line", "pts": [[5, -15], [5, -10]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 15]] }, { "kind": "line", "pts": [[5, 10], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "L", "position": [-5, -15], "type": "power", "label": "L" },
+        { "id": "N", "position": [5, -15], "type": "power", "label": "N" },
+        { "id": "out+", "position": [-5, 15], "type": "power", "label": "+" },
+        { "id": "out-", "position": [5, 15], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.mach.dc_dc_converter", "name": "Convertisseur DC/DC", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["convertisseur", "DC/DC", "continu", "hacheur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -10], [10, 10]] },
+        { "kind": "text", "pts": [[-6, -1.5]], "text": "DC/DC", "h": 3.5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -10]] }, { "kind": "line", "pts": [[5, -15], [5, -10]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 15]] }, { "kind": "line", "pts": [[5, 10], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "in+", "position": [-5, -15], "type": "power", "label": "+" },
+        { "id": "in-", "position": [5, -15], "type": "power", "label": "−" },
+        { "id": "out+", "position": [-5, 15], "type": "power", "label": "+" },
+        { "id": "out-", "position": [5, 15], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.mach.inverter", "name": "Onduleur DC/AC", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["onduleur", "inverter", "DC/AC", "convertisseur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -10], [10, 10]] },
+        { "kind": "text", "pts": [[-6, -1.5]], "text": "DC/AC", "h": 3.5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -10]] }, { "kind": "line", "pts": [[5, -15], [5, -10]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 15]] }, { "kind": "line", "pts": [[5, 10], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "in+", "position": [-5, -15], "type": "power", "label": "+" },
+        { "id": "in-", "position": [5, -15], "type": "power", "label": "−" },
+        { "id": "L", "position": [-5, 15], "type": "power", "label": "L" },
+        { "id": "N", "position": [5, 15], "type": "power", "label": "N" }
+      ]
+    },
+    {
+      "key": "iec.mach.charger", "name": "Chargeur de batterie", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["chargeur", "batterie", "charge", "charger"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -10], [10, 10]] },
+        { "kind": "text", "pts": [[-4, -2]], "text": "CH", "h": 4 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -10]] }, { "kind": "line", "pts": [[5, -15], [5, -10]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 15]] }, { "kind": "line", "pts": [[5, 10], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "L", "position": [-5, -15], "type": "power", "label": "L" },
+        { "id": "N", "position": [5, -15], "type": "power", "label": "N" },
+        { "id": "out+", "position": [-5, 15], "type": "power", "label": "+" },
+        { "id": "out-", "position": [5, 15], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.mach.rectifier_1ph", "name": "Redresseur monophasé", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["redresseur", "monophasé", "pont", "AC/DC", "diode"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -10], [10, 10]] },
+        { "kind": "text", "pts": [[-6, -1.5]], "text": "AC/DC", "h": 3.5 },
+        { "kind": "text", "pts": [[-3, 6]], "text": "1~", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -10]] }, { "kind": "line", "pts": [[5, -15], [5, -10]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 15]] }, { "kind": "line", "pts": [[5, 10], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "L", "position": [-5, -15], "type": "power", "label": "L" },
+        { "id": "N", "position": [5, -15], "type": "power", "label": "N" },
+        { "id": "out+", "position": [-5, 15], "type": "power", "label": "+" },
+        { "id": "out-", "position": [5, 15], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.mach.rectifier_3ph", "name": "Redresseur triphasé", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["redresseur", "triphasé", "pont", "AC/DC", "diode"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-12, -10], [12, 10]] },
+        { "kind": "text", "pts": [[-6, -1.5]], "text": "AC/DC", "h": 3.5 },
+        { "kind": "text", "pts": [[-3, 6]], "text": "3~", "h": 3 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -10]] }, { "kind": "line", "pts": [[0, -15], [0, -10]] }, { "kind": "line", "pts": [[10, -15], [10, -10]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 15]] }, { "kind": "line", "pts": [[5, 10], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -15], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -15], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -15], "type": "power", "label": "L3" },
+        { "id": "out+", "position": [-5, 15], "type": "power", "label": "+" },
+        { "id": "out-", "position": [5, 15], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.mach.battery", "name": "Batterie", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["batterie", "accumulateur", "accu", "cellules"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -15], [0, 15]] },
+        { "kind": "line", "pts": [[-7, -7], [7, -7]] },
+        { "kind": "line", "pts": [[-3.5, -3], [3.5, -3]] },
+        { "kind": "line", "pts": [[-7, 1], [7, 1]] },
+        { "kind": "line", "pts": [[-3.5, 5], [3.5, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -15], "type": "power", "label": "+" },
+        { "id": "-", "position": [0, 15], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.mach.cell", "name": "Pile (élément)", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["pile", "élément", "cellule", "cell"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -15], [0, 15]] },
+        { "kind": "line", "pts": [[-7, -3], [7, -3]] },
+        { "kind": "line", "pts": [[-3.5, 3], [3.5, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -15], "type": "power", "label": "+" },
+        { "id": "-", "position": [0, 15], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.mach.ups", "name": "Onduleur de secours (UPS)", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["UPS", "onduleur", "secours", "alimentation sans interruption"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -10], [10, 10]] },
+        { "kind": "text", "pts": [[-6, -1.5]], "text": "UPS", "h": 3.5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -10]] }, { "kind": "line", "pts": [[5, -15], [5, -10]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 15]] }, { "kind": "line", "pts": [[5, 10], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "Lin", "position": [-5, -15], "type": "power", "label": "L" },
+        { "id": "Nin", "position": [5, -15], "type": "power", "label": "N" },
+        { "id": "Lout", "position": [-5, 15], "type": "power", "label": "L" },
+        { "id": "Nout", "position": [5, 15], "type": "power", "label": "N" }
+      ]
+    },
+    {
+      "key": "iec.mach.capacitor_bank", "name": "Condensateur de compensation", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "C", "role": "load", "keywords": ["condensateur", "compensation", "cos phi", "capacité"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -15], [0, -2.5]] },
+        { "kind": "line", "pts": [[-6, -2.5], [6, -2.5]] },
+        { "kind": "line", "pts": [[-6, 2.5], [6, 2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -15], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 15], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.mach.reactor", "name": "Self (bobine d'inductance)", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "L", "role": "load", "keywords": ["self", "inductance", "bobine", "réactance", "filtre"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-4, -6], [4, 6]] },
+        { "kind": "line", "pts": [[0, -15], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -15], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 15], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.mach.servo_drive", "name": "Servovariateur", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "A", "role": "load", "keywords": ["servovariateur", "servo", "drive", "axe", "moteur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-12, -10], [12, 10]] },
+        { "kind": "text", "pts": [[-6, 1.5]], "text": "SRV", "h": 3.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -10]] }, { "kind": "line", "pts": [[0, -15], [0, -10]] }, { "kind": "line", "pts": [[10, -15], [10, -10]] },
+        { "kind": "line", "pts": [[-10, 10], [-10, 15]] }, { "kind": "line", "pts": [[0, 10], [0, 15]] }, { "kind": "line", "pts": [[10, 10], [10, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -15], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -15], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -15], "type": "power", "label": "L3" },
+        { "id": "U", "position": [-10, 15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, 15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, 15], "type": "power", "label": "W" }
+      ]
+    },
+    {
+      "key": "iec.mach.psu_linear_24v", "name": "Alimentation linéaire 24 V CC", "standard": "iec", "category": "Alimentations et variateurs",
+      "functionLetter": "G", "role": "source", "keywords": ["alimentation", "linéaire", "24 V", "transformateur", "CC"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -10], [10, 10]] },
+        { "kind": "text", "pts": [[-6, -1.5]], "text": "LIN", "h": 3.5 },
+        { "kind": "text", "pts": [[-6, 6]], "text": "24 V", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -10]] }, { "kind": "line", "pts": [[5, -15], [5, -10]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 15]] }, { "kind": "line", "pts": [[5, 10], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "L", "position": [-5, -15], "type": "power", "label": "L" },
+        { "id": "N", "position": [5, -15], "type": "power", "label": "N" },
+        { "id": "out+", "position": [-5, 15], "type": "power", "label": "+" },
+        { "id": "out-", "position": [5, 15], "type": "power", "label": "−" }
+      ]
+    }
+  ]
+}

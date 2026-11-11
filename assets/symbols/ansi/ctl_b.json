@@ -1,0 +1,216 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "ansi.ctl.pb_no", "name": "Bouton-poussoir à fermeture (NO)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["bouton", "poussoir", "NO", "marche"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-9, 0]] },
+        { "kind": "line", "pts": [[-9, -3], [-9, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.pb_nc", "name": "Bouton-poussoir à ouverture (NF)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["bouton", "poussoir", "NF", "arrêt"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-9, 0]] },
+        { "kind": "line", "pts": [[-9, -3], [-9, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.pb_no_nc", "name": "Bouton-poussoir NO + NF", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["bouton", "poussoir", "NO", "NF", "double"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -2.5]] },
+        { "kind": "line", "pts": [[-9, -2.5], [-1, -2.5]] },
+        { "kind": "line", "pts": [[-9, 2.5], [-1, 2.5]] },
+        { "kind": "line", "pts": [[-5, 2.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -2.5]] },
+        { "kind": "line", "pts": [[1, -2.5], [9, -2.5]] },
+        { "kind": "line", "pts": [[1, 2.5], [9, 2.5]] },
+        { "kind": "line", "pts": [[5, 2.5], [5, 10]] },
+        { "kind": "line", "pts": [[1, -2.5], [9, 2.5]] },
+        { "kind": "line", "pts": [[-12, 0], [9, 0]] },
+        { "kind": "line", "pts": [[-12, -3], [-12, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [-5, 10], "type": "control", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "control", "label": "3" },
+        { "id": "4", "position": [5, 10], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.estop", "name": "Bouton coup de poing d'arrêt d'urgence (NF)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["arrêt d'urgence", "ARU", "champignon", "emergency stop"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-10, 0], [-4, 0]] },
+        { "kind": "circle", "pts": [[-13, 0]], "r": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.sel_2pos", "name": "Sélecteur à 2 positions (0-I)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["sélecteur", "2 positions", "0-I", "selector"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-9, -5]] },
+        { "kind": "text", "pts": [[-12, -7]], "text": "0-I", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.sel_3pos", "name": "Sélecteur à 3 positions (I-0-II)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["sélecteur", "3 positions", "I-0-II", "selector"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -2.5]] },
+        { "kind": "line", "pts": [[-9, -2.5], [-1, -2.5]] },
+        { "kind": "line", "pts": [[-9, 2.5], [-1, 2.5]] },
+        { "kind": "line", "pts": [[-5, 2.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -2.5]] },
+        { "kind": "line", "pts": [[1, -2.5], [9, -2.5]] },
+        { "kind": "line", "pts": [[1, 2.5], [9, 2.5]] },
+        { "kind": "line", "pts": [[5, 2.5], [5, 10]] },
+        { "kind": "polyline", "pts": [[-6, -6], [0, -1], [6, -6]] },
+        { "kind": "text", "pts": [[-13, -6]], "text": "I", "h": 2.5 },
+        { "kind": "text", "pts": [[10, -6]], "text": "II", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [-5, 10], "type": "control", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "control", "label": "3" },
+        { "id": "4", "position": [5, 10], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.key_switch", "name": "Interrupteur à clé", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["clé", "interrupteur", "key switch"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7.5, 0]] },
+        { "kind": "circle", "pts": [[-9, 0]], "r": 1.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.limit_no", "name": "Fin de course à fermeture (NO)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["fin de course", "limit switch", "NO", "galet"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-9, -5]] },
+        { "kind": "circle", "pts": [[-9, -6.5]], "r": 1.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.limit_nc", "name": "Fin de course à ouverture (NF)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["fin de course", "limit switch", "NF", "galet"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-9, -5]] },
+        { "kind": "circle", "pts": [[-9, -6.5]], "r": 1.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.float_switch", "name": "Interrupteur à flotteur (NO)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "B", "role": "contactNo", "keywords": ["flotteur", "niveau", "float switch", "liquide"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "circle", "pts": [[-9, 0]], "r": 2 },
+        { "kind": "polyline", "pts": [[-14, 5], [-5, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.pressostat", "name": "Pressostat (contact NO)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "B", "role": "contactNo", "keywords": ["pressostat", "pression", "pressure switch"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "rect", "pts": [[-11, -3], [-7, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.ctl.thermostat", "name": "Thermostat (contact NF)", "standard": "ansi", "category": "Commande",
+      "functionLetter": "B", "role": "contactNc", "keywords": ["thermostat", "température", "bilame", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "polyline", "pts": [[-7, -3], [-10, -1.5], [-7, 0], [-10, 1.5], [-7, 3]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    }
+  ]
+}

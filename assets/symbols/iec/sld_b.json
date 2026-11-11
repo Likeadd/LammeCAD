@@ -1,0 +1,219 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.sld.motor_3p", "name": "Moteur triphasé (unifilaire)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "triphasé", "3~"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -8]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 8 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.2, 6.5]], "text": "3~", "h": 2.5 },
+        { "kind": "line", "pts": [[0, 8], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.load_generic", "name": "Charge générique (unifilaire)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "load", "keywords": ["charge", "récepteur", "consommateur"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -5.5], [1.5, -8.5]] },
+        { "kind": "text", "pts": [[2.5, -6]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.energy_meter", "name": "Compteur d'énergie", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "P", "role": "generic", "keywords": ["compteur", "énergie", "kWh"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-6, -5], [6, 5]] },
+        { "kind": "text", "pts": [[-4, 1.5]], "text": "kWh", "h": 3 },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -6], [1.5, -9]] },
+        { "kind": "text", "pts": [[2.5, -7]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.power_analyzer", "name": "Centrale de mesure (analyseur)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "P", "role": "generic", "keywords": ["analyseur", "centrale de mesure", "PQS"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-6, -5], [6, 5]] },
+        { "kind": "text", "pts": [[-4, 1.5]], "text": "PQS", "h": 3 },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -6], [1.5, -9]] },
+        { "kind": "text", "pts": [[2.5, -7]], "text": "3", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.current_transformer", "name": "Transformateur de courant (TC)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur de courant", "TC", "mesure"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, 10]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "text", "pts": [[5, 0]], "text": "TC", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "P1", "position": [0, -10], "type": "power", "label": "P1" },
+        { "id": "P2", "position": [0, 10], "type": "power", "label": "P2" }
+      ]
+    },
+    {
+      "key": "iec.sld.voltage_transformer", "name": "Transformateur de tension (TT)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur de tension", "TT", "mesure"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-5, -5], [5, 5]] },
+        { "kind": "text", "pts": [[-3.5, 1.5]], "text": "TT", "h": 3 },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.surge_arrester", "name": "Parafoudre (limiteur de surtension)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "F", "role": "protection", "keywords": ["parafoudre", "surtension", "SPD"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "text", "pts": [[-3.5, -1]], "text": "SPD", "h": 2.5 },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "L" },
+        { "id": "2", "position": [0, 10], "type": "earth", "label": "PE" }
+      ]
+    },
+    {
+      "key": "iec.sld.grid_source", "name": "Source réseau (alimentation amont)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "G", "role": "source", "keywords": ["réseau", "source", "amont"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -7]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 7 },
+        { "kind": "polyline", "pts": [[-4, 0], [-2, -2], [0, 0], [2, 2], [4, 0]] },
+        { "kind": "line", "pts": [[0, 7], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.incoming_arrow", "name": "Arrivée (flèche descendante)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "offPageIn", "keywords": ["arrivée", "flèche", "entrée"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "polyline", "pts": [[-2, -4], [0, 0], [2, -4], [-2, -4]] },
+        { "kind": "text", "pts": [[3, -6]], "text": "ARR", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "" }
+      ]
+    },
+    {
+      "key": "iec.sld.outgoing_arrow", "name": "Départ (flèche sortante)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "offPageOut", "keywords": ["départ", "flèche", "sortie"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "polyline", "pts": [[-2, 6], [0, 10], [2, 6], [-2, 6]] },
+        { "kind": "text", "pts": [[3, 7]], "text": "DEP", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, 5], "type": "any", "label": "" }
+      ]
+    },
+    {
+      "key": "iec.sld.cable_section", "name": "Liaison par câble avec section", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "W", "role": "cable", "keywords": ["câble", "liaison", "section"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, 10]] },
+        { "kind": "line", "pts": [[-1.5, -0.5], [1.5, -3.5]] },
+        { "kind": "text", "pts": [[2.5, -2]], "text": "3", "h": 2.5 },
+        { "kind": "text", "pts": [[2.5, 3]], "text": "S", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "" }
+      ]
+    },
+    {
+      "key": "iec.sld.delivery_point", "name": "Point de livraison (limite de propriété)", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "X", "role": "connector", "keywords": ["point de livraison", "PDL", "limite de propriété"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -3]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 3 },
+        { "kind": "line", "pts": [[0, 3], [0, 10]] },
+        { "kind": "text", "pts": [[4, -1]], "text": "PDL", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.earth_tt", "name": "Mise à la terre régime TT", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "", "role": "earth", "keywords": ["terre", "régime TT", "prise de terre"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, 0]] },
+        { "kind": "line", "pts": [[-5, 0], [5, 0]] },
+        { "kind": "line", "pts": [[-3.5, 2.5], [3.5, 2.5]] },
+        { "kind": "line", "pts": [[-2, 5], [2, 5]] },
+        { "kind": "text", "pts": [[6, -1]], "text": "TT", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "earth", "label": "PE" }
+      ]
+    },
+    {
+      "key": "iec.sld.protection_relay", "name": "Relais de protection numérique", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "F", "role": "protection", "keywords": ["relais", "protection", "numérique"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "rect", "pts": [[-7, -6], [7, 6]] },
+        { "kind": "text", "pts": [[-4.5, 1.5]], "text": "50/51", "h": 3 },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sld.shunt", "name": "Shunt de mesure à 4 bornes", "standard": "iec", "category": "Unifilaire",
+      "functionLetter": "B", "role": "sensor", "keywords": ["shunt", "mesure", "courant"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "rect", "pts": [[-2.5, -5], [2.5, 5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-2.5, -2.5], [-7.5, -2.5]] },
+        { "kind": "line", "pts": [[2.5, -2.5], [7.5, -2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "I+" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "I-" },
+        { "id": "3", "position": [-7.5, -2.5], "type": "signal", "label": "U+" },
+        { "id": "4", "position": [7.5, -2.5], "type": "signal", "label": "U-" }
+      ]
+    }
+  ]
+}

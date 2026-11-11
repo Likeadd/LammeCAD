@@ -1,0 +1,240 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.sens.thermistor_ptc", "name": "Thermistance CTP", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["thermistance", "CTP", "PTC", "température"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "line", "pts": [[-5, 5], [5, -5]] },
+        { "kind": "text", "pts": [[4.5, 2]], "text": "CTP", "h": 2.4 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.thermistor_ntc", "name": "Thermistance CTN", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["thermistance", "CTN", "NTC", "température"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "line", "pts": [[-5, 5], [5, -5]] },
+        { "kind": "text", "pts": [[4.5, 2]], "text": "CTN", "h": 2.4 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.analog_4_20ma_2w", "name": "Capteur analogique 4-20 mA 2 fils", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["4-20 mA", "analogique", "boucle", "2 fils"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "text", "pts": [[-3, 2.5]], "text": "mA", "h": 3.5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -10], "type": "signal", "label": "+" },
+        { "id": "-", "position": [0, 10], "type": "signal", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.sens.pressure_transmitter_2w", "name": "Transmetteur de pression 2 fils", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["transmetteur", "pression", "analogique", "2 fils"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "text", "pts": [[-1.5, 2.5]], "text": "P", "h": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -10], "type": "signal", "label": "+" },
+        { "id": "-", "position": [0, 10], "type": "signal", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.sens.encoder_incremental", "name": "Codeur incrémental", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["codeur", "incrémental", "position", "encodeur"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "polyline", "pts": [[-3, 1.5], [-3, -1.5], [-1, -1.5], [-1, 1.5], [1, 1.5], [1, -1.5], [3, -1.5]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -4.33]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -4.33]] },
+        { "kind": "line", "pts": [[-2.5, 10], [-2.5, 4.33]] },
+        { "kind": "line", "pts": [[2.5, 10], [2.5, 4.33]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-2.5, -10], "type": "signal", "label": "A" },
+        { "id": "B", "position": [2.5, -10], "type": "signal", "label": "B" },
+        { "id": "+", "position": [-2.5, 10], "type": "power", "label": "+" },
+        { "id": "-", "position": [2.5, 10], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.sens.resolver", "name": "Résolveur", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["résolveur", "angle", "position", "resolver"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7, -6], [7, 6]] },
+        { "kind": "text", "pts": [[-4, 2.5]], "text": "RES", "h": 2.5 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 6]] },
+        { "kind": "line", "pts": [[5, 10], [5, 6]] }
+      ],
+      "connectionPoints": [
+        { "id": "R1", "position": [-5, -10], "type": "signal", "label": "R1" },
+        { "id": "R2", "position": [5, -10], "type": "signal", "label": "R2" },
+        { "id": "S1", "position": [-5, 10], "type": "signal", "label": "S1" },
+        { "id": "S2", "position": [5, 10], "type": "signal", "label": "S2" }
+      ]
+    },
+    {
+      "key": "iec.sens.potentiometer", "name": "Potentiomètre de position", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["potentiomètre", "position", "curseur", "résistif"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "line", "pts": [[3, 0], [10, 0]] },
+        { "kind": "polyline", "pts": [[3, 0], [6, -2]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" },
+        { "id": "3", "position": [10, 0], "type": "signal", "label": "3" }
+      ]
+    },
+    {
+      "key": "iec.sens.speed_sensor", "name": "Capteur de vitesse (tachymètre)", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["vitesse", "tachymètre", "rotation", "n"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-1.5, 2.5]], "text": "n", "h": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.load_cell", "name": "Cellule de charge (jauges)", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["cellule", "charge", "force", "jauge", "pont"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-1.5, 2.5]], "text": "F", "h": 4 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 6]] },
+        { "kind": "line", "pts": [[5, 10], [5, 6]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [-5, -10], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, -10], "type": "power", "label": "−" },
+        { "id": "S+", "position": [-5, 10], "type": "signal", "label": "S+" },
+        { "id": "S-", "position": [5, 10], "type": "signal", "label": "S−" }
+      ]
+    },
+    {
+      "key": "iec.sens.humidity_sensor", "name": "Capteur d'humidité", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["humidité", "hygromètre", "rH", "mesure"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-3.5, 2.5]], "text": "rH", "h": 3.5 },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.hall_effect_3w", "name": "Capteur à effet Hall 3 fils", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["effet Hall", "magnétique", "NPN", "3 fils"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-3, 0.5]], "text": "Hall", "h": 2.5 },
+        { "kind": "polyline", "pts": [[-1.5, 1.5], [1.5, 1.5], [0, 3], [-1.5, 1.5]], "filled": true },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "BN", "position": [-5, -10], "type": "power", "label": "BN" },
+        { "id": "BU", "position": [5, -10], "type": "power", "label": "BU" },
+        { "id": "BK", "position": [0, 10], "type": "signal", "label": "BK" }
+      ]
+    },
+    {
+      "key": "iec.sens.limit_switch_no", "name": "Fin de course à fermeture", "standard": "iec", "category": "Capteurs",
+      "functionLetter": "B", "role": "sensor", "keywords": ["fin de course", "position", "contact", "mécanique"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "polyline", "pts": [[-9, -7], [-4, -7], [-4, -4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.sens.electromagnet_lift", "name": "Électro-aimant de levage", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["électro-aimant", "levage", "plongeur", "bobine"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "line", "pts": [[6, 0], [12, 0]] },
+        { "kind": "line", "pts": [[12, -5], [12, 5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "iec.sens.motor_operated_valve", "name": "Vanne motorisée", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "Y", "role": "load", "keywords": ["vanne", "motorisée", "moteur", "actionneur"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "text", "pts": [[-3.5, 2]], "text": "VM", "h": 3.5 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[-5, 10], [-5, 6]] },
+        { "kind": "line", "pts": [[5, 10], [5, 6]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [5, -10], "type": "power", "label": "2" },
+        { "id": "3", "position": [-5, 10], "type": "power", "label": "3" },
+        { "id": "4", "position": [5, 10], "type": "power", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.sens.siren", "name": "Sirène", "standard": "iec", "category": "Actionneurs",
+      "functionLetter": "H", "role": "load", "keywords": ["sirène", "alarme", "signal sonore"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "arc", "pts": [[0, 0]], "r": 7, "start": -40, "sweep": 80 },
+        { "kind": "arc", "pts": [[0, 0]], "r": 10, "start": -40, "sweep": 80 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -10], "type": "control", "label": "+" },
+        { "id": "-", "position": [0, 10], "type": "control", "label": "−" }
+      ]
+    }
+  ]
+}

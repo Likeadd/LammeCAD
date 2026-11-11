@@ -1,0 +1,280 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "ansi.pwr.contact_nc", "name": "Contact normalement fermé (NF)", "standard": "ansi", "category": "Protection",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["contact", "nf", "ouverture"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [-3, 0]] },
+        { "kind": "line", "pts": [[3, 0], [10, 0]] },
+        { "kind": "line", "pts": [[-3, -5], [-3, 5]] },
+        { "kind": "line", "pts": [[3, -5], [3, 5]] },
+        { "kind": "line", "pts": [[-3, 0], [3, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, 0], "type": "control", "label": "1" },
+        { "id": "2", "position": [10, 0], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.overload_contact_nc", "name": "Contact de surcharge normalement fermé (95-96)", "standard": "ansi", "category": "Protection",
+      "functionLetter": "K", "role": "contactNc", "keywords": ["surcharge", "contact", "95", "96"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [-3, 0]] },
+        { "kind": "line", "pts": [[3, 0], [10, 0]] },
+        { "kind": "line", "pts": [[-3, -5], [-3, 5]] },
+        { "kind": "line", "pts": [[3, -5], [3, 5]] },
+        { "kind": "line", "pts": [[-3, 0], [3, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "95", "position": [-10, 0], "type": "control", "label": "95" },
+        { "id": "96", "position": [10, 0], "type": "control", "label": "96" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.contact_co", "name": "Contact inverseur (SPDT)", "standard": "ansi", "category": "Protection",
+      "functionLetter": "K", "role": "contactCo", "keywords": ["inverseur", "contact", "spdt", "commun"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [-2.5, 0]] },
+        { "kind": "circle", "pts": [[-2.5, 0]], "r": 0.8, "filled": true },
+        { "kind": "line", "pts": [[-2.5, 0], [4, -5]] },
+        { "kind": "line", "pts": [[4, -5], [10, -5]] },
+        { "kind": "line", "pts": [[10, 5], [4, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [-10, 0], "type": "control", "label": "11" },
+        { "id": "12", "position": [10, -5], "type": "control", "label": "12" },
+        { "id": "14", "position": [10, 5], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.coil_relay", "name": "Bobine de relais", "standard": "ansi", "category": "Protection",
+      "functionLetter": "K", "role": "coil", "keywords": ["bobine", "relais", "coil", "A1 A2"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [0, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.earth_ground", "name": "Mise à la terre (3 traits)", "standard": "ansi", "category": "Protection",
+      "functionLetter": "", "role": "earth", "keywords": ["terre", "masse", "ground", "G"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -3]] },
+        { "kind": "line", "pts": [[-5, -3], [5, -3]] },
+        { "kind": "line", "pts": [[-3.5, 0], [3.5, 0]] },
+        { "kind": "line", "pts": [[-2, 3], [2, 3]] }
+      ],
+      "connectionPoints": [ { "id": "G", "position": [0, -10], "type": "earth", "label": "G" } ]
+    },
+    {
+      "key": "ansi.pwr.resistor_grounding", "name": "Résistance de mise à la terre", "standard": "ansi", "category": "Protection",
+      "functionLetter": "R", "role": "generic", "keywords": ["résistance", "neutre", "mise à la terre", "zigzag"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "polyline", "pts": [[0, -6], [-3, -4], [3, -2], [-3, 0], [3, 2], [-3, 4], [0, 6]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "earth", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.surge_arrester_3p", "name": "Parafoudres tripolaires (varistance)", "standard": "ansi", "category": "Protection",
+      "functionLetter": "F", "role": "protection", "keywords": ["parafoudre", "surge", "3P", "varistance"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -4]] },
+        { "kind": "line", "pts": [[-10, 4], [-10, 10]] },
+        { "kind": "rect", "pts": [[-12.5, -4], [-7.5, 4]] },
+        { "kind": "line", "pts": [[-14, 4], [-6, -4]] },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-2.5, -4], [2.5, 4]] },
+        { "kind": "line", "pts": [[-4, 4], [4, -4]] },
+        { "kind": "line", "pts": [[10, -10], [10, -4]] },
+        { "kind": "line", "pts": [[10, 4], [10, 10]] },
+        { "kind": "rect", "pts": [[7.5, -4], [12.5, 4]] },
+        { "kind": "line", "pts": [[6, 4], [14, -4]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -10], "type": "power", "label": "L3" },
+        { "id": "G1", "position": [-10, 10], "type": "earth", "label": "G" },
+        { "id": "G2", "position": [0, 10], "type": "earth", "label": "G" },
+        { "id": "G3", "position": [10, 10], "type": "earth", "label": "G" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.motor_3ph", "name": "Moteur triphasé", "standard": "ansi", "category": "Moteurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "motor", "3 phases", "T1 T2 T3"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 10 },
+        { "kind": "text", "pts": [[-2.5, 2.5]], "text": "M", "h": 5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -8.66]] },
+        { "kind": "line", "pts": [[0, -15], [0, -10]] },
+        { "kind": "line", "pts": [[5, -15], [5, -8.66]] }
+      ],
+      "connectionPoints": [
+        { "id": "T1", "position": [-5, -15], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, -15], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [5, -15], "type": "power", "label": "T3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.motor_1ph", "name": "Moteur monophasé", "standard": "ansi", "category": "Moteurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "motor", "monophasé", "1 phase"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 10 },
+        { "kind": "text", "pts": [[-2.5, 2.5]], "text": "M", "h": 5 },
+        { "kind": "text", "pts": [[-2.5, 7]], "text": "1~", "h": 2.6 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -8.66]] },
+        { "kind": "line", "pts": [[5, -15], [5, -8.66]] }
+      ],
+      "connectionPoints": [
+        { "id": "T1", "position": [-5, -15], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [5, -15], "type": "power", "label": "T2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.motor_dc", "name": "Moteur à courant continu", "standard": "ansi", "category": "Moteurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "continu", "DC", "induit", "A1 A2"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 10 },
+        { "kind": "text", "pts": [[-3.5, 2.5]], "text": "DC", "h": 3.5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -8.66]] },
+        { "kind": "line", "pts": [[5, -15], [5, -8.66]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [-5, -15], "type": "power", "label": "A1" },
+        { "id": "A2", "position": [5, -15], "type": "power", "label": "A2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.motor_3ph_brake", "name": "Moteur triphasé avec frein", "standard": "ansi", "category": "Moteurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "frein", "brake", "3 phases"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 10 },
+        { "kind": "text", "pts": [[-2.5, 2.5]], "text": "M", "h": 5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -8.66]] },
+        { "kind": "line", "pts": [[0, -15], [0, -10]] },
+        { "kind": "line", "pts": [[5, -15], [5, -8.66]] },
+        { "kind": "line", "pts": [[10, 0], [12.5, 0]] },
+        { "kind": "rect", "pts": [[12.5, -5], [17.5, 5]] },
+        { "kind": "line", "pts": [[15, -10], [15, -5]] },
+        { "kind": "line", "pts": [[15, 5], [15, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "T1", "position": [-5, -15], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, -15], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [5, -15], "type": "power", "label": "T3" },
+        { "id": "B1", "position": [15, -10], "type": "control", "label": "B1" },
+        { "id": "B2", "position": [15, 10], "type": "control", "label": "B2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.motor_wound_rotor", "name": "Moteur à rotor bobiné (bagues)", "standard": "ansi", "category": "Moteurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "rotor bobiné", "bagues", "wound rotor"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 10 },
+        { "kind": "text", "pts": [[-2.5, 2.5]], "text": "M", "h": 5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -8.66]] },
+        { "kind": "line", "pts": [[0, -15], [0, -10]] },
+        { "kind": "line", "pts": [[5, -15], [5, -8.66]] },
+        { "kind": "line", "pts": [[-5, 8.66], [-5, 15]] },
+        { "kind": "line", "pts": [[0, 10], [0, 15]] },
+        { "kind": "line", "pts": [[5, 8.66], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "T1", "position": [-5, -15], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, -15], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [5, -15], "type": "power", "label": "T3" },
+        { "id": "R1", "position": [-5, 15], "type": "power", "label": "R1" },
+        { "id": "R2", "position": [0, 15], "type": "power", "label": "R2" },
+        { "id": "R3", "position": [5, 15], "type": "power", "label": "R3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.starter_dol_3p", "name": "Démarreur direct tripolaire (contacts + bobine)", "standard": "ansi", "category": "Moteurs",
+      "functionLetter": "K", "role": "powerContact", "keywords": ["démarreur", "contacteur", "direct", "DOL", "bobine"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -3]] },
+        { "kind": "line", "pts": [[-13, -3], [-7, -3]] },
+        { "kind": "line", "pts": [[-13, 3], [-7, 3]] },
+        { "kind": "line", "pts": [[-10, 3], [-10, 10]] },
+        { "kind": "line", "pts": [[0, -10], [0, -3]] },
+        { "kind": "line", "pts": [[-3, -3], [3, -3]] },
+        { "kind": "line", "pts": [[-3, 3], [3, 3]] },
+        { "kind": "line", "pts": [[0, 3], [0, 10]] },
+        { "kind": "line", "pts": [[10, -10], [10, -3]] },
+        { "kind": "line", "pts": [[7, -3], [13, -3]] },
+        { "kind": "line", "pts": [[7, 3], [13, 3]] },
+        { "kind": "line", "pts": [[10, 3], [10, 10]] },
+        { "kind": "line", "pts": [[10, 0], [16, 0]] },
+        { "kind": "line", "pts": [[20, -10], [20, -4]] },
+        { "kind": "line", "pts": [[20, 4], [20, 10]] },
+        { "kind": "circle", "pts": [[20, 0]], "r": 4 }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -10], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-10, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [10, 10], "type": "power", "label": "T3" },
+        { "id": "A1", "position": [20, -10], "type": "control", "label": "A1" },
+        { "id": "A2", "position": [20, 10], "type": "control", "label": "A2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.soft_starter", "name": "Démarreur progressif (soft starter)", "standard": "ansi", "category": "Moteurs",
+      "functionLetter": "V", "role": "generic", "keywords": ["démarreur progressif", "soft starter", "thyristor"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "text", "pts": [[-3.2, 1]], "text": "SOFT", "h": 2.6 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[0, 7.5], [0, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-5, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [5, -10], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-5, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [5, 10], "type": "power", "label": "T3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.vfd", "name": "Variateur de vitesse (VFD)", "standard": "ansi", "category": "Moteurs",
+      "functionLetter": "V", "role": "generic", "keywords": ["variateur", "vfd", "fréquence", "drive"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -7.5], [10, 7.5]] },
+        { "kind": "text", "pts": [[-4.5, -3]], "text": "VFD", "h": 3 },
+        { "kind": "polyline", "pts": [[-6, 2], [-3, 4], [0, 2], [3, 0], [6, 2]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -7.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -7.5]] },
+        { "kind": "line", "pts": [[-7.5, 7.5], [-7.5, 10]] },
+        { "kind": "line", "pts": [[0, 7.5], [0, 10]] },
+        { "kind": "line", "pts": [[7.5, 7.5], [7.5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-7.5, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [7.5, -10], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-7.5, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [7.5, 10], "type": "power", "label": "T3" }
+      ]
+    }
+  ]
+}

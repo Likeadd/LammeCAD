@@ -1,0 +1,245 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iso.fluid.cylinder_single", "name": "Vérin simple effet", "standard": "iso", "category": "Pneumatique",
+      "functionLetter": "", "role": "generic", "keywords": ["vérin", "simple effet", "cylindre"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -4], [8, 4]] },
+        { "kind": "line", "pts": [[0, -4], [0, 4]] },
+        { "kind": "line", "pts": [[0, 0], [14, 0]] },
+        { "kind": "polyline", "pts": [[-9, 0], [-7.5, -2], [-6, 2], [-4.5, -2], [-3, 2], [-1.5, 0]] },
+        { "kind": "line", "pts": [[-5, 4], [-5, 10]] }
+      ],
+      "connectionPoints": [ { "id": "A", "position": [-5, 10], "type": "power", "label": "A" } ]
+    },
+    {
+      "key": "iso.fluid.cylinder_double", "name": "Vérin double effet", "standard": "iso", "category": "Pneumatique",
+      "functionLetter": "", "role": "generic", "keywords": ["vérin", "double effet", "cylindre"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -4], [8, 4]] },
+        { "kind": "line", "pts": [[0, -4], [0, 4]] },
+        { "kind": "line", "pts": [[0, 0], [14, 0]] },
+        { "kind": "line", "pts": [[-5, 4], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 4], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-5, 10], "type": "power", "label": "A" },
+        { "id": "B", "position": [5, 10], "type": "power", "label": "B" }
+      ]
+    },
+    {
+      "key": "iso.fluid.cylinder_cushion", "name": "Vérin double effet à amortisseur", "standard": "iso", "category": "Pneumatique",
+      "functionLetter": "", "role": "generic", "keywords": ["vérin", "amortisseur", "cushion"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -4], [8, 4]] },
+        { "kind": "line", "pts": [[0, -4], [0, 4]] },
+        { "kind": "line", "pts": [[0, 0], [14, 0]] },
+        { "kind": "line", "pts": [[-8.5, -4], [-8.5, 4]] },
+        { "kind": "line", "pts": [[6, -4], [6, 4]] },
+        { "kind": "line", "pts": [[-5, 4], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 4], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-5, 10], "type": "power", "label": "A" },
+        { "id": "B", "position": [5, 10], "type": "power", "label": "B" }
+      ]
+    },
+    {
+      "key": "iso.fluid.cylinder_rotary", "name": "Vérin rotatif", "standard": "iso", "category": "Pneumatique",
+      "functionLetter": "", "role": "generic", "keywords": ["rotatif", "oscillant", "actionneur"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 6 },
+        { "kind": "line", "pts": [[0, 0], [4, 0]] },
+        { "kind": "arc", "pts": [[0, 0]], "r": 8, "start": 200, "sweep": 60 },
+        { "kind": "line", "pts": [[-2.5, 5.5], [-2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, 5.5], [2.5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-2.5, 10], "type": "power", "label": "A" },
+        { "id": "B", "position": [2.5, 10], "type": "power", "label": "B" }
+      ]
+    },
+    {
+      "key": "iso.fluid.valve_22", "name": "Distributeur 2/2", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["distributeur", "2/2", "tout ou rien"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -7.5], [10, 7.5]] },
+        { "kind": "line", "pts": [[0, -7.5], [0, 7.5]] },
+        { "kind": "line", "pts": [[-7.5, 0], [-2.5, 0]] },
+        { "kind": "polyline", "pts": [[0, -7.5], [5, -2.5], [5, 7.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "P", "position": [0, -10], "type": "power", "label": "P" },
+        { "id": "A", "position": [5, 10], "type": "power", "label": "A" }
+      ]
+    },
+    {
+      "key": "iso.fluid.valve_32", "name": "Distributeur 3/2", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["distributeur", "3/2", "échappement"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -7.5], [10, 7.5]] },
+        { "kind": "line", "pts": [[0, -7.5], [0, 7.5]] },
+        { "kind": "polyline", "pts": [[-5, 7.5], [-5, 2.5], [-10, 2.5], [-12.5, 2.5]] },
+        { "kind": "polyline", "pts": [[5, -7.5], [-5, 7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "P", "position": [5, -10], "type": "power", "label": "P" },
+        { "id": "A", "position": [-5, 10], "type": "power", "label": "A" },
+        { "id": "R", "position": [-12.5, 2.5], "type": "any", "label": "R" }
+      ]
+    },
+    {
+      "key": "iso.fluid.valve_42", "name": "Distributeur 4/2", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["distributeur", "4/2", "double effet"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -7.5], [10, 7.5]] },
+        { "kind": "line", "pts": [[0, -7.5], [0, 7.5]] },
+        { "kind": "polyline", "pts": [[0, -7.5], [-5, -2.5], [-5, 7.5]] },
+        { "kind": "polyline", "pts": [[5, 7.5], [5, 2.5], [12.5, 2.5]] },
+        { "kind": "polyline", "pts": [[0, -7.5], [5, -2.5], [5, 7.5]] },
+        { "kind": "polyline", "pts": [[-5, 7.5], [-5, 2.5], [12.5, 2.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] },
+        { "kind": "line", "pts": [[10, 2.5], [12.5, 2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "P", "position": [0, -10], "type": "power", "label": "P" },
+        { "id": "A", "position": [-5, 10], "type": "power", "label": "A" },
+        { "id": "B", "position": [5, 10], "type": "power", "label": "B" },
+        { "id": "R", "position": [12.5, 2.5], "type": "any", "label": "R" }
+      ]
+    },
+    {
+      "key": "iso.fluid.valve_52", "name": "Distributeur 5/2", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["distributeur", "5/2", "vérin"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -7.5], [10, 7.5]] },
+        { "kind": "line", "pts": [[0, -7.5], [0, 7.5]] },
+        { "kind": "polyline", "pts": [[0, -7.5], [-5, -2.5], [-5, 7.5]] },
+        { "kind": "polyline", "pts": [[5, 7.5], [5, 2.5], [12.5, 2.5]] },
+        { "kind": "polyline", "pts": [[0, -7.5], [5, -2.5], [5, 7.5]] },
+        { "kind": "polyline", "pts": [[-5, 7.5], [-5, 2.5], [-12.5, 2.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] },
+        { "kind": "line", "pts": [[-10, 2.5], [-12.5, 2.5]] },
+        { "kind": "line", "pts": [[10, 2.5], [12.5, 2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "P", "position": [0, -10], "type": "power", "label": "P" },
+        { "id": "A", "position": [-5, 10], "type": "power", "label": "A" },
+        { "id": "B", "position": [5, 10], "type": "power", "label": "B" },
+        { "id": "R", "position": [-12.5, 2.5], "type": "any", "label": "R" },
+        { "id": "S", "position": [12.5, 2.5], "type": "any", "label": "S" }
+      ]
+    },
+    {
+      "key": "iso.fluid.valve_53", "name": "Distributeur 5/3 centre fermé", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["distributeur", "5/3", "centre fermé"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-15, -7.5], [15, 7.5]] },
+        { "kind": "line", "pts": [[-5, -7.5], [-5, 7.5]] },
+        { "kind": "line", "pts": [[5, -7.5], [5, 7.5]] },
+        { "kind": "line", "pts": [[-3, -3], [3, -3]] },
+        { "kind": "line", "pts": [[-3, 3], [3, 3]] },
+        { "kind": "polyline", "pts": [[0, -7.5], [-5, -2.5], [-5, 7.5]] },
+        { "kind": "polyline", "pts": [[5, 7.5], [5, 2.5], [17.5, 2.5]] },
+        { "kind": "polyline", "pts": [[0, -7.5], [5, -2.5], [5, 7.5]] },
+        { "kind": "polyline", "pts": [[-5, 7.5], [-5, 2.5], [-17.5, 2.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] },
+        { "kind": "line", "pts": [[-15, 2.5], [-17.5, 2.5]] },
+        { "kind": "line", "pts": [[15, 2.5], [17.5, 2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "P", "position": [0, -10], "type": "power", "label": "P" },
+        { "id": "A", "position": [-5, 10], "type": "power", "label": "A" },
+        { "id": "B", "position": [5, 10], "type": "power", "label": "B" },
+        { "id": "R", "position": [-17.5, 2.5], "type": "any", "label": "R" },
+        { "id": "S", "position": [17.5, 2.5], "type": "any", "label": "S" }
+      ]
+    },
+    {
+      "key": "iso.fluid.actuator_solenoid", "name": "Commande électrique à bobine", "standard": "iso", "category": "Distribution",
+      "functionLetter": "Y", "role": "generic", "keywords": ["électrovanne", "bobine", "commande électrique"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "line", "pts": [[-6, 6], [6, -6]] },
+        { "kind": "line", "pts": [[-5, 6], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 6], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "Y1", "position": [-5, 10], "type": "control", "label": "Y1" },
+        { "id": "Y2", "position": [5, 10], "type": "control", "label": "Y2" }
+      ]
+    },
+    {
+      "key": "iso.fluid.actuator_pushbutton", "name": "Commande par poussoir", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["poussoir", "bouton", "commande manuelle"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, 10], [0, 2]] },
+        { "kind": "line", "pts": [[-6, 2], [6, 2]] },
+        { "kind": "line", "pts": [[0, -8], [0, 0]] },
+        { "kind": "line", "pts": [[-2, -3], [0, 0]] },
+        { "kind": "line", "pts": [[2, -3], [0, 0]] }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, 10], "type": "control", "label": "" } ]
+    },
+    {
+      "key": "iso.fluid.actuator_lever", "name": "Commande par levier", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["levier", "commande manuelle", "bascule"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, 10], [0, 2]] },
+        { "kind": "line", "pts": [[-6, 2], [6, 2]] },
+        { "kind": "line", "pts": [[0, 2], [-6, -8]] },
+        { "kind": "circle", "pts": [[0, 2]], "r": 1 }
+      ],
+      "connectionPoints": [ { "id": "1", "position": [0, 10], "type": "control", "label": "" } ]
+    },
+    {
+      "key": "iso.fluid.actuator_pilot_pneumatic", "name": "Pilotage pneumatique", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["pilotage", "pneumatique", "pilote"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-5, -4], [5, -4], [0, 4], [-5, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [ { "id": "Z", "position": [0, 10], "type": "signal", "label": "Z" } ]
+    },
+    {
+      "key": "iso.fluid.check_valve", "name": "Clapet anti-retour", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["clapet", "anti-retour", "check"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [-5, 0]] },
+        { "kind": "polyline", "pts": [[-5, -5], [-5, 5], [3, 0], [-5, -5]] },
+        { "kind": "line", "pts": [[3, -5], [3, 5]] },
+        { "kind": "line", "pts": [[3, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, 0], "type": "power", "label": "1" },
+        { "id": "2", "position": [10, 0], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iso.fluid.flow_control_oneway", "name": "Limiteur de débit unidirectionnel", "standard": "iso", "category": "Distribution",
+      "functionLetter": "", "role": "generic", "keywords": ["débit", "unidirectionnel", "clapet"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [-5, 0]] },
+        { "kind": "polyline", "pts": [[-5, -5], [-5, 5], [3, 0], [-5, -5]] },
+        { "kind": "line", "pts": [[3, -5], [3, 5]] },
+        { "kind": "line", "pts": [[3, 0], [10, 0]] },
+        { "kind": "line", "pts": [[5, -6], [8, 6]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, 0], "type": "power", "label": "1" },
+        { "id": "2", "position": [10, 0], "type": "power", "label": "2" }
+      ]
+    }
+  ]
+}

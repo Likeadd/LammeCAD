@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VoltCAD.Application/VoltCAD.Application.csproj" />
+    <Project Path="src/VoltCAD.Domain/VoltCAD.Domain.csproj" />
+    <Project Path="src/VoltCAD.Infrastructure/VoltCAD.Infrastructure.csproj" />
+    <Project Path="src/VoltCAD.Rendering/VoltCAD.Rendering.csproj" />
+    <Project Path="src/VoltCAD.UI/VoltCAD.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VoltCAD.Application.Tests/VoltCAD.Application.Tests.csproj" />
+    <Project Path="tests/VoltCAD.Domain.Tests/VoltCAD.Domain.Tests.csproj" />
+    <Project Path="tests/VoltCAD.Infrastructure.Tests/VoltCAD.Infrastructure.Tests.csproj" />
+    <Project Path="tests/VoltCAD.Rendering.Tests/VoltCAD.Rendering.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,282 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.mach.motor_1ph", "name": "Moteur monophasé", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "monophasé", "1~"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-3, 6]], "text": "1~", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -15], [5, -7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "U1", "position": [-5, -15], "type": "power", "label": "U1" },
+        { "id": "U2", "position": [5, -15], "type": "power", "label": "U2" }
+      ]
+    },
+    {
+      "key": "iec.mach.motor_squirrel_6t", "name": "Moteur à cage 6 bornes (étoile-triangle)", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "cage", "étoile", "triangle", "6 bornes"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] },
+        { "kind": "line", "pts": [[-10, 15], [-10, 12]] }, { "kind": "line", "pts": [[-10, 12], [-5, 7.5]] },
+        { "kind": "line", "pts": [[0, 15], [0, 9]] },
+        { "kind": "line", "pts": [[10, 15], [10, 12]] }, { "kind": "line", "pts": [[10, 12], [5, 7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "U1", "position": [-10, -15], "type": "power", "label": "U1" },
+        { "id": "V1", "position": [0, -15], "type": "power", "label": "V1" },
+        { "id": "W1", "position": [10, -15], "type": "power", "label": "W1" },
+        { "id": "W2", "position": [-10, 15], "type": "power", "label": "W2" },
+        { "id": "U2", "position": [0, 15], "type": "power", "label": "U2" },
+        { "id": "V2", "position": [10, 15], "type": "power", "label": "V2" }
+      ]
+    },
+    {
+      "key": "iec.mach.motor_dahlander", "name": "Moteur à deux vitesses (Dahlander)", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "deux vitesses", "dahlander", "pôles"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-3.5, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-3, 6]], "text": "2/4", "h": 3 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] },
+        { "kind": "line", "pts": [[-10, 15], [-10, 12]] }, { "kind": "line", "pts": [[-10, 12], [-5, 7.5]] },
+        { "kind": "line", "pts": [[0, 15], [0, 9]] },
+        { "kind": "line", "pts": [[10, 15], [10, 12]] }, { "kind": "line", "pts": [[10, 12], [5, 7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1U", "position": [-10, -15], "type": "power", "label": "1U" },
+        { "id": "1V", "position": [0, -15], "type": "power", "label": "1V" },
+        { "id": "1W", "position": [10, -15], "type": "power", "label": "1W" },
+        { "id": "2U", "position": [-10, 15], "type": "power", "label": "2U" },
+        { "id": "2V", "position": [0, 15], "type": "power", "label": "2V" },
+        { "id": "2W", "position": [10, 15], "type": "power", "label": "2W" }
+      ]
+    },
+    {
+      "key": "iec.mach.motor_slipring", "name": "Moteur à bagues (rotor bobiné)", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "bagues", "rotor bobiné", "slip ring"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] },
+        { "kind": "line", "pts": [[-10, 15], [-10, 12]] }, { "kind": "line", "pts": [[-10, 12], [-5, 7.5]] },
+        { "kind": "line", "pts": [[0, 15], [0, 9]] },
+        { "kind": "line", "pts": [[10, 15], [10, 12]] }, { "kind": "line", "pts": [[10, 12], [5, 7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-10, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, -15], "type": "power", "label": "W" },
+        { "id": "k", "position": [-10, 15], "type": "power", "label": "k" },
+        { "id": "l", "position": [0, 15], "type": "power", "label": "l" },
+        { "id": "m", "position": [10, 15], "type": "power", "label": "m" }
+      ]
+    },
+    {
+      "key": "iec.mach.dc_motor_series", "name": "Moteur CC à excitation série", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "courant continu", "série", "dc"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.5, 6]], "text": "=", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] }, { "kind": "line", "pts": [[5, -15], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 7.5]] }, { "kind": "line", "pts": [[5, 15], [5, 7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [-5, -15], "type": "power", "label": "A1" },
+        { "id": "A2", "position": [5, -15], "type": "power", "label": "A2" },
+        { "id": "D1", "position": [-5, 15], "type": "power", "label": "D1" },
+        { "id": "D2", "position": [5, 15], "type": "power", "label": "D2" }
+      ]
+    },
+    {
+      "key": "iec.mach.dc_motor_shunt", "name": "Moteur CC à excitation shunt", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "courant continu", "shunt", "dérivation", "dc"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.5, 6]], "text": "=", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] }, { "kind": "line", "pts": [[5, -15], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 7.5]] }, { "kind": "line", "pts": [[5, 15], [5, 7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [-5, -15], "type": "power", "label": "A1" },
+        { "id": "A2", "position": [5, -15], "type": "power", "label": "A2" },
+        { "id": "E1", "position": [-5, 15], "type": "power", "label": "E1" },
+        { "id": "E2", "position": [5, 15], "type": "power", "label": "E2" }
+      ]
+    },
+    {
+      "key": "iec.mach.dc_motor_separate", "name": "Moteur CC à excitation indépendante", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "courant continu", "indépendante", "séparée", "dc"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.5, 6]], "text": "=", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] }, { "kind": "line", "pts": [[5, -15], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 7.5]] }, { "kind": "line", "pts": [[5, 15], [5, 7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [-5, -15], "type": "power", "label": "A1" },
+        { "id": "A2", "position": [5, -15], "type": "power", "label": "A2" },
+        { "id": "F1", "position": [-5, 15], "type": "power", "label": "F1" },
+        { "id": "F2", "position": [5, 15], "type": "power", "label": "F2" }
+      ]
+    },
+    {
+      "key": "iec.mach.brushless_motor", "name": "Moteur brushless (synchrone à aimants)", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "brushless", "bldc", "aimants", "sans balais"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-3.5, 1.5]], "text": "BL", "h": 3.5 },
+        { "kind": "text", "pts": [[-2.5, 6]], "text": "3~", "h": 3 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-10, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, -15], "type": "power", "label": "W" }
+      ]
+    },
+    {
+      "key": "iec.mach.servomotor", "name": "Servomoteur", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["servomoteur", "servo", "moteur", "asservi"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-4, 1.5]], "text": "SM", "h": 4 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-10, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, -15], "type": "power", "label": "W" }
+      ]
+    },
+    {
+      "key": "iec.mach.stepper_motor", "name": "Moteur pas à pas", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "pas à pas", "stepper", "pap"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-3.5, 1.5]], "text": "PAS", "h": 3.5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] }, { "kind": "line", "pts": [[5, -15], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 7.5]] }, { "kind": "line", "pts": [[5, 15], [5, 7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "A1", "position": [-5, -15], "type": "control", "label": "A1" },
+        { "id": "B1", "position": [5, -15], "type": "control", "label": "B1" },
+        { "id": "A2", "position": [-5, 15], "type": "control", "label": "A2" },
+        { "id": "B2", "position": [5, 15], "type": "control", "label": "B2" }
+      ]
+    },
+    {
+      "key": "iec.mach.motor_brake", "name": "Moteur avec frein", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["moteur", "frein", "brake", "bobine de frein"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] },
+        { "kind": "line", "pts": [[9, 0], [12, 0]] },
+        { "kind": "rect", "pts": [[12, -4], [18, 4]] },
+        { "kind": "line", "pts": [[15, -10], [15, -4]] },
+        { "kind": "line", "pts": [[15, 4], [15, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-10, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, -15], "type": "power", "label": "W" },
+        { "id": "BR1", "position": [15, -10], "type": "control", "label": "BR1" },
+        { "id": "BR2", "position": [15, 10], "type": "control", "label": "BR2" }
+      ]
+    },
+    {
+      "key": "iec.mach.gearmotor", "name": "Motoréducteur", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["motoréducteur", "réducteur", "gearmotor", "moteur"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "M", "h": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] },
+        { "kind": "line", "pts": [[0, 9], [0, 11]] },
+        { "kind": "rect", "pts": [[-6, 11], [6, 17]] },
+        { "kind": "text", "pts": [[-2, 15.5]], "text": "R", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-10, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, -15], "type": "power", "label": "W" }
+      ]
+    },
+    {
+      "key": "iec.mach.electrovariator", "name": "Électrovariateur", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "M", "role": "motor", "keywords": ["électrovariateur", "variateur", "couplage", "glissement", "excitation"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-4, 1.5]], "text": "EV", "h": 4 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] },
+        { "kind": "line", "pts": [[0, 9], [0, 10]] },
+        { "kind": "rect", "pts": [[-7, 10], [7, 12]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 12]] },
+        { "kind": "line", "pts": [[5, 15], [5, 12]] }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-10, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, -15], "type": "power", "label": "W" },
+        { "id": "E1", "position": [-5, 15], "type": "control", "label": "E1" },
+        { "id": "E2", "position": [5, 15], "type": "control", "label": "E2" }
+      ]
+    },
+    {
+      "key": "iec.mach.generator", "name": "Génératrice monophasée", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "G", "role": "motor", "keywords": ["génératrice", "générateur", "monophasé", "production"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "G", "h": 4.5 },
+        { "kind": "text", "pts": [[-3, 6]], "text": "1~", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -15], [5, -7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -15], "type": "power", "label": "1" },
+        { "id": "2", "position": [5, -15], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.mach.alternator", "name": "Alternateur triphasé", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "G", "role": "motor", "keywords": ["alternateur", "générateur", "triphasé", "3~"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "G", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.5, 6]], "text": "3~", "h": 3 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -12]] }, { "kind": "line", "pts": [[-10, -12], [-5, -7.5]] },
+        { "kind": "line", "pts": [[0, -15], [0, -9]] },
+        { "kind": "line", "pts": [[10, -15], [10, -12]] }, { "kind": "line", "pts": [[10, -12], [5, -7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "U", "position": [-10, -15], "type": "power", "label": "U" },
+        { "id": "V", "position": [0, -15], "type": "power", "label": "V" },
+        { "id": "W", "position": [10, -15], "type": "power", "label": "W" }
+      ]
+    }
+  ]
+}

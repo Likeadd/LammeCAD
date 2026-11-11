@@ -1,0 +1,237 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.ctrl.pb_no", "name": "Bouton poussoir à fermeture (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["bouton", "poussoir", "marche", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-10, 0], [-2.1, 0]] },
+        { "kind": "rect", "pts": [[-12.5, -2.5], [-10, 2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.pb_nc", "name": "Bouton poussoir à ouverture (NF)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["bouton", "poussoir", "arrêt", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -4]] },
+        { "kind": "line", "pts": [[10, 0], [2.2, 0]] },
+        { "kind": "rect", "pts": [[10, -2.5], [12.5, 2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.pb_nono_nc", "name": "Bouton poussoir double (NO + NF)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["bouton", "double", "NO", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[-5, 5], [-9, -4.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[5, 5], [9, -4]] },
+        { "kind": "line", "pts": [[-7.1, 0], [7.2, 0]] },
+        { "kind": "line", "pts": [[0, -14], [0, 0]] },
+        { "kind": "rect", "pts": [[-2.5, -16], [2.5, -14]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [-5, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [-5, 10], "type": "control", "label": "14" },
+        { "id": "21", "position": [5, -10], "type": "control", "label": "21" },
+        { "id": "22", "position": [5, 10], "type": "control", "label": "22" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.estop", "name": "Arrêt d'urgence coup de poing (NF)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNc", "keywords": ["arrêt", "urgence", "coup de poing", "NF"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [4, -4]] },
+        { "kind": "line", "pts": [[10, 0], [2.2, 0]] },
+        { "kind": "circle", "pts": [[13, 0]], "r": 3, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "11", "position": [0, -10], "type": "control", "label": "11" },
+        { "id": "12", "position": [0, 10], "type": "control", "label": "12" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.pb_key", "name": "Bouton à clé (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["bouton", "clé", "key", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-11, 0], [-2.1, 0]] },
+        { "kind": "circle", "pts": [[-13, 0]], "r": 2 },
+        { "kind": "line", "pts": [[-6.5, 0], [-6.5, 2.5]] },
+        { "kind": "line", "pts": [[-8.5, 0], [-8.5, 2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.pb_lit", "name": "Bouton lumineux (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["bouton", "lumineux", "voyant", "NO"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-10, 0], [-2.1, 0]] },
+        { "kind": "rect", "pts": [[-12.5, -2.5], [-10, 2.5]] },
+        { "kind": "circle", "pts": [[-7, -8]], "r": 2 },
+        { "kind": "line", "pts": [[-8.41, -9.41], [-5.59, -6.59]] },
+        { "kind": "line", "pts": [[-5.59, -9.41], [-8.41, -6.59]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.sel2_hold", "name": "Sélecteur 2 positions maintenues (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["sélecteur", "2 positions", "maintenu"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-2.1, 0], [-9.5, -4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.sel2_return", "name": "Sélecteur 2 positions à rappel (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["sélecteur", "rappel", "2 positions"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-2.1, 0], [-9.5, -4.5]] },
+        { "kind": "polyline", "pts": [[-7.5, -6.5], [-9.5, -4.5], [-7.5, -2.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.sel3_hold", "name": "Sélecteur 3 positions maintenues", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["sélecteur", "3 positions", "maintenu"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[-5, 5], [-9, -4.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[5, 5], [9, -4]] },
+        { "kind": "line", "pts": [[-7.1, 0], [7.2, 0]] },
+        { "kind": "line", "pts": [[0, -14], [0, 0]] },
+        { "kind": "rect", "pts": [[-2.5, -16], [2.5, -14]] },
+        { "kind": "text", "pts": [[-4.5, -19]], "text": "I 0 II", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [-5, 10], "type": "control", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "control", "label": "3" },
+        { "id": "4", "position": [5, 10], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.sel3_return", "name": "Sélecteur 3 positions à rappel au centre", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "generic", "keywords": ["sélecteur", "3 positions", "rappel"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[-5, 5], [-9, -4.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[5, 5], [9, -4]] },
+        { "kind": "line", "pts": [[-7.1, 0], [7.2, 0]] },
+        { "kind": "line", "pts": [[0, -14], [0, 0]] },
+        { "kind": "polyline", "pts": [[-2.5, -17], [0, -14], [2.5, -17]] },
+        { "kind": "text", "pts": [[-4.5, -19.5]], "text": "I 0 II", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [-5, 10], "type": "control", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "control", "label": "3" },
+        { "id": "4", "position": [5, 10], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.key_switch", "name": "Commutateur à clé 2 positions (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["commutateur", "clé", "key", "2 positions"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-2.1, 0], [-9.5, -4.5]] },
+        { "kind": "circle", "pts": [[-10.6, -6.4]], "r": 2.2 }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.switch_1p", "name": "Interrupteur unipolaire à levier", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["interrupteur", "simple", "unipolaire", "levier"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-5, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "control", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "control", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.switch_2way", "name": "Va-et-vient (inverseur)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactCo", "keywords": ["va-et-vient", "inverseur", "commutateur", "3 broches"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, 10], [0, 4]] },
+        { "kind": "line", "pts": [[0, 4], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, 10], "type": "control", "label": "1" },
+        { "id": "2", "position": [-5, -10], "type": "control", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "control", "label": "3" }
+      ]
+    },
+    {
+      "key": "iec.ctrl.rotary_2pos", "name": "Commutateur rotatif 2 positions (NO)", "standard": "iec", "category": "Commande",
+      "functionLetter": "S", "role": "contactNo", "keywords": ["rotatif", "commutateur", "2 positions"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
+        { "kind": "line", "pts": [[-7, 0], [-2.1, 0]] },
+        { "kind": "circle", "pts": [[-9, 0]], "r": 2, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "13", "position": [0, -10], "type": "control", "label": "13" },
+        { "id": "14", "position": [0, 10], "type": "control", "label": "14" }
+      ]
+    }
+  ]
+}

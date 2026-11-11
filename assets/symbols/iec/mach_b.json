@@ -1,0 +1,279 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.mach.dc_generator", "name": "Génératrice à courant continu", "standard": "iec", "category": "Moteurs et générateurs",
+      "functionLetter": "G", "role": "motor", "keywords": ["génératrice", "courant continu", "dc", "dynamo"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 9 },
+        { "kind": "text", "pts": [[-2.2, 1.5]], "text": "G", "h": 4.5 },
+        { "kind": "text", "pts": [[-2.5, 6]], "text": "=", "h": 3 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -15], [5, -7.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [-5, -15], "type": "power", "label": "+" },
+        { "id": "-", "position": [5, -15], "type": "power", "label": "−" }
+      ]
+    },
+    {
+      "key": "iec.mach.transformer_1ph", "name": "Transformateur monophasé", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "monophasé", "primaire", "secondaire"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-5, 0]], "r": 6 },
+        { "kind": "circle", "pts": [[5, 0]], "r": 6 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -6]] }, { "kind": "line", "pts": [[-5, 6], [-5, 15]] },
+        { "kind": "line", "pts": [[5, -15], [5, -6]] }, { "kind": "line", "pts": [[5, 6], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "P1", "position": [-5, -15], "type": "power", "label": "U1" },
+        { "id": "P2", "position": [-5, 15], "type": "power", "label": "U2" },
+        { "id": "S1", "position": [5, -15], "type": "power", "label": "u1" },
+        { "id": "S2", "position": [5, 15], "type": "power", "label": "u2" }
+      ]
+    },
+    {
+      "key": "iec.mach.transformer_3ph_yy", "name": "Transformateur triphasé étoile-étoile (Yy)", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "triphasé", "étoile", "Yy"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[-10, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[0, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[0, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[10, 3.5]], "r": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -8]] }, { "kind": "line", "pts": [[-10, 15], [-10, 8]] },
+        { "kind": "line", "pts": [[0, -15], [0, -8]] }, { "kind": "line", "pts": [[0, 15], [0, 8]] },
+        { "kind": "line", "pts": [[10, -15], [10, -8]] }, { "kind": "line", "pts": [[10, 15], [10, 8]] },
+        { "kind": "text", "pts": [[-22, 1]], "text": "Y/y", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1U", "position": [-10, -15], "type": "power", "label": "1U" },
+        { "id": "1V", "position": [0, -15], "type": "power", "label": "1V" },
+        { "id": "1W", "position": [10, -15], "type": "power", "label": "1W" },
+        { "id": "2U", "position": [-10, 15], "type": "power", "label": "2U" },
+        { "id": "2V", "position": [0, 15], "type": "power", "label": "2V" },
+        { "id": "2W", "position": [10, 15], "type": "power", "label": "2W" }
+      ]
+    },
+    {
+      "key": "iec.mach.transformer_3ph_yyn", "name": "Transformateur triphasé étoile-étoile avec neutre (Yyn)", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "triphasé", "neutre", "Yyn"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[-10, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[0, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[0, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[10, 3.5]], "r": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -8]] }, { "kind": "line", "pts": [[-10, 15], [-10, 8]] },
+        { "kind": "line", "pts": [[0, -15], [0, -8]] }, { "kind": "line", "pts": [[0, 15], [0, 8]] },
+        { "kind": "line", "pts": [[10, -15], [10, -8]] }, { "kind": "line", "pts": [[10, 15], [10, 8]] },
+        { "kind": "line", "pts": [[15, 15], [15, 11]] },
+        { "kind": "text", "pts": [[-22, 1]], "text": "Y/yn", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1U", "position": [-10, -15], "type": "power", "label": "1U" },
+        { "id": "1V", "position": [0, -15], "type": "power", "label": "1V" },
+        { "id": "1W", "position": [10, -15], "type": "power", "label": "1W" },
+        { "id": "2U", "position": [-10, 15], "type": "power", "label": "2U" },
+        { "id": "2V", "position": [0, 15], "type": "power", "label": "2V" },
+        { "id": "2W", "position": [10, 15], "type": "power", "label": "2W" },
+        { "id": "2N", "position": [15, 15], "type": "power", "label": "2N" }
+      ]
+    },
+    {
+      "key": "iec.mach.transformer_3ph_dy", "name": "Transformateur triphasé triangle-étoile (Dy)", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "triphasé", "triangle", "Dy", "Δ"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[-10, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[0, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[0, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[10, 3.5]], "r": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -8]] }, { "kind": "line", "pts": [[-10, 15], [-10, 8]] },
+        { "kind": "line", "pts": [[0, -15], [0, -8]] }, { "kind": "line", "pts": [[0, 15], [0, 8]] },
+        { "kind": "line", "pts": [[10, -15], [10, -8]] }, { "kind": "line", "pts": [[10, 15], [10, 8]] },
+        { "kind": "text", "pts": [[-22, 1]], "text": "Δ/Y", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1U", "position": [-10, -15], "type": "power", "label": "1U" },
+        { "id": "1V", "position": [0, -15], "type": "power", "label": "1V" },
+        { "id": "1W", "position": [10, -15], "type": "power", "label": "1W" },
+        { "id": "2U", "position": [-10, 15], "type": "power", "label": "2U" },
+        { "id": "2V", "position": [0, 15], "type": "power", "label": "2V" },
+        { "id": "2W", "position": [10, 15], "type": "power", "label": "2W" }
+      ]
+    },
+    {
+      "key": "iec.mach.transformer_3ph_yd", "name": "Transformateur triphasé étoile-triangle (Yd)", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "triphasé", "étoile", "triangle", "Yd", "Δ"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[-10, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[0, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[0, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[10, 3.5]], "r": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -8]] }, { "kind": "line", "pts": [[-10, 15], [-10, 8]] },
+        { "kind": "line", "pts": [[0, -15], [0, -8]] }, { "kind": "line", "pts": [[0, 15], [0, 8]] },
+        { "kind": "line", "pts": [[10, -15], [10, -8]] }, { "kind": "line", "pts": [[10, 15], [10, 8]] },
+        { "kind": "text", "pts": [[-22, 1]], "text": "Y/Δ", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1U", "position": [-10, -15], "type": "power", "label": "1U" },
+        { "id": "1V", "position": [0, -15], "type": "power", "label": "1V" },
+        { "id": "1W", "position": [10, -15], "type": "power", "label": "1W" },
+        { "id": "2U", "position": [-10, 15], "type": "power", "label": "2U" },
+        { "id": "2V", "position": [0, 15], "type": "power", "label": "2V" },
+        { "id": "2W", "position": [10, 15], "type": "power", "label": "2W" }
+      ]
+    },
+    {
+      "key": "iec.mach.transformer_3ph_dd", "name": "Transformateur triphasé triangle-triangle (Dd)", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "triphasé", "triangle", "Dd", "Δ"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[-10, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[0, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[0, 3.5]], "r": 4.5 },
+        { "kind": "circle", "pts": [[10, -3.5]], "r": 4.5 }, { "kind": "circle", "pts": [[10, 3.5]], "r": 4.5 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -8]] }, { "kind": "line", "pts": [[-10, 15], [-10, 8]] },
+        { "kind": "line", "pts": [[0, -15], [0, -8]] }, { "kind": "line", "pts": [[0, 15], [0, 8]] },
+        { "kind": "line", "pts": [[10, -15], [10, -8]] }, { "kind": "line", "pts": [[10, 15], [10, 8]] },
+        { "kind": "text", "pts": [[-22, 1]], "text": "Δ/Δ", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1U", "position": [-10, -15], "type": "power", "label": "1U" },
+        { "id": "1V", "position": [0, -15], "type": "power", "label": "1V" },
+        { "id": "1W", "position": [10, -15], "type": "power", "label": "1W" },
+        { "id": "2U", "position": [-10, 15], "type": "power", "label": "2U" },
+        { "id": "2V", "position": [0, 15], "type": "power", "label": "2V" },
+        { "id": "2W", "position": [10, 15], "type": "power", "label": "2W" }
+      ]
+    },
+    {
+      "key": "iec.mach.autotransformer", "name": "Autotransformateur", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["autotransformateur", "prise", "auto"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 7 },
+        { "kind": "text", "pts": [[-3.5, 1.5]], "text": "AT", "h": 3.5 },
+        { "kind": "line", "pts": [[0, -15], [0, -7]] },
+        { "kind": "line", "pts": [[0, 7], [0, 15]] },
+        { "kind": "line", "pts": [[7, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -15], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 15], "type": "power", "label": "2" },
+        { "id": "3", "position": [10, 0], "type": "power", "label": "3" }
+      ]
+    },
+    {
+      "key": "iec.mach.isolation_transformer", "name": "Transformateur d'isolement", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "isolement", "séparation", "1:1"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-5, 0]], "r": 6 },
+        { "kind": "circle", "pts": [[5, 0]], "r": 6 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -6]] }, { "kind": "line", "pts": [[-5, 6], [-5, 15]] },
+        { "kind": "line", "pts": [[5, -15], [5, -6]] }, { "kind": "line", "pts": [[5, 6], [5, 15]] },
+        { "kind": "line", "pts": [[0, -9], [0, 9]] },
+        { "kind": "text", "pts": [[13, 1]], "text": "1:1", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "P1", "position": [-5, -15], "type": "power", "label": "U1" },
+        { "id": "P2", "position": [-5, 15], "type": "power", "label": "U2" },
+        { "id": "S1", "position": [5, -15], "type": "power", "label": "u1" },
+        { "id": "S2", "position": [5, 15], "type": "power", "label": "u2" }
+      ]
+    },
+    {
+      "key": "iec.mach.safety_transformer", "name": "Transformateur de sécurité (TBTS)", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "sécurité", "TBTS", "SELV", "24 V"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-5, 0]], "r": 6 },
+        { "kind": "circle", "pts": [[5, 0]], "r": 6 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -6]] }, { "kind": "line", "pts": [[-5, 6], [-5, 15]] },
+        { "kind": "line", "pts": [[5, -15], [5, -6]] }, { "kind": "line", "pts": [[5, 6], [5, 15]] },
+        { "kind": "line", "pts": [[0, -9], [0, 9]] },
+        { "kind": "text", "pts": [[-6, 20]], "text": "SELV", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "P1", "position": [-5, -15], "type": "power", "label": "U1" },
+        { "id": "P2", "position": [-5, 15], "type": "power", "label": "U2" },
+        { "id": "S1", "position": [5, -15], "type": "power", "label": "u1" },
+        { "id": "S2", "position": [5, 15], "type": "power", "label": "u2" }
+      ]
+    },
+    {
+      "key": "iec.mach.current_transformer", "name": "Transformateur de courant (TI)", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "courant", "TI", "mesure", "CT"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 7 },
+        { "kind": "line", "pts": [[-15, 0], [15, 0]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 4.9]] },
+        { "kind": "line", "pts": [[5, 15], [5, 4.9]] },
+        { "kind": "text", "pts": [[-3.5, -9.5]], "text": "TI", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "P1", "position": [-15, 0], "type": "power", "label": "P1" },
+        { "id": "P2", "position": [15, 0], "type": "power", "label": "P2" },
+        { "id": "S1", "position": [-5, 15], "type": "signal", "label": "S1" },
+        { "id": "S2", "position": [5, 15], "type": "signal", "label": "S2" }
+      ]
+    },
+    {
+      "key": "iec.mach.voltage_transformer", "name": "Transformateur de tension (TT)", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "tension", "TT", "mesure", "VT"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-5, 0]], "r": 6 },
+        { "kind": "circle", "pts": [[5, 0]], "r": 6 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -6]] }, { "kind": "line", "pts": [[-5, 6], [-5, 15]] },
+        { "kind": "line", "pts": [[5, -15], [5, -6]] }, { "kind": "line", "pts": [[5, 6], [5, 15]] },
+        { "kind": "text", "pts": [[-3, -17]], "text": "TT", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "H1", "position": [-5, -15], "type": "power", "label": "H1" },
+        { "id": "H2", "position": [-5, 15], "type": "power", "label": "H2" },
+        { "id": "X1", "position": [5, -15], "type": "signal", "label": "X1" },
+        { "id": "X2", "position": [5, 15], "type": "signal", "label": "X2" }
+      ]
+    },
+    {
+      "key": "iec.mach.toroid_transformer", "name": "Transformateur sur tore", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "tore", "toroïdal", "anneau"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 8 },
+        { "kind": "circle", "pts": [[0, 0]], "r": 6 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -6.25]] }, { "kind": "line", "pts": [[5, -15], [5, -6.25]] },
+        { "kind": "line", "pts": [[-5, 15], [-5, 6.25]] }, { "kind": "line", "pts": [[5, 15], [5, 6.25]] }
+      ],
+      "connectionPoints": [
+        { "id": "P1", "position": [-5, -15], "type": "power", "label": "P1" },
+        { "id": "P2", "position": [5, -15], "type": "power", "label": "P2" },
+        { "id": "S1", "position": [-5, 15], "type": "signal", "label": "S1" },
+        { "id": "S2", "position": [5, 15], "type": "signal", "label": "S2" }
+      ]
+    },
+    {
+      "key": "iec.mach.control_transformer", "name": "Transformateur de commande", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "commande", "1-2", "3-4"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-5, 0]], "r": 6 },
+        { "kind": "circle", "pts": [[5, 0]], "r": 6 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -6]] }, { "kind": "line", "pts": [[-5, 6], [-5, 15]] },
+        { "kind": "line", "pts": [[5, -15], [5, -6]] }, { "kind": "line", "pts": [[5, 6], [5, 15]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -15], "type": "control", "label": "1" },
+        { "id": "2", "position": [-5, 15], "type": "control", "label": "2" },
+        { "id": "3", "position": [5, -15], "type": "control", "label": "3" },
+        { "id": "4", "position": [5, 15], "type": "control", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.mach.tapped_transformer", "name": "Transformateur monophasé à prise", "standard": "iec", "category": "Transformateurs",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "prise", "tap", "monophasé"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-5, 0]], "r": 6 },
+        { "kind": "circle", "pts": [[5, 0]], "r": 6 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -6]] }, { "kind": "line", "pts": [[-5, 6], [-5, 15]] },
+        { "kind": "line", "pts": [[5, -15], [5, -6]] }, { "kind": "line", "pts": [[5, 6], [5, 15]] },
+        { "kind": "line", "pts": [[11, 0], [15, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "P1", "position": [-5, -15], "type": "power", "label": "U1" },
+        { "id": "P2", "position": [-5, 15], "type": "power", "label": "U2" },
+        { "id": "S1", "position": [5, -15], "type": "power", "label": "u1" },
+        { "id": "S2", "position": [5, 15], "type": "power", "label": "u2" },
+        { "id": "T", "position": [15, 0], "type": "power", "label": "t" }
+      ]
+    }
+  ]
+}

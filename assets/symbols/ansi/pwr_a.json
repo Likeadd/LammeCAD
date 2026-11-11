@@ -1,0 +1,308 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "ansi.pwr.breaker_1p", "name": "Disjoncteur unipolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "breaker", "1P"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, -5], [-4, 4.5]] },
+        { "kind": "circle", "pts": [[0, -5]], "r": 0.8, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [0, -10], "type": "power", "label": "L1" },
+        { "id": "T1", "position": [0, 10], "type": "power", "label": "T1" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.breaker_2p", "name": "Disjoncteur bipolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "breaker", "2P"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[-5, -5], [-9, 4.5]] },
+        { "kind": "circle", "pts": [[-5, -5]], "r": 0.8, "filled": true },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[5, -5], [1, 4.5]] },
+        { "kind": "circle", "pts": [[5, -5]], "r": 0.8, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-5, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [5, -10], "type": "power", "label": "L2" },
+        { "id": "T1", "position": [-5, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [5, 10], "type": "power", "label": "T2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.breaker_3p", "name": "Disjoncteur tripolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "breaker", "3P"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-10, 10]] },
+        { "kind": "line", "pts": [[-10, -5], [-14, 4.5]] },
+        { "kind": "circle", "pts": [[-10, -5]], "r": 0.8, "filled": true },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, -5], [-4, 4.5]] },
+        { "kind": "circle", "pts": [[0, -5]], "r": 0.8, "filled": true },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] },
+        { "kind": "line", "pts": [[10, 5], [10, 10]] },
+        { "kind": "line", "pts": [[10, -5], [6, 4.5]] },
+        { "kind": "circle", "pts": [[10, -5]], "r": 0.8, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -10], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-10, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [10, 10], "type": "power", "label": "T3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.breaker_4p", "name": "Disjoncteur tétrapolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "breaker", "4P", "neutre"],
+      "primitives": [
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -5]] },
+        { "kind": "line", "pts": [[-7.5, 5], [-7.5, 10]] },
+        { "kind": "line", "pts": [[-7.5, -5], [-10, 4.5]] },
+        { "kind": "circle", "pts": [[-7.5, -5]], "r": 0.8, "filled": true },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -5]] },
+        { "kind": "line", "pts": [[-2.5, 5], [-2.5, 10]] },
+        { "kind": "line", "pts": [[-2.5, -5], [-5, 4.5]] },
+        { "kind": "circle", "pts": [[-2.5, -5]], "r": 0.8, "filled": true },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -5]] },
+        { "kind": "line", "pts": [[2.5, 5], [2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, -5], [0, 4.5]] },
+        { "kind": "circle", "pts": [[2.5, -5]], "r": 0.8, "filled": true },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -5]] },
+        { "kind": "line", "pts": [[7.5, 5], [7.5, 10]] },
+        { "kind": "line", "pts": [[7.5, -5], [5, 4.5]] },
+        { "kind": "circle", "pts": [[7.5, -5]], "r": 0.8, "filled": true }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-7.5, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [-2.5, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [2.5, -10], "type": "power", "label": "L3" },
+        { "id": "N", "position": [7.5, -10], "type": "power", "label": "N" },
+        { "id": "T1", "position": [-7.5, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [-2.5, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [2.5, 10], "type": "power", "label": "T3" },
+        { "id": "NT", "position": [7.5, 10], "type": "power", "label": "N" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.disconnect_1p", "name": "Interrupteur-sectionneur unipolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "interrupteur", "disconnect", "1P"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, -5], [-4, 4.5]] },
+        { "kind": "line", "pts": [[0, -5], [2.5, -8.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [0, -10], "type": "power", "label": "L1" },
+        { "id": "T1", "position": [0, 10], "type": "power", "label": "T1" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.disconnect_2p", "name": "Interrupteur-sectionneur bipolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "interrupteur", "disconnect", "2P"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[-5, -5], [-9, 4.5]] },
+        { "kind": "line", "pts": [[-5, -5], [-2.5, -8.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[5, -5], [1, 4.5]] },
+        { "kind": "line", "pts": [[5, -5], [7.5, -8.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-5, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [5, -10], "type": "power", "label": "L2" },
+        { "id": "T1", "position": [-5, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [5, 10], "type": "power", "label": "T2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.disconnect_3p", "name": "Interrupteur-sectionneur tripolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "interrupteur", "disconnect", "3P"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-10, 10]] },
+        { "kind": "line", "pts": [[-10, -5], [-14, 4.5]] },
+        { "kind": "line", "pts": [[-10, -5], [-7.5, -8.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, -5], [-4, 4.5]] },
+        { "kind": "line", "pts": [[0, -5], [2.5, -8.5]] },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] },
+        { "kind": "line", "pts": [[10, 5], [10, 10]] },
+        { "kind": "line", "pts": [[10, -5], [6, 4.5]] },
+        { "kind": "line", "pts": [[10, -5], [12.5, -8.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -10], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-10, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [10, 10], "type": "power", "label": "T3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.disconnect_4p", "name": "Interrupteur-sectionneur tétrapolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "interrupteur", "disconnect", "4P", "neutre"],
+      "primitives": [
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -5]] },
+        { "kind": "line", "pts": [[-7.5, 5], [-7.5, 10]] },
+        { "kind": "line", "pts": [[-7.5, -5], [-10, 4.5]] },
+        { "kind": "line", "pts": [[-7.5, -5], [-5, -8.5]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -5]] },
+        { "kind": "line", "pts": [[-2.5, 5], [-2.5, 10]] },
+        { "kind": "line", "pts": [[-2.5, -5], [-5, 4.5]] },
+        { "kind": "line", "pts": [[-2.5, -5], [0, -8.5]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -5]] },
+        { "kind": "line", "pts": [[2.5, 5], [2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, -5], [0, 4.5]] },
+        { "kind": "line", "pts": [[2.5, -5], [5, -8.5]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -5]] },
+        { "kind": "line", "pts": [[7.5, 5], [7.5, 10]] },
+        { "kind": "line", "pts": [[7.5, -5], [5, 4.5]] },
+        { "kind": "line", "pts": [[7.5, -5], [10, -8.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-7.5, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [-2.5, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [2.5, -10], "type": "power", "label": "L3" },
+        { "id": "N", "position": [7.5, -10], "type": "power", "label": "N" },
+        { "id": "T1", "position": [-7.5, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [-2.5, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [2.5, 10], "type": "power", "label": "T3" },
+        { "id": "NT", "position": [7.5, 10], "type": "power", "label": "N" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.fuse_1p", "name": "Fusible unipolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "F", "role": "protection", "keywords": ["fusible", "fuse", "1P"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "rect", "pts": [[-2.5, -5], [2.5, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [0, -10], "type": "power", "label": "L1" },
+        { "id": "T1", "position": [0, 10], "type": "power", "label": "T1" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.fuse_3p", "name": "Fusibles tripolaires", "standard": "ansi", "category": "Protection",
+      "functionLetter": "F", "role": "protection", "keywords": ["fusible", "fuse", "3P"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-10, 10]] },
+        { "kind": "rect", "pts": [[-12.5, -5], [-7.5, 5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "rect", "pts": [[-2.5, -5], [2.5, 5]] },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] },
+        { "kind": "line", "pts": [[10, 5], [10, 10]] },
+        { "kind": "rect", "pts": [[7.5, -5], [12.5, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -10], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-10, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [10, 10], "type": "power", "label": "T3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.overload_heater_1p", "name": "Élément thermique de relais de surcharge 1P", "standard": "ansi", "category": "Protection",
+      "functionLetter": "F", "role": "protection", "keywords": ["relais", "surcharge", "heater", "thermique"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "polyline", "pts": [[0, -4.5], [-2, -3], [2, -1.5], [-2, 0], [2, 1.5], [-2, 3], [0, 4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [0, -10], "type": "power", "label": "L1" },
+        { "id": "T1", "position": [0, 10], "type": "power", "label": "T1" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.overload_heater_3p", "name": "Éléments thermiques de relais de surcharge 3P", "standard": "ansi", "category": "Protection",
+      "functionLetter": "F", "role": "protection", "keywords": ["relais", "surcharge", "heater", "3P"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -6]] },
+        { "kind": "line", "pts": [[-10, 6], [-10, 10]] },
+        { "kind": "rect", "pts": [[-13, -6], [-7, 6]] },
+        { "kind": "polyline", "pts": [[-10, -4.5], [-12, -3], [-8, -1.5], [-12, 0], [-8, 1.5], [-12, 3], [-10, 4.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "polyline", "pts": [[0, -4.5], [-2, -3], [2, -1.5], [-2, 0], [2, 1.5], [-2, 3], [0, 4.5]] },
+        { "kind": "line", "pts": [[10, -10], [10, -6]] },
+        { "kind": "line", "pts": [[10, 6], [10, 10]] },
+        { "kind": "rect", "pts": [[7, -6], [13, 6]] },
+        { "kind": "polyline", "pts": [[10, -4.5], [8, -3], [12, -1.5], [8, 0], [12, 1.5], [8, 3], [10, 4.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -10], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-10, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [10, 10], "type": "power", "label": "T3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.gfci_2p", "name": "Disjoncteur différentiel bipolaire (tore)", "standard": "ansi", "category": "Protection",
+      "functionLetter": "Q", "role": "protection", "keywords": ["différentiel", "gfci", "defaut terre", "tore"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, 10]] },
+        { "kind": "circle", "pts": [[0, 0]], "r": 8 }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-5, -10], "type": "power", "label": "L1" },
+        { "id": "T1", "position": [-5, 10], "type": "power", "label": "T1" },
+        { "id": "L2", "position": [5, -10], "type": "power", "label": "L2" },
+        { "id": "T2", "position": [5, 10], "type": "power", "label": "T2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.surge_arrester", "name": "Parafoudre (varistance) unipolaire", "standard": "ansi", "category": "Protection",
+      "functionLetter": "F", "role": "protection", "keywords": ["parafoudre", "surge", "varistance"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-2.5, -4], [2.5, 4]] },
+        { "kind": "line", "pts": [[-4, 4], [4, -4]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [0, -10], "type": "power", "label": "L1" },
+        { "id": "PE", "position": [0, 10], "type": "earth", "label": "PE" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.contact_no", "name": "Contact normalement ouvert (NO)", "standard": "ansi", "category": "Protection",
+      "functionLetter": "K", "role": "contactNo", "keywords": ["contact", "no", "fermeture"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, 0], [-3, 0]] },
+        { "kind": "line", "pts": [[3, 0], [10, 0]] },
+        { "kind": "line", "pts": [[-3, -5], [-3, 5]] },
+        { "kind": "line", "pts": [[3, -5], [3, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, 0], "type": "control", "label": "1" },
+        { "id": "2", "position": [10, 0], "type": "control", "label": "2" }
+      ]
+    }
+  ]
+}

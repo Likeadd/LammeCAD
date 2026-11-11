@@ -1,0 +1,224 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.prot.breaker1p", "name": "Disjoncteur magnéto-thermique 1P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "magnéto-thermique", "1p"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, -5], [4, 4.5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "rect", "pts": [[-5, -3], [-2, 2]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.prot.breaker2p", "name": "Disjoncteur magnéto-thermique 2P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "magnéto-thermique", "2p"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "rect", "pts": [[-10, -3], [-7, 2]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, -5], [9, 4.5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "rect", "pts": [[0, -3], [3, 2]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [-5, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "power", "label": "3" },
+        { "id": "4", "position": [5, 10], "type": "power", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.prot.breaker3p", "name": "Disjoncteur magnéto-thermique 3P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "magnéto-thermique", "3p"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] }, { "kind": "line", "pts": [[-10, -5], [-6, 4.5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 10]] }, { "kind": "rect", "pts": [[-15, -3], [-12, 2]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] }, { "kind": "line", "pts": [[0, -5], [4, 4.5]] }, { "kind": "line", "pts": [[0, 5], [0, 10]] }, { "kind": "rect", "pts": [[-5, -3], [-2, 2]] },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] }, { "kind": "line", "pts": [[10, -5], [14, 4.5]] }, { "kind": "line", "pts": [[10, 5], [10, 10]] }, { "kind": "rect", "pts": [[5, -3], [8, 2]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "power", "label": "3" }, { "id": "4", "position": [0, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "power", "label": "5" }, { "id": "6", "position": [10, 10], "type": "power", "label": "6" }
+      ]
+    },
+    {
+      "key": "iec.prot.breaker4p", "name": "Disjoncteur magnéto-thermique 4P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "magnéto-thermique", "4p"],
+      "primitives": [
+        { "kind": "line", "pts": [[-15, -10], [-15, -5]] }, { "kind": "line", "pts": [[-15, -5], [-11, 4.5]] }, { "kind": "line", "pts": [[-15, 5], [-15, 10]] }, { "kind": "rect", "pts": [[-20, -3], [-17, 2]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] }, { "kind": "rect", "pts": [[-10, -3], [-7, 2]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] }, { "kind": "rect", "pts": [[0, -3], [3, 2]] },
+        { "kind": "line", "pts": [[15, -10], [15, -5]] }, { "kind": "line", "pts": [[15, -5], [19, 4.5]] }, { "kind": "line", "pts": [[15, 5], [15, 10]] }, { "kind": "rect", "pts": [[10, -3], [13, 2]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-15, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-15, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [-5, -10], "type": "power", "label": "3" }, { "id": "4", "position": [-5, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [5, -10], "type": "power", "label": "5" }, { "id": "6", "position": [5, 10], "type": "power", "label": "6" },
+        { "id": "7", "position": [15, -10], "type": "power", "label": "7" }, { "id": "8", "position": [15, 10], "type": "power", "label": "8" }
+      ]
+    },
+    {
+      "key": "iec.prot.breaker1pn", "name": "Disjoncteur magnéto-thermique 1P+N", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "1p+n", "neutre"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] }, { "kind": "rect", "pts": [[-10, -3], [-7, 2]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-5, 10], "type": "power", "label": "2" },
+        { "id": "N1", "position": [5, -10], "type": "power", "label": "N" }, { "id": "N2", "position": [5, 10], "type": "power", "label": "N" }
+      ]
+    },
+    {
+      "key": "iec.prot.breaker_motor3p", "name": "Disjoncteur moteur 3P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["disjoncteur", "moteur", "motor"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] }, { "kind": "line", "pts": [[-10, -5], [-6, 4.5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 10]] }, { "kind": "rect", "pts": [[-15, -3], [-12, 2]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] }, { "kind": "line", "pts": [[0, -5], [4, 4.5]] }, { "kind": "line", "pts": [[0, 5], [0, 10]] }, { "kind": "rect", "pts": [[-5, -3], [-2, 2]] },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] }, { "kind": "line", "pts": [[10, -5], [14, 4.5]] }, { "kind": "line", "pts": [[10, 5], [10, 10]] }, { "kind": "rect", "pts": [[5, -3], [8, 2]] },
+        { "kind": "text", "pts": [[14.5, -1]], "text": "M", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "power", "label": "3" }, { "id": "4", "position": [0, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "power", "label": "5" }, { "id": "6", "position": [10, 10], "type": "power", "label": "6" }
+      ]
+    },
+    {
+      "key": "iec.prot.rcbo1pn", "name": "Disjoncteur différentiel 1P+N", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["différentiel", "disjoncteur", "1p+n", "dd"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] }, { "kind": "rect", "pts": [[-10, -3], [-7, 2]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "circle", "pts": [[0, -7.5]], "r": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-5, 10], "type": "power", "label": "2" },
+        { "id": "N1", "position": [5, -10], "type": "power", "label": "N" }, { "id": "N2", "position": [5, 10], "type": "power", "label": "N" }
+      ]
+    },
+    {
+      "key": "iec.prot.rcbo2p", "name": "Disjoncteur différentiel 2P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["différentiel", "disjoncteur", "2p", "dd"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] }, { "kind": "rect", "pts": [[-10, -3], [-7, 2]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] }, { "kind": "rect", "pts": [[0, -3], [3, 2]] },
+        { "kind": "circle", "pts": [[0, -7.5]], "r": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-5, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "power", "label": "3" }, { "id": "4", "position": [5, 10], "type": "power", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.prot.rcbo4p", "name": "Disjoncteur différentiel 4P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["différentiel", "disjoncteur", "4p", "dd"],
+      "primitives": [
+        { "kind": "line", "pts": [[-15, -10], [-15, -5]] }, { "kind": "line", "pts": [[-15, -5], [-11, 4.5]] }, { "kind": "line", "pts": [[-15, 5], [-15, 10]] }, { "kind": "rect", "pts": [[-20, -3], [-17, 2]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] }, { "kind": "rect", "pts": [[-10, -3], [-7, 2]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] }, { "kind": "rect", "pts": [[0, -3], [3, 2]] },
+        { "kind": "line", "pts": [[15, -10], [15, -5]] }, { "kind": "line", "pts": [[15, -5], [19, 4.5]] }, { "kind": "line", "pts": [[15, 5], [15, 10]] }, { "kind": "rect", "pts": [[10, -3], [13, 2]] },
+        { "kind": "circle", "pts": [[0, -7.5]], "r": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-15, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-15, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [-5, -10], "type": "power", "label": "3" }, { "id": "4", "position": [-5, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [5, -10], "type": "power", "label": "5" }, { "id": "6", "position": [5, 10], "type": "power", "label": "6" },
+        { "id": "7", "position": [15, -10], "type": "power", "label": "7" }, { "id": "8", "position": [15, 10], "type": "power", "label": "8" }
+      ]
+    },
+    {
+      "key": "iec.prot.rcd2p", "name": "Interrupteur différentiel 2P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["différentiel", "interrupteur", "2p", "dd"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "circle", "pts": [[0, -7.5]], "r": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-5, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "power", "label": "3" }, { "id": "4", "position": [5, 10], "type": "power", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.prot.rcd4p", "name": "Interrupteur différentiel 4P", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["différentiel", "interrupteur", "4p", "dd"],
+      "primitives": [
+        { "kind": "line", "pts": [[-15, -10], [-15, -5]] }, { "kind": "line", "pts": [[-15, -5], [-11, 4.5]] }, { "kind": "line", "pts": [[-15, 5], [-15, 10]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[15, -10], [15, -5]] }, { "kind": "line", "pts": [[15, -5], [19, 4.5]] }, { "kind": "line", "pts": [[15, 5], [15, 10]] },
+        { "kind": "circle", "pts": [[0, -7.5]], "r": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-15, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-15, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [-5, -10], "type": "power", "label": "3" }, { "id": "4", "position": [-5, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [5, -10], "type": "power", "label": "5" }, { "id": "6", "position": [5, 10], "type": "power", "label": "6" },
+        { "id": "7", "position": [15, -10], "type": "power", "label": "7" }, { "id": "8", "position": [15, 10], "type": "power", "label": "8" }
+      ]
+    },
+    {
+      "key": "iec.prot.disconnector1p", "name": "Sectionneur unipolaire", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "isolement", "1p"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, -5], [4, 4.5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.prot.disconnector2p", "name": "Sectionneur bipolaire", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "isolement", "2p"],
+      "primitives": [
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-5, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [5, -10], "type": "power", "label": "3" }, { "id": "4", "position": [5, 10], "type": "power", "label": "4" }
+      ]
+    },
+    {
+      "key": "iec.prot.disconnector3p", "name": "Sectionneur tripolaire", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "isolement", "3p"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] }, { "kind": "line", "pts": [[-10, -5], [-6, 4.5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 10]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] }, { "kind": "line", "pts": [[0, -5], [4, 4.5]] }, { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] }, { "kind": "line", "pts": [[10, -5], [14, 4.5]] }, { "kind": "line", "pts": [[10, 5], [10, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [0, -10], "type": "power", "label": "3" }, { "id": "4", "position": [0, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [10, -10], "type": "power", "label": "5" }, { "id": "6", "position": [10, 10], "type": "power", "label": "6" }
+      ]
+    },
+    {
+      "key": "iec.prot.disconnector4p", "name": "Sectionneur tétrapolaire", "standard": "iec", "category": "Protections",
+      "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "isolement", "4p"],
+      "primitives": [
+        { "kind": "line", "pts": [[-15, -10], [-15, -5]] }, { "kind": "line", "pts": [[-15, -5], [-11, 4.5]] }, { "kind": "line", "pts": [[-15, 5], [-15, 10]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[15, -10], [15, -5]] }, { "kind": "line", "pts": [[15, -5], [19, 4.5]] }, { "kind": "line", "pts": [[15, 5], [15, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-15, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-15, 10], "type": "power", "label": "2" },
+        { "id": "3", "position": [-5, -10], "type": "power", "label": "3" }, { "id": "4", "position": [-5, 10], "type": "power", "label": "4" },
+        { "id": "5", "position": [5, -10], "type": "power", "label": "5" }, { "id": "6", "position": [5, 10], "type": "power", "label": "6" },
+        { "id": "7", "position": [15, -10], "type": "power", "label": "7" }, { "id": "8", "position": [15, 10], "type": "power", "label": "8" }
+      ]
+    }
+  ]
+}
