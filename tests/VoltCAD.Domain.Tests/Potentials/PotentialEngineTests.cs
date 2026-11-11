@@ -2,6 +2,7 @@ using FluentAssertions;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Potentials;
+using VoltCAD.Domain.Symbols;
 using Xunit;
 using static VoltCAD.Domain.Tests.Potentials.PotentialTestKit;
 
@@ -143,21 +144,49 @@ public class PotentialEngineTests
     }
 
     [Fact]
-    public void Short_circuit_when_a_potential_carries_two_names()
+    public void Short_circuit_when_a_potential_carries_two_strong_names()
     {
         var src = S(F1, Src, 0, 0);               // L (0,0) « L1 », N (10,0) « N »
         var w = W(F1, (0, 0), (0, 20), (10, 20), (10, 0));
         var r = Run(new FolioEntity[] { src, w });
         r.Issues.Should().ContainSingle(i => i.Kind == IssueKind.ShortCircuit).Which.Detail.Should().Be("L1 / N");
 
-        var a = S(F1, OpOut, 0, 0, "L1");
-        var b = S(F1, OpOut, 20, 0, "L1");
-        var ok = Run(new FolioEntity[] { a, b, W(F1, (0, 0), (20, 0)) });
-        Kinds(ok).Should().NotContain(IssueKind.ShortCircuit);
-        Kinds(ok).Should().Contain(IssueKind.OffPageUnmatched); // aucun OffPageIn « L1 »
+        var e = S(F1, Earth, 0, -20);             // L1 sur PE : deux noms forts
+        Kinds(Run(new FolioEntity[] { src, e, W(F1, (0, 0), (0, -20)) })).Should().Contain(IssueKind.ShortCircuit);
+    }
 
-        var e = S(F1, Earth, 40, 0);
-        Kinds(Run(new FolioEntity[] { a, e, W(F1, (0, 0), (40, 0)) })).Should().Contain(IssueKind.ShortCircuit);
+    [Fact]
+    public void Short_circuit_when_a_potential_carries_two_off_page_labels()
+    {
+        var a = S(F1, OpOut, 0, 0, "A");
+        var b = S(F1, OpOut, 20, 0, "B");
+        var r = Run(new FolioEntity[] { a, b, W(F1, (0, 0), (20, 0)) });
+        r.Issues.Should().ContainSingle(i => i.Kind == IssueKind.ShortCircuit).Which.Detail.Should().Be("A / B");
+
+        var same = Run(new FolioEntity[] { a, S(F1, OpOut, 20, 0, "A"), W(F1, (0, 0), (20, 0)) });
+        Kinds(same).Should().NotContain(IssueKind.ShortCircuit);
+        Kinds(same).Should().Contain(IssueKind.OffPageUnmatched); // renvois de même sens uniquement
+    }
+
+    /// <summary>Non-régression M2 (sonde P9) : un label de renvoi est une adresse, pas un nom concurrent d'une source ou de PE.</summary>
+    [Fact]
+    public void Off_page_label_next_to_a_source_or_earth_is_not_a_short_circuit()
+    {
+        var src = S(F1, Src, 0, 0);
+        var outA = S(F1, OpOut, 0, 50, "A");
+        var inA = S(F2, OpIn, 0, 0, "A");
+        var load = S(F2, Res, 0, 20);
+        var r = Run(new FolioEntity[] { src, outA, W(F1, (0, 0), (0, 50)), inA, W(F2, (0, 0), (0, 20)), load });
+        Kinds(r).Should().NotContain(IssueKind.ShortCircuit);
+        r.OfPin(load.Id, "1")!.Names.Should().Equal("A", "L1");
+
+        var pe = S(F1, OpOut, 100, 0, "PE-1");
+        Kinds(Run(new FolioEntity[] { pe, S(F1, Earth, 100, 20), W(F1, (100, 0), (100, 20)) })).Should().NotContain(IssueKind.ShortCircuit);
+
+        // le court-circuit réel reste détecté à travers le renvoi : L1 (folio 1) et N (folio 2) sur le même potentiel
+        var src2 = S(F2, Src, 50, 0);
+        var shorted = Run(new FolioEntity[] { src, outA, W(F1, (0, 0), (0, 50)), inA, W(F2, (0, 0), (60, 0)), src2 });
+        shorted.Issues.Should().Contain(i => i.Kind == IssueKind.ShortCircuit && i.Detail == "A / L1 / N");
     }
 
     [Fact]
@@ -249,5 +278,189 @@ public class PotentialEngineTests
     {
         var act = () => new PotentialEngine(Catalog, new PotentialOptions(Tolerance: 0));
         act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(-0.01)]
+    public void Non_finite_or_negative_tolerance_is_rejected(double tol)
+    {
+        var act = () => new PotentialEngine(Catalog, new PotentialOptions(Tolerance: tol));
+        act.Should().Throw<ArgumentOutOfRangeException>();
+    }
+
+    // ---------------- non-régression de la relecture (docs/reviews/review-p3-potentials.md) ----------------
+
+    /// <summary>M1 (sondes P1, P1b) : géométrie démesurée → InvalidGeometry, jamais d'exception ni de dépendance au runtime.</summary>
+    [Fact]
+    public void Huge_or_non_finite_coordinates_are_invalid_geometry_without_exception()
+    {
+        var a = W(F1, (-1e308, 0), (-1e308, 10));
+        var b = W(F1, (1e308, 0), (1e308, 10));
+        var c = W(F1, (2e9, 0), (2e9, 10));
+        var inf = W(F1, (double.PositiveInfinity, 0), (double.PositiveInfinity, 10));
+        var edge = W(F1, (1e9, 0), (1e9, 10));                     // borne incluse
+        var sym = S(F1, Res, double.NaN, 0);
+        var r = Run(new FolioEntity[] { a, b, c, inf, edge, sym });
+        r.Issues.Where(i => i.Kind == IssueKind.InvalidGeometry).Select(i => i.Subject.Entity)
+            .Should().BeEquivalentTo(new[] { a.Id, b.Id, c.Id, inf.Id, sym.Id });
+        r.OfWire(edge.Id).Should().NotBeNull();
+
+        var catalog = new InMemorySymbolCatalog(new[]
+        {
+            new SymbolDefinition { Key = "huge", Role = SymbolRole.Generic, ConnectionPoints = ValueList.Of(new ConnectionPoint { Id = "1", Position = new Point2(1e308, 0) }) },
+        });
+        var huge = S(F1, "huge", 1e308, 0);                         // broche monde = +∞ alors que la position est finie
+        var r2 = new PotentialEngine(catalog).Compute(new FolioEntity[] { huge, W(F1, (0, 0), (0, 10)) });
+        r2.Issues.Should().ContainSingle(i => i.Kind == IssueKind.InvalidGeometry).Which.Subject.Should().Be(new NodeRef(huge.Id));
+        r2.ByNode.Keys.Should().NotContain(n => n.Entity == huge.Id);
+    }
+
+    private sealed class FaultyCatalog : ISymbolCatalog
+    {
+        public SymbolDefinition? Find(string key) => key == "boom" ? throw new InvalidOperationException("panne injectée") : Catalog.Find(key);
+        public IEnumerable<SymbolDefinition> All => Catalog.All;
+    }
+
+    /// <summary>M1 (sondes P1d, P14) : un calcul qui échoue ne laisse ni cache à moitié remplacé ni résultat incohérent.</summary>
+    [Fact]
+    public void Compute_and_Update_are_atomic_when_a_failure_is_injected()
+    {
+        var w1 = W(F1, (0, 0), (0, 10));
+        var w2 = W(F2, (0, 0), (0, 10));
+        var engine = new PotentialEngine(new FaultyCatalog());
+        var before = engine.Compute(new FolioEntity[] { w1, w2 });
+        var canon = Canon(before);
+        FolioEntity[] NoOp(EntityId _) => Array.Empty<FolioEntity>();
+
+        var newF1 = W(F1, (50, 0), (50, 10));
+        var failing = new List<FolioEntity> { newF1, S(F2, "boom", 0, 0) }; // F1 calculé, puis panne sur F2
+        engine.Invoking(e => e.Compute(failing)).Should().Throw<InvalidOperationException>();
+        engine.Result.Should().BeSameAs(before);
+        Canon(engine.Update(Array.Empty<EntityId>(), NoOp)).Should().Be(canon);
+
+        engine.Invoking(e => e.Update(new[] { F1, F2 }, id => id == F1 ? new FolioEntity[] { newF1 } : throw new InvalidOperationException("contenu indisponible")))
+            .Should().Throw<InvalidOperationException>();
+        engine.Invoking(e => e.Update(new[] { F1, F2 }, id => id == F1 ? Array.Empty<FolioEntity>() : new FolioEntity[] { W(F1, (0, 0), (1, 0)) }))
+            .Should().Throw<ArgumentException>();
+        engine.Invoking(e => e.Update(new[] { F1, F2 }, id => id == F1 ? new FolioEntity[] { newF1 } : new FolioEntity[] { S(F2, "boom", 0, 0) }))
+            .Should().Throw<InvalidOperationException>();
+        Canon(engine.Result).Should().Be(canon);
+        Canon(engine.Update(Array.Empty<EntityId>(), NoOp)).Should().Be(canon);
+    }
+
+    /// <summary>m4 (sondes P8, P8b) : identifiant en double → ArgumentException (invariant 1), cache intact.</summary>
+    [Fact]
+    public void Duplicate_entity_ids_are_rejected()
+    {
+        var w = W(F1, (0, 0), (10, 0));
+        var engine = new PotentialEngine(Catalog);
+        var before = engine.Compute(new FolioEntity[] { w });
+        engine.Invoking(e => e.Compute(new FolioEntity[] { w, w })).Should().Throw<ArgumentException>();
+        engine.Invoking(e => e.Update(new[] { F2 }, _ => new FolioEntity[] { w with { FolioId = F2 } })).Should().Throw<ArgumentException>();
+        engine.Result.Should().BeSameAs(before);
+    }
+
+    /// <summary>m1 (sondes P3, P3b) : un fil quasi orthogonal est testé sur sa droite, avec la tolérance du moteur.</summary>
+    [Fact]
+    public void Nearly_orthogonal_wire_uses_the_engine_tolerance_consistently()
+    {
+        var slanted = W(F1, (0, 0), (0.009, 100));
+        var off = W(F1, (0.019, 0), (50, 0));                      // à 0,019 mm du fil en y = 0 : non connecté
+        var r = Run(new FolioEntity[] { slanted, off });
+        r.OfWire(slanted.Id).Should().NotBeSameAs(r.OfWire(off.Id));
+
+        var far = W(F1, (0.015, 50), (50, 50));                    // fil en x = 0,0045 à y = 50 : écart 0,0105 → non
+        var near = W(F1, (0.012, 60), (50, 60));                   // fil en x = 0,0054 à y = 60 : écart 0,0066 → T
+        var r2 = Run(new FolioEntity[] { slanted, far, near });
+        r2.OfWire(slanted.Id).Should().NotBeSameAs(r2.OfWire(far.Id));
+        r2.OfWire(slanted.Id).Should().BeSameAs(r2.OfWire(near.Id));
+
+        var tilted = W(F1, (0, 0), (0.5, 100));                    // dans la tolérance de 1 mm : accepté
+        Kinds(Run(new FolioEntity[] { tilted }, new PotentialOptions(Tolerance: 1))).Should().NotContain(IssueKind.InvalidGeometry);
+    }
+
+    /// <summary>m3 (sonde P5b) : un fil de longueur nulle est une géométrie invalide et ne crée pas de point de jonction.</summary>
+    [Fact]
+    public void Zero_length_wire_is_invalid_and_draws_no_junction()
+    {
+        var dot = W(F1, (0, 0), (0, 0), (0.005, 0));
+        var r = Run(new FolioEntity[] { W(F1, (0, 0), (10, 0)), W(F1, (0, 0), (0, 10)), dot });
+        r.Junctions.Should().BeEmpty();
+        r.Issues.Should().ContainSingle(i => i.Kind == IssueKind.InvalidGeometry).Which.Subject.Should().Be(new NodeRef(dot.Id));
+
+        var loop = Run(new FolioEntity[] { W(F1, (0, 0), (10, 0), (10, 10), (0, 10), (0, 0)), W(F1, (0, 0), (-10, 0)) });
+        loop.JunctionsOf(F1).Should().Equal(new Point2(0, 0));   // fil fermé + 1 départ : 3 extrémités
+    }
+
+    /// <summary>m6 : le résultat partagé ne peut pas être modifié par transtypage.</summary>
+    [Fact]
+    public void Result_collections_cannot_be_mutated_through_a_cast()
+    {
+        var r = Run(new FolioEntity[] { S(F1, Res, 0, 0), W(F1, (0, 0), (0, -10)), W(F1, (0, -5), (5, -5)) });
+        foreach (var result in new[] { r, PotentialResult.Empty })
+        {
+            ((ICollection<Potential>)result.Potentials).IsReadOnly.Should().BeTrue();
+            ((ICollection<Issue>)result.Issues).IsReadOnly.Should().BeTrue();
+            ((ICollection<KeyValuePair<NodeRef, Potential>>)result.ByNode).IsReadOnly.Should().BeTrue();
+            ((ICollection<KeyValuePair<EntityId, ValueList<Point2>>>)result.Junctions).IsReadOnly.Should().BeTrue();
+        }
+        ((IDictionary<NodeRef, Potential>)r.ByNode).Invoking(d => d.Clear()).Should().Throw<NotSupportedException>();
+    }
+
+    /// <summary>m5 : broche nulle ≡ broche vide (égalité, hachage, ordre).</summary>
+    [Fact]
+    public void NodeRef_with_null_pin_equals_the_wire_node()
+    {
+        var id = EntityId.New();
+        var a = new NodeRef(id, null!);
+        a.Should().Be(new NodeRef(id));
+        a.GetHashCode().Should().Be(new NodeRef(id).GetHashCode());
+        a.IsWire.Should().BeTrue();
+        a.CompareTo(new NodeRef(id)).Should().Be(0);
+    }
+
+    // ---------------- cas limites de la spec sans test dédié ----------------
+
+    [Fact]
+    public void Mirrored_symbol_pins_are_transformed()
+    {
+        var s = S(F1, Mir, 0, 0, mirror: true);                     // broche 1 (5,0) → (-5,0)
+        var w = W(F1, (-5, 0), (-5, -10));
+        Run(new FolioEntity[] { s, w }).OfPin(s.Id, "1")!.Members.Should().Contain(new NodeRef(w.Id));
+    }
+
+    [Fact]
+    public void Non_connections_listed_by_the_spec()
+    {
+        // sommets intérieurs coïncidents sans extrémité
+        var a = W(F1, (0, 0), (10, 0), (10, 10));
+        var b = W(F1, (20, 0), (10, 0), (10, -10));
+        var r = Run(new FolioEntity[] { a, b });
+        r.OfWire(a.Id).Should().NotBeSameAs(r.OfWire(b.Id));
+        r.Junctions.Should().BeEmpty();
+
+        // extrémité d'un fil sur lui-même : ni connexion ni jonction en T
+        Run(new FolioEntity[] { W(F1, (0, 0), (20, 0), (20, 10), (10, 10), (10, 0)) }).Junctions.Should().BeEmpty();
+
+        // broches coïncidentes d'un même symbole ; broche en double : la première gagne
+        var d = S(F1, Dup, 0, 0);
+        var rd = Run(new FolioEntity[] { d });
+        rd.OfPin(d.Id, "1").Should().NotBeSameAs(rd.OfPin(d.Id, "2"));
+        rd.ByNode.Count.Should().Be(2);
+        var wd = W(F1, (5, 0), (5, 10));                            // sur la broche « 1 » en double, ignorée
+        Run(new FolioEntity[] { d, wd }).OfWire(wd.Id)!.Members.Should().Equal(new NodeRef(wd.Id));
+    }
+
+    [Fact]
+    public void Removing_the_last_matching_off_page_reports_the_orphan()
+    {
+        var o = S(F1, OpOut, 0, 0, "X");
+        var i = S(F2, OpIn, 0, 0, "X");
+        var engine = new PotentialEngine(Catalog);
+        Kinds(engine.Compute(new FolioEntity[] { o, i })).Should().NotContain(IssueKind.OffPageUnmatched);
+        engine.Update(new[] { F2 }, _ => Array.Empty<FolioEntity>()).Issues
+            .Should().ContainSingle(x => x.Kind == IssueKind.OffPageUnmatched).Which.Subject.Should().Be(new NodeRef(o.Id));
     }
 }

@@ -5,16 +5,25 @@ namespace VoltCAD.Domain.Potentials;
 
 /// <summary>
 /// Nœud du graphe électrique : un fil entier (<see cref="Pin"/> vide) ou une broche de symbole.
-/// Ordre total déterministe : GUID de l'entité, puis identifiant de broche (ordinal).
+/// Ordre total déterministe : GUID de l'entité, puis identifiant de broche (ordinal). <see cref="Pin"/> nul ≡ vide
+/// (égalité, hachage et ordre cohérents).
 /// </summary>
 public readonly record struct NodeRef(EntityId Entity, string Pin = "") : IComparable<NodeRef>
 {
-    public bool IsWire => string.IsNullOrEmpty(Pin);
+    private readonly string? _pin = Pin;
+
+    public string Pin { get => _pin ?? ""; init => _pin = value; }
+
+    public bool IsWire => Pin.Length == 0;
+
+    public bool Equals(NodeRef other) => Entity == other.Entity && string.Equals(Pin, other.Pin, StringComparison.Ordinal);
+
+    public override int GetHashCode() => HashCode.Combine(Entity, StringComparer.Ordinal.GetHashCode(Pin));
 
     public int CompareTo(NodeRef other)
     {
         int c = Entity.Value.CompareTo(other.Entity.Value);
-        return c != 0 ? c : string.CompareOrdinal(Pin ?? "", other.Pin ?? "");
+        return c != 0 ? c : string.CompareOrdinal(Pin, other.Pin);
     }
 
     public override string ToString() => IsWire ? Entity.ToString() : $"{Entity}:{Pin}";
@@ -26,7 +35,7 @@ public readonly record struct NodeRef(EntityId Entity, string Pin = "") : ICompa
 /// </summary>
 /// <param name="Id">Plus petit membre.</param>
 /// <param name="Members">Fils et broches du potentiel, triés.</param>
-/// <param name="Names">Noms portés (labels de renvoi, broches de source, « PE »), triés, distincts.</param>
+/// <param name="Names">Noms portés : noms forts (broches de source, « PE ») et labels de renvoi, triés, distincts.</param>
 /// <param name="Number">Numéro de fil verrouillé propagé, nul si aucun ou en conflit.</param>
 public sealed record Potential(NodeRef Id, ValueList<NodeRef> Members, ValueList<string> Names, string? Number);
 
@@ -36,7 +45,7 @@ public enum IssueKind
     UnconnectedPin,
     /// <summary>Fil dont le potentiel ne contient aucune broche.</summary>
     FloatingWire,
-    /// <summary>Potentiel portant au moins deux noms distincts.</summary>
+    /// <summary>Potentiel portant ≥ 2 noms forts distincts (broches de source, PE), ou ≥ 2 labels de renvoi distincts.</summary>
     ShortCircuit,
     /// <summary>Renvoi sans label, ou label sans au moins un OffPageIn et un OffPageOut.</summary>
     OffPageUnmatched,
@@ -46,7 +55,7 @@ public enum IssueKind
     WireNumberDuplicate,
     /// <summary>Clé de symbole absente du catalogue (symbole ignoré).</summary>
     UnknownSymbol,
-    /// <summary>Fil non orthogonal / &lt; 2 points, ou coordonnée non finie (entité ignorée).</summary>
+    /// <summary>Fil non orthogonal / &lt; 2 points / de longueur nulle, ou coordonnée (y compris broche en repère monde) non finie ou hors de ±1e9 mm (entité ignorée).</summary>
     InvalidGeometry,
 }
 
@@ -58,20 +67,20 @@ public sealed record Issue(IssueKind Kind, EntityId FolioId, NodeRef Subject, st
 /// <param name="Tolerance">Tolérance de connexion (mm, distance de Tchebychev).</param>
 public sealed record PotentialOptions(bool MergeEarth = true, double Tolerance = Point2.Tolerance);
 
-/// <summary>Résultat immuable d'un calcul de potentiels.</summary>
+/// <summary>Résultat immuable d'un calcul de potentiels (collections en lecture seule, y compris par transtypage).</summary>
 public sealed class PotentialResult
 {
-    public static readonly PotentialResult Empty = new(
-        Array.Empty<Potential>(), new Dictionary<NodeRef, Potential>(), new Dictionary<EntityId, ValueList<Point2>>(), Array.Empty<Issue>());
+    public static readonly PotentialResult Empty = new(new(), new(), new(), new());
 
+    /// <summary>Prend possession des collections (l'appelant ne doit plus les modifier).</summary>
     internal PotentialResult(
-        IReadOnlyList<Potential> potentials, IReadOnlyDictionary<NodeRef, Potential> byNode,
-        IReadOnlyDictionary<EntityId, ValueList<Point2>> junctions, IReadOnlyList<Issue> issues)
+        List<Potential> potentials, Dictionary<NodeRef, Potential> byNode,
+        Dictionary<EntityId, ValueList<Point2>> junctions, List<Issue> issues)
     {
-        Potentials = potentials;
-        ByNode = byNode;
-        Junctions = junctions;
-        Issues = issues;
+        Potentials = potentials.AsReadOnly();
+        ByNode = byNode.AsReadOnly();
+        Junctions = junctions.AsReadOnly();
+        Issues = issues.AsReadOnly();
     }
 
     /// <summary>Potentiels triés par <see cref="Potential.Id"/>. Chaque nœud appartient à exactement un potentiel.</summary>

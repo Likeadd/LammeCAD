@@ -8,7 +8,8 @@ namespace VoltCAD.Domain.Potentials;
 /// Moteur de potentiels (ADR-0004, spec phase 3). Deux étages :
 /// 1. <b>local</b> par folio (géométrie : fils, broches, liens internes) → composantes mises en cache ;
 /// 2. <b>global</b> (renvois de même label, PE) → potentiels, numéros, anomalies.
-/// <see cref="Update"/> ne recalcule l'étage local que des folios touchés. Non thread-safe.
+/// <see cref="Update"/> ne recalcule l'étage local que des folios touchés. <see cref="Compute"/> et <see cref="Update"/>
+/// sont atomiques (cache et <see cref="Result"/> inchangés en cas d'exception). Non thread-safe.
 /// </summary>
 public sealed class PotentialEngine
 {
@@ -16,9 +17,13 @@ public sealed class PotentialEngine
     public const string LabelAttribute = "label";
     /// <summary>Nom porté par tout potentiel contenant une broche de symbole de rôle Earth.</summary>
     public const string EarthName = "PE";
+    /// <summary>Borne des coordonnées monde acceptées (mm) ; au-delà, ou non finie : <see cref="IssueKind.InvalidGeometry"/>.</summary>
+    public const double MaxCoordinate = 1e9;
+
+    private const string InvalidCoordinate = "coordonnée non finie ou hors de ±1e9 mm";
 
     private readonly ISymbolCatalog _catalog;
-    private readonly Dictionary<EntityId, FolioState> _folios = new();
+    private Dictionary<EntityId, FolioState> _folios = new();
 
     public PotentialEngine(ISymbolCatalog catalog, PotentialOptions? options = null)
     {
@@ -35,9 +40,9 @@ public sealed class PotentialEngine
     /// <summary>Calcul complet : remplace tout le cache. Les entités autres que <see cref="Wire"/> et <see cref="SymbolInstance"/> sont ignorées.</summary>
     public PotentialResult Compute(IEnumerable<FolioEntity> entities)
     {
-        _folios.Clear();
-        foreach (var g in entities.GroupBy(e => e.FolioId)) _folios[g.Key] = ComputeFolio(g.Key, g);
-        return Result = Assemble();
+        var next = new Dictionary<EntityId, FolioState>();
+        foreach (var g in entities.GroupBy(e => e.FolioId)) next[g.Key] = ComputeFolio(g.Key, g);
+        return Commit(next);
     }
 
     /// <summary>
@@ -46,13 +51,22 @@ public sealed class PotentialEngine
     /// </summary>
     public PotentialResult Update(IEnumerable<EntityId> touchedFolios, Func<EntityId, IEnumerable<FolioEntity>> folioContent)
     {
+        var next = new Dictionary<EntityId, FolioState>(_folios);
         foreach (var id in touchedFolios.Distinct())
         {
             var content = folioContent(id).ToList();
-            if (content.Count == 0) _folios.Remove(id);
-            else _folios[id] = ComputeFolio(id, content);
+            if (content.Count == 0) next.Remove(id);
+            else next[id] = ComputeFolio(id, content);
         }
-        return Result = Assemble();
+        return Commit(next);
+    }
+
+    /// <summary>Le cache n'est remplacé qu'une fois le résultat complet obtenu.</summary>
+    private PotentialResult Commit(Dictionary<EntityId, FolioState> next)
+    {
+        var result = Assemble(next);
+        _folios = next;
+        return Result = result;
     }
 
     // ---------------- étage local (un folio) ----------------
@@ -61,7 +75,9 @@ public sealed class PotentialEngine
     {
         public required EntityId Folio;
         public required NodeRef[] Members;
+        /// <summary>Noms forts : broches de source, PE.</summary>
         public readonly HashSet<string> Names = new(StringComparer.Ordinal);
+        /// <summary>Labels de renvoi (alias ou adresse, pas un nom de potentiel).</summary>
         public readonly HashSet<string> Labels = new(StringComparer.Ordinal);
         public readonly List<string> LockedNumbers = new();
         public bool HasEarth, HasPin;
@@ -86,17 +102,17 @@ public sealed class PotentialEngine
             if (e.FolioId != folioId) throw new ArgumentException($"entité {e.Id} hors du folio {folioId}", nameof(entities));
             switch (e)
             {
-                case Wire w when Wire.IsOrthogonal(w.Points) && w.Points.All(Finite):
-                    wires.Add(w);
+                case Wire w when WireDefect(w.Points, tol) is { } defect:
+                    issues.Add(new Issue(IssueKind.InvalidGeometry, folioId, new NodeRef(w.Id), defect));
                     break;
                 case Wire w:
-                    issues.Add(new Issue(IssueKind.InvalidGeometry, folioId, new NodeRef(w.Id), "fil non orthogonal, < 2 points ou coordonnée non finie"));
+                    wires.Add(w);
                     break;
-                case SymbolInstance s when Finite(s.Position):
-                    symbols.Add(s);
+                case SymbolInstance s when !Valid(s.Position):
+                    issues.Add(new Issue(IssueKind.InvalidGeometry, folioId, new NodeRef(s.Id), InvalidCoordinate));
                     break;
                 case SymbolInstance s:
-                    issues.Add(new Issue(IssueKind.InvalidGeometry, folioId, new NodeRef(s.Id), "position non finie"));
+                    symbols.Add(s);
                     break;
             }
         }
@@ -117,13 +133,23 @@ public sealed class PotentialEngine
                 issues.Add(new Issue(IssueKind.UnknownSymbol, folioId, new NodeRef(s.Id), s.SymbolKey));
                 continue;
             }
-            if (def.Role is SymbolRole.OffPageIn or SymbolRole.OffPageOut) offPages.Add((s.Id, LabelOf(s), def.Role == SymbolRole.OffPageIn));
+            var symbolPins = new List<(ConnectionPoint Cp, Point2 Pos)>();
             var byId = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var cp in def.ConnectionPoints)
             {
                 if (string.IsNullOrEmpty(cp.Id) || byId.ContainsKey(cp.Id) || !Finite(cp.Position)) continue;
-                byId[cp.Id] = nodes.Count;
-                pins.Add(new PinNode(nodes.Count, s, def, cp, s.Transform.Apply(cp.Position)));
+                byId[cp.Id] = nodes.Count + symbolPins.Count;
+                symbolPins.Add((cp, s.Transform.Apply(cp.Position)));
+            }
+            if (!symbolPins.TrueForAll(p => Valid(p.Pos)))
+            {
+                issues.Add(new Issue(IssueKind.InvalidGeometry, folioId, new NodeRef(s.Id), InvalidCoordinate + " (broche)"));
+                continue;
+            }
+            if (def.Role is SymbolRole.OffPageIn or SymbolRole.OffPageOut) offPages.Add((s.Id, LabelOf(s), def.Role == SymbolRole.OffPageIn));
+            foreach (var (cp, pos) in symbolPins)
+            {
+                pins.Add(new PinNode(nodes.Count, s, def, cp, pos));
                 nodes.Add(new NodeRef(s.Id, cp.Id));
             }
             foreach (var link in def.InternalLinks)
@@ -140,19 +166,19 @@ public sealed class PotentialEngine
         var uf = new UnionFind(nodes.Count);
         foreach (var (a, b) in links) uf.Union(a, b);
 
-        var grid = new Grid(wires.SelectMany(w => w.Points).Concat(pins.Select(p => p.Pos)), tol);
-        for (int i = 0; i < pins.Count; i++) grid.AddPoint(pins[i].Pos, new Feature(FeatureKind.Pin, i, 0));
+        var index = new SpatialHash(tol);
+        for (int i = 0; i < pins.Count; i++) index.AddPoint(pins[i].Pos, new Feature(FeatureKind.Pin, i, 0));
         for (int w = 0; w < wires.Count; w++)
         {
             var pts = wires[w].Points;
-            grid.AddPoint(pts[0], new Feature(FeatureKind.End, w, 0));
-            grid.AddPoint(pts[^1], new Feature(FeatureKind.End, w, 1));
-            for (int k = 1; k < pts.Count; k++) grid.AddBox(pts[k - 1], pts[k], new Feature(FeatureKind.Seg, w, k));
+            index.AddPoint(pts[0], new Feature(FeatureKind.End, w, 0));
+            index.AddPoint(pts[^1], new Feature(FeatureKind.End, w, 1));
+            for (int k = 1; k < pts.Count; k++) index.AddBox(pts[k - 1], pts[k], new Feature(FeatureKind.Seg, w, k));
         }
 
         var connected = new bool[pins.Count];
         var junctions = new List<Point2>();
-        var junctionGrid = new Grid(grid);
+        var junctionIndex = new SpatialHash(tol);
 
         // extrémités de fil : sur broche, sur extrémité ou intérieur d'un autre fil
         for (int w = 0; w < wires.Count; w++)
@@ -163,7 +189,7 @@ public sealed class PotentialEngine
                 var p = end == 0 ? wpts[0] : wpts[^1];
                 int ends = 0;
                 bool tee = false;
-                foreach (var f in grid.At(p))
+                foreach (var f in index.At(p))
                 {
                     switch (f.Kind)
                     {
@@ -182,18 +208,19 @@ public sealed class PotentialEngine
                             break;
                     }
                 }
-                if ((tee || ends >= 3) && !junctionGrid.At(p).Any(f => junctions[f.A].Near(p, tol)))
+                if ((tee || ends >= 3) && !junctionIndex.At(p).Any(f => junctions[f.A].Near(p, tol)))
                 {
-                    junctionGrid.AddPoint(p, new Feature(FeatureKind.Pin, junctions.Count, 0));
+                    junctionIndex.AddPoint(p, new Feature(FeatureKind.Pin, junctions.Count, 0));
                     junctions.Add(p);
                 }
             }
         }
 
         // broches coïncidentes de symboles différents
+        // ponytail: O(k²) pour k broches empilées au même point (copier-coller sans déplacement) ; trier par cellule si cela devient courant
         for (int i = 0; i < pins.Count; i++)
         {
-            foreach (var f in grid.At(pins[i].Pos))
+            foreach (var f in index.At(pins[i].Pos))
             {
                 if (f.Kind != FeatureKind.Pin || f.A <= i || pins[f.A].Symbol.Id == pins[i].Symbol.Id || !pins[f.A].Pos.Near(pins[i].Pos, tol)) continue;
                 uf.Union(pins[i].Node, pins[f.A].Node);
@@ -241,9 +268,7 @@ public sealed class PotentialEngine
                         break;
                     case SymbolRole.OffPageIn or SymbolRole.OffPageOut:
                         var label = LabelOf(pin.Symbol);
-                        if (label.Length == 0) break;
-                        c.Labels.Add(label);
-                        c.Names.Add(label);
+                        if (label.Length > 0) c.Labels.Add(label);
                         break;
                 }
             }
@@ -255,13 +280,13 @@ public sealed class PotentialEngine
 
     // ---------------- étage global ----------------
 
-    private PotentialResult Assemble()
+    private PotentialResult Assemble(Dictionary<EntityId, FolioState> folios)
     {
         var comps = new List<Comp>();
         var issues = new List<Issue>();
         var junctions = new Dictionary<EntityId, ValueList<Point2>>();
         var offPages = new List<(EntityId Folio, EntityId Symbol, string Label, bool IsIn)>();
-        foreach (var (id, st) in _folios.OrderBy(kv => kv.Key.Value))
+        foreach (var (id, st) in folios.OrderBy(kv => kv.Key.Value))
         {
             comps.AddRange(st.Comps);
             issues.AddRange(st.Issues);
@@ -304,15 +329,19 @@ public sealed class PotentialEngine
                 members = g.SelectMany(c => c.Members).ToArray();
                 Array.Sort(members);
             }
-            var names = SortedDistinct(g.SelectMany(c => c.Names));
+            var strong = SortedDistinct(g.SelectMany(c => c.Names));
+            var labels = SortedDistinct(g.SelectMany(c => c.Labels));
+            var names = SortedDistinct(strong.Concat(labels));
             var numbers = SortedDistinct(g.SelectMany(c => c.LockedNumbers));
             var id = members[0];
             var folio = g.First(c => c.Members[0] == id).Folio;
             var pot = new Potential(id, members.ToValueList(), names.ToValueList(), numbers.Length == 1 ? numbers[0] : null);
             potentials.Add(pot);
-            foreach (var m in members) byNode[m] = pot;
+            foreach (var m in members)
+                if (!byNode.TryAdd(m, pot)) throw new ArgumentException($"identifiant d'entité en double : {m}", "entities");
 
-            if (names.Length >= 2) issues.Add(new Issue(IssueKind.ShortCircuit, folio, id, string.Join(" / ", names)));
+            // court-circuit (ADR-0004 § 8) : ≥ 2 noms forts distincts, ou ≥ 2 labels de renvoi distincts ; un label seul face à un nom fort n'en est pas un
+            if (strong.Length >= 2 || labels.Length >= 2) issues.Add(new Issue(IssueKind.ShortCircuit, folio, id, string.Join(" / ", names)));
             if (numbers.Length >= 2) issues.Add(new Issue(IssueKind.WireNumberConflict, folio, id, string.Join(" / ", numbers)));
             foreach (var n in numbers)
             {
@@ -359,12 +388,45 @@ public sealed class PotentialEngine
 
     private static bool Finite(Point2 p) => double.IsFinite(p.X) && double.IsFinite(p.Y);
 
+    /// <summary>Coordonnées finies et |v| ≤ <see cref="MaxCoordinate"/> (NaN : faux).</summary>
+    private static bool Valid(Point2 p) => Math.Abs(p.X) <= MaxCoordinate && Math.Abs(p.Y) <= MaxCoordinate;
+
+    /// <summary>
+    /// Défaut d'un fil, ou null. Orthogonal : chaque segment a |dx| ou |dy| &lt; max(Tolerance, <see cref="Point2.Tolerance"/>)
+    /// (tout fil accepté par <see cref="Wire.IsOrthogonal"/> l'est aussi). Longueur nulle : tous les points à tolérance du premier.
+    /// </summary>
+    private static string? WireDefect(ValueList<Point2> pts, double tol)
+    {
+        if (pts.Count < 2) return "fil de moins de 2 points";
+        if (!pts.All(Valid)) return InvalidCoordinate;
+        double ortho = Math.Max(tol, Point2.Tolerance);
+        for (int i = 1; i < pts.Count; i++)
+            if (!(Math.Abs(pts[i].X - pts[i - 1].X) < ortho || Math.Abs(pts[i].Y - pts[i - 1].Y) < ortho)) return "fil non orthogonal";
+        var first = pts[0];
+        return pts.All(p => p.Near(first, tol)) ? "fil de longueur nulle" : null;
+    }
+
     private static Point2 EndOf(Wire w, int end) => end == 0 ? w.Points[0] : w.Points[^1];
 
-    /// <summary>Point sur un segment orthogonal, à tolérance de Tchebychev (cohérent avec <see cref="Point2.Near"/>).</summary>
+    /// <summary>
+    /// Point à tolérance d'un segment quasi orthogonal : dans la plage du segment le long de son axe principal (± tol), et à
+    /// ± tol en travers du segment interpolé au point le plus proche de cette plage. Identique au test par boîte (Tchebychev
+    /// exact) pour un segment orthogonal ; pour un segment légèrement incliné, jamais plus permissif que la tolérance.
+    /// </summary>
     private static bool OnSegment(Point2 p, Point2 a, Point2 b, double tol) =>
-        p.X >= Math.Min(a.X, b.X) - tol && p.X <= Math.Max(a.X, b.X) + tol &&
-        p.Y >= Math.Min(a.Y, b.Y) - tol && p.Y <= Math.Max(a.Y, b.Y) + tol;
+        Math.Abs(b.Y - a.Y) >= Math.Abs(b.X - a.X)
+            ? OnAxis(p.Y, a.Y, b.Y, p.X, a.X, b.X, tol)
+            : OnAxis(p.X, a.X, b.X, p.Y, a.Y, b.Y, tol);
+
+    /// <summary>u : coordonnée le long du segment (axe principal), v : en travers.</summary>
+    private static bool OnAxis(double pu, double au, double bu, double pv, double av, double bv, double tol)
+    {
+        double lo = Math.Min(au, bu), hi = Math.Max(au, bu);
+        if (pu < lo - tol || pu > hi + tol) return false;
+        // av ≠ bv ⇒ au ≠ bu (axe principal : |bu - au| ≥ |bv - av|)
+        double v = av == bv ? av : av + ((Math.Clamp(pu, lo, hi) - au) / (bu - au) * (bv - av));
+        return pv >= v - tol && pv <= v + tol;
+    }
 
     private sealed class UnionFind
     {
@@ -391,63 +453,76 @@ public sealed class PotentialEngine
     }
 
     /// <summary>
-    /// Grille uniforme : chaque élément est inscrit dans toutes les cellules de sa boîte gonflée de la tolérance,
-    /// une requête ponctuelle ne lit donc qu'une cellule. Cellules en tableau plat + listes chaînées d'entrées (aucune
-    /// allocation par cellule) ; taille de cellule adaptée à l'étendue (≤ ~1024 cellules par axe, tableau ≤ ~4 Mo).
+    /// Hachage spatial clairsemé à taille de cellule <b>fixe</b> <c>max(10 mm, 4·tol)</c> (de l'ordre d'un pas de broche) :
+    /// le coût ne dépend que du nombre d'éléments, jamais de l'étendue du dessin (ADR-0004 § 3). Chaque élément est inscrit
+    /// dans toutes les cellules de sa boîte gonflée de la tolérance, dans <b>une seule</b> couche ; une requête ponctuelle lit
+    /// une cellule par couche occupée, donc rend chaque élément au plus une fois.
+    /// Couche 0 : cellules carrées (points, segments couvrant ≤ <see cref="MaxAlong"/> cellules). Segment plus long (fil
+    /// quasi orthogonal, donc fin) : couche orientée de niveau k, cellule fine en travers et de côté size·16^k le long de son
+    /// axe, k minimal tel que le segment couvre ≤ MaxAlong cellules → ≤ 2·MaxAlong inscriptions par segment quelle que soit
+    /// sa longueur (≤ 7 niveaux pour ±1e9 mm). Têtes de liste en dictionnaire, entrées en liste chaînée plate.
     /// </summary>
-    private sealed class Grid
+    private sealed class SpatialHash
     {
-        private readonly int[] _head;
+        private const int MaxAlong = 32;
+        private const int LevelShift = 4; // facteur 16 entre niveaux (puissance de 2 : calcul exact)
+
+        private readonly record struct Key(int Layer, long Across, long Along);
+
+        private readonly Dictionary<Key, int> _head = new();
         private readonly List<(Feature F, int Next)> _entries = new();
-        private readonly double _x0, _y0, _size, _tol;
-        private readonly int _nx, _ny;
+        private readonly double _size, _tol;
+        private long _layers; // bit (2·niveau + vertical) : couches occupées
 
-        public Grid(IEnumerable<Point2> extent, double tol)
+        public SpatialHash(double tol)
         {
-            var r = Rect2.Bounding(extent);
-            if (r.IsEmpty) r = new Rect2(0, 0, 0, 0);
             _tol = tol;
-            _size = Math.Max(Math.Max(10, 4 * tol), Math.Max(r.Width, r.Height) / 1024);
-            _x0 = r.X - _size; // une cellule de marge : les boîtes sont gonflées de la tolérance
-            _y0 = r.Y - _size;
-            _nx = (int)(r.Width / _size) + 3;
-            _ny = (int)(r.Height / _size) + 3;
-            _head = new int[_nx * _ny];
-            Array.Fill(_head, -1);
-        }
-
-        /// <summary>Grille vide de même géométrie.</summary>
-        public Grid(Grid like)
-        {
-            (_x0, _y0, _size, _tol, _nx, _ny) = (like._x0, like._y0, like._size, like._tol, like._nx, like._ny);
-            _head = new int[_nx * _ny];
-            Array.Fill(_head, -1);
+            _size = Math.Max(10, 4 * tol);
         }
 
         public void AddPoint(Point2 p, Feature f) => AddBox(p, p, f);
 
         public void AddBox(Point2 a, Point2 b, Feature f)
         {
-            int x0 = Cell(Math.Min(a.X, b.X) - _tol, _x0, _nx), x1 = Cell(Math.Max(a.X, b.X) + _tol, _x0, _nx);
-            int y0 = Cell(Math.Min(a.Y, b.Y) - _tol, _y0, _ny), y1 = Cell(Math.Max(a.Y, b.Y) + _tol, _y0, _ny);
-            for (int x = x0; x <= x1; x++)
+            double x0 = Math.Min(a.X, b.X) - _tol, x1 = Math.Max(a.X, b.X) + _tol;
+            double y0 = Math.Min(a.Y, b.Y) - _tol, y1 = Math.Max(a.Y, b.Y) + _tol;
+            bool vertical = y1 - y0 > x1 - x0;
+            var (u0, u1, v0, v1) = vertical ? (y0, y1, x0, x1) : (x0, x1, y0, y1);
+            int level = 0;
+            double along = _size;
+            while (Cell(u1, along) - Cell(u0, along) >= MaxAlong)
             {
-                for (int y = y0; y <= y1; y++)
+                level++;
+                along = Math.ScaleB(along, LevelShift);
+            }
+            if (level == 0) (vertical, u0, u1, v0, v1) = (false, x0, x1, y0, y1); // couche 0 isotrope : clé (ligne Y, colonne X)
+            int layer = (2 * level) + (vertical ? 1 : 0);
+            _layers |= 1L << layer;
+            for (long v = Cell(v0, _size), ve = Cell(v1, _size); v <= ve; v++)
+            {
+                for (long u = Cell(u0, along), ue = Cell(u1, along); u <= ue; u++)
                 {
-                    int c = (y * _nx) + x;
-                    _entries.Add((f, _head[c]));
-                    _head[c] = _entries.Count - 1;
+                    var k = new Key(layer, v, u);
+                    _entries.Add((f, _head.TryGetValue(k, out var h) ? h : -1));
+                    _head[k] = _entries.Count - 1;
                 }
             }
         }
 
-        /// <summary>Candidats de la cellule de <paramref name="p"/> (sur-ensemble des éléments à tolérance de p).</summary>
+        /// <summary>Candidats pour <paramref name="p"/> : sur-ensemble des éléments à tolérance de p, chacun une seule fois.</summary>
         public IEnumerable<Feature> At(Point2 p)
         {
-            for (int i = _head[(Cell(p.Y, _y0, _ny) * _nx) + Cell(p.X, _x0, _nx)]; i >= 0; i = _entries[i].Next)
-                yield return _entries[i].F;
+            for (int layer = 0; layer < 64; layer++)
+            {
+                if ((_layers & (1L << layer)) == 0) continue;
+                double along = Math.ScaleB(_size, LevelShift * (layer / 2));
+                var k = (layer & 1) == 1 ? new Key(layer, Cell(p.X, _size), Cell(p.Y, along)) : new Key(layer, Cell(p.Y, _size), Cell(p.X, along));
+                if (!_head.TryGetValue(k, out var i)) continue;
+                for (; i >= 0; i = _entries[i].Next) yield return _entries[i].F;
+            }
         }
 
-        private int Cell(double v, double origin, int n) => Math.Clamp((int)Math.Floor((v - origin) / _size), 0, n - 1);
+        // coordonnées bornées (±1e9 mm) et size ≥ 10 : quotient loin de long.MaxValue, aucune conversion saturée
+        private static long Cell(double v, double size) => (long)Math.Floor(v / size);
     }
 }
