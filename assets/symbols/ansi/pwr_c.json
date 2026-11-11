@@ -1,0 +1,184 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "ansi.pwr.transformer_1ph", "name": "Transformateur monophasé", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "transformer", "monophasé", "H1 H2 X1 X2"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-2.5, 0]], "r": 4 },
+        { "kind": "circle", "pts": [[2.5, 0]], "r": 4 },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -4]] },
+        { "kind": "line", "pts": [[-2.5, 4], [-2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -4]] },
+        { "kind": "line", "pts": [[2.5, 4], [2.5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "H1", "position": [-2.5, -10], "type": "power", "label": "H1" },
+        { "id": "H2", "position": [-2.5, 10], "type": "power", "label": "H2" },
+        { "id": "X1", "position": [2.5, -10], "type": "power", "label": "X1" },
+        { "id": "X2", "position": [2.5, 10], "type": "power", "label": "X2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.transformer_3ph", "name": "Transformateur triphasé", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur", "transformer", "triphasé", "H1 H2 H3"],
+      "primitives": [
+        { "kind": "circle", "pts": [[-10, -5]], "r": 3 },
+        { "kind": "circle", "pts": [[-10, 5]], "r": 3 },
+        { "kind": "circle", "pts": [[0, -5]], "r": 3 },
+        { "kind": "circle", "pts": [[0, 5]], "r": 3 },
+        { "kind": "circle", "pts": [[10, -5]], "r": 3 },
+        { "kind": "circle", "pts": [[10, 5]], "r": 3 },
+        { "kind": "line", "pts": [[-12.5, -1], [12.5, -1]] },
+        { "kind": "line", "pts": [[-12.5, 1], [12.5, 1]] },
+        { "kind": "line", "pts": [[-10, -10], [-10, -8]] },
+        { "kind": "line", "pts": [[-10, 8], [-10, 10]] },
+        { "kind": "line", "pts": [[0, -10], [0, -8]] },
+        { "kind": "line", "pts": [[0, 8], [0, 10]] },
+        { "kind": "line", "pts": [[10, -10], [10, -8]] },
+        { "kind": "line", "pts": [[10, 8], [10, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "H1", "position": [-10, -10], "type": "power", "label": "H1" },
+        { "id": "H2", "position": [0, -10], "type": "power", "label": "H2" },
+        { "id": "H3", "position": [10, -10], "type": "power", "label": "H3" },
+        { "id": "X1", "position": [-10, 10], "type": "power", "label": "X1" },
+        { "id": "X2", "position": [0, 10], "type": "power", "label": "X2" },
+        { "id": "X3", "position": [10, 10], "type": "power", "label": "X3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.autotransformer_1ph", "name": "Autotransformateur monophasé", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "T", "role": "transformer", "keywords": ["autotransformateur", "autotransformer", "prise", "tap"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 4 },
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "line", "pts": [[4, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "H1", "position": [0, -10], "type": "power", "label": "H1" },
+        { "id": "H2", "position": [0, 10], "type": "power", "label": "H2" },
+        { "id": "X1", "position": [10, 0], "type": "power", "label": "X1" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.current_transformer", "name": "Transformateur de courant (TC)", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "T", "role": "transformer", "keywords": ["transformateur de courant", "TC", "CT", "mesure"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, 10]] },
+        { "kind": "line", "pts": [[-10, 0], [-5, 0]] },
+        { "kind": "line", "pts": [[5, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "P1", "position": [0, -10], "type": "power", "label": "P1" },
+        { "id": "P2", "position": [0, 10], "type": "power", "label": "P2" },
+        { "id": "S1", "position": [-10, 0], "type": "signal", "label": "S1" },
+        { "id": "S2", "position": [10, 0], "type": "signal", "label": "S2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.battery", "name": "Batterie", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "G", "role": "source", "keywords": ["batterie", "battery", "accumulateur", "continu"],
+      "primitives": [
+        { "kind": "line", "pts": [[-6, -2], [6, -2]] },
+        { "kind": "line", "pts": [[-3, 2], [3, 2]] },
+        { "kind": "line", "pts": [[0, -10], [0, -2]] },
+        { "kind": "line", "pts": [[0, 2], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -10], "type": "power", "label": "+" },
+        { "id": "-", "position": [0, 10], "type": "power", "label": "-" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.generator_3ph", "name": "Alternateur triphasé", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "G", "role": "source", "keywords": ["générateur", "alternateur", "generator", "triphasé"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 10 },
+        { "kind": "text", "pts": [[-2.5, 2.5]], "text": "G", "h": 5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -8.66]] },
+        { "kind": "line", "pts": [[0, -15], [0, -10]] },
+        { "kind": "line", "pts": [[5, -15], [5, -8.66]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-5, -15], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -15], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [5, -15], "type": "power", "label": "L3" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.generator_1ph", "name": "Alternateur monophasé", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "G", "role": "source", "keywords": ["générateur", "alternateur", "generator", "monophasé"],
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 10 },
+        { "kind": "text", "pts": [[-2.5, 2.5]], "text": "G", "h": 5 },
+        { "kind": "line", "pts": [[-5, -15], [-5, -8.66]] },
+        { "kind": "line", "pts": [[5, -15], [5, -8.66]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-5, -15], "type": "power", "label": "L1" },
+        { "id": "N", "position": [5, -15], "type": "power", "label": "N" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.dc_power_supply", "name": "Alimentation continue (redresseur)", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "G", "role": "source", "keywords": ["alimentation", "redresseur", "DC", "power supply"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "text", "pts": [[-3.5, 1.5]], "text": "DC", "h": 4 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-5, -10], "type": "power", "label": "L1" },
+        { "id": "N", "position": [5, -10], "type": "power", "label": "N" },
+        { "id": "-", "position": [-5, 10], "type": "power", "label": "-" },
+        { "id": "+", "position": [5, 10], "type": "power", "label": "+" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.capacitor_1p", "name": "Condensateur monophasé", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "capacitor", "capacité", "correction"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2]] },
+        { "kind": "line", "pts": [[0, 2], [0, 10]] },
+        { "kind": "line", "pts": [[-5, -2], [5, -2]] },
+        { "kind": "line", "pts": [[-5, 2], [5, 2]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "power", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.pwr.capacitor_bank_3p", "name": "Batterie de condensateurs tripolaire", "standard": "ansi", "category": "Transformateurs et sources",
+      "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "batterie", "capacitor bank", "3P", "correction"],
+      "primitives": [
+        { "kind": "line", "pts": [[-10, -10], [-10, -2]] },
+        { "kind": "line", "pts": [[-10, 2], [-10, 10]] },
+        { "kind": "line", "pts": [[-14, -2], [-6, -2]] },
+        { "kind": "line", "pts": [[-14, 2], [-6, 2]] },
+        { "kind": "line", "pts": [[0, -10], [0, -2]] },
+        { "kind": "line", "pts": [[0, 2], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2], [4, -2]] },
+        { "kind": "line", "pts": [[-4, 2], [4, 2]] },
+        { "kind": "line", "pts": [[10, -10], [10, -2]] },
+        { "kind": "line", "pts": [[10, 2], [10, 10]] },
+        { "kind": "line", "pts": [[6, -2], [14, -2]] },
+        { "kind": "line", "pts": [[6, 2], [14, 2]] }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-10, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [10, -10], "type": "power", "label": "L3" },
+        { "id": "T1", "position": [-10, 10], "type": "power", "label": "T1" },
+        { "id": "T2", "position": [0, 10], "type": "power", "label": "T2" },
+        { "id": "T3", "position": [10, 10], "type": "power", "label": "T3" }
+      ]
+    }
+  ]
+}

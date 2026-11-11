@@ -1,0 +1,116 @@
+using System.Text.Json;
+
+namespace VoltCAD.Application.Commands;
+
+/// <summary>Description d'une commande : source unique des menus, barres d'outils, palette, raccourcis, menus contextuels et CLI.</summary>
+/// <param name="Id">Identifiant stable en notation pointée (ex. <c>file.new</c>, <c>draw.wire</c>).</param>
+/// <param name="Title">Libellé localisé.</param>
+/// <param name="Menu">Menu parent (ex. « Fichier »).</param>
+/// <param name="Module">Module fonctionnel F-xx.</param>
+/// <param name="DefaultShortcut">Raccourci par défaut (« Ctrl+Z »), ou nul.</param>
+/// <param name="Icon">Nom d'icône (clé de ressource) ou nul.</param>
+/// <param name="IsTool">Vrai pour un outil persistant (sortie par Échap / clic droit).</param>
+public sealed record CommandDef(string Id, string Title, string Menu, string Module, string? DefaultShortcut = null, string? Icon = null, bool IsTool = false);
+
+public sealed class CommandRegistry
+{
+    private sealed record Entry(CommandDef Def, Action<object?> Run, Func<object?, bool>? Can);
+
+    private readonly Dictionary<string, Entry> _cmds = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _overrides = new(StringComparer.Ordinal);
+
+    public event EventHandler? Changed;
+
+    public IReadOnlyList<CommandDef> All => _cmds.Values.Select(e => e.Def).OrderBy(d => d.Menu, StringComparer.Ordinal).ThenBy(d => d.Title, StringComparer.CurrentCulture).ToList();
+
+    public void Register(CommandDef def, Action<object?> run, Func<object?, bool>? canExecute = null)
+    {
+        if (string.IsNullOrWhiteSpace(def.Id) || def.Id.Any(char.IsUpper) || def.Id.Contains(' '))
+            throw new ArgumentException($"identifiant de commande invalide : « {def.Id} » (minuscules, notation pointée)");
+        if (!_cmds.TryAdd(def.Id, new Entry(def, run, canExecute)))
+            throw new InvalidOperationException($"commande déjà enregistrée : {def.Id}");
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    public CommandDef? Find(string id) => _cmds.TryGetValue(id, out var e) ? e.Def : null;
+
+    public bool CanExecute(string id, object? parameter = null) =>
+        _cmds.TryGetValue(id, out var e) && (e.Can?.Invoke(parameter) ?? true);
+
+    /// <summary>Exécute la commande ; retourne faux si elle est inconnue ou non exécutable dans le contexte courant.</summary>
+    public bool Execute(string id, object? parameter = null)
+    {
+        if (!_cmds.TryGetValue(id, out var e) || !(e.Can?.Invoke(parameter) ?? true)) return false;
+        e.Run(parameter);
+        return true;
+    }
+
+    // ---------- raccourcis ----------
+
+    public string? ShortcutOf(string id) =>
+        _overrides.TryGetValue(id, out var s) ? (s.Length == 0 ? null : s) : _cmds.GetValueOrDefault(id)?.Def.DefaultShortcut;
+
+    /// <summary>Redéfinit (ou retire, avec une chaîne vide) le raccourci. Retourne la commande en conflit, s'il y en a une.</summary>
+    public string? SetShortcut(string id, string? shortcut)
+    {
+        if (!_cmds.ContainsKey(id)) throw new KeyNotFoundException(id);
+        string? norm = Normalize(shortcut);
+        var conflict = norm == null ? null : _cmds.Keys.FirstOrDefault(k => k != id && Normalize(ShortcutOf(k)) == norm);
+        _overrides[id] = norm ?? "";
+        Changed?.Invoke(this, EventArgs.Empty);
+        return conflict;
+    }
+
+    public void ResetShortcuts() { _overrides.Clear(); Changed?.Invoke(this, EventArgs.Empty); }
+
+    /// <summary>Commande liée à un raccourci (comparaison insensible à la casse et à l'ordre des modificateurs).</summary>
+    public string? CommandFor(string shortcut)
+    {
+        var n = Normalize(shortcut);
+        return n == null ? null : _cmds.Keys.FirstOrDefault(k => Normalize(ShortcutOf(k)) == n);
+    }
+
+    public static string? Normalize(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return null;
+        var parts = s.Split('+', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return null;
+        var key = parts[^1];
+        var mods = parts[..^1].Select(m => m.ToLowerInvariant()).Distinct().OrderBy(m => m, StringComparer.Ordinal);
+        return string.Join('+', mods.Append(key.ToLowerInvariant()));
+    }
+
+    /// <summary>Export JSON des surcharges (profil de raccourcis partageable).</summary>
+    public string ExportShortcutProfile() =>
+        JsonSerializer.Serialize(_overrides.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value), new JsonSerializerOptions { WriteIndented = true });
+
+    /// <summary>Import d'un profil ; les commandes inconnues sont ignorées et listées dans le retour.</summary>
+    public IReadOnlyList<string> ImportShortcutProfile(string json)
+    {
+        var map = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? new();
+        var unknown = new List<string>();
+        foreach (var (id, sc) in map)
+        {
+            if (!_cmds.ContainsKey(id)) { unknown.Add(id); continue; }
+            _overrides[id] = Normalize(sc) ?? "";
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
+        return unknown;
+    }
+
+    public IReadOnlyDictionary<string, string> Overrides => _overrides;
+
+    // ---------- palette de commandes (Ctrl+Maj+P) ----------
+
+    /// <summary>Recherche floue : tous les mots saisis doivent apparaître dans le titre, le menu ou l'identifiant.</summary>
+    public IReadOnlyList<CommandDef> Search(string query, int max = 30)
+    {
+        var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        IEnumerable<CommandDef> src = _cmds.Values.Select(e => e.Def);
+        if (words.Length > 0)
+            src = src.Where(d => words.All(w => d.Title.Contains(w, StringComparison.CurrentCultureIgnoreCase)
+                || d.Id.Contains(w, StringComparison.OrdinalIgnoreCase) || d.Menu.Contains(w, StringComparison.CurrentCultureIgnoreCase)));
+        return src.OrderBy(d => words.Length > 0 && d.Title.StartsWith(words[0], StringComparison.CurrentCultureIgnoreCase) ? 0 : 1)
+                  .ThenBy(d => d.Title, StringComparer.CurrentCulture).Take(max).ToList();
+    }
+}

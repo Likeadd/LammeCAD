@@ -1,0 +1,237 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.elec.gate_not", "name": "Porte logique NON (NOT)", "standard": "iec", "category": "Électronique",
+      "functionLetter": "V", "role": "generic", "keywords": ["porte", "not", "non", "inverseur"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-6, -6], [-6, 6], [4, 0], [-6, -6]] },
+        { "kind": "line", "pts": [[-10, 0], [-6, 0]] },
+        { "kind": "circle", "pts": [[5.5, 0]], "r": 1.5 },
+        { "kind": "line", "pts": [[7, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-10, 0], "type": "any", "label": "A" },
+        { "id": "Y", "position": [10, 0], "type": "any", "label": "Y" }
+      ]
+    },
+    {
+      "key": "iec.elec.gate_nand", "name": "Porte logique NON-ET (NAND)", "standard": "iec", "category": "Électronique",
+      "functionLetter": "V", "role": "generic", "keywords": ["porte", "nand", "non-et", "logique"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-6, -6], [0, -6], [3, -4], [6, 0], [3, 4], [0, 6], [-6, 6], [-6, -6]] },
+        { "kind": "line", "pts": [[-10, -5], [-6, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-6, 5]] },
+        { "kind": "circle", "pts": [[7.5, 0]], "r": 1.5 },
+        { "kind": "line", "pts": [[9, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-10, -5], "type": "any", "label": "A" },
+        { "id": "B", "position": [-10, 5], "type": "any", "label": "B" },
+        { "id": "Y", "position": [10, 0], "type": "any", "label": "Y" }
+      ]
+    },
+    {
+      "key": "iec.elec.gate_nor", "name": "Porte logique NON-OU (NOR)", "standard": "iec", "category": "Électronique",
+      "functionLetter": "V", "role": "generic", "keywords": ["porte", "nor", "non-ou", "logique"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-6, -6], [-3, 0], [-6, 6], [0, 6], [6, 0], [0, -6], [-6, -6]] },
+        { "kind": "line", "pts": [[-10, -5], [-5.5, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-5.5, 5]] },
+        { "kind": "circle", "pts": [[7.5, 0]], "r": 1.5 },
+        { "kind": "line", "pts": [[9, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-10, -5], "type": "any", "label": "A" },
+        { "id": "B", "position": [-10, 5], "type": "any", "label": "B" },
+        { "id": "Y", "position": [10, 0], "type": "any", "label": "Y" }
+      ]
+    },
+    {
+      "key": "iec.elec.gate_xor", "name": "Porte logique OU exclusif (XOR)", "standard": "iec", "category": "Électronique",
+      "functionLetter": "V", "role": "generic", "keywords": ["porte", "xor", "ou exclusif", "logique"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-6, -6], [-3, 0], [-6, 6], [0, 6], [6, 0], [0, -6], [-6, -6]] },
+        { "kind": "polyline", "pts": [[-8.5, -6], [-5.5, 0], [-8.5, 6]] },
+        { "kind": "line", "pts": [[-10, -5], [-5.5, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-5.5, 5]] },
+        { "kind": "line", "pts": [[6, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-10, -5], "type": "any", "label": "A" },
+        { "id": "B", "position": [-10, 5], "type": "any", "label": "B" },
+        { "id": "Y", "position": [10, 0], "type": "any", "label": "Y" }
+      ]
+    },
+    {
+      "key": "iec.elec.gate_buffer", "name": "Porte tampon (buffer)", "standard": "iec", "category": "Électronique",
+      "functionLetter": "V", "role": "generic", "keywords": ["buffer", "tampon", "porte", "amplificateur logique"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-6, -6], [-6, 6], [4, 0], [-6, -6]] },
+        { "kind": "line", "pts": [[-10, 0], [-6, 0]] },
+        { "kind": "line", "pts": [[4, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [-10, 0], "type": "any", "label": "A" },
+        { "id": "Y", "position": [10, 0], "type": "any", "label": "Y" }
+      ]
+    },
+    {
+      "key": "iec.elec.flipflop_d", "name": "Bascule D", "standard": "iec", "category": "Électronique",
+      "functionLetter": "V", "role": "generic", "keywords": ["bascule", "flip-flop", "mémoire", "logique"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-8, -8], [8, 8]] },
+        { "kind": "line", "pts": [[-10, -5], [-8, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-8, 5]] },
+        { "kind": "polyline", "pts": [[-8, 4], [-6.5, 5], [-8, 6]] },
+        { "kind": "line", "pts": [[8, -5], [10, -5]] },
+        { "kind": "line", "pts": [[8, 5], [10, 5]] },
+        { "kind": "text", "pts": [[-6.5, -4.5]], "text": "D", "h": 2.5 },
+        { "kind": "text", "pts": [[3.5, -4.5]], "text": "Q", "h": 2.5 },
+        { "kind": "text", "pts": [[2.5, 6.5]], "text": "NQ", "h": 2.2 }
+      ],
+      "connectionPoints": [
+        { "id": "D", "position": [-10, -5], "type": "any", "label": "D" },
+        { "id": "CLK", "position": [-10, 5], "type": "any", "label": "CLK" },
+        { "id": "Q", "position": [10, -5], "type": "any", "label": "Q" },
+        { "id": "NQ", "position": [10, 5], "type": "any", "label": "NQ" }
+      ]
+    },
+    {
+      "key": "iec.elec.resistor", "name": "Résistance", "standard": "iec", "category": "Électronique",
+      "functionLetter": "R", "role": "generic", "keywords": ["résistance", "resistor", "ohm"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-2.5, -6], [2.5, 6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.elec.potentiometer", "name": "Potentiomètre", "standard": "iec", "category": "Électronique",
+      "functionLetter": "R", "role": "generic", "keywords": ["potentiomètre", "réglage", "curseur", "résistance variable"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-2.5, -6], [2.5, 6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "line", "pts": [[-10, 0], [-2.5, 0]] },
+        { "kind": "polyline", "pts": [[-4.5, -1.5], [-2.5, 0], [-4.5, 1.5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" },
+        { "id": "W", "position": [-10, 0], "type": "any", "label": "W" }
+      ]
+    },
+    {
+      "key": "iec.elec.capacitor", "name": "Condensateur", "standard": "iec", "category": "Électronique",
+      "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "capacité", "capacitor"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2]] },
+        { "kind": "line", "pts": [[-5, -2], [5, -2]] },
+        { "kind": "line", "pts": [[-5, 2], [5, 2]] },
+        { "kind": "line", "pts": [[0, 2], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.elec.capacitor_polar", "name": "Condensateur polarisé", "standard": "iec", "category": "Électronique",
+      "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "électrolytique", "polarisé", "capacité"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2]] },
+        { "kind": "line", "pts": [[-5, -2], [5, -2]] },
+        { "kind": "polyline", "pts": [[-5, 2], [-3, 1.2], [0, 1], [3, 1.2], [5, 2]] },
+        { "kind": "line", "pts": [[0, 1], [0, 10]] },
+        { "kind": "text", "pts": [[-8, -5]], "text": "+", "h": 2.5 }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -10], "type": "any", "label": "+" },
+        { "id": "-", "position": [0, 10], "type": "any", "label": "-" }
+      ]
+    },
+    {
+      "key": "iec.elec.inductor", "name": "Inductance", "standard": "iec", "category": "Électronique",
+      "functionLetter": "", "role": "generic", "keywords": ["inductance", "bobine", "self", "inductor"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[0, 7.5], [0, 10]] },
+        { "kind": "arc", "pts": [[0, -5]], "r": 2.5, "start": -90, "sweep": 180 },
+        { "kind": "arc", "pts": [[0, 0]], "r": 2.5, "start": -90, "sweep": 180 },
+        { "kind": "arc", "pts": [[0, 5]], "r": 2.5, "start": -90, "sweep": 180 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.elec.crystal", "name": "Quartz", "standard": "iec", "category": "Électronique",
+      "functionLetter": "", "role": "generic", "keywords": ["quartz", "cristal", "oscillateur", "horloge"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-5, -5], [5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [5, 5]] },
+        { "kind": "rect", "pts": [[-3, -2.5], [3, 2.5]] },
+        { "kind": "line", "pts": [[0, -5], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.elec.fuse_mini", "name": "Fusible miniature", "standard": "iec", "category": "Électronique",
+      "functionLetter": "F", "role": "generic", "keywords": ["fusible", "fuse", "protection", "miniature"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "rect", "pts": [[-2.5, -4], [2.5, 4]] },
+        { "kind": "line", "pts": [[0, -4], [0, 4]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.elec.bridge_rectifier", "name": "Pont redresseur", "standard": "iec", "category": "Électronique",
+      "functionLetter": "V", "role": "generic", "keywords": ["pont", "redresseur", "diode", "alternatif"],
+      "primitives": [
+        { "kind": "polyline", "pts": [[-6, 0], [0, -6], [6, 0], [0, 6], [-6, 0]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "line", "pts": [[-10, 0], [-6, 0]] },
+        { "kind": "line", "pts": [[6, 0], [10, 0]] },
+        { "kind": "text", "pts": [[-1.5, 1.5]], "text": "~", "h": 3.5 }
+      ],
+      "connectionPoints": [
+        { "id": "+", "position": [0, -10], "type": "any", "label": "+" },
+        { "id": "-", "position": [0, 10], "type": "any", "label": "-" },
+        { "id": "~1", "position": [-10, 0], "type": "any", "label": "~" },
+        { "id": "~2", "position": [10, 0], "type": "any", "label": "~" }
+      ]
+    },
+    {
+      "key": "iec.elec.varistor", "name": "Varistance", "standard": "iec", "category": "Électronique",
+      "functionLetter": "R", "role": "generic", "keywords": ["varistance", "varistor", "surtension", "protection"],
+      "primitives": [
+        { "kind": "rect", "pts": [[-2.5, -6], [2.5, 6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] },
+        { "kind": "line", "pts": [[-5, 4], [5, -4]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    }
+  ]
+}
