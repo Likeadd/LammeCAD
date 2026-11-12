@@ -58,6 +58,24 @@
                                         </TreeView.ItemTemplate>
                                     </TreeView>
                                 </TabItem>
+                                <TabItem Header="Borniers">
+                                    <TreeView x:Name="StripTree" ItemsSource="{Binding Trees.Strips}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="Clic : propriétés ; double-clic : aller au symbole">
+                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
+                                        <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
+                                    </TreeView>
+                                </TabItem>
+                                <TabItem Header="Câbles">
+                                    <TreeView x:Name="CableTree" ItemsSource="{Binding Trees.Cables}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="Clic : propriétés ; double-clic : aller au fil">
+                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
+                                        <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
+                                    </TreeView>
+                                </TabItem>
+                                <TabItem Header="Automates/E/S">
+                                    <TreeView x:Name="PlcTree" ItemsSource="{Binding Trees.Plcs}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="Clic : propriétés ; double-clic : aller au symbole">
+                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
+                                        <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
+                                    </TreeView>
+                                </TabItem>
                                 </TabControl>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
@@ -112,6 +130,38 @@
                                                     <GridViewColumn Header="Sujet" DisplayMemberBinding="{Binding Subject}" Width="200" />
                                                     <GridViewColumn Header="Folio" DisplayMemberBinding="{Binding FolioText}" Width="130" />
                                                     <GridViewColumn Header="Détail" DisplayMemberBinding="{Binding Detail}" Width="260" />
+                                                </GridView>
+                                            </ListView.View>
+                                        </ListView>
+                                    </TabItem>
+                                    <TabItem Header="{Binding ElectricalIssueSummary}">
+                                        <ListView x:Name="ElectricalIssuesList" ItemsSource="{Binding ElectricalIssues}" MouseDoubleClick="ElectricalIssuesList_DoubleClick" ToolTip="Double-clic : aller à l'objet">
+                                            <ListView.View>
+                                                <GridView>
+                                                    <GridViewColumn Header="Origine" DisplayMemberBinding="{Binding Origin}" Width="80" />
+                                                    <GridViewColumn Header="Type" DisplayMemberBinding="{Binding KindText}" Width="190" />
+                                                    <GridViewColumn Header="Sujet" DisplayMemberBinding="{Binding Subject}" Width="160" />
+                                                    <GridViewColumn Header="Détail" DisplayMemberBinding="{Binding Detail}" Width="320" />
+                                                </GridView>
+                                            </ListView.View>
+                                        </ListView>
+                                    </TabItem>
+                                    <TabItem Header="{Binding ConnectionSummary}">
+                                        <ListView x:Name="ConnectionList" ItemsSource="{Binding ConnectionRows}">
+                                            <ListView.View>
+                                                <GridView>
+                                                    <GridViewColumn Header="Type" DisplayMemberBinding="{Binding Kind}" Width="70" />
+                                                    <GridViewColumn Header="Liste" DisplayMemberBinding="{Binding List}" Width="90" />
+                                                    <GridViewColumn Header="Niv." DisplayMemberBinding="{Binding Level}" Width="40" />
+                                                    <GridViewColumn Header="Côté" DisplayMemberBinding="{Binding Side}" Width="40" />
+                                                    <GridViewColumn Header="De" DisplayMemberBinding="{Binding From}" Width="110" />
+                                                    <GridViewColumn Header="Vers" DisplayMemberBinding="{Binding To}" Width="110" />
+                                                    <GridViewColumn Header="Fil" DisplayMemberBinding="{Binding Wire}" Width="60" />
+                                                    <GridViewColumn Header="Potentiel" DisplayMemberBinding="{Binding Potential}" Width="80" />
+                                                    <GridViewColumn Header="Câble" DisplayMemberBinding="{Binding Cable}" Width="60" />
+                                                    <GridViewColumn Header="Âme" DisplayMemberBinding="{Binding Core}" Width="40" />
+                                                    <GridViewColumn Header="Couleur" DisplayMemberBinding="{Binding Color}" Width="60" />
+                                                    <GridViewColumn Header="Section" DisplayMemberBinding="{Binding Section}" Width="60" />
                                                 </GridView>
                                             </ListView.View>
                                         </ListView>

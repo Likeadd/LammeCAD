@@ -1,0 +1,130 @@
+using VoltCAD.Application.Documents;
+using VoltCAD.Application.Potentials;
+using VoltCAD.Application.Terminals;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Plc;
+using VoltCAD.Domain.Symbols;
+using VoltCAD.Domain.Terminals;
+
+namespace VoltCAD.Application.Plc;
+
+/// <summary>Automates, cartes et voies d'E/S (F-07) : création depuis un modèle, adresses, liens, table d'E/S, folios. Une opération = UNE transaction.</summary>
+public sealed class PlcService
+{
+    private readonly ProjectDocument _doc;
+    private readonly ISymbolCatalog _catalog;
+    private readonly PotentialService? _potentials;
+
+    public PlcService(ProjectDocument doc, ISymbolCatalog catalog, PotentialService? potentials, PlcTemplateLibrary library)
+    {
+        _doc = doc; _catalog = catalog; _potentials = potentials; Library = library;
+    }
+
+    public PlcTemplateLibrary Library { get; }
+
+    public IEnumerable<PlcDevice> Plcs => _doc.All<PlcDevice>().OrderBy(p => p.Tag, StringComparer.Ordinal).ThenBy(p => p.Id.Value);
+
+    public IReadOnlyList<IoModule> ModulesOf(EntityId plc) =>
+        _doc.All<IoModule>().Where(m => m.PlcId == plc).OrderBy(m => m.Rack).ThenBy(m => m.Slot).ThenBy(m => m.Id.Value).ToList();
+
+    public IReadOnlyList<IoPoint> PointsOf(EntityId module) =>
+        _doc.All<IoPoint>().Where(p => p.ModuleId == module).OrderBy(p => p.Type).ThenBy(p => p.Channel).ThenBy(p => p.Id.Value).ToList();
+
+    /// <summary>Crée l'automate d'une famille ; <paramref name="format"/> remplace le format d'adressage du modèle.</summary>
+    public PlcDevice CreatePlc(string tag, PlcTemplateFile file, PlcAddressFormat? format = null, int inputStart = 0, int outputStart = 0)
+    {
+        tag = tag?.Trim() ?? "";
+        if (tag.Length == 0) throw new ArgumentException("repère d'automate vide", nameof(tag));
+        if (_doc.All<PlcDevice>().Any(p => p.Tag.Trim() == tag)) throw new InvalidOperationException($"l'automate « {tag} » existe déjà");
+        var plc = file.CreateDevice(EntityId.New(), tag) with { InputStart = inputStart, OutputStart = outputStart };
+        if (format != null) plc = plc with { Addressing = format };
+        using var tx = _doc.Begin("Nouvel automate");
+        tx.Add(plc);
+        tx.Commit();
+        return plc;
+    }
+
+    public void RemovePlc(EntityId plc)
+    {
+        if (_doc.Get<PlcDevice>(plc) == null) throw new InvalidOperationException("automate introuvable");
+        using var tx = _doc.Begin("Supprimer l'automate");
+        tx.RemoveCascade(plc);
+        tx.Commit();
+    }
+
+    /// <summary>Ajoute une carte (et ses voies) ; emplacement : <paramref name="slot"/> sinon le suivant du châssis (à partir de 1).</summary>
+    public IoModule AddModule(EntityId plc, PlcModuleTemplate template, int rack = 0, int? slot = null)
+    {
+        if (_doc.Get<PlcDevice>(plc) == null) throw new InvalidOperationException("automate introuvable");
+        int s = slot ?? _doc.All<IoModule>().Where(m => m.PlcId == plc && m.Rack == rack).Select(m => m.Slot + 1).DefaultIfEmpty(1).Max();
+        var (module, points) = template.Instantiate(plc, rack, s);
+        using var tx = _doc.Begin("Ajouter une carte d'E/S");
+        tx.Add(module);
+        foreach (var p in points) tx.Add(p);
+        tx.Commit();
+        return module;
+    }
+
+    public void RemoveModule(EntityId module)
+    {
+        if (_doc.Get<IoModule>(module) == null) throw new InvalidOperationException("carte introuvable");
+        using var tx = _doc.Begin("Supprimer la carte");
+        tx.RemoveCascade(module);
+        tx.Commit();
+    }
+
+    // ---------- adresses ----------
+
+    public IoAddressPlan PlanAddresses() => PlcAddressing.Plan(_doc.Entities.ToList(), _catalog);
+
+    public int Apply(IoAddressPlan plan, string name = "Adressage des E/S")
+    {
+        if (plan.IsEmpty) return 0;
+        using var tx = _doc.Begin(name);
+        foreach (var c in plan.Changes)
+            if (_doc.Get<IoPoint>(c.Point) is { } p) tx.Update(IoAddressPlan.Apply(p, c));
+        tx.Commit();
+        return plan.Changes.Count;
+    }
+
+    public int AutoAddress() => Apply(PlanAddresses());
+
+    // ---------- liens ----------
+
+    /// <summary>Affecte les symboles (dans l'ordre donné) aux voies (dans l'ordre donné) ; retourne le nombre d'affectations.</summary>
+    public int AssignSymbols(IReadOnlyList<EntityId> points, IReadOnlyList<EntityId> symbols)
+    {
+        int n = Math.Min(points.Count, symbols.Count);
+        if (n == 0) return 0;
+        for (int i = 0; i < n; i++)
+        {
+            if (_doc.Get<IoPoint>(points[i]) == null) throw new InvalidOperationException("voie introuvable");
+            if (_doc.Get<SymbolInstance>(symbols[i]) == null) throw new InvalidOperationException("symbole introuvable");
+        }
+        using var tx = _doc.Begin("Affecter les voies aux symboles");
+        for (int i = 0; i < n; i++) tx.Update(_doc.Get<IoPoint>(points[i])! with { Symbol = new SymbolLink(symbols[i]) });
+        tx.Commit();
+        return n;
+    }
+
+    // ---------- rapports (à la demande) ----------
+
+    public IReadOnlyList<PlcIssue> Check() => PlcAddressing.Check(_doc.Entities.ToList(), _catalog);
+
+    public IoTable BuildTable()
+    {
+        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        return IoTable.Build(s.Entities, _catalog, s.Potentials);
+    }
+
+    public GeneratedFolioPlan PlanFolios(EntityId plcId, IoTable? table = null, GeneratedFolioOptions? options = null)
+    {
+        if (_doc.Get<PlcDevice>(plcId) == null) throw new InvalidOperationException("automate introuvable");
+        return PlcIoFolioGenerator.Plan(_doc.Entities.ToList(), plcId, table ?? BuildTable(), options);
+    }
+
+    /// <summary>Génère ou régénère les folios d'E/S ; retourne le nombre d'entités ajoutées, mises à jour ou retirées (0 = déjà à jour).</summary>
+    public int GenerateFolios(EntityId plcId, GeneratedFolioOptions? options = null) =>
+        FolioPlanApplier.Apply(_doc, PlanFolios(plcId, null, options), "Générer les folios d'E/S");
+}

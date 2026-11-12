@@ -92,6 +92,7 @@ public class PotentialPropertyTests
     }
 }
 
+[Collection(VoltCAD.Domain.Tests.Terminals.P5PerformanceCollection.Name)]
 public class PotentialPerformanceTests
 {
     private readonly ITestOutputHelper _out;

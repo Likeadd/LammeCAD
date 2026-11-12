@@ -1,0 +1,51 @@
+{
+  "format": "voltcad-plc/1",
+  "family": "Automate compact A",
+  "manufacturer": "Générique",
+  "addressing": {
+    "digitalInput": "%IX{B}.{b}",
+    "digitalOutput": "%QX{B}.{b}",
+    "analogInput": "%IW{B}",
+    "analogOutput": "%QW{B}",
+    "bitsPerByte": 8,
+    "analogBytes": 2
+  },
+  "modules": [
+    {
+      "key": "gen.compact.a8",
+      "name": "Automate compact A, 8 E/S",
+      "description": "Unité compacte : 4 entrées TOR et 4 sorties TOR intégrées.",
+      "blocks": [
+        { "type": "DI", "count": 4 },
+        { "type": "DO", "count": 4 }
+      ]
+    },
+    {
+      "key": "gen.compact.a14",
+      "name": "Automate compact A, 14 E/S",
+      "description": "Unité compacte : 8 entrées TOR et 6 sorties TOR intégrées.",
+      "blocks": [
+        { "type": "DI", "count": 8 },
+        { "type": "DO", "count": 6 }
+      ]
+    },
+    {
+      "key": "gen.compact.a24",
+      "name": "Automate compact A, 24 E/S",
+      "description": "Unité compacte : 14 entrées TOR et 10 sorties TOR intégrées.",
+      "blocks": [
+        { "type": "DI", "count": 14 },
+        { "type": "DO", "count": 10 }
+      ]
+    },
+    {
+      "key": "gen.compact.a40",
+      "name": "Automate compact A, 40 E/S",
+      "description": "Unité compacte : 24 entrées TOR et 16 sorties TOR intégrées.",
+      "blocks": [
+        { "type": "DI", "count": 24 },
+        { "type": "DO", "count": 16 }
+      ]
+    }
+  ]
+}

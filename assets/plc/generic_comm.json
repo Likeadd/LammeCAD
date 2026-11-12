@@ -1,0 +1,27 @@
+{
+  "format": "voltcad-plc/1",
+  "family": "Automate modulaire série M",
+  "manufacturer": "Générique",
+  "addressing": {
+    "digitalInput": "I{B}.{b}",
+    "digitalOutput": "Q{B}.{b}",
+    "analogInput": "IW{B}",
+    "analogOutput": "QW{B}",
+    "bitsPerByte": 8,
+    "analogBytes": 2
+  },
+  "modules": [
+    {
+      "key": "gen.m.com.serie",
+      "name": "Module de communication série",
+      "description": "Liaison série ; 2 entrées TOR locales de diagnostic (hypothèse, voir rapport).",
+      "blocks": [ { "type": "DI", "count": 2 } ]
+    },
+    {
+      "key": "gen.m.com.reseau",
+      "name": "Module de communication réseau",
+      "description": "Liaison réseau ; 2 entrées TOR locales de diagnostic (hypothèse, voir rapport).",
+      "blocks": [ { "type": "DI", "count": 2 } ]
+    }
+  ]
+}

@@ -25,6 +25,7 @@
     <Using Include="System.IO" />
     <Resource Include="app.ico" />
     <!-- Symboles copiés à côté de l'exe : la bibliothèque .vlib en est construite au premier lancement. -->
+    <Content Include="..\..\assets\plc\**\*.json" Link="assets\plc\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\symbols\**\*.json" Link="assets\symbols\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

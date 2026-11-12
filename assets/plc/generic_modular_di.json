@@ -1,0 +1,39 @@
+{
+  "format": "voltcad-plc/1",
+  "family": "Automate modulaire série M",
+  "manufacturer": "Générique",
+  "addressing": {
+    "digitalInput": "I{B}.{b}",
+    "digitalOutput": "Q{B}.{b}",
+    "analogInput": "IW{B}",
+    "analogOutput": "QW{B}",
+    "bitsPerByte": 8,
+    "analogBytes": 2
+  },
+  "modules": [
+    {
+      "key": "gen.m.di4",
+      "name": "Carte 4 entrées TOR",
+      "description": "4 entrées TOR à tension continue.",
+      "blocks": [ { "type": "DI", "count": 4 } ]
+    },
+    {
+      "key": "gen.m.di8",
+      "name": "Carte 8 entrées TOR",
+      "description": "8 entrées TOR à tension continue.",
+      "blocks": [ { "type": "DI", "count": 8 } ]
+    },
+    {
+      "key": "gen.m.di16",
+      "name": "Carte 16 entrées TOR",
+      "description": "16 entrées TOR à tension continue.",
+      "blocks": [ { "type": "DI", "count": 16 } ]
+    },
+    {
+      "key": "gen.m.di32",
+      "name": "Carte 32 entrées TOR",
+      "description": "32 entrées TOR à tension continue.",
+      "blocks": [ { "type": "DI", "count": 32 } ]
+    }
+  ]
+}

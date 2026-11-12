@@ -1,0 +1,51 @@
+{
+  "format": "voltcad-plc/1",
+  "family": "E/S déportées R",
+  "manufacturer": "Générique",
+  "addressing": {
+    "digitalInput": "X{N}",
+    "digitalOutput": "Y{N}",
+    "analogInput": "AIW{B}",
+    "analogOutput": "AOW{B}",
+    "bitsPerByte": 8,
+    "analogBytes": 2
+  },
+  "modules": [
+    {
+      "key": "gen.r.8",
+      "name": "Tête d'E/S déportées 8 voies",
+      "description": "8 voies TOR mixtes : 4 entrées et 4 sorties.",
+      "blocks": [
+        { "type": "DI", "count": 4 },
+        { "type": "DO", "count": 4 }
+      ]
+    },
+    {
+      "key": "gen.r.16",
+      "name": "Tête d'E/S déportées 16 voies",
+      "description": "16 voies TOR mixtes : 8 entrées et 8 sorties.",
+      "blocks": [
+        { "type": "DI", "count": 8 },
+        { "type": "DO", "count": 8 }
+      ]
+    },
+    {
+      "key": "gen.r.32",
+      "name": "Tête d'E/S déportées 32 voies",
+      "description": "32 voies TOR mixtes : 16 entrées et 16 sorties.",
+      "blocks": [
+        { "type": "DI", "count": 16 },
+        { "type": "DO", "count": 16 }
+      ]
+    },
+    {
+      "key": "gen.r.ana8",
+      "name": "Tête d'E/S déportées analogiques 8 voies",
+      "description": "8 voies analogiques mixtes : 4 entrées et 4 sorties.",
+      "blocks": [
+        { "type": "AI", "count": 4 },
+        { "type": "AO", "count": 4 }
+      ]
+    }
+  ]
+}

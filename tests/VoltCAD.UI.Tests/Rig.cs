@@ -1,4 +1,5 @@
 using VoltCAD.Application.Commands;
+using VoltCAD.Application.Plc;
 using VoltCAD.UI;
 using VoltCAD.UI.ViewModels;
 
@@ -32,6 +33,8 @@ public sealed class FakeUi : IUiServices
     public string? PromptText(string title, string label, string initial = "") => Prompt;
     public string? ChooseCommand(CommandRegistry registry) => ChosenCommand;
     public void ShowShortcutsEditor(MainViewModel vm) => ShortcutEditors++;
+    public Func<PlcIoWizard, bool>? WizardEdit { get; set; }
+    public bool RunPlcWizard(PlcIoWizard wizard) => WizardEdit?.Invoke(wizard) ?? false;
     public bool EditTagSettings(TagSettingsDraft draft) { if (TagSettingsEdit == null) return false; TagSettingsEdit(draft); return true; }
     public void UpdateJumpList(IEnumerable<string> recent) => JumpLists.Add(recent.ToArray());
     public void RegisterFileAssociation(string exePath)

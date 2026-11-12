@@ -1,0 +1,36 @@
+{
+  "format": "voltcad-plc/1",
+  "family": "Sécurité S",
+  "manufacturer": "Générique",
+  "addressing": {
+    "digitalInput": "%IX{B}.{b}",
+    "digitalOutput": "%QX{B}.{b}",
+    "analogInput": "%IW{B}",
+    "analogOutput": "%QW{B}",
+    "bitsPerByte": 8,
+    "analogBytes": 2
+  },
+  "modules": [
+    {
+      "key": "gen.s.di4",
+      "name": "Module de sécurité 4 entrées",
+      "description": "4 entrées TOR de sécurité (arrêts d'urgence, portes de protection).",
+      "blocks": [ { "type": "DI", "count": 4 } ]
+    },
+    {
+      "key": "gen.s.do2",
+      "name": "Module de sécurité 2 sorties",
+      "description": "2 sorties de sécurité pour coupure de puissance.",
+      "blocks": [ { "type": "DO", "count": 2 } ]
+    },
+    {
+      "key": "gen.s.mix8",
+      "name": "Module de sécurité mixte 8 DI / 4 DO",
+      "description": "8 entrées TOR de sécurité et 4 sorties de sécurité.",
+      "blocks": [
+        { "type": "DI", "count": 8 },
+        { "type": "DO", "count": 4 }
+      ]
+    }
+  ]
+}

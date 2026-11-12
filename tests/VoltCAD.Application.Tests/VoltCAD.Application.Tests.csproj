@@ -9,5 +9,5 @@
     <ProjectReference Include="..\..\src\VoltCAD.Application\VoltCAD.Application.csproj" />
     <ProjectReference Include="..\..\src\VoltCAD.Domain\VoltCAD.Domain.csproj" />
   </ItemGroup>
-  <ItemGroup><Compile Include="../_shared/RealSymbols.cs" Link="RealSymbols.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../_shared/RealSymbols.cs" Link="RealSymbols.cs" /><Compile Include="../_shared/ElectricalScene.cs" Link="ElectricalScene.cs" /></ItemGroup>
 </Project>

@@ -70,8 +70,12 @@ public sealed partial class MainViewModel : ObservableObject
         Library = new LibraryViewModel();
         Properties = new PropertiesViewModel(this);
         Components = new ComponentTreeViewModel(this);
+        Trees = new ElectricalTreesViewModel(this);
+        if (options.LoadLibrary) LoadPlcTemplates();
         RegisterCommands();
         RegisterTaggingCommands();
+        RegisterElectricalCommands();
+        RegisterExchangeCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
@@ -138,7 +142,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private void OnSelectionChanged(object? s, EventArgs e) => Properties.Refresh();
+    private void OnSelectionChanged(object? s, EventArgs e) { Properties.ClearLogical(); Properties.Refresh(); }
 
     public IReadOnlyList<string> MenuOrder => _order;
     public bool SeparatorBefore(string id) => _sepBefore.Contains(id);
@@ -177,7 +181,9 @@ public sealed partial class MainViewModel : ObservableObject
         Tagging = new TaggingService(doc, Catalog, Potentials);
         CrossRefs = new CrossReferenceService(doc, Catalog, Potentials, _opt.CrossRefDebounce);
         CrossRefs.Updated += OnCrossRefsUpdated;
+        CreateElectricalServices();
         doc.Changed += OnDocChanged;
+        Trees.Rebuild();
         SyncFolios();
         RefreshIssues();
         RefreshCrossRefs();
@@ -188,6 +194,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         bool folioChange = e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => (c.After ?? c.Before) is Folio);
         if (folioChange) { SyncFolios(); RefreshIssues(); }
+        OnElectricalDocChanged(e);
         Properties.Refresh();
         Refresh();
     }

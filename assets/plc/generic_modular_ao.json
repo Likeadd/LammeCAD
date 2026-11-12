@@ -1,0 +1,39 @@
+{
+  "format": "voltcad-plc/1",
+  "family": "Automate modulaire série M",
+  "manufacturer": "Générique",
+  "addressing": {
+    "digitalInput": "%IX{B}.{b}",
+    "digitalOutput": "%QX{B}.{b}",
+    "analogInput": "%IW{B}",
+    "analogOutput": "%QW{B}",
+    "bitsPerByte": 8,
+    "analogBytes": 2
+  },
+  "modules": [
+    {
+      "key": "gen.m.ao.c2",
+      "name": "Carte 2 sorties analogiques courant",
+      "description": "2 sorties analogiques en signal de courant.",
+      "blocks": [ { "type": "AO", "count": 2 } ]
+    },
+    {
+      "key": "gen.m.ao.c4",
+      "name": "Carte 4 sorties analogiques courant",
+      "description": "4 sorties analogiques en signal de courant.",
+      "blocks": [ { "type": "AO", "count": 4 } ]
+    },
+    {
+      "key": "gen.m.ao.v2",
+      "name": "Carte 2 sorties analogiques tension",
+      "description": "2 sorties analogiques en signal de tension.",
+      "blocks": [ { "type": "AO", "count": 2 } ]
+    },
+    {
+      "key": "gen.m.ao.v4",
+      "name": "Carte 4 sorties analogiques tension",
+      "description": "4 sorties analogiques en signal de tension.",
+      "blocks": [ { "type": "AO", "count": 4 } ]
+    }
+  ]
+}

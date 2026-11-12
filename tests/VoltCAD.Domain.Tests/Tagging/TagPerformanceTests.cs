@@ -10,6 +10,7 @@ using static VoltCAD.Domain.Tests.Tagging.TagKit;
 namespace VoltCAD.Domain.Tests.Tagging;
 
 /// <summary>5 000 symboles (1 000 composants bobine + 3 contacts, 1 000 boutons) sur 10 folios ; 5 000 fils. Cible : moins de 300 ms (Debug).</summary>
+[Collection(VoltCAD.Domain.Tests.Terminals.P5PerformanceCollection.Name)]
 public class TagPerformanceTests(ITestOutputHelper output)
 {
     private static List<Entity> Big()

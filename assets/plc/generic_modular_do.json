@@ -1,0 +1,63 @@
+{
+  "format": "voltcad-plc/1",
+  "family": "Automate modulaire série M",
+  "manufacturer": "Générique",
+  "addressing": {
+    "digitalInput": "E{B}.{b}",
+    "digitalOutput": "A{B}.{b}",
+    "analogInput": "EW{B}",
+    "analogOutput": "AW{B}",
+    "bitsPerByte": 8,
+    "analogBytes": 2
+  },
+  "modules": [
+    {
+      "key": "gen.m.do.r4",
+      "name": "Carte 4 sorties TOR à relais",
+      "description": "4 sorties TOR à contacts de relais.",
+      "blocks": [ { "type": "DO", "count": 4 } ]
+    },
+    {
+      "key": "gen.m.do.r8",
+      "name": "Carte 8 sorties TOR à relais",
+      "description": "8 sorties TOR à contacts de relais.",
+      "blocks": [ { "type": "DO", "count": 8 } ]
+    },
+    {
+      "key": "gen.m.do.r16",
+      "name": "Carte 16 sorties TOR à relais",
+      "description": "16 sorties TOR à contacts de relais.",
+      "blocks": [ { "type": "DO", "count": 16 } ]
+    },
+    {
+      "key": "gen.m.do.r32",
+      "name": "Carte 32 sorties TOR à relais",
+      "description": "32 sorties TOR à contacts de relais.",
+      "blocks": [ { "type": "DO", "count": 32 } ]
+    },
+    {
+      "key": "gen.m.do.t4",
+      "name": "Carte 4 sorties TOR statiques",
+      "description": "4 sorties TOR à semi-conducteur, courant continu.",
+      "blocks": [ { "type": "DO", "count": 4 } ]
+    },
+    {
+      "key": "gen.m.do.t8",
+      "name": "Carte 8 sorties TOR statiques",
+      "description": "8 sorties TOR à semi-conducteur, courant continu.",
+      "blocks": [ { "type": "DO", "count": 8 } ]
+    },
+    {
+      "key": "gen.m.do.t16",
+      "name": "Carte 16 sorties TOR statiques",
+      "description": "16 sorties TOR à semi-conducteur, courant continu.",
+      "blocks": [ { "type": "DO", "count": 16 } ]
+    },
+    {
+      "key": "gen.m.do.t32",
+      "name": "Carte 32 sorties TOR statiques",
+      "description": "32 sorties TOR à semi-conducteur, courant continu.",
+      "blocks": [ { "type": "DO", "count": 32 } ]
+    }
+  ]
+}

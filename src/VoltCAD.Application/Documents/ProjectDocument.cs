@@ -326,8 +326,104 @@ public sealed class ProjectDocument
                 if (!(double.IsFinite(f.GridSpacing) && f.GridSpacing > 0)) throw new ArgumentException($"pas de grille invalide : {f.GridSpacing}");
                 if (f.Name == null) throw new ArgumentException("nom de folio nul");
                 break;
+            default:
+                ValidateElectrical(e);
+                break;
         }
     }
+
+    // ---------- borniers, câbles, automates (spec phase 5 § Intégrité, ADR-0006 § 2) ----------
+
+    private const int MaxStart = 1_000_000;
+
+    private void ValidateElectrical(Entity e)
+    {
+        switch (e)
+        {
+            case TerminalStrip ts:
+                NotNull(ts.Tag, "repère"); NotNull(ts.Location, "localisation"); NotNull(ts.Description, "description"); NotNull(ts.FirstNumber, "premier numéro");
+                if (!Enum.IsDefined(ts.Kind)) throw new ArgumentException($"type de bornier invalide : {(int)ts.Kind}");
+                break;
+            case Terminal t:
+                Parent<TerminalStrip>(t.StripId, "bornier");
+                NotNull(t.Number, "numéro");
+                if (!Enum.IsDefined(t.Kind)) throw new ArgumentException($"type de borne invalide : {(int)t.Kind}");
+                if (t.Levels.Count is < 1 or > 16) throw new ArgumentException($"nombre de niveaux hors [1, 16] : {t.Levels.Count}");
+                foreach (var l in t.Levels)
+                {
+                    if (l == null) throw new ArgumentException("niveau nul");
+                    NotNull(l.Name, "nom de niveau"); NotNull(l.Bridge, "pont");
+                    if (l.Symbol is { Pin: null }) throw new ArgumentException("broche de lien nulle");
+                }
+                break;
+            case Cable c:
+                NotNull(c.Tag, "repère"); NotNull(c.Reference, "référence"); NotNull(c.Type, "type");
+                if (c.CoreCount is < 1 or > 1000) throw new ArgumentException($"nombre d'âmes hors [1, 1000] : {c.CoreCount}");
+                NonNegative(c.CrossSection, "section"); NonNegative(c.Length, "longueur");
+                break;
+            case CableCore k:
+                Parent<Cable>(k.CableId, "câble");
+                if (k.Index < 1) throw new ArgumentException($"numéro d'âme invalide : {k.Index}");
+                NotNull(k.Color, "couleur"); NotNull(k.Marking, "marquage");
+                NonNegative(k.CrossSection, "section");
+                if (k.From is { Pin: null } || k.To is { Pin: null }) throw new ArgumentException("broche d'extrémité nulle");
+                break;
+            case PlcDevice p:
+                NotNull(p.Tag, "repère"); NotNull(p.Family, "famille"); NotNull(p.Manufacturer, "fabricant");
+                if (p.Addressing == null) throw new ArgumentException("format d'adresse nul");
+                if (p.Addressing.Error() is { } err) throw new ArgumentException($"format d'adresse invalide : {err}");
+                Start(p.InputStart); Start(p.OutputStart);
+                break;
+            case IoModule m:
+                Parent<PlcDevice>(m.PlcId, "automate");
+                NotNull(m.Tag, "repère"); NotNull(m.TemplateKey, "modèle"); NotNull(m.Designation, "désignation");
+                if (m.Rack < 0 || m.Slot < 0) throw new ArgumentException($"emplacement invalide : {m.Rack}/{m.Slot}");
+                if (m.Blocks.Count > 64) throw new ArgumentException("plus de 64 blocs de voies");
+                foreach (var b in m.Blocks)
+                    if (b == null || !Enum.IsDefined(b.Type) || b.Count is < 1 or > 4096) throw new ArgumentException($"bloc de voies invalide : {b}");
+                if (m.InputStart is { } i) Start(i);
+                if (m.OutputStart is { } o) Start(o);
+                break;
+            case IoPoint pt:
+                Parent<IoModule>(pt.ModuleId, "carte");
+                if (!Enum.IsDefined(pt.Type)) throw new ArgumentException($"type d'E/S invalide : {(int)pt.Type}");
+                if (pt.Channel < 0) throw new ArgumentException($"canal invalide : {pt.Channel}");
+                NotNull(pt.Address, "adresse"); NotNull(pt.Signal, "signal"); NotNull(pt.Comment, "commentaire");
+                if (pt.Symbol is { Pin: null }) throw new ArgumentException("broche de lien nulle");
+                break;
+        }
+    }
+
+    private void Parent<T>(EntityId id, string what) where T : Entity
+    {
+        if (_store.GetValueOrDefault(id) is not T) throw new InvalidOperationException($"{what} inconnu : {id}");
+    }
+
+    private static void NotNull(string? s, string what)
+    {
+        if (s == null) throw new ArgumentException($"{what} nul");
+    }
+
+    private static void NonNegative(double v, string what)
+    {
+        if (!(double.IsFinite(v) && v >= 0)) throw new ArgumentException($"{what} invalide : {v}");
+    }
+
+    private static void Start(int v)
+    {
+        if (v is < 0 or > MaxStart) throw new ArgumentException($"début d'adresse hors [0, {MaxStart}] : {v}");
+    }
+
+    /// <summary>Enfants de composition (bornes d'un bornier, âmes d'un câble, cartes d'un automate, voies d'une carte).</summary>
+    // ponytail: balayage O(n) ; index par parent si la suppression de parents devient fréquente
+    internal IEnumerable<Entity> ChildrenOf(EntityId parent) => _store.Values.Where(e => e switch
+    {
+        Terminal t => t.StripId == parent,
+        CableCore k => k.CableId == parent,
+        IoModule m => m.PlcId == parent,
+        IoPoint p => p.ModuleId == parent,
+        _ => false,
+    });
 
     private static void Finite(double v, string what)
     {
@@ -393,18 +489,20 @@ public sealed class Transaction : IDisposable
         Update(change(cur));
     }
 
-    /// <summary>Supprime une entité. Refusé si elle est encore référencée (dossier non vide, composant utilisé) : voir <see cref="RemoveCascade"/>.</summary>
+    /// <summary>Supprime une entité. Refusé si elle est encore référencée (folio non vide, composant utilisé, parent de composition) : voir <see cref="RemoveCascade"/>.</summary>
     public void Remove(EntityId id)
     {
         Check();
         var before = _doc.Get(id) ?? throw new InvalidOperationException($"entité absente : {id}");
         if (before is Folio && _doc.EntitiesOf(id).Any()) throw new InvalidOperationException("le folio n'est pas vide (utiliser RemoveCascade)");
         if (before is Component && _doc.SymbolsOf(id).Any()) throw new InvalidOperationException("composant encore utilisé (utiliser RemoveCascade)");
+        if (before is TerminalStrip or Cable or PlcDevice or IoModule && _doc.ChildrenOf(id).Any())
+            throw new InvalidOperationException($"{before.GetType().Name} a encore des éléments rattachés (utiliser RemoveCascade)");
         _doc.SetRaw(id, null);
         _changes.Add(new EntityChange(id, before, null));
     }
 
-    /// <summary>Supprime l'entité et ce qui en dépend : contenu d'un folio ; détache les symboles d'un composant.</summary>
+    /// <summary>Supprime l'entité et ce qui en dépend : contenu d'un folio ; détache les symboles d'un composant ; enfants de composition (bornes, âmes, cartes, voies).</summary>
     public void RemoveCascade(EntityId id)
     {
         Check();
@@ -416,6 +514,9 @@ public sealed class Transaction : IDisposable
                 break;
             case Component:
                 foreach (var s in _doc.SymbolsOf(id).ToList()) Update(s with { ComponentId = null });
+                break;
+            case TerminalStrip or Cable or PlcDevice or IoModule:
+                foreach (var child in _doc.ChildrenOf(id).Select(c => c.Id).ToList()) RemoveCascade(child);
                 break;
         }
         Remove(id);

@@ -25,6 +25,8 @@ public interface IUiServices
     void ShowShortcutsEditor(MainViewModel vm);
     /// <summary>Fenêtre des réglages de repérage : modifie le brouillon, vrai si validée.</summary>
     bool EditTagSettings(TagSettingsDraft draft);
+    /// <summary>Assistant d'E/S d'automate : modifie l'assistant pas à pas, vrai si l'utilisateur demande l'application.</summary>
+    bool RunPlcWizard(VoltCAD.Application.Plc.PlcIoWizard wizard);
     void UpdateJumpList(IEnumerable<string> recent);
     void RegisterFileAssociation(string exePath);
 }
@@ -72,6 +74,8 @@ public sealed class WpfUiServices : IUiServices
     public void ShowShortcutsEditor(MainViewModel vm) => new ShortcutsWindow(vm) { Owner = Owner }.ShowDialog();
 
     public bool EditTagSettings(TagSettingsDraft draft) => new TagSettingsWindow(draft) { Owner = Owner }.ShowDialog() == true;
+
+    public bool RunPlcWizard(VoltCAD.Application.Plc.PlcIoWizard wizard) => new PlcWizardWindow(wizard) { Owner = Owner }.ShowDialog() == true;
 
     public void UpdateJumpList(IEnumerable<string> recent) => WindowsIntegration.UpdateJumpList(recent);
     public void RegisterFileAssociation(string exePath) => WindowsIntegration.RegisterFileAssociation(exePath);

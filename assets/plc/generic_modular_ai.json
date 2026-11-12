@@ -1,0 +1,69 @@
+{
+  "format": "voltcad-plc/1",
+  "family": "Automate modulaire série M",
+  "manufacturer": "Générique",
+  "addressing": {
+    "digitalInput": "%IX{B}.{b}",
+    "digitalOutput": "%QX{B}.{b}",
+    "analogInput": "%IW{N}",
+    "analogOutput": "%QW{N}",
+    "bitsPerByte": 8,
+    "analogBytes": 2
+  },
+  "modules": [
+    {
+      "key": "gen.m.ai.c2",
+      "name": "Carte 2 entrées analogiques courant",
+      "description": "2 entrées analogiques en signal de courant.",
+      "blocks": [ { "type": "AI", "count": 2 } ]
+    },
+    {
+      "key": "gen.m.ai.c4",
+      "name": "Carte 4 entrées analogiques courant",
+      "description": "4 entrées analogiques en signal de courant.",
+      "blocks": [ { "type": "AI", "count": 4 } ]
+    },
+    {
+      "key": "gen.m.ai.c8",
+      "name": "Carte 8 entrées analogiques courant",
+      "description": "8 entrées analogiques en signal de courant.",
+      "blocks": [ { "type": "AI", "count": 8 } ]
+    },
+    {
+      "key": "gen.m.ai.v2",
+      "name": "Carte 2 entrées analogiques tension",
+      "description": "2 entrées analogiques en signal de tension.",
+      "blocks": [ { "type": "AI", "count": 2 } ]
+    },
+    {
+      "key": "gen.m.ai.v4",
+      "name": "Carte 4 entrées analogiques tension",
+      "description": "4 entrées analogiques en signal de tension.",
+      "blocks": [ { "type": "AI", "count": 4 } ]
+    },
+    {
+      "key": "gen.m.ai.v8",
+      "name": "Carte 8 entrées analogiques tension",
+      "description": "8 entrées analogiques en signal de tension.",
+      "blocks": [ { "type": "AI", "count": 8 } ]
+    },
+    {
+      "key": "gen.m.ai.rtd2",
+      "name": "Carte 2 entrées sondes RTD",
+      "description": "2 entrées pour sondes à résistance (RTD).",
+      "blocks": [ { "type": "AI", "count": 2 } ]
+    },
+    {
+      "key": "gen.m.ai.rtd4",
+      "name": "Carte 4 entrées sondes RTD",
+      "description": "4 entrées pour sondes à résistance (RTD).",
+      "blocks": [ { "type": "AI", "count": 4 } ]
+    },
+    {
+      "key": "gen.m.ai.rtd8",
+      "name": "Carte 8 entrées sondes RTD",
+      "description": "8 entrées pour sondes à résistance (RTD).",
+      "blocks": [ { "type": "AI", "count": 8 } ]
+    }
+  ]
+}

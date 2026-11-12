@@ -94,9 +94,9 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 |---|---|---|---|---|
 | Repérage automatique des fils | `wire.number.auto` | F-04 | fait | |
 | Repérage manuel d'un fil | `wire.number.manual` | F-04 | à faire | |
-| Créer un câble | `cable.create` | F-06 | à faire | |
+| Créer un câble | `cable.create` | F-06 | partiel | commande `cable.new` ; ElectricalUiTests |
 | Propriétés du câble | `cable.properties` | F-06 | à faire | |
-| Affecter un fil à un câble | `cable.wire.assign` | F-06 | à faire | |
+| Affecter un fil à un câble | `cable.wire.assign` | F-06 | partiel | commande `cable.assign-cores` ; ElectricalUiTests |
 | Affecter une couleur de fil | `wire.color.assign` | F-06 | à faire | |
 | Calculer la longueur des fils | `wire.length.calc` | F-06 | à faire | |
 | Suivre un fil (tracé) | `wire.trace` | F-04 | à faire | |
@@ -107,9 +107,9 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Générer une réglette de bornes | `terminal.strip.generate` | F-06 | à faire | |
-| Ajouter une borne | `terminal.add` | F-06 | à faire | |
-| Numérotation automatique des bornes | `terminal.number.auto` | F-06 | à faire | |
+| Générer une réglette de bornes | `terminal.strip.generate` | F-06 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
+| Ajouter une borne | `terminal.add` | F-06 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
+| Numérotation automatique des bornes | `terminal.number.auto` | F-06 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Ajouter un pont entre bornes | `terminal.bridge.add` | F-06 | à faire | |
 | Ajouter un cavalier | `terminal.jumper.add` | F-06 | à faire | |
 | Réordonner les bornes | `terminal.reorder` | F-06 | à faire | |
@@ -122,12 +122,12 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Assistant d'entrées/sorties | `plc.io.wizard` | F-07 | à faire | |
+| Assistant d'entrées/sorties | `plc.io.wizard` | F-07 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Affecter une entrée/sortie | `plc.io.assign` | F-07 | à faire | |
 | Ajouter un module d'automate | `plc.module.add` | F-07 | à faire | |
-| Adressage automatique | `plc.address.auto` | F-07 | à faire | |
+| Adressage automatique | `plc.address.auto` | F-07 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Liste des entrées/sorties | `plc.io.list.report` | F-07 | à faire | |
-| Importer des entrées/sorties | `plc.io.import` | F-07 | à faire | |
+| Importer des entrées/sorties | `plc.io.import` | F-07 | partiel | commentaires/signaux seulement ; ElectricalExchangeTests |
 | Lier un symbole à une entrée/sortie | `plc.symbol.link` | F-07 | à faire | |
 | Vérifier les entrées/sorties | `plc.io.check` | F-07 | à faire | |
 | Table de références croisées | `plc.io.cross.reference` | F-07 | à faire | |

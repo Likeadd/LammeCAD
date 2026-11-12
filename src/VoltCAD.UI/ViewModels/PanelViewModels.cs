@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
+using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Tagging;
@@ -85,7 +86,7 @@ public sealed class PropertyRow
 public sealed class PropertiesViewModel : ObservableObject
 {
     private static readonly MethodInfo Clone = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic)!;
-    private static readonly HashSet<string> Hidden = new() { "Id", "FolioId", "EqualityContract", "ComponentId" };
+    private static readonly HashSet<string> Hidden = new() { "Id", "FolioId", "EqualityContract", "ComponentId", "StripId", "CableId", "PlcId", "ModuleId" };
     private static readonly HashSet<string> Fixed = new() { "SymbolKey", "Kind" };
     private readonly MainViewModel _main;
     private string _header = "Aucune sélection";
@@ -95,9 +96,23 @@ public sealed class PropertiesViewModel : ObservableObject
     public ObservableCollection<PropertyRow> Rows { get; } = new();
     public string Header { get => _header; private set => SetProperty(ref _header, value); }
 
+    private EntityId? _logical;
+
+    /// <summary>Affiche un objet logique (borne, âme, voie…) choisi dans l'explorateur ; un changement de sélection de folio le remplace.</summary>
+    public void ShowLogical(EntityId id) { _logical = id; Refresh(); }
+
+    public void ClearLogical() => _logical = null;
+
+    private static bool IsLogical(Entity e) => e is TerminalStrip or Terminal or Cable or CableCore or PlcDevice or IoModule or IoPoint;
+
     public void Refresh()
     {
         Rows.Clear();
+        if (_logical is { } lid)
+        {
+            if (_main.Doc.Get(lid) is { } le && IsLogical(le)) { Header = ElectricalIssueRow.Describe(lid, _main.Doc); AddReflected(le); AddLogicalRows(le); return; }
+            _logical = null;
+        }
         var f = _main.ActiveFolio;
         if (f == null) { Header = "Aucun folio"; return; }
         Entity? e;
@@ -105,6 +120,12 @@ public sealed class PropertiesViewModel : ObservableObject
         if (f.Selection.Count == 1) { e = _main.Doc.Get(f.Selection.Ids.First()); Header = e == null ? "" : Describe(e); }
         else { e = _main.Doc.Get<Folio>(f.FolioId); Header = "Folio"; }
         if (e == null) return;
+        AddReflected(e);
+        if (e is SymbolInstance sym) AddComponentRows(sym);
+    }
+
+    private void AddReflected(Entity e)
+    {
         foreach (var p in e.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => !Hidden.Contains(p.Name)))
         {
             var text = Format(p.GetValue(e));
@@ -113,8 +134,46 @@ public sealed class PropertiesViewModel : ObservableObject
             var captured = e; var prop = p;
             Rows.Add(new PropertyRow(p.Name, text, editable ? s => Edit(captured, prop, s) : null));
         }
-        if (e is SymbolInstance sym) AddComponentRows(sym);
     }
+
+    private string? UpdateLogical<T>(EntityId id, string name, Func<T, T> change) where T : Entity =>
+        Apply(name, () =>
+        {
+            using var tx = _main.Doc.Begin(name);
+            tx.Update(change(_main.Doc.Get<T>(id) ?? throw new InvalidOperationException("objet supprimé")));
+            tx.Commit();
+        });
+
+    /// <summary>Niveaux, ponts, fil et symbole : valeurs imbriquées que la réflexion n'affiche pas.</summary>
+    private void AddLogicalRows(Entity e)
+    {
+        switch (e)
+        {
+            case Terminal t:
+                Rows.Add(new PropertyRow("Niveaux", t.Levels.Count.ToString(CultureInfo.InvariantCulture), s => UpdateLogical<Terminal>(t.Id, "Niveaux de la borne", x =>
+                {
+                    int n = int.Parse(s.Trim(), CultureInfo.InvariantCulture);
+                    if (n is < 1 or > 16) throw new ArgumentException("niveaux hors [1, 16]");
+                    return x with { Levels = Enumerable.Range(0, n).Select(i => i < x.Levels.Count ? x.Levels[i] : new TerminalLevel()).ToValueList() };
+                })));
+                for (int i = 0; i < t.Levels.Count; i++)
+                {
+                    int k = i;
+                    Rows.Add(new PropertyRow($"Niveau {k + 1} : nom", t.Levels[k].Name, s => UpdateLogical<Terminal>(t.Id, "Nom de niveau", x => x with { Levels = x.Levels.SetItem(k, x.Levels[k] with { Name = s.Trim() }) })));
+                    Rows.Add(new PropertyRow($"Niveau {k + 1} : pont", t.Levels[k].Bridge, s => UpdateLogical<Terminal>(t.Id, "Pont de la borne", x => x with { Levels = x.Levels.SetItem(k, x.Levels[k] with { Bridge = s.Trim() }) })));
+                    Rows.Add(new PropertyRow($"Niveau {k + 1} : symbole", SymbolText(t.Levels[k].Symbol), null));
+                }
+                break;
+            case CableCore c:
+                Rows.Add(new PropertyRow("Fil", c.Wire is { } w ? (_main.Doc.Get<Wire>(w) is { } wi ? (string.IsNullOrWhiteSpace(wi.Number) ? w.ToString() : wi.Number) : "introuvable") : "", null));
+                break;
+            case IoPoint p:
+                Rows.Add(new PropertyRow("Symbole", SymbolText(p.Symbol), null));
+                break;
+        }
+    }
+
+    private string SymbolText(SymbolLink? l) => l == null ? "" : _main.Doc.Get<SymbolInstance>(l.Symbol) is { } s ? (s.Tag.Length > 0 ? s.Tag : s.SymbolKey) : "introuvable";
 
     /// <summary>Repère du composant (renommage propagé), verrou, fonction et localisation (IEC 81346) de l'équipement du symbole.</summary>
     private void AddComponentRows(SymbolInstance sym)

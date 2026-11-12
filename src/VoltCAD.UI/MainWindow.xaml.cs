@@ -13,7 +13,7 @@ namespace VoltCAD.UI;
 
 public partial class MainWindow : Window
 {
-    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Fils/Câbles", "Outils", "Fenêtre", "Aide" };
+    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Borniers/Connecteurs", "Fils/Câbles", "Automates", "Outils", "Fenêtre", "Aide" };
     private static readonly string[] ToolbarIds =
     {
         "file.new", "file.open", "file.save", "-", "edit.undo", "edit.redo", "-",
@@ -46,6 +46,7 @@ public partial class MainWindow : Window
         vm.MenusChanged += BuildMenus;
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;
+        vm.ResultsTabRequested += i => ResultsTabs.SelectedIndex = i;
         vm.ShowLibraryRequested += () => { LibraryPane.IsActive = true; LibSearch.Focus(); };
         vm.ActivateRequested += f => Dispatcher.BeginInvoke(() => Dock.ActiveContent = f);
         BuildMenus();
@@ -110,7 +111,7 @@ public partial class MainWindow : Window
         Dock.Theme = dark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
         var bg = new SolidColorBrush(dark ? Color.FromRgb(0x25, 0x25, 0x26) : Colors.White);
         var fg = new SolidColorBrush(dark ? Color.FromRgb(0xF1, 0xF1, 0xF1) : Colors.Black);
-        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ComponentTree, ExplorerTabs, ResultsTabs }) { c.Background = bg; c.Foreground = fg; }
+        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs }) { c.Background = bg; c.Foreground = fg; }
         ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg;
         PropsList.Foreground = fg;
         TextElement.SetForeground(PropsRoot, fg);
@@ -177,6 +178,21 @@ public partial class MainWindow : Window
     private void TagIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (TagIssuesList.SelectedItem is TagIssueRow row && !_vm.NavigateTo(row)) _vm.Log("Symbole introuvable : l'anomalie est périmée.");
+    }
+
+    private void ElectricalIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ElectricalIssuesList.SelectedItem is ElectricalIssueRow row && !_vm.NavigateTo(row)) _vm.Log("Objet introuvable : l'anomalie est périmée.");
+    }
+
+    private void LogicalTree_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (((TreeView)sender).SelectedItem is ComponentNode node && !_vm.Trees.Navigate(node)) _vm.Log("Objet non dessiné : rien à afficher dans le folio.");
+    }
+
+    private void LogicalTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+    {
+        if (e.NewValue is ComponentNode node) _vm.SelectLogical(node.Id);
     }
 
     private void ComponentTree_DoubleClick(object sender, MouseButtonEventArgs e)
