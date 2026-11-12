@@ -13,7 +13,7 @@ namespace VoltCAD.UI;
 
 public partial class MainWindow : Window
 {
-    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Outils", "Fenêtre", "Aide" };
+    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Fils/Câbles", "Outils", "Fenêtre", "Aide" };
     private static readonly string[] ToolbarIds =
     {
         "file.new", "file.open", "file.save", "-", "edit.undo", "edit.redo", "-",
@@ -31,7 +31,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = vm;
         vm.Owner = this;
-        foreach (var root in new FrameworkElement[] { ExplorerRoot, LibraryRoot, PropsRoot, ResultsList }) root.DataContext = vm;
+        foreach (var root in new FrameworkElement[] { ExplorerTabs, LibraryRoot, PropsRoot, ResultsTabs }) root.DataContext = vm;
         vm.Results.CollectionChanged += (_, _) =>
         {
             if (ResultsList.Items.Count > 0) ResultsList.ScrollIntoView(ResultsList.Items[^1]);
@@ -85,6 +85,7 @@ public partial class MainWindow : Window
                 ToolTip = sc == null ? def.Title : $"{def.Title} ({sc})",
             });
         }
+        ApplyChromeTheme();
     }
 
     private MenuItem MakeItem(string id)
@@ -109,12 +110,56 @@ public partial class MainWindow : Window
         Dock.Theme = dark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
         var bg = new SolidColorBrush(dark ? Color.FromRgb(0x25, 0x25, 0x26) : Colors.White);
         var fg = new SolidColorBrush(dark ? Color.FromRgb(0xF1, 0xF1, 0xF1) : Colors.Black);
-        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList }) { c.Background = bg; c.Foreground = fg; }
+        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ComponentTree, ExplorerTabs, ResultsTabs }) { c.Background = bg; c.Foreground = fg; }
         ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg;
         PropsList.Foreground = fg;
         TextElement.SetForeground(PropsRoot, fg);
         TextElement.SetForeground(LibraryRoot, fg);
         TextElement.SetForeground(ExplorerRoot, fg);
+        ApplyChromeTheme();
+    }
+
+    /// <summary>
+    /// Menus, barre d'outils, barre d'état : couleurs système remplacées au niveau de la fenêtre (fonds des popups et survols des menus)
+    /// et pinceaux explicites sur chaque élément construit (le thème clair retire ces surcharges et rend la main au thème Windows).
+    /// </summary>
+    private void ApplyChromeTheme()
+    {
+        bool dark = _vm.IsDark;
+        var keys = new (ResourceKey Key, Color Dark)[]
+        {
+            (SystemColors.MenuBrushKey, Color.FromRgb(0x2D, 0x2D, 0x30)), (SystemColors.MenuBarBrushKey, Color.FromRgb(0x2D, 0x2D, 0x30)),
+            (SystemColors.MenuTextBrushKey, Color.FromRgb(0xF1, 0xF1, 0xF1)), (SystemColors.ControlBrushKey, Color.FromRgb(0x2D, 0x2D, 0x30)),
+            (SystemColors.ControlTextBrushKey, Color.FromRgb(0xF1, 0xF1, 0xF1)), (SystemColors.WindowBrushKey, Color.FromRgb(0x25, 0x25, 0x26)),
+            (SystemColors.WindowTextBrushKey, Color.FromRgb(0xF1, 0xF1, 0xF1)), (SystemColors.HighlightBrushKey, Color.FromRgb(0x3E, 0x3E, 0x42)),
+            (SystemColors.HighlightTextBrushKey, Color.FromRgb(0xFF, 0xFF, 0xFF)), (SystemColors.ControlLightBrushKey, Color.FromRgb(0x3E, 0x3E, 0x42)),
+            (SystemColors.GrayTextBrushKey, Color.FromRgb(0x99, 0x99, 0x99)),
+        };
+        foreach (var (key, color) in keys)
+        {
+            if (dark) Resources[key] = new SolidColorBrush(color);
+            else Resources.Remove(key);
+        }
+        Brush? chromeBg = dark ? new SolidColorBrush(Color.FromRgb(0x2D, 0x2D, 0x30)) : null;
+        Brush? chromeFg = dark ? new SolidColorBrush(Color.FromRgb(0xF1, 0xF1, 0xF1)) : null;
+        void Paint(Control c)
+        {
+            if (chromeBg == null) { c.ClearValue(Control.BackgroundProperty); c.ClearValue(Control.ForegroundProperty); }
+            else { c.Background = chromeBg; c.Foreground = chromeFg; }
+        }
+        void PaintItems(ItemsControl parent)
+        {
+            foreach (var item in parent.Items)
+                if (item is Control c)
+                {
+                    Paint(c);
+                    if (item is ItemsControl sub) PaintItems(sub);
+                }
+        }
+        Paint(MainMenu); PaintItems(MainMenu);
+        Paint(MainToolBar); PaintItems(MainToolBar);
+        Paint(MainStatusBar);
+        ToolTray.Background = chromeBg ?? SystemColors.ControlBrush;
     }
 
     // ---------- événements ----------
@@ -122,6 +167,21 @@ public partial class MainWindow : Window
     private void Dock_ActiveContentChanged(object? sender, EventArgs e)
     {
         if (Dock.ActiveContent is FolioViewModel f) _vm.ActiveFolio = f;
+    }
+
+    private void IssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (IssuesList.SelectedItem is IssueRow row && !_vm.NavigateTo(row)) _vm.Log("Entité introuvable : l'anomalie est périmée.");
+    }
+
+    private void TagIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (TagIssuesList.SelectedItem is TagIssueRow row && !_vm.NavigateTo(row)) _vm.Log("Symbole introuvable : l'anomalie est périmée.");
+    }
+
+    private void ComponentTree_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ComponentTree.SelectedItem is ComponentNode node) _vm.Components.Navigate(node);
     }
 
     private void LibTree_DoubleClick(object sender, MouseButtonEventArgs e)

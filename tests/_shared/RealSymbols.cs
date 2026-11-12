@@ -1,0 +1,27 @@
+using VoltCAD.Domain.Symbols;
+
+namespace VoltCAD.TestSupport;
+
+/// <summary>Vrais symboles du dépôt (assets/symbols/iec : _reference.json + relay_*.json) pour les tests d'intégration.</summary>
+internal static class RealSymbols
+{
+    public const string Coil = "iec.coil.contactor", ContactNo = "iec.contact.no", ContactNc = "iec.contact.nc",
+        Power3P = "iec.contact.power3p", OffPageOut = "iec.flag.offpage_out", OffPageIn = "iec.term.flag_in", RelayCoil = "iec.relay.coil_aux", RelayNo = "iec.relay.contact_no";
+
+    public static string Root()
+    {
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "VoltCAD.slnx"))) d = d.Parent;
+        return d?.FullName ?? throw new DirectoryNotFoundException("racine du dépôt introuvable");
+    }
+
+    public static InMemorySymbolCatalog Catalog()
+    {
+        var dir = Path.Combine(Root(), "assets", "symbols", "iec");
+        var files = new[] { Path.Combine(dir, "_reference.json"), Path.Combine(dir, "term_c.json") }.Concat(Directory.GetFiles(dir, "relay_*.json").Order(StringComparer.Ordinal));
+        var catalog = new InMemorySymbolCatalog();
+        foreach (var f in files)
+            foreach (var s in SymbolJson.ParseLibrary(File.ReadAllText(f)).Symbols) catalog.Add(s);
+        return catalog;
+    }
+}

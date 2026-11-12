@@ -1,0 +1,100 @@
+using System.Collections.ObjectModel;
+using VoltCAD.Application.Tagging;
+using VoltCAD.Domain.Entities;
+
+namespace VoltCAD.UI.ViewModels;
+
+/// <summary>Repérage, numérotation des fils, composants et renvois croisés (F-05) : commandes du registre et panneaux.</summary>
+public sealed partial class MainViewModel
+{
+    private string _tagIssueSummary = "Repérage (0)";
+
+    public TaggingService Tagging { get; private set; } = null!;
+    public CrossReferenceService CrossRefs { get; private set; } = null!;
+    public ComponentTreeViewModel Components { get; }
+
+    /// <summary>Anomalies de repérage et de renvois croisés ; double-clic = <see cref="NavigateTo(EntityId)"/>.</summary>
+    public ObservableCollection<TagIssueRow> TagIssues { get; } = new();
+    public string TagIssueSummary { get => _tagIssueSummary; private set => SetProperty(ref _tagIssueSummary, value); }
+
+    private void RegisterTaggingCommands()
+    {
+        const string C = "Composants", W = "Fils/Câbles";
+        Reg("tag.auto", "Repérer tout le projet", C, "F-05", null, p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true))));
+        Reg("tag.auto.selection", "Repérer la sélection", C, "F-05", null, p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true, SelectedSymbols()))), HasSymbolSelection);
+        Reg("tag.clear", "Effacer les repères de la sélection", C, "F-05", null,
+            _ => RunTagging(() => Log($"Repères effacés : {Tagging.ClearTags(SelectedSymbols())} équipement(s).")), HasSymbolSelection);
+        Reg("component.assign", "Rattacher la sélection à un composant…", C, "F-05", null, AssignComponent, HasSymbolSelection, sep: true);
+        Reg("component.rename", "Renommer le composant…", C, "F-05", null, RenameComponent, HasOneSymbol);
+        Reg("tag.lock", "Verrouiller le repère", C, "F-05", null, _ => RunTagging(() => Tagging.SetLocked(SelectedSymbols(), true)), HasSymbolSelection, sep: true);
+        Reg("tag.unlock", "Déverrouiller le repère", C, "F-05", null, _ => RunTagging(() => Tagging.SetLocked(SelectedSymbols(), false)), HasSymbolSelection);
+        Reg("tag.settings", "Réglages de repérage…", C, "F-05", null, _ => EditTagSettings(), null, sep: true);
+        Reg("wire.number.auto", "Numéroter les fils automatiquement", W, "F-04", null,
+            p => RunTagging(() => Log(Tagging.AutoNumberWires(p is true) is var n and > 0 ? $"Fils numérotés : {n} changement(s)." : "Fils : aucun changement.")));
+    }
+
+    private bool HasSymbolSelection(object? _) => ActiveFolio != null && SelectedSymbols().Count > 0;
+    private bool HasOneSymbol(object? _) => ActiveFolio is { Selection.Count: 1 } && SelectedSymbols().Count == 1;
+
+    private IReadOnlyList<EntityId> SelectedSymbols() =>
+        ActiveFolio == null ? Array.Empty<EntityId>() : ActiveFolio.Selection.Ids.Where(id => Doc.Get(id) is SymbolInstance).ToList();
+
+    /// <summary>Exécute une opération de repérage ; les refus du service (repère pris, réglages invalides…) sont affichés, jamais propagés.</summary>
+    private void RunTagging(Action a)
+    {
+        try { a(); }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException)
+        {
+            Log(ex.Message);
+            Ui.Warn(ex.Message);
+        }
+    }
+
+    private void ReportTags(int changes) => Log(changes > 0 ? $"Repérage : {changes} changement(s)." : "Repérage : aucun changement.");
+
+    private void AssignComponent(object? p)
+    {
+        var tag = p as string ?? Ui.PromptText("Rattacher à un composant", "Repère du composant (créé s'il n'existe pas) :");
+        if (string.IsNullOrWhiteSpace(tag)) return;
+        RunTagging(() => Log($"Rattaché au composant {Tagging.AssignToComponent(SelectedSymbols(), tag).Tag}."));
+    }
+
+    private void RenameComponent(object? p)
+    {
+        var sym = SelectedSymbols()[0];
+        var tag = p as string ?? Ui.PromptText("Renommer le composant", "Nouveau repère :", TagOf(Doc.Get<SymbolInstance>(sym)!));
+        if (string.IsNullOrWhiteSpace(tag)) return;
+        RunTagging(() => Tagging.RenameComponent(sym, tag));
+    }
+
+    /// <summary>Repère affiché d'un symbole : celui de son composant s'il en a un.</summary>
+    internal string TagOf(SymbolInstance s) =>
+        s.ComponentId is { } c && Doc.Get<Component>(c) is { } comp ? comp.Tag : s.Tag;
+
+    private void EditTagSettings()
+    {
+        var draft = TagSettingsDraft.Load(Doc, ActiveFolio?.FolioId);
+        if (!Ui.EditTagSettings(draft)) return;
+        RunTagging(() =>
+        {
+            Tagging.UpdateSettings(draft.ToChanges());
+            Log("Réglages de repérage enregistrés.");
+        });
+    }
+
+    private void OnCrossRefsUpdated(object? sender, EventArgs e) => RefreshCrossRefs();
+
+    /// <summary>Donne les renvois au rendu, reconstruit l'arbre des composants et la liste des anomalies de repérage.</summary>
+    private void RefreshCrossRefs()
+    {
+        Options.CrossRefs = CrossRefs.Current;
+        Components.Rebuild(CrossRefs.Devices, Catalog);
+        TagIssues.Clear();
+        foreach (var i in CrossRefs.Current.Issues) TagIssues.Add(TagIssueRow.From(i, CrossRefs.Devices, Doc));
+        TagIssueSummary = $"Repérage ({TagIssues.Count})";
+        foreach (var f in Folios) f.RaiseRedraw();
+    }
+
+    /// <summary>Navigation vers une anomalie de repérage. Faux sans cible ou si l'entité n'existe plus.</summary>
+    public bool NavigateTo(TagIssueRow row) => row.Target is { } id && NavigateTo(id);
+}

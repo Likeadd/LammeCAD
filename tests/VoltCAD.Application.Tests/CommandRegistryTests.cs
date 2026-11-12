@@ -16,6 +16,17 @@ public class CommandRegistryTests
     }
 
     [Fact]
+    public void Overridden_shortcut_keeps_the_typed_form_for_display_and_still_matches_any_spelling()
+    {
+        var r = Make();
+        r.SetShortcut("draw.wire", "Ctrl+Shift+W");
+        r.ShortcutOf("draw.wire").Should().Be("Ctrl+Shift+W");
+        r.CommandFor("shift+ctrl+w").Should().Be("draw.wire");
+        r.ImportShortcutProfile("{\"edit.undo\":\"Alt+Z\"}");
+        r.ShortcutOf("edit.undo").Should().Be("Alt+Z");
+    }
+
+    [Fact]
     public void Register_find_execute_and_can_execute()
     {
         var r = new CommandRegistry();
@@ -86,7 +97,7 @@ public class CommandRegistryTests
         var json = a.ExportShortcutProfile();
         var b = Make();
         b.ImportShortcutProfile(json).Should().BeEmpty();
-        b.ShortcutOf("file.save").Should().Be("alt+ctrl+s");
+        b.ShortcutOf("file.save").Should().Be("Ctrl+Alt+S");
         b.ShortcutOf("draw.wire").Should().BeNull();
         b.ShortcutOf("edit.undo").Should().Be("Ctrl+Z");
         b.ExportShortcutProfile().Should().Be(json);
@@ -94,7 +105,7 @@ public class CommandRegistryTests
         var c = new CommandRegistry();
         c.Register(new CommandDef("file.save", "S", "F", "F"), _ => { });
         c.ImportShortcutProfile(json).Should().BeEquivalentTo("draw.wire");
-        c.ShortcutOf("file.save").Should().Be("alt+ctrl+s");
+        c.ShortcutOf("file.save").Should().Be("Ctrl+Alt+S");
     }
 
     [Fact]

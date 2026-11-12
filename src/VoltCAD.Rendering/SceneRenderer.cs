@@ -5,7 +5,9 @@ using VoltCAD.Application.Scene;
 using VoltCAD.Application.Tools;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Potentials;
 using VoltCAD.Domain.Symbols;
 
 namespace VoltCAD.Rendering;
@@ -22,7 +24,20 @@ public sealed class RenderOptions
     public Theme Theme { get; set; } = Theme.Light;
     public bool ShowGrid { get; set; } = true;
     public bool ShowPinLabels { get; set; } = true;
+    /// <summary>Repère complet du composant à côté du symbole.</summary>
     public bool ShowTags { get; set; } = true;
+    /// <summary>Numéro des fils au milieu de leur plus long segment.</summary>
+    public bool ShowWireNumbers { get; set; } = true;
+    /// <summary>Renvois croisés : contacts sous la bobine, bobine à côté du contact, emplacements opposés des renvois de potentiel.</summary>
+    public bool ShowCrossRefs { get; set; } = true;
+    /// <summary>Points de jonction (disque plein) à chaque jonction du résultat de potentiels.</summary>
+    public bool ShowJunctions { get; set; } = true;
+    /// <summary>Petite croix rouge sur chaque broche signalée non connectée.</summary>
+    public bool ShowUnconnectedPins { get; set; } = true;
+    /// <summary>Dernier résultat du moteur de potentiels (nul : ni jonctions ni broches marquées).</summary>
+    public PotentialResult? Potentials { get; set; }
+    /// <summary>Derniers renvois croisés (nul : aucun renvoi affiché).</summary>
+    public CrossReferences? CrossRefs { get; set; }
 }
 
 /// <summary>
@@ -45,7 +60,8 @@ public sealed class SceneRenderer
     private SKPaint? _meas;
     private readonly SKPath _batch = new();                 // segments consécutifs de même pinceau : un seul DrawPath (ordre Z conservé)
     private SKPaint? _batchPen;
-    private SKFont? _tagFont;
+    private SKFont? _tagFont, _smallFont;
+    private readonly List<Wire> _numbered = new();
 
     public SceneRenderer(ProjectDocument doc, SceneIndex index) { _doc = doc; _index = index; }
 
@@ -93,11 +109,15 @@ public sealed class SceneRenderer
         _visible.Sort(static (a, b) => a.Z != b.Z ? a.Z.CompareTo(b.Z) : a.Seq.CompareTo(b.Seq));   // tri stable par ZOrder
         foreach (var v in _visible)
         {
+            if (v.E is Wire { Number: { } num } nw && !string.IsNullOrWhiteSpace(num)) _numbered.Add(nw);
             if (!TryBatch(v.E, th, px)) { FlushBatch(canvas); if (!TryBatch(v.E, th, px)) DrawEntity(canvas, v.E, th, px, cam, options, null); }
         }
         FlushBatch(canvas);
+        if (options.ShowWireNumbers) DrawWireNumbers(canvas, th, cam.Zoom);
+        _numbered.Clear();
         _visible.Clear();
 
+        DrawConnectivity(canvas, folioId, th, px, options);
         DrawTitleBlock(canvas, folio, th, px);
 
         if (selection != null)
@@ -109,6 +129,7 @@ public sealed class SceneRenderer
         foreach (var p in _paints.Values) p.Dispose();
         _paints.Clear();
         _tagFont?.Dispose(); _tagFont = null;
+        _smallFont?.Dispose(); _smallFont = null;
     }
 
     // ---------- feuille ----------
@@ -148,25 +169,25 @@ public sealed class SceneRenderer
     /// <summary>Cadre avec repères de colonnes (1…N) et de lignes (A…).</summary>
     private void DrawFrame(SKCanvas c, Folio f, Theme th, double px)
     {
-        double m = 10, inner = 15;
+        // Source unique du découpage (colonnes / rangées) : la même que celle des repères et renvois croisés du Domain.
+        var fr = FolioFrame.Of(f);
+        double m = FolioFrame.OuterMargin, inner = FolioFrame.InnerMargin;
         using var p = Stroke(th.Ink, 0.35, px);
         using var txt = Fill(th.Ink);
         using var font = new SKFont(_face, 2.6f) { Subpixel = true, Edging = SKFontEdging.SubpixelAntialias };
-        c.DrawRect(SKRect.Create((float)m, (float)m, (float)(f.Width - (2 * m)), (float)(f.Height - (2 * m))), p);
-        c.DrawRect(SKRect.Create((float)inner, (float)inner, (float)(f.Width - (2 * inner)), (float)(f.Height - (2 * inner))), p);
-        int cols = Math.Max(1, f.Columns), rows = Math.Max(1, f.Rows);
-        double cw = (f.Width - (2 * inner)) / cols, rh = (f.Height - (2 * inner)) / rows;
-        for (int i = 0; i < cols; i++)
+        c.DrawRect(SKRect.Create((float)fr.Outer.X, (float)fr.Outer.Y, (float)fr.Outer.Width, (float)fr.Outer.Height), p);
+        c.DrawRect(SKRect.Create((float)fr.Inner.X, (float)fr.Inner.Y, (float)fr.Inner.Width, (float)fr.Inner.Height), p);
+        for (int i = 1; i <= fr.Columns; i++)
         {
-            double x = inner + (i * cw);
-            if (i > 0) { c.DrawLine((float)x, (float)m, (float)x, (float)inner, p); c.DrawLine((float)x, (float)(f.Height - inner), (float)x, (float)(f.Height - m), p); }
-            Txt(c, (i + 1).ToString(), (float)(x + (cw / 2)), (float)(inner - 2), SKTextAlign.Center, font, txt);
+            double x = fr.ColumnX(i);
+            if (i > 1) { c.DrawLine((float)x, (float)m, (float)x, (float)inner, p); c.DrawLine((float)x, (float)(f.Height - inner), (float)x, (float)(f.Height - m), p); }
+            Txt(c, FolioFrame.ColumnLabel(i), (float)(x + (fr.ColumnWidth / 2)), (float)(inner - 2), SKTextAlign.Center, font, txt);
         }
-        for (int j = 0; j < rows; j++)
+        for (int j = 1; j <= fr.Rows; j++)
         {
-            double y = inner + (j * rh);
-            if (j > 0) { c.DrawLine((float)m, (float)y, (float)inner, (float)y, p); c.DrawLine((float)(f.Width - inner), (float)y, (float)(f.Width - m), (float)y, p); }
-            Txt(c, ((char)('A' + (j % 26))).ToString(), (float)(m + 2.5), (float)(y + (rh / 2) + 1), SKTextAlign.Center, font, txt);
+            double y = fr.RowY(j);
+            if (j > 1) { c.DrawLine((float)m, (float)y, (float)inner, (float)y, p); c.DrawLine((float)(f.Width - inner), (float)y, (float)(f.Width - m), (float)y, p); }
+            Txt(c, FolioFrame.RowLabel(j), (float)(m + 2.5), (float)(y + (fr.RowHeight / 2) + 1), SKTextAlign.Center, font, txt);
         }
     }
 
@@ -340,12 +361,75 @@ public sealed class SceneRenderer
         }
         c.Restore();
         // étiquette de repère : illisible (< 2,5 px de haut) => ignorée
-        if (o.ShowTags && i.Tag.Length > 0 && def != null && 3 * cam.Zoom >= 2.5)
+        if (def == null) return;
+        bool tagged = o.ShowTags && 3 * cam.Zoom >= 2.5 && DisplayTag(i).Length > 0;
+        bool xref = o.ShowCrossRefs && o.CrossRefs != null && 2.2 * cam.Zoom >= 2.5;
+        if (!tagged && !xref) return;
+        var b = EntityGeometry.SymbolBounds(i, _index.Catalog);
+        if (tagged)
         {
-            var b = EntityGeometry.SymbolBounds(i, _index.Catalog);
             var tagFont = _tagFont ??= new SKFont(_face, 3f) { Subpixel = true, Embolden = true };
             var tp = Brush(th.Ink.WithAlpha(ink.Alpha));
-            Txt(c, i.Tag, (float)(b.X - 1.2), (float)(b.Y + 3.5), SKTextAlign.Right, tagFont, tp);
+            Txt(c, DisplayTag(i), (float)(b.X - 1.2), (float)(b.Y + 3.5), SKTextAlign.Right, tagFont, tp);
+        }
+        if (xref) DrawCrossRef(c, i, def.Role, o.CrossRefs!, b, th);
+    }
+
+    /// <summary>Repère complet affiché : celui du composant s'il y a un composant, sinon celui du symbole.</summary>
+    private string DisplayTag(SymbolInstance i) =>
+        i.ComponentId is { } cid && _doc.Get<Component>(cid) is { } comp && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim() : i.Tag;
+
+    private const int MaxXrefLines = 12;
+
+    /// <summary>Bobine : contacts en dessous (« 13-14 /3.5 ») ; contact : emplacement de sa bobine à droite ; renvoi de potentiel : emplacements opposés.</summary>
+    private void DrawCrossRef(SKCanvas c, SymbolInstance i, SymbolRole role, CrossReferences xr, Rect2 b, Theme th)
+    {
+        var font = _smallFont ??= new SKFont(_face, 2.2f) { Subpixel = true };
+        var paint = Brush(th.Muted);
+        float x = (float)(b.Right + 1.2), y = (float)(b.Y + 3.5);
+        switch (role)
+        {
+            case SymbolRole.Coil:
+                if (xr.ForSymbol(i.Id) is not { } e || e.Coil != i.Id) return;
+                y = (float)(b.Bottom + 3.2);
+                int n = 0;
+                foreach (var k in e.Contacts)
+                {
+                    if (n++ == MaxXrefLines) { c.DrawText("…", (float)b.X, y, font, paint); break; }
+                    c.DrawText(CrossRefText.Contact(k), (float)b.X, y, font, paint);
+                    y += 2.8f;
+                }
+                break;
+            case SymbolRole.ContactNo or SymbolRole.ContactNc or SymbolRole.ContactCo or SymbolRole.PowerContact:
+                if (xr.ForSymbol(i.Id) is { } coil) c.DrawText(CrossRefText.Location(coil.Location), x, y, font, paint);
+                break;
+            case SymbolRole.OffPageIn or SymbolRole.OffPageOut:
+                var ends = xr.OppositeEnds(i.Id);
+                if (ends.Count > 0) c.DrawText(CrossRefText.Ends(ends), x, y, font, paint);
+                break;
+        }
+    }
+
+    /// <summary>Numéro de chaque fil, centré sur son plus long segment (au-dessus d'un segment horizontal, à droite d'un segment vertical).</summary>
+    private void DrawWireNumbers(SKCanvas c, Theme th, double zoom)
+    {
+        if (_numbered.Count == 0 || 2.2 * zoom < 2.5) return;
+        var font = _smallFont ??= new SKFont(_face, 2.2f) { Subpixel = true };
+        var paint = Brush(th.Wire);
+        foreach (var w in _numbered)
+        {
+            var pts = w.Points;
+            int best = 0; double len = -1;
+            for (int k = 0; k + 1 < pts.Count; k++)
+            {
+                double l = pts[k].DistanceTo(pts[k + 1]);
+                if (l > len) { len = l; best = k; }
+            }
+            if (len < 0) continue;
+            double mx = (pts[best].X + pts[best + 1].X) / 2, my = (pts[best].Y + pts[best + 1].Y) / 2;
+            bool horizontal = Math.Abs(pts[best].Y - pts[best + 1].Y) <= Math.Abs(pts[best].X - pts[best + 1].X);
+            if (horizontal) Txt(c, w.Number!.Trim(), (float)mx, (float)(my - 0.8), SKTextAlign.Center, font, paint);
+            else c.DrawText(w.Number!.Trim(), (float)(mx + 0.8), (float)(my + 0.8), font, paint);
         }
     }
 
@@ -437,6 +521,34 @@ public sealed class SceneRenderer
                 break;
         }
         stroke.StrokeWidth = oldW;
+    }
+
+    // ---------- connectivité (résultat du moteur de potentiels) ----------
+
+    /// <summary>Jonctions (disque plein) et broches non connectées (croix rouge) du folio, d'après <see cref="RenderOptions.Potentials"/>.</summary>
+    private void DrawConnectivity(SKCanvas c, EntityId folioId, Theme th, double px, RenderOptions o)
+    {
+        if (o.Potentials is not { } pr) return;
+        if (o.ShowJunctions)
+        {
+            float r = (float)Math.Max(1.0, 3 * px);
+            var brush = Brush(th.Wire);
+            foreach (var j in pr.JunctionsOf(folioId)) c.DrawCircle((float)j.X, (float)j.Y, r, brush);
+        }
+        if (o.ShowUnconnectedPins)
+        {
+            var pen = Pen(th.Pin, 0.35, px);
+            float h = (float)Math.Max(1.0, 3 * px);
+            foreach (var issue in pr.Issues)
+            {
+                if (issue.Kind != IssueKind.UnconnectedPin || issue.FolioId != folioId) continue;
+                if (_doc.Get(issue.Subject.Entity) is not SymbolInstance s || _index.Catalog.Find(s.SymbolKey)?.Pin(issue.Subject.Pin) is not { } pin) continue;
+                var w = s.Transform.Apply(pin.Position);
+                float x = (float)w.X, y = (float)w.Y;
+                c.DrawLine(x - h, y - h, x + h, y + h, pen);
+                c.DrawLine(x - h, y + h, x + h, y - h, pen);
+            }
+        }
     }
 
     // ---------- sélection et outils ----------

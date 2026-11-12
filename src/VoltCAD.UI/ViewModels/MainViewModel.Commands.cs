@@ -1,6 +1,4 @@
 using System.Text.Json;
-using System.Windows;
-using Microsoft.Win32;
 using VoltCAD.Application.Commands;
 using VoltCAD.Application.Documents;
 using VoltCAD.Rendering;
@@ -63,7 +61,7 @@ public sealed partial class MainViewModel
         Reg("folio.add", "Nouveau folio", I, "F-20", null, _ => AddFolio(), sep: true);
 
         Reg("tools.command-palette", "Palette de commandes…", T, "F-17", "Ctrl+Shift+P", _ => OpenPalette());
-        Reg("env.shortcuts.config", "Configurer les raccourcis…", T, "F-21", null, _ => new ShortcutsWindow(this) { Owner = Owner }.ShowDialog());
+        Reg("env.shortcuts.config", "Configurer les raccourcis…", T, "F-21", null, _ => Ui.ShowShortcutsEditor(this));
         Reg("tools.shortcuts.import", "Importer un profil de raccourcis…", T, "F-21", null, _ => ImportShortcuts());
         Reg("tools.shortcuts.export", "Exporter le profil de raccourcis…", T, "F-21", null, _ => ExportShortcuts());
         Reg("tools.register-file-association", "Associer les fichiers .vcad à VoltCAD", T, "F-01", null, _ => RegisterAssociation(), sep: true);
@@ -72,7 +70,7 @@ public sealed partial class MainViewModel
         Reg("window.folio.previous", "Folio précédent", W, "F-17", "Ctrl+PageUp", _ => CycleFolio(-1), p => Folios.Count > 1);
 
         Reg("help.about", "À propos de VoltCAD", H, "F-17", null,
-            _ => MessageBox.Show(Owner, "VoltCAD 0.1.0\nCAO électrique — symboles IEC 60617 / ANSI / JIC recréés.", "À propos", MessageBoxButton.OK, MessageBoxImage.Information));
+            _ => Ui.Info("VoltCAD 0.1.0\nCAO électrique — symboles IEC 60617 / ANSI / JIC recréés."));
     }
 
     // ---------- outils ----------
@@ -104,6 +102,9 @@ public sealed partial class MainViewModel
     {
         _dark = !_dark;
         Options.Theme = _dark ? Theme.Dark : Theme.Light;
+        UiPrefs.DarkTheme = _dark;
+        try { UiPrefs.Save(_opt.UiSettingsDirectory); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Thème non enregistré : " + ex.Message); }
         OnPropertyChanged(nameof(IsDark));
         ThemeChanged?.Invoke();
         foreach (var f in Folios) f.RaiseRedraw();
@@ -111,8 +112,7 @@ public sealed partial class MainViewModel
 
     private void OpenPalette()
     {
-        var w = new PaletteWindow(Registry) { Owner = Owner };
-        if (w.ShowDialog() == true && w.Chosen != null) Registry.Execute(w.Chosen);
+        if (Ui.ChooseCommand(Registry) is { } id) Registry.Execute(id);
     }
 
     private void CycleFolio(int step)
@@ -153,7 +153,7 @@ public sealed partial class MainViewModel
     {
         var f = Doc.Get<Folio>(ActiveFolio!.FolioId);
         if (f == null) return;
-        var name = PromptWindow.Ask(Owner, "Renommer le folio", "Nom du folio :", f.Name);
+        var name = Ui.PromptText("Renommer le folio", "Nom du folio :", f.Name);
         if (string.IsNullOrWhiteSpace(name) || name == f.Name) return;
         using var tx = Doc.Begin("Renommer le folio");
         tx.Update(f with { Name = name.Trim() });
@@ -165,7 +165,7 @@ public sealed partial class MainViewModel
         var f = Doc.Get<Folio>(ActiveFolio!.FolioId);
         if (f == null) return;
         int n = Doc.EntitiesOf(f.Id).Count();
-        if (MessageBox.Show(Owner, $"Supprimer le folio « {f.Name} » et ses {n} objet(s) ?", "VoltCAD", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (!Ui.AskYesNo($"Supprimer le folio « {f.Name} » et ses {n} objet(s) ?", warning: true)) return;
         using var tx = Doc.Begin("Supprimer le folio");
         tx.RemoveCascade(f.Id);
         tx.Commit();
@@ -185,18 +185,16 @@ public sealed partial class MainViewModel
 
     // ---------- fichiers ----------
 
-    private bool Ask(string text, MessageBoxButton b, out MessageBoxResult r)
-    {
-        r = MessageBox.Show(Owner, text, "VoltCAD", b, MessageBoxImage.Question);
-        return r != MessageBoxResult.Cancel;
-    }
-
     /// <summary>Propose d'enregistrer les modifications ; faux si l'utilisateur annule.</summary>
     public bool ConfirmDiscard()
     {
         if (!IsModified) return true;
-        if (!Ask("Enregistrer les modifications du projet ?", MessageBoxButton.YesNoCancel, out var r)) return false;
-        return r != MessageBoxResult.Yes || Save();
+        return Ui.AskYesNoCancel("Enregistrer les modifications du projet ?") switch
+        {
+            null => false,
+            true => Save(),
+            false => true,
+        };
     }
 
     private void NewProject()
@@ -208,19 +206,16 @@ public sealed partial class MainViewModel
 
     public void Open(string? path)
     {
-        if (!ConfirmDiscard()) return;
-        if (path == null)
-        {
-            var dlg = new OpenFileDialog { Filter = FileFilter, Title = "Ouvrir un projet" };
-            if (dlg.ShowDialog(Owner) != true) return;
-            path = dlg.FileName;
-        }
-        if (!File.Exists(path)) { MessageBox.Show(Owner, $"Fichier introuvable :\n{path}", "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+        path ??= Ui.PickOpenFile(FileFilter, "Ouvrir un projet");
+        if (path == null) return;
+        // Contrôles avant de proposer d'enregistrer : un fichier introuvable ou déjà ouvert ne doit pas poser de question.
+        if (!File.Exists(path)) { Ui.Warn($"Fichier introuvable :\n{path}"); return; }
         if (_path != null && string.Equals(Path.GetFullPath(path), Path.GetFullPath(_path), StringComparison.OrdinalIgnoreCase)) return;
+        if (!ConfirmDiscard()) return;
         var lk = ProjectFileLock.TryAcquire(path);
         if (lk == null)
         {
-            MessageBox.Show(Owner, $"Ce projet est déjà ouvert ({ProjectFileLock.ReadOwner(path) ?? "autre instance"}).", "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Ui.Warn($"Ce projet est déjà ouvert ({ProjectFileLock.ReadOwner(path) ?? "autre instance"}).");
             return;
         }
         try
@@ -234,7 +229,7 @@ public sealed partial class MainViewModel
         catch (Exception ex)
         {
             lk.Dispose();
-            MessageBox.Show(Owner, $"Impossible d'ouvrir le projet :\n{ex.Message}", "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ui.Error($"Impossible d'ouvrir le projet :\n{ex.Message}");
         }
     }
 
@@ -242,16 +237,16 @@ public sealed partial class MainViewModel
 
     private bool SaveAs()
     {
-        var dlg = new SaveFileDialog { Filter = FileFilter, Title = "Enregistrer sous", DefaultExt = ".vcad", FileName = Doc.Info?.Name ?? "projet" };
-        if (dlg.ShowDialog(Owner) != true) return false;
-        bool same = _path != null && string.Equals(Path.GetFullPath(dlg.FileName), Path.GetFullPath(_path), StringComparison.OrdinalIgnoreCase);
+        var chosen = Ui.PickSaveFile(FileFilter, "Enregistrer sous", ".vcad", Doc.Info?.Name ?? "projet");
+        if (chosen == null) return false;
+        bool same = _path != null && string.Equals(Path.GetFullPath(chosen), Path.GetFullPath(_path), StringComparison.OrdinalIgnoreCase);
         ProjectFileLock? lk = null;
         if (!same)
         {
-            lk = ProjectFileLock.TryAcquire(dlg.FileName);
-            if (lk == null) { MessageBox.Show(Owner, "Ce fichier est utilisé par une autre instance.", "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Warning); return false; }
+            lk = ProjectFileLock.TryAcquire(chosen);
+            if (lk == null) { Ui.Warn("Ce fichier est utilisé par une autre instance."); return false; }
         }
-        return SaveTo(dlg.FileName, lk);
+        return SaveTo(chosen, lk);
     }
 
     private bool SaveTo(string path, ProjectFileLock? newLock)
@@ -260,7 +255,7 @@ public sealed partial class MainViewModel
         catch (Exception ex)
         {
             newLock?.Dispose();
-            MessageBox.Show(Owner, $"Échec de l'enregistrement (le fichier d'origine est intact) :\n{ex.Message}", "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ui.Error($"Échec de l'enregistrement (le fichier d'origine est intact) :\n{ex.Message}");
             return false;
         }
         if (newLock != null) { _lock?.Dispose(); _lock = newLock; }
@@ -284,11 +279,12 @@ public sealed partial class MainViewModel
 
     public void UpdateJumpList()
     {
-        try { WindowsIntegration.UpdateJumpList(Settings.RecentProjects.Where(File.Exists)); }
+        try { Ui.UpdateJumpList(Settings.RecentProjects.Where(File.Exists)); }
         catch (Exception ex) { Log("Jump List non mise à jour : " + ex.Message); }
     }
 
-    private void AutosaveNow()
+    /// <summary>Écrit la copie de récupération si le projet est modifié (minuterie de 60 s).</summary>
+    public void AutosaveNow()
     {
         if (!IsModified) return;
         try { _autosave.Write(Doc, _path); }
@@ -298,14 +294,14 @@ public sealed partial class MainViewModel
     /// <summary>Démarrage (après affichage de la fenêtre) : bibliothèque en arrière-plan, fichier passé en argument ou récupération.</summary>
     public void Startup(string? argPath)
     {
-        _ = LoadLibraryAsync();
+        if (_opt.LoadLibrary) _ = LoadLibraryAsync();
         UpdateJumpList();
         if (argPath != null) { Open(argPath); return; }
         var entry = _autosave.FindRecoverable().FirstOrDefault();
         if (entry == null) return;
         string src = entry.SourcePath;
         string what = src == "" ? "un projet non enregistré" : Path.GetFileName(src);
-        if (!Ask($"Une copie de récupération de {what} ({entry.SavedUtc.ToLocalTime():g}) a été trouvée.\nLa restaurer ?", MessageBoxButton.YesNo, out var r) || r != MessageBoxResult.Yes)
+        if (!Ui.AskYesNo($"Une copie de récupération de {what} ({entry.SavedUtc.ToLocalTime():g}) a été trouvée.\nLa restaurer ?"))
         {
             _autosave.Discard(src == "" ? null : src);
             return;
@@ -319,15 +315,19 @@ public sealed partial class MainViewModel
         }
         catch (Exception ex)
         {
-            MessageBox.Show(Owner, $"Copie de récupération illisible :\n{ex.Message}", "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Ui.Warn($"Copie de récupération illisible :\n{ex.Message}");
         }
     }
+
+    /// <summary>Simule un arrêt brutal (tests) : le système libère verrou et propriété des copies de récupération, rien n'est supprimé.</summary>
+    internal void AbandonWithoutCleanup() { _autosaveTimer?.Stop(); _autosave.Dispose(); _lock?.Dispose(); _lock = null; }
 
     /// <summary>Fermeture propre confirmée : retire la copie de récupération, libère le verrou, enregistre les préférences.</summary>
     public void Shutdown()
     {
-        _autosaveTimer.Stop();
+        _autosaveTimer?.Stop();
         _autosave.Discard(_path);
+        _autosave.Dispose();
         _lock?.Dispose();
         _lock = null;
         SaveSettings();
@@ -337,24 +337,24 @@ public sealed partial class MainViewModel
 
     public void ExportShortcuts()
     {
-        var dlg = new SaveFileDialog { Filter = "Profil de raccourcis (*.json)|*.json", DefaultExt = ".json", FileName = "voltcad-raccourcis" };
-        if (dlg.ShowDialog(Owner) != true) return;
-        try { File.WriteAllText(dlg.FileName, Registry.ExportShortcutProfile()); Log("Profil de raccourcis exporté : " + dlg.FileName); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(Owner, ex.Message, "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Error); }
+        var file = Ui.PickSaveFile("Profil de raccourcis (*.json)|*.json", "Exporter le profil", ".json", "voltcad-raccourcis");
+        if (file == null) return;
+        try { File.WriteAllText(file, Registry.ExportShortcutProfile()); Log("Profil de raccourcis exporté : " + file); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Ui.Error(ex.Message); }
     }
 
     public void ImportShortcuts()
     {
-        var dlg = new OpenFileDialog { Filter = "Profil de raccourcis (*.json)|*.json" };
-        if (dlg.ShowDialog(Owner) != true) return;
+        var file = Ui.PickOpenFile("Profil de raccourcis (*.json)|*.json", "Importer un profil");
+        if (file == null) return;
         try
         {
-            var unknown = Registry.ImportShortcutProfile(File.ReadAllText(dlg.FileName));
+            var unknown = Registry.ImportShortcutProfile(File.ReadAllText(file));
             Log(unknown.Count == 0 ? "Profil de raccourcis importé." : "Profil importé ; commandes inconnues ignorées : " + string.Join(", ", unknown));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            MessageBox.Show(Owner, "Profil illisible : " + ex.Message, "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ui.Error("Profil illisible : " + ex.Message);
         }
     }
 
@@ -364,12 +364,12 @@ public sealed partial class MainViewModel
         if (exe == null) return;
         try
         {
-            WindowsIntegration.RegisterFileAssociation(exe);
-            MessageBox.Show(Owner, "Les fichiers .vcad s'ouvriront avec cette copie de VoltCAD.", "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Information);
+            Ui.RegisterFileAssociation(exe);
+            Ui.Info("Les fichiers .vcad s'ouvriront avec cette copie de VoltCAD.");
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {
-            MessageBox.Show(Owner, "Association impossible : " + ex.Message, "VoltCAD", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Ui.Warn("Association impossible : " + ex.Message);
         }
     }
 }

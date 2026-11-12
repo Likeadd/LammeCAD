@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <ProjectReference Include="..\..\src\VoltCAD.UI\VoltCAD.UI.csproj" />
+    <ProjectReference Include="..\..\src\VoltCAD.Domain\VoltCAD.Domain.csproj" />
+    <ProjectReference Include="..\..\src\VoltCAD.Application\VoltCAD.Application.csproj" />
+    <ProjectReference Include="..\..\src\VoltCAD.Infrastructure\VoltCAD.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\VoltCAD.Rendering\VoltCAD.Rendering.csproj" />
+  </ItemGroup>
+  <ItemGroup><Compile Include="../_shared/RealSymbols.cs" Link="RealSymbols.cs" /></ItemGroup>
+</Project>

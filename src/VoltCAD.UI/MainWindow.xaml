@@ -9,7 +9,7 @@
     <DockPanel>
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" />
         <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top"><ToolBar x:Name="MainToolBar" /></ToolBarTray>
-        <StatusBar DockPanel.Dock="Bottom">
+        <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom">
             <StatusBarItem><TextBlock Text="{Binding ActiveFolio.CursorText}" MinWidth="190" /></StatusBarItem>
             <Separator />
             <StatusBarItem><TextBlock Text="{Binding ActiveFolio.ToolName, StringFormat='Outil : {0}'}" MinWidth="150" /></StatusBarItem>
@@ -32,6 +32,8 @@
                     <ad:LayoutAnchorablePaneGroup DockWidth="270" Orientation="Vertical">
                         <ad:LayoutAnchorablePane>
                             <ad:LayoutAnchorable x:Name="ExplorerPane" Title="Explorateur de projet" ContentId="explorer" CanClose="False" CanHide="False">
+                                <TabControl x:Name="ExplorerTabs">
+                                <TabItem Header="Folios">
                                 <DockPanel x:Name="ExplorerRoot">
                                     <WrapPanel DockPanel.Dock="Top">
                                         <Button Content="Ajouter" Command="{Binding Cmd[folio.add]}" Margin="2" Padding="6,1" />
@@ -41,6 +43,22 @@
                                     </WrapPanel>
                                     <ListBox x:Name="FolioList" ItemsSource="{Binding Folios}" SelectedItem="{Binding ActiveFolio, Mode=TwoWay}" DisplayMemberPath="Title" />
                                 </DockPanel>
+                                </TabItem>
+                                <TabItem Header="Composants">
+                                    <TreeView x:Name="ComponentTree" ItemsSource="{Binding Components.Nodes}" MouseDoubleClick="ComponentTree_DoubleClick" ToolTip="Double-clic : aller au symbole">
+                                        <TreeView.ItemContainerStyle>
+                                            <Style TargetType="TreeViewItem">
+                                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                            </Style>
+                                        </TreeView.ItemContainerStyle>
+                                        <TreeView.ItemTemplate>
+                                            <HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}">
+                                                <TextBlock Text="{Binding Text}" />
+                                            </HierarchicalDataTemplate>
+                                        </TreeView.ItemTemplate>
+                                    </TreeView>
+                                </TabItem>
+                                </TabControl>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane>
@@ -73,7 +91,35 @@
                         </ad:LayoutDocumentPaneGroup>
                         <ad:LayoutAnchorablePane DockHeight="150">
                             <ad:LayoutAnchorable x:Name="ResultsPane" Title="Résultats" ContentId="results" CanClose="False" CanHide="False">
-                                <ListBox x:Name="ResultsList" ItemsSource="{Binding Results}" />
+                                <TabControl x:Name="ResultsTabs" TabStripPlacement="Bottom">
+                                    <TabItem Header="{Binding IssueSummary}">
+                                        <ListView x:Name="IssuesList" ItemsSource="{Binding Issues}" MouseDoubleClick="IssuesList_DoubleClick" ToolTip="Double-clic : aller à l'objet">
+                                            <ListView.View>
+                                                <GridView>
+                                                    <GridViewColumn Header="Type" DisplayMemberBinding="{Binding KindText}" Width="190" />
+                                                    <GridViewColumn Header="Sujet" DisplayMemberBinding="{Binding Subject}" Width="200" />
+                                                    <GridViewColumn Header="Folio" DisplayMemberBinding="{Binding FolioText}" Width="130" />
+                                                    <GridViewColumn Header="Détail" DisplayMemberBinding="{Binding Detail}" Width="260" />
+                                                </GridView>
+                                            </ListView.View>
+                                        </ListView>
+                                    </TabItem>
+                                    <TabItem Header="{Binding TagIssueSummary}">
+                                        <ListView x:Name="TagIssuesList" ItemsSource="{Binding TagIssues}" MouseDoubleClick="TagIssuesList_DoubleClick" ToolTip="Double-clic : aller au symbole">
+                                            <ListView.View>
+                                                <GridView>
+                                                    <GridViewColumn Header="Type" DisplayMemberBinding="{Binding KindText}" Width="190" />
+                                                    <GridViewColumn Header="Sujet" DisplayMemberBinding="{Binding Subject}" Width="200" />
+                                                    <GridViewColumn Header="Folio" DisplayMemberBinding="{Binding FolioText}" Width="130" />
+                                                    <GridViewColumn Header="Détail" DisplayMemberBinding="{Binding Detail}" Width="260" />
+                                                </GridView>
+                                            </ListView.View>
+                                        </ListView>
+                                    </TabItem>
+                                    <TabItem Header="Journal">
+                                        <ListBox x:Name="ResultsList" ItemsSource="{Binding Results}" />
+                                    </TabItem>
+                                </TabControl>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutPanel>

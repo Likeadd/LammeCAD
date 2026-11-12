@@ -4,13 +4,15 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Microsoft.Win32;
 using VoltCAD.Application;
 using VoltCAD.Application.Commands;
 using VoltCAD.Application.Documents;
+using VoltCAD.Application.Potentials;
 using VoltCAD.Application.Scene;
+using VoltCAD.Application.Tagging;
 using VoltCAD.Application.Tools;
 using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Symbols;
 using VoltCAD.Infrastructure.Libraries;
 using VoltCAD.Infrastructure.Locking;
 using VoltCAD.Infrastructure.Persistence;
@@ -20,40 +22,75 @@ using VoltCAD.Rendering;
 
 namespace VoltCAD.UI.ViewModels;
 
-/// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers.</summary>
+/// <summary>
+/// Dossiers et services de la fenêtre principale. Tous nuls = production (profil utilisateur, boîtes de dialogue WPF, minuterie d'autosave) ;
+/// les tests fournissent des dossiers temporaires, une doublure de <see cref="IUiServices"/> et désactivent minuterie et bibliothèque.
+/// </summary>
+public sealed record MainViewModelOptions
+{
+    public string? SettingsDirectory { get; init; }
+    public string? UiSettingsDirectory { get; init; }
+    public string? AutosaveDirectory { get; init; }
+    public string? LibraryDirectory { get; init; }
+    public IUiServices? Ui { get; init; }
+    public bool AutosaveTimer { get; init; } = true;
+    public bool LoadLibrary { get; init; } = true;
+    /// <summary>Anti-rebond du recalcul des renvois croisés (nul : 150 ms ; zéro : synchrone, pour les tests).</summary>
+    public TimeSpan? CrossRefDebounce { get; init; }
+}
+
+/// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers, anomalies.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private const string FileFilter = "Projet VoltCAD (*.vcad)|*.vcad";
-    private readonly AutosaveManager _autosave = new();
+    private readonly MainViewModelOptions _opt;
+    private readonly AutosaveManager _autosave;
     private readonly List<string> _order = new();
     private readonly HashSet<string> _sepBefore = new();
-    private readonly DispatcherTimer _autosaveTimer = new() { Interval = TimeSpan.FromSeconds(60) };
+    private readonly DispatcherTimer? _autosaveTimer;
     private string? _path;
     private ProjectFileLock? _lock;
     private bool _recovered;
     private bool _dark;
     private FolioViewModel? _active;
+    private string _issueSummary = "Anomalies (0)";
 
-    public MainViewModel()
+    public MainViewModel() : this(new MainViewModelOptions()) { }
+
+    public MainViewModel(MainViewModelOptions options)
     {
-        Settings = AppSettings.Load();
+        _opt = options;
+        Ui = options.Ui ?? new WpfUiServices();
+        _autosave = new AutosaveManager(options.AutosaveDirectory);
+        Settings = AppSettings.Load(options.SettingsDirectory);
+        UiPrefs = UiSettings.Load(options.UiSettingsDirectory);
+        _dark = UiPrefs.DarkTheme;
+        Options.Theme = _dark ? Theme.Dark : Theme.Light;
         Cmd = new CommandSet(Registry);
         Library = new LibraryViewModel();
         Properties = new PropertiesViewModel(this);
+        Components = new ComponentTreeViewModel(this);
         RegisterCommands();
+        RegisterTaggingCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
         SetDocument(ProjectDocument.CreateNew("Nouveau projet"), null, null, false);
-        _autosaveTimer.Tick += (_, _) => AutosaveNow();
-        _autosaveTimer.Start();
+        if (options.AutosaveTimer)
+        {
+            _autosaveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
+            _autosaveTimer.Tick += (_, _) => AutosaveNow();
+            _autosaveTimer.Start();
+        }
     }
 
     // ---------- état ----------
 
+    public IUiServices Ui { get; }
     public CommandRegistry Registry { get; } = new();
     public CommandSet Cmd { get; }
     public AppSettings Settings { get; }
+    public UiSettings UiPrefs { get; }
     public SwitchableCatalog Catalog { get; } = new();
     public RenderOptions Options { get; } = new();
     public LibraryViewModel Library { get; }
@@ -61,12 +98,20 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<FolioViewModel> Folios { get; } = new();
     public ObservableCollection<string> Results { get; } = new();
 
+    /// <summary>Anomalies du moteur de potentiels (panneau Résultats) ; double-clic = <see cref="NavigateTo(IssueRow)"/>.</summary>
+    public ObservableCollection<IssueRow> Issues { get; } = new();
+    public string IssueSummary { get => _issueSummary; private set => SetProperty(ref _issueSummary, value); }
+
     public ProjectDocument Doc { get; private set; } = null!;
     public SceneIndex Index { get; private set; } = null!;
     public Snapper Snapper { get; private set; } = null!;
+    public PotentialService Potentials { get; private set; } = null!;
 
-    /// <summary>Fenêtre propriétaire des boîtes de dialogue.</summary>
-    public Window? Owner { get; set; }
+    /// <summary>Chemin du projet courant, nul s'il n'a jamais été enregistré.</summary>
+    public string? CurrentPath => _path;
+
+    /// <summary>Fenêtre propriétaire des boîtes de dialogue (sans effet avec une doublure de <see cref="IUiServices"/>).</summary>
+    public Window? Owner { get => (Ui as WpfUiServices)?.Owner; set { if (Ui is WpfUiServices w) w.Owner = value; } }
 
     public event Action<FolioViewModel>? ActivateRequested;
     public event Action? ExitRequested;
@@ -102,7 +147,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void SaveSettings()
     {
-        try { Settings.Save(); }
+        try { Settings.Save(_opt.SettingsDirectory); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Préférences non enregistrées : " + ex.Message); }
     }
 
@@ -121,20 +166,61 @@ public sealed partial class MainViewModel : ObservableObject
         ActiveFolio = null;
         if (Doc != null) Doc.Changed -= OnDocChanged;
         Index?.Dispose();
+        if (Potentials != null) { Potentials.Updated -= OnPotentialsUpdated; Potentials.Dispose(); }
+        if (CrossRefs != null) { CrossRefs.Updated -= OnCrossRefsUpdated; CrossRefs.Dispose(); }
         _lock?.Dispose();
         Doc = doc; _path = path; _lock = lk; _recovered = recovered;
         Index = new SceneIndex(doc, Catalog);
         Snapper = new Snapper(doc, Index);
+        Potentials = new PotentialService(doc, Catalog);
+        Potentials.Updated += OnPotentialsUpdated;
+        Tagging = new TaggingService(doc, Catalog, Potentials);
+        CrossRefs = new CrossReferenceService(doc, Catalog, Potentials, _opt.CrossRefDebounce);
+        CrossRefs.Updated += OnCrossRefsUpdated;
         doc.Changed += OnDocChanged;
         SyncFolios();
+        RefreshIssues();
+        RefreshCrossRefs();
         Refresh();
     }
 
     private void OnDocChanged(object? sender, DocumentChangedEventArgs e)
     {
-        if (e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => (c.After ?? c.Before) is Folio)) SyncFolios();
+        bool folioChange = e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => (c.After ?? c.Before) is Folio);
+        if (folioChange) { SyncFolios(); RefreshIssues(); }
         Properties.Refresh();
         Refresh();
+    }
+
+    private void OnPotentialsUpdated(object? sender, EventArgs e)
+    {
+        RefreshIssues();
+        foreach (var f in Folios) f.RaiseRedraw();
+    }
+
+    /// <summary>Reconstruit la liste des anomalies et donne le résultat courant au rendu.</summary>
+    private void RefreshIssues()
+    {
+        var result = Potentials.Result;
+        Options.Potentials = result;
+        Issues.Clear();
+        foreach (var i in result.Issues) Issues.Add(IssueRow.From(i, Doc, Catalog));
+        IssueSummary = $"Anomalies ({Issues.Count})";
+    }
+
+    /// <summary>Navigation depuis le panneau Résultats : active le folio de l'entité, la sélectionne et la cadre. Faux si l'entité n'existe plus.</summary>
+    public bool NavigateTo(IssueRow row) => NavigateTo(row.Target);
+
+    /// <summary>Active le folio de l'entité, la sélectionne et la cadre. Faux si l'entité n'existe plus.</summary>
+    public bool NavigateTo(EntityId target)
+    {
+        if (Doc.Get<FolioEntity>(target) is not { } entity) return false;
+        var folio = Folios.FirstOrDefault(f => f.FolioId == entity.FolioId);
+        if (folio == null) return false;
+        ActiveFolio = folio;
+        folio.Selection.Set(new[] { entity.Id });
+        folio.ZoomToEntity(entity.Id);
+        return true;
     }
 
     private void SyncFolios()
@@ -152,9 +238,19 @@ public sealed partial class MainViewModel : ObservableObject
         else if (added != null) ActiveFolio = added;
     }
 
-    public string? PromptText(string label) => PromptWindow.Ask(Owner, "Texte", label);
+    public string? PromptText(string label) => Ui.PromptText("Texte", label);
 
     // ---------- bibliothèque ----------
+
+    /// <summary>Installe un nouveau contenu de catalogue : index spatial et potentiels sont recalculés (le cache local en dépend, ADR-0004).</summary>
+    public void UseCatalog(ISymbolCatalog catalog)
+    {
+        Catalog.Set(catalog);
+        Index.SetCatalog(Catalog);
+        Potentials.Recompute();
+        CrossRefs.Recompute();
+        foreach (var f in Folios) f.RaiseRedraw();
+    }
 
     public async Task LoadLibraryAsync()
     {
@@ -162,7 +258,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             var catalog = await Task.Run(() =>
             {
-                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoltCAD");
+                var dir = _opt.LibraryDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoltCAD");
                 Directory.CreateDirectory(dir);
                 var vlib = Path.Combine(dir, "library.vlib");
                 var assets = Path.Combine(AppContext.BaseDirectory, "assets");
@@ -172,10 +268,8 @@ public sealed partial class MainViewModel : ObservableObject
                 if (!File.Exists(vlib) || stale) LibraryBuilder.Build(assets, vlib);
                 return new SqliteSymbolCatalog(vlib);
             });
-            Catalog.Set(catalog);
-            Index.SetCatalog(Catalog);
+            UseCatalog(catalog);
             Library.SetCatalog(catalog);
-            foreach (var f in Folios) f.RaiseRedraw();
             Log($"Bibliothèque chargée : {catalog.Count} symboles.");
         }
         catch (Exception ex)
@@ -184,5 +278,4 @@ public sealed partial class MainViewModel : ObservableObject
             Log("Bibliothèque indisponible : " + ex.Message);
         }
     }
-
 }

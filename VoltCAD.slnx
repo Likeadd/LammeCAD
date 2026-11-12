@@ -11,5 +11,6 @@
     <Project Path="tests/VoltCAD.Domain.Tests/VoltCAD.Domain.Tests.csproj" />
     <Project Path="tests/VoltCAD.Infrastructure.Tests/VoltCAD.Infrastructure.Tests.csproj" />
     <Project Path="tests/VoltCAD.Rendering.Tests/VoltCAD.Rendering.Tests.csproj" />
+    <Project Path="tests/VoltCAD.UI.Tests/VoltCAD.UI.Tests.csproj" />
   </Folder>
 </Solution>

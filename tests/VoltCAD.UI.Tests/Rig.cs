@@ -1,0 +1,77 @@
+using VoltCAD.Application.Commands;
+using VoltCAD.UI;
+using VoltCAD.UI.ViewModels;
+
+namespace VoltCAD.UI.Tests;
+
+/// <summary>Doublure de <see cref="IUiServices"/> : réponses programmées, messages enregistrés ; aucune fenêtre n'est créée.</summary>
+public sealed class FakeUi : IUiServices
+{
+    public List<string> Messages { get; } = new();
+    public bool? YesNoCancel { get; set; } = true;
+    public bool YesNo { get; set; } = true;
+    public int Questions { get; private set; }
+    public string? OpenFile { get; set; }
+    public string? SaveFile { get; set; }
+    public string? Prompt { get; set; }
+    public string? ChosenCommand { get; set; }
+    public List<string[]> JumpLists { get; } = new();
+    public string? Association { get; private set; }
+    public bool AssociationFails { get; set; }
+    public int ShortcutEditors { get; private set; }
+    /// <summary>Simule la saisie dans la fenêtre des réglages de repérage ; nul = fenêtre annulée.</summary>
+    public Action<TagSettingsDraft>? TagSettingsEdit { get; set; }
+
+    public void Info(string text) => Messages.Add("info: " + text);
+    public void Warn(string text) => Messages.Add("warn: " + text);
+    public void Error(string text) => Messages.Add("error: " + text);
+    public bool? AskYesNoCancel(string text) { Questions++; return YesNoCancel; }
+    public bool AskYesNo(string text, bool warning = false) { Questions++; return YesNo; }
+    public string? PickOpenFile(string filter, string title) => OpenFile;
+    public string? PickSaveFile(string filter, string title, string defaultExt, string fileName) => SaveFile;
+    public string? PromptText(string title, string label, string initial = "") => Prompt;
+    public string? ChooseCommand(CommandRegistry registry) => ChosenCommand;
+    public void ShowShortcutsEditor(MainViewModel vm) => ShortcutEditors++;
+    public bool EditTagSettings(TagSettingsDraft draft) { if (TagSettingsEdit == null) return false; TagSettingsEdit(draft); return true; }
+    public void UpdateJumpList(IEnumerable<string> recent) => JumpLists.Add(recent.ToArray());
+    public void RegisterFileAssociation(string exePath)
+    {
+        if (AssociationFails) throw new UnauthorizedAccessException("refusé");
+        Association = exePath;
+    }
+}
+
+/// <summary>Dossiers temporaires (réglages, interface, autosave, projets) et fabrique de <see cref="MainViewModel"/> sans écran.</summary>
+public sealed class Rig : IDisposable
+{
+    private readonly List<MainViewModel> _vms = new();
+
+    public Rig()
+    {
+        Root = Path.Combine(Path.GetTempPath(), "voltcad-ui-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Root);
+    }
+
+    public string Root { get; }
+    public string Settings => Path.Combine(Root, "settings");
+    public string UiDir => Path.Combine(Root, "ui");
+    public string Autosave => Path.Combine(Root, "autosave");
+    public string Project(string name = "p.vcad") => Path.Combine(Root, name);
+
+    public MainViewModel Vm(FakeUi? ui = null)
+    {
+        var vm = new MainViewModel(new MainViewModelOptions
+        {
+            SettingsDirectory = Settings, UiSettingsDirectory = UiDir, AutosaveDirectory = Autosave, LibraryDirectory = Path.Combine(Root, "lib"),
+            Ui = ui ?? new FakeUi(), AutosaveTimer = false, LoadLibrary = false, CrossRefDebounce = TimeSpan.Zero,
+        });
+        _vms.Add(vm);
+        return vm;
+    }
+
+    public void Dispose()
+    {
+        foreach (var vm in _vms) vm.Shutdown();
+        try { Directory.Delete(Root, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+}

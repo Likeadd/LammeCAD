@@ -15,6 +15,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     private readonly MainViewModel _owner;
     private readonly SceneRenderer _renderer;
     private bool _needsFit = true;
+    private Rect2? _focus;
     private string _title = "";
     private int _number;
     private string _name = "";
@@ -30,7 +31,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Camera = new Camera();
         Selection = new Selection();
         Selection.Attach(owner.Doc);
-        Context = new ToolContext(owner.Doc, Selection, owner.Index, owner.Snapper, folio.Id) { PromptText = owner.PromptText };
+        Context = new ToolContext(owner.Doc, Selection, owner.Index, owner.Snapper, folio.Id) { PromptText = owner.PromptText, Tagging = owner.Tagging };
         _renderer = new SceneRenderer(owner.Doc, owner.Index);
         Camera.Changed += OnCamera;
         Selection.Changed += OnRedraw;
@@ -134,9 +135,26 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         if (_owner.Doc.Get<Folio>(FolioId) is { } f) Camera.Fit(new Rect2(0, 0, f.Width, f.Height), ViewWidth, ViewHeight);
     }
 
+    /// <summary>Cadre une entité (navigation depuis le panneau Résultats). Différé au prochain rendu si la vue n'a pas encore de taille.</summary>
+    public void ZoomToEntity(EntityId id)
+    {
+        var b = _owner.Index.BoundsOf(id);
+        if (b.IsEmpty) return;
+        _focus = b.Inflate(Math.Max(15, Math.Max(b.Width, b.Height)));
+        if (ViewWidth > 0 && ViewHeight > 0) ApplyFocus();
+    }
+
+    private void ApplyFocus()
+    {
+        if (_focus is { } r) Camera.Fit(r, ViewWidth, ViewHeight);
+        _focus = null;
+        _needsFit = false;
+    }
+
     public void Render(SKCanvas canvas, int w, int h)
     {
         ViewWidth = w; ViewHeight = h;
+        if (_focus != null && w > 0 && h > 0) ApplyFocus();
         if (_needsFit && w > 0 && h > 0) { _needsFit = false; ZoomExtents(); }
         _renderer.Render(canvas, w, h, FolioId, Camera, _owner.Options, Selection, Tool);
     }

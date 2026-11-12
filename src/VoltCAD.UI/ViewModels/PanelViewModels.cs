@@ -4,6 +4,7 @@ using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Tagging;
 using VoltCAD.Infrastructure.Libraries;
 
 namespace VoltCAD.UI.ViewModels;
@@ -111,6 +112,34 @@ public sealed class PropertiesViewModel : ObservableObject
             bool editable = p.SetMethod != null && !Fixed.Contains(p.Name) && IsEditable(p.PropertyType);
             var captured = e; var prop = p;
             Rows.Add(new PropertyRow(p.Name, text, editable ? s => Edit(captured, prop, s) : null));
+        }
+        if (e is SymbolInstance sym) AddComponentRows(sym);
+    }
+
+    /// <summary>Repère du composant (renommage propagé), verrou, fonction et localisation (IEC 81346) de l'équipement du symbole.</summary>
+    private void AddComponentRows(SymbolInstance sym)
+    {
+        var comp = sym.ComponentId is { } cid ? _main.Doc.Get<Component>(cid) : null;
+        string Attr(string key) =>
+            comp != null && comp.Attributes.TryGetValue(key, out var c) ? c
+            : sym.Attributes.TryGetValue(key, out var v) ? v : "";
+        bool locked = new[] { comp?.Attributes, sym.Attributes }.Any(a => a is { } m && m.TryGetValue(TagEngine.LockedAttribute, out var l)
+            && (l.Trim().Equals("true", StringComparison.OrdinalIgnoreCase) || l.Trim() == "1"));
+        Rows.Add(new PropertyRow("Repère du composant", _main.TagOf(sym), t => Apply("Repère du composant", () => _main.Tagging.RenameComponent(sym.Id, t))));
+        Rows.Add(new PropertyRow("Repère verrouillé", locked ? "true" : "false", t =>
+            Apply("Repère verrouillé", () => _main.Tagging.SetLocked(new[] { sym.Id }, bool.Parse(t.Trim().ToLowerInvariant())))));
+        Rows.Add(new PropertyRow("Fonction (IEC 81346)", Attr(TagEngine.FunctionAttribute), t => Apply("Fonction", () => _main.Tagging.SetAspect(sym.Id, TagEngine.FunctionAttribute, t))));
+        Rows.Add(new PropertyRow("Localisation (IEC 81346)", Attr(TagEngine.LocationAttribute), t => Apply("Localisation", () => _main.Tagging.SetAspect(sym.Id, TagEngine.LocationAttribute, t))));
+    }
+
+    private string? Apply(string name, Action action)
+    {
+        try { action(); return null; }
+        catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidOperationException)
+        {
+            _main.Log($"{name} : {ex.Message}");
+            Refresh();
+            return ex.Message;
         }
     }
 

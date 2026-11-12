@@ -56,7 +56,7 @@ public sealed class CommandRegistry
         if (!_cmds.ContainsKey(id)) throw new KeyNotFoundException(id);
         string? norm = Normalize(shortcut);
         var conflict = norm == null ? null : _cmds.Keys.FirstOrDefault(k => k != id && Normalize(ShortcutOf(k)) == norm);
-        _overrides[id] = norm ?? "";
+        _overrides[id] = norm == null ? "" : shortcut!.Trim();   // forme saisie conservée pour l'affichage ; la comparaison passe par Normalize
         Changed?.Invoke(this, EventArgs.Empty);
         return conflict;
     }
@@ -92,7 +92,7 @@ public sealed class CommandRegistry
         foreach (var (id, sc) in map)
         {
             if (!_cmds.ContainsKey(id)) { unknown.Add(id); continue; }
-            _overrides[id] = Normalize(sc) ?? "";
+            _overrides[id] = Normalize(sc) == null ? "" : sc.Trim();
         }
         Changed?.Invoke(this, EventArgs.Empty);
         return unknown;

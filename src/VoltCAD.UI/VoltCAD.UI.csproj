@@ -15,6 +15,7 @@
     <ProjectReference Include="..\VoltCAD.Application\VoltCAD.Application.csproj" />
     <ProjectReference Include="..\VoltCAD.Infrastructure\VoltCAD.Infrastructure.csproj" />
     <ProjectReference Include="..\VoltCAD.Rendering\VoltCAD.Rendering.csproj" />
+    <InternalsVisibleTo Include="VoltCAD.UI.Tests" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Dirkster.AvalonDock" />
     <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" />

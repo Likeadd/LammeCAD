@@ -92,7 +92,7 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Repérage automatique des fils | `wire.number.auto` | F-04 | à faire | |
+| Repérage automatique des fils | `wire.number.auto` | F-04 | fait | |
 | Repérage manuel d'un fil | `wire.number.manual` | F-04 | à faire | |
 | Créer un câble | `cable.create` | F-06 | à faire | |
 | Propriétés du câble | `cable.properties` | F-06 | à faire | |
@@ -168,7 +168,7 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Vérifier le projet | `check.project` | F-15 | à faire | |
-| Repérage automatique | `tag.auto` | F-05 | à faire | |
+| Repérage automatique | `tag.auto` | F-05 | fait | |
 | Renuméroter par feuille | `tag.renumber.sheet` | F-05 | à faire | |
 | Détecter les repères en double | `check.duplicate.tags` | F-15 | à faire | |
 | Calcul de chute de tension | `calc.voltage.drop` | F-11 | à faire | |

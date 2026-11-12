@@ -1,5 +1,6 @@
 using VoltCAD.Application.Documents;
 using VoltCAD.Application.Scene;
+using VoltCAD.Application.Tagging;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
@@ -43,6 +44,9 @@ public sealed class ToolContext
 
     /// <summary>Saisie de texte fournie par l'interface (outil Texte) ; nul = annulé.</summary>
     public Func<string, string?>? PromptText { get; set; }
+
+    /// <summary>Repérage automatique à l'insertion d'un symbole (même transaction) ; nul = désactivé.</summary>
+    public TaggingService? Tagging { get; set; }
 
     public event Action? Invalidated;
     public void Invalidate() => Invalidated?.Invoke();

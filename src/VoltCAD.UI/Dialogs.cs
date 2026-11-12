@@ -154,3 +154,68 @@ public sealed class ShortcutsWindow : Window
         _status.Text = conflict == null ? "" : $"Attention : « {gesture} » est aussi affecté à {conflict}.";
     }
 }
+
+/// <summary>Réglages de repérage : schéma des repères et des fils, fonction/localisation IEC 81346 du projet et du folio courant.</summary>
+public sealed class TagSettingsWindow : Window
+{
+    private readonly TagSettingsDraft _draft;
+    private readonly ComboBox _scheme = new() { ItemsSource = TagSettingsDraft.TagSchemeLabels, Margin = new Thickness(0, 2, 0, 8) };
+    private readonly ComboBox _wire = new() { ItemsSource = TagSettingsDraft.WireSchemeLabels, Margin = new Thickness(0, 2, 0, 8) };
+    private readonly TextBox _pf = new(), _pl = new(), _ff = new(), _fl = new();
+
+    public TagSettingsWindow(TagSettingsDraft draft)
+    {
+        _draft = draft;
+        Title = "Réglages de repérage";
+        SizeToContent = SizeToContent.WidthAndHeight;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        _scheme.SelectedIndex = (int)draft.TagScheme;
+        _wire.SelectedIndex = (int)draft.WireScheme;
+        _pf.Text = draft.ProjectFunction; _pl.Text = draft.ProjectLocation;
+        _ff.Text = draft.FolioFunction; _fl.Text = draft.FolioLocation;
+        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 0, 6, 0) };
+        ok.Click += (_, _) => { Commit(); DialogResult = true; };
+        var cancel = new Button { Content = "Annuler", IsCancel = true, MinWidth = 70 };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0), Children = { ok, cancel } };
+        var panel = new StackPanel
+        {
+            Margin = new Thickness(12), MinWidth = 380,
+            Children =
+            {
+                new TextBlock { Text = "Schéma de repérage des composants :" }, _scheme,
+                new TextBlock { Text = "Schéma de numérotation des fils :" }, _wire,
+                new TextBlock { Text = "IEC 81346 — projet : fonction (=) et localisation (+) par défaut", FontWeight = FontWeights.SemiBold },
+                Row("Fonction", _pf), Row("Localisation", _pl),
+            },
+        };
+        if (draft.FolioId != null)
+        {
+            panel.Children.Add(new TextBlock { Text = $"IEC 81346 — folio {draft.FolioName}", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 0) });
+            panel.Children.Add(Row("Fonction", _ff));
+            panel.Children.Add(Row("Localisation", _fl));
+        }
+        panel.Children.Add(buttons);
+        Content = panel;
+    }
+
+    private static Grid Row(string label, TextBox box)
+    {
+        var g = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        g.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+        Grid.SetColumn(box, 1);
+        g.Children.Add(box);
+        return g;
+    }
+
+    private void Commit()
+    {
+        _draft.TagScheme = (VoltCAD.Domain.Tagging.TagScheme)Math.Max(0, _scheme.SelectedIndex);
+        _draft.WireScheme = (VoltCAD.Domain.Tagging.WireNumberScheme)Math.Max(0, _wire.SelectedIndex);
+        _draft.ProjectFunction = _pf.Text; _draft.ProjectLocation = _pl.Text;
+        _draft.FolioFunction = _ff.Text; _draft.FolioLocation = _fl.Text;
+    }
+}

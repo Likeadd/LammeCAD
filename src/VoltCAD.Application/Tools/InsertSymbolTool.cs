@@ -69,10 +69,14 @@ public sealed class InsertSymbolTool : Tool
     public override void PointerDown(PointerInfo p)
     {
         PointerMove(p);
-        Commit("Insérer symbole", new SymbolInstance
+        var sym = new SymbolInstance
         {
             Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), SymbolKey = _key, Position = _pos, Rotation = _rot, Mirror = _mirror,
-        });
+        };
+        using var tx = C.Doc.Begin("Insérer symbole");
+        tx.Add(sym);
+        C.Tagging?.AutoTagInserted(sym.Id);   // même transaction : une seule étape d'annulation
+        tx.Commit();
         C.Invalidate();
     }
 
