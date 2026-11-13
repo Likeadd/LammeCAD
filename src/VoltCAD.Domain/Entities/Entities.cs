@@ -43,6 +43,8 @@ internal sealed class EntityIdConverter : JsonConverter<EntityId>
 [JsonDerivedType(typeof(PlcDevice), "plc")]
 [JsonDerivedType(typeof(IoModule), "ioModule")]
 [JsonDerivedType(typeof(IoPoint), "ioPoint")]
+[JsonDerivedType(typeof(Board), "board")]
+[JsonDerivedType(typeof(Circuit), "circuit")]
 public abstract record Entity
 {
     public required EntityId Id { get; init; }

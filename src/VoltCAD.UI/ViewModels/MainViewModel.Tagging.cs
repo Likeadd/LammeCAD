@@ -90,7 +90,12 @@ public sealed partial class MainViewModel
         Options.CrossRefs = CrossRefs.Current;
         Components.Rebuild(CrossRefs.Devices, Catalog);
         TagIssues.Clear();
-        foreach (var i in CrossRefs.Current.Issues) TagIssues.Add(TagIssueRow.From(i, CrossRefs.Devices, Doc));
+        foreach (var i in CrossRefs.Current.Issues)
+        {
+            var row = TagIssueRow.From(i, CrossRefs.Devices, Doc);
+            if (row.Target is { } t && VoltCAD.Application.Power.GeneratedContent.IsGenerated(Doc.Get(t))) continue; // calques gen.* : pas de double comptage
+            TagIssues.Add(row);
+        }
         TagIssueSummary = $"Repérage ({TagIssues.Count})";
         foreach (var f in Folios) f.RaiseRedraw();
     }

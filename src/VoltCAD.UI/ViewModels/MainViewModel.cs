@@ -35,6 +35,10 @@ public sealed record MainViewModelOptions
     public IUiServices? Ui { get; init; }
     public bool AutosaveTimer { get; init; } = true;
     public bool LoadLibrary { get; init; } = true;
+    /// <summary>Base d'articles : ouverture / proposition de la base de démonstration au démarrage (faux dans les tests).</summary>
+    public bool LoadArticles { get; init; } = true;
+    /// <summary>Dossier des JSON de la base de démonstration (nul : assets/articles à côté de l'exe).</summary>
+    public string? ArticleAssetsDirectory { get; init; }
     /// <summary>Anti-rebond du recalcul des renvois croisés (nul : 150 ms ; zéro : synchrone, pour les tests).</summary>
     public TimeSpan? CrossRefDebounce { get; init; }
 }
@@ -76,6 +80,8 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterTaggingCommands();
         RegisterElectricalCommands();
         RegisterExchangeCommands();
+        RegisterPowerCommands();
+        RegisterReportCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
@@ -137,6 +143,7 @@ public sealed partial class MainViewModel : ObservableObject
             _active = value;
             if (_active != null) _active.Selection.Changed += OnSelectionChanged;
             OnPropertyChanged();
+            if (Power != null) NotifyCalcBanner();
             Properties.Refresh();
             if (value != null) ActivateRequested?.Invoke(value);
         }
@@ -211,7 +218,8 @@ public sealed partial class MainViewModel : ObservableObject
         var result = Potentials.Result;
         Options.Potentials = result;
         Issues.Clear();
-        foreach (var i in result.Issues) Issues.Add(IssueRow.From(i, Doc, Catalog));
+        foreach (var i in result.Issues)
+            if (!VoltCAD.Application.Power.GeneratedContent.IsExcluded(Doc, i.Subject.Entity, i.FolioId)) Issues.Add(IssueRow.From(i, Doc, Catalog)); // calques gen.* : pas de double comptage
         IssueSummary = $"Anomalies ({Issues.Count})";
     }
 

@@ -295,6 +295,7 @@ public sealed partial class MainViewModel
     public void Startup(string? argPath)
     {
         if (_opt.LoadLibrary) _ = LoadLibraryAsync();
+        if (_opt.LoadArticles) StartArticleCatalog();
         UpdateJumpList();
         if (argPath != null) { Open(argPath); return; }
         var entry = _autosave.FindRecoverable().FirstOrDefault();

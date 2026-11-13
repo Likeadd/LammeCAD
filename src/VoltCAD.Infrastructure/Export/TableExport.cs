@@ -111,7 +111,7 @@ public static class TableExport
         return candidate;
     }
 
-    private static void AtomicWrite(string path, Action<string> write)
+    internal static void AtomicWrite(string path, Action<string> write)
     {
         var tmp = Path.ChangeExtension(path, "." + Guid.NewGuid().ToString("N") + Path.GetExtension(path)); // ClosedXML exige l'extension .xlsx
         try

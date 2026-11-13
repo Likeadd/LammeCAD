@@ -136,9 +136,11 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Cadre une entité (navigation depuis le panneau Résultats). Différé au prochain rendu si la vue n'a pas encore de taille.</summary>
-    public void ZoomToEntity(EntityId id)
+    public void ZoomToEntity(EntityId id) => ZoomToBounds(_owner.Index.BoundsOf(id));
+
+    /// <summary>Cadre un rectangle (navigation « Aller à »).</summary>
+    public void ZoomToBounds(Rect2 b)
     {
-        var b = _owner.Index.BoundsOf(id);
         if (b.IsEmpty) return;
         _focus = b.Inflate(Math.Max(15, Math.Max(b.Width, b.Height)));
         if (ViewWidth > 0 && ViewHeight > 0) ApplyFocus();

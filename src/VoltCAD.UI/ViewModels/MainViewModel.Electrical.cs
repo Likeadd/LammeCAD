@@ -62,6 +62,8 @@ public sealed partial class MainViewModel
         TerminalSvc = new TerminalService(Doc, Catalog, Potentials);
         CableSvc = new CableService(Doc, Catalog, Potentials);
         PlcSvc = new PlcService(Doc, Catalog, Potentials, PlcTemplates);
+        CreatePowerServices();
+        CreateReportServices();
         SelectedLogical = null;
         ConnectionRows.Clear();
         ElectricalIssues.Clear();
@@ -371,5 +373,6 @@ public sealed partial class MainViewModel
     private void OnElectricalDocChanged(DocumentChangedEventArgs e)
     {
         if (ElectricalTreesViewModel.Affects(Doc, e)) Trees.Rebuild();
+        OnPowerDocChanged(e);
     }
 }

@@ -36,6 +36,29 @@ public sealed class FakeUi : IUiServices
     public Func<PlcIoWizard, bool>? WizardEdit { get; set; }
     public bool RunPlcWizard(PlcIoWizard wizard) => WizardEdit?.Invoke(wizard) ?? false;
     public bool EditTagSettings(TagSettingsDraft draft) { if (TagSettingsEdit == null) return false; TagSettingsEdit(draft); return true; }
+    public int PowerWindows { get; private set; }
+    public void ShowPowerWindow(MainViewModel vm) => PowerWindows++;
+    public int ReportsWindows { get; private set; }
+    public int ExplorerWindows { get; private set; }
+    public int CatalogWindows { get; private set; }
+    public int GoToWindows { get; private set; }
+    public void ShowReportsWindow(MainViewModel vm) => ReportsWindows++;
+    public void ShowExplorerWindow(MainViewModel vm) => ExplorerWindows++;
+    public void ShowCatalogWindow(MainViewModel vm) => CatalogWindows++;
+    public void ShowGoToWindow(MainViewModel vm) => GoToWindows++;
+    /// <summary>Simule la saisie d'un formulaire (valeurs posées par libellé) ; nul = formulaire annulé.</summary>
+    public Action<IReadOnlyList<FormField>>? FormEdit { get; set; }
+    public bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate)
+    {
+        if (FormEdit == null) return false;
+        foreach (var f in fields) f.Text = f.Get();
+        FormEdit(fields);
+        foreach (var f in fields) f.Set(f.Text);
+        var error = validate();
+        if (error != null) { Messages.Add("form: " + error); return false; }
+        return true;
+    }
+    public static void Fill(IReadOnlyList<FormField> fields, string label, string value) => fields.Single(f => f.Label.StartsWith(label, StringComparison.Ordinal)).Text = value;
     public void UpdateJumpList(IEnumerable<string> recent) => JumpLists.Add(recent.ToArray());
     public void RegisterFileAssociation(string exePath)
     {
@@ -66,7 +89,7 @@ public sealed class Rig : IDisposable
         var vm = new MainViewModel(new MainViewModelOptions
         {
             SettingsDirectory = Settings, UiSettingsDirectory = UiDir, AutosaveDirectory = Autosave, LibraryDirectory = Path.Combine(Root, "lib"),
-            Ui = ui ?? new FakeUi(), AutosaveTimer = false, LoadLibrary = false, CrossRefDebounce = TimeSpan.Zero,
+            Ui = ui ?? new FakeUi(), AutosaveTimer = false, LoadLibrary = false, LoadArticles = false, ArticleAssetsDirectory = Path.Combine(Root, "assets-articles"), CrossRefDebounce = TimeSpan.Zero,
         });
         _vms.Add(vm);
         return vm;

@@ -1,0 +1,32 @@
+namespace VoltCAD.Domain.Reports;
+
+/// <summary>
+/// Neutralisation des cellules texte avant export tableur/CSV (injection de formules, CWE-1236). Fonction pure, appelée par tout
+/// exporteur de <see cref="ReportTable"/> (Infrastructure) pour chaque cellule, en-tête, titre, repère ou attribut écrit en texte.
+/// Règle : un texte dont le premier caractère non blanc est <c>= + - @</c> (ou leur forme pleine chasse), ou qui commence par
+/// une tabulation ou un retour chariot, reçoit le préfixe « ' » ; un nombre (<see cref="ReportValue.Number"/>) est écrit comme
+/// nombre et n'est pas modifié. Le texte n'est jamais tronqué ni autrement altéré.
+/// </summary>
+public static class SpreadsheetText
+{
+    public const char Prefix = '\'';
+
+    /// <summary>Vrai si <paramref name="text"/> serait interprété comme une formule par un tableur.</summary>
+    public static bool IsDangerous(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        if (text[0] is '\t' or '\r') return true;
+        foreach (var c in text)
+        {
+            if (c is ' ' or ' ' or '\n') continue;
+            return c is '=' or '+' or '-' or '@' or '＝' or '＋' or '－' or '＠' or '\t' or '\r';
+        }
+        return false;
+    }
+
+    /// <summary>Texte sûr pour une cellule texte : préfixe « ' » si <see cref="IsDangerous"/>, sinon inchangé (nul → « »).</summary>
+    public static string Neutralize(string? text) => IsDangerous(text) ? Prefix + text : text ?? "";
+
+    /// <summary>Cellule de rapport : un nombre garde son texte (écrit comme nombre par l'exporteur) ; un texte est neutralisé.</summary>
+    public static string Neutralize(ReportValue value) => value.Number != null ? value.Text : Neutralize(value.Text);
+}

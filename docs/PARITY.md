@@ -81,12 +81,12 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Affecter un repère | `component.tag.assign` | F-05 | à faire | |
 | Remplacer le composant | `component.replace` | F-09 | à faire | |
 | Pivoter le composant | `component.rotate` | F-05 | à faire | |
-| Rechercher un composant | `component.search` | F-09 | à faire | |
-| Lier au catalogue fabricant | `component.catalog.link` | F-09 | à faire | |
+| Rechercher un composant | `component.search` | F-09 | partiel | recherche dans l'explorateur de données ; ReportsUiTests.Explorer_lists_search_sort_and_open_rows_without_drawing |
+| Lier au catalogue fabricant | `component.catalog.link` | F-09 | partiel | `component.article.assign` (sélection, via plan en masse) ; manque : lien vers la fiche technique depuis la grille ; ReportsUiTests.Assign_article_to_the_selected_object_is_one_undo_step_with_warnings_and_cancel |
 | Modifier les attributs | `component.attribute.edit` | F-05 | à faire | |
 | Réinitialiser la numérotation | `component.number.reset` | F-05 | à faire | |
 | Ouvrir la fiche technique | `component.datasheet.open` | F-09 | à faire | |
-| Lister les composants du projet | `component.list` | F-09 | à faire | |
+| Lister les composants du projet | `component.list` | F-09 | partiel | explorateur de données (`window.data.explorer`), liste des composants ; ReportsUiTests.Explorer_lists_search_sort_and_open_rows_without_drawing |
 
 ## Fils/Câbles
 
@@ -137,16 +137,16 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Nomenclature (liste de matériel) | `report.bom` | F-08 | à faire | |
-| Liste des câbles | `report.cable.list` | F-08 | à faire | |
-| Liste des bornes | `report.terminal.list` | F-08 | à faire | |
-| Liste des entrées/sorties | `report.plc.io` | F-08 | à faire | |
-| Liste des fils | `report.wire.list` | F-08 | à faire | |
+| Nomenclature (liste de matériel) | `report.bom` | F-08 | partiel | nomenclature groupée, totaux, prix inconnu vide, comparaison (`report.bom.compare`) ; manque : édition visuelle des colonnes ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates, ReportsUiTests.Bom_compare_needs_a_reference_then_lists_added_removed_and_changed_lines |
+| Liste des câbles | `report.cable.list` | F-08 | partiel | modèle « câbles » via `report.run` (clé `cables`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
+| Liste des bornes | `report.terminal.list` | F-08 | partiel | modèle « bornes » via `report.run` (clé `terminals`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
+| Liste des entrées/sorties | `report.plc.io` | F-08 | partiel | modèle « E/S » via `report.run` (clé `io`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
+| Liste des fils | `report.wire.list` | F-08 | partiel | modèle « fils » via `report.run` (clé `wires`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
 | Créer un rapport personnalisé | `report.custom.create` | F-23 | à faire | |
-| Appliquer un modèle de rapport | `report.template.apply` | F-23 | à faire | |
-| Exporter vers tableur | `report.export.excel` | F-23 | à faire | |
-| Exporter en CSV | `report.export.csv` | F-23 | à faire | |
-| Index des feuilles | `report.sheet.index` | F-08 | à faire | |
+| Appliquer un modèle de rapport | `report.template.apply` | F-23 | partiel | `report.run` (11 modèles) et `report.definition.load` (voltcad-report/1) ; manque : création graphique de définitions ; ReportsUiTests.Report_definition_load_and_errors |
+| Exporter vers tableur | `report.export.excel` | F-23 | fait | `report.export` (.xlsx, anti-injection de formules) ; ReportsUiTests.Report_export_writes_the_file |
+| Exporter en CSV | `report.export.csv` | F-23 | fait | `report.export` (.csv) ; ReportsUiTests.Report_export_writes_the_file |
+| Index des feuilles | `report.sheet.index` | F-08 | partiel | modèle « folios » ; insertion en folios `report.insert` (avertissement de régénération, une étape d'annulation) ; ReportsUiTests.Report_insert_warns_about_hand_written_text_is_one_undo_step_and_idempotent |
 
 ## Implantation
 
@@ -171,12 +171,32 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Repérage automatique | `tag.auto` | F-05 | fait | |
 | Renuméroter par feuille | `tag.renumber.sheet` | F-05 | à faire | |
 | Détecter les repères en double | `check.duplicate.tags` | F-15 | à faire | |
-| Calcul de chute de tension | `calc.voltage.drop` | F-11 | à faire | |
-| Dimensionnement de câble | `calc.cable.sizing` | F-11 | à faire | |
-| Dimensionnement de disjoncteur | `calc.breaker.sizing` | F-11 | à faire | |
-| Équilibrage des charges | `calc.load.balance` | F-11 | à faire | |
-| Mettre à jour la bibliothèque | `library.update` | F-09 | à faire | |
+| Calcul de chute de tension | `calc.voltage.drop` | F-11 | partiel | via `power.calc` (indicatif, à valider) ; PowerServiceTests.Calculation_without_network_data_is_not_evaluable_with_a_reason_and_default_assumptions_are_traced |
+| Dimensionnement de câble | `calc.cable.sizing` | F-11 | partiel | via `power.calc` (indicatif, à valider) ; PowerServiceTests.Calculation_with_network_data_runs_every_engine |
+| Dimensionnement de disjoncteur | `calc.breaker.sizing` | F-11 | partiel | via `power.calc` (Icc réseau à saisir : `power.calc.settings`) ; PowerServiceTests.Calculation_with_network_data_runs_every_engine |
+| Équilibrage des charges | `calc.load.balance` | F-11 | partiel | commande `power.balance` (aperçu puis application, une étape d'annulation) ; PowerUiTests.Acceptance_P7_board_circuits_balance_calc_single_line_with_banner_and_full_undo_redo |
+| Mettre à jour la bibliothèque | `library.update` | F-09 | partiel | mise à jour des références du projet depuis le catalogue d'articles (aperçu puis application, plan périmé refusé) ; la bibliothèque de symboles n'est pas concernée ; ReportsUiTests.Library_update_previews_then_applies_in_one_undo_step |
 | Réparer le projet | `project.repair` | F-23 | à faire | |
+
+## Tableaux, circuits et unifilaire (F-10, F-11)
+
+Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par une personne compétente ») : le bandeau d'avertissement est permanent sur tout écran et tout export affichant un résultat. Les ids ci-dessous sont les ids du registre (menu « Tableaux et circuits »).
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Fenêtre tableaux et circuits | `power.boards` | F-10 | partiel | grille, bilan par tableau, anomalies, calcul par circuit ; fenêtre WPF non exercée à l'écran ; PowerUiTests.Acceptance_P7_board_circuits_balance_calc_single_line_with_banner_and_full_undo_redo |
+| Nouveau tableau | `power.board.new` | F-10 | fait | PowerUiTests.Forms_convert_french_numbers_and_refuse_invalid_input_with_a_french_message_and_write_nothing |
+| Modifier le tableau | `power.board.edit` | F-10 | fait | PowerServiceTests.Board_and_circuit_crud_is_one_undo_step_each_with_exact_undo |
+| Supprimer le tableau (circuits et pages d'unifilaire) | `power.board.delete` | F-10 | fait | PowerServiceTests.Removing_a_board_removes_its_circuits_and_generated_pages_in_the_same_step_and_spares_other_boards_and_user_folios |
+| Nouveau circuit | `power.circuit.new` | F-10 | fait | PowerUiTests.Acceptance_P7_board_circuits_balance_calc_single_line_with_banner_and_full_undo_redo |
+| Modifier le circuit | `power.circuit.edit` | F-10 | fait | PowerServiceTests.Board_and_circuit_crud_is_one_undo_step_each_with_exact_undo |
+| Supprimer le circuit | `power.circuit.delete` | F-10 | fait | PowerServiceTests.Board_and_circuit_crud_is_one_undo_step_each_with_exact_undo |
+| Équilibrer les phases | `power.balance` | F-10 | fait | PowerServiceTests.Phase_plan_applies_in_one_transaction_is_idempotent_and_previewed_without_writing |
+| Données de réseau pour les calculs | `power.calc.settings` | F-11 | partiel | session seulement (non enregistré dans le projet) ; PowerUiTests.Calc_settings_drive_the_calculation_and_provisional_current_is_flagged |
+| Calculer les circuits (indicatif) | `power.calc` | F-11 | partiel | PowerServiceTests.Engine_validation_exceptions_become_french_refused_lines_never_a_crash |
+| Générer l'unifilaire du tableau | `sld.generate` | F-10 | fait | PowerServiceTests.Single_line_generation_is_one_step_idempotent_and_never_touches_user_folios ; SingleLineRenderTests |
+| Exporter le bilan et la note de calcul (Excel, PDF) | `power.export` | F-10 | fait | PowerExportTests ; PowerUiTests.Export_writes_excel_and_pdf_with_the_disclaimer_and_reports_refused_paths_without_crashing |
+| Synoptique multi-tableaux | `sld.synoptic.generate` | F-10 | à faire | modèle prêt (`SupplyCircuit`), générateur de folio à faire |
 
 ## Environnement
 
@@ -197,8 +217,8 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Explorateur de données | `window.data.explorer` | F-20 | à faire | |
-| Aller à un élément | `window.goto` | F-20 | à faire | |
+| Explorateur de données | `window.data.explorer` | F-20 | fait | listes, recherche, tri, double-clic, modification en masse avec aperçu ; ReportsUiTests.Bulk_edit_preview_apply_is_one_undo_step_and_reserved_fields_are_refused, ReportsUiTests.Bulk_edit_stale_plan_says_recalculate_and_changes_nothing |
+| Aller à un élément | `window.goto` | F-20 | fait | Ctrl+G ; ReportsUiTests.GoTo_resolves_folio_numbers_shows_a_list_and_centres_the_view |
 | Enregistrer l'espace de travail | `window.workspace.save` | F-20 | à faire | |
 | Charger un espace de travail | `window.workspace.load` | F-20 | à faire | |
 | Mosaïque des fenêtres | `window.tile` | F-17 | à faire | |

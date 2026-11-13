@@ -9,6 +9,9 @@
     <DockPanel>
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" />
         <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top"><ToolBar x:Name="MainToolBar" /></ToolBarTray>
+        <Border x:Name="CalcBanner" DockPanel.Dock="Top" Background="#FFF3CD" BorderBrush="Goldenrod" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding CalcBannerVisibility}">
+            <TextBlock Text="{Binding CalcBannerText}" Foreground="Black" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </Border>
         <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom">
             <StatusBarItem><TextBlock Text="{Binding ActiveFolio.CursorText}" MinWidth="190" /></StatusBarItem>
             <Separator />

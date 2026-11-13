@@ -11,6 +11,10 @@ public sealed class AppSettings
 
     public List<string> RecentProjects { get; set; } = new();
 
+    /// <summary>Base d'articles courante (.vlib) et refus de la base de démonstration (ne plus la proposer).</summary>
+    public string ArticleCatalogPath { get; set; } = "";
+    public bool ArticleDemoDeclined { get; set; }
+
     /// <summary>Identifiant de commande vers raccourci (ex. <c>file.save</c> vers <c>Ctrl+S</c>).</summary>
     public Dictionary<string, string> ShortcutOverrides { get; set; } = new();
 
