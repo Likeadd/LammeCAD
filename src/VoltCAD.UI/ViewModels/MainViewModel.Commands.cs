@@ -135,8 +135,11 @@ public sealed partial class MainViewModel
 
     private void DeleteSelection()
     {
+        var ids = ActiveFolio!.Selection.Ids.ToList();
+        var layoutIds = ids.Where(i => Doc.Get(i) is LayoutItem or LayoutDimension).ToList();   // éléments d'implantation : liens vers un rail supprimé remis à nul
         using var tx = Doc.Begin("Supprimer");
-        foreach (var id in ActiveFolio!.Selection.Ids.ToList())
+        if (layoutIds.Count > 0) LayoutCmds.DeleteItems(layoutIds);
+        foreach (var id in ids.Except(layoutIds))
             if (Doc.Contains(id)) tx.Remove(id);
         tx.Commit();
     }

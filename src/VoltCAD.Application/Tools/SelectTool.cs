@@ -1,5 +1,6 @@
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
+using VoltCAD.Application.Layout;
 using VoltCAD.Domain.Geometry;
 
 namespace VoltCAD.Application.Tools;
@@ -72,6 +73,7 @@ public sealed class SelectTool : Tool
             using var tx = C.Doc.Begin("Déplacer");
             foreach (var id in C.Selection.Ids.ToList())
                 if (C.Doc.Get(id) is FolioEntity e && e.FolioId == C.FolioId) tx.Update(e.Translate(_delta));
+            MoveLayout(_delta);
             foreach (var w in rubber) tx.Update(w);
             tx.Commit();
         }
@@ -97,6 +99,27 @@ public sealed class SelectTool : Tool
         _delta = default;
         _rubber = new();
         C.Invalidate();
+    }
+
+    // ---------- implantation d'armoire ----------
+
+    /// <summary>
+    /// Éléments et cotes d'implantation sélectionnés : le déplacement papier est converti en mm de face (× n, échelle de la vue qui
+    /// porte la zone) ; chaque échelle donne un déplacement de <see cref="LayoutCommands"/> (fusionné dans la transaction courante).
+    /// Éléments et cotes dont la vue est aussi sélectionnée : ignorés (la translation de la vue les déplace déjà à l'écran ; un geste = un déplacement).
+    /// </summary>
+    private void MoveLayout(Vector2 paper)
+    {
+        if (C.Layout == null) return;
+        var byScale = new SortedDictionary<int, List<EntityId>>();
+        foreach (var id in C.Selection.Ids)
+        {
+            if (C.Doc.Get(id) is not (LayoutItem or LayoutDimension) || C.Index.LayoutViewOf(C.FolioId, id) is not { } view) continue;
+            if (C.Selection.Contains(view.Id)) continue;   // la vue sélectionnée se translate (papier) : son contenu suit, les mm de face ne changent pas
+            if (!byScale.TryGetValue(view.ScaleDenominator, out var list)) byScale[view.ScaleDenominator] = list = new List<EntityId>();
+            list.Add(id);
+        }
+        foreach (var (n, ids) in byScale) C.Layout.Move(ids, new Vector2(paper.X * n, paper.Y * n), reattach: true);
     }
 
     // ---------- retenue de câblage ----------
@@ -173,6 +196,13 @@ public sealed class SelectTool : Tool
             var list = new List<PreviewShape>();
             foreach (var id in C.Selection.Ids)
             {
+                if (C.Doc.Get(id) is LayoutItem or LayoutDimension)
+                {
+                    if (C.Index.LayoutViewOf(C.FolioId, id) is { } owner && C.Selection.Contains(owner.Id)) continue;
+                    var lb = C.Index.BoundsIn(C.FolioId, id);
+                    if (!lb.IsEmpty) list.Add(new PreviewShape(ShapeKind.Rect, ValueList.Of(new Point2(lb.X + _delta.X, lb.Y + _delta.Y), new Point2(lb.Right + _delta.X, lb.Bottom + _delta.Y)), Dashed: true));
+                    continue;
+                }
                 if (C.Doc.Get(id) is not FolioEntity e) continue;
                 switch (e)
                 {

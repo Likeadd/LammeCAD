@@ -1,0 +1,92 @@
+using VoltCAD.Application.Documents;
+using VoltCAD.Domain.Articles;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Layout;
+using VoltCAD.Domain.Symbols;
+
+namespace VoltCAD.Application.Layout;
+
+/// <summary>
+/// Implantation d'armoire en lecture (F-12) : contexte, contrôles, liste d'implantation et liste « À placer » du document courant.
+/// Les résultats sont mis en cache par révision du document et du catalogue d'articles ; pendant une transaction ouverte, rien n'est
+/// mis en cache (l'état courant n'est pas validé). Les contrôles sont géométriques sur des seuils saisis : ni IEC 61439 ni distance d'isolement.
+/// </summary>
+public sealed class LayoutService
+{
+    private readonly ProjectDocument _doc;
+    private readonly Func<ISymbolCatalog> _symbols;
+    private readonly Func<IArticleCatalog?> _articles;
+    private int _catalogRevision;
+    private (int Doc, int Catalog, IArticleCatalog? Articles, ISymbolCatalog Symbols)? _key;
+    private LayoutContext? _context;
+    private LayoutReport? _report;
+    private LayoutTable? _table;
+    private IReadOnlyList<LayoutPlaceable>? _toPlace;
+
+    public LayoutService(ProjectDocument doc, ISymbolCatalog symbols, Func<IArticleCatalog?>? articles = null)
+        : this(doc, () => symbols, articles) { }
+
+    public LayoutService(ProjectDocument doc, Func<ISymbolCatalog> symbols, Func<IArticleCatalog?>? articles = null)
+    {
+        _doc = doc;
+        _symbols = symbols;
+        _articles = articles ?? (() => null);
+    }
+
+    /// <summary>Levé quand le catalogue d'articles a changé (les emprises sont recalculées sans transaction : rien n'est persisté).</summary>
+    public event EventHandler? Invalidated;
+
+    public const string Disclaimer = LayoutReport.Disclaimer;
+
+    /// <summary>À appeler quand le contenu du catalogue d'articles a changé (changement de référence détecté automatiquement).</summary>
+    public void InvalidateCatalog()
+    {
+        _catalogRevision++;
+        Invalidated?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Ensure()
+    {
+        var articles = _articles();
+        var symbols = _symbols();
+        var key = (_doc.Revision, _catalogRevision, articles, symbols);
+        if (!_doc.InTransaction && _key.HasValue && _key.Value.Equals(key) && _context != null) return;
+        _context = LayoutContext.Create(_doc.Entities.ToList(), symbols, articles ?? new InMemoryArticleCatalog());
+        _report = null; _table = null; _toPlace = null;
+        _key = _doc.InTransaction ? null : key;
+    }
+
+    /// <summary>Instantané indexé de l'état courant.</summary>
+    public LayoutContext Context { get { Ensure(); return _context!; } }
+
+    /// <summary>Anomalies de toutes les armoires.</summary>
+    public LayoutReport Report { get { Ensure(); return _report ??= LayoutChecker.Check(_context!); } }
+
+    /// <summary>Anomalies d'une armoire (contrôle à la demande, non mis en cache).</summary>
+    public LayoutReport ReportFor(EntityId enclosure) => LayoutChecker.Check(Context, enclosure);
+
+    /// <summary>Liste d'implantation de toutes les armoires.</summary>
+    public LayoutTable Table { get { Ensure(); return _table ??= LayoutTable.Build(_context!, Report); } }
+
+    public LayoutTable TableFor(EntityId enclosure) => LayoutTable.Build(Context, Report, enclosure);
+
+    public IReadOnlyList<Enclosure> Enclosures => Context.Enclosures;
+
+    /// <summary>
+    /// Liste « À placer » : équipements, borniers et automates non placés dans une armoire ; ceux dont la localisation vaut celle d'une
+    /// armoire (anomalie <see cref="LayoutIssueKind.Unplaced"/>) d'abord, puis les autres ; chaque groupe trié par repère naturel.
+    /// </summary>
+    public IReadOnlyList<LayoutPlaceable> ToPlace
+    {
+        get
+        {
+            Ensure();
+            if (_toPlace != null) return _toPlace;
+            var ctx = _context!;
+            var placed = ctx.Items.Where(i => !i.IsOwn && i.Error() == null).Select(i => ctx.Target(i).DeviceId).Where(d => d != null).Select(d => d!.Value).ToHashSet();
+            var unplaced = Report.Issues.Where(i => i.Kind == LayoutIssueKind.Unplaced).Select(i => i.Subject).ToHashSet();
+            var rest = ctx.Placeables.Where(p => !placed.Contains(p.DeviceId)).ToList();
+            return _toPlace = rest.Where(p => unplaced.Contains(p.DeviceId)).Concat(rest.Where(p => !unplaced.Contains(p.DeviceId))).ToList().AsReadOnly();
+        }
+    }
+}

@@ -45,6 +45,10 @@ internal sealed class EntityIdConverter : JsonConverter<EntityId>
 [JsonDerivedType(typeof(IoPoint), "ioPoint")]
 [JsonDerivedType(typeof(Board), "board")]
 [JsonDerivedType(typeof(Circuit), "circuit")]
+[JsonDerivedType(typeof(Enclosure), "enclosure")]
+[JsonDerivedType(typeof(LayoutItem), "layoutItem")]
+[JsonDerivedType(typeof(LayoutView), "layoutView")]
+[JsonDerivedType(typeof(LayoutDimension), "layoutDimension")]
 public abstract record Entity
 {
     public required EntityId Id { get; init; }

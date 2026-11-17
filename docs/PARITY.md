@@ -152,16 +152,25 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Placer une armoire | `layout.panel.place` | F-12 | à faire | |
-| Placer un composant en implantation | `layout.component.place` | F-12 | à faire | |
-| Ajouter une cote | `layout.dimension.add` | F-12 | à faire | |
-| Ajouter un rail DIN | `layout.rail.add` | F-12 | à faire | |
-| Créer une zone | `layout.zone.create` | F-12 | à faire | |
+| Placer une armoire | `layout.panel.place` | F-12 | fait | `LayoutUiTests.Acceptance_F12_enclosure_K1_on_a_rail_move_rail_undo_check_export` |
+| Modifier l'armoire | `layout.panel.edit` | F-12 | fait | `LayoutUiTests.Enclosure_form_has_no_default_dimension_and_is_prefilled_with_the_last_enclosure` |
+| Supprimer l'armoire (cascade) | `layout.panel.delete` | F-12 | fait | `LayoutCommandsTests.DeleteEnclosure_cascades_and_undo_restores_exactly` |
+| Placer un composant en implantation | `layout.component.place` | F-12 | fait | `LayoutUiTests.Acceptance_F12_enclosure_K1_on_a_rail_move_rail_undo_check_export` |
+| Ajouter une cote | `layout.dimension.add` | F-12 | fait | `LayoutUiTests.Commands_with_explicit_parameters_are_one_undo_step_each` |
+| Ajouter un rail DIN | `layout.rail.add` | F-12 | fait | `LayoutUiTests.Acceptance_F12_enclosure_K1_on_a_rail_move_rail_undo_check_export` |
+| Ajouter une goulotte | `layout.duct.add` | F-12 | fait | `LayoutCommandsTests.AddRail_Duct_Accessory_take_their_dimensions_from_the_caller` |
+| Ajouter un accessoire | `layout.accessory.add` | F-12 | fait | `LayoutCommandsTests.AddRail_Duct_Accessory_take_their_dimensions_from_the_caller` |
+| Pivoter un élément (quart de tour) | `layout.item.rotate` | F-12 | fait | `LayoutUiTests.Commands_with_explicit_parameters_are_one_undo_step_each` |
+| Poser un élément sur un rail | `layout.item.mount` | F-12 | fait | `LayoutUiTests.Commands_with_explicit_parameters_are_one_undo_step_each` |
+| Supprimer un élément d'implantation | `layout.item.delete` | F-12 | fait | `LayoutCommandsTests.DeleteItems_clears_the_links_to_a_deleted_rail_in_the_same_transaction` |
+| Contrôler l'implantation (géométrique, indicatif) | `layout.check` | F-12 | fait | `LayoutCheckerTests.G2_eight_hand_placed_devices_give_exactly_the_expected_issues` |
+| Exporter la liste d'implantation (Excel, CSV, PDF, PNG) | `layout.export` | F-12 | fait | `LayoutExportTests.G6_excel_has_headers_rows_cells_and_the_disclaimer_as_last_row` |
+| Créer une zone | `layout.zone.create` | F-12 | à faire | hors P8 (voir PROGRESS.md) |
 | Disposition automatique | `layout.auto.arrange` | F-22 | à faire | |
-| Contrôle des distances d'isolement | `layout.clearance.check` | F-22 | à faire | |
-| Synchroniser avec la nomenclature | `layout.bom.sync` | F-22 | à faire | |
+| Contrôle des distances d'isolement | `layout.clearance.check` | F-22 | à faire | hors P8 : le contrôle P8 est géométrique sur seuils saisis, sans valeur normative |
+| Synchroniser avec la nomenclature | `layout.bom.sync` | F-22 | partiel | P8 livre la liste « À placer » et l'anomalie `Unplaced` : `LayoutCommandsTests.ToPlace_lists_unplaced_targets_first_then_the_other_unplaced_by_natural_tag` |
 | Exporter le plan d'implantation (DXF) | `layout.export.dxf` | F-22 | à faire | |
-| Afficher / masquer la grille d'implantation | `layout.grid.toggle` | F-12 | à faire | |
+| Afficher / masquer la grille d'implantation | `layout.grid.toggle` | F-12 | fait | `LayoutUiTests.Tools_are_refused_on_a_folio_without_enclosure_view_and_the_grid_toggle_works` |
 
 ## Outils
 

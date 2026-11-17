@@ -1,5 +1,6 @@
 using VoltCAD.Domain.Articles;
 using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Layout;
 using VoltCAD.Domain.Symbols;
 using VoltCAD.Domain.Tagging;
 using VoltCAD.Domain.Terminals;
@@ -68,11 +69,24 @@ public static class BomBuilder
         return Occurrences(new ReportContext(entities, symbols, articles, null, null)).AsReadOnly();
     }
 
+    /// <summary>Texte de référence d'une borne : sa référence, sinon (repli) l'attribut article du premier symbole lié qui en porte un.</summary>
+    internal static string? TerminalArticleText(ReportContext ctx, Terminal t) =>
+        t.ArticleRef is { } r && r.Trim().Length > 0 ? r
+        : t.Levels.Select(l => l?.Symbol is { } sl ? ctx.All.GetValueOrDefault(sl.Symbol) as SymbolInstance : null)
+            .Select(s => s == null ? null : ProjectArticleRefs.Read(s)).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+
+    /// <summary>
+    /// Règle unique de métrage (nomenclature ET liste d'implantation) : longueur en mètres arrondie au millimètre (arrondi bancaire, comme
+    /// pour les câbles depuis P6) ; longueur non finie, ≤ 0 ou &gt; <see cref="MaxCableLength"/> → 0. La quantité d'une entrée = n × ce métrage.
+    /// </summary>
+    public static decimal MetreQuantity(double metres) =>
+        double.IsFinite(metres) && metres > 0 && metres <= MaxCableLength ? Math.Round((decimal)metres, 3) : 0m;
+
     /// <summary>Occurrences, triées par (Id de source, clé, accessoire, référence) : ordre indépendant de l'entrée.</summary>
     internal static List<BomOccurrence> Occurrences(ReportContext ctx)
     {
         var list = new List<BomOccurrence>();
-        void Add(EntityId src, string tag, IEnumerable<ArticleRefEntry> entries, string folio, string location, string section, double? length = null)
+        void Add(EntityId src, string tag, IEnumerable<ArticleRefEntry> entries, string folio, string location, string section, double? length = null, bool own = false)
         // length : longueur du câble (article au mètre : quantité = n × longueur arrondie au mm ; longueur non finie ou négative → 0 ;
         // > MaxCableLength → occurrence en erreur)
         {
@@ -83,8 +97,10 @@ public static class BomBuilder
                 decimal q = x.Quantity;
                 if (length is { } l && a?.Unit == ArticleUnit.Meter)
                 {
-                    if (l > MaxCableLength) error = $"longueur de câble hors bornes : {l.ToString("G", System.Globalization.CultureInfo.InvariantCulture)}";
-                    q *= double.IsFinite(l) && l > 0 && l <= MaxCableLength ? Math.Round((decimal)l, 3) : 0m;
+                    var what = own ? "d'élément d'implantation" : "de câble";
+                    if (l > MaxCableLength) error = $"longueur {what} hors bornes : {l.ToString("G", System.Globalization.CultureInfo.InvariantCulture)}";
+                    else if (own && !(double.IsFinite(l) && l > 0)) error = $"longueur {what} non valide : {l.ToString("G", System.Globalization.CultureInfo.InvariantCulture)}";
+                    q *= MetreQuantity(l);
                 }
                 list.Add(new BomOccurrence(src, tag.Trim(), x.Reference, q, false, folio, location, section) { Error = error });
                 if (a == null) continue;
@@ -109,8 +125,7 @@ public static class BomBuilder
             .Select(l => l.Symbol!.Symbol).ToHashSet();
         // Borne : sa référence, sinon (repli) l'attribut article du premier symbole lié qui en porte un.
         SymbolInstance? Linked(TerminalLevel? l) => l?.Symbol is { } sl ? ctx.All.GetValueOrDefault(sl.Symbol) as SymbolInstance : null;
-        string? TerminalRef(Terminal t) => t.ArticleRef is { } r && r.Trim().Length > 0 ? r
-            : t.Levels.Select(Linked).Select(s => s == null ? null : ProjectArticleRefs.Read(s)).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+        string? TerminalRef(Terminal t) => TerminalArticleText(ctx, t);
         SymbolInstance? Drawn(Terminal t) => t.Levels.Select(Linked).FirstOrDefault(s => s != null);
         foreach (var s in ctx.All.Values.OfType<SymbolInstance>())
             if (ctx.Symbols.Find(s.SymbolKey) is { } def && !DeviceModel.IsDeviceRole(def.Role) && !terminalSymbols.Contains(s.Id))
@@ -137,6 +152,18 @@ public static class BomBuilder
         {
             var (sec, loc) = ctx.Aspects(c.Attributes, null, c.Tag, null);
             Add(c.Id, c.Tag, Parse(c.Reference), "", loc, sec, c.Length);
+        }
+        // Implantation (P8) : l'armoire et les éléments propres (rail, goulotte, accessoire) ; un élément ciblé ne produit rien (sa cible est déjà comptée).
+        foreach (var enc in ctx.All.Values.OfType<Enclosure>())
+        {
+            var loc = LayoutText.NormalizeLocation(enc.Location);
+            Add(enc.Id, loc.Length > 0 ? "+" + loc : "", Parse(enc.ArticleRef), "", loc, "");
+        }
+        foreach (var li in ctx.All.Values.OfType<LayoutItem>())
+        {
+            if (li.Target != null) continue;
+            var loc = ctx.All.GetValueOrDefault(li.EnclosureId) is Enclosure en ? LayoutText.NormalizeLocation(en.Location) : "";
+            Add(li.Id, li.Label ?? "", Parse(li.ArticleRef), "", loc, "", (li.Size?.Width ?? 0) / 1000.0, own: true);
         }
         foreach (var p in ctx.All.Values.OfType<PlcDevice>())
         {

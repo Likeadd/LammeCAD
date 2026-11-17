@@ -29,6 +29,8 @@ public interface IUiServices
     bool RunPlcWizard(VoltCAD.Application.Plc.PlcIoWizard wizard);
     /// <summary>Fenêtre « Tableaux et circuits » (non modale).</summary>
     void ShowPowerWindow(MainViewModel vm);
+    /// <summary>Fenêtre d'implantation d'armoire : liste « À placer », liste d'implantation, anomalies et exports (non modale).</summary>
+    void ShowLayoutWindow(MainViewModel vm);
     void ShowReportsWindow(MainViewModel vm);
     void ShowExplorerWindow(MainViewModel vm);
     void ShowCatalogWindow(MainViewModel vm);
@@ -91,6 +93,7 @@ public sealed class WpfUiServices : IUiServices
         w.Show();
     }
 
+    public void ShowLayoutWindow(MainViewModel vm) => new LayoutWindow(vm) { Owner = Owner }.Show();
     public void ShowReportsWindow(MainViewModel vm) => new ReportsWindow(vm) { Owner = Owner }.Show();
     public void ShowExplorerWindow(MainViewModel vm) => new ExplorerWindow(vm) { Owner = Owner }.Show();
     public void ShowCatalogWindow(MainViewModel vm) => new CatalogWindow(vm) { Owner = Owner }.Show();

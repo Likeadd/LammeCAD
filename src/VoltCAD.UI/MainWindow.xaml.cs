@@ -13,7 +13,7 @@ namespace VoltCAD.UI;
 
 public partial class MainWindow : Window
 {
-    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Borniers/Connecteurs", "Fils/Câbles", "Automates", "Rapports", "Catalogue d'articles", "Outils", "Fenêtre", "Aide" };
+    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Borniers/Connecteurs", "Fils/Câbles", "Automates", "Implantation", "Rapports", "Catalogue d'articles", "Outils", "Fenêtre", "Aide" };
     private static readonly string[] ToolbarIds =
     {
         "file.new", "file.open", "file.save", "-", "edit.undo", "edit.redo", "-",

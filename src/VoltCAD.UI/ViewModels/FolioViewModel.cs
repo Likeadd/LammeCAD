@@ -31,7 +31,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Camera = new Camera();
         Selection = new Selection();
         Selection.Attach(owner.Doc);
-        Context = new ToolContext(owner.Doc, Selection, owner.Index, owner.Snapper, folio.Id) { PromptText = owner.PromptText, Tagging = owner.Tagging };
+        Context = new ToolContext(owner.Doc, Selection, owner.Index, owner.Snapper, folio.Id) { PromptText = owner.PromptText, Tagging = owner.Tagging, Layout = owner.LayoutCmds };
         _renderer = new SceneRenderer(owner.Doc, owner.Index);
         Camera.Changed += OnCamera;
         Selection.Changed += OnRedraw;
@@ -110,7 +110,12 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         return new PointerInfo(w, m.HasFlag(ModifierKeys.Shift), m.HasFlag(ModifierKeys.Control), m.HasFlag(ModifierKeys.Alt));
     }
 
-    public void PointerDown(Point2 w, ModifierKeys m) { Tool.PointerDown(Info(w, m)); RaiseRedraw(); }
+    public void PointerDown(Point2 w, ModifierKeys m)
+    {
+        Tool.PointerDown(Info(w, m));
+        if (Tool is LayoutPlaceTool { Completed: true }) _owner.ReturnToSelect(this);   // un objet existant n'est placé qu'une fois
+        RaiseRedraw();
+    }
     public void PointerUp(Point2 w, ModifierKeys m) { Tool.PointerUp(Info(w, m)); RaiseRedraw(); }
 
     public void PointerMove(Point2 w, ModifierKeys m)

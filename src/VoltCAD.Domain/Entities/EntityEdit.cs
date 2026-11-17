@@ -14,6 +14,7 @@ public static class EntityEdit
             Wire w => w with { Points = Shift(w.Points, d) },
             TextItem t => t with { Position = t.Position + d },
             SymbolInstance i => i with { Position = i.Position + d },
+            LayoutView v => v with { Origin = v.Origin + d },
             _ => e,
         };
     }

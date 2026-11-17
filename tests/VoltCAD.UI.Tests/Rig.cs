@@ -38,6 +38,8 @@ public sealed class FakeUi : IUiServices
     public bool EditTagSettings(TagSettingsDraft draft) { if (TagSettingsEdit == null) return false; TagSettingsEdit(draft); return true; }
     public int PowerWindows { get; private set; }
     public void ShowPowerWindow(MainViewModel vm) => PowerWindows++;
+    public int LayoutWindows { get; private set; }
+    public void ShowLayoutWindow(MainViewModel vm) => LayoutWindows++;
     public int ReportsWindows { get; private set; }
     public int ExplorerWindows { get; private set; }
     public int CatalogWindows { get; private set; }

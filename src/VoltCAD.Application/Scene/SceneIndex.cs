@@ -1,13 +1,16 @@
 using VoltCAD.Application.Documents;
+using VoltCAD.Application.Layout;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layout;
 using VoltCAD.Domain.Symbols;
 
 namespace VoltCAD.Application.Scene;
 
 /// <summary>
 /// Index spatial par folio (quadtree), maintenu de façon incrémentale à partir des <see cref="ProjectDocument.Changed"/>.
-/// Sert au hit-testing, à la sélection par fenêtre et à l'accrochage.
+/// Sert au hit-testing, à la sélection par fenêtre et à l'accrochage. Les zones de sélection des vues d'implantation
+/// (<see cref="LayoutHit"/>) sont indexées sous l'Id de leur source (élément, cote ou vue) quand un <see cref="LayoutService"/> est fourni.
 /// </summary>
 public sealed class SceneIndex : IDisposable
 {
@@ -16,6 +19,9 @@ public sealed class SceneIndex : IDisposable
     private ISymbolCatalog _catalog;
     private readonly Dictionary<EntityId, QuadTree<EntityId>> _trees = new();
     private readonly Dictionary<EntityId, EntityId> _folioOf = new();
+    // zones d'implantation : (folio, source) → vue qui la porte. Une même source vue deux fois sur un folio n'y compte qu'une fois (vue de plus petit Id).
+    private readonly Dictionary<(EntityId Folio, EntityId Source), EntityId> _layoutKeys = new();
+    private LayoutService? _layout;
 
     public SceneIndex(ProjectDocument doc, ISymbolCatalog catalog)
     {
@@ -27,10 +33,29 @@ public sealed class SceneIndex : IDisposable
 
     public ISymbolCatalog Catalog => _catalog;
 
+    /// <summary>Service d'implantation : fournit le contexte des projections. Un changement de catalogue d'articles reconstruit les zones.</summary>
+    public LayoutService? Layout
+    {
+        get => _layout;
+        set
+        {
+            if (_layout != null) _layout.Invalidated -= OnLayoutInvalidated;
+            _layout = value;
+            if (_layout != null) _layout.Invalidated += OnLayoutInvalidated;
+            RebuildLayout();
+        }
+    }
+
+    private void OnLayoutInvalidated(object? sender, EventArgs e) => RebuildLayout();
+
     /// <summary>Change la bibliothèque (les boîtes des symboles sont recalculées).</summary>
     public void SetCatalog(ISymbolCatalog catalog) { _catalog = catalog; Rebuild(); }
 
-    public void Dispose() => _doc.Changed -= OnChanged;
+    public void Dispose()
+    {
+        _doc.Changed -= OnChanged;
+        if (_layout != null) _layout.Invalidated -= OnLayoutInvalidated;
+    }
 
     private static Rect2 TreeBounds(Folio f) => new(-Margin, -Margin, f.Width + (2 * Margin), f.Height + (2 * Margin));
 
@@ -38,9 +63,11 @@ public sealed class SceneIndex : IDisposable
     {
         _trees.Clear();
         _folioOf.Clear();
+        _layoutKeys.Clear();
         foreach (var f in _doc.Folios) _trees[f.Id] = new QuadTree<EntityId>(TreeBounds(f));
         foreach (var f in _doc.Folios)
             foreach (var e in _doc.EntitiesOf(f.Id)) Put(e);
+        RebuildLayout();
     }
 
     private void Put(FolioEntity e)
@@ -51,11 +78,19 @@ public sealed class SceneIndex : IDisposable
         if (!b.IsEmpty) t.Insert(e.Id, b); else t.Remove(e.Id);
     }
 
+    private static bool IsLayoutEntity(Entity? e) => e is Enclosure or LayoutItem or LayoutView or LayoutDimension;
+
+    /// <summary>Objets dont dépend une projection (cible d'un élément : repère, article, dimensions) ou le folio qui porte la vue.</summary>
+    private static bool IsLayoutTarget(Entity? e) => e is Component or SymbolInstance or TerminalStrip or Terminal or PlcDevice or IoModule or Folio;
+
     private void OnChanged(object? sender, DocumentChangedEventArgs ev)
     {
         if (ev.Kind == ChangeKind.Load) { Rebuild(); return; }
+        bool layoutChanged = false, targetChanged = false;
         foreach (var c in ev.Effective.Changes)
         {
+            layoutChanged |= IsLayoutEntity(c.Before) || IsLayoutEntity(c.After);
+            targetChanged |= IsLayoutTarget(c.Before) || IsLayoutTarget(c.After);
             switch (c.After)
             {
                 case null:
@@ -74,7 +109,47 @@ public sealed class SceneIndex : IDisposable
                     break;
             }
         }
+        if (_layout != null && (layoutChanged || (targetChanged && _layoutKeys.Count > 0))) RebuildLayout();
     }
+
+    // ---------- implantation ----------
+
+    /// <summary>Retire les zones d'implantation indexées puis les reconstruit à partir des vues du document (projection pure, aucune écriture).</summary>
+    private void RebuildLayout()
+    {
+        foreach (var (folio, source) in _layoutKeys.Keys)
+        {
+            if (_trees.TryGetValue(folio, out var t)) t.Remove(source);
+            if (_folioOf.TryGetValue(source, out var f) && f == folio) _folioOf.Remove(source);
+        }
+        _layoutKeys.Clear();
+        if (_layout == null || !_doc.All<LayoutView>().Any()) return;
+        var ctx = _layout.Context;
+        foreach (var view in ctx.Views)
+        {
+            if (!_trees.TryGetValue(view.FolioId, out var tree)) continue;
+            foreach (var hit in LayoutProjector.Project(view, ctx).Hits)
+            {
+                if (_layoutKeys.ContainsKey((view.FolioId, hit.Source))) continue;
+                tree.Insert(hit.Source, hit.PaperBounds);
+                _layoutKeys[(view.FolioId, hit.Source)] = view.Id;
+                _folioOf.TryAdd(hit.Source, view.FolioId);
+            }
+        }
+    }
+
+    /// <summary>Vue d'implantation qui porte la zone de <paramref name="source"/> sur le folio (nul si la source n'y est pas projetée).</summary>
+    public LayoutView? LayoutViewOf(EntityId folio, EntityId source) =>
+        _layoutKeys.TryGetValue((folio, source), out var v) ? _doc.Get<LayoutView>(v) : null;
+
+    /// <summary>Vrai si <paramref name="source"/> est une zone d'implantation (élément, cote ou vue) du folio.</summary>
+    public bool IsLayoutSource(EntityId folio, EntityId source) => _layoutKeys.ContainsKey((folio, source));
+
+    /// <summary>Zone papier de <paramref name="id"/> sur ce folio.</summary>
+    public Rect2 BoundsIn(EntityId folio, EntityId id) =>
+        _trees.TryGetValue(folio, out var t) ? t.RectOf(id) ?? Rect2.Empty : Rect2.Empty;
+
+    // ---------- requêtes ----------
 
     public Rect2 BoundsOf(EntityId id) =>
         _folioOf.TryGetValue(id, out var f) && _trees.TryGetValue(f, out var t) ? t.RectOf(id) ?? Rect2.Empty : Rect2.Empty;
@@ -83,23 +158,54 @@ public sealed class SceneIndex : IDisposable
     public IEnumerable<EntityId> Query(EntityId folio, Rect2 area) =>
         _trees.TryGetValue(folio, out var t) ? t.Query(area) : Enumerable.Empty<EntityId>();
 
-    /// <summary>Entité la plus proche du point dans la tolérance (mm) ; à distance égale, la plus haute en Z.</summary>
+    /// <summary>Entité la plus proche du point dans la tolérance (mm) ; à distance égale, la plus haute en Z (éléments et cotes d'implantation au-dessus des vues).</summary>
     public EntityId? HitTest(EntityId folio, Point2 p, double tolerance)
     {
         EntityId? best = null;
         double bestD = double.MaxValue;
         int bestZ = int.MinValue;
+        double bestArea = 0;
         foreach (var id in Query(folio, new Rect2(p.X - tolerance, p.Y - tolerance, 2 * tolerance, 2 * tolerance)))
         {
-            if (_doc.Get(id) is not FolioEntity e) continue;
-            double d = EntityGeometry.Distance(e, p, _catalog);
-            if (d > tolerance) continue;
-            if (d < bestD - 1e-9 || (Math.Abs(d - bestD) <= 1e-9 && e.ZOrder > bestZ))
+            double d;
+            int z;
+            double area = 0;
+            if (_layoutKeys.ContainsKey((folio, id)))
             {
-                best = id; bestD = d; bestZ = e.ZOrder;
+                var r = BoundsIn(folio, id);
+                bool isView = _doc.Get(id) is LayoutView;
+                d = isView ? OutlineDistance(r, p) : RectDistance(r, p);
+                z = isView ? (_doc.Get<LayoutView>(id)?.ZOrder ?? 0) : int.MaxValue;
+                area = r.IsEmpty ? 0 : r.Width * r.Height;   // à égalité, la plus petite zone (un appareil l'emporte sur son rail)
+            }
+            else
+            {
+                if (_doc.Get(id) is not FolioEntity e) continue;
+                d = EntityGeometry.Distance(e, p, _catalog);
+                z = e.ZOrder;
+            }
+            if (d > tolerance) continue;
+            if (d < bestD - 1e-9 || (Math.Abs(d - bestD) <= 1e-9 && (z > bestZ || (z == bestZ && area < bestArea))))
+            {
+                best = id; bestD = d; bestZ = z; bestArea = area;
             }
         }
         return best;
+    }
+
+    private static double RectDistance(Rect2 r, Point2 p)
+    {
+        if (r.IsEmpty) return double.PositiveInfinity;
+        double dx = Math.Max(Math.Max(r.X - p.X, 0), p.X - r.Right), dy = Math.Max(Math.Max(r.Y - p.Y, 0), p.Y - r.Bottom);
+        return Math.Sqrt((dx * dx) + (dy * dy));
+    }
+
+    /// <summary>Distance au contour d'un rectangle (la face d'une vue ne capture pas ce qu'elle contient).</summary>
+    private static double OutlineDistance(Rect2 r, Point2 p)
+    {
+        if (r.IsEmpty) return double.PositiveInfinity;
+        if (!r.Contains(p)) return RectDistance(r, p);
+        return Math.Min(Math.Min(p.X - r.X, r.Right - p.X), Math.Min(p.Y - r.Y, r.Bottom - p.Y));
     }
 
     /// <summary>Sélection par fenêtre (<paramref name="crossing"/> = faux : entités entièrement contenues) ou par capture (vrai : entités touchées).</summary>
@@ -108,7 +214,7 @@ public sealed class SceneIndex : IDisposable
         var res = new List<EntityId>();
         foreach (var id in Query(folio, rect))
         {
-            var b = BoundsOf(id);
+            var b = BoundsIn(folio, id);
             if (crossing ? b.Intersects(rect) : rect.Contains(b)) res.Add(id);
         }
         return res;

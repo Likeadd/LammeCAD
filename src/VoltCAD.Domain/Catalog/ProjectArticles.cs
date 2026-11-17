@@ -24,6 +24,8 @@ public static class ProjectArticleRefs
         SymbolInstance s => Attr(s.Attributes),
         TerminalStrip s => Attr(s.Attributes),
         PlcDevice p => Attr(p.Attributes),
+        Enclosure en => en.ArticleRef,
+        LayoutItem { Target: null } li => li.ArticleRef,
         _ => null,
     };
 
@@ -41,11 +43,13 @@ public static class ProjectArticleRefs
             SymbolInstance s => s with { Attributes = Set(s.Attributes) },
             TerminalStrip s => s with { Attributes = Set(s.Attributes) },
             PlcDevice p => p with { Attributes = Set(p.Attributes) },
+            Enclosure en => en with { ArticleRef = blank ? null : text },
+            LayoutItem { Target: null } li => li with { ArticleRef = blank ? null : text },
             _ => null,
         };
     }
 
-    public static bool CanHold(Entity e) => e is Component or Terminal or Cable or SymbolInstance or TerminalStrip or PlcDevice;
+    public static bool CanHold(Entity e) => e is Component or Terminal or Cable or SymbolInstance or TerminalStrip or PlcDevice or Enclosure or LayoutItem { Target: null };
 
     private static string? Attr(ValueMap a) => a.TryGetValue(Attribute, out var v) ? v : null;
 }

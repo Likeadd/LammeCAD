@@ -82,6 +82,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterExchangeCommands();
         RegisterPowerCommands();
         RegisterReportCommands();
+        RegisterLayoutCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
@@ -189,6 +190,7 @@ public sealed partial class MainViewModel : ObservableObject
         CrossRefs = new CrossReferenceService(doc, Catalog, Potentials, _opt.CrossRefDebounce);
         CrossRefs.Updated += OnCrossRefsUpdated;
         CreateElectricalServices();
+        CreateLayoutServices();
         doc.Changed += OnDocChanged;
         Trees.Rebuild();
         SyncFolios();
@@ -202,6 +204,7 @@ public sealed partial class MainViewModel : ObservableObject
         bool folioChange = e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => (c.After ?? c.Before) is Folio);
         if (folioChange) { SyncFolios(); RefreshIssues(); }
         OnElectricalDocChanged(e);
+        OnLayoutDocChanged(e);
         Properties.Refresh();
         Refresh();
     }
@@ -229,6 +232,18 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Active le folio de l'entité, la sélectionne et la cadre. Faux si l'entité n'existe plus.</summary>
     public bool NavigateTo(EntityId target)
     {
+        if (Doc.Get(target) is LayoutItem or LayoutDimension)
+        {
+            foreach (var f in Folios)
+            {
+                if (!Index.IsLayoutSource(f.FolioId, target)) continue;
+                ActiveFolio = f;
+                f.Selection.Set(new[] { target });
+                f.ZoomToBounds(Index.BoundsIn(f.FolioId, target));
+                return true;
+            }
+            return false;
+        }
         if (Doc.Get<FolioEntity>(target) is not { } entity) return false;
         var folio = Folios.FirstOrDefault(f => f.FolioId == entity.FolioId);
         if (folio == null) return false;
@@ -261,6 +276,7 @@ public sealed partial class MainViewModel : ObservableObject
     public void UseCatalog(ISymbolCatalog catalog)
     {
         Catalog.Set(catalog);
+        LayoutSvc.InvalidateCatalog();
         Index.SetCatalog(Catalog);
         Potentials.Recompute();
         CrossRefs.Recompute();

@@ -48,6 +48,9 @@ public sealed class ToolContext
     /// <summary>Repérage automatique à l'insertion d'un symbole (même transaction) ; nul = désactivé.</summary>
     public TaggingService? Tagging { get; set; }
 
+    /// <summary>Commandes d'implantation (déplacement des éléments d'armoire par l'outil de sélection) ; nul = désactivé.</summary>
+    public VoltCAD.Application.Layout.LayoutCommands? Layout { get; set; }
+
     public event Action? Invalidated;
     public void Invalidate() => Invalidated?.Invoke();
 

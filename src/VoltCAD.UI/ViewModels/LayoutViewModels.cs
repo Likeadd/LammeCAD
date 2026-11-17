@@ -1,0 +1,175 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using VoltCAD.Domain.Articles;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layout;
+
+namespace VoltCAD.UI.ViewModels;
+
+/// <summary>Paramètres des commandes F-12 (le paramètre nul ouvre la saisie ; un paramètre explicite sert aux tests et aux scripts).</summary>
+public sealed record NewEnclosureArgs(Enclosure Template);
+/// <summary>Paramètre de <c>layout.view.place</c> : armoire, faces à afficher (nul : celles sans vue sur le folio actif) et échelle facultative.</summary>
+public sealed record NewViewArgs(EntityId Enclosure, IReadOnlyList<LayoutFace>? Faces = null, int? Scale = null);
+public sealed record NewLayoutItemArgs(Dimensions Size, string? Article = null, string Label = "");
+public sealed record MountArgs(EntityId Item, EntityId Rail);
+public sealed record NewDimensionArgs(EntityId Enclosure, LayoutFace Face, Point2 Start, Point2 End, double Offset = 10);
+public sealed record ExportLayoutArgs(string Path, EntityId? Enclosure = null);
+
+/// <summary>
+/// Brouillon d'armoire (formulaire, dimensions en mm). Aucune dimension par défaut : le formulaire est pré-rempli avec la dernière armoire
+/// saisie, jamais avec une valeur inventée ; une dimension vide est refusée. Les seuils (écart, marge) sont saisis, sans valeur normative.
+/// </summary>
+public sealed class EnclosureDraft
+{
+    public string Location = "", Description = "", Width = "", Height = "", Depth = "", PlateWidth = "", PlateHeight = "", UsableDepth = "0", Article = "", MinGap = "0", EdgeMargin = "0";
+
+    public static EnclosureDraft From(Enclosure? e) => e == null ? new EnclosureDraft() : new EnclosureDraft
+    {
+        Location = e.Location, Description = e.Description, Width = FormParse.Num(e.Width), Height = FormParse.Num(e.Height), Depth = FormParse.Num(e.Depth),
+        PlateWidth = FormParse.Num(e.PlateWidth), PlateHeight = FormParse.Num(e.PlateHeight), UsableDepth = FormParse.Num(e.UsableDepth), Article = e.ArticleRef ?? "",
+        MinGap = FormParse.Num(e.Rules.MinGap), EdgeMargin = FormParse.Num(e.Rules.EdgeMargin),
+    };
+
+    public IReadOnlyList<FormField> Fields => new[]
+    {
+        new FormField("Localisation (sans « + », ex. CAB1)", () => Location, v => Location = v),
+        new FormField("Description", () => Description, v => Description = v),
+        new FormField("Largeur extérieure (mm)", () => Width, v => Width = v),
+        new FormField("Hauteur extérieure (mm)", () => Height, v => Height = v),
+        new FormField("Profondeur extérieure (mm)", () => Depth, v => Depth = v),
+        new FormField("Largeur de la plaque de montage (mm)", () => PlateWidth, v => PlateWidth = v),
+        new FormField("Hauteur de la plaque de montage (mm)", () => PlateHeight, v => PlateHeight = v),
+        new FormField("Profondeur utile sur plaque (mm, 0 = non contrôlée)", () => UsableDepth, v => UsableDepth = v),
+        new FormField("Article de l'armoire (référence)", () => Article, v => Article = v),
+        new FormField("Écart minimal entre éléments (mm, saisi, sans valeur normative)", () => MinGap, v => MinGap = v),
+        new FormField("Marge au bord de la face (mm, saisie, sans valeur normative)", () => EdgeMargin, v => EdgeMargin = v),
+    };
+
+    /// <summary>Armoire modifiée ; saisie invalide ou armoire incohérente → <see cref="ArgumentException"/> en français.</summary>
+    public Enclosure Apply(Enclosure @base)
+    {
+        var e = @base with
+        {
+            Location = Location.Trim(), Description = Description, Width = FormParse.Number("Largeur", Width), Height = FormParse.Number("Hauteur", Height),
+            Depth = FormParse.Number("Profondeur", Depth), PlateWidth = FormParse.Number("Largeur de plaque", PlateWidth), PlateHeight = FormParse.Number("Hauteur de plaque", PlateHeight),
+            UsableDepth = FormParse.Number("Profondeur utile", UsableDepth), ArticleRef = string.IsNullOrWhiteSpace(Article) ? null : Article.Trim(),
+            Rules = new LayoutRules(FormParse.Number("Écart minimal", MinGap), FormParse.Number("Marge au bord", EdgeMargin)),
+        };
+        if (e.Error() is { } err) throw new ArgumentException("Armoire invalide : " + err);
+        return e;
+    }
+}
+
+/// <summary>Brouillon d'un rail, d'une goulotte ou d'un accessoire : longueur, hauteur et profondeur (mm) saisies, article et libellé facultatifs.</summary>
+public sealed class OwnItemDraft
+{
+    public string Length = "", Height = "", Depth = "", Article = "", Label = "";
+
+    public IReadOnlyList<FormField> Fields => new[]
+    {
+        new FormField("Longueur (mm)", () => Length, v => Length = v), new FormField("Hauteur (mm)", () => Height, v => Height = v),
+        new FormField("Profondeur (mm)", () => Depth, v => Depth = v), new FormField("Article (référence, facultatif)", () => Article, v => Article = v),
+        new FormField("Libellé (facultatif)", () => Label, v => Label = v),
+    };
+
+    public NewLayoutItemArgs Apply()
+    {
+        var size = new Dimensions(FormParse.Number("Longueur", Length), FormParse.Number("Hauteur", Height), FormParse.Number("Profondeur", Depth));
+        foreach (var (v, n) in new[] { (size.Width, "Longueur"), (size.Height, "Hauteur"), (size.Depth, "Profondeur") })
+            if (!(v > 0 && v <= 100_000)) throw new ArgumentException($"« {n} » : valeur hors ]0 ; 100 000] mm");
+        return new NewLayoutItemArgs(size, string.IsNullOrWhiteSpace(Article) ? null : Article.Trim(), Label.Trim());
+    }
+}
+
+/// <summary>Brouillon de cote : deux points de face (mm) et décalage ; la valeur affichée est recalculée par le dessin.</summary>
+public sealed class DimensionDraft
+{
+    public string X1 = "", Y1 = "", X2 = "", Y2 = "", Offset = "10";
+
+    public IReadOnlyList<FormField> Fields => new[]
+    {
+        new FormField("Point 1 : X (mm de face)", () => X1, v => X1 = v), new FormField("Point 1 : Y (mm de face)", () => Y1, v => Y1 = v),
+        new FormField("Point 2 : X (mm de face)", () => X2, v => X2 = v), new FormField("Point 2 : Y (mm de face)", () => Y2, v => Y2 = v),
+        new FormField("Décalage de la ligne de cote (mm de face, signé)", () => Offset, v => Offset = v),
+    };
+
+    public (Point2 Start, Point2 End, double Offset) Apply() =>
+        (new Point2(FormParse.Number("Point 1 : X", X1), FormParse.Number("Point 1 : Y", Y1)), new Point2(FormParse.Number("Point 2 : X", X2), FormParse.Number("Point 2 : Y", Y2)),
+            FormParse.Number("Décalage", Offset));
+}
+
+public sealed record EnclosureRow(EntityId Id, string Text);
+
+/// <summary>Ligne de la liste « À placer » : objet existant qui n'est dans aucune armoire.</summary>
+public sealed record PlaceRow(LayoutPlaceable Item, string Text);
+
+/// <summary>Ligne de la liste d'implantation (cellules texte au format français).</summary>
+public sealed record LayoutGridRow(LayoutRow Row)
+{
+    public IReadOnlyList<string> Cells => Row.Cells();
+}
+
+public sealed record LayoutIssueRow(LayoutIssueKind Kind, string KindText, string Subject, string Detail, EntityId Target);
+
+/// <summary>
+/// Panneau d'implantation : armoires, liste « À placer », liste d'implantation et anomalies. Les contrôles sont géométriques sur des seuils
+/// saisis : le bandeau <see cref="Disclaimer"/> est affiché en permanence (aucune conformité normative).
+/// </summary>
+public sealed class LayoutPanelViewModel : ObservableObject
+{
+    private readonly MainViewModel _vm;
+    private string _status = "";
+    private EntityId? _selectedEnclosure;
+    private PlaceRow? _selectedPlaceable;
+
+    public LayoutPanelViewModel(MainViewModel vm) { _vm = vm; }
+
+    public string Disclaimer => LayoutReport.Disclaimer;
+    public IReadOnlyList<string> Columns => LayoutTable.Columns;
+    public ObservableCollection<EnclosureRow> Enclosures { get; } = new();
+    public ObservableCollection<PlaceRow> ToPlace { get; } = new();
+    public ObservableCollection<LayoutGridRow> Rows { get; } = new();
+    public ObservableCollection<LayoutIssueRow> Issues { get; } = new();
+
+    public string Status { get => _status; private set => SetProperty(ref _status, value); }
+    public EntityId? SelectedEnclosure { get => _selectedEnclosure; set => SetProperty(ref _selectedEnclosure, value); }
+    public PlaceRow? SelectedPlaceable { get => _selectedPlaceable; set => SetProperty(ref _selectedPlaceable, value); }
+
+    private static string Location(Enclosure e) => LayoutTextOf(e.Location) is { Length: > 0 } l ? "+" + l : "(sans localisation)";
+    private static string LayoutTextOf(string s) => (s ?? "").Trim().TrimStart('+').Trim();
+
+    /// <summary>Recalcule les listes à partir de l'état courant (jamais d'écriture dans le document).</summary>
+    public void Refresh()
+    {
+        var svc = _vm.LayoutSvc;
+        var selected = _selectedEnclosure;
+        Enclosures.Clear();
+        foreach (var e in svc.Enclosures.OrderBy(e => LayoutTextOf(e.Location), StringComparer.Ordinal).ThenBy(e => e.Id.Value))
+            Enclosures.Add(new EnclosureRow(e.Id, $"{Location(e)} — {FormParse.Num(e.Width)} × {FormParse.Num(e.Height)} × {FormParse.Num(e.Depth)} mm"));
+        if (selected is { } s && Enclosures.All(r => r.Id != s)) SelectedEnclosure = null;
+
+        ToPlace.Clear();
+        foreach (var p in svc.ToPlace)
+            ToPlace.Add(new PlaceRow(p, $"{(p.Tag.Length > 0 ? p.Tag : "(sans repère)")} — {LayoutTable.KindLabel(p.Kind)}{(p.Location.Length > 0 ? " — +" + p.Location : "")}"));
+        SelectedPlaceable = null;
+
+        var table = SelectedEnclosure is { } sel ? svc.TableFor(sel) : svc.Table;
+        Rows.Clear();
+        foreach (var r in table.Rows) Rows.Add(new LayoutGridRow(r));
+        var names = table.Rows.ToDictionary(r => r.Item, r => $"{r.Kind} {r.Tag}".Trim());
+
+        Issues.Clear();
+        var report = SelectedEnclosure is { } se ? svc.ReportFor(se) : svc.Report;
+        foreach (var i in report.Issues)
+            Issues.Add(new LayoutIssueRow(i.Kind, LayoutTable.Label(i), SubjectText(i.Subject, names), i.Detail, i.Subject));
+        Status = $"{svc.Enclosures.Count} armoire(s), {table.Rows.Count} élément(s), {ToPlace.Count} à placer, {Issues.Count} anomalie(s). {LayoutReport.Disclaimer}";
+    }
+
+    private string SubjectText(EntityId id, IReadOnlyDictionary<EntityId, string> names)
+    {
+        if (names.TryGetValue(id, out var n)) return n;
+        if (_vm.Doc.Get(id) is Enclosure e) return Location(e);
+        return _vm.LayoutSvc.Context.Placeables.FirstOrDefault(p => p.DeviceId == id) is { } p ? p.Tag : _vm.SubjectName(id);
+    }
+}

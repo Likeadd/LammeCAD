@@ -190,6 +190,7 @@ public sealed partial class MainViewModel
     private void ArticleCatalogChanged()
     {
         NavSvc.NotifyCatalogChanged();
+        LayoutSvc?.InvalidateCatalog();
         OnPropertyChanged(nameof(ArticleCatalog));
         OnPropertyChanged(nameof(IsDemoCatalog));
         CatalogPanel.Refresh();

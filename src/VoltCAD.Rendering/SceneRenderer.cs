@@ -1,12 +1,14 @@
 using SkiaSharp;
 using VoltCAD.Application;
 using VoltCAD.Application.Documents;
+using VoltCAD.Application.Layout;
 using VoltCAD.Application.Scene;
 using VoltCAD.Application.Tools;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layout;
 using VoltCAD.Domain.Potentials;
 using VoltCAD.Domain.Symbols;
 
@@ -38,6 +40,8 @@ public sealed class RenderOptions
     public PotentialResult? Potentials { get; set; }
     /// <summary>Derniers renvois croisés (nul : aucun renvoi affiché).</summary>
     public CrossReferences? CrossRefs { get; set; }
+    /// <summary>Service d'implantation : fournit le contexte et les anomalies des vues d'armoire (nul : aucune vue dessinée).</summary>
+    public LayoutService? Layout { get; set; }
 }
 
 /// <summary>
@@ -117,12 +121,14 @@ public sealed class SceneRenderer
         _numbered.Clear();
         _visible.Clear();
 
+        DrawLayout(canvas, folioId, th, px, cam, options, view);
         DrawConnectivity(canvas, folioId, th, px, options);
         DrawTitleBlock(canvas, folio, th, px);
 
         if (selection != null)
             foreach (var id in selection.Ids)
                 if (_doc.Get(id) is FolioEntity e && e.FolioId == folioId) DrawSelection(canvas, e, th, px);
+                else if (_index.IsLayoutSource(folioId, id)) DrawLayoutSelection(canvas, folioId, id, th, px);
 
         if (tool != null) DrawTool(canvas, tool, th, px, options);
         canvas.Restore();
@@ -521,6 +527,42 @@ public sealed class SceneRenderer
                 break;
         }
         stroke.StrokeWidth = oldW;
+    }
+
+    // ---------- implantation d'armoire ----------
+
+    // Une projection par vue, mémorisée tant que le contexte, les anomalies et la vue ne changent pas (le contexte est recréé à chaque révision du document).
+    private readonly Dictionary<EntityId, (LayoutContext Ctx, LayoutReport Report, LayoutView View, LayoutScene Scene)> _layoutScenes = new();
+
+    /// <summary>Vues d'implantation du folio : primitives transitoires de <see cref="LayoutProjector"/>, dessinées par le chemin des formes et textes ordinaires.</summary>
+    private void DrawLayout(SKCanvas c, EntityId folioId, Theme th, double px, Camera cam, RenderOptions o, Rect2 visible)
+    {
+        if (o.Layout is not { } svc) return;
+        var views = _doc.EntitiesOf(folioId).OfType<LayoutView>().OrderBy(v => v.Id.Value).ToList();
+        if (views.Count == 0) return;
+        var ctx = svc.Context;
+        var report = svc.Report;
+        foreach (var v in views)
+        {
+            if (!_layoutScenes.TryGetValue(v.Id, out var cached) || !ReferenceEquals(cached.Ctx, ctx) || !ReferenceEquals(cached.Report, report) || cached.View != v)
+                _layoutScenes[v.Id] = cached = (ctx, report, v, LayoutProjector.Project(v, ctx, report));
+            var face = cached.Scene.Hits.Where(h => h.Source == v.Id).Select(h => h.PaperBounds).DefaultIfEmpty(Rect2.Empty).First();
+            if (!face.IsEmpty && !face.Inflate(20).Intersects(visible)) continue;      // hors du champ (cotes hors-tout à moins de 20 mm de la face)
+            foreach (var p in cached.Scene.Primitives)
+                DrawEntity(c, p, th, px, cam, o, p is GraphicShape { Stroke.Color: LayoutProjector.IssueColor } or TextItem { Color: LayoutProjector.IssueColor } ? th.Pin : null);
+        }
+    }
+
+    private void DrawLayoutSelection(SKCanvas c, EntityId folioId, EntityId id, Theme th, double px)
+    {
+        var b = _index.BoundsIn(folioId, id);
+        if (b.IsEmpty) return;
+        b = b.Inflate(1.2);
+        using var fill = Fill(th.Accent.WithAlpha(28));
+        using var line = Stroke(th.Accent, 0.25, px, dashed: true);
+        var r = SKRect.Create((float)b.X, (float)b.Y, (float)b.Width, (float)b.Height);
+        c.DrawRect(r, fill);
+        c.DrawRect(r, line);
     }
 
     // ---------- connectivité (résultat du moteur de potentiels) ----------

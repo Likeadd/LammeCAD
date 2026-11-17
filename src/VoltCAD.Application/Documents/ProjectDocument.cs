@@ -395,6 +395,21 @@ public sealed class ProjectDocument
             case Board bd:
                 if (bd.Error() is { } be) throw new ArgumentException($"tableau invalide : {be}");
                 break;
+            case Enclosure en:
+                if (en.Error() is { } ene) throw new ArgumentException($"armoire invalide : {ene}");
+                break;
+            case LayoutItem li:
+                Parent<Enclosure>(li.EnclosureId, "armoire");
+                if (li.Error() is { } lie) throw new ArgumentException($"élément d'implantation invalide : {lie}");
+                break;
+            case LayoutView lv:
+                Parent<Enclosure>(lv.EnclosureId, "armoire");
+                if (lv.Error() is { } lve) throw new ArgumentException($"vue d'implantation invalide : {lve}");
+                break;
+            case LayoutDimension ld:
+                Parent<Enclosure>(ld.EnclosureId, "armoire");
+                if (ld.Error() is { } lde) throw new ArgumentException($"cote d'implantation invalide : {lde}");
+                break;
             case Circuit ci:
                 Parent<Board>(ci.BoardId, "tableau");
                 if (ci.Error() is { } ce) throw new ArgumentException($"circuit invalide : {ce}");
@@ -431,6 +446,9 @@ public sealed class ProjectDocument
         IoModule m => m.PlcId == parent,
         IoPoint p => p.ModuleId == parent,
         Circuit c => c.BoardId == parent,
+        LayoutItem i => i.EnclosureId == parent,
+        LayoutView v => v.EnclosureId == parent,
+        LayoutDimension d => d.EnclosureId == parent,
         _ => false,
     });
 
@@ -505,7 +523,7 @@ public sealed class Transaction : IDisposable
         var before = _doc.Get(id) ?? throw new InvalidOperationException($"entité absente : {id}");
         if (before is Folio && _doc.EntitiesOf(id).Any()) throw new InvalidOperationException("le folio n'est pas vide (utiliser RemoveCascade)");
         if (before is Component && _doc.SymbolsOf(id).Any()) throw new InvalidOperationException("composant encore utilisé (utiliser RemoveCascade)");
-        if (before is TerminalStrip or Cable or PlcDevice or IoModule or Board && _doc.ChildrenOf(id).Any())
+        if (before is TerminalStrip or Cable or PlcDevice or IoModule or Board or Enclosure && _doc.ChildrenOf(id).Any())
             throw new InvalidOperationException($"{before.GetType().Name} a encore des éléments rattachés (utiliser RemoveCascade)");
         _doc.SetRaw(id, null);
         _changes.Add(new EntityChange(id, before, null));
@@ -524,7 +542,7 @@ public sealed class Transaction : IDisposable
             case Component:
                 foreach (var s in _doc.SymbolsOf(id).ToList()) Update(s with { ComponentId = null });
                 break;
-            case TerminalStrip or Cable or PlcDevice or IoModule or Board:
+            case TerminalStrip or Cable or PlcDevice or IoModule or Board or Enclosure:
                 foreach (var child in _doc.ChildrenOf(id).Select(c => c.Id).ToList()) RemoveCascade(child);
                 break;
         }
