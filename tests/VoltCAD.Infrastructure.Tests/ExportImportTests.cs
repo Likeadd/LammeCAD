@@ -1,3 +1,4 @@
+using VoltCAD.Domain.Exchange;
 using System.IO.Compression;
 using System.Text;
 using ClosedXML.Excel;

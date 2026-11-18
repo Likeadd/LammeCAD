@@ -10,7 +10,8 @@ namespace VoltCAD.Domain.Reports;
 public enum ReportSource { Bom, Components, Symbols, Wires, Cables, Terminals, Io, CrossReferences, Folios, Signals, Issues }
 
 /// <summary>Nature logique d'un champ (pilote le format du texte, le tri numérique et les agrégats ; le rendu choisit le style).</summary>
-public enum FieldKind { Text, Integer, Decimal, Currency, Quantity }
+/// <summary><see cref="UnitPrice"/> : prix unitaire exact (jamais arrondi au centime ; 6 décimales au plus, format <c>0.00####</c>).</summary>
+public enum FieldKind { Text, Integer, Decimal, Currency, Quantity, UnitPrice }
 
 public enum ReportAggregate { None, Sum, Count }
 
@@ -106,12 +107,13 @@ public readonly record struct ReportValue(string Text, decimal? Number)
     }
 
     /// <summary>Décimales affichées d'une nature de champ.</summary>
-    public static int Digits(FieldKind kind) => kind switch { FieldKind.Integer => 0, FieldKind.Currency => 2, _ => 3 };
+    public static int Digits(FieldKind kind) => kind switch { FieldKind.Integer => 0, FieldKind.Currency => 2, FieldKind.UnitPrice => 6, _ => 3 };
 
     public static string Format(decimal n, FieldKind kind) => kind switch
     {
         FieldKind.Integer => n.ToString("0", CultureInfo.InvariantCulture),
         FieldKind.Currency => n.ToString("0.00", CultureInfo.InvariantCulture),
+        FieldKind.UnitPrice => n.ToString("0.00####", CultureInfo.InvariantCulture),
         _ => n.ToString("0.###", CultureInfo.InvariantCulture),
     };
 }

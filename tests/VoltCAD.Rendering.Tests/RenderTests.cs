@@ -183,6 +183,39 @@ public class RenderTests
         return e;
     }
 
+    /// <summary>Revue P10 m11 : un texte libre multi-ligne est dessiné ligne par ligne (image de référence versionnée, régénérée avec VOLTCAD_UPDATE_REFERENCES=1).</summary>
+    [Fact]
+    public void Multiline_free_text_matches_the_versioned_reference_image()
+    {
+        var e = new Env();
+        e.Add(new TextItem { Id = EntityId.New(), FolioId = e.Folio, Position = new Point2(100, 120), Text = "Ligne un\nLigne deux\n\nLigne quatre", Height = 8 });
+        var png = Save("06-multiline-text", e.Png(grid: false));
+        var path = Path.Combine(FindRoot(), "tests", "VoltCAD.Rendering.Tests", "references", "multiline-text.png");
+        if (Environment.GetEnvironmentVariable("VOLTCAD_UPDATE_REFERENCES") == "1")
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, png);
+        }
+        File.Exists(path).Should().BeTrue("image de référence versionnée");
+        using var actual = Decode(png);
+        using var reference = Decode(File.ReadAllBytes(path));
+        (actual.Width, actual.Height).Should().Be((reference.Width, reference.Height));
+        long ink = 0, different = 0;
+        var background = reference.GetPixel(0, 0);
+        for (int y = 0; y < actual.Height; y++)
+            for (int x = 0; x < actual.Width; x++)
+            {
+                SKColor a = actual.GetPixel(x, y), b = reference.GetPixel(x, y);
+                if (Math.Abs(b.Red - background.Red) > 32 || Math.Abs(b.Green - background.Green) > 32 || Math.Abs(b.Blue - background.Blue) > 32) ink++;
+                if (Math.Abs(a.Red - b.Red) > 32 || Math.Abs(a.Green - b.Green) > 32 || Math.Abs(a.Blue - b.Blue) > 32) different++;
+            }
+        ink.Should().BeGreaterThan(500);
+        (different / (double)ink).Should().BeLessThanOrEqualTo(0.01);
+        // trois lignes non vides à des hauteurs distinctes, ligne 3 vide : bandes d'encre aux lignes 1, 2 et 4 seulement
+        int Band(int k) => Ink(actual, new Rect2(100, 120 + (k * 8 * 1.2) - 2, 80, 8), Theme.Light.Paper);
+        Band(0).Should().BeGreaterThan(0); Band(1).Should().BeGreaterThan(0); Band(3).Should().BeGreaterThan(0);
+    }
+
     [Fact]
     public void Empty_folio_shows_paper_frame_and_grid_with_theme_colors()
     {

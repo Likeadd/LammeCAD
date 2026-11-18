@@ -121,6 +121,7 @@ public static class TableExport
         try
         {
             write(tmp);
+            using (var fs = new FileStream(tmp, FileMode.Open, FileAccess.ReadWrite, FileShare.Read)) fs.Flush(flushToDisk: true);   // contenu durable avant le remplacement
             File.Move(tmp, path, overwrite: true);
         }
         finally

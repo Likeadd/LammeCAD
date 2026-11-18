@@ -1,3 +1,4 @@
+using VoltCAD.Domain.Exchange;
 using VoltCAD.Domain.Entities;
 
 namespace VoltCAD.Infrastructure.Import;

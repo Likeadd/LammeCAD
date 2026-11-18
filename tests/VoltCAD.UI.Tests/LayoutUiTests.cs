@@ -95,7 +95,7 @@ public class LayoutUiTests
             id.Should().MatchRegex("^[a-z.]+$");
         }
         vm.Registry.Find("window.layout").Should().NotBeNull();
-        vm.MenuOrder.Where(i => i.StartsWith("layout.", StringComparison.Ordinal)).Should().HaveCount(Commands.Length);
+        vm.MenuOrder.Where(i => i.StartsWith("layout.", StringComparison.Ordinal)).Should().HaveCount(Commands.Length + 1, "+ layout.export.dxf (F-22, ajouté en P10)");
         vm.LayoutDisclaimer.Should().Be(LayoutReport.Disclaimer).And.Contain("ni vérification IEC 61439");
         vm.Registry.CanExecute("layout.check").Should().BeFalse("aucune armoire");
         vm.Registry.CanExecute("layout.component.place").Should().BeFalse("aucune vue d'armoire");

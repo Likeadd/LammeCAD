@@ -24,8 +24,17 @@ public static class SpreadsheetText
         return false;
     }
 
-    /// <summary>Texte sûr pour une cellule texte : préfixe « ' » si <see cref="IsDangerous"/>, sinon inchangé (nul → « »).</summary>
-    public static string Neutralize(string? text) => IsDangerous(text) ? Prefix + text : text ?? "";
+    /// <summary>
+    /// Vrai si le texte doit recevoir le préfixe : dangereux, ou commençant lui-même par « ' » (sans quoi <see cref="Restore"/> ne
+    /// pourrait pas distinguer « 'abc » d'un « abc » préfixé). Amendement d'ADR-0007 § 13 h (ADR-0012 § 10).
+    /// </summary>
+    public static bool NeedsPrefix(string? text) => IsDangerous(text) || (text is { Length: > 0 } && text[0] == Prefix);
+
+    /// <summary>Texte sûr pour une cellule texte : préfixe « ' » si <see cref="NeedsPrefix"/>, sinon inchangé (nul → « »).</summary>
+    public static string Neutralize(string? text) => NeedsPrefix(text) ? Prefix + text : text ?? "";
+
+    /// <summary>Inverse exact de <see cref="Neutralize(string?)"/> : <c>Restore(Neutralize(x)) = x</c> pour toute chaîne.</summary>
+    public static string Restore(string? text) => text is { Length: > 1 } && text[0] == Prefix && NeedsPrefix(text[1..]) ? text[1..] : text ?? "";
 
     /// <summary>Cellule de rapport : un nombre garde son texte (écrit comme nombre par l'exporteur) ; un texte est neutralisé.</summary>
     public static string Neutralize(ReportValue value) => value.Number != null ? value.Text : Neutralize(value.Text);

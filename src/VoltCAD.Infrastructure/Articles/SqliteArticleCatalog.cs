@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
+using VoltCAD.Application.Exchange;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Articles;
 using VoltCAD.Infrastructure.Libraries;
@@ -14,7 +15,7 @@ namespace VoltCAD.Infrastructure.Articles;
 /// recherche) ; chaque <see cref="Upsert"/>/<see cref="Remove"/>/<see cref="Import"/> est écrit dans UNE transaction SQLite avant de
 /// modifier la mémoire (un échec d'écriture laisse le catalogue inchangé). Non thread-safe (comme <see cref="InMemoryArticleCatalog"/>).
 /// </summary>
-public sealed class SqliteArticleCatalog : IArticleCatalog
+public sealed class SqliteArticleCatalog : IArticleCatalogEditor
 {
     public const string FormatName = "voltcad-articles-library";
     /// <summary>Taille maximale du JSON d'une ligne (entrée non fiable).</summary>
@@ -115,6 +116,71 @@ public sealed class SqliteArticleCatalog : IArticleCatalog
         Write(c => Insert(c, stored), _d.ContainsKey(stored.Key) ? 0 : 1);
         _d[stored.Key] = stored;
         return stored;
+    }
+
+    /// <summary>Vrai si le fichier est en lecture seule (attribut) ou absent.</summary>
+    public bool IsReadOnly => !File.Exists(Path) || new FileInfo(Path).IsReadOnly;
+
+    /// <summary>
+    /// Écrit plusieurs articles en UNE transaction SQLite, après une copie de sauvegarde atomique <c>&lt;fichier&gt;.bak</c> (écrasée à chaque import).
+    /// <paramref name="before"/> = état attendu de chaque article (nul : absent), contrôlé dans la transaction contre le fichier :
+    /// écart → <see cref="StaleCatalogException"/>, rien d'écrit. Lecture seule → <see cref="InvalidOperationException"/>.
+    /// </summary>
+    public void UpsertMany(IReadOnlyList<Article> articles, IReadOnlyList<Article?> before)
+    {
+        ArgumentNullException.ThrowIfNull(articles);
+        ArgumentNullException.ThrowIfNull(before);
+        if (articles.Count != before.Count) throw new ArgumentException("autant d'états attendus que d'articles", nameof(before));
+        foreach (var a in articles)
+            if (ArticleValidator.Error(a) is { } e) throw new ArgumentException($"article invalide ({a?.Reference}) : {e}");
+        if (articles.Select(a => a.Key).Distinct(StringComparer.Ordinal).Count() != articles.Count) throw new ArgumentException("référence en double", nameof(articles));
+        if (IsReadOnly) throw new InvalidOperationException("la base d'articles est en lecture seule");
+        if (articles.Count == 0) return;
+        Backup();
+        var now = _clock.GetUtcNow();
+        var stored = articles.Select(a => a with { Updated = now }).ToList();
+        using (var c = SqliteFile.Connect(Path, SqliteOpenMode.ReadWrite))
+        using (var tx = c.BeginTransaction())
+        {
+            int added = 0;
+            for (int i = 0; i < stored.Count; i++)
+            {
+                object? json;
+                using (var cmd = c.CreateCommand())
+                {
+                    cmd.Transaction = tx;
+                    cmd.CommandText = "SELECT json FROM articles WHERE key=$k";
+                    cmd.Parameters.AddWithValue("$k", stored[i].Key);
+                    json = cmd.ExecuteScalar();
+                }
+                Article? current = json is string s ? JsonSerializer.Deserialize<Article>(s, ArticleJson.Options) : null;
+                bool same = current == null ? before[i] == null : before[i] != null && current with { Updated = null } == before[i]! with { Updated = null };
+                if (!same) throw new StaleCatalogException(stored[i].Reference);
+                if (current == null) added++;
+                Insert(c, stored[i]);
+            }
+            if (added != 0)
+                SqliteFile.Exec(c, "UPDATE meta SET value = CAST(CAST(value AS INTEGER) + $d AS TEXT) WHERE key='count'", ("$d", added));
+            tx.Commit();
+        }
+        foreach (var a in stored) _d[a.Key] = a;
+    }
+
+    private void Backup()
+    {
+        var full = System.IO.Path.GetFullPath(Path);
+        var tmp = full + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (var src = SqliteFile.Connect(full, SqliteOpenMode.ReadOnly))
+            using (var dst = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = tmp, Pooling = false }.ToString()))
+            {
+                dst.Open();
+                src.BackupDatabase(dst);
+            }
+            File.Move(tmp, full + ".bak", overwrite: true);
+        }
+        finally { SqliteFile.TryDelete(tmp); SqliteFile.TryDelete(tmp + "-journal"); }
     }
 
     public bool Remove(string reference)

@@ -44,6 +44,17 @@ public sealed class FakeUi : IUiServices
     public int PluginWindows { get; private set; }
     public void ShowRevisionWindow(MainViewModel vm) => RevisionWindows++;
     public void ShowPluginWindow(MainViewModel vm) => PluginWindows++;
+    public int ImportWindows { get; private set; }
+    public VoltCAD.Domain.Exchange.ExchangeKind? ImportKind { get; private set; }
+    public void ShowImportWindow(MainViewModel vm, VoltCAD.Domain.Exchange.ExchangeKind? kind) { ImportWindows++; ImportKind = kind; }
+    public List<ExportMode> ExportWindows { get; } = new();
+    public void ShowExportWindow(MainViewModel vm, ExportMode mode) => ExportWindows.Add(mode);
+    public List<bool> PageSetupWindows { get; } = new();
+    public void ShowPageSetupWindow(MainViewModel vm, bool titleBlock) => PageSetupWindows.Add(titleBlock);
+    public int PreviewWindows { get; private set; }
+    public void ShowPrintPreviewWindow(MainViewModel vm) => PreviewWindows++;
+    public List<VoltCAD.Application.Printing.PrintPlan> Printed { get; } = new();
+    public void PrintPages(MainViewModel vm, VoltCAD.Application.Printing.PrintPlan plan) => Printed.Add(plan);
     public int ReportsWindows { get; private set; }
     public int ExplorerWindows { get; private set; }
     public int CatalogWindows { get; private set; }

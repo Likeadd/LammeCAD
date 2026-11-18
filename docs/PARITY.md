@@ -17,11 +17,13 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Enregistrement automatique | `file.autosave.toggle` | F-01 | à faire | |
 | Sauvegarde de secours | `file.backup.create` | F-14 | à faire | |
 | Restaurer une sauvegarde | `file.backup.restore` | F-14 | à faire | |
-| Exporter en PDF | `file.export.pdf` | F-14 | à faire | |
-| Exporter les données | `file.export.data` | F-14 | à faire | |
-| Importer des données | `file.import.data` | F-14 | à faire | |
-| Aperçu avant impression | `file.print.preview` | F-14 | à faire | |
-| Imprimer | `file.print` | F-14 | à faire | |
+| Exporter en PDF | `file.export.pdf` | F-14 | fait | `PdfExportTests.G6_three_folios_in_folio_size_give_three_pages_with_exact_media_boxes_and_no_image` ; `OutputUiTests.Acceptance_export_lists_edit_file_preview_skip_invalid_apply_undo_page_setup_pdf_dxf_and_print_preview` |
+| Exporter les données | `file.export.data` | F-14 | fait | `ListExportTests.G4_xlsx_round_trip_gives_zero_changes_for_every_nature_and_neutralizes_text` |
+| Importer des données | `file.import.data` | F-14 | fait | `ImportPlannerTests.G1_exact_messages_actions_and_field_changes` ; `ImportServiceTests.Invariant2_apply_is_one_undo_step_undo_restores_exactly_and_redo_replays` ; `TabularReaderHostileTests` (G3) |
+| Aperçu avant impression | `file.print.preview` | F-14 | fait | `OutputUiTests.Acceptance_export_lists_edit_file_preview_skip_invalid_apply_undo_page_setup_pdf_dxf_and_print_preview` (fenêtre WPF non affichée en test) |
+| Imprimer | `file.print` | F-14 | partiel | `OutputUiTests.Paginator_gives_the_right_page_count_sizes_and_a_non_blank_render_without_a_printer` : impression vectorielle non exercée sur une imprimante réelle |
+| Mise en page d'impression | `file.page.setup` | F-14 | fait | `PrintLayoutTests.G7_fit_on_a4_landscape_gives_scale_and_centered_offset` ; `PrintServiceTests.Each_settings_change_is_one_undo_step_and_an_identical_value_writes_nothing` |
+| Réglages du cartouche (2 modèles intégrés) | `titleblock.settings` | F-14 | fait | `FolioDrawingTests.Extended_title_block_adds_a_row_with_drawn_by_and_folio_n_of_N` ; images de référence inchangées |
 | Propriétés du projet | `file.project.properties` | F-01 | à faire | |
 
 ## Édition
@@ -169,7 +171,7 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Disposition automatique | `layout.auto.arrange` | F-22 | à faire | |
 | Contrôle des distances d'isolement | `layout.clearance.check` | F-22 | à faire | hors P8 : le contrôle P8 est géométrique sur seuils saisis, sans valeur normative |
 | Synchroniser avec la nomenclature | `layout.bom.sync` | F-22 | partiel | P8 livre la liste « À placer » et l'anomalie `Unplaced` : `LayoutCommandsTests.ToPlace_lists_unplaced_targets_first_then_the_other_unplaced_by_natural_tag` |
-| Exporter le plan d'implantation (DXF) | `layout.export.dxf` | F-22 | à faire | |
+| Exporter le plan d'implantation (DXF) | `layout.export.dxf` | F-22 | fait | `OutputUiTests.The_nine_commands_are_registered_and_open_their_windows_without_parameters` ; `DxfExportTests.G5_matches_the_versioned_reference_byte_for_byte` |
 | Afficher / masquer la grille d'implantation | `layout.grid.toggle` | F-12 | fait | `LayoutUiTests.Tools_are_refused_on_a_folio_without_enclosure_view_and_the_grid_toggle_works` |
 
 ## Outils

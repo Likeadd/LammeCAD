@@ -26,6 +26,8 @@ public sealed record BulkEditChange(EntityId Entity, string Field, string Old, s
 
 /// <summary>Ligne refusée (<see cref="Entity"/> : Id de la ligne demandée, jamais celui d'une cible redirigée).</summary>
 public sealed record BulkEditRejected(EntityId Entity, BulkEditRejection Reason, string Detail);
+/// <summary>Avertissement attribué à la ligne demandée (<c>Row</c>).</summary>
+public sealed record BulkEditRowWarning(EntityId Row, string Text);
 
 /// <summary>
 /// Plan d'édition en masse (aucune écriture) : <see cref="Changes"/> triés par Id, <see cref="Rejected"/> (par Id),
@@ -35,6 +37,9 @@ public sealed record BulkEditRejected(EntityId Entity, BulkEditRejection Reason,
 /// </summary>
 public sealed record BulkEditPlan(string Field, ValueList<BulkEditChange> Changes, ValueList<BulkEditRejected> Rejected, ValueList<string> Warnings)
 {
+    /// <summary>Avertissements par ligne demandée (<see cref="BulkEdit.PlanCells"/> ; vide pour <see cref="BulkEdit.Plan"/> sans avertissement).</summary>
+    public ValueList<BulkEditRowWarning> RowWarnings { get; init; }
+
     public bool IsEmpty => Changes.Count == 0;
 
     /// <summary>Changements dont l'entité a disparu ou dont la valeur courante diffère de <see cref="BulkEditChange.Old"/>.</summary>
@@ -107,19 +112,97 @@ public static class BulkEdit
         ArgumentNullException.ThrowIfNull(field);
         ArgumentNullException.ThrowIfNull(value);
         if (!IsField(field)) throw new ArgumentException($"champ non éditable : {field}", nameof(field));
-        var all = Snapshot.Index(entities);
-        var v = value.Trim();
+        var ids = rows.Distinct().ToList();
+        return PlanCells(entities, ids.Select(i => (i, field, value)), articles, symbols) with { Field = field };
+    }
+
+    /// <summary>
+    /// Planifie plusieurs cellules <c>(ligne, champ, valeur)</c> d'un coup (import de listes, ADR-0012 § 5) avec les <b>mêmes règles</b> que
+    /// <see cref="Plan"/> (qui en est un cas particulier : un champ, une valeur) : les cellules sont regroupées par (champ, valeur rognée) et chaque
+    /// groupe est planifié comme une édition en masse. Deux valeurs différentes demandées pour le même champ du même objet : les lignes concernées
+    /// sont refusées (<see cref="BulkEditRejection.AmbiguousTag"/>). <see cref="BulkEditPlan.Field"/> vaut « » ; <see cref="BulkEditPlan.RowWarnings"/>
+    /// attribue chaque avertissement aux lignes demandées.
+    /// </summary>
+    public static BulkEditPlan PlanCells(IEnumerable<Entity> entities, IEnumerable<(EntityId Row, string Field, string Value)> cells, IArticleCatalog? articles = null,
+        ISymbolCatalog? symbols = null)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        ArgumentNullException.ThrowIfNull(cells);
+        var list = cells.ToList();
+        foreach (var c in list)
+        {
+            ArgumentNullException.ThrowIfNull(c.Field);
+            ArgumentNullException.ThrowIfNull(c.Value);
+            if (!IsField(c.Field)) throw new ArgumentException($"champ non éditable : {c.Field}", nameof(cells));
+        }
+        var ctx = new Context(Snapshot.Index(entities), symbols);
         var rejected = new List<BulkEditRejected>();
         var warnings = new SortedSet<string>(StringComparer.Ordinal);
-        var ids = rows.Distinct().OrderBy(i => i.Value).ToList();
+        var rowWarnings = new List<BulkEditRowWarning>();
+        var planned = new List<(BulkEditChange Change, List<EntityId> Rows)>();
+        foreach (var g in list.GroupBy(c => (c.Field, Value: c.Value.Trim()))
+                     .OrderBy(g => g.Key.Field, StringComparer.Ordinal).ThenBy(g => g.Key.Value, StringComparer.Ordinal))
+            PlanGroup(ctx, g.Key.Field, g.Key.Value, g.Select(c => c.Row).Distinct().OrderBy(i => i.Value).ToList(), articles, planned, rejected, warnings, rowWarnings);
 
+        // deux valeurs différentes pour le même (objet, champ) : refus de toutes les lignes concernées
+        var conflicts = planned.GroupBy(p => (p.Change.Entity, p.Change.Field)).Where(g => g.Select(p => p.Change.New).Distinct(StringComparer.Ordinal).Count() > 1).ToList();
+        if (conflicts.Count > 0)
+        {
+            var bad = conflicts.SelectMany(g => g).ToList();
+            foreach (var r in bad.SelectMany(p => p.Rows).Distinct())
+                rejected.Add(new BulkEditRejected(r, BulkEditRejection.AmbiguousTag, "deux valeurs demandées pour le même objet"));
+            planned.RemoveAll(p => bad.Contains(p));
+        }
+        var changes = planned.Select(p => p.Change).DistinctBy(c => (c.Entity, c.Field)).OrderBy(c => c.Entity.Value).ThenBy(c => c.Field, StringComparer.Ordinal).ToValueList();
+        return new BulkEditPlan("", changes, rejected.OrderBy(r => r.Entity.Value).ThenBy(r => r.Reason).ThenBy(r => r.Detail, StringComparer.Ordinal).ToValueList(), warnings.ToValueList())
+        {
+            RowWarnings = rowWarnings.Distinct().OrderBy(w => w.Row.Value).ThenBy(w => w.Text, StringComparer.Ordinal).ToValueList(),
+        };
+    }
+
+    /// <summary>Instantané indexé et équipements (construits une seule fois, au premier besoin).</summary>
+    private sealed class Context
+    {
+        private readonly ISymbolCatalog? _symbols;
+        private DeviceModel? _model;
+        private Dictionary<EntityId, Device>? _deviceOfComponent;
+        private Dictionary<string, List<EntityId>>? _devicesByTag, _unusedByTag;
+        private Dictionary<(Type, string), List<EntityId>>? _otherByTag;
+
+        public Context(Dictionary<EntityId, Entity> all, ISymbolCatalog? symbols) { All = all; _symbols = symbols; }
+
+        public Dictionary<EntityId, Entity> All { get; }
+
+        public DeviceModel Model => _model ??= DeviceModel.Build(All.Values.Where(e => !GeneratedContent.IsGenerated(e)), _symbols ?? new InMemorySymbolCatalog());
+        public Dictionary<EntityId, Device> DeviceOfComponent => _deviceOfComponent ??= Model.Devices.Where(d => d.Component != null).ToDictionary(d => d.Component!.Id);
+
+        public bool DeviceTagUsed(string tag, EntityId key)
+        {
+            _devicesByTag ??= Model.Devices.GroupBy(d => d.Tag, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(d => d.Id).ToList(), StringComparer.Ordinal);
+            _unusedByTag ??= Model.UnusedComponents.GroupBy(c => c.Tag.Trim(), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Select(c => c.Id).ToList(), StringComparer.Ordinal);
+            return (_devicesByTag.TryGetValue(tag, out var a) && a.Any(i => i != key)) || (_unusedByTag.TryGetValue(tag, out var b) && b.Any(i => i != key));
+        }
+
+        public bool OtherTagUsed(Entity t, string tag)
+        {
+            _otherByTag ??= All.Values.Select(e => (E: e, Tag: Read(e, Tag))).Where(x => x.Tag != null)
+                .GroupBy(x => (x.E.GetType(), x.Tag!.Trim())).ToDictionary(g => g.Key, g => g.Select(x => x.E.Id).ToList());
+            return _otherByTag.TryGetValue((t.GetType(), tag), out var l) && l.Any(i => i != t.Id);
+        }
+    }
+
+    private static void PlanGroup(Context ctx, string field, string v, List<EntityId> ids, IArticleCatalog? articles, List<(BulkEditChange, List<EntityId>)> planned,
+        List<BulkEditRejected> rejected, SortedSet<string> warnings, List<BulkEditRowWarning> rowWarnings)
+    {
+        var all = ctx.All;
         string? invalid = v.Length > MaxValue ? $"valeur > {MaxValue} caractères" : CatalogText.HasControl(v) ? "caractère de contrôle" : null;
         if (invalid == null && field == Article && ArticleRefText.Parse(v).Errors is { Count: > 0 } errs) invalid = string.Join(" ; ", errs);
         if (invalid != null)
-            return new BulkEditPlan(field, ValueList<BulkEditChange>.Empty, ids.Select(i => new BulkEditRejected(i, BulkEditRejection.InvalidValue, invalid)).ToValueList(), ValueList<string>.Empty);
+        {
+            rejected.AddRange(ids.Select(i => new BulkEditRejected(i, BulkEditRejection.InvalidValue, invalid)));
+            return;
+        }
 
-        var model = DeviceModel.Build(all.Values.Where(e => !GeneratedContent.IsGenerated(e)), symbols ?? new InMemorySymbolCatalog());
-        var deviceOfComponent = model.Devices.Where(d => d.Component != null).ToDictionary(d => d.Component!.Id);
         bool toComponent = field is Tag or Article or Description or Location;
 
         // objet → (entités écrites, lignes demandées)
@@ -128,7 +211,7 @@ public static class BulkEdit
         {
             if (all.GetValueOrDefault(id) is not { } e) { rejected.Add(new(id, BulkEditRejection.Missing, id.ToString())); continue; }
             if (GeneratedContent.IsGenerated(e)) { rejected.Add(new(id, BulkEditRejection.NotEditable, "contenu de folio généré")); continue; }
-            var dev = e switch { SymbolInstance s => model.DeviceOf(s.Id), Component c => deviceOfComponent.GetValueOrDefault(c.Id), _ => null };
+            var dev = e switch { SymbolInstance s => ctx.Model.DeviceOf(s.Id), Component c => ctx.DeviceOfComponent.GetValueOrDefault(c.Id), _ => null };
             List<Entity> targets;
             EntityId key;
             if (toComponent && e is SymbolInstance && (dev?.Component ?? (e is SymbolInstance { ComponentId: { } cid } ? all.GetValueOrDefault(cid) as Component : null)) is { } comp)
@@ -149,22 +232,30 @@ public static class BulkEdit
         }
         if (field == Tag && v.Length > 0 && objects.Count == 1)
         {
-            var (key, (targets, _, _)) = objects.Single();
+            var (key, (targets, rows, _)) = objects.Single();
             var t = targets[0];
-            bool used = t is Component or SymbolInstance
-                ? model.Devices.Any(d => d.Tag == v && d.Id != key) || model.UnusedComponents.Any(c => c.Id != key && c.Tag.Trim() == v)
-                : all.Values.Any(o => o.Id != t.Id && o.GetType() == t.GetType() && string.Equals(Read(o, Tag)?.Trim(), v, StringComparison.Ordinal));
-            if (used) warnings.Add($"repère déjà utilisé : {v}");
+            bool used = t is Component or SymbolInstance ? ctx.DeviceTagUsed(v, key) : ctx.OtherTagUsed(t, v);
+            if (used)
+            {
+                warnings.Add($"repère déjà utilisé : {v}");
+                rowWarnings.AddRange(rows.Select(r => new BulkEditRowWarning(r, $"repère déjà utilisé : {v}")));
+            }
         }
         if (field == Article && articles != null)
             foreach (var x in ArticleRefText.Parse(v).Entries)
-                if (articles.Find(x.Reference) is not { } a) warnings.Add($"article inconnu du catalogue : {x.Reference}");
-                else if (a.Obsolete) warnings.Add($"article obsolète : {a.Reference}");
+            {
+                string? w = articles.Find(x.Reference) is not { } a ? $"article inconnu du catalogue : {x.Reference}" : a.Obsolete ? $"article obsolète : {a.Reference}" : null;
+                if (w == null) continue;
+                warnings.Add(w);
+                rowWarnings.AddRange(objects.Values.SelectMany(o => o.Rows).Select(r => new BulkEditRowWarning(r, w)));
+            }
 
-        var changes = objects.Values.SelectMany(o => o.Targets).DistinctBy(e => e.Id).Select(e => new BulkEditChange(e.Id, field, Read(e, field)!, v))
-            .Where(c => !string.Equals(c.Old, c.New, StringComparison.Ordinal)).OrderBy(c => c.Entity.Value).ToValueList();
-        rejected.Sort((a, b) => a.Entity.Value.CompareTo(b.Entity.Value));
-        return new BulkEditPlan(field, changes, rejected.ToValueList(), warnings.ToValueList());
+        foreach (var o in objects.Values)
+            foreach (var e in o.Targets)
+            {
+                var change = new BulkEditChange(e.Id, field, Read(e, field)!, v);
+                if (!string.Equals(change.Old, change.New, StringComparison.Ordinal)) planned.Add((change, o.Rows));
+            }
     }
 
     public static bool IsField(string field) =>

@@ -5,6 +5,9 @@ using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI;
 
+/// <summary>Nature d'un export ouvert par la fenêtre d'export.</summary>
+public enum ExportMode { Lists, Pdf, Dxf }
+
 /// <summary>
 /// Tout ce que le modèle de vue demande à l'écran (boîtes de dialogue, sélecteurs de fichiers, intégration Windows).
 /// Implémentation WPF en production, doublure dans les tests : aucun contrôle n'est créé par les ViewModels.
@@ -36,6 +39,15 @@ public interface IUiServices
     void ShowRevisionWindow(MainViewModel vm);
     /// <summary>Fenêtre des extensions : état, diagnostics, approbation par empreinte (non modale).</summary>
     void ShowPluginWindow(MainViewModel vm);
+    /// <summary>Fenêtre d'import de listes (aperçu, correspondance des colonnes, application) ; <paramref name="kind"/> : nature présélectionnée.</summary>
+    void ShowImportWindow(MainViewModel vm, VoltCAD.Domain.Exchange.ExchangeKind? kind);
+    /// <summary>Fenêtre d'export (listes, PDF ou DXF) : formats, sélection de folios, dossier, remplacement.</summary>
+    void ShowExportWindow(MainViewModel vm, ExportMode mode);
+    /// <summary>Mise en page d'impression et formulaire du cartouche (<paramref name="titleBlock"/> : onglet cartouche).</summary>
+    void ShowPageSetupWindow(MainViewModel vm, bool titleBlock);
+    void ShowPrintPreviewWindow(MainViewModel vm);
+    /// <summary>Boîte d'impression Windows puis impression vectorielle du travail.</summary>
+    void PrintPages(MainViewModel vm, VoltCAD.Application.Printing.PrintPlan plan);
     void ShowExplorerWindow(MainViewModel vm);
     void ShowCatalogWindow(MainViewModel vm);
     void ShowGoToWindow(MainViewModel vm);
@@ -101,6 +113,18 @@ public sealed class WpfUiServices : IUiServices
     public void ShowReportsWindow(MainViewModel vm) => new ReportsWindow(vm) { Owner = Owner }.Show();
     public void ShowRevisionWindow(MainViewModel vm) => new RevisionWindow(vm) { Owner = Owner }.Show();
     public void ShowPluginWindow(MainViewModel vm) => new PluginWindow(vm) { Owner = Owner }.Show();
+    public void ShowImportWindow(MainViewModel vm, VoltCAD.Domain.Exchange.ExchangeKind? kind) => new ImportWindow(vm, kind) { Owner = Owner }.Show();
+    public void ShowExportWindow(MainViewModel vm, ExportMode mode) => new ExportWindow(vm, mode) { Owner = Owner }.ShowDialog();
+    public void ShowPageSetupWindow(MainViewModel vm, bool titleBlock) => new PageSetupWindow(vm, titleBlock) { Owner = Owner }.ShowDialog();
+    public void ShowPrintPreviewWindow(MainViewModel vm) => new PrintPreviewWindow(vm) { Owner = Owner }.Show();
+
+    public void PrintPages(MainViewModel vm, VoltCAD.Application.Printing.PrintPlan plan)
+    {
+        var dlg = new System.Windows.Controls.PrintDialog { PageRangeSelection = System.Windows.Controls.PageRangeSelection.AllPages };
+        if (dlg.ShowDialog() != true) return;
+        dlg.PrintDocument(new Printing.FolioPaginator(plan.Pages, plan.Settings.Monochrome), "VoltCAD — " + (vm.Doc.Info?.Name ?? "projet"));
+    }
+
     public void ShowExplorerWindow(MainViewModel vm) => new ExplorerWindow(vm) { Owner = Owner }.Show();
     public void ShowCatalogWindow(MainViewModel vm) => new CatalogWindow(vm) { Owner = Owner }.Show();
     public void ShowGoToWindow(MainViewModel vm) => new GoToWindow(vm) { Owner = Owner }.ShowDialog();

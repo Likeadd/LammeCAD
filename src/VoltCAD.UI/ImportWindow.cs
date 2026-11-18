@@ -1,0 +1,228 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Media;
+using VoltCAD.Application.Exchange;
+using VoltCAD.Application.Reports;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Exchange;
+using VoltCAD.Domain.Reports;
+using VoltCAD.UI.ViewModels;
+
+namespace VoltCAD.UI;
+
+/// <summary>Ligne de l'aperçu d'import : ligne du fichier, action, clé, changements, messages.</summary>
+public sealed record ImportRowView(int Line, string Action, string Key, string Changes, string Messages, bool HasError);
+
+/// <summary>
+/// Import de listes : nature, fichier, feuille, encodage et séparateur (détectés, forçables), correspondance des colonnes, mode, politique ; aperçu ligne par ligne,
+/// résumé, « Appliquer » grisé si le plan est inapplicable. Le fichier n'est lu qu'une fois par choix de fichier/feuille/encodage/séparateur ; les autres réglages
+/// replanifient sur la même table. Articles : mention « non annulable ». La logique est dans <see cref="ImportService"/>.
+/// </summary>
+public sealed class ImportWindow : Window
+{
+    private readonly MainViewModel _vm;
+    private readonly ComboBox _kind = new() { Width = 140 }, _sheet = new() { Width = 140 }, _encoding = new() { Width = 110 }, _delimiter = new() { Width = 90 },
+        _mode = new() { Width = 170 }, _policy = new() { Width = 220 };
+    private readonly TextBox _path = new() { Width = 420 };
+    private readonly CheckBox _strips = new() { Content = "Créer les borniers manquants", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly CheckBox _errorsOnly = new() { Content = "Erreurs seulement", Margin = new Thickness(8, 0, 0, 0) };
+    private readonly DataGrid _grid = new() { AutoGenerateColumns = false, IsReadOnly = true };
+    private readonly StackPanel _mapping = new();
+    private readonly TextBlock _summary = new() { Margin = new Thickness(4), TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _warning = new() { Margin = new Thickness(4), Foreground = Brushes.DarkOrange, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+    private readonly Button _apply = new() { Content = "Appliquer", IsEnabled = false, MinWidth = 90, Margin = new Thickness(4) };
+    private ImportPreview? _preview;
+    private readonly Dictionary<string, string> _overrides = new(StringComparer.Ordinal);
+    private bool _loading;
+
+    private static readonly (string Label, ExchangeKind Kind)[] Kinds =
+        { ("Équipements", ExchangeKind.Components), ("Bornes", ExchangeKind.Terminals), ("Câbles", ExchangeKind.Cables), ("Articles", ExchangeKind.Articles) };
+
+    public ImportWindow(MainViewModel vm, ExchangeKind? kind)
+    {
+        _vm = vm;
+        Title = "Importer des données (listes)";
+        Width = 1150; Height = 760;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        foreach (var (l, _) in Kinds) _kind.Items.Add(l);
+        _kind.SelectedIndex = kind is { } k ? Array.FindIndex(Kinds, x => x.Kind == k) : 0;
+        foreach (var e in new[] { "Détecté", "utf-8", "utf-16le", "utf-16be", "windows-1252" }) _encoding.Items.Add(e);
+        foreach (var d in new[] { "Détecté", ";", ",", "Tabulation" }) _delimiter.Items.Add(d);
+        _encoding.SelectedIndex = 0; _delimiter.SelectedIndex = 0;
+        foreach (var m in new[] { "Créer et mettre à jour", "Créer seulement", "Mettre à jour seulement" }) _mode.Items.Add(m);
+        foreach (var p in new[] { "Tout ou rien (défaut)", "Ignorer les lignes en erreur" }) _policy.Items.Add(p);
+        _mode.SelectedIndex = 0; _policy.SelectedIndex = 0;
+
+        var browse = new Button { Content = "Parcourir…", Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+        browse.Click += (_, _) =>
+        {
+            var f = _vm.Ui.PickOpenFile("Tableur (*.xlsx;*.xlsm;*.csv;*.txt;*.tsv)|*.xlsx;*.xlsm;*.csv;*.txt;*.tsv", "Importer des données");
+            if (f != null) { _path.Text = f; _overrides.Clear(); Refresh(true); }
+        };
+        var top = new WrapPanel { Margin = new Thickness(4) };
+        foreach (var (label, c) in new (string, FrameworkElement)[]
+        {
+            ("Nature", _kind), ("Fichier", _path), ("", browse), ("Feuille", _sheet), ("Encodage", _encoding), ("Séparateur", _delimiter),
+        })
+        {
+            if (label.Length > 0) top.Children.Add(new TextBlock { Text = label, Margin = new Thickness(8, 4, 4, 0), VerticalAlignment = VerticalAlignment.Center });
+            top.Children.Add(c);
+        }
+        var options = new WrapPanel { Margin = new Thickness(4) };
+        foreach (FrameworkElement c in new FrameworkElement[] { _mode, _policy, _strips, _errorsOnly }) { if (c is ComboBox) c.Margin = new Thickness(4, 0, 0, 0); options.Children.Add(c); }
+
+        _kind.SelectionChanged += (_, _) => { if (!_loading) { _overrides.Clear(); Refresh(true); } };
+        _sheet.SelectionChanged += (_, _) => { if (!_loading) { _overrides.Clear(); Refresh(true); } };
+        _encoding.SelectionChanged += (_, _) => { if (!_loading) Refresh(true); };
+        _delimiter.SelectionChanged += (_, _) => { if (!_loading) Refresh(true); };
+        _mode.SelectionChanged += (_, _) => { if (!_loading) Refresh(false); };
+        _policy.SelectionChanged += (_, _) => { if (!_loading) Refresh(false); };
+        _strips.Click += (_, _) => Refresh(false);
+        _errorsOnly.Click += (_, _) => ShowRows();
+        _path.LostFocus += (_, _) => { if (_preview == null || _preview.Path != _path.Text) { _overrides.Clear(); Refresh(true); } };
+
+        foreach (var (h, p, w) in new[] { ("Ligne", nameof(ImportRowView.Line), 55.0), ("Action", nameof(ImportRowView.Action), 100.0), ("Clé", nameof(ImportRowView.Key), 150.0), ("Changements", nameof(ImportRowView.Changes), 360.0) })
+            _grid.Columns.Add(new DataGridTextColumn { Header = h, Binding = new Binding(p), Width = w });
+        _grid.Columns.Add(new DataGridTextColumn { Header = "Messages", Binding = new Binding(nameof(ImportRowView.Messages)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        var rowStyle = new Style(typeof(DataGridRow));
+        var err = new DataTrigger { Binding = new Binding(nameof(ImportRowView.HasError)), Value = true };
+        err.Setters.Add(new Setter(Control.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xD9, 0xD9))));
+        rowStyle.Triggers.Add(err);
+        _grid.RowStyle = rowStyle;
+
+        _apply.Click += (_, _) => Apply();
+        var close = new Button { Content = "Fermer", IsCancel = true, MinWidth = 90, Margin = new Thickness(4) };
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _apply, close } };
+
+        var mappingBox = new GroupBox { Header = "Correspondance des colonnes (fichier → champ)", Content = new ScrollViewer { Content = _mapping, MaxHeight = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
+        var head = new StackPanel { Children = { top, options, mappingBox, _warning, _summary } };
+        var root = new DockPanel { Margin = new Thickness(6) };
+        DockPanel.SetDock(head, Dock.Top);
+        DockPanel.SetDock(bar, Dock.Bottom);
+        root.Children.Add(head);
+        root.Children.Add(bar);
+        root.Children.Add(_grid);
+        Content = root;
+    }
+
+    private ExchangeKind SelectedKind => Kinds[Math.Max(0, _kind.SelectedIndex)].Kind;
+
+    private ImportOptions Options() => new(SelectedKind,
+        _mode.SelectedIndex switch { 1 => ImportMode.CreateOnly, 2 => ImportMode.UpdateOnly, _ => ImportMode.CreateAndUpdate },
+        _policy.SelectedIndex == 1 ? ImportPolicy.SkipInvalidRows : ImportPolicy.AllOrNothing, _strips.IsChecked == true,
+        new ValueMap(_overrides.Select(kv => new KeyValuePair<string, string>(kv.Key, kv.Value))), _preview?.Options.Seed ?? default);
+
+    private TabularReadOptions ReadOptions() => new(_sheet.SelectedItem as string,
+        _encoding.SelectedIndex > 0 ? (string)_encoding.SelectedItem : null,
+        _delimiter.SelectedIndex switch { 1 => ';', 2 => ',', 3 => '\t', _ => null });
+
+    private void Refresh(bool reread)
+    {
+        if (string.IsNullOrWhiteSpace(_path.Text)) return;
+        try
+        {
+            _warning.Text = SelectedKind == ExchangeKind.Articles ? "L'import d'articles est NON ANNULABLE : une sauvegarde « .vlib.bak » est conservée (une seule)." : "";
+            if (reread || _preview == null)
+            {
+                var read = reread && _preview != null && _preview.Path == _path.Text ? ReadOptions() : new TabularReadOptions(null, _encoding.SelectedIndex > 0 ? (string)_encoding.SelectedItem : null, ReadOptions().Delimiter);
+                _preview = _vm.ImportSvc.Preview(_path.Text.Trim(), Options(), read);
+                _loading = true;
+                _sheet.Items.Clear();
+                foreach (var s in _preview.Sheets) _sheet.Items.Add(s);
+                _sheet.SelectedItem = _preview.Table.Source.Sheet;
+                _loading = false;
+            }
+            else _preview = _vm.ImportSvc.Replan(_preview, Options());
+            BuildMapping();
+            ShowRows();
+        }
+        catch (Exception ex) when (ex is ImportException or IOException or InvalidOperationException or ArgumentException or UnauthorizedAccessException)
+        {
+            _preview = null;
+            _grid.ItemsSource = null;
+            _apply.IsEnabled = false;
+            _summary.Text = ex.Message;
+        }
+    }
+
+    private void BuildMapping()
+    {
+        _mapping.Children.Clear();
+        var p = _preview!;
+        var cols = ExchangeSchema.Columns(p.Options.Kind);
+        var map = ExchangeSchema.Map(p.Options.Kind, p.Table.Header, p.Options.ColumnOverrides);
+        for (int i = 0; i < p.Table.Header.Count; i++)
+        {
+            var h = p.Table.Header[i];
+            if (string.IsNullOrWhiteSpace(h)) continue;
+            var combo = new ComboBox { Width = 220, IsEditable = false };
+            combo.Items.Add("(ignorer)");
+            foreach (var c in cols) combo.Items.Add(c.Header);
+            string key = ExchangeText.Fold(h);
+            int fi = Enumerable.Range(0, cols.Count).FirstOrDefault(j => map.FieldToColumn[j] == i, -1);
+            combo.SelectedIndex = fi >= 0 ? fi + 1 : 0;
+            if (fi < 0 && map.Attributes.Any(a => a.Column == i)) { combo.Items.Add(ExchangeSchema.AttributeHeaderPrefix + map.Attributes.First(a => a.Column == i).Name); combo.SelectedIndex = combo.Items.Count - 1; }
+            combo.SelectionChanged += (_, _) =>
+            {
+                if (_loading) return;
+                _overrides[key] = combo.SelectedIndex <= 0 ? "" : combo.SelectedIndex <= cols.Count ? cols[combo.SelectedIndex - 1].Field : "attr." + ((string)combo.SelectedItem)[ExchangeSchema.AttributeHeaderPrefix.Length..];
+                Refresh(false);
+            };
+            _mapping.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Children = { new TextBlock { Text = h, Width = 220, VerticalAlignment = VerticalAlignment.Center }, combo } });
+        }
+    }
+
+    private void ShowRows()
+    {
+        var p = _preview?.Plan;
+        if (p == null) return;
+        var byLine = p.Messages.Where(m => m.Line > 0).GroupBy(m => m.Line).ToDictionary(g => g.Key, g => g.ToList());
+        var rows = p.Rows.Select(r =>
+        {
+            var ms = byLine.GetValueOrDefault(r.Line) ?? new List<ImportMessage>();
+            return new ImportRowView(r.Line, ActionText(r.Action), r.Key, string.Join(" ; ", r.Changes.Select(c => $"{c.Field}: « {c.Old} » → « {c.New} »")),
+                string.Join(" | ", ms.Select(m => $"[{m.Code}] {m.Text}")), ms.Any(m => m.Severity == ImportSeverity.Error));
+        });
+        if (_errorsOnly.IsChecked == true) rows = rows.Where(r => r.HasError);
+        _grid.ItemsSource = rows.ToList();
+        var s = p.Summary;
+        var fileMsgs = string.Join("\n", p.Messages.Where(m => m.Line == 0).Select(m => $"{m.Severity} [{m.Code}] {m.Text}"));
+        _summary.Text = $"{s.Created} à créer · {s.Updated} à modifier · {s.Unchanged} inchangée(s) · {s.Skipped} ignorée(s) · {s.Rejected} rejetée(s) · {s.BlankLines} ligne(s) vide(s) — {s.Errors} erreur(s), {s.Warnings} avertissement(s)"
+            + (fileMsgs.Length > 0 ? "\n" + fileMsgs : "");
+        _apply.IsEnabled = p.CanApply;
+    }
+
+    private static string ActionText(RowAction a) => a switch
+    {
+        RowAction.Create => "Créer", RowAction.Update => "Modifier", RowAction.Unchanged => "Inchangée", RowAction.Skipped => "Ignorée", _ => "Rejetée",
+    };
+
+    private void Apply()
+    {
+        if (_preview == null) return;
+        try
+        {
+            if (_preview.Plan.Kind == ExchangeKind.Articles && !_vm.Ui.AskYesNo("L'import d'articles ne peut pas être annulé. Appliquer ?", warning: true)) return;
+            _vm.ApplyImport(_preview);
+            _vm.Ui.Info("Import appliqué.");
+            _preview = null;
+            Refresh(true);
+        }
+        catch (StalePlanException)
+        {
+            _vm.Ui.Warn("Le document a changé depuis l'aperçu : l'aperçu est recalculé sur la même table.");
+            if (_preview != null) { _preview = _vm.ImportSvc.Replan(_preview, Options()); ShowRows(); }
+        }
+        catch (StaleCatalogException ex)
+        {
+            _vm.Ui.Warn(ex.Message);
+            Refresh(true);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or ArgumentException)
+        {
+            _vm.Ui.Warn(ex.Message);
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using VoltCAD.Domain.Exchange;
 using System.Globalization;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Cables;

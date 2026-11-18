@@ -1,0 +1,181 @@
+using VoltCAD.Domain.CrossRef;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layout;
+using VoltCAD.Domain.Symbols;
+
+namespace VoltCAD.Domain.Drawing;
+
+/// <summary>
+/// Projection papier unique d'un folio (PDF, DXF, impression, aperçu) : cadre, entités dans l'ordre (ZOrder, Id), corps de symboles transformés, repères,
+/// étiquettes de broches, fils, numéros de fil, renvois croisés, jonctions, vues d'implantation, cartouche. Exclus : papier, ombre, grille, sélection,
+/// outils, croix de broches non connectées, toute aide d'écran. Fonction pure : aucune entité modifiée ; résultats calculés fournis, jamais recalculés.
+/// </summary>
+public static class FolioDrawingBuilder
+{
+    public static FolioDrawing Build(Folio folio, IReadOnlyList<Entity> entities, ISymbolCatalog symbols, DrawingInputs inputs)
+    {
+        ArgumentNullException.ThrowIfNull(folio);
+        ArgumentNullException.ThrowIfNull(entities);
+        ArgumentNullException.ThrowIfNull(symbols);
+        ArgumentNullException.ThrowIfNull(inputs);
+        var info = entities.OfType<ProjectInfo>().MinBy(p => p.Id.Value);
+        var components = entities.OfType<Component>().ToDictionary(c => c.Id);
+        var onFolio = entities.OfType<FolioEntity>().Where(e => e.FolioId == folio.Id && e is not LayoutView).OrderBy(e => e.ZOrder).ThenBy(e => e.Id.Value).ToList();
+        var items = new List<DrawItem>();
+        items.AddRange(DrawPlacement.Frame(folio));
+
+        var numbered = new List<Wire>();
+        foreach (var e in onFolio)
+            switch (e)
+            {
+                case GraphicShape s: Shape(items, s, DrawPlacement.UserLayer(s.Layer)); break;
+                case TextItem t: Text(items, t, DrawPlacement.UserLayer(t.Layer)); break;
+                case Wire w:
+                    if (w.Points.Count >= 2) items.Add(new DrawPolyline(DrawPlacement.UserLayer(w.Layer), DrawPlacement.WireColor, DrawPlacement.WireWidth, DashStyle.Solid, w.Points, false, false));
+                    if (!string.IsNullOrWhiteSpace(w.Number)) numbered.Add(w);
+                    break;
+                case SymbolInstance i: Symbol(items, i, symbols, components, inputs); break;
+            }
+        foreach (var w in numbered)
+            if (DrawPlacement.WireNumber(w) is { } n)
+                items.Add(new DrawText(DrawPlacement.LayerWireNumber, DrawPlacement.WireColor, 0, DashStyle.Solid, n.Position, DrawPlacement.OneLine(w.Number!.Trim()),
+                    DrawPlacement.SmallHeight, 0, n.Horizontal ? TextAnchor.BottomCenter : TextAnchor.BottomLeft, false));
+
+        if (inputs.Layout is { } ctx)
+            foreach (var v in entities.OfType<LayoutView>().Where(v => v.FolioId == folio.Id).OrderBy(v => v.Id.Value))
+                foreach (var p in LayoutProjector.Project(v, ctx, null).Primitives)
+                    switch (p)
+                    {
+                        case GraphicShape s: Shape(items, s, DrawPlacement.LayerLayout); break;
+                        case TextItem t: Text(items, t, DrawPlacement.LayerLayout); break;
+                    }
+
+        if (inputs.Potentials is { } pr)
+            foreach (var j in pr.JunctionsOf(folio.Id))
+                items.Add(new DrawCircle(DrawPlacement.LayerJunction, DrawPlacement.WireColor, 0, DashStyle.Solid, j, DrawPlacement.JunctionRadius, true));
+
+        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TitleBlocks.Fields(info, folio, inputs.FolioCount), folio.Width, folio.Height));
+        return new FolioDrawing(folio.Id, folio.Width, folio.Height, items.ToValueList());
+    }
+
+    /// <summary>Primitives transitoires (formes et textes, ex. vue d'implantation) converties en éléments de dessin sur <paramref name="layer"/>.</summary>
+    public static ValueList<DrawItem> Primitives(IEnumerable<FolioEntity> primitives, string layer)
+    {
+        ArgumentNullException.ThrowIfNull(primitives);
+        var items = new List<DrawItem>();
+        foreach (var p in primitives)
+            switch (p)
+            {
+                case GraphicShape s: Shape(items, s, layer); break;
+                case TextItem t: Text(items, t, layer); break;
+            }
+        return items.ToValueList();
+    }
+
+    private static uint Fill(uint color) => (color & 0x00FFFFFFu) | (90u << 24);
+
+    private static uint ShapeColor(uint c) => c == 0xFF000000 ? DrawPlacement.InkColor : c;
+
+    private static void Shape(List<DrawItem> items, GraphicShape s, string layer)
+    {
+        var col = ShapeColor(s.Stroke.Color);
+        var pts = s.Points;
+        double w = s.Stroke.Width;
+        var dash = s.Stroke.Dash;
+        switch (s.Kind)
+        {
+            case ShapeKind.Line when pts.Count == 2:
+                items.Add(new DrawLine(layer, col, w, dash, pts[0], pts[1])); break;
+            case ShapeKind.Polyline when pts.Count >= 2:
+                items.Add(new DrawPolyline(layer, col, w, dash, pts, false, false)); break;
+            case ShapeKind.Rect when pts.Count == 2:
+                var r = Rect2.FromPoints(pts[0], pts[1]);
+                var corners = ValueList.Of(new Point2(r.X, r.Y), new Point2(r.Right, r.Y), new Point2(r.Right, r.Bottom), new Point2(r.X, r.Bottom));
+                if (s.Filled) items.Add(new DrawPolyline(layer, Fill(col), 0, DashStyle.Solid, corners, true, true));
+                items.Add(new DrawPolyline(layer, col, w, dash, corners, true, false)); break;
+            case ShapeKind.Circle when pts.Count == 1:
+                if (s.Filled) items.Add(new DrawCircle(layer, Fill(col), 0, DashStyle.Solid, pts[0], s.Radius, true));
+                items.Add(new DrawCircle(layer, col, w, dash, pts[0], s.Radius, false)); break;
+            case ShapeKind.Arc when pts.Count == 1:
+                items.Add(new DrawArc(layer, col, w, dash, pts[0], s.Radius, s.StartAngle, s.SweepAngle)); break;
+        }
+    }
+
+    private static void Text(List<DrawItem> items, TextItem t, string layer)
+    {
+        var col = t.Color == 0xFF000000 ? DrawPlacement.InkColor : t.Color;
+        var lines = DrawPlacement.SplitLines(t.Text);
+        for (int k = 0; k < lines.Count; k++)
+            if (lines[k].Length > 0)
+                items.Add(new DrawText(layer, col, 0, DashStyle.Solid, DrawPlacement.TextLinePoint(t, k), lines[k], t.Height, t.Angle, TextAnchor.BottomLeft, false));
+    }
+
+    private static void Symbol(List<DrawItem> items, SymbolInstance i, ISymbolCatalog symbols, Dictionary<EntityId, Component> components, DrawingInputs inputs)
+    {
+        var def = symbols.Find(i.SymbolKey);
+        if (def == null) return;
+        var tr = i.Transform;
+        int deg = ((int)i.Rotation % 360 + 360) % 360;
+        const uint ink = DrawPlacement.InkColor;
+        var layer = DrawPlacement.UserLayer(i.Layer);
+        foreach (var pr in def.Primitives)
+        {
+            var pts = pr.Points;
+            double w = Math.Max(pr.StrokeWidth, DrawPlacement.SymbolWidth);
+            Point2 T(Point2 p) => tr.Apply(p);
+            switch (pr.Kind)
+            {
+                case PrimitiveKind.Line when pts.Count == 2:
+                    items.Add(new DrawLine(layer, ink, w, DashStyle.Solid, T(pts[0]), T(pts[1]))); break;
+                case PrimitiveKind.Polyline when pts.Count >= 2:
+                    var path = pts.Select(T).ToValueList();
+                    if (pr.Filled) items.Add(new DrawPolyline(layer, ink, 0, DashStyle.Solid, path, true, true));
+                    items.Add(new DrawPolyline(layer, ink, w, DashStyle.Solid, path, false, false)); break;
+                case PrimitiveKind.Rect when pts.Count == 2:
+                    var r = Rect2.FromPoints(pts[0], pts[1]);
+                    var corners = new[] { new Point2(r.X, r.Y), new Point2(r.Right, r.Y), new Point2(r.Right, r.Bottom), new Point2(r.X, r.Bottom) }.Select(T).ToValueList();
+                    if (pr.Filled) items.Add(new DrawPolyline(layer, ink, 0, DashStyle.Solid, corners, true, true));
+                    items.Add(new DrawPolyline(layer, ink, w, DashStyle.Solid, corners, true, false)); break;
+                case PrimitiveKind.Circle when pts.Count == 1:
+                    if (pr.Filled) items.Add(new DrawCircle(layer, ink, 0, DashStyle.Solid, T(pts[0]), pr.Radius, true));
+                    items.Add(new DrawCircle(layer, ink, w, DashStyle.Solid, T(pts[0]), pr.Radius, false)); break;
+                case PrimitiveKind.Arc when pts.Count == 1:
+                    items.Add(new DrawArc(layer, ink, w, DashStyle.Solid, T(pts[0]), pr.Radius, (i.Mirror ? 180 - pr.Start : pr.Start) + deg, i.Mirror ? -pr.Sweep : pr.Sweep)); break;
+                case PrimitiveKind.Text when pts.Count == 1 && !string.IsNullOrEmpty(pr.Text):
+                    var txt = DrawPlacement.OneLine(pr.Text);
+                    if (txt.Length > 0) items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, T(pts[0]), txt, pr.TextHeight, deg, TextAnchor.BottomLeft, false));
+                    break;
+            }
+        }
+        foreach (var pin in def.ConnectionPoints)
+            if (pin.Label.Length > 0 && DrawPlacement.OneLine(pin.Label) is { Length: > 0 } label)
+                items.Add(new DrawText(layer, DrawPlacement.MutedColor, 0, DashStyle.Solid, tr.Apply(new Point2(pin.Position.X + 0.8, pin.Position.Y - 0.8)), label,
+                    DrawPlacement.PinLabelHeight, deg, TextAnchor.BottomLeft, false));
+
+        var b = EntityGeometry.SymbolBounds(i, symbols);
+        var tag = i.ComponentId is { } cid && components.TryGetValue(cid, out var comp) && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim() : i.Tag;
+        if (DrawPlacement.OneLine(tag) is { Length: > 0 } tagText)
+            items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, DrawPlacement.TagPosition(b), tagText, DrawPlacement.TagHeight, 0, TextAnchor.BottomRight, true));
+        if (inputs.CrossRefs is { } xr) CrossRef(items, i, def.Role, xr, b);
+    }
+
+    private static void CrossRef(List<DrawItem> items, SymbolInstance i, SymbolRole role, CrossReferences xr, Rect2 b)
+    {
+        DrawItem T(string text, Point2 p) => new DrawText(DrawPlacement.LayerXref, DrawPlacement.MutedColor, 0, DashStyle.Solid, p, DrawPlacement.OneLine(text), DrawPlacement.SmallHeight, 0, TextAnchor.BottomLeft, false);
+        switch (role)
+        {
+            case SymbolRole.Coil:
+                if (xr.ForSymbol(i.Id) is not { } e || e.Coil != i.Id) return;
+                foreach (var (text, pos) in DrawPlacement.CoilXrefs(e, b)) items.Add(T(text, pos));
+                break;
+            case SymbolRole.ContactNo or SymbolRole.ContactNc or SymbolRole.ContactCo or SymbolRole.PowerContact:
+                if (xr.ForSymbol(i.Id) is { } coil) items.Add(T(CrossRefText.Location(coil.Location), DrawPlacement.SideXrefPosition(b)));
+                break;
+            case SymbolRole.OffPageIn or SymbolRole.OffPageOut:
+                var ends = xr.OppositeEnds(i.Id);
+                if (ends.Count > 0) items.Add(T(CrossRefText.Ends(ends), DrawPlacement.SideXrefPosition(b)));
+                break;
+        }
+    }
+}

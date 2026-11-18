@@ -7,6 +7,7 @@ using VoltCAD.Application.Tools;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.CrossRef;
+using VoltCAD.Domain.Drawing;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Layout;
 using VoltCAD.Domain.Potentials;
@@ -172,54 +173,21 @@ public sealed class SceneRenderer
         if (pts.Count > 0 && pts.Count < 200_000) c.DrawPoints(SKPointMode.Points, pts.ToArray(), p);
     }
 
-    /// <summary>Cadre avec repères de colonnes (1…N) et de lignes (A…).</summary>
+
+    /// <summary>Cadre avec repères de colonnes (1…N) et de lignes (A…) : éléments de <see cref="DrawPlacement.Frame"/>, source unique écran / papier.</summary>
     private void DrawFrame(SKCanvas c, Folio f, Theme th, double px)
     {
-        // Source unique du découpage (colonnes / rangées) : la même que celle des repères et renvois croisés du Domain.
-        var fr = FolioFrame.Of(f);
-        double m = FolioFrame.OuterMargin, inner = FolioFrame.InnerMargin;
-        using var p = Stroke(th.Ink, 0.35, px);
-        using var txt = Fill(th.Ink);
-        using var font = new SKFont(_face, 2.6f) { Subpixel = true, Edging = SKFontEdging.SubpixelAntialias };
-        c.DrawRect(SKRect.Create((float)fr.Outer.X, (float)fr.Outer.Y, (float)fr.Outer.Width, (float)fr.Outer.Height), p);
-        c.DrawRect(SKRect.Create((float)fr.Inner.X, (float)fr.Inner.Y, (float)fr.Inner.Width, (float)fr.Inner.Height), p);
-        for (int i = 1; i <= fr.Columns; i++)
-        {
-            double x = fr.ColumnX(i);
-            if (i > 1) { c.DrawLine((float)x, (float)m, (float)x, (float)inner, p); c.DrawLine((float)x, (float)(f.Height - inner), (float)x, (float)(f.Height - m), p); }
-            Txt(c, FolioFrame.ColumnLabel(i), (float)(x + (fr.ColumnWidth / 2)), (float)(inner - 2), SKTextAlign.Center, font, txt);
-        }
-        for (int j = 1; j <= fr.Rows; j++)
-        {
-            double y = fr.RowY(j);
-            if (j > 1) { c.DrawLine((float)m, (float)y, (float)inner, (float)y, p); c.DrawLine((float)(f.Width - inner), (float)y, (float)(f.Width - m), (float)y, p); }
-            Txt(c, FolioFrame.RowLabel(j), (float)(m + 2.5), (float)(y + (fr.RowHeight / 2) + 1), SKTextAlign.Center, font, txt);
-        }
+        using var painter = new DrawingPainter(false, th, _face);
+        painter.PaintItems(c, DrawPlacement.Frame(f), px);
     }
 
+    /// <summary>Cartouche : éléments de <see cref="TitleBlocks.Draw"/> (modèle du projet), les mêmes que sur le PDF, le DXF et l'impression.</summary>
     private void DrawTitleBlock(SKCanvas c, Folio f, Theme th, double px)
     {
-        double w = 180, h = 28, x = f.Width - 15 - w, y = f.Height - 15 - h;
-        using var p = Stroke(th.Ink, 0.35, px);
-        using var txt = Fill(th.Ink);
-        using var muted = Fill(th.Muted);
-        using var small = new SKFont(_face, 2.2f) { Subpixel = true };
-        using var mid = new SKFont(_face, 3.4f) { Subpixel = true };
-        using var big = new SKFont(_face, 5f, 1, 0) { Subpixel = true, Embolden = true };
-        c.DrawRect(SKRect.Create((float)x, (float)y, (float)w, (float)h), p);
-        c.DrawLine((float)x, (float)(y + 9), (float)(x + w), (float)(y + 9), p);
-        c.DrawLine((float)(x + 120), (float)y, (float)(x + 120), (float)(y + h), p);
-        c.DrawLine((float)(x + 150), (float)(y + 9), (float)(x + 150), (float)(y + h), p);
         var info = _doc.Info;
-        c.DrawText("Projet", (float)(x + 1.5), (float)(y + 3), small, muted);
-        c.DrawText(Fit(info?.Name ?? "", 34), (float)(x + 3), (float)(y + 7.3), mid, txt);
-        c.DrawText("Client : " + Fit(info?.Client ?? "", 24), (float)(x + 123), (float)(y + 5.5), small, txt);
-        c.DrawText("Titre", (float)(x + 1.5), (float)(y + 12), small, muted);
-        c.DrawText(Fit(f.Title.Length > 0 ? f.Title : f.Name, 24), (float)(x + 3), (float)(y + 22), big, txt);
-        c.DrawText("Folio", (float)(x + 122), (float)(y + 12), small, muted);
-        Txt(c, f.Number.ToString(), (float)(x + 135), (float)(y + 22), SKTextAlign.Center, big, txt);
-        c.DrawText("Ind.", (float)(x + 152), (float)(y + 12), small, muted);
-        Txt(c, string.IsNullOrEmpty(f.Revision) ? "-" : f.Revision, (float)(x + 165), (float)(y + 22), SKTextAlign.Center, mid, txt);
+        var items = TitleBlocks.Draw(TitleBlocks.Resolve(info), TitleBlocks.Fields(info, f, _doc.Folios.Count()), f.Width, f.Height);
+        using var painter = new DrawingPainter(false, th, _face);
+        painter.PaintItems(c, items, px);
     }
 
     /// <summary>Texte aligné (SkiaSharp 2.88 n'a pas de surcharge avec alignement).</summary>
@@ -235,7 +203,6 @@ public sealed class SceneRenderer
         c.DrawText(text, align == SKTextAlign.Center ? x - (w / 2) : align == SKTextAlign.Right ? x - w : x, y, font, paint);
     }
 
-    private static string Fit(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";
 
     // ---------- entités ----------
 
@@ -336,7 +303,9 @@ public sealed class SceneRenderer
         c.Save();
         c.Translate((float)t.Position.X, (float)t.Position.Y);
         c.RotateDegrees((float)t.Angle);
-        c.DrawText(t.Text, dx, dy, font, p);
+        var lines = DrawPlacement.SplitLines(t.Text);
+        for (int k = 0; k < lines.Count; k++)
+            if (lines[k].Length > 0) c.DrawText(lines[k], dx, dy + (float)(k * t.Height * DrawPlacement.LineSpacing), font, p);
         c.Restore();
     }
 
@@ -376,7 +345,8 @@ public sealed class SceneRenderer
         {
             var tagFont = _tagFont ??= new SKFont(_face, 3f) { Subpixel = true, Embolden = true };
             var tp = Brush(th.Ink.WithAlpha(ink.Alpha));
-            Txt(c, DisplayTag(i), (float)(b.X - 1.2), (float)(b.Y + 3.5), SKTextAlign.Right, tagFont, tp);
+            var tpos = DrawPlacement.TagPosition(b);
+            Txt(c, DisplayTag(i), (float)tpos.X, (float)tpos.Y, SKTextAlign.Right, tagFont, tp);
         }
         if (xref) DrawCrossRef(c, i, def.Role, o.CrossRefs!, b, th);
     }
@@ -385,26 +355,19 @@ public sealed class SceneRenderer
     private string DisplayTag(SymbolInstance i) =>
         i.ComponentId is { } cid && _doc.Get<Component>(cid) is { } comp && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim() : i.Tag;
 
-    private const int MaxXrefLines = 12;
 
     /// <summary>Bobine : contacts en dessous (« 13-14 /3.5 ») ; contact : emplacement de sa bobine à droite ; renvoi de potentiel : emplacements opposés.</summary>
     private void DrawCrossRef(SKCanvas c, SymbolInstance i, SymbolRole role, CrossReferences xr, Rect2 b, Theme th)
     {
         var font = _smallFont ??= new SKFont(_face, 2.2f) { Subpixel = true };
         var paint = Brush(th.Muted);
-        float x = (float)(b.Right + 1.2), y = (float)(b.Y + 3.5);
+        var side = DrawPlacement.SideXrefPosition(b);
+        float x = (float)side.X, y = (float)side.Y;
         switch (role)
         {
             case SymbolRole.Coil:
                 if (xr.ForSymbol(i.Id) is not { } e || e.Coil != i.Id) return;
-                y = (float)(b.Bottom + 3.2);
-                int n = 0;
-                foreach (var k in e.Contacts)
-                {
-                    if (n++ == MaxXrefLines) { c.DrawText("…", (float)b.X, y, font, paint); break; }
-                    c.DrawText(CrossRefText.Contact(k), (float)b.X, y, font, paint);
-                    y += 2.8f;
-                }
+                foreach (var (text, pos) in DrawPlacement.CoilXrefs(e, b)) c.DrawText(text, (float)pos.X, (float)pos.Y, font, paint);
                 break;
             case SymbolRole.ContactNo or SymbolRole.ContactNc or SymbolRole.ContactCo or SymbolRole.PowerContact:
                 if (xr.ForSymbol(i.Id) is { } coil) c.DrawText(CrossRefText.Location(coil.Location), x, y, font, paint);
@@ -424,18 +387,9 @@ public sealed class SceneRenderer
         var paint = Brush(th.Wire);
         foreach (var w in _numbered)
         {
-            var pts = w.Points;
-            int best = 0; double len = -1;
-            for (int k = 0; k + 1 < pts.Count; k++)
-            {
-                double l = pts[k].DistanceTo(pts[k + 1]);
-                if (l > len) { len = l; best = k; }
-            }
-            if (len < 0) continue;
-            double mx = (pts[best].X + pts[best + 1].X) / 2, my = (pts[best].Y + pts[best + 1].Y) / 2;
-            bool horizontal = Math.Abs(pts[best].Y - pts[best + 1].Y) <= Math.Abs(pts[best].X - pts[best + 1].X);
-            if (horizontal) Txt(c, w.Number!.Trim(), (float)mx, (float)(my - 0.8), SKTextAlign.Center, font, paint);
-            else c.DrawText(w.Number!.Trim(), (float)(mx + 0.8), (float)(my + 0.8), font, paint);
+            if (DrawPlacement.WireNumber(w) is not { } n) continue;          // placement partagé avec le dessin papier
+            if (n.Horizontal) Txt(c, w.Number!.Trim(), (float)n.Position.X, (float)n.Position.Y, SKTextAlign.Center, font, paint);
+            else c.DrawText(w.Number!.Trim(), (float)n.Position.X, (float)n.Position.Y, font, paint);
         }
     }
 
