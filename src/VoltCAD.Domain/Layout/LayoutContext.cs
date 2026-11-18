@@ -83,7 +83,13 @@ public sealed class LayoutContext
     {
         ArgumentNullException.ThrowIfNull(symbols);
         ArgumentNullException.ThrowIfNull(articles);
-        var ctx = new LayoutContext(new ReportContext(entities, symbols, articles, null, null));
+        return FromReport(new ReportContext(entities, symbols, articles, null, null));
+    }
+
+    /// <summary>Contexte bâti sur un instantané de rapport existant (équipements déjà calculés : aucun recalcul, P9 vérificateur).</summary>
+    internal static LayoutContext FromReport(ReportContext report)
+    {
+        var ctx = new LayoutContext(report);
         foreach (var d in ctx.Report.Devices.Devices)
             if (d.Component != null) ctx._deviceByComponent[d.Component.Id] = d;
         foreach (var (strip, terms) in ctx.Report.Strips) ctx._terminals[strip.Id] = terms;

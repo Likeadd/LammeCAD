@@ -32,6 +32,10 @@ public interface IUiServices
     /// <summary>Fenêtre d'implantation d'armoire : liste « À placer », liste d'implantation, anomalies et exports (non modale).</summary>
     void ShowLayoutWindow(MainViewModel vm);
     void ShowReportsWindow(MainViewModel vm);
+    /// <summary>Fenêtre des révisions : liste, comparaison, restauration, renommage, suppression (non modale).</summary>
+    void ShowRevisionWindow(MainViewModel vm);
+    /// <summary>Fenêtre des extensions : état, diagnostics, approbation par empreinte (non modale).</summary>
+    void ShowPluginWindow(MainViewModel vm);
     void ShowExplorerWindow(MainViewModel vm);
     void ShowCatalogWindow(MainViewModel vm);
     void ShowGoToWindow(MainViewModel vm);
@@ -95,6 +99,8 @@ public sealed class WpfUiServices : IUiServices
 
     public void ShowLayoutWindow(MainViewModel vm) => new LayoutWindow(vm) { Owner = Owner }.Show();
     public void ShowReportsWindow(MainViewModel vm) => new ReportsWindow(vm) { Owner = Owner }.Show();
+    public void ShowRevisionWindow(MainViewModel vm) => new RevisionWindow(vm) { Owner = Owner }.Show();
+    public void ShowPluginWindow(MainViewModel vm) => new PluginWindow(vm) { Owner = Owner }.Show();
     public void ShowExplorerWindow(MainViewModel vm) => new ExplorerWindow(vm) { Owner = Owner }.Show();
     public void ShowCatalogWindow(MainViewModel vm) => new CatalogWindow(vm) { Owner = Owner }.Show();
     public void ShowGoToWindow(MainViewModel vm) => new GoToWindow(vm) { Owner = Owner }.ShowDialog();

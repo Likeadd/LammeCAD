@@ -169,6 +169,42 @@
                                             </ListView.View>
                                         </ListView>
                                     </TabItem>
+                                    <TabItem Header="Vérification">
+                                        <DockPanel x:Name="CheckRoot">
+                                            <WrapPanel DockPanel.Dock="Top">
+                                                <Button Content="Vérifier le projet" Command="{Binding Cmd[check.project]}" Margin="2" Padding="6,1" />
+                                                <Button Content="Repères en double" Command="{Binding Cmd[check.duplicate.tags]}" Margin="2" Padding="6,1" />
+                                                <Button Content="Exporter" Command="{Binding Cmd[check.export]}" Margin="2" Padding="6,1" />
+                                                <Button Content="Réglages" Command="{Binding Cmd[check.settings]}" Margin="2" Padding="6,1" />
+                                                <TextBlock Text="Filtre :" VerticalAlignment="Center" Margin="8,0,2,0" />
+                                                <TextBox Width="160" Margin="2" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" />
+                                                <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold" />
+                                            </WrapPanel>
+                                            <TextBlock DockPanel.Dock="Top" Text="{Binding StaleText}" Foreground="Firebrick" Margin="6,0" />
+                                            <TextBlock DockPanel.Dock="Top" Text="{Binding Banner}" Foreground="DarkOrange" FontWeight="SemiBold" TextWrapping="Wrap" Margin="6,2" />
+                                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding SkippedText}" TextWrapping="Wrap" Margin="6,2" />
+                                            <ListView x:Name="FindingsList" ItemsSource="{Binding Rows}" MouseDoubleClick="FindingsList_DoubleClick" ToolTip="Double-clic : aller à l'objet">
+                                                <ListView.GroupStyle>
+                                                    <GroupStyle>
+                                                        <GroupStyle.HeaderTemplate>
+                                                            <DataTemplate><TextBlock FontWeight="Bold" Margin="2" Text="{Binding Name}" /></DataTemplate>
+                                                        </GroupStyle.HeaderTemplate>
+                                                    </GroupStyle>
+                                                </ListView.GroupStyle>
+                                                <ListView.View>
+                                                    <GridView>
+                                                        <GridViewColumn Header="Gravité" DisplayMemberBinding="{Binding SeverityText}" Width="100" />
+                                                        <GridViewColumn Header="Module" DisplayMemberBinding="{Binding Module}" Width="80" />
+                                                        <GridViewColumn Header="Règle" DisplayMemberBinding="{Binding RuleId}" Width="190" />
+                                                        <GridViewColumn Header="Objet" DisplayMemberBinding="{Binding Subject}" Width="130" />
+                                                        <GridViewColumn Header="Folio" DisplayMemberBinding="{Binding FolioText}" Width="70" />
+                                                        <GridViewColumn Header="Constat" DisplayMemberBinding="{Binding Message}" Width="240" />
+                                                        <GridViewColumn Header="Détail" DisplayMemberBinding="{Binding Detail}" Width="260" />
+                                                    </GridView>
+                                                </ListView.View>
+                                            </ListView>
+                                        </DockPanel>
+                                    </TabItem>
                                     <TabItem Header="Journal">
                                         <ListBox x:Name="ResultsList" ItemsSource="{Binding Results}" />
                                     </TabItem>

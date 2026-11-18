@@ -1,3 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><RootNamespace>VoltCAD.Domain</RootNamespace></PropertyGroup>
+  <ItemGroup><InternalsVisibleTo Include="VoltCAD.Domain.Tests" /></ItemGroup>
 </Project>

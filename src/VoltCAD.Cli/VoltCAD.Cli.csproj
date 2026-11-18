@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>voltcad</AssemblyName>
+    <RootNamespace>VoltCAD.Cli</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>VoltCAD</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VoltCAD.Domain\VoltCAD.Domain.csproj" />
+    <ProjectReference Include="..\VoltCAD.Application\VoltCAD.Application.csproj" />
+    <ProjectReference Include="..\VoltCAD.Infrastructure\VoltCAD.Infrastructure.csproj" />
+    <InternalsVisibleTo Include="VoltCAD.Cli.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Symboles copiés à côté de l exécutable : bibliothèque par défaut de l option symbols. -->
+    <Content Include="..\..\assets\symbols\**\*.json" Link="assets\symbols\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

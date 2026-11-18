@@ -25,26 +25,34 @@ internal sealed class ReportContext
         ArgumentNullException.ThrowIfNull(symbols);
         var index = Snapshot.Index(entities);
         GeneratedFolios = GeneratedContent.Folios(index.Values);
+        GeneratedIds = index.Values.Where(GeneratedContent.IsGenerated).Select(e => e.Id).ToHashSet();
         All = index.Values.Where(e => !GeneratedContent.IsGenerated(e)).ToDictionary(e => e.Id);
         Symbols = symbols;
+        HasArticles = articles != null;
         Articles = articles ?? new InMemoryArticleCatalog();
         Potentials = potentials;
         _crossRefs = crossRefs;
         Folios = All.Values.OfType<Folio>().ToDictionary(f => f.Id);
-        var info = All.Values.OfType<ProjectInfo>().MinBy(p => p.Id.Value);
-        Tags = new TagSettings { Raw = info?.Settings ?? ValueMap.Empty };
+        Info = All.Values.OfType<ProjectInfo>().MinBy(p => p.Id.Value);
+        Tags = new TagSettings { Raw = Info?.Settings ?? ValueMap.Empty };
     }
 
     public Dictionary<EntityId, Entity> All { get; }
+    /// <summary>Entités du contenu généré, exclues de <see cref="All"/>.</summary>
+    public HashSet<EntityId> GeneratedIds { get; }
     public ISymbolCatalog Symbols { get; }
     public IArticleCatalog Articles { get; }
+    /// <summary>Faux si le contexte a été construit sans catalogue d'articles (catalogue vide implicite).</summary>
+    public bool HasArticles { get; }
+    /// <summary><see cref="ProjectInfo"/> de plus petit Id (sélection existante), nul si absent.</summary>
+    public ProjectInfo? Info { get; }
     public PotentialResult? Potentials { get; }
     public Dictionary<EntityId, Folio> Folios { get; }
     /// <summary>Folios portant du contenu généré (non listés par le rapport Folios).</summary>
     public HashSet<EntityId> GeneratedFolios { get; }
     public TagSettings Tags { get; }
     public DeviceModel Devices => _devices ??= DeviceModel.Build(All.Values, Symbols);
-    public CrossReferences CrossRefs => _crossRefs ??= CrossReferenceEngine.Build(All.Values, Symbols, Potentials);
+    public CrossReferences CrossRefs => _crossRefs ??= CrossReferenceEngine.Build(All.Values, Symbols, Potentials, Devices);
     public List<(TerminalStrip Strip, List<Terminal> Terminals)> Strips => _strips ??= TerminalNumbering.Strips(All);
 
     public GridLocation Locate(EntityId folio, Point2 p) => FolioGrid.Locate(Folios.GetValueOrDefault(folio), folio, p);

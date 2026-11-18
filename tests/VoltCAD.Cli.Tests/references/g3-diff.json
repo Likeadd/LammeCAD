@@ -1,0 +1,67 @@
+{
+  "format": "voltcad-diff/1",
+  "from": {
+    "kind": "revision",
+    "revisionId": "11111111-2222-3333-4444-555555555555",
+    "revisionName": "R1",
+    "contentSha256": "2e81576aeed21c4bddee926583723b5233056b72e8f6bf1eaffde5e371a3b73c"
+  },
+  "to": {
+    "kind": "current",
+    "path": "g3.vcad",
+    "contentSha256": "1d9d8ae0a195b42d35fef863b9ad91b9dbe4ee7ea0de1bf6c650ea0c4e45b839"
+  },
+  "summary": {
+    "added": 1,
+    "removed": 1,
+    "modified": 1,
+    "byType": {
+      "Component": {
+        "added": 0,
+        "removed": 0,
+        "modified": 1
+      },
+      "SymbolInstance": {
+        "added": 1,
+        "removed": 0,
+        "modified": 0
+      },
+      "Wire": {
+        "added": 0,
+        "removed": 1,
+        "modified": 0
+      }
+    }
+  },
+  "entries": [
+    {
+      "kind": "added",
+      "id": "00000017000000000000000000000000",
+      "type": "SymbolInstance",
+      "designation": "Q2",
+      "folio": 2,
+      "changedProperties": [],
+      "generated": false
+    },
+    {
+      "kind": "removed",
+      "id": "0000001f000000000000000000000000",
+      "type": "Wire",
+      "designation": "fil",
+      "folio": 2,
+      "changedProperties": [],
+      "generated": false
+    },
+    {
+      "kind": "modified",
+      "id": "0000000a000000000000000000000000",
+      "type": "Component",
+      "designation": "K2",
+      "folio": null,
+      "changedProperties": [
+        "Tag"
+      ],
+      "generated": false
+    }
+  ]
+}

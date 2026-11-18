@@ -176,10 +176,10 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Vérifier le projet | `check.project` | F-15 | à faire | |
+| Vérifier le projet | `check.project` | F-15 | fait | VerificationRevisionUiTests.Acceptance_check_navigate_fix_revision_modify_compare_restore_undo_save_reopen |
 | Repérage automatique | `tag.auto` | F-05 | fait | |
 | Renuméroter par feuille | `tag.renumber.sheet` | F-05 | à faire | |
-| Détecter les repères en double | `check.duplicate.tags` | F-15 | à faire | |
+| Détecter les repères en double | `check.duplicate.tags` | F-15 | fait | VerificationRevisionUiTests.Check_settings_are_one_undo_step_and_duplicate_tags_command_filters_the_rules |
 | Calcul de chute de tension | `calc.voltage.drop` | F-11 | partiel | via `power.calc` (indicatif, à valider) ; PowerServiceTests.Calculation_without_network_data_is_not_evaluable_with_a_reason_and_default_assumptions_are_traced |
 | Dimensionnement de câble | `calc.cable.sizing` | F-11 | partiel | via `power.calc` (indicatif, à valider) ; PowerServiceTests.Calculation_with_network_data_runs_every_engine |
 | Dimensionnement de disjoncteur | `calc.breaker.sizing` | F-11 | partiel | via `power.calc` (Icc réseau à saisir : `power.calc.settings`) ; PowerServiceTests.Calculation_with_network_data_runs_every_engine |
@@ -219,7 +219,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Configurer l'enregistrement automatique | `env.autosave.config` | F-21 | à faire | |
 | Configurer les raccourcis | `env.shortcuts.config` | F-21 | partiel | |
 | Configurer les chemins | `env.paths.config` | F-21 | à faire | |
-| Gérer les extensions | `env.plugins.manage` | F-21 | à faire | |
+| Gérer les extensions | `env.plugins.manage` | F-21 | partiel | extensions déclaratives seulement (aucun code chargé) ; VerificationRevisionUiTests.Plugins_are_listed_pending_then_approved_by_hash_and_changed_ones_are_disabled |
 | Vérifier les mises à jour | `env.update.check` | F-21 | à faire | |
 
 ## Fenêtre
@@ -270,3 +270,20 @@ Ces raccourcis sont les valeurs par défaut. Ils sont reconfigurables dans Envir
 | Espace | Rotation du composant sélectionné (`component.rotate`) |
 | Échap | Quitter l'outil en cours |
 | Ctrl+Shift+P | Ouvrir la palette de commandes (`window.palette.open`) |
+
+## Vérification, révisions, ligne de commande (P9)
+
+Révisions et CLI sont rangées sous F-14 (Fichier) faute de module dédié ; vérificateur sous F-15.
+
+| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+|---|---|---|---|---|
+| Exporter le rapport de vérification | `check.export` | F-15 | fait | VerificationRevisionUiTests.Check_export_recomputes_a_stale_report_and_writes_the_requested_format |
+| Réglages de vérification | `check.settings` | F-15 | fait | VerificationRevisionUiTests.Check_settings_are_one_undo_step_and_duplicate_tags_command_filters_the_rules |
+| Créer une révision | `project.revision.create` | F-14 | fait | VerificationRevisionUiTests.Acceptance_check_navigate_fix_revision_modify_compare_restore_undo_save_reopen |
+| Liste des révisions | `project.revision.list` | F-14 | fait | VerificationRevisionUiTests.Windows_are_requested_through_the_ui_services |
+| Comparer des révisions | `project.revision.compare` | F-14 | fait | VerificationRevisionUiTests.Acceptance_check_navigate_fix_revision_modify_compare_restore_undo_save_reopen |
+| Restaurer une révision | `project.revision.restore` | F-14 | fait | VerificationRevisionUiTests.Restore_is_cancelled_by_the_user_and_identical_state_restores_nothing |
+| Supprimer une révision | `project.revision.delete` | F-14 | fait | VerificationRevisionUiTests.Restore_is_cancelled_by_the_user_and_identical_state_restores_nothing |
+| CLI `voltcad check` | (hors registre) | F-15 | fait | CheckCommandTests.G5_check_json_on_G1_exits_1_and_matches_the_reference_byte_for_byte |
+| CLI `voltcad export` | (hors registre) | F-14 | fait | ExportCommandTests.G5_export_check_writes_then_refuses_to_overwrite_without_force |
+| CLI `voltcad diff` | (hors registre) | F-14 | fait | DiffCommandTests.G5_diff_of_G3_from_revision_R1_exits_1_and_matches_the_reference |

@@ -18,6 +18,9 @@ public sealed class AppSettings
     /// <summary>Identifiant de commande vers raccourci (ex. <c>file.save</c> vers <c>Ctrl+S</c>).</summary>
     public Dictionary<string, string> ShortcutOverrides { get; set; } = new();
 
+    /// <summary>Extensions approuvées : identifiant vers empreinte SHA-256 de leur contenu (ADR-0011 § 3). Toute modification désactive l'extension.</summary>
+    public Dictionary<string, string> ApprovedPlugins { get; set; } = new();
+
     public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VoltCAD");
 
     /// <summary>Charge les préférences ; fichier absent ou illisible : valeurs par défaut (une préférence corrompue ne doit pas empêcher de démarrer).</summary>
@@ -29,6 +32,7 @@ public sealed class AppSettings
             if (s == null) return new AppSettings();
             s.RecentProjects = (s.RecentProjects ?? new()).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
             s.ShortcutOverrides = (s.ShortcutOverrides ?? new()).Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value);
+            s.ApprovedPlugins = (s.ApprovedPlugins ?? new()).Where(kv => !string.IsNullOrEmpty(kv.Key) && !string.IsNullOrEmpty(kv.Value)).ToDictionary(kv => kv.Key, kv => kv.Value);
             return s;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException) { return new AppSettings(); }

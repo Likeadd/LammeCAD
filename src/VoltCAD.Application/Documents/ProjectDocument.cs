@@ -97,6 +97,24 @@ public sealed class ProjectDocument
         if (_active != null) throw new InvalidOperationException("transaction en cours");
         if (_notifying) throw new InvalidOperationException("chargement interdit pendant une notification Changed");
         var list = entities.ToList();
+        ValidateWhole(list);
+        _store.Clear(); _byFolio.Clear(); _byComponent.Clear(); _undo.Clear(); _redo.Clear();
+        foreach (var e in list) SetRaw(e.Id, e);
+        _savedTop = _baseId = Guid.Empty;
+        Revision++;
+        Notify(new DocumentChangedEventArgs(new ChangeSet("Chargement", Array.Empty<EntityChange>()), ChangeKind.Load));
+    }
+
+    /// <summary>
+    /// Validation complète d'un contenu candidat, sans toucher à aucun document : entité non nulle, identifiants uniques, un seul
+    /// <see cref="ProjectInfo"/>, puis les règles de chaque entité sur l'état cible (références, valeurs finies…). Partagée par
+    /// <see cref="Load"/>, <see cref="Transaction.ReplaceContent"/> et la lecture des révisions : aucune règle n'est recopiée.
+    /// </summary>
+    /// <exception cref="InvalidDataException">Message nommant l'entité fautive.</exception>
+    public static void ValidateWhole(IEnumerable<Entity> entities)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        var list = entities as IReadOnlyList<Entity> ?? entities.ToList();
         var staged = new ProjectDocument();
         foreach (var e in list)
         {
@@ -113,11 +131,6 @@ public sealed class ProjectDocument
                 throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : {ex.Message}", ex);
             }
         }
-        _store.Clear(); _byFolio.Clear(); _byComponent.Clear(); _undo.Clear(); _redo.Clear();
-        foreach (var e in list) SetRaw(e.Id, e);
-        _savedTop = _baseId = Guid.Empty;
-        Revision++;
-        Notify(new DocumentChangedEventArgs(new ChangeSet("Chargement", Array.Empty<EntityChange>()), ChangeKind.Load));
     }
 
     /// <summary>
@@ -547,6 +560,46 @@ public sealed class Transaction : IDisposable
                 break;
         }
         Remove(id);
+    }
+
+    /// <summary>
+    /// Remplace tout le contenu du document par <paramref name="target"/>, dans cette transaction (une seule étape d'annulation).
+    /// Le contenu cible est validé <b>en entier</b> (<see cref="ProjectDocument.ValidateWhole"/>) avant la moindre écriture : sinon
+    /// <see cref="InvalidDataException"/> et ni le document ni la transaction ne changent. Changements émis : suppressions, mises à jour,
+    /// insertions (chacune triée par Id) ; un changement de type sous un même Id = suppression puis insertion.
+    /// Une cible identique à l'état courant n'émet aucun changement.
+    /// </summary>
+    public void ReplaceContent(IReadOnlyCollection<Entity> target)
+    {
+        Check();
+        ArgumentNullException.ThrowIfNull(target);
+        var list = target.ToList();
+        ProjectDocument.ValidateWhole(list);
+        var wanted = list.ToDictionary(e => e.Id);
+        var removals = new List<EntityChange>();
+        var updates = new List<EntityChange>();
+        var inserts = new List<EntityChange>();
+        foreach (var cur in _doc.Entities)
+        {
+            if (!wanted.TryGetValue(cur.Id, out var next)) removals.Add(new EntityChange(cur.Id, cur, null));
+            else if (cur.GetType() != next.GetType())
+            {
+                removals.Add(new EntityChange(cur.Id, cur, null));
+                inserts.Add(new EntityChange(cur.Id, null, next));
+            }
+            else if (!cur.Equals(next)) updates.Add(new EntityChange(cur.Id, cur, next));
+        }
+        foreach (var e in list)
+            if (!_doc.Contains(e.Id)) inserts.Add(new EntityChange(e.Id, null, e));
+        foreach (var group in new[] { removals, updates, inserts })
+        {
+            group.Sort((a, b) => a.Id.Value.CompareTo(b.Id.Value));
+            foreach (var c in group)
+            {
+                _doc.SetRaw(c.Id, c.After);
+                _changes.Add(c);
+            }
+        }
     }
 
     /// <summary>Valide. Imbriquée : rend la main à la parente (ses changements sont déjà dans la liste commune). Refusé si une enfant est ouverte.</summary>

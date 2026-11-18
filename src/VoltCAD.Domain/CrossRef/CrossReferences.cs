@@ -141,10 +141,14 @@ public static class CrossReferenceEngine
     /// <param name="entities">Tout le document.</param>
     /// <param name="catalog">Définitions de symboles.</param>
     /// <param name="potentials">Facultatif : renseigne <see cref="OffPageLink.Potential"/>.</param>
-    public static CrossReferences Build(IEnumerable<Entity> entities, ISymbolCatalog catalog, PotentialResult? potentials = null)
+    public static CrossReferences Build(IEnumerable<Entity> entities, ISymbolCatalog catalog, PotentialResult? potentials = null) =>
+        Build(entities, catalog, potentials, null);
+
+    // model : équipements déjà calculés sur les mêmes entités (nul : calculés ici)
+    internal static CrossReferences Build(IEnumerable<Entity> entities, ISymbolCatalog catalog, PotentialResult? potentials, DeviceModel? model)
     {
         var list = entities as IReadOnlyCollection<Entity> ?? entities.ToList();
-        var model = DeviceModel.Build(list, catalog);
+        model ??= DeviceModel.Build(list, catalog);
         var issues = model.Issues.ToList();
 
         var coils = new List<CoilEntry>();

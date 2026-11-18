@@ -1,0 +1,5 @@
+{ "format": "voltcad-rules/1", "rules": [
+  { "id": "tag-pattern", "title": "Repere Q+chiffres", "severity": "warning", "source": "Components", "field": "tag", "check": { "kind": "pattern", "pattern": "^Q[0-9]+$" } },
+  { "id": "terminal-article", "title": "Borne sans article", "severity": "info", "source": "Terminals", "field": "article", "check": { "kind": "required" } },
+  { "id": "unique-tag", "source": "Components", "field": "tag", "check": { "kind": "unique" } },
+  { "id": "section-range", "severity": "error", "source": "Cables", "field": "section", "check": { "kind": "range", "min": 2, "max": 240 } } ] }

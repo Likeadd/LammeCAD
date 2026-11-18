@@ -56,7 +56,7 @@ public class ReportEngineTests
         Run(es, ReportTemplates.CrossReferences).Rows.Select(r => (r.Cells[1].Text, r.Cells[3].Text)).Should().Contain(("K1", "13-14 /2.2"));
         Run(es, ReportTemplates.Untagged).Rows.Should().BeEmpty();
         var errors = Run(es, ReportTemplates.Errors);
-        errors.Rows.Should().Contain(r => r.Cells[0].Text == "articles" && r.Cells[1].Text == "UnknownArticle" && r.Cells[2].Text == "M1");
+        errors.Rows.Should().Contain(r => r.Cells[0].Text == "article" && r.Cells[1].Text == "article.unknown-article" && r.Cells[2].Text == "M1");
         errors.Totals[1]!.Value.Number.Should().Be(errors.Rows.Count);
     }
 

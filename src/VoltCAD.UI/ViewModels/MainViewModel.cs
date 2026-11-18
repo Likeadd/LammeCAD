@@ -8,6 +8,7 @@ using VoltCAD.Application;
 using VoltCAD.Application.Commands;
 using VoltCAD.Application.Documents;
 using VoltCAD.Application.Potentials;
+using VoltCAD.Application.Revisions;
 using VoltCAD.Application.Scene;
 using VoltCAD.Application.Tagging;
 using VoltCAD.Application.Tools;
@@ -41,6 +42,8 @@ public sealed record MainViewModelOptions
     public string? ArticleAssetsDirectory { get; init; }
     /// <summary>Anti-rebond du recalcul des renvois croisés (nul : 150 ms ; zéro : synchrone, pour les tests).</summary>
     public TimeSpan? CrossRefDebounce { get; init; }
+    /// <summary>Dossier des extensions déclaratives (nul : %LOCALAPPDATA%\VoltCAD\plugins).</summary>
+    public string? PluginsDirectory { get; init; }
 }
 
 /// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers, anomalies.</summary>
@@ -83,6 +86,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterPowerCommands();
         RegisterReportCommands();
         RegisterLayoutCommands();
+        RegisterVerificationCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
@@ -130,7 +134,7 @@ public sealed partial class MainViewModel : ObservableObject
     public event Action? MenusChanged;
 
     public bool IsDark => _dark;
-    public bool IsModified => Doc.IsDirty || _recovered;
+    public bool IsModified => Doc.IsDirty || Revisions.IsDirty || _recovered;
 
     public string Title => $"{(IsModified ? "*" : "")}{(_path != null ? Path.GetFileName(_path) : Doc.Info?.Name ?? "Sans titre")} — VoltCAD";
 
@@ -171,7 +175,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     // ---------- document ----------
 
-    private void SetDocument(ProjectDocument doc, string? path, ProjectFileLock? lk, bool recovered)
+    private void SetDocument(ProjectDocument doc, string? path, ProjectFileLock? lk, bool recovered, RevisionLog? revisions = null)
     {
         foreach (var f in Folios) f.Dispose();
         Folios.Clear();
@@ -191,6 +195,7 @@ public sealed partial class MainViewModel : ObservableObject
         CrossRefs.Updated += OnCrossRefsUpdated;
         CreateElectricalServices();
         CreateLayoutServices();
+        CreateVerificationServices(revisions ?? new RevisionLog());
         doc.Changed += OnDocChanged;
         Trees.Rebuild();
         SyncFolios();
@@ -205,6 +210,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (folioChange) { SyncFolios(); RefreshIssues(); }
         OnElectricalDocChanged(e);
         OnLayoutDocChanged(e);
+        OnVerificationDocChanged();
         Properties.Refresh();
         Refresh();
     }

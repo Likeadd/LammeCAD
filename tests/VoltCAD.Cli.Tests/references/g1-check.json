@@ -1,0 +1,786 @@
+{
+  "format": "voltcad-check/1",
+  "input": {
+    "path": "g1.vcad",
+    "contentSha256": "cc5dec3a2a376280fa8ca1ec29aff9870091cb128c9484bed803d6d08e0bbeb2",
+    "schemaVersion": 2
+  },
+  "summary": {
+    "error": 4,
+    "warning": 5,
+    "info": 2,
+    "worst": "error"
+  },
+  "disclaimers": [
+    "Contrôle géométrique indicatif sur paramètres saisis — ne vaut ni vérification IEC 61439 ni distance d'isolement."
+  ],
+  "rules": [
+    {
+      "id": "cable.cable-without-ends",
+      "module": "cable",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.core-assigned-twice",
+      "module": "cable",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.core-index-duplicate",
+      "module": "cable",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.core-index-out-of-range",
+      "module": "cable",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.core-unassigned",
+      "module": "cable",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.cores-missing",
+      "module": "cable",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.duplicate-cable-tag",
+      "module": "cable",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.invalid-color",
+      "module": "cable",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.missing-cable",
+      "module": "cable",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.missing-wire",
+      "module": "cable",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.no-cores",
+      "module": "cable",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.protective-color-misuse",
+      "module": "cable",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.protective-core-missing",
+      "module": "cable",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.section-mismatch",
+      "module": "cable",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "check.invalid-setting",
+      "module": "check",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "device.no-article",
+      "module": "device",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.depth-exceeded",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.duplicate-enclosure-location",
+      "module": "layout",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.duplicate-placement",
+      "module": "layout",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.duplicate-tag",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.edge-margin-violation",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.gap-violation",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.invalid-enclosure",
+      "module": "layout",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.invalid-item",
+      "module": "layout",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.invalid-target",
+      "module": "layout",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.location-conflict",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.missing-board",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.missing-enclosure",
+      "module": "layout",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.missing-rail",
+      "module": "layout",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.missing-target",
+      "module": "layout",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.not-on-rail",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.outside-face",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.overlap",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.unknown-size",
+      "module": "layout",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "layout.unplaced",
+      "module": "layout",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.channel-out-of-range",
+      "module": "plc",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.duplicate-address",
+      "module": "plc",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.duplicate-channel",
+      "module": "plc",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.duplicate-plc-tag",
+      "module": "plc",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.invalid-address-format",
+      "module": "plc",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.missing-module",
+      "module": "plc",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.missing-plc",
+      "module": "plc",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.missing-symbol",
+      "module": "plc",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.module-overlap",
+      "module": "plc",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.symbol-linked-twice",
+      "module": "plc",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.type-mismatch",
+      "module": "plc",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.unaddressed",
+      "module": "plc",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.unassigned",
+      "module": "plc",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.unlinked-plc-symbol",
+      "module": "plc",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "plc.wrong-symbol-role",
+      "module": "plc",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.floating-wire",
+      "module": "potential",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.invalid-geometry",
+      "module": "potential",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.off-page-unmatched",
+      "module": "potential",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.short-circuit",
+      "module": "potential",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.unconnected-pin",
+      "module": "potential",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.unknown-symbol",
+      "module": "potential",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.wire-number-conflict",
+      "module": "potential",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.wire-number-duplicate",
+      "module": "potential",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.board-overload",
+      "module": "power",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.circuit-overload",
+      "module": "power",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.duplicate-board-tag",
+      "module": "power",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.duplicate-circuit-tag",
+      "module": "power",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.feeder-load-ignored",
+      "module": "power",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.invalid-board",
+      "module": "power",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.invalid-circuit",
+      "module": "power",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.missing-board",
+      "module": "power",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.missing-load-ref",
+      "module": "power",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.missing-supply-circuit",
+      "module": "power",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.phase-imbalance",
+      "module": "power",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.phase-mismatch",
+      "module": "power",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.phase-unassigned",
+      "module": "power",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.provisional-current",
+      "module": "power",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.supply-cycle",
+      "module": "power",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.supply-mismatch",
+      "module": "power",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "power.voltage-mismatch",
+      "module": "power",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.contact-over-capacity",
+      "module": "tag",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.duplicate-across-kinds",
+      "module": "tag",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.duplicate-folio-number",
+      "module": "tag",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.duplicate-tag",
+      "module": "tag",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.invalid-contact-capacity",
+      "module": "tag",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.missing-component",
+      "module": "tag",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.missing-folio",
+      "module": "tag",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.multiple-coils",
+      "module": "tag",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "tag.orphan-contact",
+      "module": "tag",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.bridge-joins-potentials",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.core-end-open",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.duplicate-level-name",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.duplicate-number",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.duplicate-strip-tag",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.invalid-bridge",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.missing-strip",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.missing-symbol",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.reserved-terminal-wired",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.symbol-linked-twice",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.unnumbered",
+      "module": "terminal",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.unwired",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.wrong-symbol-role",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "article.article-conflict",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.invalid-article-ref",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.obsolete-article",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.quantity-out-of-range",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.replacement-cycle",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.replacement-missing",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.replacement-unknown",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.symbol-without-channel",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.unknown-accessory",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.unknown-article",
+      "reason": "catalogue d'articles absent"
+    }
+  ],
+  "findings": [
+    {
+      "rule": "layout.missing-target",
+      "severity": "error",
+      "module": "layout",
+      "subject": "00000010000000000000000000000000",
+      "subjectText": "00000010000000000000000000000000",
+      "related": [
+        "00000063000000000000000000000000"
+      ],
+      "folio": null,
+      "message": "Élément d'implantation sans cible",
+      "detail": "00000063000000000000000000000000",
+      "fingerprint": "cc0cde8e4ddfc2716278a8f410d8df8c1cd01680ad49b4de19769b65a5c48854"
+    },
+    {
+      "rule": "potential.short-circuit",
+      "severity": "error",
+      "module": "potential",
+      "subject": "00000009000000000000000000000000",
+      "subjectText": "g1.src",
+      "related": [],
+      "folio": 1,
+      "message": "Court-circuit entre potentiels nommés",
+      "detail": "L1 / N",
+      "fingerprint": "9365503d05e01357df7b293a2d950ffcc17e3e584e40eb42aa3f28a42a5a6b5f"
+    },
+    {
+      "rule": "tag.duplicate-tag",
+      "severity": "error",
+      "module": "tag",
+      "subject": "00000003000000000000000000000000",
+      "subjectText": "K1",
+      "related": [],
+      "folio": 1,
+      "message": "Repère d'équipement en double",
+      "detail": "K1",
+      "fingerprint": "d5301f94ce359343d74e34ddac9bf85f345b9a1c3d84efb78c71dd2547c51726"
+    },
+    {
+      "rule": "tag.duplicate-tag",
+      "severity": "error",
+      "module": "tag",
+      "subject": "00000004000000000000000000000000",
+      "subjectText": "K1",
+      "related": [],
+      "folio": 1,
+      "message": "Repère d'équipement en double",
+      "detail": "K1",
+      "fingerprint": "178fd063e33408a53795096b3619bb1c60387c0154d692ae47e29a459194f1d7"
+    },
+    {
+      "rule": "cable.no-cores",
+      "severity": "warning",
+      "module": "cable",
+      "subject": "0000000e000000000000000000000000",
+      "subjectText": "W1",
+      "related": [],
+      "folio": null,
+      "message": "Câble sans âme",
+      "detail": "W1",
+      "fingerprint": "99a8c407933753da1468b4706bc72641a0795a5d4d854b567b954c4a6df796ca"
+    },
+    {
+      "rule": "tag.duplicate-across-kinds",
+      "severity": "warning",
+      "module": "tag",
+      "subject": "00000003000000000000000000000000",
+      "subjectText": "K1",
+      "related": [
+        "0000000d000000000000000000000000"
+      ],
+      "folio": 1,
+      "message": "Même repère sur des objets de familles différentes",
+      "detail": "K1",
+      "fingerprint": "3986ccb82d0684ce928525a8a91b9c91ff4877433fe47a544d8b9aaa14a41c94"
+    },
+    {
+      "rule": "tag.duplicate-across-kinds",
+      "severity": "warning",
+      "module": "tag",
+      "subject": "00000004000000000000000000000000",
+      "subjectText": "K1",
+      "related": [
+        "0000000d000000000000000000000000"
+      ],
+      "folio": 1,
+      "message": "Même repère sur des objets de familles différentes",
+      "detail": "K1",
+      "fingerprint": "0311e74d304bbcf713ee13f3489cab32f4d76840a2113e07f9ec1d32a1f9c405"
+    },
+    {
+      "rule": "tag.duplicate-across-kinds",
+      "severity": "warning",
+      "module": "tag",
+      "subject": "0000000d000000000000000000000000",
+      "subjectText": "K1",
+      "related": [
+        "00000003000000000000000000000000",
+        "00000004000000000000000000000000"
+      ],
+      "folio": null,
+      "message": "Même repère sur des objets de familles différentes",
+      "detail": "K1",
+      "fingerprint": "0c8509489d3c8fb1cbbe43649a56e18ed91fe8914151204abc5b6e5e890ec5de"
+    },
+    {
+      "rule": "terminal.unwired",
+      "severity": "warning",
+      "module": "terminal",
+      "subject": "0000000c000000000000000000000000",
+      "subjectText": "X1:3",
+      "related": [],
+      "folio": null,
+      "message": "Borne non raccordée",
+      "detail": "X1:3",
+      "fingerprint": "9365d43c27767bb7c98827dd4ac0e60d30524e4a1456d4d452f32dbd70c9a548"
+    },
+    {
+      "rule": "device.no-article",
+      "severity": "info",
+      "module": "device",
+      "subject": "00000005000000000000000000000000",
+      "subjectText": "Q1",
+      "related": [],
+      "folio": 1,
+      "message": "Équipement sans article",
+      "detail": "Q1",
+      "fingerprint": "351993f27365ec948999b4048d14cd7e7176417c4e387895257d9fe9e851a9f2"
+    },
+    {
+      "rule": "device.no-article",
+      "severity": "info",
+      "module": "device",
+      "subject": "00000009000000000000000000000000",
+      "subjectText": "g1.src",
+      "related": [],
+      "folio": 1,
+      "message": "Équipement sans article",
+      "detail": "g1.src",
+      "fingerprint": "d8cc79739aa41e24d3263ab9f3a492e33c49851f629de02e4f6e63ee6deeabfe"
+    }
+  ]
+}

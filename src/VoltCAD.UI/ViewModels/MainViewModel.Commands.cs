@@ -223,11 +223,12 @@ public sealed partial class MainViewModel
         }
         try
         {
-            var doc = ProjectStore.Open(path);
+            var file = ProjectStore.OpenProject(path);
             _autosave.Discard(_path);
-            SetDocument(doc, path, lk, false);
+            SetDocument(file.Document, path, lk, false, file.Revisions);
             AddRecent(path);
             Log($"Projet ouvert : {path}");
+            foreach (var w in file.Warnings) Log("Avertissement : " + w);   // révisions corrompues : le projet est ouvert, elles sont isolées
         }
         catch (Exception ex)
         {
@@ -254,7 +255,7 @@ public sealed partial class MainViewModel
 
     private bool SaveTo(string path, ProjectFileLock? newLock)
     {
-        try { ProjectStore.Save(Doc, path); }
+        try { ProjectStore.Save(Doc, Revisions, path); }
         catch (Exception ex)
         {
             newLock?.Dispose();
@@ -290,7 +291,7 @@ public sealed partial class MainViewModel
     public void AutosaveNow()
     {
         if (!IsModified) return;
-        try { _autosave.Write(Doc, _path); }
+        try { _autosave.Write(Doc, Revisions, _path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Sauvegarde automatique impossible : " + ex.Message); }
     }
 
@@ -312,9 +313,9 @@ public sealed partial class MainViewModel
         }
         try
         {
-            var doc = ProjectStore.Open(entry.AutosavePath);
+            var file = ProjectStore.OpenProject(entry.AutosavePath);
             var lk = src == "" ? null : ProjectFileLock.TryAcquire(src);
-            SetDocument(doc, lk == null ? null : src, lk, true);
+            SetDocument(file.Document, lk == null ? null : src, lk, true, file.Revisions);
             Log("Copie de récupération restaurée : enregistrez le projet pour la conserver.");
         }
         catch (Exception ex)

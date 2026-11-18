@@ -70,11 +70,15 @@ internal static class StrictJson
     /// Propriétés uniques (casse ignorée, comme la lecture) dans chaque objet ; profondeur ≤ <paramref name="maxDepth"/> ;
     /// tableaux directement sous la racine ≤ <paramref name="maxRootArrayItems"/> éléments (rejet dès l'élément en trop).
     /// </summary>
-    public static void CheckUniqueKeys(string json, int maxDepth, int maxRootArrayItems = int.MaxValue)
+    public static void CheckUniqueKeys(string json, int maxDepth, int maxRootArrayItems = int.MaxValue) =>
+        CheckUniqueKeys(Encoding.UTF8.GetBytes(json), maxDepth, maxRootArrayItems, ignoreCase: true);
+
+    /// <summary>Même contrôle sur du JSON UTF-8 (sans copie en texte).</summary>
+    public static void CheckUniqueKeys(byte[] utf8, int maxDepth, int maxRootArrayItems = int.MaxValue, bool ignoreCase = true)
     {
         try
         {
-            var r = new Utf8JsonReader(Encoding.UTF8.GetBytes(json), new JsonReaderOptions
+            var r = new Utf8JsonReader(utf8, new JsonReaderOptions
             {
                 CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true, MaxDepth = maxDepth,
             });
@@ -89,7 +93,7 @@ internal static class StrictJson
                 }
                 switch (t)
                 {
-                    case JsonTokenType.StartObject: stack.Add((new HashSet<string>(StringComparer.OrdinalIgnoreCase), 0)); break;
+                    case JsonTokenType.StartObject: stack.Add((new HashSet<string>(ignoreCase ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal), 0)); break;
                     case JsonTokenType.StartArray: stack.Add((null, 0)); break;
                     case JsonTokenType.EndObject or JsonTokenType.EndArray: stack.RemoveAt(stack.Count - 1); break;
                     case JsonTokenType.PropertyName:

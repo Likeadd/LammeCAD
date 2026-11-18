@@ -113,7 +113,11 @@ public static class TableExport
 
     internal static void AtomicWrite(string path, Action<string> write)
     {
-        var tmp = Path.ChangeExtension(path, "." + Guid.NewGuid().ToString("N") + Path.GetExtension(path)); // ClosedXML exige l'extension .xlsx
+        var name = Path.GetFileName(path);
+        // un « : » dans le nom désigne un flux de données alternatif NTFS (« projet.vcad:x.csv ») : jamais écrit
+        if (name.Length == 0 || name.Contains(':')) throw new IOException($"nom de fichier de sortie refusé : {name}");
+        var dir = Path.GetDirectoryName(Path.GetFullPath(path)) ?? "";
+        var tmp = Path.Combine(dir, Path.GetFileNameWithoutExtension(name) + "." + Guid.NewGuid().ToString("N") + Path.GetExtension(name)); // ClosedXML exige l'extension .xlsx
         try
         {
             write(tmp);

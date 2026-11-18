@@ -192,7 +192,7 @@ public class LayoutExportTests
         back.All<LayoutItem>().Should().HaveCountGreaterThan(5);
         back.All<LayoutView>().Should().ContainSingle();
         back.All<LayoutDimension>().Should().ContainSingle();
-        ProjectStore.CurrentVersion.Should().Be(1, "aucun changement de schéma : la table entities est générique");
+        ProjectStore.CurrentVersion.Should().Be(2, "P9 : schéma v2 (table des révisions) ; la table entities reste générique");
 
         var rows = Rows(path);
         rows.Where(r => r.Kind == "enclosure" || r.Kind == "layoutItem" || r.Kind == "layoutDimension").Should().OnlyContain(r => r.Folio == null);

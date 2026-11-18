@@ -13,7 +13,7 @@ namespace VoltCAD.UI;
 
 public partial class MainWindow : Window
 {
-    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Borniers/Connecteurs", "Fils/Câbles", "Automates", "Implantation", "Rapports", "Catalogue d'articles", "Outils", "Fenêtre", "Aide" };
+    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Borniers/Connecteurs", "Fils/Câbles", "Automates", "Implantation", "Rapports", "Catalogue d'articles", "Vérification", "Révisions", "Outils", "Fenêtre", "Aide" };
     private static readonly string[] ToolbarIds =
     {
         "file.new", "file.open", "file.save", "-", "edit.undo", "edit.redo", "-",
@@ -32,6 +32,13 @@ public partial class MainWindow : Window
         DataContext = vm;
         vm.Owner = this;
         foreach (var root in new FrameworkElement[] { ExplorerTabs, LibraryRoot, PropsRoot, ResultsTabs }) root.DataContext = vm;
+        CheckRoot.DataContext = vm.CheckPanel;
+        if (CollectionViewSource.GetDefaultView(vm.CheckPanel.Rows) is { } checkView)
+        {
+            // regroupement par gravité puis module (les constats arrivent déjà triés dans cet ordre)
+            checkView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(FindingRow.SeverityText)));
+            checkView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(FindingRow.Module)));
+        }
         vm.Results.CollectionChanged += (_, _) =>
         {
             if (ResultsList.Items.Count > 0) ResultsList.ScrollIntoView(ResultsList.Items[^1]);
@@ -111,7 +118,7 @@ public partial class MainWindow : Window
         Dock.Theme = dark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
         var bg = new SolidColorBrush(dark ? Color.FromRgb(0x25, 0x25, 0x26) : Colors.White);
         var fg = new SolidColorBrush(dark ? Color.FromRgb(0xF1, 0xF1, 0xF1) : Colors.Black);
-        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs }) { c.Background = bg; c.Foreground = fg; }
+        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, FindingsList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs }) { c.Background = bg; c.Foreground = fg; }
         ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg;
         PropsList.Foreground = fg;
         TextElement.SetForeground(PropsRoot, fg);
@@ -173,6 +180,11 @@ public partial class MainWindow : Window
     private void IssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (IssuesList.SelectedItem is IssueRow row && !_vm.NavigateTo(row)) _vm.Log("Entité introuvable : l'anomalie est périmée.");
+    }
+
+    private void FindingsList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (FindingsList.SelectedItem is FindingRow row && !_vm.NavigateToFinding(row)) _vm.Log("Objet introuvable : le constat est périmé.");
     }
 
     private void TagIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)

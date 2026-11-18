@@ -69,6 +69,7 @@ public static class ReportFields
         [ReportSource.Issues] = new[]
         {
             T("module", "Module"), T("kind", "Anomalie"), T("subject", "Objet"), T("detail", "Détail"), N("folio", "Folio", FieldKind.Integer),
+            T("severity", "Gravité"), T("rule", "Règle"), T("fingerprint", "Empreinte"),
         },
     };
 

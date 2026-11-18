@@ -21,8 +21,12 @@ public enum ExportRowKind { Data, Group, Subtotal, Total }
 /// <summary>Ligne exportée ; <see cref="Error"/>/<see cref="Warning"/> : ligne signalée (fond rouge / jaune dans Excel et PDF).</summary>
 public sealed record ExportRow(IReadOnlyList<ExportCell> Cells, ExportRowKind Kind = ExportRowKind.Data, bool Error = false, bool Warning = false);
 
-/// <summary>Table neutre prête à écrire : <see cref="Currency"/> (affichée dans le titre et les en-têtes monétaires).</summary>
-public sealed record ExportTable(string Title, IReadOnlyList<string> Headers, IReadOnlyList<ExportRow> Rows, string Currency = "");
+/// <summary>
+/// Table neutre prête à écrire : <see cref="Currency"/> (affichée dans le titre et les en-têtes monétaires) ;
+/// <see cref="Banners"/> : avertissements obligatoires (en-tête de chaque page PDF, feuille « Avertissements » du classeur, lignes finales du CSV).
+/// </summary>
+public sealed record ExportTable(string Title, IReadOnlyList<string> Headers, IReadOnlyList<ExportRow> Rows, string Currency = "",
+    IReadOnlyList<string>? Banners = null);
 
 /// <summary>
 /// Export d'une <see cref="ReportTable"/> ou d'une nomenclature (<see cref="Bom"/>) vers Excel (ClosedXML), CSV (<c>;</c>, BOM UTF-8) et PDF
@@ -159,6 +163,12 @@ public static class ReportExport
         ws.SheetView.FreezeRows(1);
         header.SetAutoFilter();
         ws.Columns().AdjustToContents(1, Math.Min(t.Rows.Count + 1, 1000));
+        if (t.Banners is { Count: > 0 })
+        {
+            var bs = wb.Worksheets.Add("Avertissements");
+            for (int i = 0; i < t.Banners.Count; i++) PutText(bs.Cell(i + 1, 1), t.Banners[i]);
+            bs.Column(1).Width = 120;
+        }
         TableExport.AtomicWrite(path, tmp => wb.SaveAs(tmp));
     }
 
@@ -189,6 +199,8 @@ public static class ReportExport
         CsvLine(sb, t.Headers.Select(h => SpreadsheetText.Neutralize(h)));
         foreach (var r in t.Rows)
             CsvLine(sb, r.Cells.Select(c => c.Number != null ? c.Text : SpreadsheetText.Neutralize(c.Text)));
+        if (t.Banners is { Count: > 0 })
+            foreach (var b in t.Banners) CsvLine(sb, new[] { SpreadsheetText.Neutralize("Avertissement : " + b) });
         return sb.ToString();
     }
 
@@ -233,6 +245,7 @@ public static class ReportExport
             {
                 h.Item().Text(t.Title).FontSize(12).Bold();
                 if (t.Currency.Length > 0) h.Item().Text($"Devise : {t.Currency}");
+                foreach (var b in t.Banners ?? Array.Empty<string>()) h.Item().Background(Colors.Yellow.Lighten3).Padding(3).Text(b).Bold();
             });
             p.Content().PaddingTop(6).Table(tb =>
             {

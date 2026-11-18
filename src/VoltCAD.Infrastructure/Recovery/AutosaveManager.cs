@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using VoltCAD.Application.Documents;
+using VoltCAD.Application.Revisions;
 using VoltCAD.Infrastructure.Persistence;
 
 namespace VoltCAD.Infrastructure.Recovery;
@@ -40,7 +41,10 @@ public sealed class AutosaveManager : IDisposable
 
     /// <summary>Écrit la copie de récupération (atomique). <paramref name="projectPath"/> nul = document jamais enregistré.</summary>
     /// <exception cref="IOException">La copie de ce projet appartient à une autre instance vivante.</exception>
-    public string Write(ProjectDocument doc, string? projectPath)
+    public string Write(ProjectDocument doc, string? projectPath) => Write(doc, null, projectPath);
+
+    /// <summary>Copie de récupération avec le journal des révisions (une récupération après plantage ne les perd pas). Ni le document ni le journal ne sont marqués « enregistrés ».</summary>
+    public string Write(ProjectDocument doc, RevisionLog? revisions, string? projectPath)
     {
         var file = FileFor(projectPath);
         if (!_owned.ContainsKey(file))
@@ -50,7 +54,8 @@ public sealed class AutosaveManager : IDisposable
         }
         // ponytail: pendant une transaction ouverte la copie contient l'état en cours (valide entité par entité) ; sans effet sur IsDirty.
         ProjectStore.WriteAtomic(doc.Entities.ToList(), file,
-            new Dictionary<string, string> { [SourceKey] = projectPath == null ? "" : Path.GetFullPath(projectPath) }, null);
+            new Dictionary<string, string> { [SourceKey] = projectPath == null ? "" : Path.GetFullPath(projectPath) }, null,
+            revisions == null ? null : ProjectStore.RowsOf(revisions, out _));
         return file;
     }
 

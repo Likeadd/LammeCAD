@@ -263,7 +263,12 @@ public static class ChannelLinker
     public static ChannelReport Link(IEnumerable<Entity> entities, ISymbolCatalog symbols, IArticleCatalog articles)
     {
         ArgumentNullException.ThrowIfNull(articles);
-        var model = DeviceModel.Build(Snapshot.Index(entities).Values.Where(e => !GeneratedContent.IsGenerated(e)), symbols);
+        return Link(DeviceModel.Build(Snapshot.Index(entities).Values.Where(e => !GeneratedContent.IsGenerated(e)), symbols), articles);
+    }
+
+    /// <summary>Liaison sur des équipements déjà calculés (hors contenu généré).</summary>
+    internal static ChannelReport Link(DeviceModel model, IArticleCatalog articles)
+    {
         var links = new List<ChannelLink>();
         var free = new List<ChannelSlot>();
         var issues = new List<ArticleIssue>();

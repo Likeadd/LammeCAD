@@ -40,6 +40,10 @@ public sealed class FakeUi : IUiServices
     public void ShowPowerWindow(MainViewModel vm) => PowerWindows++;
     public int LayoutWindows { get; private set; }
     public void ShowLayoutWindow(MainViewModel vm) => LayoutWindows++;
+    public int RevisionWindows { get; private set; }
+    public int PluginWindows { get; private set; }
+    public void ShowRevisionWindow(MainViewModel vm) => RevisionWindows++;
+    public void ShowPluginWindow(MainViewModel vm) => PluginWindows++;
     public int ReportsWindows { get; private set; }
     public int ExplorerWindows { get; private set; }
     public int CatalogWindows { get; private set; }

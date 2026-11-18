@@ -48,7 +48,7 @@ public static class ReportTemplates
         filters: new[] { new ReportFilter("isDevice", FilterOperator.Equals, "oui"), new ReportFilter("tag", FilterOperator.Blank) });
 
     public static readonly ReportDefinition Errors = Def("errors", "Liste des erreurs", ReportSource.Issues,
-        new[] { "module", "kind", "subject", "detail", "folio" }, totals: true, aggregates: new[] { ("kind", ReportAggregate.Count) });
+        new[] { "module", "kind", "subject", "detail", "folio", "severity", "rule" }, totals: true, aggregates: new[] { ("kind", ReportAggregate.Count) });
 
     public static readonly ReportDefinition Signals = Def("signals", "Liste des signaux", ReportSource.Signals,
         new[] { "name", "number", "wires", "pins", "folios" });

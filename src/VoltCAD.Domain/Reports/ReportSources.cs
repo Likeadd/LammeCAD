@@ -350,27 +350,21 @@ internal static class ReportSources
     }
 
     // ---- Anomalies ----
+    // Une ligne par constat du vérificateur de projet (ProjectVerifier) : il n'existe plus qu'un agrégateur (ADR-0011 § 1).
     private static List<ReportRecord> Issues(ReportContext ctx)
     {
         var list = new List<ReportRecord>();
-        void Add(string module, string kind, EntityId subject, string detail)
+        var report = Verification.ProjectVerifier.Run(new Verification.VerificationContext(ctx));
+        foreach (var f in report.Findings)
         {
-            var r = new ReportRecord().S("module", module).S("kind", kind).S("subject", Describe(ctx, subject)).S("detail", detail);
-            var folio = ctx.All.GetValueOrDefault(subject) switch { FolioEntity fe => fe.FolioId, Folio f => f.Id, _ => (EntityId?)null };
-            if (folio is { } fid && ctx.Folios.TryGetValue(fid, out var fo)) { r.N("folio", fo.Number, FieldKind.Integer); r.Folio = fid; } else r.S("folio", "");
-            r.Flags = ReportRowFlags.Error;
-            list.Add(r.With(subject));
+            var r = new ReportRecord().S("module", f.Module).S("kind", f.RuleId).S("subject", f.Subject is { } s ? Describe(ctx, s) : "")
+                .S("detail", f.Detail).S("severity", Verification.VerificationReport.Label(f.Severity)).S("rule", f.RuleId).S("fingerprint", f.Fingerprint);
+            if (f.FolioId is { } fid && ctx.Folios.TryGetValue(fid, out var fo)) { r.N("folio", fo.Number, FieldKind.Integer); r.Folio = fid; } else r.S("folio", "");
+            r.Flags = f.Severity switch { Verification.Severity.Error => ReportRowFlags.Error, Verification.Severity.Warning => ReportRowFlags.Warning, _ => ReportRowFlags.None };
+            if (f.Subject is { } sid) r.With(sid);
+            r.With(f.Related.ToArray());
+            list.Add(r);
         }
-        var values = ctx.All.Values;
-        if (ctx.Potentials != null)
-            foreach (var i in ctx.Potentials.Issues) Add("potentiels", i.Kind.ToString(), i.Subject.Entity, i.Detail);
-        foreach (var i in ctx.CrossRefs.Issues) Add("repérage", i.Kind.ToString(), i.Subject, i.Detail);
-        foreach (var i in TerminalNumbering.Check(values)) Add("bornes", i.Kind.ToString(), i.Subject, i.Detail);
-        foreach (var i in CableCheck.Run(values, ctx.Potentials ?? PotentialResult.Empty)) Add("câbles", i.Kind.ToString(), i.Subject, i.Detail);
-        foreach (var i in PlcAddressing.Check(values, ctx.Symbols)) Add("automates", i.Kind.ToString(), i.Subject, i.Detail);
-        var articleIssues = ObsoleteArticleDetector.Detect(values, ctx.Articles).Concat(ChannelLinker.Link(values, ctx.Symbols, ctx.Articles).Issues).ToList();
-        ObsoleteArticleDetector.Sort(articleIssues);
-        foreach (var i in articleIssues) Add("articles", i.Kind.ToString(), i.Subject, i.Detail);
         return list;
     }
 

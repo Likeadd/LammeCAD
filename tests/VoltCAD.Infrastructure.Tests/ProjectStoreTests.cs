@@ -159,9 +159,9 @@ public class ProjectStoreTests
         Directory.GetFiles(t.Path).Should().BeEmpty();
     }
 
-    private sealed class SyntheticV1ToV2 : IMigration
+    private sealed class SyntheticV2ToV3 : IMigration
     {
-        public int From => 1;
+        public int From => 2;
         public void Apply(SqliteConnection c) => SqliteFile.Exec(c, "INSERT INTO meta(key,value) VALUES('migrated','yes')");
     }
 
@@ -203,7 +203,7 @@ public class ProjectStoreTests
         var path = t.File("a.vcad");
         ProjectStore.Save(Samples.FullDocument(), path);
 
-        var doc = ProjectStore.Open(path, new IMigration[] { new SyntheticV1ToV2() }, targetVersion: 2);
+        var doc = ProjectStore.Open(path, new IMigration[] { new SyntheticV2ToV3() }, targetVersion: 3);
         doc.Count.Should().BeGreaterThan(0);
     }
 
@@ -213,7 +213,7 @@ public class ProjectStoreTests
         using var t = new TempDir();
         var path = t.File("a.vcad");
         ProjectStore.Save(ProjectDocument.CreateNew("A"), path);
-        var act = () => ProjectStore.Open(path, Array.Empty<IMigration>(), targetVersion: 2);
+        var act = () => ProjectStore.Open(path, Array.Empty<IMigration>(), targetVersion: 3);
         act.Should().Throw<ProjectCorruptedException>();
     }
 
