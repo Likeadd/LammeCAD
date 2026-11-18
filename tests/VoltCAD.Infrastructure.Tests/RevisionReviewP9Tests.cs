@@ -127,25 +127,25 @@ public class RevisionReviewP9Tests : IDisposable
         {
             c.Open();
             using var cmd = c.CreateCommand();
-            cmd.CommandText = "SELECT payload FROM revisions WHERE name='R1'";
+            cmd.CommandText = "SELECT payload FROM revisions WHERE name='R2'";
             var p = (byte[])cmd.ExecuteScalar()!;
             p[p.Length / 2] ^= 0xFF;
-            cmd.CommandText = "UPDATE revisions SET payload=$p WHERE name='R1'";
+            cmd.CommandText = "UPDATE revisions SET payload=$p WHERE name='R2'";
             cmd.Parameters.AddWithValue("$p", p);
             cmd.ExecuteNonQuery();
         }
-        ProjectStore.OpenVerifyBudgetBytes = 1;   // budget épuisé dès la première révision : rien n'est vérifié à l'ouverture
+        ProjectStore.OpenVerifyBudgetBytes = 1;  // budget épuisé dès la première révision : rien n'est vérifié à l'ouverture
         var file = ProjectStore.OpenProject(path);
         file.Warnings.Should().BeEmpty();
         file.Revisions.Entries.Should().OnlyContain(e => !e.Info.Corrupted);
         // empreinte vérifiée à l'emploi : la révision altérée est refusée, l'autre est lisible
-        file.Revisions.Entries.Single(e => e.Info.Name == "R1").Content.Invoking(x => x.Load()).Should().Throw<InvalidDataException>();
-        file.Revisions.Entries.Single(e => e.Info.Name == "R2").Content.Load().Should().HaveCount(RevisionFixtures.R1().Count);
+        file.Revisions.Entries.Single(e => e.Info.Name == "R2").Content.Invoking(x => x.Load()).Should().Throw<InvalidDataException>();
+        file.Revisions.Entries.Single(e => e.Info.Name == "R1").Content.Load().Should().HaveCount(RevisionFixtures.R1().Count);
         var svc = new RevisionService(file.Document, file.Revisions, new Clock(), () => "");
-        svc.Invoking(s => s.Restore(file.Revisions.Entries.Single(e => e.Info.Name == "R1").Info.Id)).Should().Throw<InvalidOperationException>().WithMessage("*illisible*");
+        svc.Invoking(s => s.Restore(file.Revisions.Entries.Single(e => e.Info.Name == "R2").Info.Id)).Should().Throw<InvalidOperationException>().WithMessage("*illisible*");
         // avec un budget suffisant, la même altération est signalée dès l'ouverture
         ProjectStore.OpenVerifyBudgetBytes = _budget;
-        ProjectStore.OpenProject(path).Warnings.Should().ContainSingle().Which.Should().Contain("R1");
+        ProjectStore.OpenProject(path).Warnings.Should().ContainSingle().Which.Should().Contain("R2");
     }
 
     // ---------- M3 ----------

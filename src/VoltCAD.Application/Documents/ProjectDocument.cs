@@ -123,6 +123,7 @@ public sealed class ProjectDocument
             staged.SetRaw(e.Id, e);
         }
         if (list.Count(e => e is ProjectInfo) > 1) throw new InvalidDataException("plusieurs ProjectInfo");
+        if (list.Count(e => e is NetworkSettings) > 1) throw new InvalidDataException("plusieurs NetworkSettings");
         foreach (var e in list)
         {
             try { staged.ValidateCore(e); }
@@ -282,6 +283,8 @@ public sealed class ProjectDocument
     {
         if (e is ProjectInfo && before == null && _store.Values.Any(v => v is ProjectInfo))
             throw new InvalidOperationException("un projet n'a qu'un seul ProjectInfo");
+        if (e is NetworkSettings && before == null && _store.Values.Any(v => v is NetworkSettings))
+            throw new InvalidOperationException("un projet n'a qu'un seul NetworkSettings");
         if (before is FolioEntity b && e is FolioEntity nf && b.FolioId != nf.FolioId)
             throw new InvalidOperationException("le folio d'une entité ne peut pas changer (supprimer puis recréer)");
         ValidateCore(e);
@@ -422,6 +425,9 @@ public sealed class ProjectDocument
             case LayoutDimension ld:
                 Parent<Enclosure>(ld.EnclosureId, "armoire");
                 if (ld.Error() is { } lde) throw new ArgumentException($"cote d'implantation invalide : {lde}");
+                break;
+            case NetworkSettings ns:
+                if (ns.Error() is { } nse) throw new ArgumentException($"données de réseau invalides : {nse}");
                 break;
             case Circuit ci:
                 Parent<Board>(ci.BoardId, "tableau");

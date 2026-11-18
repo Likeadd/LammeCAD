@@ -18,7 +18,7 @@ public class PowerUiTests
     private static readonly string[] Commands =
     {
         "power.boards", "power.board.new", "power.board.edit", "power.board.delete", "power.circuit.new", "power.circuit.edit", "power.circuit.delete",
-        "power.balance", "power.calc.settings", "power.calc", "sld.generate", "power.export",
+        "power.balance", "power.network.settings", "power.calc", "sld.generate", "power.export",
     };
 
     private static MainViewModel Vm(Rig rig, FakeUi? ui = null)
@@ -185,7 +185,7 @@ public class PowerUiTests
         var td = vm.Doc.All<Board>().Single(b => b.Tag == "TD1");
         vm.Registry.Execute("power.circuit.new", new NewCircuitArgs(Template("C1", 5) with { BoardId = td.Id })).Should().BeTrue();
 
-        vm.Registry.Execute("power.calc.settings", new CalcSettings { NetworkShortCircuitPowerMva = 50 }).Should().BeTrue();
+        vm.Registry.Execute("power.network.settings", new CalcSettings { NetworkShortCircuitPowerMva = 50 }).Should().BeTrue();
         vm.Registry.Execute("power.calc").Should().BeTrue();
         vm.Power.ProvisionalCurrent.Should().BeTrue();
         vm.Power.Issues.Should().Contain(i => i.IsProvisional && i.KindText.Contains("provisoire", StringComparison.Ordinal));
@@ -193,8 +193,38 @@ public class PowerUiTests
         vm.Power.Calculations!.Single(c => c.Tag == "C1").Lines.Single(l => l.Name == "Court-circuit et pouvoir de coupure").Value.Should().Contain("Ik3max");
         vm.Results.Should().Contain(r => r.Contains("provisoire", StringComparison.Ordinal));
 
-        vm.Registry.Execute("power.calc.settings", new CalcSettings()).Should().BeTrue();
+        vm.Registry.Execute("power.network.settings", new CalcSettings()).Should().BeTrue();
         vm.Power.HasFreshCalc.Should().BeFalse("les données de réseau ont changé");
+    }
+
+    [Fact]
+    public void Network_settings_form_writes_to_the_document_one_undo_step_and_invalidates_stale_calc()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = Vm(rig, ui);
+        vm.Registry.Execute("power.board.new", "TGBT").Should().BeTrue();
+        vm.Registry.Execute("power.circuit.new", new NewCircuitArgs(Template("Q1", 3, 3, PhaseSet.All))).Should().BeTrue();
+        vm.Registry.Execute("power.calc", false).Should().BeTrue();
+        vm.Power.HasFreshCalc.Should().BeTrue();
+        vm.CalcSettings.Should().Be(new CalcSettings(), "aucun réglage dans un nouveau projet");
+
+        ui.FormEdit = f => FakeUi.Fill(f, "Puissance de court-circuit", "50");
+        Step(vm, "power.network.settings");
+        vm.CalcSettings.NetworkShortCircuitPowerMva.Should().Be(50);
+        vm.Doc.Get<NetworkSettings>(NetworkSettings.SingletonId)!.NetworkShortCircuitPowerMva.Should().Be(50);
+        vm.Power.HasFreshCalc.Should().BeFalse("les données de réseau ont changé");
+
+        vm.Registry.Execute("power.calc", false).Should().BeTrue();
+        vm.Power.Calculations!.Single().Lines.Single(l => l.Name == "Court-circuit et pouvoir de coupure").Value.Should().Contain("Ik3max");
+        vm.Doc.Undo();
+        vm.Power.HasFreshCalc.Should().BeFalse("l'annulation change aussi les données de réseau");
+
+        ui.FormEdit = f => FakeUi.Fill(f, "Puissance de court-circuit", "abc");
+        int steps = vm.Doc.UndoHistory.Count;
+        vm.Registry.Execute("power.network.settings");
+        vm.Doc.UndoHistory.Count.Should().Be(steps, "saisie invalide : rien n'est écrit");
+        vm.CalcSettings.NetworkShortCircuitPowerMva.Should().BeNull();
     }
 
     [Fact]

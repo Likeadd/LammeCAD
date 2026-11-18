@@ -159,3 +159,47 @@ public sealed record Circuit : Entity
         return null;
     }
 }
+
+/// <summary>
+/// Données de réseau des calculs (singleton du projet, <see cref="SingletonId"/>). Aucune valeur par défaut : une donnée absente
+/// (<c>null</c>) rend le calcul correspondant « non évaluable ». Unités : MVA, Ω, %, °C, kVA, W.
+/// </summary>
+public sealed record NetworkSettings : Entity
+{
+    /// <summary>Identifiant stable du singleton (un projet n'en porte qu'un).</summary>
+    public static readonly EntityId SingletonId = new(new Guid("5e7d0c1a-4b3f-4c58-9a21-6d0f3b8e7a10"));
+
+    /// <summary>Puissance de court-circuit du réseau amont (MVA).</summary>
+    public double? NetworkShortCircuitPowerMva { get; init; }
+    /// <summary>Transformateur amont (kVA, %, W).</summary>
+    public VoltCAD.Domain.Calc.TransformerData? Transformer { get; init; }
+    /// <summary>Résistance de la prise de terre des masses RA (Ω), régime TT.</summary>
+    public double? EarthResistance { get; init; }
+    /// <summary>Limite de chute de tension (%).</summary>
+    public double? VoltageDropLimitPercent { get; init; }
+    /// <summary>Température ambiante (°C).</summary>
+    public double? AmbientTemperature { get; init; }
+    /// <summary>Nombre de circuits jointifs.</summary>
+    public int? Circuits { get; init; }
+
+    /// <summary>Premier défaut de validation (message français) ou nul. Valeurs finies et bornes physiques raisonnables.</summary>
+    public string? Error()
+    {
+        if (Id != SingletonId) return "identifiant des données de réseau invalide";
+        const double max = PowerLimits.Max;
+        static string? Opt(double? v, double min, double hi, string what, bool minExclusive = true) =>
+            v is not { } x ? null
+            : !double.IsFinite(x) || (minExclusive ? x <= min : x < min) || x > hi ? $"{what} hors {(minExclusive ? "]" : "[")}{min} ; {hi}] : {x}" : null;
+        var err = Opt(NetworkShortCircuitPowerMva, 0, max, "puissance de court-circuit (MVA)")
+            ?? Opt(EarthResistance, 0, max, "résistance de prise de terre (Ω)")
+            ?? Opt(VoltageDropLimitPercent, 0, 100, "limite de chute de tension (%)")
+            ?? (AmbientTemperature is { } t && !(double.IsFinite(t) && t >= -50 && t <= 100) ? $"température ambiante hors [-50 ; 100] °C : {t}" : null)
+            ?? (Circuits is { } n && (n < 1 || n > 1000) ? $"nombre de circuits jointifs hors [1 ; 1000] : {n}" : null);
+        if (err != null) return err;
+        if (Transformer is { } tr)
+            return Opt(tr.RatedPowerKva, 0, max, "puissance du transformateur (kVA)")
+                ?? Opt(tr.ShortCircuitVoltagePercent, 0, 100, "tension de court-circuit du transformateur (%)")
+                ?? Opt(tr.LoadLossesW, 0, 1e9, "pertes en charge du transformateur (W)", minExclusive: false);
+        return null;
+    }
+}

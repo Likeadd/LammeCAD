@@ -23,8 +23,10 @@ public sealed partial class MainViewModel
     public CircuitCalcService CalcSvc { get; private set; } = null!;
     public PowerPanelViewModel Power { get; private set; } = null!;
 
-    /// <summary>Données de réseau des calculs (session : non persistées dans le projet).</summary>
-    public CalcSettings CalcSettings { get; private set; } = new();
+    public NetworkSettingsService NetworkSvc { get; private set; } = null!;
+
+    /// <summary>Données de réseau des calculs, lues dans le document (absentes = non évaluable).</summary>
+    public CalcSettings CalcSettings => NetworkSvc.Read();
 
     /// <summary>Texte du bandeau permanent (<see cref="CalcConstants.CalcDisclaimer"/>).</summary>
     public string CalcBannerText => CalcConstants.CalcDisclaimer + " Valeurs indicatives.";
@@ -43,6 +45,7 @@ public sealed partial class MainViewModel
     {
         PowerSvc = new PowerService(Doc);
         CalcSvc = new CircuitCalcService(Doc);
+        NetworkSvc = new NetworkSettingsService(Doc);
         Power = new PowerPanelViewModel(this);
         Power.Refresh();
         NotifyCalcBanner();
@@ -51,7 +54,7 @@ public sealed partial class MainViewModel
     private void OnPowerDocChanged(DocumentChangedEventArgs e)
     {
         if (Power == null) return;
-        static bool Powered(Entity? x) => x is Board or Circuit;
+        static bool Powered(Entity? x) => x is Board or Circuit or NetworkSettings;
         if (e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => Powered(c.Before) || Powered(c.After))) Power.Refresh();
         NotifyCalcBanner();
     }
@@ -67,7 +70,7 @@ public sealed partial class MainViewModel
         Reg("power.circuit.edit", "Modifier le circuit…", P, "F-10", null, EditCircuit, p => CircuitFor(p) != null);
         Reg("power.circuit.delete", "Supprimer le circuit", P, "F-10", null, DeleteCircuit, p => CircuitFor(p) != null);
         Reg("power.balance", "Équilibrer les phases…", P, "F-10", null, BalancePhases, _ => PowerSvc.Boards.Count > 0, sep: true);
-        Reg("power.calc.settings", "Données de réseau pour les calculs…", P, "F-11", null, EditCalcSettings);
+        Reg("power.network.settings", "Données de réseau pour les calculs…", P, "F-11", null, EditCalcSettings);
         Reg("power.calc", "Calculer les circuits (indicatif)", P, "F-11", null, RunCalc, _ => PowerSvc.Boards.Count > 0);
         Reg("sld.generate", "Générer l'unifilaire du tableau", P, "F-10", null, GenerateSingleLine, p => BoardFor(p) != null, sep: true);
         Reg("power.export", "Exporter le bilan et la note de calcul…", P, "F-10", null, p => RunExchange(() => ExportPower(p as string)), _ => PowerSvc.Boards.Count > 0);
@@ -218,11 +221,15 @@ public sealed partial class MainViewModel
 
     private void EditCalcSettings(object? p) => RunPower(() =>
     {
-        if (p is CalcSettings given) { CalcSettings = given; Log("Données de réseau mises à jour."); Power.Refresh(); NotifyCalcBanner(); return; }
-        var draft = CalcSettingsDraft.From(CalcSettings);
-        if (!Form("Données de réseau pour les calculs", draft.Fields, () => draft.Apply(CalcSettings), out var s)) return;
-        CalcSettings = s;
-        Log("Données de réseau mises à jour. Les résultats précédents sont périmés.");
+        CalcSettings s;
+        if (p is CalcSettings given) s = given;
+        else
+        {
+            var draft = CalcSettingsDraft.From(CalcSettings);
+            if (!Form("Données de réseau pour les calculs", draft.Fields, () => { var d = draft.Apply(CalcSettings); NetworkSettingsService.Validate(d); return d; }, out s)) return;
+        }
+        if (!NetworkSvc.Write(s)) { Log("Données de réseau inchangées."); return; }
+        Log("Données de réseau enregistrées dans le projet. Les résultats précédents sont périmés.");
         Power.Refresh();
         NotifyCalcBanner();
     });

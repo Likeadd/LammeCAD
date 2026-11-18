@@ -28,6 +28,52 @@ public sealed record CalcSettings
     public double? AmbientTemperature { get; init; }
     /// <summary>Nombre de circuits jointifs ; nul = 1 (défaut tracé).</summary>
     public int? Circuits { get; init; }
+
+    /// <summary>Réglages portés par l'entité du document.</summary>
+    public static CalcSettings From(NetworkSettings n) => new()
+    {
+        NetworkShortCircuitPowerMva = n.NetworkShortCircuitPowerMva, Transformer = n.Transformer, EarthResistance = n.EarthResistance,
+        VoltageDropLimitPercent = n.VoltageDropLimitPercent, AmbientTemperature = n.AmbientTemperature, Circuits = n.Circuits,
+    };
+
+    /// <summary>Entité singleton portant ces réglages.</summary>
+    public NetworkSettings ToEntity() => new()
+    {
+        Id = NetworkSettings.SingletonId, NetworkShortCircuitPowerMva = NetworkShortCircuitPowerMva, Transformer = Transformer, EarthResistance = EarthResistance,
+        VoltageDropLimitPercent = VoltageDropLimitPercent, AmbientTemperature = AmbientTemperature, Circuits = Circuits,
+    };
+}
+
+/// <summary>Lecture et écriture des données de réseau dans le document (une transaction = une étape d'annulation).</summary>
+public sealed class NetworkSettingsService
+{
+    private readonly ProjectDocument _doc;
+
+    public NetworkSettingsService(ProjectDocument doc) => _doc = doc;
+
+    /// <summary>Réglages du document ; tous absents (non évaluable) si le projet n'en porte pas.</summary>
+    public CalcSettings Read() => _doc.Get<NetworkSettings>(NetworkSettings.SingletonId) is { } n ? CalcSettings.From(n) : new CalcSettings();
+
+    /// <summary>Valide sans écrire.</summary>
+    /// <exception cref="ArgumentException">Message français.</exception>
+    public static void Validate(CalcSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (settings.ToEntity().Error() is { } e) throw new ArgumentException($"Données de réseau invalides : {e}");
+    }
+
+    /// <summary>Écrit les réglages ; faux si rien ne change (aucune étape d'annulation).</summary>
+    public bool Write(CalcSettings settings)
+    {
+        Validate(settings);
+        var existing = _doc.Get<NetworkSettings>(NetworkSettings.SingletonId);
+        var entity = settings.ToEntity();
+        if (existing == null ? settings == new CalcSettings() : existing == entity) return false;
+        using var tx = _doc.Begin("Données de réseau");
+        if (existing == null) tx.Add(entity); else tx.Update(entity);
+        tx.Commit();
+        return true;
+    }
 }
 
 /// <summary>Un calcul d'un circuit : valeur lisible, verdict du moteur, raisons et hypothèses.</summary>
@@ -80,7 +126,7 @@ public sealed class CircuitCalcService
     /// <summary>Calcule tous les circuits valides (ou ceux d'un tableau), dans l'ordre canonique du bilan.</summary>
     public IReadOnlyList<CircuitCalculation> Calculate(CalcSettings? settings = null, EntityId? board = null)
     {
-        settings ??= new CalcSettings();
+        settings ??= new NetworkSettingsService(_doc).Read();
         var entities = _doc.Entities.ToList();
         var report = PowerBalance.Compute(entities);
         var result = new List<CircuitCalculation>();

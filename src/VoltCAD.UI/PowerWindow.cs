@@ -28,7 +28,7 @@ public sealed class PowerWindow : Window
         {
             ("power.board.new", "Nouveau tableau"), ("power.board.edit", "Modifier le tableau"), ("power.board.delete", "Supprimer le tableau"),
             ("power.circuit.new", "Nouveau circuit"), ("power.circuit.edit", "Modifier le circuit"), ("power.circuit.delete", "Supprimer le circuit"),
-            ("power.balance", "Équilibrer les phases…"), ("power.calc.settings", "Données de réseau…"), ("power.calc", "Calculer"),
+            ("power.balance", "Équilibrer les phases…"), ("power.network.settings", "Données de réseau…"), ("power.calc", "Calculer"),
             ("sld.generate", "Générer l'unifilaire"), ("power.export", "Exporter…"),
         })
             tools.Children.Add(new Button { Content = text, Command = vm.Cmd[id], Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) });

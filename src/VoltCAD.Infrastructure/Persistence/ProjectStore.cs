@@ -456,7 +456,7 @@ public static class ProjectStore
     {
         var rows = new List<RevisionRow>();
         using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT id, name, note, created_utc, author, entity_count, content_sha256, payload FROM revisions ORDER BY id, rowid";
+        cmd.CommandText = "SELECT id, name, note, created_utc, author, entity_count, content_sha256, payload FROM revisions ORDER BY created_utc, rowid";
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
