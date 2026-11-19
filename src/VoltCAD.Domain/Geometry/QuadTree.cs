@@ -67,6 +67,32 @@ public sealed class QuadTree<TKey> where TKey : notnull
         return result;
     }
 
+    /// <summary>
+    /// Éléments dont le rectangle rencontre au moins une des zones, chacun une fois, dans l'ordre de parcours de <see cref="Query(Rect2)"/> :
+    /// pour deux éléments renvoyés par les deux requêtes, l'ordre relatif est le même (tri stable des appelants par ZOrder puis rang).
+    /// </summary>
+    public IEnumerable<TKey> Query(IReadOnlyList<Rect2> areas)
+    {
+        var result = new List<TKey>();
+        if (areas.Any(a => !a.IsEmpty)) CollectAny(_root, areas, result);
+        return result;
+    }
+
+    private static bool AnyIntersects(Rect2 r, IReadOnlyList<Rect2> areas)
+    {
+        for (int k = 0; k < areas.Count; k++) if (r.Intersects(areas[k])) return true;
+        return false;
+    }
+
+    private void CollectAny(Node n, IReadOnlyList<Rect2> areas, List<TKey> result)
+    {
+        foreach (var (key, rect) in n.Items)
+            if (AnyIntersects(rect, areas)) result.Add(key);
+        if (n.Children == null) return;
+        foreach (var c in n.Children)
+            if (c != null && AnyIntersects(c.Bounds, areas)) CollectAny(c, areas, result);
+    }
+
     public IEnumerable<TKey> Query(Point2 p, double tolerance) =>
         Query(new Rect2(p.X - tolerance, p.Y - tolerance, 2 * tolerance, 2 * tolerance));
 

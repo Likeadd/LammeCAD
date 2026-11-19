@@ -125,6 +125,27 @@ public class QuadTreeTests
         }
     }
 
+    /// <summary>P11 L1 : requête multi-zones = union des requêtes, sans doublon, dans l'ordre relatif de la requête simple (tri stable du rendu).</summary>
+    [Fact]
+    public void Multi_area_query_is_the_union_in_single_query_order()
+    {
+        var rnd = new Random(3);
+        var tree = new QuadTree<int>(new Rect2(0, 0, 420, 297));
+        for (int i = 0; i < 3000; i++) tree.Insert(i, new Rect2(rnd.NextDouble() * 400, rnd.NextDouble() * 280, rnd.NextDouble() * 15, rnd.NextDouble() * 15));
+        var all = tree.Query(new Rect2(-10, -10, 500, 400)).ToList();
+        var rank = all.Select((k, i) => (k, i)).ToDictionary(p => p.k, p => p.i);
+        for (int q = 0; q < 50; q++)
+        {
+            var areas = Enumerable.Range(0, 1 + rnd.Next(3)).Select(_ => new Rect2(rnd.NextDouble() * 400, rnd.NextDouble() * 280, rnd.NextDouble() * 80, rnd.NextDouble() * 80)).ToList();
+            var got = tree.Query(areas).ToList();
+            got.Should().OnlyHaveUniqueItems();
+            got.OrderBy(k => k).Should().Equal(areas.SelectMany(a => tree.Query(a)).Distinct().OrderBy(k => k));
+            got.Select(k => rank[k]).Should().BeInAscendingOrder("même ordre de parcours que la requête simple");
+        }
+        tree.Query(new[] { Rect2.Empty }).Should().BeEmpty();
+        tree.Query(Array.Empty<Rect2>()).Should().BeEmpty();
+    }
+
     [Fact]
     public void Performance_25000_items_query_is_fast()
     {

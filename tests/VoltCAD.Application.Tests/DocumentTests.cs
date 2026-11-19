@@ -24,6 +24,31 @@ public class DocumentTests
 
     private static Dictionary<EntityId, Entity> Snapshot(ProjectDocument d) => d.Entities.ToDictionary(e => e.Id);
 
+    /// <summary>P11 L1 : la révision (clé du cache raster) croît à chaque ChangeSet appliqué, annulation et rétablissement compris ; jamais sinon.</summary>
+    [Fact]
+    public void Revision_is_monotonic_and_moves_on_commit_undo_redo_and_load_only()
+    {
+        var (doc, f) = New();
+        var seen = new List<int> { doc.Revision };
+        void Step(bool moves)
+        {
+            if (moves) doc.Revision.Should().BeGreaterThan(seen[^1]); else doc.Revision.Should().Be(seen[^1]);
+            seen.Add(doc.Revision);
+        }
+        using (var tx = doc.Begin("Ligne")) { tx.Add(Line(f)); tx.Commit(); }
+        Step(true);
+        doc.Undo(); Step(true);
+        doc.Redo(); Step(true);
+        doc.Redo(); Step(false);                                   // rien à rétablir
+        using (var tx = doc.Begin("vide")) tx.Commit();             // ChangeSet vide : non appliqué
+        Step(false);
+        using (var tx = doc.Begin("abandon")) tx.Add(Line(f));      // transaction abandonnée
+        Step(false);
+        doc.Undo(); doc.Undo(); Step(true);
+        doc.Undo(); Step(false);                                   // pile vide
+        doc.Load(doc.Entities.ToList()); Step(true);
+    }
+
     [Fact]
     public void Commit_then_undo_then_redo_restores_exact_states()
     {

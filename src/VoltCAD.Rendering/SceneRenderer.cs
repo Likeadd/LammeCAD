@@ -91,6 +91,89 @@ public sealed class SceneRenderer
     public void Render(SKCanvas canvas, int widthPx, int heightPx, EntityId folioId, Camera cam, RenderOptions? options = null,
         Selection? selection = null, Tool? tool = null)
     {
+        _cull = null;
+        RenderCore(canvas, widthPx, heightPx, folioId, cam, options, selection, tool);
+    }
+
+    // Zones monde des bandes à rendre (FolioRasterCache) : nul = tout le champ.
+    private Rect2[]? _cull;
+    // Plus long repère affiché du folio (marge de requête des bandes), recalculé à chaque révision.
+    private int _maxTagLength, _maxTagRevision = -1;
+    private EntityId _maxTagFolio;
+
+    /// <summary>Marge (mm) des étiquettes d'un symbole au-delà de sa boîte d'index : repère (aligné à droite, à 1,2 mm), renvois, broches.</summary>
+    private const double SymbolLabelMargin = 10, XrefMargin = 40, WireNumberMargin = 10, CullMargin = 2, TagCharWidth = 3;
+
+    /// <summary>
+    /// Contenu seul (sans sélection ni outil), limité aux rectangles de pixels donnés (bandes découvertes d'un pan, <see cref="FolioRasterCache"/>).
+    /// Mêmes appels que <see cref="Render"/> sous découpe, sauf les entités dont l'encre ne peut pas atteindre une bande ; pour celles-ci, les
+    /// coupures des lots de segments sont conservées (un lot du rendu direct n'est jamais fusionné avec un autre, seulement réduit).
+    /// </summary>
+    internal void RenderRegions(SKCanvas canvas, int widthPx, int heightPx, EntityId folioId, Camera cam, RenderOptions options, IReadOnlyList<SKRectI> regions)
+    {
+        if (regions.Count == 0) return;
+        using var region = new SKRegion();
+        var cull = new Rect2[regions.Count];
+        for (int k = 0; k < regions.Count; k++)
+        {
+            var r = regions[k];
+            region.Op(r, SKRegionOperation.Union);
+            var a = cam.ViewToWorld(r.Left, r.Top);
+            var b = cam.ViewToWorld(r.Right, r.Bottom);
+            cull[k] = Rect2.FromPoints(a, b).Inflate(2 / cam.Zoom);       // 2 px : anticrénelage et arrondis de la matrice float
+        }
+        canvas.Save();
+        canvas.ClipRegion(region);
+        _cull = cull;
+        try { RenderCore(canvas, widthPx, heightPx, folioId, cam, options, null, null); }
+        finally { _cull = null; canvas.Restore(); }
+    }
+
+    /// <summary>
+    /// Zones de requête des bandes : chaque bande élargie de la plus grande marge d'étiquettes possible, coupée au champ du rendu direct
+    /// (une entité renvoyée rencontre donc aussi le champ : sous-ensemble exact de la requête directe, même ordre relatif).
+    /// </summary>
+    private Rect2[] CullQuery(EntityId folioId, Rect2 view, RenderOptions o)
+    {
+        if (o.ShowTags && (_maxTagRevision != _doc.Revision || _maxTagFolio != folioId))
+        {
+            _maxTagLength = _doc.EntitiesOf(folioId).OfType<SymbolInstance>().Select(i => DisplayTag(i).Length).DefaultIfEmpty(0).Max();
+            _maxTagRevision = _doc.Revision; _maxTagFolio = folioId;
+        }
+        double m = Math.Max(SymbolLabelMargin, WireNumberMargin);
+        if (o.ShowCrossRefs && o.CrossRefs != null) m = Math.Max(m, XrefMargin);
+        if (o.ShowTags) m = Math.Max(m, 2 + (TagCharWidth * _maxTagLength));
+        var q = new Rect2[_cull!.Length];
+        for (int k = 0; k < q.Length; k++)
+        {
+            var r = _cull[k].Inflate(m);
+            double x0 = Math.Max(r.X, view.X), y0 = Math.Max(r.Y, view.Y), x1 = Math.Min(r.Right, view.Right), y1 = Math.Min(r.Bottom, view.Bottom);
+            q[k] = x1 < x0 || y1 < y0 ? Rect2.Empty : new Rect2(x0, y0, x1 - x0, y1 - y0);
+        }
+        return q;
+    }
+
+    /// <summary>Vrai si l'encre de l'entité peut atteindre une bande de <see cref="_cull"/> (boîte d'index élargie de la marge de ses étiquettes).</summary>
+    private bool InCull(FolioEntity e, RenderOptions o)
+    {
+        var b = _index.BoundsOf(e.Id);
+        if (b.IsEmpty) return true;
+        double m = CullMargin;
+        if (e is SymbolInstance si)
+        {
+            m = SymbolLabelMargin;
+            if (o.ShowTags) m = Math.Max(m, 2 + (TagCharWidth * DisplayTag(si).Length));
+            if (o.ShowCrossRefs && o.CrossRefs != null) m = Math.Max(m, XrefMargin);
+        }
+        else if (e is Wire { Number: { } } && o.ShowWireNumbers) m = WireNumberMargin;
+        b = b.Inflate(m);
+        foreach (var c in _cull!) if (c.Intersects(b)) return true;
+        return false;
+    }
+
+    private void RenderCore(SKCanvas canvas, int widthPx, int heightPx, EntityId folioId, Camera cam, RenderOptions? options,
+        Selection? selection, Tool? tool)
+    {
         options ??= new RenderOptions();
         var th = options.Theme;
         var folio = _doc.Get<Folio>(folioId);
@@ -109,11 +192,18 @@ public sealed class SceneRenderer
 
         if (_picsPx != px) { ClearPics(); _picsPx = px; }
         _visible.Clear();
-        foreach (var id in _index.Query(folioId, view.Inflate(2)))
+        var ids = _cull == null ? _index.Query(folioId, view.Inflate(2)) : _index.Query(folioId, CullQuery(folioId, view.Inflate(2), options));
+        foreach (var id in ids)
             if (_doc.Get(id) is FolioEntity fe) _visible.Add((fe.ZOrder, _visible.Count, fe));
         _visible.Sort(static (a, b) => a.Z != b.Z ? a.Z.CompareTo(b.Z) : a.Seq.CompareTo(b.Seq));   // tri stable par ZOrder
         foreach (var v in _visible)
         {
+            if (_cull != null && !InCull(v.E, options))
+            {
+                // entité hors bande : non dessinée, mais le lot courant est coupé là où le rendu direct le couperait
+                if (BatchPen(v.E, th, px, out _) is not { } skipPen || (_batchPen != null && !ReferenceEquals(skipPen, _batchPen))) FlushBatch(canvas);
+                continue;
+            }
             if (v.E is Wire { Number: { } num } nw && !string.IsNullOrWhiteSpace(num)) _numbered.Add(nw);
             if (!TryBatch(v.E, th, px)) { FlushBatch(canvas); if (!TryBatch(v.E, th, px)) DrawEntity(canvas, v.E, th, px, cam, options, null); }
         }
@@ -125,14 +215,39 @@ public sealed class SceneRenderer
         DrawLayout(canvas, folioId, th, px, cam, options, view);
         DrawConnectivity(canvas, folioId, th, px, options);
         DrawTitleBlock(canvas, folio, th, px);
+        DrawOverlay(canvas, folioId, th, px, options, selection, tool);
+        canvas.Restore();
+        ReleaseFrameResources();
+    }
 
+    /// <summary>
+    /// Calque d'interaction seul (sélection, aperçu d'outil), sans effacement : dessiné par-dessus l'image du contenu
+    /// (<see cref="FolioRasterCache"/>). Contenu + calque = <see cref="Render"/>, pixel pour pixel (mêmes appels, même ordre).
+    /// </summary>
+    public void RenderOverlay(SKCanvas canvas, EntityId folioId, Camera cam, RenderOptions? options = null, Selection? selection = null, Tool? tool = null)
+    {
+        options ??= new RenderOptions();
+        if (_doc.Get<Folio>(folioId) == null || (selection == null && tool == null)) return;
+        canvas.Save();
+        var mat = cam.Matrix;
+        canvas.Concat(ref mat);
+        DrawOverlay(canvas, folioId, options.Theme, 1 / cam.Zoom, options, selection, tool);
+        canvas.Restore();
+        ReleaseFrameResources();
+    }
+
+    private void DrawOverlay(SKCanvas canvas, EntityId folioId, Theme th, double px, RenderOptions options, Selection? selection, Tool? tool)
+    {
         if (selection != null)
             foreach (var id in selection.Ids)
                 if (_doc.Get(id) is FolioEntity e && e.FolioId == folioId) DrawSelection(canvas, e, th, px);
                 else if (_index.IsLayoutSource(folioId, id)) DrawLayoutSelection(canvas, folioId, id, th, px);
 
         if (tool != null) DrawTool(canvas, tool, th, px, options);
-        canvas.Restore();
+    }
+
+    private void ReleaseFrameResources()
+    {
         foreach (var p in _paints.Values) p.Dispose();
         _paints.Clear();
         _tagFont?.Dispose(); _tagFont = null;
@@ -219,19 +334,25 @@ public sealed class SceneRenderer
         }
     }
 
-    private bool TryBatch(FolioEntity e, Theme th, double px)
+    /// <summary>Pinceau du lot de segments auquel l'entité appartiendrait (nul : entité dessinée seule).</summary>
+    private SKPaint? BatchPen(FolioEntity e, Theme th, double px, out IReadOnlyList<Point2> pts)
     {
         SKPaint pen;
-        IReadOnlyList<Point2> pts;
         switch (e)
         {
             case Wire w when w.Points.Count >= 2: pen = Pen(th.Wire, 0.4, px); pts = w.Points; break;
             case GraphicShape { Kind: ShapeKind.Line or ShapeKind.Polyline, Filled: false } s when s.Points.Count >= 2:
                 pen = Pen(s.Stroke.Color == 0xFF000000 ? th.Ink : Argb(s.Stroke.Color), s.Stroke.Width, px, s.Stroke.Dash);
                 pts = s.Points; break;
-            default: return false;
+            default: pts = Array.Empty<Point2>(); return null;
         }
-        if (e is GraphicShape { Kind: ShapeKind.Line } ls && ls.Points.Count != 2) return false;
+        if (e is GraphicShape { Kind: ShapeKind.Line } ls && ls.Points.Count != 2) return null;
+        return pen;
+    }
+
+    private bool TryBatch(FolioEntity e, Theme th, double px)
+    {
+        if (BatchPen(e, th, px, out var pts) is not { } pen) return false;
         if (!ReferenceEquals(pen, _batchPen)) { if (_batchPen != null) return false; _batchPen = pen; }
         _batch.MoveTo((float)pts[0].X, (float)pts[0].Y);
         for (int k = 1; k < pts.Count; k++) _batch.LineTo((float)pts[k].X, (float)pts[k].Y);

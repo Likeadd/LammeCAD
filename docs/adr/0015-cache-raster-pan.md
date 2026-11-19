@@ -1,0 +1,26 @@
+# ADR-0015 — Cache raster de pan : décalage entier, bandes découpées, écart borné au rendu direct
+
+**Statut** : accepté · **Date** : 2026-11-19 · **Module** : rendu écran (`VoltCAD.Rendering`) · Lot : P11 L1 · Spec : `docs/specs/11-polish.md` § 3 · Suite de : PROGRESS P1 (écart 60 fps du pire cas)
+
+## Contexte
+Pire cas (5 000 symboles + 20 000 segments, folio entier visible, 840 × 594 px, raster logiciel) : rendu complet **101 ms** (médiane de 11, commit 61d247e, avant le lot). La spec visait 60 fps sur les images de pan par un cache, avec une image cachée + décalée + bandes **égale pixel pour pixel** au rendu direct (A1).
+
+Mesure faite pendant le lot : cette égalité est **inatteignable** avec un rendu Skia monopasse, quel que soit le code du cache.
+- Skia calcule les coordonnées écran en float (`sx·x + tx`). Ajouter un entier à `tx` change l'arrondi dès que la magnitude du résultat change ; le traceur de traits (bouts ronds, courbes) travaille aussi en coordonnées écran. Le rendu n'est donc pas invariant par translation entière : à translation exactement entière (vérifiée), un décalage de l'image diffère du rendu direct sur quelques pixels de bord (un sous-échantillon d'anticrénelage, une position de glyphe au 1/4 px).
+- La découpe (bandes) modifie aussi le découpage des arêtes par Skia : même à caméra identique, une bande découpée diffère du rendu direct sur quelques pixels.
+- Seul un rendu **par tuiles ancrées au monde** (rendu direct = assemblage de tuiles) rendrait l'égalité vraie par construction ; il change toutes les images écran, multiplie le parcours des entités aux bords de tuiles et coupe les repères aux jointures. Refusé : coût et risque sans bénéfice visible.
+
+## Décision
+1. **`FolioRasterCache`** (une image par folio ouvert) : clé = folio, `ProjectDocument.Revision`, zoom exact, thème, taille, options d'affichage (drapeaux, références des résultats calculés : potentiels, renvois, contexte et anomalies d'implantation si le folio a des vues), catalogue de symboles (référence). Pan dont la translation float de la matrice change d'un entier, au même zoom et à clé égale : décalage en place (`Span.CopyTo`, recouvrement géré) puis rendu des seules bandes découvertes. Tout autre cas : rendu complet par `SceneRenderer.Render` (**égalité exacte**). Calque de sélection et d'outil dessiné par-dessus (`SceneRenderer.RenderOverlay`).
+2. **Caméra** : translation de la matrice tenue à part et arrondie au **1/256 px** (exacte en float jusqu'à 2^16 px) ; un pan entier la change donc d'un entier exact. Écart avec `-Origin·Zoom` ≤ 1/512 px. Images de référence (`multiline-text`, `layout-g2-plate-1-5`, origine 0) inchangées octet pour octet.
+3. **Bandes** : `SceneRenderer.RenderRegions` = même chemin que `Render` sous découpe, avec requête de l'index limitée aux bandes élargies de la marge d'étiquettes (nouvelle requête multi-zones `QuadTree.Query(IReadOnlyList<Rect2>)`, même ordre relatif que la requête simple → même tri par ZOrder). Une entité dont l'encre ne peut atteindre aucune bande (boîte d'index + marge : 2 mm, symbole 10 mm, repère 2 + 3 mm/caractère, renvois 40 mm, numéro de fil 10 mm) n'est pas dessinée, mais **coupe le lot de segments** là où le rendu direct le couperait (un lot n'est jamais fusionné, seulement réduit).
+4. **A1 amendé** : par déplacement (20 déplacements aléatoires, graine fixe, ±1 à ±300 px sur deux axes, pire cas + 3 scènes des références), au plus **0,2 %** des pixels diffèrent du rendu direct et au plus **0,01 %** d'un écart > 32 sur un canal (critère de même nature que les tests de référence existants). Mesuré : ≤ 0,12 % (pire cas), ≤ 3 pixels > 32. L'écart ne s'accumule pas (chaque pixel vient d'un seul rendu) et disparaît à la première modification, au zoom ou au changement de thème (rendu complet).
+5. **`SKPicture` du contenu par folio : non fait.** Une image enregistrée dépend du zoom (traits d'au moins 1 px, tirets) et de l'ensemble visible (lots de segments) : réutilisable seulement au même zoom pour un pan fractionnaire, que l'arrondi de la caméra et le pan entier suppriment en amont ; sur la première image, enregistrer puis rejouer coûte au moins le rendu direct. Les `SKPicture` par définition de symbole (P1) restent.
+6. **Regroupement par style** : non fait (spec § 3.3 : interdit s'il change des pixels).
+7. **Zoom molette** : `PreviewTransform` donne la matrice qui amène l'image en cache dans la nouvelle vue (affichage provisoire), nulle si la révision, le thème, la taille ou les options ont changé ; le rendu complet au repos reste à l'UI (`FolioCanvas`, hors lot L1).
+
+## Conséquences
+- Pan de 10 % de la largeur sur le pire cas : **≈ 9 ms** (≈ 9 % du rendu complet) ; rendu complet par le cache = rendu direct (≈ 101 ms, A4).
+- Le cache ne détecte pas un catalogue de symboles modifié en place (même référence) ni un catalogue d'articles changé sans nouvelle révision : l'appelant appelle `Invalidate()`.
+- L'UI doit paner en **pixels physiques entiers** (arrondir les deltas souris en DIP × échelle) pour bénéficier du décalage ; un pan fractionnaire reste correct (rendu complet).
+- Usage mono-thread (thread UI). Mémoire : une image W × H × 4 octets par folio ouvert, libérée par `Release` à la fermeture de l'onglet.

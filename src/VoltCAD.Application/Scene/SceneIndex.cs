@@ -158,6 +158,10 @@ public sealed class SceneIndex : IDisposable
     public IEnumerable<EntityId> Query(EntityId folio, Rect2 area) =>
         _trees.TryGetValue(folio, out var t) ? t.Query(area) : Enumerable.Empty<EntityId>();
 
+    /// <summary>Entités du folio dont la boîte rencontre au moins une des zones (ordre relatif identique à celui de <see cref="Query(EntityId, Rect2)"/>).</summary>
+    public IEnumerable<EntityId> Query(EntityId folio, IReadOnlyList<Rect2> areas) =>
+        _trees.TryGetValue(folio, out var t) ? t.Query(areas) : Enumerable.Empty<EntityId>();
+
     /// <summary>Entité la plus proche du point dans la tolérance (mm) ; à distance égale, la plus haute en Z (éléments et cotes d'implantation au-dessus des vues).</summary>
     public EntityId? HitTest(EntityId folio, Point2 p, double tolerance)
     {
