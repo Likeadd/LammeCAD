@@ -59,6 +59,13 @@
   <data name="cmd.folio.rename" xml:space="preserve"><value>Rename sheet…</value></data>
   <data name="cmd.folio.renumber" xml:space="preserve"><value>Renumber sheets</value></data>
   <data name="cmd.help.about" xml:space="preserve"><value>About VoltCAD</value></data>
+  <data name="cmd.help.docs.open" xml:space="preserve"><value>Open the documentation</value></data>
+  <data name="cmd.help.license.info" xml:space="preserve"><value>License information</value></data>
+  <data name="cmd.help.shortcuts.show" xml:space="preserve"><value>Show shortcuts</value></data>
+  <data name="help.docs.missing" xml:space="preserve"><value>Documentation not found: {0}</value></data>
+  <data name="help.license.text" xml:space="preserve"><value>The license of VoltCAD itself is not defined.
+Third-party licenses: "Licences" page of the documentation (Help, Open the documentation).
+PDF generation: QuestPDF, Community license (MIT) under conditions, paid above USD 1M annual gross revenue (source: license shipped with the package). To be checked before commercial distribution.</value></data>
   <data name="cmd.layout.accessory.add" xml:space="preserve"><value>Add an accessory…</value></data>
   <data name="cmd.layout.check" xml:space="preserve"><value>Check the layout (indicative)</value></data>
   <data name="cmd.layout.component.place" xml:space="preserve"><value>Place a device, terminal strip or PLC…</value></data>
@@ -415,8 +422,9 @@ Restore it?</value></data>
   <data name="mvm-commands.034" xml:space="preserve"><value>New sheet</value></data>
   <data name="mvm-commands.035" xml:space="preserve"><value>Theme not saved:</value></data>
   <data name="mvm-commands.036" xml:space="preserve"><value>symbol key required</value></data>
-  <data name="mvm-commands.037" xml:space="preserve"><value>VoltCAD 0.1.0
-Electrical CAD — IEC 60617 / ANSI / JIC symbols recreated.</value></data>
+  <data name="mvm-commands.037" xml:space="preserve"><value>VoltCAD {0}
+Electrical CAD — IEC 60617 / ANSI / JIC symbols recreated.
+PDF generation: QuestPDF, Community license under conditions, to be checked before commercial distribution (see Help, License information).</value></data>
   <data name="mvm-electrical.001" xml:space="preserve"><value>Wiring ({0})</value></data>
   <data name="mvm-electrical.002" xml:space="preserve"><value>I/O sheets already up to date.</value></data>
   <data name="mvm-electrical.003" xml:space="preserve"><value>I/O sheets of {0} generated: {1} change(s). Manual edits of generated objects are lost on regeneration.</value></data>

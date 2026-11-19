@@ -20,7 +20,7 @@
 - **Exporter la liste d'implantation** (`layout.export`, fait) : Excel, CSV, PDF et PNG avec plan.
 - **Exporter le plan d'implantation** (`layout.export.dxf`, fait) : DXF.
 - **Afficher ou masquer la grille d'implantation** (`layout.grid.toggle`, fait).
-- **Liste « À placer »** (`layout.bom.sync`, partiel) : liste les cibles non placées.
+- **Liste « À placer »** (partiel) : liste les cibles non placées.
 
 ## Limites
 

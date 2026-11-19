@@ -3,7 +3,7 @@
 ## Insérer un symbole
 
 - **Insérer un symbole** (`symbol.insert`, partiel) : place un symbole de la bibliothèque sur le folio.
-- **Parcourir la bibliothèque de symboles** (`symbol.library.browse`, partiel).
+- **Parcourir la bibliothèque de symboles** (partiel).
 - La bibliothèque contient 581 symboles au format JSON, dont 421 IEC, 80 ANSI, 50 JIC et 30 ISO.
 
 ## Limites

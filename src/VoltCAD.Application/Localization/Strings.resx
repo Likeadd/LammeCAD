@@ -59,6 +59,13 @@
   <data name="cmd.folio.rename" xml:space="preserve"><value>Renommer le folio…</value></data>
   <data name="cmd.folio.renumber" xml:space="preserve"><value>Renuméroter les folios</value></data>
   <data name="cmd.help.about" xml:space="preserve"><value>À propos de VoltCAD</value></data>
+  <data name="cmd.help.docs.open" xml:space="preserve"><value>Ouvrir la documentation</value></data>
+  <data name="cmd.help.license.info" xml:space="preserve"><value>Informations sur la licence</value></data>
+  <data name="cmd.help.shortcuts.show" xml:space="preserve"><value>Afficher les raccourcis</value></data>
+  <data name="help.docs.missing" xml:space="preserve"><value>Documentation introuvable : {0}</value></data>
+  <data name="help.license.text" xml:space="preserve"><value>La licence de VoltCAD lui-même n'est pas définie.
+Licences des composants tiers : page « Licences » de la documentation (Aide, Ouvrir la documentation).
+Génération des PDF : QuestPDF, licence Community (MIT) sous conditions, payante au-delà de 1 M USD de chiffre d'affaires annuel (source : licence fournie avec le paquet). À vérifier avant diffusion commerciale.</value></data>
   <data name="cmd.layout.accessory.add" xml:space="preserve"><value>Ajouter un accessoire…</value></data>
   <data name="cmd.layout.check" xml:space="preserve"><value>Contrôler l'implantation (indicatif)</value></data>
   <data name="cmd.layout.component.place" xml:space="preserve"><value>Placer un appareil, un bornier ou un automate…</value></data>
@@ -415,8 +422,9 @@ La restaurer ?</value></data>
   <data name="mvm-commands.034" xml:space="preserve"><value>Nouveau folio</value></data>
   <data name="mvm-commands.035" xml:space="preserve"><value>Thème non enregistré : </value></data>
   <data name="mvm-commands.036" xml:space="preserve"><value>clé de symbole requise</value></data>
-  <data name="mvm-commands.037" xml:space="preserve"><value>VoltCAD 0.1.0
-CAO électrique — symboles IEC 60617 / ANSI / JIC recréés.</value></data>
+  <data name="mvm-commands.037" xml:space="preserve"><value>VoltCAD {0}
+CAO électrique — symboles IEC 60617 / ANSI / JIC recréés.
+Génération PDF : QuestPDF, licence Community sous conditions, à vérifier avant diffusion commerciale (voir Aide, Informations sur la licence).</value></data>
   <data name="mvm-electrical.001" xml:space="preserve"><value>Câblage ({0})</value></data>
   <data name="mvm-electrical.002" xml:space="preserve"><value>Folios d'E/S déjà à jour.</value></data>
   <data name="mvm-electrical.003" xml:space="preserve"><value>Folios d'E/S de {0} générés : {1} changement(s). Les retouches manuelles d'objets générés sont perdues à la régénération.</value></data>

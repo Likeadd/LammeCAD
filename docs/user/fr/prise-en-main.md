@@ -4,7 +4,7 @@
 
 - **Nouveau projet** (`file.new`, partiel) et **Ouvrir un projet** (`file.open`, partiel) : un projet est un fichier `.vcad` (base SQLite).
 - **Enregistrer** (`file.save`) et **Enregistrer sous** (`file.save.as`) : écriture atomique (fichier temporaire puis remplacement), vérification de l'intégrité à l'ouverture.
-- **Liste des projets récents** (`file.recent.list`, partiel).
+- **Liste des projets récents** (partiel).
 - Le projet ne peut pas encore être fermé par commande dédiée, ni enregistré automatiquement ou sauvegardé en secours (voir [Limites connues](limites.md)).
 
 ## Annuler et rétablir
@@ -17,7 +17,7 @@
 
 - Zoom avant et arrière avec la molette de la souris (`view.zoom.in`, `view.zoom.out`, partiel).
 - Ajuster à la feuille (`view.zoom.fit`, partiel).
-- Déplacer la vue : clic molette maintenu (`view.pan`, partiel).
+- Déplacer la vue : clic molette maintenu (partiel).
 
 ## Langue et thème
 

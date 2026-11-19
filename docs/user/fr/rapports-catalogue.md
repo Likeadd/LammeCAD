@@ -6,7 +6,7 @@
 - **Modèles de rapport** (`report.run`, partiel) : 11 modèles, dont câbles, bornes, E/S, fils et folios.
 - **Définitions de rapport** (`report.definition.load`, partiel) : format `voltcad-report/1`. La création graphique de définitions n'est pas disponible.
 - **Insérer un rapport en folios** (`report.insert`, partiel) : un avertissement signale que le texte ajouté à la main sur un folio généré est supprimé à la régénération.
-- **Exporter** (`report.export`) : Excel (`.xlsx`, `report.export.excel`, fait) et CSV (`report.export.csv`, fait). Les cellules sont protégées contre l'injection de formules.
+- **Exporter** (`report.export`) : Excel (`.xlsx`, fait) et CSV (fait). Les cellules sont protégées contre l'injection de formules.
 
 ## Explorateur de données
 

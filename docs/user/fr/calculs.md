@@ -15,7 +15,7 @@
 
 ## Calculs
 
-- **Données de réseau** (`power.calc.settings`, partiel) : données de réseau, dont la puissance de court-circuit. Ces données ne sont **pas enregistrées dans le projet** (session seulement). Sans saisie, Icc, choix du dispositif, contrainte thermique et régime TN/IT/TT sont « non évaluables ».
+- **Données de réseau** (`power.network.settings`, partiel) : données de réseau, dont la puissance de court-circuit. Ces données ne sont **pas enregistrées dans le projet** (session seulement). Sans saisie, Icc, choix du dispositif, contrainte thermique et régime TN/IT/TT sont « non évaluables ».
 - **Calculer les circuits** (`power.calc`, partiel) : section, chute de tension, Icc, contrainte thermique, protection contre les défauts, choix du disjoncteur, sélectivité. Chaque résultat indique sa valeur, son verdict, ses raisons et ses hypothèses, y compris les valeurs par défaut (facteur cmax 1,10, à valider).
 - La contrainte thermique utilise 0,1 s forfaitaire pour un disjoncteur ; elle n'est pas évaluable pour un fusible.
 

@@ -33,6 +33,8 @@ public sealed class FakeUi : IUiServices
     public string? PromptText(string title, string label, string initial = "") => Prompt;
     public string? ChooseCommand(CommandRegistry registry) => ChosenCommand;
     public void ShowShortcutsEditor(MainViewModel vm) => ShortcutEditors++;
+    public List<string> OpenedDocuments { get; } = new();
+    public void OpenDocument(string path) => OpenedDocuments.Add(path);
     public Func<PlcIoWizard, bool>? WizardEdit { get; set; }
     public bool RunPlcWizard(PlcIoWizard wizard) => WizardEdit?.Invoke(wizard) ?? false;
     public bool EditTagSettings(TagSettingsDraft draft) { if (TagSettingsEdit == null) return false; TagSettingsEdit(draft); return true; }

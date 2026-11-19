@@ -24,6 +24,7 @@
   <ItemGroup>
     <Using Include="System.IO" />
     <Resource Include="app.ico" />
+    <Content Include="..\..\docs\user\fr\*.md" Link="docs\user\fr\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- Symboles copiés à côté de l'exe : la bibliothèque .vlib en est construite au premier lancement. -->
     <Content Include="..\..\assets\plc\**\*.json" Link="assets\plc\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\articles\**\*.json" Link="assets\articles\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

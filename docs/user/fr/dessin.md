@@ -5,7 +5,7 @@
 - **Dessiner un fil** (`draw.wire`, partiel) : fil orthogonal entre deux points de connexion. Les fils suivent un symbole déplacé (voir [Câblage et potentiels](cablage-potentiels.md)).
 - **Dessiner une polyligne** (`draw.polyline`, partiel).
 - **Tout sélectionner** (`edit.select.all`, partiel) et **Supprimer la sélection** (`edit.delete`, partiel, touche Suppr).
-- **Déplacer la vue** : clic molette maintenu (`view.pan`). Un déplacement de vue ne modifie pas le projet.
+- **Déplacer la vue** : clic molette maintenu. Un déplacement de vue ne modifie pas le projet.
 
 ## Grille et accrochage
 

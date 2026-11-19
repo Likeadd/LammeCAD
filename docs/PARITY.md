@@ -39,7 +39,7 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Supprimer la sélection | `edit.delete` | F-02 | partiel | |
 | Tout sélectionner | `edit.select.all` | F-02 | partiel | |
 | Dupliquer | `edit.duplicate` | F-02 | à faire | |
-| Rechercher et remplacer | `edit.find.replace` | F-02 | à faire | |
+| Rechercher et remplacer | `edit.find.replace` | F-02 | à faire | absente du code (aucune commande enregistrée) |
 | Renommer l'élément | `edit.rename` | F-02 | à faire | |
 | Inverser la sélection | `edit.select.invert` | F-02 | à faire | |
 
@@ -50,8 +50,8 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Zoom avant | `view.zoom.in` | F-02 | partiel | |
 | Zoom arrière | `view.zoom.out` | F-02 | partiel | |
 | Ajuster à la feuille | `view.zoom.fit` | F-02 | partiel | |
-| Afficher / masquer la grille | `view.grid.toggle` | F-02 | à faire | |
-| Accrochage à la grille | `view.snap.toggle` | F-02 | à faire | |
+| Afficher / masquer la grille | `view.grid.toggle` | F-02 | à faire | absente du code ; seule `layout.grid.toggle` (accrochage de la vue de face d'armoire) existe |
+| Accrochage à la grille | `view.snap.toggle` | F-02 | à faire | absente du code (l'accrochage grille du dessin est toujours actif, sans bascule) |
 | Panneau des calques | `view.layers.panel` | F-17 | à faire | |
 | Afficher / masquer les barres d'outils | `view.toolbar.toggle` | F-17 | à faire | |
 | Plein écran | `view.fullscreen` | F-17 | à faire | |
@@ -68,7 +68,7 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Dessiner un fil | `draw.wire` | F-04 | partiel | |
 | Dessiner un bus | `draw.bus` | F-04 | à faire | |
 | Dessiner une polyligne | `draw.polyline` | F-02 | partiel | |
-| Insérer un texte | `text.insert` | F-02 | à faire | |
+| Insérer un texte | `draw.text` | F-02 | partiel | outil Texte (raccourci T) ; pas de commande `text.insert` dans le registre ; `ToolTests.TextTool_uses_prompt_style_and_snap` ; `MainViewModelTests` (outil activé par `draw.text`) |
 | Insérer un cartouche | `titleblock.insert` | F-13 | à faire | |
 | Créer un bloc | `block.create` | F-13 | à faire | |
 | Insérer un bloc | `block.insert` | F-13 | à faire | |
@@ -184,7 +184,7 @@ Conventions : l'id registre est en notation pointée minuscule ; la colonne Test
 | Détecter les repères en double | `check.duplicate.tags` | F-15 | fait | VerificationRevisionUiTests.Check_settings_are_one_undo_step_and_duplicate_tags_command_filters_the_rules |
 | Calcul de chute de tension | `calc.voltage.drop` | F-11 | partiel | via `power.calc` (indicatif, à valider) ; PowerServiceTests.Calculation_without_network_data_is_not_evaluable_with_a_reason_and_default_assumptions_are_traced |
 | Dimensionnement de câble | `calc.cable.sizing` | F-11 | partiel | via `power.calc` (indicatif, à valider) ; PowerServiceTests.Calculation_with_network_data_runs_every_engine |
-| Dimensionnement de disjoncteur | `calc.breaker.sizing` | F-11 | partiel | via `power.calc` (Icc réseau à saisir : `power.calc.settings`) ; PowerServiceTests.Calculation_with_network_data_runs_every_engine |
+| Dimensionnement de disjoncteur | `calc.breaker.sizing` | F-11 | partiel | via `power.calc` (Icc réseau à saisir : `power.network.settings`) ; PowerServiceTests.Calculation_with_network_data_runs_every_engine |
 | Équilibrage des charges | `calc.load.balance` | F-11 | partiel | commande `power.balance` (aperçu puis application, une étape d'annulation) ; PowerUiTests.Acceptance_P7_board_circuits_balance_calc_single_line_with_banner_and_full_undo_redo |
 | Mettre à jour la bibliothèque | `library.update` | F-09 | partiel | mise à jour des références du projet depuis le catalogue d'articles (aperçu puis application, plan périmé refusé) ; la bibliothèque de symboles n'est pas concernée ; ReportsUiTests.Library_update_previews_then_applies_in_one_undo_step |
 | Réparer le projet | `project.repair` | F-23 | à faire | |
@@ -203,7 +203,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Modifier le circuit | `power.circuit.edit` | F-10 | fait | PowerServiceTests.Board_and_circuit_crud_is_one_undo_step_each_with_exact_undo |
 | Supprimer le circuit | `power.circuit.delete` | F-10 | fait | PowerServiceTests.Board_and_circuit_crud_is_one_undo_step_each_with_exact_undo |
 | Équilibrer les phases | `power.balance` | F-10 | fait | PowerServiceTests.Phase_plan_applies_in_one_transaction_is_idempotent_and_previewed_without_writing |
-| Données de réseau pour les calculs | `power.calc.settings` | F-11 | partiel | session seulement (non enregistré dans le projet) ; PowerUiTests.Calc_settings_drive_the_calculation_and_provisional_current_is_flagged |
+| Données de réseau pour les calculs | `power.network.settings` | F-11 | partiel | session seulement (non enregistré dans le projet) ; PowerUiTests.Calc_settings_drive_the_calculation_and_provisional_current_is_flagged |
 | Calculer les circuits (indicatif) | `power.calc` | F-11 | partiel | PowerServiceTests.Engine_validation_exceptions_become_french_refused_lines_never_a_crash |
 | Générer l'unifilaire du tableau | `sld.generate` | F-10 | fait | PowerServiceTests.Single_line_generation_is_one_step_idempotent_and_never_touches_user_folios ; SingleLineRenderTests |
 | Exporter le bilan et la note de calcul (Excel, PDF) | `power.export` | F-10 | fait | PowerExportTests ; PowerUiTests.Export_writes_excel_and_pdf_with_the_disclaimer_and_reports_refused_paths_without_crashing |
@@ -243,15 +243,15 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Ouvrir la documentation | `help.docs.open` | F-17 | à faire | |
-| Afficher les raccourcis | `help.shortcuts.show` | F-17 | à faire | |
+| Ouvrir la documentation | `help.docs.open` | F-17 | partiel | ouvre `docs/user/fr/index.md` par l'application associée du système (pas de rendu HTML) ; `HelpDocsTests.Docs_open_launches_index_when_present_and_warns_when_missing` |
+| Afficher les raccourcis | `help.shortcuts.show` | F-17 | fait | `HelpDocsTests.Help_commands_are_registered_and_show_the_expected_information` ; `HelpDocGeneratorTests.Shortcuts_generator_lists_only_default_shortcuts_sorted_by_menu_with_french_titles` |
 | Démarrer le didacticiel | `help.tutorial.start` | F-17 | à faire | |
 | Rechercher dans l'aide | `help.search` | F-17 | à faire | |
 | Nouveautés de la version | `help.whats.new` | F-17 | à faire | |
 | Ouvrir le journal d'événements | `help.log.open` | F-17 | à faire | |
 | Signaler un problème | `help.report.issue` | F-17 | à faire | |
-| Informations sur la licence | `help.license.info` | F-17 | à faire | |
-| À propos | `help.about` | F-17 | à faire | |
+| Informations sur la licence | `help.license.info` | F-17 | partiel | la licence de VoltCAD lui-même n'est pas définie ; composants tiers : `licences.md` généré ; `HelpDocGeneratorTests.E2_licences_md_equals_generator_output_and_no_commercial_license` |
+| À propos | `help.about` | F-17 | fait | `HelpDocsTests.Help_commands_are_registered_and_show_the_expected_information` (version d'assemblage, mention QuestPDF Community à vérifier) |
 
 ## Raccourcis par défaut
 

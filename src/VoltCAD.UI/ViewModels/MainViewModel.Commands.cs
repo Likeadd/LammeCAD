@@ -1,6 +1,7 @@
 using VoltCAD.Application.Localization;
 using System.Text.Json;
 using VoltCAD.Application.Commands;
+using VoltCAD.Application.Help;
 using VoltCAD.Application.Documents;
 using VoltCAD.Rendering;
 using VoltCAD.Application.Tools;
@@ -71,8 +72,21 @@ public sealed partial class MainViewModel
         Reg("window.folio.next", "Folio suivant", W, "F-17", "Ctrl+PageDown", _ => CycleFolio(1), p => Folios.Count > 1);
         Reg("window.folio.previous", "Folio précédent", W, "F-17", "Ctrl+PageUp", _ => CycleFolio(-1), p => Folios.Count > 1);
 
+        Reg("help.docs.open", "Ouvrir la documentation", H, "F-17", "F1", _ => OpenDocs());
+        Reg("help.shortcuts.show", "Afficher les raccourcis", H, "F-17", null, _ => Ui.Info(ShortcutsDoc.PlainText(Registry)));
+        Reg("help.license.info", "Informations sur la licence", H, "F-17", null, _ => Ui.Info(Text.Get("help.license.text")));
         Reg("help.about", "À propos de VoltCAD", H, "F-17", null,
-            _ => Ui.Info(Text.Get("mvm-commands.037")));
+            _ => Ui.Info(string.Format(Text.Current, Text.Get("mvm-commands.037"), AboutInfo.VersionOf(typeof(MainViewModel).Assembly))));
+    }
+
+    /// <summary>Dossier de la documentation installée (copiée à côté de l'exécutable).</summary>
+    public string DocsDirectory { get; set; } = Path.Combine(AppContext.BaseDirectory, "docs", "user", "fr");
+
+    private void OpenDocs()
+    {
+        var index = Path.Combine(DocsDirectory, "index.md");
+        if (!File.Exists(index)) { Ui.Warn(string.Format(Text.Current, Text.Get("help.docs.missing"), index)); return; }
+        Ui.OpenDocument(index);
     }
 
     // ---------- outils ----------

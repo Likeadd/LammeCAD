@@ -27,6 +27,8 @@ public interface IUiServices
     /// <summary>Palette de commandes : identifiant choisi, ou nul.</summary>
     string? ChooseCommand(CommandRegistry registry);
     void ShowShortcutsEditor(MainViewModel vm);
+    /// <summary>Ouvre un fichier avec l'application associée du système.</summary>
+    void OpenDocument(string path);
     /// <summary>Fenêtre des réglages de repérage : modifie le brouillon, vrai si validée.</summary>
     bool EditTagSettings(TagSettingsDraft draft);
     /// <summary>Assistant d'E/S d'automate : modifie l'assistant pas à pas, vrai si l'utilisateur demande l'application.</summary>
@@ -99,6 +101,7 @@ public sealed class WpfUiServices : IUiServices
     }
 
     public void ShowShortcutsEditor(MainViewModel vm) => new ShortcutsWindow(vm) { Owner = Owner }.ShowDialog();
+    public void OpenDocument(string path) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
 
     public bool EditTagSettings(TagSettingsDraft draft) => new TagSettingsWindow(draft) { Owner = Owner }.ShowDialog() == true;
 
