@@ -15,6 +15,9 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
 {
     private readonly MainViewModel _owner;
     private readonly SceneRenderer _renderer;
+    private SKBitmap? _content;                 // dernière image du cache (appartient au cache, valide tant que PreviewTransform est non nul)
+    private bool _zoomPreview;
+    private double _panRestX, _panRestY;
     private bool _needsFit = true;
     private Rect2? _focus;
     private string _title = "";
@@ -34,9 +37,10 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Selection.Attach(owner.Doc);
         Context = new ToolContext(owner.Doc, Selection, owner.Index, owner.Snapper, folio.Id) { PromptText = owner.PromptText, Tagging = owner.Tagging, Layout = owner.LayoutCmds };
         _renderer = new SceneRenderer(owner.Doc, owner.Index);
+        RasterCache = new FolioRasterCache(owner.Doc, _renderer, () => owner.Index.Catalog);
         Camera.Changed += OnCamera;
         Selection.Changed += OnRedraw;
-        Context.Invalidated += RaiseRedraw;
+        Context.Invalidated += Repaint;
         owner.Doc.Changed += OnDocChanged;
         Tool = new SelectTool(Context);
         _toolName = Tool.Name;
@@ -50,6 +54,15 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     public Tool Tool { get; private set; }
     public double ViewWidth { get; private set; }
     public double ViewHeight { get; private set; }
+
+    /// <summary>Cache raster du contenu de ce folio (ADR-0015) : une image au plus, libérée par <see cref="Dispose"/> (fermeture de l'onglet).</summary>
+    public FolioRasterCache RasterCache { get; }
+
+    /// <summary>Vrai pendant un zoom molette : l'image en cache est affichée mise à l'échelle jusqu'à <see cref="EndZoomPreview"/>.</summary>
+    public bool IsZoomPreview => _zoomPreview;
+
+    /// <summary>Dernière image affichée : vrai si elle venait de l'aperçu de zoom (image en cache mise à l'échelle, pas de rendu).</summary>
+    public bool LastFrameWasPreview { get; private set; }
 
     /// <summary>Demande de repaint adressée au contrôle de rendu.</summary>
     public event Action? Redraw;
@@ -73,9 +86,11 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     {
         Camera.Changed -= OnCamera;
         Selection.Changed -= OnRedraw;
-        Context.Invalidated -= RaiseRedraw;
+        Context.Invalidated -= Repaint;
         _owner.Doc.Changed -= OnDocChanged;
         Tool.Cancel();
+        _content = null;
+        RasterCache.Dispose();
     }
 
     // ---------- outils ----------
@@ -133,6 +148,34 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
 
     // ---------- vue ----------
 
+    /// <summary>Zoom molette : la caméra change, l'image en cache est affichée mise à l'échelle (provisoire) jusqu'à <see cref="EndZoomPreview"/>.</summary>
+    public void ZoomPreviewAt(double viewX, double viewY, double factor)
+    {
+        _zoomPreview = true;
+        Camera.ZoomAt(viewX, viewY, factor);
+    }
+
+    /// <summary>Fin du zoom molette (repos) : rendu complet.</summary>
+    public void EndZoomPreview()
+    {
+        if (!_zoomPreview) return;
+        _zoomPreview = false;
+        Repaint();
+    }
+
+    /// <summary>
+    /// Pan en pixels physiques : seule la partie entière est appliquée, le reste est reporté au pan suivant, pour que le cache décale
+    /// l'image au lieu de tout rendre (ADR-0015, conséquences).
+    /// </summary>
+    public void PanByPixels(double dx, double dy)
+    {
+        EndZoomPreview();
+        _panRestX += dx; _panRestY += dy;
+        double ix = Math.Truncate(_panRestX), iy = Math.Truncate(_panRestY);
+        _panRestX -= ix; _panRestY -= iy;
+        if (ix != 0 || iy != 0) Camera.PanByPixels(ix, iy);
+    }
+
     public void ZoomBy(double factor) => Camera.ZoomAt(ViewWidth / 2, ViewHeight / 2, factor);
 
     /// <summary>Zoom étendu : cadre toute la feuille.</summary>
@@ -164,11 +207,40 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         ViewWidth = w; ViewHeight = h;
         if (_focus != null && w > 0 && h > 0) ApplyFocus();
         if (_needsFit && w > 0 && h > 0) { _needsFit = false; ZoomExtents(); }
-        _renderer.Render(canvas, w, h, FolioId, Camera, _owner.Options, Selection, Tool);
+        var opt = _owner.Options;
+        LastFrameWasPreview = false;
+        if (w <= 0 || h <= 0) { _renderer.Render(canvas, w, h, FolioId, Camera, opt, Selection, Tool); return; }
+        if (_zoomPreview && _content != null && RasterCache.PreviewTransform(FolioId, w, h, Camera, opt) is { } m)
+        {
+            canvas.Clear(opt.Theme.Background);
+            canvas.Save();
+            canvas.Concat(ref m);
+            canvas.DrawBitmap(_content, 0, 0);
+            canvas.Restore();
+            LastFrameWasPreview = true;
+        }
+        else
+        {
+            _content = RasterCache.GetContent(FolioId, w, h, Camera, opt);
+            canvas.DrawBitmap(_content, 0, 0);
+        }
+        _renderer.RenderOverlay(canvas, FolioId, Camera, opt, Selection, Tool);
     }
 
-    private void OnCamera(object? s, EventArgs e) { Context.Zoom = Camera.Zoom; RaiseRedraw(); }
-    private void OnRedraw(object? s, EventArgs e) => RaiseRedraw();
-    private void OnDocChanged(object? s, VoltCAD.Application.Documents.DocumentChangedEventArgs e) => RaiseRedraw();
-    public void RaiseRedraw() => Redraw?.Invoke();
+    private void OnCamera(object? s, EventArgs e) { Context.Zoom = Camera.Zoom; Repaint(); }
+    private void OnRedraw(object? s, EventArgs e) => Repaint();
+    private void OnDocChanged(object? s, VoltCAD.Application.Documents.DocumentChangedEventArgs e) => Repaint();   // la révision invalide l'image
+
+    /// <summary>
+    /// Demande externe (options, catalogue, résultats recalculés…) : l'image en cache est libérée par prudence, car un changement hors clé
+    /// du cache (catalogue modifié en place, catalogue d'articles) ne serait pas détecté (ADR-0015).
+    /// </summary>
+    public void RaiseRedraw()
+    {
+        _content = null;
+        RasterCache.Release(FolioId);
+        Repaint();
+    }
+
+    private void Repaint() => Redraw?.Invoke();
 }

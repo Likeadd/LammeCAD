@@ -8,13 +8,14 @@ using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI;
 
-/// <summary>Hôte de rendu d'un folio : peint via <c>SceneRenderer</c> et traduit la souris en <c>PointerInfo</c> / navigation.</summary>
+/// <summary>Hôte de rendu d'un folio : peint via le cache raster du folio (<c>FolioRasterCache</c>, ADR-0015) et traduit la souris en <c>PointerInfo</c> / navigation.</summary>
 public sealed class FolioCanvas : SKElement
 {
     private FolioViewModel? _vm;
     private double _scale = 1;
     private bool _panning;
     private System.Windows.Point _last;
+    private readonly System.Windows.Threading.DispatcherTimer _wheelRest = new() { Interval = TimeSpan.FromMilliseconds(200) };
 
     public FolioCanvas()
     {
@@ -24,12 +25,14 @@ public sealed class FolioCanvas : SKElement
         DataContextChanged += (_, e) => Bind(e.NewValue as FolioViewModel);
         Loaded += (_, _) => Bind(DataContext as FolioViewModel);
         Unloaded += (_, _) => Bind(null);
+        _wheelRest.Tick += (_, _) => { _wheelRest.Stop(); _vm?.EndZoomPreview(); };   // zoom au repos : rendu complet
     }
 
     private void Bind(FolioViewModel? vm)
     {
         if (ReferenceEquals(_vm, vm)) return;
-        if (_vm != null) _vm.Redraw -= Repaint;
+        _wheelRest.Stop();
+        if (_vm != null) { _vm.Redraw -= Repaint; _vm.EndZoomPreview(); }
         _vm = vm;
         if (_vm != null) _vm.Redraw += Repaint;
         UpdateAutomationName();
@@ -68,7 +71,8 @@ public sealed class FolioCanvas : SKElement
     {
         if (_vm == null) return;
         var (x, y) = Px(e);
-        _vm.Camera.ZoomAt(x, y, Math.Pow(1.15, e.Delta / 120.0));
+        _vm.ZoomPreviewAt(x, y, Math.Pow(1.15, e.Delta / 120.0));
+        _wheelRest.Stop(); _wheelRest.Start();
         e.Handled = true;
     }
 
@@ -96,7 +100,7 @@ public sealed class FolioCanvas : SKElement
         if (_panning)
         {
             var p = e.GetPosition(this);
-            _vm.Camera.PanByPixels((p.X - _last.X) * _scale, (p.Y - _last.Y) * _scale);
+            _vm.PanByPixels((p.X - _last.X) * _scale, (p.Y - _last.Y) * _scale);   // pixels entiers : décalage du cache
             _last = p;
         }
         else _vm.PointerMove(World(e), Keyboard.Modifiers);
