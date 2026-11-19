@@ -29,7 +29,9 @@ public readonly record struct RasterPlan(RasterUpdate Kind, int Dx, int Dy);
 /// au même zoom (translation de la matrice caméra, en float comme <see cref="Camera.Matrix"/>, différant d'un entier) : copie décalée en place
 /// puis rendu des seules bandes découvertes, sous découpe, avec la caméra complète (même ensemble d'entités, mêmes lots de segments que le
 /// rendu direct). Tout autre changement : rendu complet.</para>
-/// <para>Invariant (A1) : image du cache == <see cref="SceneRenderer.Render"/> direct sans sélection ni outil, pixel pour pixel.</para>
+/// <para>Invariant (A1, amendé par ADR-0015) : image du cache ≈ <see cref="SceneRenderer.Render"/> direct sans sélection ni outil :
+/// identique après un rendu complet ; après un pan, au plus 0,15 % de pixels différents, 8 pixels d'écart &gt; 32 et 300 pixels différents dans les bandes (Skia n'est pas invariant
+/// par translation entière ni par découpe).</para>
 /// <para>Limite : un catalogue de symboles modifié en place (même référence) ou un catalogue d'articles changé sans nouvelle révision ne sont
 /// pas détectés par la clé : l'appelant appelle <see cref="Invalidate"/>. Usage mono-thread (thread de l'interface).</para>
 /// </summary>
@@ -138,7 +140,7 @@ public sealed class FolioRasterCache : IDisposable
         return e.Bitmap;
     }
 
-    /// <summary>Contenu (depuis le cache) puis calque d'interaction : équivalent pixel pour pixel à <see cref="SceneRenderer.Render"/>.</summary>
+    /// <summary>Contenu (depuis le cache) puis calque d'interaction : équivalent (aux bornes A1 près) à <see cref="SceneRenderer.Render"/>.</summary>
     public void Render(SKCanvas canvas, int widthPx, int heightPx, EntityId folioId, Camera cam, RenderOptions? options = null, Selection? selection = null, Tool? tool = null)
     {
         options ??= new RenderOptions();

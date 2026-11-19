@@ -27,6 +27,7 @@ public static class DxfExport
     private const string NoteNonBmp = "caractères hors plan multilingue de base remplacés par « ? »";
 
     // Table publique des 9 couleurs de base de l'index ACI (« À VALIDER » : valeurs d'usage courant, aucune donnée d'éditeur recopiée).
+    // source : couleurs primaires et secondaires RVB pures (index 1-6) noir/blanc (7) et gris d'usage courant (8-9) ; non tirée d'une table d'éditeur.
     private static readonly (int Aci, int R, int G, int B)[] Aci =
     {
         (1, 255, 0, 0), (2, 255, 255, 0), (3, 0, 255, 0), (4, 0, 255, 255), (5, 0, 0, 255), (6, 255, 0, 255),
