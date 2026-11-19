@@ -101,8 +101,17 @@ public sealed class TagSettingsDraft
 
     public TagScheme TagScheme { get; set; }
     public WireNumberScheme WireScheme { get; set; }
+    /// <summary>Gabarit des repères saisi ; blanc = non défini (gabarit du schéma, décision P4 m3).</summary>
+    public string TagTemplate { get; set; } = "";
+    /// <summary>Gabarit des numéros de fil saisi ; blanc = non défini.</summary>
+    public string WireTemplate { get; set; } = "";
     public string ProjectFunction { get; set; } = "";
     public string ProjectLocation { get; set; } = "";
+
+    /// <summary>Indication : gabarit effectif des repères pour le schéma choisi.</summary>
+    public string TagTemplateHint => new TagSettings { Scheme = TagScheme }.EffectiveTemplate;
+    /// <summary>Indication : gabarit effectif des numéros de fil pour le schéma choisi.</summary>
+    public string WireTemplateHint => new WireNumberSettings { Scheme = WireScheme }.EffectiveTemplate;
     /// <summary>Folio dont on règle les aspects (nul : aucun folio courant).</summary>
     public EntityId? FolioId { get; init; }
     public string FolioName { get; init; } = "";
@@ -121,6 +130,7 @@ public sealed class TagSettingsDraft
         return new TagSettingsDraft
         {
             TagScheme = ts.Scheme, WireScheme = ws.Scheme,
+            TagTemplate = Get(TagSettings.TemplateKey), WireTemplate = Get(WireNumberSettings.TemplateKey),
             ProjectFunction = Get(TagSettings.FunctionKey), ProjectLocation = Get(TagSettings.LocationKey),
             FolioId = f?.Id, FolioName = f == null ? "" : $"{f.Number} - {f.Name}",
             FolioFunction = f == null ? "" : Get(FolioKey(f.Id, "function")), FolioLocation = f == null ? "" : Get(FolioKey(f.Id, "location")),
@@ -134,6 +144,9 @@ public sealed class TagSettingsDraft
     {
         yield return new(TagSettings.SchemeKey, TagKeys[(int)TagScheme]);
         yield return new(WireNumberSettings.SchemeKey, WireKeys[(int)WireScheme]);
+        // champ vidé ou blanc : valeur vide = clé retirée (jamais de chaîne vide persistée)
+        yield return new(TagSettings.TemplateKey, string.IsNullOrWhiteSpace(TagTemplate) ? null : TagTemplate);
+        yield return new(WireNumberSettings.TemplateKey, string.IsNullOrWhiteSpace(WireTemplate) ? null : WireTemplate);
         yield return new(TagSettings.FunctionKey, ProjectFunction);
         yield return new(TagSettings.LocationKey, ProjectLocation);
         if (FolioId is { } f)

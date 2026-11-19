@@ -229,6 +229,51 @@ public class TaggingUiTests
     }
 
     [Fact]
+    public void L4_blank_template_removes_key_in_one_undoable_step()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = Vm(rig, ui);
+        ui.TagSettingsEdit = d => { d.TagTemplate = "{L}-{N}"; d.WireTemplate = "W{N}"; };
+        vm.Registry.Execute("tag.settings");
+        vm.Doc.Info!.Settings["tag.template"].Should().Be("{L}-{N}");
+        int steps = vm.Doc.UndoHistory.Count;
+
+        ui.TagSettingsEdit = d => { d.TagTemplate.Should().Be("{L}-{N}"); d.TagTemplate = "   "; d.WireTemplate = ""; };
+        vm.Registry.Execute("tag.settings");
+        vm.Doc.UndoHistory.Count.Should().Be(steps + 1);
+        vm.Doc.Info!.Settings.ContainsKey("tag.template").Should().BeFalse();
+        vm.Doc.Info.Settings.ContainsKey("wire.template").Should().BeFalse();
+        vm.Doc.Undo();
+        vm.Doc.Info!.Settings["tag.template"].Should().Be("{L}-{N}");
+    }
+
+    [Fact]
+    public void L4_hint_follows_scheme()
+    {
+        var d = new TagSettingsDraft { TagScheme = TagScheme.Sequential, WireScheme = WireNumberScheme.Sequential };
+        d.TagTemplateHint.Should().Be("{L}{N}");
+        d.WireTemplateHint.Should().Be("{N}");
+        d.TagScheme = TagScheme.PerFolio; d.WireScheme = WireNumberScheme.FolioColumn;
+        d.TagTemplateHint.Should().Be("{L}{F}{N:2}");
+        d.WireTemplateHint.Should().Be("{F}{C:2}");
+    }
+
+    [Fact]
+    public void L4_invalid_template_is_refused_with_named_key_and_no_transaction()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = Vm(rig, ui);
+        int steps = vm.Doc.UndoHistory.Count;
+        ui.TagSettingsEdit = d => d.TagTemplate = "{X}";
+        vm.Registry.Execute("tag.settings");
+        vm.Doc.UndoHistory.Count.Should().Be(steps);
+        ui.Messages.Should().ContainSingle(m => m.StartsWith("warn: ") && m.Contains("tag.template"));
+        vm.Doc.Info!.Settings.ContainsKey("tag.template").Should().BeFalse();
+    }
+
+    [Fact]
     public void Components_tab_lists_devices_with_their_symbols_and_navigates_on_double_click()
     {
         using var rig = new Rig();

@@ -161,7 +161,8 @@ public sealed class TagSettingsWindow : Window
     private readonly TagSettingsDraft _draft;
     private readonly ComboBox _scheme = new() { ItemsSource = TagSettingsDraft.TagSchemeLabels, Margin = new Thickness(0, 2, 0, 8) };
     private readonly ComboBox _wire = new() { ItemsSource = TagSettingsDraft.WireSchemeLabels, Margin = new Thickness(0, 2, 0, 8) };
-    private readonly TextBox _pf = new(), _pl = new(), _ff = new(), _fl = new();
+    private readonly TextBox _pf = new(), _pl = new(), _ff = new(), _fl = new(), _tt = new(), _wt = new();
+    private readonly TextBlock _tth = new() { Opacity = 0.7 }, _wth = new() { Opacity = 0.7 };
 
     public TagSettingsWindow(TagSettingsDraft draft)
     {
@@ -174,6 +175,17 @@ public sealed class TagSettingsWindow : Window
         _scheme.SelectedIndex = (int)draft.TagScheme;
         _wire.SelectedIndex = (int)draft.WireScheme;
         _pf.Text = draft.ProjectFunction; _pl.Text = draft.ProjectLocation;
+        _tt.Text = draft.TagTemplate; _wt.Text = draft.WireTemplate;
+        void Hints()
+        {
+            _draft.TagScheme = (VoltCAD.Domain.Tagging.TagScheme)Math.Max(0, _scheme.SelectedIndex);
+            _draft.WireScheme = (VoltCAD.Domain.Tagging.WireNumberScheme)Math.Max(0, _wire.SelectedIndex);
+            _tth.Text = $"Gabarit du schéma : {_draft.TagTemplateHint}";
+            _wth.Text = $"Gabarit du schéma : {_draft.WireTemplateHint}";
+        }
+        _scheme.SelectionChanged += (_, _) => Hints();
+        _wire.SelectionChanged += (_, _) => Hints();
+        Hints();
         _ff.Text = draft.FolioFunction; _fl.Text = draft.FolioLocation;
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 0, 6, 0) };
         ok.Click += (_, _) => { Commit(); DialogResult = true; };
@@ -185,7 +197,9 @@ public sealed class TagSettingsWindow : Window
             Children =
             {
                 new TextBlock { Text = "Schéma de repérage des composants :" }, _scheme,
-                new TextBlock { Text = "Schéma de numérotation des fils :" }, _wire,
+                Row("Gabarit repères", _tt), _tth,
+                new TextBlock { Text = "Schéma de numérotation des fils :", Margin = new Thickness(0, 8, 0, 0) }, _wire,
+                Row("Gabarit fils", _wt), _wth,
                 new TextBlock { Text = "IEC 81346 — projet : fonction (=) et localisation (+) par défaut", FontWeight = FontWeights.SemiBold },
                 Row("Fonction", _pf), Row("Localisation", _pl),
             },
@@ -215,6 +229,7 @@ public sealed class TagSettingsWindow : Window
     {
         _draft.TagScheme = (VoltCAD.Domain.Tagging.TagScheme)Math.Max(0, _scheme.SelectedIndex);
         _draft.WireScheme = (VoltCAD.Domain.Tagging.WireNumberScheme)Math.Max(0, _wire.SelectedIndex);
+        _draft.TagTemplate = _tt.Text; _draft.WireTemplate = _wt.Text;
         _draft.ProjectFunction = _pf.Text; _draft.ProjectLocation = _pl.Text;
         _draft.FolioFunction = _ff.Text; _draft.FolioLocation = _fl.Text;
     }
