@@ -23,6 +23,7 @@ Licences relevées dans les paquets aux versions indiquées. Cette liste n'est p
 
 | Paquet | Version | Licence | Source |
 |---|---|---|---|
+| coverlet.collector | 6.0.2 | MIT | nuspec du paquet 6.0.2 (license expression) |
 | FluentAssertions | 6.12.2 | Apache-2.0 | nuspec du paquet 6.12.2 (license expression) ; la version 8 est commerciale |
 | FsCheck.Xunit | 2.16.6 | BSD-3-Clause | licenseUrl du nuspec 2.16.6 (dépôt FsCheck, License.txt) ; à revérifier |
 | Microsoft.NET.Test.Sdk | 17.11.1 | MIT | nuspec du paquet 17.11.1 (license expression) |

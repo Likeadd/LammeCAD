@@ -6,6 +6,7 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="coverlet.collector" />
     <ProjectReference Include="..\..\src\VoltCAD.Domain\VoltCAD.Domain.csproj" />
     
   </ItemGroup>

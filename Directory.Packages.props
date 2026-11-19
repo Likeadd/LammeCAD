@@ -21,5 +21,7 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageVersion Include="FluentAssertions" Version="6.12.2" />
     <PackageVersion Include="FsCheck.Xunit" Version="2.16.6" />
+    <!-- Couverture (MIT), autorisé par l'utilisateur en P11 L8 -->
+    <PackageVersion Include="coverlet.collector" Version="6.0.2" />
   </ItemGroup>
 </Project>

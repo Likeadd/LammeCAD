@@ -34,6 +34,7 @@ public static class LicensesDoc
         ["xunit.runner.visualstudio"] = new("Apache-2.0", "nuspec du paquet 2.8.2 (license expression)", true, 2),
         ["FluentAssertions"] = new("Apache-2.0", "nuspec du paquet 6.12.2 (license expression) ; la version 8 est commerciale", true, 6),
         ["FsCheck.Xunit"] = new("BSD-3-Clause", "licenseUrl du nuspec 2.16.6 (dépôt FsCheck, License.txt) ; à revérifier", true, 2),
+        ["coverlet.collector"] = new("MIT", "nuspec du paquet 6.0.2 (license expression)", true, 6),
     };
 
     public static string Generate(string propsXml) => Generate(propsXml, Known);
