@@ -28,8 +28,10 @@ public class FolioRasterCacheTests(ITestOutputHelper output)
     // A4 : médiane du rendu complet du pire cas mesurée avant le lot (commit 61d247e, même méthode, 3 séries de 11 : 118,9 / 101,1 / 101,0 ms).
     // Assertion stricte relative (cache ≤ 1,1 x rendu direct, même exécution) ; garde absolue x 4 pour la charge machine (valeur réelle en sortie).
     private const double BASELINE_FULL_MS = 101, PAN_GUARD_MS = 40;
-    // A1 (ADR-0015) : par déplacement, au plus 0,2 % des pixels différents du rendu direct et au plus 0,01 % d'un écart > 32 sur un canal.
-    private const double MAX_DIFF_SHARE = 0.002, MAX_STRONG_SHARE = 0.0001;
+    // A1 (ADR-0015) : par déplacement, au plus 0,15 % des pixels différents du rendu direct (mesuré ≤ 0,113 % : 565 px), au plus 8 pixels d'écart
+    // > 32 sur un canal (mesuré ≤ 3) et au plus 300 pixels différents dans les bandes rendues (mesuré ≤ 177, pas d'amas).
+    private const double MAX_DIFF_SHARE = 0.0015;
+    private const int MAX_STRONG_PIXELS = 8, MAX_STRIP_PIXELS = 300;
 
     private sealed class Scene
     {
@@ -202,7 +204,8 @@ public class FolioRasterCacheTests(ITestOutputHelper output)
             var (n, max, inStrips, over) = Compare(cached, direct, cache.LastUpdate == RasterUpdate.Shifted ? FolioRasterCache.Uncovered(cache.LastPlan, W, H) : Array.Empty<SKRectI>());
             output.WriteLine($"{scene} {k} ({dx},{dy}) {cache.LastUpdate}: {n} px, max {max}, > 32 : {over}, bandes {inStrips}");
             n.Should().BeLessThanOrEqualTo((int)(MAX_DIFF_SHARE * W * H), $"{scene}, déplacement {k}");
-            over.Should().BeLessThanOrEqualTo((int)(MAX_STRONG_SHARE * W * H), $"{scene}, déplacement {k}");
+            over.Should().BeLessThanOrEqualTo(MAX_STRONG_PIXELS, $"{scene}, déplacement {k}");
+            inStrips.Should().BeLessThanOrEqualTo(MAX_STRIP_PIXELS, $"{scene}, déplacement {k} : pas d'amas dans les bandes");
         }
         output.WriteLine($"{scene} : {shifted}/20 déplacements servis par décalage");
         shifted.Should().Be(20, "translation de caméra tenue exactement en pixels");
@@ -227,7 +230,7 @@ public class FolioRasterCacheTests(ITestOutputHelper output)
         using (var c = new SKCanvas(direct)) s.Renderer.Render(c, W, H, s.Folio, s.Cam, s.Options, sel);
         var (n, _, _, over) = Compare(viaCache, direct, Array.Empty<SKRectI>());
         n.Should().BeLessThanOrEqualTo((int)(MAX_DIFF_SHARE * W * H));
-        over.Should().BeLessThanOrEqualTo((int)(MAX_STRONG_SHARE * W * H));
+        over.Should().BeLessThanOrEqualTo(MAX_STRONG_PIXELS);
         cache.Invalidate();
         using (var c = new SKCanvas(viaCache)) cache.Render(c, W, H, s.Folio, s.Cam, s.Options, sel);
         DifferentPixels(viaCache, direct).Should().Be(0, "contenu complet + calque = rendu direct avec sélection, pixel pour pixel");
@@ -313,6 +316,40 @@ public class FolioRasterCacheTests(ITestOutputHelper output)
         Check(205, 105, 105, 105);
         cache.GetContent(s.Folio, W, H, s.Cam, s.Options);
         cache.LastUpdate.Should().Be(RasterUpdate.Reused);
+    }
+
+    [Fact]
+    public void Camera_translation_does_not_drift_over_many_fractional_pans()
+    {
+        var cam = At(12.3, 45.6, 3.7);
+        for (int i = 0; i < 3000; i++) cam.PanByPixels(0.3, -0.3);
+        var m = cam.Matrix;
+        Math.Abs(m.TransX - (-cam.Origin.X * cam.Zoom)).Should().BeLessThanOrEqualTo(1.0 / 512 + 1e-3);
+        Math.Abs(m.TransY - (-cam.Origin.Y * cam.Zoom)).Should().BeLessThanOrEqualTo(1.0 / 512 + 1e-3);
+    }
+
+    [Fact]
+    public void A2_moved_symbol_then_whole_pixel_pan_is_not_stale()
+    {
+        var doc = ProjectDocument.CreateNew("R");
+        var s = Make(doc, BoxCatalog(), At(0, 0, 2), new RenderOptions { ShowGrid = false });
+        var sym = new SymbolInstance { Id = EntityId.New(), FolioId = s.Folio, SymbolKey = "t.box", Position = new Point2(100, 100) };
+        Add(doc, sym);
+        using var cache = s.NewCache();
+        cache.GetContent(s.Folio, W, H, s.Cam, s.Options);
+        using (var tx = doc.Begin("déplacer")) { tx.Update(sym with { Position = new Point2(200, 120) }); tx.Commit(); }
+        s.Cam.PanByPixels(-40, -25);
+        var cached = cache.GetContent(s.Folio, W, H, s.Cam, s.Options);
+        cache.LastUpdate.Should().Be(RasterUpdate.Full, "révision changée : pas de décalage de l'image périmée");
+        using var direct = Direct(s, s.Cam);
+        DifferentPixels(cached, direct).Should().Be(0);
+        s.Cam.PanByPixels(30, 10);
+        cache.GetContent(s.Folio, W, H, s.Cam, s.Options);
+        cache.LastUpdate.Should().Be(RasterUpdate.Shifted);
+        using var direct2 = Direct(s, s.Cam);
+        var (n, _, _, over) = Compare(cache.GetContent(s.Folio, W, H, s.Cam, s.Options), direct2, Array.Empty<SKRectI>());
+        n.Should().BeLessThanOrEqualTo((int)(MAX_DIFF_SHARE * W * H));
+        over.Should().BeLessThanOrEqualTo(MAX_STRONG_PIXELS);
     }
 
     [Fact]

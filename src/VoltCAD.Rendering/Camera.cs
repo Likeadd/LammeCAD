@@ -45,7 +45,7 @@ public sealed class Camera
     public void PanByPixels(double dx, double dy)
     {
         Origin = new Point2(Origin.X - (dx / Zoom), Origin.Y - (dy / Zoom));
-        _tx = Quantize(_tx + dx); _ty = Quantize(_ty + dy);
+        SyncTranslation();   // recalculée depuis Origin : pas d'accumulation de l'erreur d'arrondi
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
