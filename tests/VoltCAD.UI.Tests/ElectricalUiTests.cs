@@ -161,7 +161,7 @@ public class ElectricalUiTests
         vm.Doc.Get<Terminal>(t[0].Id)!.Levels.Count.Should().Be(3);
         vm.Properties.Rows.Select(r => r.Name).Should().Contain("Niveau 3 : nom");
         Row(vm, "Niveau 2 : nom").Text = "B2";
-        Row(vm, "Number").Text = "7";
+        Row(vm, "Numéro").Text = "7";
         vm.Doc.Get<Terminal>(t[0].Id)!.Number.Should().Be("7");
         vm.Doc.UndoHistory.Count.Should().Be(steps + 4, "une transaction par modification");
 

@@ -41,6 +41,13 @@ public partial class MainWindow : Window
         pane.Tag = "tabs-bottom";
     }
 
+    /// <summary>Chevron de débordement d'une barre d'outils : visible seulement si des boutons débordent.</summary>
+    internal static void HideEmptyOverflow(ToolBar bar)
+    {
+        if (bar.Template?.FindName("OverflowGrid", bar) is FrameworkElement grid)
+            grid.SetBinding(VisibilityProperty, new Binding(nameof(ToolBar.HasOverflowItems)) { Source = bar, Converter = new BooleanToVisibilityConverter() });
+    }
+
     private readonly MainViewModel _vm;
     private readonly string? _startupFile;
 
@@ -72,6 +79,7 @@ public partial class MainWindow : Window
 
         Preview.Bind(vm);
         vm.Library.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LibraryViewModel.SelectedKey)) PreviewEmpty.Visibility = Preview.HasSymbol ? Visibility.Collapsed : Visibility.Visible; };
+        foreach (var tb in new[] { MainToolBar, DrawToolBar }) tb.Loaded += (s, _) => HideEmptyOverflow((ToolBar)s);
         vm.MenusChanged += BuildMenus;
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;

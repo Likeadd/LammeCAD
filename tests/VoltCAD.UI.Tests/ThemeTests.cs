@@ -86,6 +86,26 @@ public class ThemeTests
         ratios.Should().OnlyContain(r => r >= 4.5);
     }
 
+    [Theory, MemberData(nameof(Modes))]
+    public void C1_Buttons_lists_and_column_headers_use_the_theme_brushes_readable(ThemeMode mode)
+    {
+        var (styles, ratios) = OnSta(() =>
+        {
+            var controls = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Controls.xaml", UriKind.Absolute) };
+            var d = ThemeDictionaries.Load(mode);
+            SKColor C(ResourceKey k) => Sk(((SolidColorBrush)d[k]).Color);
+            return (new[] { typeof(Button), typeof(ComboBoxItem), typeof(GridViewColumnHeader), typeof(ComboBox) }.Select(t => controls.Contains(t)).ToArray(),
+                new[]
+                {
+                    Ratio(C(SystemColors.ControlTextBrushKey), C(SystemColors.ControlLightBrushKey)),   // texte de bouton et d'en-tête de colonne
+                    Ratio(C(SystemColors.HighlightTextBrushKey), C(SystemColors.HighlightBrushKey)),     // bouton enfoncé, élément de liste survolé
+                    Ratio(C(SystemColors.GrayTextBrushKey), C(SystemColors.ControlLightBrushKey)),       // bouton désactivé
+                });
+        });
+        styles.Should().OnlyContain(b => b, "un style implicite par contrôle thématisé");
+        ratios.Should().OnlyContain(r => r >= 4.5);
+    }
+
     [Fact]
     public void High_contrast_palette_is_black_white_yellow_cyan()
     {

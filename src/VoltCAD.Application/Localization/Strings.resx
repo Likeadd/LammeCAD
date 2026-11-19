@@ -1101,4 +1101,21 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="mainwindowui.041" xml:space="preserve"><value>Dessin et insertion</value></data>
   <data name="mainwindowui.042" xml:space="preserve"><value>Projet : {0}</value></data>
   <data name="mainwindowui.043" xml:space="preserve"><value>Explorateur : filtre</value></data>
+  <data name="prop.Name" xml:space="preserve"><value>Nom</value></data>
+  <data name="prop.Number" xml:space="preserve"><value>Numéro</value></data>
+  <data name="prop.Title" xml:space="preserve"><value>Titre</value></data>
+  <data name="prop.Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="prop.Width" xml:space="preserve"><value>Largeur</value></data>
+  <data name="prop.Height" xml:space="preserve"><value>Hauteur</value></data>
+  <data name="prop.Revision" xml:space="preserve"><value>Révision</value></data>
+  <data name="enum.FolioKind.Multiwire" xml:space="preserve"><value>Multifilaire</value></data>
+  <data name="enum.FolioKind.SingleLine" xml:space="preserve"><value>Unifilaire</value></data>
+  <data name="enum.FolioKind.Synoptic" xml:space="preserve"><value>Synoptique</value></data>
+  <data name="enum.FolioKind.Terminal" xml:space="preserve"><value>Borniers</value></data>
+  <data name="enum.FolioKind.Plc" xml:space="preserve"><value>Automate</value></data>
+  <data name="enum.FolioKind.Layout" xml:space="preserve"><value>Implantation</value></data>
+  <data name="enum.FolioKind.Fluid" xml:space="preserve"><value>Fluidique</value></data>
+  <data name="enum.FolioKind.Cover" xml:space="preserve"><value>Page de garde</value></data>
+  <data name="enum.FolioKind.Bom" xml:space="preserve"><value>Nomenclature</value></data>
+  <data name="enum.FolioKind.Other" xml:space="preserve"><value>Autre</value></data>
 </root>

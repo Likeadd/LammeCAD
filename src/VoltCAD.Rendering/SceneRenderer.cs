@@ -252,6 +252,17 @@ public sealed class SceneRenderer
         canvas.Clear(theme.Paper);
         var bb = def.Bounds();
         if (widthPx <= 0 || heightPx <= 0 || bb.IsEmpty) return;
+        // les libellés de bornes (corps 1,8, posés en (x+0,8 ; y-0,8)) dépassent la boîte du symbole : on les inclut dans le cadrage
+        double minX = bb.X, minY = bb.Y, maxX = bb.X + bb.Width, maxY = bb.Y + bb.Height;
+        foreach (var pin in def.ConnectionPoints)
+        {
+            if (pin.Label.Length == 0) continue;
+            minX = Math.Min(minX, pin.Position.X + 0.8);
+            maxX = Math.Max(maxX, pin.Position.X + 0.8 + (pin.Label.Length * 1.8 * 0.6));
+            minY = Math.Min(minY, pin.Position.Y - 0.8 - 1.8);
+            maxY = Math.Max(maxY, pin.Position.Y - 0.8 + 0.5);
+        }
+        bb = new Rect2(minX, minY, maxX - minX, maxY - minY);
         const double margin = 12;
         double scale = Math.Min((widthPx - (2 * margin)) / Math.Max(bb.Width, 1), (heightPx - (2 * margin)) / Math.Max(bb.Height, 1));
         if (scale <= 0) return;

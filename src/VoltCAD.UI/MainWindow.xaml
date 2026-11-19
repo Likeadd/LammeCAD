@@ -6,6 +6,13 @@
         xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels"
         Title="{Binding Title}" Width="1400" Height="860" AllowDrop="True" Drop="Window_Drop"
         PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
     <DockPanel>
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" />
         <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top">

@@ -1101,4 +1101,21 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="mainwindowui.041" xml:space="preserve"><value>Drawing and insertion</value></data>
   <data name="mainwindowui.042" xml:space="preserve"><value>Project: {0}</value></data>
   <data name="mainwindowui.043" xml:space="preserve"><value>Explorer: filter</value></data>
+  <data name="prop.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="prop.Number" xml:space="preserve"><value>Number</value></data>
+  <data name="prop.Title" xml:space="preserve"><value>Title</value></data>
+  <data name="prop.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="prop.Width" xml:space="preserve"><value>Width</value></data>
+  <data name="prop.Height" xml:space="preserve"><value>Height</value></data>
+  <data name="prop.Revision" xml:space="preserve"><value>Revision</value></data>
+  <data name="enum.FolioKind.Multiwire" xml:space="preserve"><value>Multiwire</value></data>
+  <data name="enum.FolioKind.SingleLine" xml:space="preserve"><value>Single line</value></data>
+  <data name="enum.FolioKind.Synoptic" xml:space="preserve"><value>Synoptic</value></data>
+  <data name="enum.FolioKind.Terminal" xml:space="preserve"><value>Terminals</value></data>
+  <data name="enum.FolioKind.Plc" xml:space="preserve"><value>PLC</value></data>
+  <data name="enum.FolioKind.Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="enum.FolioKind.Fluid" xml:space="preserve"><value>Fluid</value></data>
+  <data name="enum.FolioKind.Cover" xml:space="preserve"><value>Cover page</value></data>
+  <data name="enum.FolioKind.Bom" xml:space="preserve"><value>Bill of materials</value></data>
+  <data name="enum.FolioKind.Other" xml:space="preserve"><value>Other</value></data>
 </root>

@@ -137,9 +137,13 @@ public sealed class PropertiesViewModel : ObservableObject
             if (text == null) continue;
             bool editable = p.SetMethod != null && !Fixed.Contains(p.Name) && IsEditable(p.PropertyType);
             var captured = e; var prop = p;
-            Rows.Add(new PropertyRow(p.Name, text, editable ? s => Edit(captured, prop, s) : null));
+            if (!editable && p.PropertyType.IsEnum && Text.Has($"enum.{p.PropertyType.Name}.{text}", Text.French)) text = Text.Get($"enum.{p.PropertyType.Name}.{text}");
+            Rows.Add(new PropertyRow(Label(p.Name), text, editable ? s => Edit(captured, prop, s) : null));
         }
     }
+
+    /// <summary>Libellé localisé d'une propriété (clé <c>prop.&lt;Nom&gt;</c>), repli sur le nom de la propriété.</summary>
+    private static string Label(string name) => Text.Has("prop." + name, Text.French) ? Text.Get("prop." + name) : name;
 
     private string? UpdateLogical<T>(EntityId id, string name, Func<T, T> change) where T : Entity =>
         Apply(name, () =>

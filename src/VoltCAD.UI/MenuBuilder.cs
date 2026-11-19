@@ -125,8 +125,9 @@ public static class MenuBuilder
     public static ComboBox BuildLanguageSelector(MainViewModel vm)
     {
         var combo = new ComboBox { MinWidth = 86, ToolTip = Text.Get("mainwindowui.032") };
+        combo.SetResourceReference(FrameworkElement.StyleProperty, "VoltCombo");   // style thématisé (Themes/Controls.xaml), résolu une fois la liste dans la fenêtre
         AutomationProperties.SetName(combo, Text.Get("mainwindowui.032"));
-        var current = vm.UiPrefs.EffectiveLanguage();
+        var current = Text.Current.TwoLetterISOLanguageName;   // langue appliquée (le choix enregistré ne prend effet qu'au redémarrage)
         foreach (var (code, name) in LanguageChoices)
         {
             var item = new ComboBoxItem { Content = name, Tag = code };
