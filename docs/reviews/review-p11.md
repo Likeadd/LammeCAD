@@ -1,7 +1,7 @@
 # Revue P11 — audit final (L8) et revue indépendante de L1
 
 Relecteur : architecte (Opus), n'a écrit aucun des lots L1-L4. Date : 2026-11-19. Spec : `docs/specs/11-polish.md` § 10.
-Commits relus : L1 `fae7a72` + `d22d82b`, L2 `615dadc`, L3 `b957c17`, L4 `61d247e`, L5 `264616b`, L6 `cac337e` + `2170aaa`. **L7 (MSIX) non fait** : décision utilisateur en attente (identité d'éditeur `Publisher`, certificat de diffusion) ; écart ouvert, voir § 5.
+Commits relus : L1 `fae7a72` + `d22d82b`, L2 `615dadc`, L3 `b957c17`, L4 `61d247e`, L5 `264616b`, L6 `cac337e` + `2170aaa`. **L7 (MSIX) partiel** : paquet non signé produit et dépaqueté (non relu par cette revue) ; signature, éditeur et certificat de diffusion = décision utilisateur ; voir § 5.
 
 Bilan : **0 bloquant, 0 majeur, 4 mineurs** (L1) ; audit : 1 défaut documentaire corrigé (DxfExport sans `source`), reclassements de parité détaillés au § 2.
 
@@ -74,7 +74,7 @@ Suite : si l'échec revient, le journal `trx` donnera le nom ; ne pas élargir l
 
 ## 5. Écarts restants (non bloquants)
 
-1. **L7 MSIX non fait** : décision utilisateur (éditeur, certificat). `env.update.check` reste report.
+1. **L7 MSIX partiel** : paquet de développement non signé et non installé (`packaging/msix/`) ; `Publisher` non de confiance, aucune signature (F4 non fait), aucune installation ; éditeur et certificat de diffusion = décision utilisateur. `env.update.check` reste report.
 2. Cache raster L1 **non consommé par l'UI** (`FolioCanvas`) : aucun gain visible pour l'utilisateur tant que l'intégration n'est pas faite (hors lot L1, PROGRESS P11).
 3. Fenêtres WPF, gestes souris, Narrateur, impression physique : jamais exercés à l'écran (session sans écran) ; la logique est testée par doublures.
 4. Messages Domain/Application en français seulement (ADR-0013) ; de/es et doc anglaise reportées.
