@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,7 +21,7 @@ public sealed class RevisionRow
     public string Note => Info.Note;
     public string CreatedText => Info.Corrupted && Info.CreatedUtc == default ? "" : Info.CreatedUtc.ToLocalTime().ToString("g", Fr);
     public string CountText => Info.EntityCount.ToString(Fr);
-    public string StateText => Info.Corrupted ? $"corrompue : {Info.CorruptionReason}" : "";
+    public string StateText => Info.Corrupted ? Text.Format("revisionvms.005", Info.CorruptionReason) : "";
 }
 
 /// <summary>Ligne de la liste des différences (comparaison de révisions).</summary>
@@ -35,7 +36,7 @@ public sealed class EntityDiffRow
 
     public EntityDiff Diff { get; }
     public EntityId Id => Diff.Id;
-    public string KindText => Diff.Kind switch { DiffKind.Added => "Ajoutée", DiffKind.Removed => "Supprimée", _ => "Modifiée" };
+    public string KindText => Diff.Kind switch { DiffKind.Added => Text.Get("revisionvms.004"), DiffKind.Removed => Text.Get("revisionvms.003"), _ => Text.Get("revisionvms.002") };
     public string TypeText => Diff.EntityType;
     public string Designation { get; }
     public string FolioText { get; }
@@ -87,9 +88,9 @@ public sealed class RevisionsViewModel : ObservableObject
         _all = diff.Entries.Select(e =>
         {
             var d = e.Kind == DiffKind.Removed ? bd : ad;
-            return new EntityDiffRow(e, d.Contains(e.Id) ? d.Describe(e.Id) : e.Id.ToString(), d.FolioNumber(e.Id) is { } n ? $"Folio {n}" : "");
+            return new EntityDiffRow(e, d.Contains(e.Id) ? d.Describe(e.Id) : e.Id.ToString(), d.FolioNumber(e.Id) is { } n ? Text.Format("mvm-commands.033", n) : "");
         }).ToList();
-        DiffSummary = $"{diff.Count(DiffKind.Added)} ajoutée(s), {diff.Count(DiffKind.Removed)} supprimée(s), {diff.Count(DiffKind.Modified)} modifiée(s)";
+        DiffSummary = Text.Format("revisionvms.001", diff.Count(DiffKind.Added), diff.Count(DiffKind.Removed), diff.Count(DiffKind.Modified));
         ApplyFilter();
     }
 

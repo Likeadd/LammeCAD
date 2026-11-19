@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -15,7 +16,7 @@ public sealed class PowerWindow : Window
     public PowerWindow(MainViewModel vm)
     {
         var p = vm.Power;
-        Title = "Tableaux et circuits";
+        Title = Text.Get("powerwindow.025");
         Width = 1250; Height = 780;
         DataContext = p;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -26,10 +27,10 @@ public sealed class PowerWindow : Window
         var tools = new WrapPanel { Margin = new Thickness(4) };
         foreach (var (id, text) in new[]
         {
-            ("power.board.new", "Nouveau tableau"), ("power.board.edit", "Modifier le tableau"), ("power.board.delete", "Supprimer le tableau"),
-            ("power.circuit.new", "Nouveau circuit"), ("power.circuit.edit", "Modifier le circuit"), ("power.circuit.delete", "Supprimer le circuit"),
-            ("power.balance", "Équilibrer les phases…"), ("power.network.settings", "Données de réseau…"), ("power.calc", "Calculer"),
-            ("sld.generate", "Générer l'unifilaire"), ("power.export", "Exporter…"),
+            ("power.board.new", Text.Get("powerwindow.024")), ("power.board.edit", Text.Get("powerwindow.023")), ("power.board.delete", Text.Get("powerwindow.022")),
+            ("power.circuit.new", Text.Get("powerwindow.021")), ("power.circuit.edit", Text.Get("powerwindow.020")), ("power.circuit.delete", Text.Get("powerwindow.019")),
+            ("power.balance", Text.Get("powerwindow.018")), ("power.network.settings", Text.Get("powerwindow.017")), ("power.calc", Text.Get("powerwindow.016")),
+            ("sld.generate", Text.Get("powerwindow.015")), ("power.export", Text.Get("dialogs.014")),
         })
             tools.Children.Add(new Button { Content = text, Command = vm.Cmd[id], Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) });
 
@@ -39,9 +40,9 @@ public sealed class PowerWindow : Window
         var boards = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Boards, MinHeight = 90, SelectionMode = DataGridSelectionMode.Single };
         foreach (var (h, path) in new[]
         {
-            ("Tableau", nameof(BoardBalanceRow.Tag)), ("Pinst", nameof(BoardBalanceRow.Installed)), ("Pu", nameof(BoardBalanceRow.Used)), ("P demandée", nameof(BoardBalanceRow.Demand)),
-            ("S", nameof(BoardBalanceRow.Apparent)), ("Ib", nameof(BoardBalanceRow.Current)), ("Courants par phase", nameof(BoardBalanceRow.Phases)),
-            ("Déséquilibre", nameof(BoardBalanceRow.Imbalance)), ("Remarque", nameof(BoardBalanceRow.Note)),
+            (Text.Get("powerwindow.014"), nameof(BoardBalanceRow.Tag)), (Text.Get("powerwindow.013"), nameof(BoardBalanceRow.Installed)), ("Pu", nameof(BoardBalanceRow.Used)), (Text.Get("powerwindow.012"), nameof(BoardBalanceRow.Demand)),
+            ("S", nameof(BoardBalanceRow.Apparent)), ("Ib", nameof(BoardBalanceRow.Current)), (Text.Get("powerwindow.011"), nameof(BoardBalanceRow.Phases)),
+            (Text.Get("powerwindow.010"), nameof(BoardBalanceRow.Imbalance)), (Text.Get("powerwindow.009"), nameof(BoardBalanceRow.Note)),
         })
             boards.Columns.Add(new DataGridTextColumn { Header = h, Binding = new Binding(path) });
         boards.SelectionChanged += (_, _) => p.SelectedBoard = (boards.SelectedItem as BoardBalanceRow)?.Board;
@@ -52,9 +53,9 @@ public sealed class PowerWindow : Window
         circuits.SelectionChanged += (_, _) => p.SelectedCircuit = (circuits.SelectedItem as GridRow)?.Circuit;
 
         var issues = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Issues };
-        issues.Columns.Add(new DataGridTextColumn { Header = "Type", Binding = new Binding(nameof(PowerIssueRow.KindText)), Width = 260 });
-        issues.Columns.Add(new DataGridTextColumn { Header = "Sujet", Binding = new Binding(nameof(PowerIssueRow.Subject)), Width = 160 });
-        issues.Columns.Add(new DataGridTextColumn { Header = "Détail", Binding = new Binding(nameof(PowerIssueRow.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("powerwindow.008"), Binding = new Binding(nameof(PowerIssueRow.KindText)), Width = 260 });
+        issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.002"), Binding = new Binding(nameof(PowerIssueRow.Subject)), Width = 160 });
+        issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.001"), Binding = new Binding(nameof(PowerIssueRow.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         var provisionalStyle = new Style(typeof(DataGridRow));
         var trigger = new DataTrigger { Binding = new Binding(nameof(PowerIssueRow.IsProvisional)), Value = true };
         trigger.Setters.Add(new Setter(Control.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xE0, 0x99))));
@@ -63,12 +64,12 @@ public sealed class PowerWindow : Window
         issues.RowStyle = provisionalStyle;
 
         var lines = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.CalcLines };
-        lines.Columns.Add(new DataGridTextColumn { Header = "Calcul", Binding = new Binding(nameof(CalcLineRow.Name)), Width = 230 });
-        lines.Columns.Add(new DataGridTextColumn { Header = "Verdict (indicatif)", Binding = new Binding(nameof(CalcLineRow.Verdict)), Width = 170 });
-        lines.Columns.Add(new DataGridTextColumn { Header = "Valeur", Binding = new Binding(nameof(CalcLineRow.Value)), Width = 300 });
+        lines.Columns.Add(new DataGridTextColumn { Header = Text.Get("powerwindow.007"), Binding = new Binding(nameof(CalcLineRow.Name)), Width = 230 });
+        lines.Columns.Add(new DataGridTextColumn { Header = Text.Get("powerwindow.006"), Binding = new Binding(nameof(CalcLineRow.Verdict)), Width = 170 });
+        lines.Columns.Add(new DataGridTextColumn { Header = Text.Get("powerwindow.005"), Binding = new Binding(nameof(CalcLineRow.Value)), Width = 300 });
         lines.Columns.Add(new DataGridTextColumn
         {
-            Header = "Raisons", Binding = new Binding(nameof(CalcLineRow.Reasons)), Width = new DataGridLength(1, DataGridLengthUnitType.Star),
+            Header = Text.Get("powerwindow.004"), Binding = new Binding(nameof(CalcLineRow.Reasons)), Width = new DataGridLength(1, DataGridLengthUnitType.Star),
             ElementStyle = new Style(typeof(TextBlock)) { Setters = { new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap) } },
         });
 
@@ -82,7 +83,7 @@ public sealed class PowerWindow : Window
         cell.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
         cell.SetValue(FrameworkElement.StyleProperty, defaultStyle);
         var assumptions = new ListBox { ItemsSource = p.Assumptions, MinHeight = 80, MaxHeight = 120, ItemTemplate = new DataTemplate(typeof(AssumptionRow)) { VisualTree = cell } };
-        var hint = new TextBlock { Text = "Hypothèses (en gras orange : valeur prise par défaut, à confirmer)", Margin = new Thickness(4) };
+        var hint = new TextBlock { Text = Text.Get("powerwindow.003"), Margin = new Thickness(4) };
         var calcPanel = new DockPanel();
         DockPanel.SetDock(hint, Dock.Bottom);
         DockPanel.SetDock(assumptions, Dock.Bottom);
@@ -91,8 +92,8 @@ public sealed class PowerWindow : Window
         calcPanel.Children.Add(lines);
 
         var tabs = new TabControl { Height = 280 };
-        tabs.Items.Add(new TabItem { Header = "Anomalies de puissance", Content = issues });
-        tabs.Items.Add(new TabItem { Header = "Calcul du circuit sélectionné", Content = calcPanel });
+        tabs.Items.Add(new TabItem { Header = Text.Get("powerwindow.002"), Content = issues });
+        tabs.Items.Add(new TabItem { Header = Text.Get("powerwindow.001"), Content = calcPanel });
 
         var head = new StackPanel { Children = { banner, tools, status } };
         var split = new Grid();

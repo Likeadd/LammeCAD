@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -19,14 +20,14 @@ public sealed class RevisionWindow : Window
     public RevisionWindow(MainViewModel vm)
     {
         _vm = vm;
-        Title = "Révisions du projet";
+        Title = Text.Get("revisionwindow.020");
         Width = 980; Height = 680;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         DataContext = vm.RevisionPanel;
 
         _list.ItemsSource = vm.RevisionPanel.Rows;
-        GridKit.Columns(_list, ("Nom", nameof(RevisionRow.Name)), ("Créée le", nameof(RevisionRow.CreatedText)), ("Entités", nameof(RevisionRow.CountText)),
-            ("Note", nameof(RevisionRow.Note)), ("État", nameof(RevisionRow.StateText)));
+        GridKit.Columns(_list, (Text.Get("pluginwindow.012"), nameof(RevisionRow.Name)), (Text.Get("revisionwindow.019"), nameof(RevisionRow.CreatedText)), (Text.Get("revisionwindow.018"), nameof(RevisionRow.CountText)),
+            (Text.Get("revisionwindow.017"), nameof(RevisionRow.Note)), (Text.Get("pluginwindow.009"), nameof(RevisionRow.StateText)));
         _list.MaxHeight = 220;
         _list.SelectionChanged += (_, _) => vm.RevisionPanel.SelectedId = (_list.SelectedItem as RevisionRow)?.Id;
 
@@ -34,32 +35,32 @@ public sealed class RevisionWindow : Window
         {
             Children =
             {
-                GridKit.Btn("Créer…", () => vm.Registry.Execute("project.revision.create")),
-                GridKit.Btn("Renommer…", () => { if (Selected().FirstOrDefault() is { } r) vm.RenameRevision(r.Id); }),
-                GridKit.Btn("Comparer", Compare),
-                GridKit.Btn("Restaurer…", () => { if (Selected().FirstOrDefault() is { } r) vm.Registry.Execute("project.revision.restore", new RevisionArgs(r.Id)); }),
-                GridKit.Btn("Supprimer…", () => { if (Selected().FirstOrDefault() is { } r) vm.Registry.Execute("project.revision.delete", new RevisionArgs(r.Id)); }),
+                GridKit.Btn(Text.Get("revisionwindow.016"), () => vm.Registry.Execute("project.revision.create")),
+                GridKit.Btn(Text.Get("revisionwindow.015"), () => { if (Selected().FirstOrDefault() is { } r) vm.RenameRevision(r.Id); }),
+                GridKit.Btn(Text.Get("revisionwindow.014"), Compare),
+                GridKit.Btn(Text.Get("revisionwindow.013"), () => { if (Selected().FirstOrDefault() is { } r) vm.Registry.Execute("project.revision.restore", new RevisionArgs(r.Id)); }),
+                GridKit.Btn(Text.Get("revisionwindow.012"), () => { if (Selected().FirstOrDefault() is { } r) vm.Registry.Execute("project.revision.delete", new RevisionArgs(r.Id)); }),
             },
         };
         var note = new TextBlock
         {
-            Text = "Une révision est un instantané du projet : elle n'est pas annulable (créer, renommer, supprimer) ; sa restauration s'annule en une étape. " +
-                   "Les révisions sont enregistrées avec le projet.",
+            Text = Text.Get("revisionwindow.011") +
+                   Text.Get("revisionwindow.010"),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 2, 6, 2),
         };
 
         var filter = GridKit.Field(nameof(RevisionsViewModel.FilterText), 260);
-        var hide = new CheckBox { Content = "Masquer le contenu généré", Margin = new Thickness(8, 4, 0, 0), IsChecked = true };
+        var hide = new CheckBox { Content = Text.Get("revisionwindow.009"), Margin = new Thickness(8, 4, 0, 0), IsChecked = true };
         hide.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(nameof(RevisionsViewModel.HideGenerated)) { Mode = BindingMode.TwoWay });
-        var filterBar = new WrapPanel { Children = { new TextBlock { Text = "Filtre :", Margin = new Thickness(6, 5, 2, 0) }, filter, hide } };
+        var filterBar = new WrapPanel { Children = { new TextBlock { Text = Text.Get("revisionwindow.008"), Margin = new Thickness(6, 5, 2, 0) }, filter, hide } };
 
         _diff.ItemsSource = vm.RevisionPanel.DiffRows;
-        GridKit.Columns(_diff, ("Différence", nameof(EntityDiffRow.KindText)), ("Type", nameof(EntityDiffRow.TypeText)), ("Désignation", nameof(EntityDiffRow.Designation)),
-            ("Folio", nameof(EntityDiffRow.FolioText)), ("Propriétés modifiées", nameof(EntityDiffRow.PropertiesText)));
-        _diff.ToolTip = "Double-clic : aller à l'entité courante";
+        GridKit.Columns(_diff, (Text.Get("revisionwindow.007"), nameof(EntityDiffRow.KindText)), (Text.Get("powerwindow.008"), nameof(EntityDiffRow.TypeText)), (Text.Get("reportwindows.023"), nameof(EntityDiffRow.Designation)),
+            (Text.Get("revisionwindow.006"), nameof(EntityDiffRow.FolioText)), (Text.Get("revisionwindow.005"), nameof(EntityDiffRow.PropertiesText)));
+        _diff.ToolTip = Text.Get("revisionwindow.004");
         _diff.MouseDoubleClick += (_, _) =>
         {
-            if (_diff.SelectedItem is EntityDiffRow row && !vm.RevisionPanel.NavigateTo(row)) vm.Ui.Warn("Cette entité n'existe plus dans l'état courant.");
+            if (_diff.SelectedItem is EntityDiffRow row && !vm.RevisionPanel.NavigateTo(row)) vm.Ui.Warn(Text.Get("revisionwindow.003"));
         };
 
         var top = new DockPanel();
@@ -83,8 +84,8 @@ public sealed class RevisionWindow : Window
     private void Compare()
     {
         var sel = Selected().OrderBy(r => r.Info.CreatedUtc).ToList();
-        if (sel.Count == 0) { _vm.Ui.Info("Sélectionnez une révision (comparée à l'état courant) ou deux révisions."); return; }
-        if (sel.Count > 2) { _vm.Ui.Info("Sélectionnez au plus deux révisions."); return; }
+        if (sel.Count == 0) { _vm.Ui.Info(Text.Get("revisionwindow.002")); return; }
+        if (sel.Count > 2) { _vm.Ui.Info(Text.Get("revisionwindow.001")); return; }
         _vm.Registry.Execute("project.revision.compare", new RevisionArgs(sel[0].Id, sel.Count == 2 ? sel[1].Id : null));
     }
 }

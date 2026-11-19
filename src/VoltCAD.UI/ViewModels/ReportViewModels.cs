@@ -1,3 +1,5 @@
+using L10n = VoltCAD.Application.Localization.Text;
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -23,27 +25,27 @@ public sealed record DiffRow(string Reference, string Kind, string OldQuantity, 
 /// <summary>Textes partagés (l'interface est en français).</summary>
 public static class ReportTexts
 {
-    public const string RegenerationWarning = "Le texte ajouté à la main sur un folio de rapport généré est supprimé à la régénération.";
-    public const string StalePlan = "Le document a changé depuis le calcul du plan : recalculez le plan. Rien n'a été modifié.";
-    public const string DemoNotice = "Données fictives de démonstration : références, fabricants et prix ne sont pas réels.";
-    public const string NoCatalog = "Aucune base d'articles ouverte : ouvrez ou créez un catalogue (menu Catalogue d'articles).";
-    public const string CatalogChangeNotice = "Les modifications du catalogue sont enregistrées immédiatement dans le fichier .vlib (hors historique d'annulation du projet).";
+    public static string RegenerationWarning => L10n.Get("reporttexts.RegenerationWarning");
+    public static string StalePlan => L10n.Get("reporttexts.StalePlan");
+    public static string DemoNotice => L10n.Get("reporttexts.DemoNotice");
+    public static string NoCatalog => L10n.Get("reporttexts.NoCatalog");
+    public static string CatalogChangeNotice => L10n.Get("reporttexts.CatalogChangeNotice");
 
     public static string Money(decimal v) => v.ToString("0.00", CultureInfo.InvariantCulture);
     public static string Qty(decimal v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 
     public static string Reason(BulkEditRejection r) => r switch
     {
-        BulkEditRejection.Missing => "entité absente", BulkEditRejection.NotEditable => "non modifiable (contenu généré ou champ inexistant)",
-        BulkEditRejection.Locked => "repère verrouillé", BulkEditRejection.InvalidValue => "valeur invalide", BulkEditRejection.AmbiguousTag => "repère ambigu", _ => r.ToString(),
+        BulkEditRejection.Missing => L10n.Get("reportvms.071"), BulkEditRejection.NotEditable => L10n.Get("reportvms.070"),
+        BulkEditRejection.Locked => L10n.Get("reportvms.069"), BulkEditRejection.InvalidValue => L10n.Get("reportvms.068"), BulkEditRejection.AmbiguousTag => L10n.Get("reportvms.067"), _ => r.ToString(),
     };
 
     public static string IssueKind(ArticleIssueKind k) => k switch
     {
-        ArticleIssueKind.InvalidArticleRef => "Référence mal formée", ArticleIssueKind.UnknownArticle => "Article inconnu", ArticleIssueKind.ObsoleteArticle => "Article obsolète",
-        ArticleIssueKind.UnknownAccessory => "Accessoire inconnu", ArticleIssueKind.ReplacementUnknown => "Remplacement inconnu", ArticleIssueKind.ReplacementCycle => "Remplacements en boucle",
-        ArticleIssueKind.ReplacementMissing => "Obsolète sans remplacement", ArticleIssueKind.SymbolWithoutChannel => "Symbole sans canal libre", ArticleIssueKind.ArticleConflict => "Articles en conflit",
-        ArticleIssueKind.QuantityOutOfRange => "Quantité hors plage", _ => k.ToString(),
+        ArticleIssueKind.InvalidArticleRef => L10n.Get("reportvms.066"), ArticleIssueKind.UnknownArticle => L10n.Get("reportvms.065"), ArticleIssueKind.ObsoleteArticle => L10n.Get("reportvms.064"),
+        ArticleIssueKind.UnknownAccessory => L10n.Get("reportvms.063"), ArticleIssueKind.ReplacementUnknown => L10n.Get("reportvms.062"), ArticleIssueKind.ReplacementCycle => L10n.Get("reportvms.061"),
+        ArticleIssueKind.ReplacementMissing => L10n.Get("reportvms.060"), ArticleIssueKind.SymbolWithoutChannel => L10n.Get("reportvms.059"), ArticleIssueKind.ArticleConflict => L10n.Get("reportvms.058"),
+        ArticleIssueKind.QuantityOutOfRange => L10n.Get("reportvms.057"), _ => k.ToString(),
     };
 }
 
@@ -104,7 +106,7 @@ public sealed class ReportsViewModel : ObservableObject
         Rows.Clear();
         foreach (var r in export.Rows) Rows.Add(new PreviewRow(r.Cells.Select(c => c.Text).ToList(), r.Kind, r.Error, r.Warning, Array.Empty<EntityId>()));
         int errors = Rows.Count(r => r.IsError), warnings = Rows.Count(r => r.IsWarning && !r.IsError);
-        Status = $"{table.Title} : {table.Rows.Count} ligne(s)" + (errors > 0 ? $", {errors} en erreur" : "") + (warnings > 0 ? $", {warnings} à vérifier" : "") + ".";
+        Status = L10n.Format("reportvms.056", table.Title, table.Rows.Count) + (errors > 0 ? L10n.Format("reportvms.055", errors) : "") + (warnings > 0 ? L10n.Format("reportvms.054", warnings) : "") + ".";
         OnPropertyChanged(nameof(Notice));
     }
 
@@ -118,20 +120,20 @@ public sealed class ReportsViewModel : ObservableObject
     {
         Reference = _main.ReportSvc.BuildBom();
         Diff.Clear();
-        DiffSummary = $"Référence mémorisée : {Reference.Lines.Count} ligne(s), total {ReportTexts.Money(Reference.Total)} {Reference.Currency}.".TrimEnd();
+        DiffSummary = L10n.Format("reportvms.053", Reference.Lines.Count, ReportTexts.Money(Reference.Total), Reference.Currency).TrimEnd();
     }
 
     public void Compare()
     {
-        if (Reference == null) throw new InvalidOperationException("mémorisez d'abord une nomenclature de référence");
+        if (Reference == null) throw new InvalidOperationException(L10n.Get("reportvms.052"));
         var diff = _main.ReportSvc.CompareTo(Reference);
         Diff.Clear();
         foreach (var l in diff.Lines)
-            Diff.Add(new DiffRow(l.Reference, l.Kind switch { BomChangeKind.Added => "Ajouté", BomChangeKind.Removed => "Retiré", _ => "Modifié" },
+            Diff.Add(new DiffRow(l.Reference, l.Kind switch { BomChangeKind.Added => L10n.Get("reportvms.051"), BomChangeKind.Removed => L10n.Get("reportvms.050"), _ => L10n.Get("reportvms.049") },
                 ReportTexts.Qty(l.OldQuantity), ReportTexts.Qty(l.NewQuantity), ReportTexts.Money(l.DeltaTotal),
                 string.Join(" ", l.TagsAdded.Select(t => "+" + t).Concat(l.TagsRemoved.Select(t => "-" + t)))));
-        DiffSummary = diff.IsEmpty ? "Aucun écart avec la référence."
-            : $"{diff.Lines.Count} écart(s) ; total {ReportTexts.Money(diff.OldTotal)} → {ReportTexts.Money(diff.NewTotal)} (écart {ReportTexts.Money(diff.DeltaTotal)} {Reference.Currency}).";
+        DiffSummary = diff.IsEmpty ? L10n.Get("reportvms.048")
+            : L10n.Format("reportvms.047", diff.Lines.Count, ReportTexts.Money(diff.OldTotal), ReportTexts.Money(diff.NewTotal), ReportTexts.Money(diff.DeltaTotal), Reference.Currency);
     }
 }
 
@@ -151,8 +153,8 @@ public sealed class ExplorerViewModel : ObservableObject
     public static IReadOnlyList<ExplorerList> Lists { get; } = Enum.GetValues<ExplorerList>();
     public static string Label(ExplorerList l) => l switch
     {
-        ExplorerList.Components => "Composants", ExplorerList.Terminals => "Bornes", ExplorerList.Cables => "Câbles", ExplorerList.Wires => "Fils",
-        ExplorerList.Signals => "Signaux", ExplorerList.Io => "Entrées/sorties", _ => l.ToString(),
+        ExplorerList.Components => L10n.Get("reportvms.046"), ExplorerList.Terminals => L10n.Get("importwindow.036"), ExplorerList.Cables => L10n.Get("importwindow.035"), ExplorerList.Wires => L10n.Get("reportvms.045"),
+        ExplorerList.Signals => L10n.Get("reportvms.044"), ExplorerList.Io => L10n.Get("reportvms.043"), _ => l.ToString(),
     };
 
     public IReadOnlyList<string> BulkFields { get; } = BulkEdit.Fields;
@@ -189,14 +191,14 @@ public sealed class ExplorerViewModel : ObservableObject
         foreach (var r in table.Rows)
             Rows.Add(new PreviewRow(r.Cells.Select(c => c.Text).ToList(), ExportRowKind.Data, (r.Flags & ReportRowFlags.Error) != 0,
                 (r.Flags & (ReportRowFlags.Warning | ReportRowFlags.Unknown | ReportRowFlags.Obsolete)) != 0, r.Entities.ToList(), r.Folio));
-        Status = $"{Label(_list)} : {Rows.Count} ligne(s).";
+        Status = L10n.Format("reportvms.042", Label(_list), Rows.Count);
     }
 
     /// <summary>Double-clic : va au folio / à l'entité de la ligne. Faux si rien n'est dessiné.</summary>
     public bool Open(PreviewRow row)
     {
         bool ok = _main.NavigateToRow(row);
-        if (!ok) Status = "Cette ligne n'a pas de représentation dessinée.";
+        if (!ok) Status = L10n.Get("mvm-reports.001");
         return ok;
     }
 
@@ -206,35 +208,35 @@ public sealed class ExplorerViewModel : ObservableObject
     {
         Plan = null;
         PlanLines.Clear();
-        if (SelectedRows.Count == 0) { Status = "Sélectionnez des lignes à modifier."; return; }
+        if (SelectedRows.Count == 0) { Status = L10n.Get("reportvms.041"); return; }
         var field = (_bulkField ?? "").Trim();
         if (BulkEdit.ReservedAttributes.Any(r => string.Equals(BulkEdit.AttributePrefix + r, field, StringComparison.OrdinalIgnoreCase)))
         {
-            Status = $"Champ réservé « {field} » : le verrou de repère ne s'efface jamais en masse et la référence d'article passe par le champ « article ».";
+            Status = L10n.Format("reportvms.040", field);
             return;
         }
-        if (!BulkEdit.IsField(field)) { Status = $"Champ non éditable : « {field} » (attendu : {string.Join(", ", BulkEdit.Fields)} ou attr.<nom>)."; return; }
+        if (!BulkEdit.IsField(field)) { Status = L10n.Format("reportvms.039", field, string.Join(", ", BulkEdit.Fields)); return; }
         var plan = _main.NavSvc.PlanBulkEdit(SelectedRows.Select(r => r.Primary).Where(i => i != null).Select(i => i!.Value), field, _bulkValue ?? "");
         Plan = plan;
-        PlanLines.Add($"{plan.Changes.Count} modification(s) du champ « {field} » ; {plan.Rejected.Count} ligne(s) refusée(s).");
+        PlanLines.Add(L10n.Format("reportvms.038", plan.Changes.Count, field, plan.Rejected.Count));
         foreach (var c in plan.Changes.Take(50)) PlanLines.Add($"  {_main.SubjectName(c.Entity)} : « {c.Old} » → « {c.New} »");
-        if (plan.Changes.Count > 50) PlanLines.Add($"  … et {plan.Changes.Count - 50} autre(s)");
-        foreach (var r in plan.Rejected) PlanLines.Add($"  Refusé : {_main.SubjectName(r.Entity)} — {ReportTexts.Reason(r.Reason)} {r.Detail}".TrimEnd());
-        foreach (var w in plan.Warnings) PlanLines.Add("  Attention : " + w);
-        Status = plan.IsEmpty ? "Aucune modification à appliquer." : "Plan prêt : vérifiez l'aperçu puis appliquez.";
+        if (plan.Changes.Count > 50) PlanLines.Add(L10n.Format("mvm-power.011", plan.Changes.Count - 50));
+        foreach (var r in plan.Rejected) PlanLines.Add(L10n.Format("reportvms.037", _main.SubjectName(r.Entity), ReportTexts.Reason(r.Reason), r.Detail).TrimEnd());
+        foreach (var w in plan.Warnings) PlanLines.Add(L10n.Get("reportvms.036") + w);
+        Status = plan.IsEmpty ? L10n.Get("reportvms.035") : L10n.Get("reportvms.034");
     }
 
     public void ApplyBulk()
     {
-        if (_plan == null || _plan.IsEmpty) { Status = "Aucun plan à appliquer : calculez d'abord l'aperçu."; return; }
+        if (_plan == null || _plan.IsEmpty) { Status = L10n.Get("reportvms.033"); return; }
         try
         {
             int n = _main.NavSvc.Apply(_plan);
-            _main.Log($"Modification en masse « {_plan.Field} » : {n} entité(s) modifiée(s).");
+            _main.Log(L10n.Format("reportvms.032", _plan.Field, n));
             Plan = null;
             PlanLines.Clear();
             Refresh();
-            Status = $"{n} entité(s) modifiée(s) (une étape d'annulation).";
+            Status = L10n.Format("reportvms.031", n);
         }
         catch (StalePlanException)
         {
@@ -259,19 +261,19 @@ public sealed class GoToViewModel : ObservableObject
     public string Text { get => _text; set => SetProperty(ref _text, value); }
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public ObservableCollection<TargetRow> Results { get; } = new();
-    public string Hint => "Folio : /N ou /N.C — repère, borne X1:5, fil, câble, adresse d'E/S, signal.";
+    public string Hint => L10n.Get("reportvms.030");
 
     public static string KindLabel(NavigationKind k) => k switch
     {
-        NavigationKind.Folio => "Folio", NavigationKind.Device => "Équipement", NavigationKind.Terminal => "Borne", NavigationKind.TerminalStrip => "Bornier", NavigationKind.Wire => "Fil",
-        NavigationKind.Cable => "Câble", NavigationKind.IoPoint => "Entrée/sortie", NavigationKind.OffPage => "Renvoi", NavigationKind.Signal => "Signal", _ => k.ToString(),
+        NavigationKind.Folio => L10n.Get("revisionwindow.006"), NavigationKind.Device => L10n.Get("reportvms.029"), NavigationKind.Terminal => L10n.Get("reportvms.028"), NavigationKind.TerminalStrip => L10n.Get("mvm-electrical.028"), NavigationKind.Wire => L10n.Get("electricalvms.002"),
+        NavigationKind.Cable => L10n.Get("mvm-electrical.027"), NavigationKind.IoPoint => L10n.Get("reportvms.027"), NavigationKind.OffPage => L10n.Get("reportvms.026"), NavigationKind.Signal => L10n.Get("reportvms.025"), _ => k.ToString(),
     };
 
     public void Search()
     {
         Results.Clear();
         foreach (var t in _main.NavSvc.Resolve(_text)) Results.Add(new TargetRow(t, KindLabel(t.Kind), t.Label));
-        Status = string.IsNullOrWhiteSpace(_text) ? "" : Results.Count == 0 ? "Aucun élément trouvé." : $"{Results.Count} élément(s).";
+        Status = string.IsNullOrWhiteSpace(_text) ? "" : Results.Count == 0 ? L10n.Get("reportvms.024") : L10n.Format("reportvms.023", Results.Count);
     }
 
     public bool Open(TargetRow row) => _main.NavigateTo(row.Target);
@@ -279,8 +281,8 @@ public sealed class GoToViewModel : ObservableObject
 
 public sealed record ArticleRow(string Reference, string Designation, string Manufacturer, string Family, string Supplier, string Unit, string Price, string State)
 {
-    public static ArticleRow From(Article a) => new(a.Reference, a.Designation, a.Manufacturer, a.Family, a.Supplier, a.Unit == ArticleUnit.Meter ? "m" : "pièce",
-        a.Price is { } p ? ReportTexts.Money(p) : "", a.Obsolete ? "Obsolète" : "");
+    public static ArticleRow From(Article a) => new(a.Reference, a.Designation, a.Manufacturer, a.Family, a.Supplier, a.Unit == ArticleUnit.Meter ? "m" : L10n.Get("reportvms.022"),
+        a.Price is { } p ? ReportTexts.Money(p) : "", a.Obsolete ? L10n.Get("reportvms.002") : "");
 }
 
 public sealed record ArticleIssueRow(string Kind, string Subject, string Detail);
@@ -329,7 +331,7 @@ public sealed class CatalogViewModel : ObservableObject
         if (cat == null) { Status = ReportTexts.NoCatalog; return; }
         foreach (var a in cat.Search(new ArticleQuery(_text ?? "", _family ?? "", _manufacturer ?? "", _supplier ?? "", _includeObsolete)))
             Articles.Add(ArticleRow.From(a));
-        Status = $"{Articles.Count} article(s) affiché(s) sur {cat.Count} — {_main.ArticleCatalogPath} {(cat.Currency.Length > 0 ? "(" + cat.Currency + ")" : "")}".TrimEnd();
+        Status = L10n.Format("reportvms.021", Articles.Count, cat.Count, _main.ArticleCatalogPath, (cat.Currency.Length > 0 ? "(" + cat.Currency + ")" : "")).TrimEnd();
     }
 
     private ArticleIssueRow Row(ArticleIssue i) => new(ReportTexts.IssueKind(i.Kind), _main.SubjectName(i.Subject), i.Detail);
@@ -339,7 +341,7 @@ public sealed class CatalogViewModel : ObservableObject
         var issues = _main.ArticleSvc.Check();
         Issues.Clear();
         foreach (var i in issues) Issues.Add(Row(i));
-        CheckStatus = issues.Count == 0 ? "Aucun problème d'article." : $"{issues.Count} problème(s) : {issues.Count(i => i.Kind == ArticleIssueKind.ObsoleteArticle)} obsolète(s), {issues.Count(i => i.Kind == ArticleIssueKind.UnknownArticle)} inconnu(s), {issues.Count(i => i.Kind == ArticleIssueKind.ArticleConflict)} conflit(s).";
+        CheckStatus = issues.Count == 0 ? L10n.Get("reportvms.020") : L10n.Format("reportvms.019", issues.Count, issues.Count(i => i.Kind == ArticleIssueKind.ObsoleteArticle), issues.Count(i => i.Kind == ArticleIssueKind.UnknownArticle), issues.Count(i => i.Kind == ArticleIssueKind.ArticleConflict));
     }
 
     public void PlanUpdate()
@@ -350,17 +352,17 @@ public sealed class CatalogViewModel : ObservableObject
         PlanIssues.Clear();
         foreach (var c in plan.Changes) PlanRows.Add(new UpdateRow(_main.SubjectName(c.Entity), c.Old, c.New));
         foreach (var i in plan.Issues) PlanIssues.Add(Row(i));
-        PlanStatus = plan.Changes.Count == 0 ? "Aucune mise à jour à appliquer." : $"{plan.Changes.Count} référence(s) à mettre à jour : vérifiez l'aperçu puis appliquez.";
+        PlanStatus = plan.Changes.Count == 0 ? L10n.Get("reportvms.018") : L10n.Format("reportvms.017", plan.Changes.Count);
     }
 
     /// <summary>Applique le plan affiché (UNE étape d'annulation) ; plan périmé : message « recalculez le plan », rien n'est modifié.</summary>
     public int ApplyUpdate()
     {
-        if (_plan == null) { PlanStatus = "Aucun plan : calculez d'abord l'aperçu."; return 0; }
+        if (_plan == null) { PlanStatus = L10n.Get("reportvms.016"); return 0; }
         try
         {
             int n = _main.ArticleSvc.Apply(_plan);
-            PlanStatus = $"{n} entité(s) mise(s) à jour.";
+            PlanStatus = L10n.Format("reportvms.015", n);
             Plan = null;
             PlanRows.Clear();
             return n;
@@ -379,37 +381,37 @@ public sealed class CatalogViewModel : ObservableObject
     {
         var report = _main.ArticleSvc.LinkChannels();
         Channels.Clear();
-        foreach (var l in report.Links) Channels.Add(new ChannelRow("Lié", _main.SubjectName(l.Symbol), l.Article, l.Channel, "1"));
-        foreach (var f in report.Free) Channels.Add(new ChannelRow("Libre", _main.SubjectName(f.Device), f.Article, f.Channel, f.Count.ToString(CultureInfo.InvariantCulture)));
+        foreach (var l in report.Links) Channels.Add(new ChannelRow(L10n.Get("reportvms.014"), _main.SubjectName(l.Symbol), l.Article, l.Channel, "1"));
+        foreach (var f in report.Free) Channels.Add(new ChannelRow(L10n.Get("reportvms.013"), _main.SubjectName(f.Device), f.Article, f.Channel, f.Count.ToString(CultureInfo.InvariantCulture)));
         foreach (var i in report.Issues) Channels.Add(new ChannelRow(ReportTexts.IssueKind(i.Kind), _main.SubjectName(i.Subject), "", "", i.Detail));
-        ChannelStatus = $"{report.Links.Count} liaison(s), {report.Free.Count} canal(aux) libre(s), {report.Issues.Count} anomalie(s). Lecture seule : le projet n'est pas modifié.";
+        ChannelStatus = L10n.Format("reportvms.012", report.Links.Count, report.Free.Count, report.Issues.Count);
     }
 }
 
 /// <summary>Brouillon d'article (formulaire) : les champs non affichés (caractéristiques, canaux, accessoires, symboles) sont conservés.</summary>
 public sealed class ArticleDraft
 {
-    private static readonly IReadOnlyList<(string, ArticleUnit)> Units = new[] { ("Pièce", ArticleUnit.Piece), ("Mètre", ArticleUnit.Meter) };
-    private static readonly IReadOnlyList<(string, bool)> YesNo = new[] { ("non", false), ("oui", true) };
+    private static IReadOnlyList<(string, ArticleUnit)> Units => new[] { (L10n.Get("reportvms.010"), ArticleUnit.Piece), (L10n.Get("reportvms.011"), ArticleUnit.Meter) };
+    private static IReadOnlyList<(string, bool)> YesNo => new[] { (L10n.Get("x.no"), false), (L10n.Get("x.yes"), true) };
 
-    public string Reference = "", Manufacturer = "", Family = "", Designation = "", Supplier = "", SupplierReference = "", Unit = "Pièce", Price = "", Weight = "", Url = "", Obsolete = "non", Replacement = "";
+    public string Reference = "", Manufacturer = "", Family = "", Designation = "", Supplier = "", SupplierReference = "", Unit = L10n.Get("reportvms.010"), Price = "", Weight = "", Url = "", Obsolete = L10n.Get("x.no"), Replacement = "";
 
     public static ArticleDraft From(Article? a) => a == null ? new ArticleDraft() : new ArticleDraft
     {
         Reference = a.Reference, Manufacturer = a.Manufacturer, Family = a.Family, Designation = a.Designation, Supplier = a.Supplier, SupplierReference = a.SupplierReference,
         Unit = FormParse.TextOf(a.Unit, Units), Price = a.Price is { } p ? p.ToString(CultureInfo.InvariantCulture) : "", Weight = a.Weight is { } w ? FormParse.Num(w) : "",
-        Url = a.DatasheetUrl, Obsolete = a.Obsolete ? "oui" : "non", Replacement = a.Replacement,
+        Url = a.DatasheetUrl, Obsolete = a.Obsolete ? L10n.Get("x.yes") : L10n.Get("x.no"), Replacement = a.Replacement,
     };
 
     public IReadOnlyList<FormField> Fields => new[]
     {
-        new FormField("Référence", () => Reference, v => Reference = v), new FormField("Fabricant", () => Manufacturer, v => Manufacturer = v),
-        new FormField("Famille", () => Family, v => Family = v), new FormField("Désignation", () => Designation, v => Designation = v),
-        new FormField("Fournisseur", () => Supplier, v => Supplier = v), new FormField("Réf. fournisseur", () => SupplierReference, v => SupplierReference = v),
-        new FormField("Unité", () => Unit, v => Unit = v, Units.Select(u => u.Item1).ToList()),
-        new FormField("Prix unitaire (vide = inconnu)", () => Price, v => Price = v), new FormField("Poids (kg, vide = inconnu)", () => Weight, v => Weight = v),
-        new FormField("Fiche technique (URL http/https)", () => Url, v => Url = v),
-        new FormField("Obsolète", () => Obsolete, v => Obsolete = v, YesNo.Select(u => u.Item1).ToList()), new FormField("Remplacement (référence)", () => Replacement, v => Replacement = v),
+        new FormField(L10n.Get("reportwindows.024"), () => Reference, v => Reference = v), new FormField(L10n.Get("reportwindows.022"), () => Manufacturer, v => Manufacturer = v),
+        new FormField(L10n.Get("reportwindows.021"), () => Family, v => Family = v), new FormField(L10n.Get("reportwindows.023"), () => Designation, v => Designation = v),
+        new FormField(L10n.Get("reportwindows.020"), () => Supplier, v => Supplier = v), new FormField(L10n.Get("reportvms.009"), () => SupplierReference, v => SupplierReference = v),
+        new FormField(L10n.Get("reportwindows.019"), () => Unit, v => Unit = v, Units.Select(u => u.Item1).ToList()),
+        new FormField(L10n.Get("reportvms.008"), () => Price, v => Price = v), new FormField(L10n.Get("reportvms.007"), () => Weight, v => Weight = v),
+        new FormField(L10n.Get("reportvms.006"), () => Url, v => Url = v),
+        new FormField(L10n.Get("reportvms.002"), () => Obsolete, v => Obsolete = v, YesNo.Select(u => u.Item1).ToList()), new FormField(L10n.Get("reportvms.005"), () => Replacement, v => Replacement = v),
     };
 
     /// <summary>Article résultant ; saisie ou article invalide → <see cref="ArgumentException"/> (message en français).</summary>
@@ -418,16 +420,16 @@ public sealed class ArticleDraft
         decimal? price = null;
         if (!string.IsNullOrWhiteSpace(Price))
         {
-            if (!decimal.TryParse(Price.Trim().Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var p)) throw new ArgumentException($"« Prix » : nombre invalide (« {Price} »)");
+            if (!decimal.TryParse(Price.Trim().Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var p)) throw new ArgumentException(L10n.Format("reportvms.004", Price));
             price = p;
         }
         var a = (@base ?? new Article { Reference = Reference }) with
         {
             Reference = Reference.Trim(), Manufacturer = Manufacturer.Trim(), Family = Family.Trim(), Designation = Designation.Trim(), Supplier = Supplier.Trim(),
-            SupplierReference = SupplierReference.Trim(), Unit = FormParse.Choice("Unité", Unit, Units), Price = price, Weight = FormParse.OptionalNumber("Poids", Weight),
-            DatasheetUrl = Url.Trim(), Obsolete = FormParse.Choice("Obsolète", Obsolete, YesNo), Replacement = Replacement.Trim(),
+            SupplierReference = SupplierReference.Trim(), Unit = FormParse.Choice(L10n.Get("reportwindows.019"), Unit, Units), Price = price, Weight = FormParse.OptionalNumber(L10n.Get("reportvms.003"), Weight),
+            DatasheetUrl = Url.Trim(), Obsolete = FormParse.Choice(L10n.Get("reportvms.002"), Obsolete, YesNo), Replacement = Replacement.Trim(),
         };
-        if (ArticleValidator.Error(a) is { } e) throw new ArgumentException($"Article invalide : {e}");
+        if (ArticleValidator.Error(a) is { } e) throw new ArgumentException(L10n.Format("reportvms.001", e));
         return a;
     }
 }

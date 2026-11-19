@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using VoltCAD.Application;
 using VoltCAD.Application.Cables;
@@ -24,8 +25,8 @@ public sealed record AssignSymbolsArgs(IReadOnlyList<EntityId> Targets, IReadOnl
 /// <summary>Borniers, câbles, automates (F-06, F-07) : commandes du registre, arbres, anomalies, liste de raccordement. Rapports recalculés à la demande.</summary>
 public sealed partial class MainViewModel
 {
-    private string _electricalSummary = "Câblage (0)";
-    private string _connectionSummary = "Raccordement (0)";
+    private string _electricalSummary = Text.Get("mvm-electrical.053");
+    private string _connectionSummary = Text.Get("mvm-electrical.054");
 
     public TerminalService TerminalSvc { get; private set; } = null!;
     public CableService CableSvc { get; private set; } = null!;
@@ -54,7 +55,7 @@ public sealed partial class MainViewModel
         if (!Directory.Exists(dir)) return;
         var lib = VoltCAD.Infrastructure.Plc.PlcTemplateLibrary.Load(dir);
         foreach (var f in lib.Files) PlcTemplates.Add(f);
-        foreach (var e in lib.Errors) Log($"Modèle d'automate refusé ({e.File}) : {e.Message}");
+        foreach (var e in lib.Errors) Log(Text.Format("mvm-electrical.055", e.File, e.Message));
     }
 
     private void CreateElectricalServices()
@@ -67,8 +68,8 @@ public sealed partial class MainViewModel
         SelectedLogical = null;
         ConnectionRows.Clear();
         ElectricalIssues.Clear();
-        ConnectionSummary = "Raccordement (0)";
-        ElectricalIssueSummary = "Câblage (0)";
+        ConnectionSummary = Text.Get("mvm-electrical.054");
+        ElectricalIssueSummary = Text.Get("mvm-electrical.053");
     }
 
     private void RegisterElectricalCommands()
@@ -80,7 +81,7 @@ public sealed partial class MainViewModel
         Reg("terminal.number.auto", "Numéroter les bornes automatiquement", B, "F-06", null, p => RunTagging(() =>
         {
             int n = TerminalSvc.AutoNumber(p is true);
-            Log(n > 0 ? $"Bornes numérotées : {n} changement(s)." : "Bornes : aucun changement.");
+            Log(n > 0 ? Text.Format("mvm-electrical.052", n) : Text.Get("mvm-electrical.051"));
             ShowIssues(ElectricalIssueRow.TerminalOrigin, TerminalIssueRows(TerminalSvc.Check()));
         }), _ => TerminalSvc.Strips.Any());
         Reg("terminal.bridge", "Ponter les bornes…", B, "F-06", null, Bridge, _ => TerminalSvc.Strips.Any());
@@ -99,7 +100,7 @@ public sealed partial class MainViewModel
         Reg("plc.address.auto", "Adresser les E/S automatiquement", A, "F-07", null, _ => RunTagging(() =>
         {
             int n = PlcSvc.AutoAddress();
-            Log(n > 0 ? $"E/S adressées : {n} changement(s)." : "E/S : aucun changement.");
+            Log(n > 0 ? Text.Format("mvm-electrical.050", n) : Text.Get("mvm-electrical.049"));
             ShowIssues(ElectricalIssueRow.PlcOrigin, PlcIssueRows(PlcSvc.Check()));
         }), _ => PlcSvc.Plcs.Any());
         Reg("plc.assign-symbols", "Affecter les voies aux symboles sélectionnés", A, "F-07", null, AssignPoints, _ => PlcSvc.Plcs.Any());
@@ -143,7 +144,7 @@ public sealed partial class MainViewModel
         var args = p as NewStripArgs;
         if (args == null)
         {
-            var tag = p as string ?? Ui.PromptText("Nouveau bornier", "Repère du bornier (ex. X1) :");
+            var tag = p as string ?? Ui.PromptText(Text.Get("mvm-electrical.048"), Text.Get("mvm-electrical.047"));
             if (string.IsNullOrWhiteSpace(tag)) return;
             args = new NewStripArgs(tag);
         }
@@ -151,15 +152,15 @@ public sealed partial class MainViewModel
         RunTagging(() =>
         {
             var s = TerminalSvc.CreateStrip(args.Tag, args.Kind, args.FirstNumber);
-            Log($"Bornier {s.Tag} créé.");
+            Log(Text.Format("mvm-electrical.046", s.Tag));
             SelectLogical(s.Id);
         });
     }
 
     private void DeleteStrip()
     {
-        var id = StripFor(null) ?? throw new InvalidOperationException("sélectionnez un bornier");
-        if (!Ui.AskYesNo($"Supprimer le bornier « {Doc.Get<TerminalStrip>(id)!.Tag} » et ses bornes ?", warning: true)) return;
+        var id = StripFor(null) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.031"));
+        if (!Ui.AskYesNo(Text.Format("mvm-electrical.045", Doc.Get<TerminalStrip>(id)!.Tag), warning: true)) return;
         TerminalSvc.RemoveStrip(id);
         SelectLogical(null);
     }
@@ -169,15 +170,15 @@ public sealed partial class MainViewModel
         var args = p as AddTerminalsArgs;
         if (args == null)
         {
-            var text = p as string ?? Ui.PromptText("Ajouter des bornes", "Nombre de bornes :", "1");
-            if (!int.TryParse(text?.Trim(), out var n)) { if (!string.IsNullOrWhiteSpace(text)) Ui.Warn("Nombre de bornes invalide."); return; }
+            var text = p as string ?? Ui.PromptText(Text.Get("mvm-electrical.044"), Text.Get("mvm-electrical.043"), "1");
+            if (!int.TryParse(text?.Trim(), out var n)) { if (!string.IsNullOrWhiteSpace(text)) Ui.Warn(Text.Get("mvm-electrical.042")); return; }
             args = new AddTerminalsArgs(n);
         }
         RunTagging(() =>
         {
-            var strip = args.Strip ?? StripFor(null) ?? throw new InvalidOperationException("sélectionnez un bornier");
+            var strip = args.Strip ?? StripFor(null) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.031"));
             var added = TerminalSvc.AddTerminals(strip, args.Count, args.Kind, args.Levels, args.Reserved);
-            Log($"{added.Count} borne(s) ajoutée(s) au bornier {Doc.Get<TerminalStrip>(strip)!.Tag}.");
+            Log(Text.Format("mvm-electrical.041", added.Count, Doc.Get<TerminalStrip>(strip)!.Tag));
         });
     }
 
@@ -189,16 +190,16 @@ public sealed partial class MainViewModel
             if (p is BridgeArgs a) args = a;
             else
             {
-                if (SelectedLogical is not { } sel || Doc.Get<Terminal>(sel) is not { } t) throw new InvalidOperationException("sélectionnez la première borne du pont");
+                if (SelectedLogical is not { } sel || Doc.Get<Terminal>(sel) is not { } t) throw new InvalidOperationException(Text.Get("mvm-electrical.040"));
                 var order = TerminalNumbering.Ordered(Doc.Entities.ToList(), t.StripId);
                 int i = order.ToList().FindIndex(x => x.Id == t.Id);
-                if (i < 0 || i + 1 >= order.Count) throw new InvalidOperationException("il n'y a pas de borne suivante à ponter");
-                var label = p as string ?? Ui.PromptText("Ponter les bornes", "Repère du pont (la borne et la suivante seront reliées) :", "P1");
+                if (i < 0 || i + 1 >= order.Count) throw new InvalidOperationException(Text.Get("mvm-electrical.039"));
+                var label = p as string ?? Ui.PromptText(Text.Get("mvm-electrical.038"), Text.Get("mvm-electrical.037"), "P1");
                 if (string.IsNullOrWhiteSpace(label)) return;
                 args = new BridgeArgs(new[] { t.Id, order[i + 1].Id }, label);
             }
             TerminalSvc.SetBridge(args.Terminals.ToList(), args.Label, args.Level);
-            Log(string.IsNullOrWhiteSpace(args.Label) ? "Pont retiré." : $"Pont {args.Label.Trim()} posé sur {args.Terminals.Count} bornes.");
+            Log(string.IsNullOrWhiteSpace(args.Label) ? Text.Get("mvm-electrical.036") : Text.Format("mvm-electrical.035", args.Label.Trim(), args.Terminals.Count));
         });
     }
 
@@ -207,13 +208,13 @@ public sealed partial class MainViewModel
         var args = p as AssignSymbolsArgs;
         if (args == null)
         {
-            if (SelectedLogical is not { } sel || Doc.Get<Terminal>(sel) is not { } t) throw new InvalidOperationException("sélectionnez la première borne à lier");
+            if (SelectedLogical is not { } sel || Doc.Get<Terminal>(sel) is not { } t) throw new InvalidOperationException(Text.Get("mvm-electrical.034"));
             var order = TerminalNumbering.Ordered(Doc.Entities.ToList(), t.StripId).ToList();
             var targets = order.Skip(order.FindIndex(x => x.Id == t.Id)).Select(x => x.Id).ToList();
             args = new AssignSymbolsArgs(targets, SelectedSymbolsByPosition());
         }
-        if (args.Symbols.Count == 0) throw new InvalidOperationException("sélectionnez des symboles de bornes dans le folio");
-        Log($"{TerminalSvc.LinkSymbols(args.Targets, args.Symbols)} borne(s) liée(s) au dessin.");
+        if (args.Symbols.Count == 0) throw new InvalidOperationException(Text.Get("mvm-electrical.033"));
+        Log(Text.Format("mvm-electrical.032", TerminalSvc.LinkSymbols(args.Targets, args.Symbols)));
     });
 
     private List<EntityId> SelectedSymbolsByPosition() =>
@@ -221,22 +222,22 @@ public sealed partial class MainViewModel
 
     private void GenerateStrip(object? p) => RunTagging(() =>
     {
-        var id = StripFor(p) ?? throw new InvalidOperationException("sélectionnez un bornier");
+        var id = StripFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.031"));
         int n = TerminalSvc.GenerateFolios(id);
-        Log(n > 0 ? $"Folio de bornier {Doc.Get<TerminalStrip>(id)!.Tag} généré : {n} changement(s). Les retouches manuelles d'objets générés sont perdues à la régénération." : "Folio de bornier déjà à jour.");
+        Log(n > 0 ? Text.Format("mvm-electrical.030", Doc.Get<TerminalStrip>(id)!.Tag, n) : Text.Get("mvm-electrical.029"));
     });
 
     private void ShowConnections()
     {
         var report = TerminalSvc.BuildReport();
         ConnectionRows.Clear();
-        foreach (var l in report.Strips) foreach (var r in l.Rows) ConnectionRows.Add(ConnectionTableRow.Of("Bornier", l.Title, r));
-        foreach (var l in report.Cables) foreach (var r in l.Rows) ConnectionRows.Add(ConnectionTableRow.Of("Câble", l.Title, r));
-        foreach (var l in report.Components) foreach (var r in l.Rows) ConnectionRows.Add(ConnectionTableRow.Of("Composant", l.Title, r));
-        ConnectionSummary = $"Raccordement ({ConnectionRows.Count})";
+        foreach (var l in report.Strips) foreach (var r in l.Rows) ConnectionRows.Add(ConnectionTableRow.Of(Text.Get("mvm-electrical.028"), l.Title, r));
+        foreach (var l in report.Cables) foreach (var r in l.Rows) ConnectionRows.Add(ConnectionTableRow.Of(Text.Get("mvm-electrical.027"), l.Title, r));
+        foreach (var l in report.Components) foreach (var r in l.Rows) ConnectionRows.Add(ConnectionTableRow.Of(Text.Get("mvm-electrical.026"), l.Title, r));
+        ConnectionSummary = Text.Format("mvm-electrical.025", ConnectionRows.Count);
         var issues = TerminalSvc.Check().Concat(report.Issues).Distinct().ToList();
         ShowIssues(ElectricalIssueRow.TerminalOrigin, TerminalIssueRows(issues));
-        Log($"Liste de raccordement : {ConnectionRows.Count} ligne(s).");
+        Log(Text.Format("mvm-electrical.024", ConnectionRows.Count));
         ResultsTabRequested?.Invoke(3);
     }
 
@@ -247,23 +248,23 @@ public sealed partial class MainViewModel
         var args = p as NewCableArgs ?? (p as CableSpec is { } known ? new NewCableArgs(known) : null);
         if (args == null)
         {
-            var text = p as string ?? Ui.PromptText("Nouveau câble", "Repère et désignation (ex. W1 4G2,5) :");
+            var text = p as string ?? Ui.PromptText(Text.Get("mvm-electrical.023"), Text.Get("mvm-electrical.022"));
             if (string.IsNullOrWhiteSpace(text)) return;
-            if (!CableSpec.TryParse(text, out var spec)) { Ui.Warn("Désignation illisible : attendu « repère nG section », ex. W1 4G2,5."); return; }
+            if (!CableSpec.TryParse(text, out var spec)) { Ui.Warn(Text.Get("mvm-electrical.021")); return; }
             args = new NewCableArgs(spec);
         }
         RunTagging(() =>
         {
             var c = CableSvc.Create(args.Spec, args.Type, args.From, args.To);
-            Log($"Câble {c.Tag} {CableCheck.Designation(c)} créé.");
+            Log(Text.Format("mvm-electrical.020", c.Tag, CableCheck.Designation(c)));
             SelectLogical(c.Id);
         });
     }
 
     private void DeleteCable()
     {
-        var id = CableFor(null) ?? throw new InvalidOperationException("sélectionnez un câble");
-        if (!Ui.AskYesNo($"Supprimer le câble « {Doc.Get<Cable>(id)!.Tag} » et ses âmes ?", warning: true)) return;
+        var id = CableFor(null) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.018"));
+        if (!Ui.AskYesNo(Text.Format("mvm-electrical.019", Doc.Get<Cable>(id)!.Tag), warning: true)) return;
         CableSvc.Remove(id);
         SelectLogical(null);
     }
@@ -273,20 +274,20 @@ public sealed partial class MainViewModel
         var args = p as AssignCoresArgs;
         if (args == null)
         {
-            var cable = CableFor(null) ?? throw new InvalidOperationException("sélectionnez un câble");
+            var cable = CableFor(null) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.018"));
             var wires = ActiveFolio == null ? new List<EntityId>() : ActiveFolio.Selection.Ids.Select(i => Doc.Get<Wire>(i)).Where(w => w != null)
                 .OrderBy(w => w!.Points[0].Y).ThenBy(w => w!.Points[0].X).ThenBy(w => w!.Id.Value).Select(w => w!.Id).ToList();
             args = new AssignCoresArgs(cable, wires);
         }
-        if (args.Wires.Count == 0) throw new InvalidOperationException("sélectionnez des fils dans le folio");
-        Log($"{CableSvc.AssignWires(args.Cable, args.Wires)} âme(s) affectée(s) aux fils.");
+        if (args.Wires.Count == 0) throw new InvalidOperationException(Text.Get("mvm-electrical.017"));
+        Log(Text.Format("mvm-electrical.016", CableSvc.AssignWires(args.Cable, args.Wires)));
     });
 
     private void CheckCables()
     {
         var issues = CableSvc.Check();
         ShowIssues(ElectricalIssueRow.CableOrigin, issues.Select(i => ElectricalIssueRow.From(ElectricalIssueRow.CableOrigin, i.Kind.ToString(), i.Subject, i.Detail, Doc)));
-        Log(issues.Count == 0 ? "Contrôle des câbles : aucune anomalie." : $"Contrôle des câbles : {issues.Count} anomalie(s).");
+        Log(issues.Count == 0 ? Text.Get("mvm-electrical.015") : Text.Format("mvm-electrical.014", issues.Count));
         ResultsTabRequested?.Invoke(2);
     }
 
@@ -294,21 +295,21 @@ public sealed partial class MainViewModel
 
     private void NewPlc(object? p)
     {
-        var tag = p as string ?? Ui.PromptText("Nouvel automate", "Repère de l'automate (ex. A1) :");
+        var tag = p as string ?? Ui.PromptText(Text.Get("mvm-electrical.013"), Text.Get("mvm-electrical.012"));
         if (string.IsNullOrWhiteSpace(tag)) return;
         RunTagging(() =>
         {
-            var file = PlcTemplates.Files.FirstOrDefault() ?? throw new InvalidOperationException("aucun modèle d'automate disponible");
+            var file = PlcTemplates.Files.FirstOrDefault() ?? throw new InvalidOperationException(Text.Get("mvm-electrical.011"));
             var plc = PlcSvc.CreatePlc(tag, file);
-            Log($"Automate {plc.Tag} créé ({plc.Family}).");
+            Log(Text.Format("mvm-electrical.010", plc.Tag, plc.Family));
             SelectLogical(plc.Id);
         });
     }
 
     private void DeletePlc()
     {
-        var id = PlcFor(null) ?? throw new InvalidOperationException("sélectionnez un automate");
-        if (!Ui.AskYesNo($"Supprimer l'automate « {Doc.Get<PlcDevice>(id)!.Tag} », ses cartes et ses voies ?", warning: true)) return;
+        var id = PlcFor(null) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.004"));
+        if (!Ui.AskYesNo(Text.Format("mvm-electrical.009", Doc.Get<PlcDevice>(id)!.Tag), warning: true)) return;
         PlcSvc.RemovePlc(id);
         SelectLogical(null);
     }
@@ -318,7 +319,7 @@ public sealed partial class MainViewModel
         var w = new PlcIoWizard(PlcSvc, Doc, Catalog) { ExistingPlc = PlcFor(null) is { } e && SelectedLogical != null ? e : null };
         if (!Ui.RunPlcWizard(w)) return;
         var plc = w.Apply();
-        Log($"Automate {plc.Tag} : {w.Cards.Sum(c => c.Count)} carte(s) ajoutée(s) et adressée(s).");
+        Log(Text.Format("mvm-electrical.008", plc.Tag, w.Cards.Sum(c => c.Count)));
         SelectLogical(plc.Id);
     }
 
@@ -327,20 +328,20 @@ public sealed partial class MainViewModel
         var args = p as AssignSymbolsArgs;
         if (args == null)
         {
-            if (SelectedLogical is not { } sel || Doc.Get<IoPoint>(sel) is not { } pt) throw new InvalidOperationException("sélectionnez la première voie à affecter");
+            if (SelectedLogical is not { } sel || Doc.Get<IoPoint>(sel) is not { } pt) throw new InvalidOperationException(Text.Get("mvm-electrical.007"));
             var same = PlcSvc.PointsOf(pt.ModuleId).Where(x => x.Type == pt.Type).ToList();
             args = new AssignSymbolsArgs(same.Skip(same.FindIndex(x => x.Id == pt.Id)).Select(x => x.Id).ToList(), SelectedSymbolsByPosition());
         }
-        if (args.Symbols.Count == 0) throw new InvalidOperationException("sélectionnez des symboles de voies dans le folio");
-        Log($"{PlcSvc.AssignSymbols(args.Targets, args.Symbols)} voie(s) affectée(s) à des symboles.");
+        if (args.Symbols.Count == 0) throw new InvalidOperationException(Text.Get("mvm-electrical.006"));
+        Log(Text.Format("mvm-electrical.005", PlcSvc.AssignSymbols(args.Targets, args.Symbols)));
     });
 
     private void GeneratePlc(object? p) => RunTagging(() =>
     {
-        var id = PlcFor(p) ?? throw new InvalidOperationException("sélectionnez un automate");
+        var id = PlcFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.004"));
         int n = PlcSvc.GenerateFolios(id);
         ShowIssues(ElectricalIssueRow.PlcOrigin, PlcIssueRows(PlcSvc.Check()));
-        Log(n > 0 ? $"Folios d'E/S de {Doc.Get<PlcDevice>(id)!.Tag} générés : {n} changement(s). Les retouches manuelles d'objets générés sont perdues à la régénération." : "Folios d'E/S déjà à jour.");
+        Log(n > 0 ? Text.Format("mvm-electrical.003", Doc.Get<PlcDevice>(id)!.Tag, n) : Text.Get("mvm-electrical.002"));
     });
 
     // ---------- anomalies ----------
@@ -357,7 +358,7 @@ public sealed partial class MainViewModel
         var keep = ElectricalIssues.Where(r => r.Origin != origin).ToList();
         ElectricalIssues.Clear();
         foreach (var r in keep.Concat(rows)) ElectricalIssues.Add(r);
-        ElectricalIssueSummary = $"Câblage ({ElectricalIssues.Count})";
+        ElectricalIssueSummary = Text.Format("mvm-electrical.001", ElectricalIssues.Count);
     }
 
     /// <summary>Navigation depuis le panneau Résultats : entité dessinée si l'objet l'est, sinon sélection de l'objet logique. Faux si l'objet n'existe plus.</summary>

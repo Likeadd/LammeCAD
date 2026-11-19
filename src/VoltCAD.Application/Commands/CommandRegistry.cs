@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using VoltCAD.Application.Localization;
 
 namespace VoltCAD.Application.Commands;
 
@@ -31,6 +33,13 @@ public sealed class CommandRegistry
             throw new InvalidOperationException($"commande déjà enregistrée : {def.Id}");
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    /// <summary>Titre localisé (clé <c>cmd.id</c>) ; repli sur le titre français du registre. Culture : <see cref="Text.Current"/> par défaut.</summary>
+    public string Title(string id, CultureInfo? culture = null) =>
+        _cmds.TryGetValue(id, out var e) ? Text.CommandTitle(id, e.Def.Title, culture) : id;
+
+    /// <summary>Nom localisé du menu d'une commande (clé <c>menu.nom</c>).</summary>
+    public string MenuTitle(string menu, CultureInfo? culture = null) => Text.Menu(menu, culture);
 
     public CommandDef? Find(string id) => _cmds.TryGetValue(id, out var e) ? e.Def : null;
 
@@ -103,14 +112,15 @@ public sealed class CommandRegistry
     // ---------- palette de commandes (Ctrl+Maj+P) ----------
 
     /// <summary>Recherche floue : tous les mots saisis doivent apparaître dans le titre, le menu ou l'identifiant.</summary>
-    public IReadOnlyList<CommandDef> Search(string query, int max = 30)
+    public IReadOnlyList<CommandDef> Search(string query, int max = 30, CultureInfo? culture = null)
     {
+        var c = culture ?? Text.Current;
         var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         IEnumerable<CommandDef> src = _cmds.Values.Select(e => e.Def);
         if (words.Length > 0)
-            src = src.Where(d => words.All(w => d.Title.Contains(w, StringComparison.CurrentCultureIgnoreCase)
-                || d.Id.Contains(w, StringComparison.OrdinalIgnoreCase) || d.Menu.Contains(w, StringComparison.CurrentCultureIgnoreCase)));
-        return src.OrderBy(d => words.Length > 0 && d.Title.StartsWith(words[0], StringComparison.CurrentCultureIgnoreCase) ? 0 : 1)
-                  .ThenBy(d => d.Title, StringComparer.CurrentCulture).Take(max).ToList();
+            src = src.Where(d => words.All(w => c.CompareInfo.IndexOf(Title(d.Id, c), w, CompareOptions.IgnoreCase) >= 0
+                || d.Id.Contains(w, StringComparison.OrdinalIgnoreCase) || c.CompareInfo.IndexOf(MenuTitle(d.Menu, c), w, CompareOptions.IgnoreCase) >= 0));
+        return src.OrderBy(d => words.Length > 0 && c.CompareInfo.IsPrefix(Title(d.Id, c), words[0], CompareOptions.IgnoreCase) ? 0 : 1)
+                  .ThenBy(d => Title(d.Id, c), StringComparer.Create(c, false)).Take(max).ToList();
     }
 }

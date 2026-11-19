@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json;
+using VoltCAD.Application.Localization;
 using VoltCAD.Infrastructure.Settings;
 
 namespace VoltCAD.UI;
@@ -9,6 +11,14 @@ public sealed class UiSettings
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public bool DarkTheme { get; set; }
+
+    /// <summary>Langue choisie (<c>fr</c> ou <c>en</c>) ; nulle tant que l'utilisateur n'a pas choisi (défaut : culture du système).</summary>
+    public string? Language { get; set; }
+
+    /// <summary>Langue effective : valeur enregistrée si fr/en, français si inconnue, culture système si absente.</summary>
+    public string EffectiveLanguage(CultureInfo? system = null) =>
+        Language == null ? Text.DefaultLanguage(system ?? CultureInfo.InstalledUICulture)
+        : Text.Languages.Contains(Language, StringComparer.OrdinalIgnoreCase) ? Language.ToLowerInvariant() : "fr";
 
     public static string FilePath(string? directory = null) => Path.Combine(directory ?? AppSettings.DefaultDirectory, "ui.json");
 

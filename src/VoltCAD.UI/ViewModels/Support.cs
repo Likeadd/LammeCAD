@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
 using System.Windows.Shell;
@@ -101,7 +102,7 @@ public static class WindowsIntegration
             jl.JumpItems.Add(new JumpTask
             {
                 Title = Path.GetFileName(p), Description = p, Arguments = $"\"{p}\"", ApplicationPath = exe,
-                IconResourcePath = exe, CustomCategory = "Projets récents",
+                IconResourcePath = exe, CustomCategory = Text.Get("mainwindowxaml.006"),
             });
         JumpList.SetJumpList(System.Windows.Application.Current, jl);
         jl.Apply();

@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Text.Json;
 using VoltCAD.Application.Commands;
 using VoltCAD.Application.Documents;
@@ -62,6 +63,7 @@ public sealed partial class MainViewModel
 
         Reg("tools.command-palette", "Palette de commandes…", T, "F-17", "Ctrl+Shift+P", _ => OpenPalette());
         Reg("env.shortcuts.config", "Configurer les raccourcis…", T, "F-21", null, _ => Ui.ShowShortcutsEditor(this));
+        Reg("env.language.set", "Langue de l'interface…", T, "F-21", null, p => SetLanguage(p as string));
         Reg("tools.shortcuts.import", "Importer un profil de raccourcis…", T, "F-21", null, _ => ImportShortcuts());
         Reg("tools.shortcuts.export", "Exporter le profil de raccourcis…", T, "F-21", null, _ => ExportShortcuts());
         Reg("tools.register-file-association", "Associer les fichiers .vcad à VoltCAD", T, "F-01", null, _ => RegisterAssociation(), sep: true);
@@ -70,7 +72,7 @@ public sealed partial class MainViewModel
         Reg("window.folio.previous", "Folio précédent", W, "F-17", "Ctrl+PageUp", _ => CycleFolio(-1), p => Folios.Count > 1);
 
         Reg("help.about", "À propos de VoltCAD", H, "F-17", null,
-            _ => Ui.Info("VoltCAD 0.1.0\nCAO électrique — symboles IEC 60617 / ANSI / JIC recréés."));
+            _ => Ui.Info(Text.Get("mvm-commands.037")));
     }
 
     // ---------- outils ----------
@@ -84,7 +86,7 @@ public sealed partial class MainViewModel
         "draw.polyline" => new PolylineTool(f.Context),
         "draw.text" => new TextTool(f.Context),
         "draw.wire" => new WireTool(f.Context),
-        "symbol.insert" => new InsertSymbolTool(f.Context, key ?? throw new ArgumentException("clé de symbole requise")),
+        "symbol.insert" => new InsertSymbolTool(f.Context, key ?? throw new ArgumentException(Text.Get("mvm-commands.036"))),
         _ => new SelectTool(f.Context),
     };
 
@@ -98,13 +100,26 @@ public sealed partial class MainViewModel
         else ShowLibraryRequested?.Invoke();
     }
 
+    /// <summary>Choix de la langue d'interface (fr|en) : enregistré dans <see cref="UiSettings"/>, appliqué au prochain démarrage.</summary>
+    public void SetLanguage(string? language)
+    {
+        language ??= Ui.PromptText(Text.Get("x.language.title"), Text.Get("x.language.prompt"), UiPrefs.EffectiveLanguage());
+        if (language == null) return;
+        language = language.Trim().ToLowerInvariant();
+        if (!Text.Languages.Contains(language)) { Log(Text.Format("x.language.invalid", language)); return; }
+        UiPrefs.Language = language;
+        try { UiPrefs.Save(_opt.UiSettingsDirectory); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.035") + ex.Message); return; }
+        Log(Text.Format("x.language.saved", language));
+    }
+
     private void ToggleTheme()
     {
         _dark = !_dark;
         Options.Theme = _dark ? Theme.Dark : Theme.Light;
         UiPrefs.DarkTheme = _dark;
         try { UiPrefs.Save(_opt.UiSettingsDirectory); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Thème non enregistré : " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.035") + ex.Message); }
         OnPropertyChanged(nameof(IsDark));
         ThemeChanged?.Invoke();
         foreach (var f in Folios) f.RaiseRedraw();
@@ -137,7 +152,7 @@ public sealed partial class MainViewModel
     {
         var ids = ActiveFolio!.Selection.Ids.ToList();
         var layoutIds = ids.Where(i => Doc.Get(i) is LayoutItem or LayoutDimension).ToList();   // éléments d'implantation : liens vers un rail supprimé remis à nul
-        using var tx = Doc.Begin("Supprimer");
+        using var tx = Doc.Begin(Text.Get("reportwindows.026"));
         if (layoutIds.Count > 0) LayoutCmds.DeleteItems(layoutIds);
         foreach (var id in ids.Except(layoutIds))
             if (Doc.Contains(id)) tx.Remove(id);
@@ -147,8 +162,8 @@ public sealed partial class MainViewModel
     private void AddFolio()
     {
         int n = Doc.Folios.Select(f => f.Number).DefaultIfEmpty(0).Max() + 1;
-        using var tx = Doc.Begin("Nouveau folio");
-        tx.Add(new Folio { Id = EntityId.New(), Name = $"Folio {n}", Number = n });
+        using var tx = Doc.Begin(Text.Get("mvm-commands.034"));
+        tx.Add(new Folio { Id = EntityId.New(), Name = Text.Format("mvm-commands.033", n), Number = n });
         tx.Commit();
     }
 
@@ -156,9 +171,9 @@ public sealed partial class MainViewModel
     {
         var f = Doc.Get<Folio>(ActiveFolio!.FolioId);
         if (f == null) return;
-        var name = Ui.PromptText("Renommer le folio", "Nom du folio :", f.Name);
+        var name = Ui.PromptText(Text.Get("mvm-commands.031"), Text.Get("mvm-commands.032"), f.Name);
         if (string.IsNullOrWhiteSpace(name) || name == f.Name) return;
-        using var tx = Doc.Begin("Renommer le folio");
+        using var tx = Doc.Begin(Text.Get("mvm-commands.031"));
         tx.Update(f with { Name = name.Trim() });
         tx.Commit();
     }
@@ -168,15 +183,15 @@ public sealed partial class MainViewModel
         var f = Doc.Get<Folio>(ActiveFolio!.FolioId);
         if (f == null) return;
         int n = Doc.EntitiesOf(f.Id).Count();
-        if (!Ui.AskYesNo($"Supprimer le folio « {f.Name} » et ses {n} objet(s) ?", warning: true)) return;
-        using var tx = Doc.Begin("Supprimer le folio");
+        if (!Ui.AskYesNo(Text.Format("mvm-commands.030", f.Name, n), warning: true)) return;
+        using var tx = Doc.Begin(Text.Get("mvm-commands.029"));
         tx.RemoveCascade(f.Id);
         tx.Commit();
     }
 
     private void RenumberFolios()
     {
-        using var tx = Doc.Begin("Renuméroter les folios");
+        using var tx = Doc.Begin(Text.Get("mvm-commands.028"));
         int i = 1;
         foreach (var f in Doc.Folios.ToList())
         {
@@ -192,7 +207,7 @@ public sealed partial class MainViewModel
     public bool ConfirmDiscard()
     {
         if (!IsModified) return true;
-        return Ui.AskYesNoCancel("Enregistrer les modifications du projet ?") switch
+        return Ui.AskYesNoCancel(Text.Get("mvm-commands.027")) switch
         {
             null => false,
             true => Save(),
@@ -204,21 +219,21 @@ public sealed partial class MainViewModel
     {
         if (!ConfirmDiscard()) return;
         _autosave.Discard(_path);
-        SetDocument(ProjectDocument.CreateNew("Nouveau projet"), null, null, false);
+        SetDocument(ProjectDocument.CreateNew(Text.Get("mvm-commands.026")), null, null, false);
     }
 
     public void Open(string? path)
     {
-        path ??= Ui.PickOpenFile(FileFilter, "Ouvrir un projet");
+        path ??= Ui.PickOpenFile(FileFilter, Text.Get("mvm-commands.025"));
         if (path == null) return;
         // Contrôles avant de proposer d'enregistrer : un fichier introuvable ou déjà ouvert ne doit pas poser de question.
-        if (!File.Exists(path)) { Ui.Warn($"Fichier introuvable :\n{path}"); return; }
+        if (!File.Exists(path)) { Ui.Warn(Text.Format("mvm-commands.024", path)); return; }
         if (_path != null && string.Equals(Path.GetFullPath(path), Path.GetFullPath(_path), StringComparison.OrdinalIgnoreCase)) return;
         if (!ConfirmDiscard()) return;
         var lk = ProjectFileLock.TryAcquire(path);
         if (lk == null)
         {
-            Ui.Warn($"Ce projet est déjà ouvert ({ProjectFileLock.ReadOwner(path) ?? "autre instance"}).");
+            Ui.Warn(Text.Format("mvm-commands.023", ProjectFileLock.ReadOwner(path) ?? "autre instance"));
             return;
         }
         try
@@ -227,13 +242,13 @@ public sealed partial class MainViewModel
             _autosave.Discard(_path);
             SetDocument(file.Document, path, lk, false, file.Revisions);
             AddRecent(path);
-            Log($"Projet ouvert : {path}");
-            foreach (var w in file.Warnings) Log("Avertissement : " + w);   // révisions corrompues : le projet est ouvert, elles sont isolées
+            Log(Text.Format("mvm-commands.022", path));
+            foreach (var w in file.Warnings) Log(Text.Get("mvm-commands.021") + w);   // révisions corrompues : le projet est ouvert, elles sont isolées
         }
         catch (Exception ex)
         {
             lk.Dispose();
-            Ui.Error($"Impossible d'ouvrir le projet :\n{ex.Message}");
+            Ui.Error(Text.Format("mvm-commands.020", ex.Message));
         }
     }
 
@@ -241,14 +256,14 @@ public sealed partial class MainViewModel
 
     private bool SaveAs()
     {
-        var chosen = Ui.PickSaveFile(FileFilter, "Enregistrer sous", ".vcad", Doc.Info?.Name ?? "projet");
+        var chosen = Ui.PickSaveFile(FileFilter, Text.Get("mvm-commands.019"), ".vcad", Doc.Info?.Name ?? "projet");
         if (chosen == null) return false;
         bool same = _path != null && string.Equals(Path.GetFullPath(chosen), Path.GetFullPath(_path), StringComparison.OrdinalIgnoreCase);
         ProjectFileLock? lk = null;
         if (!same)
         {
             lk = ProjectFileLock.TryAcquire(chosen);
-            if (lk == null) { Ui.Warn("Ce fichier est utilisé par une autre instance."); return false; }
+            if (lk == null) { Ui.Warn(Text.Get("mvm-commands.018")); return false; }
         }
         return SaveTo(chosen, lk);
     }
@@ -259,7 +274,7 @@ public sealed partial class MainViewModel
         catch (Exception ex)
         {
             newLock?.Dispose();
-            Ui.Error($"Échec de l'enregistrement (le fichier d'origine est intact) :\n{ex.Message}");
+            Ui.Error(Text.Format("mvm-commands.017", ex.Message));
             return false;
         }
         if (newLock != null) { _lock?.Dispose(); _lock = newLock; }
@@ -268,7 +283,7 @@ public sealed partial class MainViewModel
         _path = path;
         _recovered = false;
         AddRecent(path);
-        Log($"Projet enregistré : {path}");
+        Log(Text.Format("mvm-commands.016", path));
         Refresh();
         return true;
     }
@@ -284,7 +299,7 @@ public sealed partial class MainViewModel
     public void UpdateJumpList()
     {
         try { Ui.UpdateJumpList(Settings.RecentProjects.Where(File.Exists)); }
-        catch (Exception ex) { Log("Jump List non mise à jour : " + ex.Message); }
+        catch (Exception ex) { Log(Text.Get("mvm-commands.015") + ex.Message); }
     }
 
     /// <summary>Écrit la copie de récupération si le projet est modifié (minuterie de 60 s).</summary>
@@ -292,7 +307,7 @@ public sealed partial class MainViewModel
     {
         if (!IsModified) return;
         try { _autosave.Write(Doc, Revisions, _path); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Sauvegarde automatique impossible : " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
     }
 
     /// <summary>Démarrage (après affichage de la fenêtre) : bibliothèque en arrière-plan, fichier passé en argument ou récupération.</summary>
@@ -305,8 +320,8 @@ public sealed partial class MainViewModel
         var entry = _autosave.FindRecoverable().FirstOrDefault();
         if (entry == null) return;
         string src = entry.SourcePath;
-        string what = src == "" ? "un projet non enregistré" : Path.GetFileName(src);
-        if (!Ui.AskYesNo($"Une copie de récupération de {what} ({entry.SavedUtc.ToLocalTime():g}) a été trouvée.\nLa restaurer ?"))
+        string what = src == "" ? Text.Get("mvm-commands.013") : Path.GetFileName(src);
+        if (!Ui.AskYesNo(Text.Format("mvm-commands.012", what, entry.SavedUtc.ToLocalTime())))
         {
             _autosave.Discard(src == "" ? null : src);
             return;
@@ -316,11 +331,11 @@ public sealed partial class MainViewModel
             var file = ProjectStore.OpenProject(entry.AutosavePath);
             var lk = src == "" ? null : ProjectFileLock.TryAcquire(src);
             SetDocument(file.Document, lk == null ? null : src, lk, true, file.Revisions);
-            Log("Copie de récupération restaurée : enregistrez le projet pour la conserver.");
+            Log(Text.Get("mvm-commands.011"));
         }
         catch (Exception ex)
         {
-            Ui.Warn($"Copie de récupération illisible :\n{ex.Message}");
+            Ui.Warn(Text.Format("mvm-commands.010", ex.Message));
         }
     }
 
@@ -342,24 +357,24 @@ public sealed partial class MainViewModel
 
     public void ExportShortcuts()
     {
-        var file = Ui.PickSaveFile("Profil de raccourcis (*.json)|*.json", "Exporter le profil", ".json", "voltcad-raccourcis");
+        var file = Ui.PickSaveFile(Text.Get("mvm-commands.007"), Text.Get("mvm-commands.009"), ".json", "voltcad-raccourcis");
         if (file == null) return;
-        try { File.WriteAllText(file, Registry.ExportShortcutProfile()); Log("Profil de raccourcis exporté : " + file); }
+        try { File.WriteAllText(file, Registry.ExportShortcutProfile()); Log(Text.Get("mvm-commands.008") + file); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Ui.Error(ex.Message); }
     }
 
     public void ImportShortcuts()
     {
-        var file = Ui.PickOpenFile("Profil de raccourcis (*.json)|*.json", "Importer un profil");
+        var file = Ui.PickOpenFile(Text.Get("mvm-commands.007"), Text.Get("mvm-commands.006"));
         if (file == null) return;
         try
         {
             var unknown = Registry.ImportShortcutProfile(File.ReadAllText(file));
-            Log(unknown.Count == 0 ? "Profil de raccourcis importé." : "Profil importé ; commandes inconnues ignorées : " + string.Join(", ", unknown));
+            Log(unknown.Count == 0 ? Text.Get("mvm-commands.005") : Text.Get("mvm-commands.004") + string.Join(", ", unknown));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            Ui.Error("Profil illisible : " + ex.Message);
+            Ui.Error(Text.Get("mvm-commands.003") + ex.Message);
         }
     }
 
@@ -370,11 +385,11 @@ public sealed partial class MainViewModel
         try
         {
             Ui.RegisterFileAssociation(exe);
-            Ui.Info("Les fichiers .vcad s'ouvriront avec cette copie de VoltCAD.");
+            Ui.Info(Text.Get("mvm-commands.002"));
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {
-            Ui.Warn("Association impossible : " + ex.Message);
+            Ui.Warn(Text.Get("mvm-commands.001") + ex.Message);
         }
     }
 }

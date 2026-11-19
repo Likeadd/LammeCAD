@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -21,7 +22,7 @@ internal static class Input
         error = null;
         var t = (text ?? "").Trim().Replace(',', '.');
         if (double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value)) return true;
-        error = $"« {what} » : nombre attendu (virgule ou point), reçu « {text} ».";
+        error = Text.Format("outputwindows.047", what, text);
         return false;
     }
 }
@@ -31,21 +32,21 @@ public sealed class ExportWindow : Window
 {
     public ExportWindow(MainViewModel vm, ExportMode mode)
     {
-        Title = mode switch { ExportMode.Lists => "Exporter les listes", ExportMode.Pdf => "Exporter en PDF", _ => "Exporter en DXF" };
+        Title = mode switch { ExportMode.Lists => Text.Get("outputwindows.037"), ExportMode.Pdf => Text.Get("outputwindows.035"), _ => Text.Get("outputwindows.046") };
         Width = 520; SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var panel = new StackPanel { Margin = new Thickness(12) };
         var error = new TextBlock { Foreground = System.Windows.Media.Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
 
         var kinds = new List<(CheckBox Box, ExchangeKind Kind)>();
-        var format = new ComboBox { ItemsSource = new[] { "Classeur Excel (.xlsx)", "CSV (un fichier par liste)" }, SelectedIndex = 0, Margin = new Thickness(0, 4, 0, 4) };
+        var format = new ComboBox { ItemsSource = new[] { Text.Get("outputwindows.045"), Text.Get("outputwindows.044") }, SelectedIndex = 0, Margin = new Thickness(0, 4, 0, 4) };
         var selection = new TextBox { Text = "tous", Margin = new Thickness(0, 4, 0, 4) };
-        var layout = new CheckBox { Content = "Utiliser la mise en page d'impression (sinon : un folio par page à sa taille)", Margin = new Thickness(0, 4, 0, 4) };
-        var mono = new CheckBox { Content = "Monochrome", Margin = new Thickness(0, 4, 0, 4) };
-        var overwrite = new CheckBox { Content = "Remplacer les fichiers existants", Margin = new Thickness(0, 4, 0, 4) };
+        var layout = new CheckBox { Content = Text.Get("outputwindows.043"), Margin = new Thickness(0, 4, 0, 4) };
+        var mono = new CheckBox { Content = Text.Get("outputwindows.032"), Margin = new Thickness(0, 4, 0, 4) };
+        var overwrite = new CheckBox { Content = Text.Get("outputwindows.042"), Margin = new Thickness(0, 4, 0, 4) };
         if (mode == ExportMode.Lists)
         {
-            foreach (var (label, k) in new[] { ("Équipements", ExchangeKind.Components), ("Bornes", ExchangeKind.Terminals), ("Câbles", ExchangeKind.Cables), ("Articles du projet", ExchangeKind.Articles) })
+            foreach (var (label, k) in new[] { (Text.Get("importwindow.037"), ExchangeKind.Components), (Text.Get("importwindow.036"), ExchangeKind.Terminals), (Text.Get("importwindow.035"), ExchangeKind.Cables), (Text.Get("outputwindows.041"), ExchangeKind.Articles) })
             {
                 var b = new CheckBox { Content = label, IsChecked = true };
                 kinds.Add((b, k));
@@ -55,14 +56,14 @@ public sealed class ExportWindow : Window
         }
         else
         {
-            panel.Children.Add(new TextBlock { Text = "Folios (tous, ou numéros : 1-3;5;7-)" });
+            panel.Children.Add(new TextBlock { Text = Text.Get("outputwindows.040") });
             panel.Children.Add(selection);
             panel.Children.Add(mode == ExportMode.Pdf ? layout : mono);
         }
         panel.Children.Add(overwrite);
         panel.Children.Add(error);
 
-        var ok = new Button { Content = "Exporter…", IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
+        var ok = new Button { Content = Text.Get("dialogs.014"), IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
         ok.Click += (_, _) =>
         {
             try
@@ -72,17 +73,17 @@ public sealed class ExportWindow : Window
                     case ExportMode.Lists:
                         var chosen = kinds.Where(k => k.Box.IsChecked == true).Select(k => k.Kind).ToList();
                         bool xlsx = format.SelectedIndex == 0;
-                        var path = vm.Ui.PickSaveFile(xlsx ? "Classeur Excel (*.xlsx)|*.xlsx" : "Fichier CSV (*.csv)|*.csv", "Exporter les listes", xlsx ? ".xlsx" : ".csv", "listes");
+                        var path = vm.Ui.PickSaveFile(xlsx ? Text.Get("outputwindows.039") : Text.Get("outputwindows.038"), Text.Get("outputwindows.037"), xlsx ? ".xlsx" : ".csv", "listes");
                         if (path == null) return;
                         vm.Registry.Execute("file.export.data", new ExportListsArgs(path, chosen, xlsx ? ListFormat.Xlsx : ListFormat.Csv, overwrite.IsChecked == true));
                         break;
                     case ExportMode.Pdf:
-                        var pdf = vm.Ui.PickSaveFile("Document PDF (*.pdf)|*.pdf", "Exporter en PDF", ".pdf", vm.Doc.Info?.Name ?? "projet");
+                        var pdf = vm.Ui.PickSaveFile(Text.Get("outputwindows.036"), Text.Get("outputwindows.035"), ".pdf", vm.Doc.Info?.Name ?? "projet");
                         if (pdf == null) return;
                         vm.Registry.Execute("file.export.pdf", new ExportPdfArgs(pdf, selection.Text, layout.IsChecked == true, true));
                         break;
                     default:
-                        var dlg = new OpenFolderDialog { Title = "Dossier des fichiers DXF" };
+                        var dlg = new OpenFolderDialog { Title = Text.Get("outputwindows.034") };
                         if (dlg.ShowDialog(this) != true) return;
                         vm.Registry.Execute("file.export.dxf", new ExportDxfArgs(dlg.FolderName, selection.Text, mono.IsChecked == true, overwrite.IsChecked == true));
                         break;
@@ -91,7 +92,7 @@ public sealed class ExportWindow : Window
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { error.Text = ex.Message; }
         };
-        var cancel = new Button { Content = "Annuler", IsCancel = true, MinWidth = 90 };
+        var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 90 };
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0), Children = { ok, cancel } });
         Content = panel;
     }
@@ -104,15 +105,15 @@ public sealed class PageSetupWindow : Window
 
     public PageSetupWindow(MainViewModel vm, bool titleBlockFirst)
     {
-        Title = "Mise en page et cartouche";
+        Title = Text.Get("outputwindows.033");
         Width = 520; SizeToContent = SizeToContent.Height; MaxHeight = 820;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var (s, warnings) = vm.PrintSvc.Settings;
         var paper = new ComboBox { ItemsSource = Enum.GetValues<PaperKind>(), SelectedItem = s.Paper };
         var orient = new ComboBox { ItemsSource = Enum.GetValues<PaperOrientation>(), SelectedItem = s.Orientation };
         var scale = new ComboBox { ItemsSource = Enum.GetValues<ScaleMode>(), SelectedItem = s.Scale };
-        var mono = new CheckBox { Content = "Monochrome", IsChecked = s.Monochrome };
-        var footer = new CheckBox { Content = "Pied de page (projet, folio, page)", IsChecked = s.Footer };
+        var mono = new CheckBox { Content = Text.Get("outputwindows.032"), IsChecked = s.Monochrome };
+        var footer = new CheckBox { Content = Text.Get("outputwindows.031"), IsChecked = s.Footer };
         string F(double v) => v.ToString("0.###", CultureInfo.GetCultureInfo("fr-FR"));
         TextBox Box(string key, string text) => _t[key] = new TextBox { Text = text };
         var info = vm.Doc.Info;
@@ -123,12 +124,12 @@ public sealed class PageSetupWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         var rows = new (string, FrameworkElement)[]
         {
-            ("Papier", paper), ("Largeur personnalisée (mm)", Box("cw", F(s.CustomWidth))), ("Hauteur personnalisée (mm)", Box("ch", F(s.CustomHeight))), ("Orientation", orient),
-            ("Marge haut (mm)", Box("mt", F(s.Margins.Top))), ("Marge droite (mm)", Box("mr", F(s.Margins.Right))), ("Marge bas (mm)", Box("mb", F(s.Margins.Bottom))), ("Marge gauche (mm)", Box("ml", F(s.Margins.Left))),
-            ("Échelle", scale), ("Facteur (0,05 à 4)", Box("f", F(s.Factor))), ("Recouvrement des tuiles (mm)", Box("o", F(s.Overlap))), ("", mono), ("", footer),
-            ("Cartouche", template),
-            ("Société", Box("c", Get(info, "titleblock.company"))), ("Dessiné par", Box("d", Get(info, "titleblock.drawnBy"))), ("Vérifié par", Box("v", Get(info, "titleblock.checkedBy"))),
-            ("Date (saisie libre)", Box("dt", Get(info, "titleblock.date"))), ("N° d'affaire", Box("n", Get(info, "titleblock.projectNumber"))),
+            (Text.Get("outputwindows.030"), paper), (Text.Get("outputwindows.029"), Box("cw", F(s.CustomWidth))), (Text.Get("outputwindows.028"), Box("ch", F(s.CustomHeight))), (Text.Get("outputwindows.027"), orient),
+            (Text.Get("outputwindows.026"), Box("mt", F(s.Margins.Top))), (Text.Get("outputwindows.025"), Box("mr", F(s.Margins.Right))), (Text.Get("outputwindows.024"), Box("mb", F(s.Margins.Bottom))), (Text.Get("outputwindows.023"), Box("ml", F(s.Margins.Left))),
+            (Text.Get("outputwindows.022"), scale), (Text.Get("outputwindows.021"), Box("f", F(s.Factor))), (Text.Get("outputwindows.020"), Box("o", F(s.Overlap))), ("", mono), ("", footer),
+            (Text.Get("outputwindows.019"), template),
+            (Text.Get("outputwindows.018"), Box("c", Get(info, "titleblock.company"))), (Text.Get("outputwindows.017"), Box("d", Get(info, "titleblock.drawnBy"))), (Text.Get("outputwindows.016"), Box("v", Get(info, "titleblock.checkedBy"))),
+            (Text.Get("outputwindows.015"), Box("dt", Get(info, "titleblock.date"))), (Text.Get("outputwindows.014"), Box("n", Get(info, "titleblock.projectNumber"))),
         };
         for (int i = 0; i < rows.Length; i++)
         {
@@ -143,7 +144,7 @@ public sealed class PageSetupWindow : Window
         ok.Click += (_, _) =>
         {
             var nums = new Dictionary<string, double>();
-            foreach (var (key, what) in new[] { ("cw", "Largeur"), ("ch", "Hauteur"), ("mt", "Marge haut"), ("mr", "Marge droite"), ("mb", "Marge bas"), ("ml", "Marge gauche"), ("f", "Facteur"), ("o", "Recouvrement") })
+            foreach (var (key, what) in new[] { ("cw", Text.Get("outputwindows.013")), ("ch", Text.Get("outputwindows.012")), ("mt", Text.Get("outputwindows.011")), ("mr", Text.Get("outputwindows.010")), ("mb", Text.Get("outputwindows.009")), ("ml", Text.Get("outputwindows.008")), ("f", Text.Get("outputwindows.007")), ("o", Text.Get("outputwindows.006")) })
             {
                 if (!Input.Number(_t[key].Text, what, out var v, out var e)) { error.Text = e!; return; }
                 nums[key] = v;
@@ -167,7 +168,7 @@ public sealed class PageSetupWindow : Window
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { error.Text = ex.Message; }
         };
-        var cancel = new Button { Content = "Annuler", IsCancel = true, MinWidth = 90 };
+        var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 90 };
         Content = new StackPanel
         {
             Margin = new Thickness(12),
@@ -193,18 +194,18 @@ public sealed class PrintPreviewWindow : Window
     public PrintPreviewWindow(MainViewModel vm)
     {
         _vm = vm;
-        Title = "Aperçu avant impression";
+        Title = Text.Get("outputwindows.005");
         Width = 1000; Height = 760;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var prev = new Button { Content = "◀", MinWidth = 36 };
         var next = new Button { Content = "▶", MinWidth = 36 };
-        var refresh = new Button { Content = "Actualiser", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
-        var print = new Button { Content = "Imprimer…", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+        var refresh = new Button { Content = Text.Get("outputwindows.004"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+        var print = new Button { Content = Text.Get("outputwindows.003"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
         prev.Click += (_, _) => Go(-1);
         next.Click += (_, _) => Go(1);
         refresh.Click += (_, _) => Load();
         print.Click += (_, _) => { if (_plan != null) vm.Ui.PrintPages(vm, _plan); };
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6), Children = { new TextBlock { Text = "Folios", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) }, _selection, refresh, prev, next, _status, print } };
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6), Children = { new TextBlock { Text = Text.Get("outputwindows.002"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) }, _selection, refresh, prev, next, _status, print } };
         var root = new DockPanel();
         DockPanel.SetDock(bar, Dock.Top);
         root.Children.Add(bar);
@@ -248,6 +249,6 @@ public sealed class PrintPreviewWindow : Window
         bmp.EndInit();
         bmp.Freeze();
         _image.Source = bmp;
-        _status.Text = $"Page {page.Index}/{page.Count} — {page.PaperWidth:0.#} × {page.PaperHeight:0.#} mm — échelle {page.Scale:0.###}";
+        _status.Text = Text.Format("outputwindows.001", page.Index, page.Count, page.PaperWidth, page.PaperHeight, page.Scale);
     }
 }

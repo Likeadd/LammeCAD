@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using VoltCAD.Application.Documents;
@@ -57,16 +58,16 @@ public sealed class ElectricalTreesViewModel
         foreach (var s in doc.All<TerminalStrip>().OrderBy(s => s.Tag, StringComparer.Ordinal).ThenBy(s => s.Id.Value))
         {
             var terms = TerminalNumbering.Ordered(entities, s.Id);
-            var node = Node(s.Id, $"{(s.Tag.Length > 0 ? s.Tag : "?")} — {(s.Kind == TerminalStripKind.Connector ? "connecteur" : "bornier")}, {terms.Count} borne(s)");
+            var node = Node(s.Id, Text.Format("electricalvms.015", (s.Tag.Length > 0 ? s.Tag : "?"), (s.Kind == TerminalStripKind.Connector ? Text.Get("x.connector") : Text.Get("x.strip")), terms.Count));
             foreach (var t in terms)
             {
                 var bridges = t.Levels.Select(l => l.Bridge).Where(b => b.Trim().Length > 0).Distinct().ToList();
                 bool drawn = t.Levels.Any(l => l.Symbol is { } k && doc.Get(k.Symbol) != null);
                 var extras = new List<string> { t.Kind.ToString() };
-                if (t.Levels.Count > 1) extras.Add($"{t.Levels.Count} niveaux");
-                if (bridges.Count > 0) extras.Add("pont " + string.Join("/", bridges));
-                if (t.Reserved) extras.Add("réserve");
-                if (!drawn) extras.Add("non dessinée");
+                if (t.Levels.Count > 1) extras.Add(Text.Format("electricalvms.014", t.Levels.Count));
+                if (bridges.Count > 0) extras.Add(Text.Get("electricalvms.013") + string.Join("/", bridges));
+                if (t.Reserved) extras.Add(Text.Get("electricalvms.012"));
+                if (!drawn) extras.Add(Text.Get("electricalvms.011"));
                 node.Children.Add(Node(t.Id, $"{TerminalNumbering.Designation(s, t)} — {string.Join(", ", extras)}"));
             }
             result.Add(node);
@@ -81,12 +82,12 @@ public sealed class ElectricalTreesViewModel
         foreach (var c in doc.All<Cable>().OrderBy(c => c.Tag, StringComparer.Ordinal).ThenBy(c => c.Id.Value))
         {
             var mine = cores.GetValueOrDefault(c.Id) ?? new List<CableCore>();
-            var node = Node(c.Id, $"{(c.Tag.Length > 0 ? c.Tag : "?")} {CableCheck.Designation(c)} — {mine.Count} âme(s)");
+            var node = Node(c.Id, Text.Format("electricalvms.010", (c.Tag.Length > 0 ? c.Tag : "?"), CableCheck.Designation(c), mine.Count));
             foreach (var k in mine)
             {
-                string wire = k.Wire is { } w ? (doc.Get<Wire>(w) is { } wi ? (string.IsNullOrWhiteSpace(wi.Number) ? "fil" : "fil " + wi.Number) : "fil introuvable")
-                    : k.From != null || k.To != null ? "bornes" : "non affectée";
-                node.Children.Add(Node(k.Id, $"âme {k.Index} {(k.Color.Length > 0 ? k.Color : "(sans couleur)")} — {wire}"));
+                string wire = k.Wire is { } w ? (doc.Get<Wire>(w) is { } wi ? (string.IsNullOrWhiteSpace(wi.Number) ? Text.Get("x.wire") : Text.Get("electricalvms.009") + wi.Number) : Text.Get("electricalvms.008"))
+                    : k.From != null || k.To != null ? Text.Get("x.terminals") : Text.Get("electricalvms.007");
+                node.Children.Add(Node(k.Id, Text.Format("electricalvms.006", k.Index, (k.Color.Length > 0 ? k.Color : "(sans couleur)"), wire)));
             }
             result.Add(node);
         }
@@ -100,12 +101,12 @@ public sealed class ElectricalTreesViewModel
         var modules = doc.All<IoModule>().GroupBy(m => m.PlcId).ToDictionary(g => g.Key, g => g.OrderBy(m => m.Rack).ThenBy(m => m.Slot).ThenBy(m => m.Id.Value).ToList());
         foreach (var p in doc.All<PlcDevice>().OrderBy(p => p.Tag, StringComparer.Ordinal).ThenBy(p => p.Id.Value))
         {
-            var node = Node(p.Id, $"{(p.Tag.Length > 0 ? p.Tag : "?")} — {(p.Family.Length > 0 ? p.Family : "automate")}");
+            var node = Node(p.Id, $"{(p.Tag.Length > 0 ? p.Tag : "?")} — {(p.Family.Length > 0 ? p.Family : Text.Get("x.plc"))}");
             foreach (var m in modules.GetValueOrDefault(p.Id) ?? new List<IoModule>())
             {
                 var pts = points.GetValueOrDefault(m.Id) ?? new List<IoPoint>();
                 var counts = string.Join(", ", pts.GroupBy(x => x.Type).OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key}"));
-                var mn = Node(m.Id, $"Rack {m.Rack} / Slot {m.Slot} — {(m.Designation.Length > 0 ? m.Designation : m.Tag.Length > 0 ? m.Tag : "carte")} ({counts})");
+                var mn = Node(m.Id, Text.Format("electricalvms.005", m.Rack, m.Slot, (m.Designation.Length > 0 ? m.Designation : m.Tag.Length > 0 ? m.Tag : Text.Get("x.card")), counts));
                 foreach (var x in pts)
                 {
                     bool drawn = x.Symbol is { } k && doc.Get(k.Symbol) != null;
@@ -133,23 +134,9 @@ public sealed record ElectricalIssueRow(string Origin, string KindText, string S
 {
     public const string TerminalOrigin = "Bornes", CableOrigin = "Câbles", PlcOrigin = "Automates";
 
-    private static readonly Dictionary<string, string> Labels = new(StringComparer.Ordinal)
-    {
-        ["MissingStrip"] = "Bornier introuvable", ["DuplicateStripTag"] = "Repère de bornier en double", ["DuplicateNumber"] = "Numéro de borne en double",
-        ["Unnumbered"] = "Borne sans numéro", ["InvalidBridge"] = "Pont invalide", ["MissingSymbol"] = "Symbole introuvable",
-        ["WrongSymbolRole"] = "Symbole de mauvais type", ["SymbolLinkedTwice"] = "Symbole lié deux fois", ["ReservedTerminalWired"] = "Borne de réserve raccordée",
-        ["BridgeJoinsPotentials"] = "Pont non dessiné entre potentiels",
-        ["MissingCable"] = "Câble introuvable", ["CoreUnassigned"] = "Âme non affectée", ["CoreAssignedTwice"] = "Âme affectée deux fois",
-        ["CoreIndexDuplicate"] = "Indice d'âme en double", ["CoreIndexOutOfRange"] = "Indice d'âme hors câble", ["MissingWire"] = "Fil introuvable",
-        ["SectionMismatch"] = "Section incohérente", ["CableWithoutEnds"] = "Câble sans extrémités", ["InvalidColor"] = "Couleur invalide",
-        ["ProtectiveColorMisuse"] = "Vert-jaune hors potentiel PE", ["ProtectiveCoreMissing"] = "Âme de protection incohérente", ["DuplicateCableTag"] = "Repère de câble en double",
-        ["MissingPlc"] = "Automate introuvable", ["MissingModule"] = "Carte introuvable", ["DuplicatePlcTag"] = "Repère d'automate en double",
-        ["InvalidAddressFormat"] = "Format d'adresse invalide", ["DuplicateChannel"] = "Voie en double", ["ChannelOutOfRange"] = "Voie hors capacité",
-        ["ModuleOverlap"] = "Cartes qui se recouvrent", ["DuplicateAddress"] = "Adresse en double", ["Unaddressed"] = "Voie sans adresse",
-        ["Unassigned"] = "Voie non affectée", ["TypeMismatch"] = "Type de voie incohérent", ["UnlinkedPlcSymbol"] = "Symbole d'automate non lié",
-    };
+    
 
-    public static string Label(string kind) => Labels.GetValueOrDefault(kind, kind);
+    public static string Label(string kind) => Text.Has("electricalissue." + kind, Text.Current) ? Text.Get("electricalissue." + kind) : kind;
 
     public static ElectricalIssueRow From(string origin, string kind, EntityId subject, string detail, ProjectDocument doc) =>
         new(origin, Label(kind), Describe(subject, doc), detail, subject, VoltCAD.Application.ElectricalNavigation.DrawingTarget(doc, subject));
@@ -158,17 +145,17 @@ public sealed record ElectricalIssueRow(string Origin, string KindText, string S
     {
         switch (doc.Get(id))
         {
-            case TerminalStrip s: return s.Tag.Length > 0 ? s.Tag : "bornier";
+            case TerminalStrip s: return s.Tag.Length > 0 ? s.Tag : Text.Get("x.strip");
             case Terminal t: return TerminalNumbering.Designation(doc.Get<TerminalStrip>(t.StripId), t);
-            case Cable c: return $"{(c.Tag.Length > 0 ? c.Tag : "câble")} {CableCheck.Designation(c)}";
-            case CableCore k: return $"{(doc.Get<Cable>(k.CableId) is { Tag.Length: > 0 } c2 ? c2.Tag : "câble")} âme {k.Index}";
-            case PlcDevice p: return p.Tag.Length > 0 ? p.Tag : "automate";
-            case IoModule m: return $"{(doc.Get<PlcDevice>(m.PlcId)?.Tag ?? "?")} slot {m.Slot}";
+            case Cable c: return $"{(c.Tag.Length > 0 ? c.Tag : Text.Get("x.cable"))} {CableCheck.Designation(c)}";
+            case CableCore k: return Text.Format("electricalvms.004", (doc.Get<Cable>(k.CableId) is { Tag.Length: > 0 } c2 ? c2.Tag : Text.Get("x.cable")), k.Index);
+            case PlcDevice p: return p.Tag.Length > 0 ? p.Tag : Text.Get("x.plc");
+            case IoModule m: return Text.Format("electricalvms.003", (doc.Get<PlcDevice>(m.PlcId)?.Tag ?? "?"), m.Slot);
             case IoPoint x:
                 var mod = doc.Get<IoModule>(x.ModuleId);
                 return $"{(mod == null ? "?" : doc.Get<PlcDevice>(mod.PlcId)?.Tag ?? "?")} {x.Type} {x.Channel}{(x.Address.Length > 0 ? " (" + x.Address + ")" : "")}";
             case SymbolInstance sym: return sym.Tag.Length > 0 ? sym.Tag : sym.SymbolKey;
-            case Wire w: return string.IsNullOrWhiteSpace(w.Number) ? "Fil" : $"Fil {w.Number}";
+            case Wire w: return string.IsNullOrWhiteSpace(w.Number) ? Text.Get("electricalvms.002") : Text.Format("electricalvms.001", w.Number);
             case null: return id.ToString();
             default: return doc.Get(id)!.GetType().Name;
         }

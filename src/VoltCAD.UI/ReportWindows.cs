@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
@@ -79,7 +80,7 @@ public sealed class ReportsWindow : Window
     public ReportsWindow(MainViewModel vm)
     {
         var p = vm.ReportPanel;
-        Title = "Rapports et nomenclature";
+        Title = Text.Get("reportwindows.050");
         Width = 1100; Height = 700;
         DataContext = p;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -93,12 +94,12 @@ public sealed class ReportsWindow : Window
         p.Loaded.CollectionChanged += (_, _) => Fill();
 
         var tools = new WrapPanel { Margin = new Thickness(4) };
-        tools.Children.Add(new TextBlock { Text = "Rapport :", VerticalAlignment = VerticalAlignment.Center });
+        tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.049"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(combo);
-        tools.Children.Add(GridKit.Btn("Actualiser", () => vm.Guard(p.Run)));
-        tools.Children.Add(GridKit.Btn("Charger une définition…", () => { }, vm.Cmd["report.definition.load"]));
-        tools.Children.Add(GridKit.Btn("Exporter…", () => { }, vm.Cmd["report.export"]));
-        tools.Children.Add(GridKit.Btn("Insérer dans des folios", () => { }, vm.Cmd["report.insert"]));
+        tools.Children.Add(GridKit.Btn(Text.Get("outputwindows.004"), () => vm.Guard(p.Run)));
+        tools.Children.Add(GridKit.Btn(Text.Get("reportwindows.048"), () => { }, vm.Cmd["report.definition.load"]));
+        tools.Children.Add(GridKit.Btn(Text.Get("dialogs.014"), () => { }, vm.Cmd["report.export"]));
+        tools.Children.Add(GridKit.Btn(Text.Get("reportwindows.047"), () => { }, vm.Cmd["report.insert"]));
 
         var warning = new TextBlock { Text = p.Warning, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 2, 6, 2), Foreground = Brushes.Firebrick };
 
@@ -114,11 +115,11 @@ public sealed class ReportsWindow : Window
         preview.Children.Add(rows);
 
         var diff = GridKit.Grid(p.Diff);
-        GridKit.Columns(diff, ("Référence", nameof(DiffRow.Reference)), ("Écart", nameof(DiffRow.Kind)), ("Quantité avant", nameof(DiffRow.OldQuantity)),
-            ("Quantité après", nameof(DiffRow.NewQuantity)), ("Écart de prix", nameof(DiffRow.DeltaTotal)), ("Repères", nameof(DiffRow.Tags)));
+        GridKit.Columns(diff, (Text.Get("reportwindows.024"), nameof(DiffRow.Reference)), (Text.Get("reportwindows.046"), nameof(DiffRow.Kind)), (Text.Get("reportwindows.045"), nameof(DiffRow.OldQuantity)),
+            (Text.Get("reportwindows.044"), nameof(DiffRow.NewQuantity)), (Text.Get("reportwindows.043"), nameof(DiffRow.DeltaTotal)), (Text.Get("reportwindows.042"), nameof(DiffRow.Tags)));
         var cmpTools = new WrapPanel { Margin = new Thickness(4) };
-        cmpTools.Children.Add(GridKit.Btn("Mémoriser la référence", () => { }, vm.Cmd["report.bom.reference"]));
-        cmpTools.Children.Add(GridKit.Btn("Comparer à la référence", () => vm.Guard(p.Compare)));
+        cmpTools.Children.Add(GridKit.Btn(Text.Get("reportwindows.041"), () => { }, vm.Cmd["report.bom.reference"]));
+        cmpTools.Children.Add(GridKit.Btn(Text.Get("reportwindows.040"), () => vm.Guard(p.Compare)));
         var cmpSummary = GridKit.Bound(nameof(ReportsViewModel.DiffSummary));
         var cmp = new DockPanel();
         DockPanel.SetDock(cmpTools, Dock.Top);
@@ -128,8 +129,8 @@ public sealed class ReportsWindow : Window
         cmp.Children.Add(diff);
 
         var tabs = new TabControl();
-        tabs.Items.Add(new TabItem { Header = "Aperçu", Content = preview });
-        tabs.Items.Add(new TabItem { Header = "Comparaison de nomenclature", Content = cmp });
+        tabs.Items.Add(new TabItem { Header = Text.Get("reportwindows.034"), Content = preview });
+        tabs.Items.Add(new TabItem { Header = Text.Get("reportwindows.039"), Content = cmp });
 
         var head = new StackPanel { Children = { tools, GridKit.Notice(nameof(ReportsViewModel.Notice)), warning } };
         var root = new DockPanel();
@@ -147,7 +148,7 @@ public sealed class ExplorerWindow : Window
     public ExplorerWindow(MainViewModel vm)
     {
         var p = vm.ExplorerPanel;
-        Title = "Explorateur de données";
+        Title = Text.Get("reportwindows.038");
         Width = 1150; Height = 740;
         DataContext = p;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -157,9 +158,9 @@ public sealed class ExplorerWindow : Window
         list.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, new Binding(nameof(ExplorerViewModel.SelectedList)) { Mode = BindingMode.TwoWay });
         var search = GridKit.Field(nameof(ExplorerViewModel.Search), 240);
         var top = new WrapPanel { Margin = new Thickness(4) };
-        top.Children.Add(new TextBlock { Text = "Liste :", VerticalAlignment = VerticalAlignment.Center });
+        top.Children.Add(new TextBlock { Text = Text.Get("reportwindows.037"), VerticalAlignment = VerticalAlignment.Center });
         top.Children.Add(list);
-        top.Children.Add(new TextBlock { Text = "Recherche :", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) });
+        top.Children.Add(new TextBlock { Text = Text.Get("reportwindows.032"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) });
         top.Children.Add(search);
 
         var grid = GridKit.Grid(p.Rows);
@@ -172,12 +173,12 @@ public sealed class ExplorerWindow : Window
         var field = new ComboBox { IsEditable = true, ItemsSource = p.BulkFields, Width = 160, Margin = new Thickness(2) };
         field.SetBinding(ComboBox.TextProperty, new Binding(nameof(ExplorerViewModel.BulkField)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         var bulk = new WrapPanel { Margin = new Thickness(4) };
-        bulk.Children.Add(new TextBlock { Text = "Modifier en masse — champ :", VerticalAlignment = VerticalAlignment.Center });
+        bulk.Children.Add(new TextBlock { Text = Text.Get("reportwindows.036"), VerticalAlignment = VerticalAlignment.Center });
         bulk.Children.Add(field);
-        bulk.Children.Add(new TextBlock { Text = "valeur :", VerticalAlignment = VerticalAlignment.Center });
+        bulk.Children.Add(new TextBlock { Text = Text.Get("reportwindows.035"), VerticalAlignment = VerticalAlignment.Center });
         bulk.Children.Add(GridKit.Field(nameof(ExplorerViewModel.BulkValue), 200));
-        bulk.Children.Add(GridKit.Btn("Aperçu", () => vm.Guard(p.PlanBulk)));
-        bulk.Children.Add(GridKit.Btn("Appliquer", () => vm.Guard(p.ApplyBulk)));
+        bulk.Children.Add(GridKit.Btn(Text.Get("reportwindows.034"), () => vm.Guard(p.PlanBulk)));
+        bulk.Children.Add(GridKit.Btn(Text.Get("importwindow.038"), () => vm.Guard(p.ApplyBulk)));
         var plan = new ListBox { ItemsSource = p.PlanLines, Height = 130 };
         var status = GridKit.Bound(nameof(ExplorerViewModel.Status));
         var bottom = new StackPanel { Children = { bulk, plan, status } };
@@ -212,34 +213,34 @@ public sealed class CatalogWindow : Window
     public CatalogWindow(MainViewModel vm)
     {
         var p = vm.CatalogPanel;
-        Title = "Catalogue d'articles";
+        Title = Text.Get("reportwindows.033");
         Width = 1200; Height = 760;
         DataContext = p;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var tools = new WrapPanel { Margin = new Thickness(4) };
-        tools.Children.Add(new TextBlock { Text = "Recherche :", VerticalAlignment = VerticalAlignment.Center });
+        tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.032"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Text), 200));
-        tools.Children.Add(new TextBlock { Text = "Famille :", VerticalAlignment = VerticalAlignment.Center });
+        tools.Children.Add(new TextBlock { Text = Text.Get("plcwizardwindow.012"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Family), 110));
-        tools.Children.Add(new TextBlock { Text = "Fabricant :", VerticalAlignment = VerticalAlignment.Center });
+        tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.031"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Manufacturer), 110));
-        tools.Children.Add(new TextBlock { Text = "Fournisseur :", VerticalAlignment = VerticalAlignment.Center });
+        tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.030"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Supplier), 110));
-        var obsolete = new CheckBox { Content = "Obsolètes", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
+        var obsolete = new CheckBox { Content = Text.Get("reportwindows.029"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
         obsolete.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(nameof(CatalogViewModel.IncludeObsolete)) { Mode = BindingMode.TwoWay });
         tools.Children.Add(obsolete);
-        tools.Children.Add(GridKit.Btn("Rechercher", () => vm.Guard(p.Search)));
+        tools.Children.Add(GridKit.Btn(Text.Get("reportwindows.028"), () => vm.Guard(p.Search)));
 
         var actions = new WrapPanel { Margin = new Thickness(4) };
-        foreach (var (id, text) in new[] { ("catalog.new", "Nouvel article"), ("catalog.edit", "Modifier"), ("catalog.delete", "Supprimer"), ("catalog.import", "Importer…"), ("catalog.export", "Exporter…") })
+        foreach (var (id, text) in new[] { ("catalog.new", Text.Get("reportwindows.027")), ("catalog.edit", Text.Get("importwindow.007")), ("catalog.delete", Text.Get("reportwindows.026")), ("catalog.import", Text.Get("dialogs.015")), ("catalog.export", Text.Get("dialogs.014")) })
             actions.Children.Add(GridKit.Btn(text, () => { }, vm.Cmd[id]));
-        actions.Children.Add(GridKit.Btn("Affecter à la sélection", () => vm.Registry.Execute("component.article.assign", p.Selected?.Reference)));
+        actions.Children.Add(GridKit.Btn(Text.Get("reportwindows.025"), () => vm.Registry.Execute("component.article.assign", p.Selected?.Reference)));
 
         var articles = GridKit.Grid(p.Articles);
         articles.SelectionMode = DataGridSelectionMode.Single;
-        GridKit.Columns(articles, ("Référence", nameof(ArticleRow.Reference)), ("Désignation", nameof(ArticleRow.Designation)), ("Fabricant", nameof(ArticleRow.Manufacturer)),
-            ("Famille", nameof(ArticleRow.Family)), ("Fournisseur", nameof(ArticleRow.Supplier)), ("Unité", nameof(ArticleRow.Unit)), ("Prix", nameof(ArticleRow.Price)), ("État", nameof(ArticleRow.State)));
+        GridKit.Columns(articles, (Text.Get("reportwindows.024"), nameof(ArticleRow.Reference)), (Text.Get("reportwindows.023"), nameof(ArticleRow.Designation)), (Text.Get("reportwindows.022"), nameof(ArticleRow.Manufacturer)),
+            (Text.Get("reportwindows.021"), nameof(ArticleRow.Family)), (Text.Get("reportwindows.020"), nameof(ArticleRow.Supplier)), (Text.Get("reportwindows.019"), nameof(ArticleRow.Unit)), (Text.Get("reportwindows.018"), nameof(ArticleRow.Price)), (Text.Get("pluginwindow.009"), nameof(ArticleRow.State)));
         articles.SelectionChanged += (_, _) => p.Selected = articles.SelectedItem as ArticleRow;
         var list = new DockPanel();
         var listHead = new StackPanel { Children = { tools, actions } };
@@ -251,31 +252,31 @@ public sealed class CatalogWindow : Window
         list.Children.Add(articles);
 
         var issues = GridKit.Grid(p.Issues);
-        GridKit.Columns(issues, ("Problème", nameof(ArticleIssueRow.Kind)), ("Objet", nameof(ArticleIssueRow.Subject)), ("Détail", nameof(ArticleIssueRow.Detail)));
-        var check = Tab(GridKit.Btn("Vérifier le projet", () => vm.Guard(p.Check)), nameof(CatalogViewModel.CheckStatus), issues);
+        GridKit.Columns(issues, (Text.Get("reportwindows.014"), nameof(ArticleIssueRow.Kind)), (Text.Get("reportwindows.011"), nameof(ArticleIssueRow.Subject)), (Text.Get("layoutwindow.001"), nameof(ArticleIssueRow.Detail)));
+        var check = Tab(GridKit.Btn(Text.Get("reportwindows.017"), () => vm.Guard(p.Check)), nameof(CatalogViewModel.CheckStatus), issues);
 
         var changes = GridKit.Grid(p.PlanRows);
-        GridKit.Columns(changes, ("Objet", nameof(UpdateRow.Subject)), ("Référence actuelle", nameof(UpdateRow.Old)), ("Nouvelle référence", nameof(UpdateRow.New)));
+        GridKit.Columns(changes, (Text.Get("reportwindows.011"), nameof(UpdateRow.Subject)), (Text.Get("reportwindows.016"), nameof(UpdateRow.Old)), (Text.Get("reportwindows.015"), nameof(UpdateRow.New)));
         var planIssues = GridKit.Grid(p.PlanIssues);
-        GridKit.Columns(planIssues, ("Problème", nameof(ArticleIssueRow.Kind)), ("Objet", nameof(ArticleIssueRow.Subject)), ("Détail", nameof(ArticleIssueRow.Detail)));
+        GridKit.Columns(planIssues, (Text.Get("reportwindows.014"), nameof(ArticleIssueRow.Kind)), (Text.Get("reportwindows.011"), nameof(ArticleIssueRow.Subject)), (Text.Get("layoutwindow.001"), nameof(ArticleIssueRow.Detail)));
         var planBody = new Grid();
         planBody.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         planBody.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Grid.SetRow(planIssues, 1);
         planBody.Children.Add(changes);
         planBody.Children.Add(planIssues);
-        var planButtons = new WrapPanel { Children = { GridKit.Btn("Calculer l'aperçu", () => vm.Guard(p.PlanUpdate)), GridKit.Btn("Appliquer", () => vm.Guard(() => vm.Log($"Mise à jour : {p.ApplyUpdate()} entité(s)."))) } };
+        var planButtons = new WrapPanel { Children = { GridKit.Btn(Text.Get("reportwindows.013"), () => vm.Guard(p.PlanUpdate)), GridKit.Btn(Text.Get("importwindow.038"), () => vm.Guard(() => vm.Log(Text.Format("reportwindows.012", p.ApplyUpdate())))) } };
         var update = Tab(planButtons, nameof(CatalogViewModel.PlanStatus), planBody);
 
         var channels = GridKit.Grid(p.Channels);
-        GridKit.Columns(channels, ("Nature", nameof(ChannelRow.Kind)), ("Objet", nameof(ChannelRow.Subject)), ("Article", nameof(ChannelRow.Article)), ("Canal", nameof(ChannelRow.Channel)), ("Nombre / détail", nameof(ChannelRow.Count)));
-        var link = Tab(GridKit.Btn("Lier les canaux", () => vm.Guard(p.LinkChannels)), nameof(CatalogViewModel.ChannelStatus), channels);
+        GridKit.Columns(channels, (Text.Get("importwindow.022"), nameof(ChannelRow.Kind)), (Text.Get("reportwindows.011"), nameof(ChannelRow.Subject)), (Text.Get("reportwindows.010"), nameof(ChannelRow.Article)), (Text.Get("reportwindows.009"), nameof(ChannelRow.Channel)), (Text.Get("reportwindows.008"), nameof(ChannelRow.Count)));
+        var link = Tab(GridKit.Btn(Text.Get("reportwindows.007"), () => vm.Guard(p.LinkChannels)), nameof(CatalogViewModel.ChannelStatus), channels);
 
         var tabs = new TabControl();
-        tabs.Items.Add(new TabItem { Header = "Articles", Content = list });
-        tabs.Items.Add(new TabItem { Header = "Vérification", Content = check });
-        tabs.Items.Add(new TabItem { Header = "Mise à jour du projet", Content = update });
-        tabs.Items.Add(new TabItem { Header = "Canaux", Content = link });
+        tabs.Items.Add(new TabItem { Header = Text.Get("importwindow.034"), Content = list });
+        tabs.Items.Add(new TabItem { Header = Text.Get("reportwindows.006"), Content = check });
+        tabs.Items.Add(new TabItem { Header = Text.Get("reportwindows.005"), Content = update });
+        tabs.Items.Add(new TabItem { Header = Text.Get("reportwindows.004"), Content = link });
 
         var root = new DockPanel();
         var notice = GridKit.Notice(nameof(CatalogViewModel.Notice));
@@ -306,7 +307,7 @@ public sealed class GoToWindow : Window
     public GoToWindow(MainViewModel vm)
     {
         var p = vm.GoToPanel;
-        Title = "Aller à";
+        Title = Text.Get("reportwindows.003");
         Width = 620; Height = 460;
         DataContext = p;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -315,14 +316,14 @@ public sealed class GoToWindow : Window
         var input = GridKit.Field(nameof(GoToViewModel.Text), 580);
         var results = GridKit.Grid(p.Results);
         results.SelectionMode = DataGridSelectionMode.Single;
-        GridKit.Columns(results, ("Nature", nameof(TargetRow.Kind)), ("Élément", nameof(TargetRow.Label)));
+        GridKit.Columns(results, (Text.Get("importwindow.022"), nameof(TargetRow.Kind)), (Text.Get("reportwindows.002"), nameof(TargetRow.Label)));
         input.TextChanged += (_, _) => vm.Guard(p.Search);
 
         void Go()
         {
             if ((results.SelectedItem ?? results.Items.Cast<object>().FirstOrDefault()) is not TargetRow row) return;
             if (p.Open(row)) Close();
-            else vm.Ui.Warn("Cet élément n'est plus dans le projet : relancez la recherche.");
+            else vm.Ui.Warn(Text.Get("reportwindows.001"));
         }
         input.KeyDown += (_, e) => { if (e.Key == Key.Enter) Go(); };
         results.MouseDoubleClick += (_, _) => Go();

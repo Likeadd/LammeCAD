@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SkiaSharp;
@@ -20,7 +21,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     private int _number;
     private string _name = "";
     private string _cursorText = "X —  Y —";
-    private string _snapText = "Accrochage : —";
+    private string _snapText = Text.Get("folioviewmodel.003");
     private string _toolName = "";
 
     public FolioViewModel(MainViewModel owner, Folio folio)
@@ -84,7 +85,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Tool.Cancel();
         Tool = tool;
         ToolName = tool.Name;
-        SnapText = "Accrochage : —";
+        SnapText = Text.Get("folioviewmodel.003");
         RaiseRedraw();
     }
 
@@ -122,10 +123,10 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     {
         Tool.PointerMove(Info(w, m));
         CursorText = FormattableString.Invariant($"X {w.X:0.0}  Y {w.Y:0.0} mm");
-        SnapText = "Accrochage : " + (Tool.CurrentSnap?.Kind switch
+        SnapText = Text.Get("folioviewmodel.002") + (Tool.CurrentSnap?.Kind switch
         {
-            SnapKind.Grid => "grille", SnapKind.Endpoint => "extrémité", SnapKind.Midpoint => "milieu",
-            SnapKind.Center => "centre", SnapKind.Pin => "broche", _ => "—",
+            SnapKind.Grid => Text.Get("x.snap.grid"), SnapKind.Endpoint => Text.Get("folioviewmodel.001"), SnapKind.Midpoint => Text.Get("x.snap.mid"),
+            SnapKind.Center => Text.Get("x.snap.center"), SnapKind.Pin => Text.Get("x.snap.pin"), _ => "—",
         });
         RaiseRedraw();
     }

@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -70,7 +71,7 @@ public partial class MainWindow : Window
         MainMenu.Items.Clear();
         foreach (var name in MenuNames.Concat(reg.All.Select(d => d.Menu)).Distinct())
         {
-            var top = new MenuItem { Header = name };
+            var top = new MenuItem { Header = reg.MenuTitle(name) };
             foreach (var id in _vm.MenuOrder.Where(i => reg.Find(i)?.Menu == name))
             {
                 if (_vm.SeparatorBefore(id) && top.Items.Count > 0) top.Items.Add(new Separator());
@@ -89,8 +90,8 @@ public partial class MainWindow : Window
             var sc = reg.ShortcutOf(id);
             MainToolBar.Items.Add(new Button
             {
-                Content = def.Title.Replace("…", ""), Command = _vm.Cmd[id], Padding = new Thickness(6, 2, 6, 2),
-                ToolTip = sc == null ? def.Title : $"{def.Title} ({sc})",
+                Content = reg.Title(id).Replace("…", ""), Command = _vm.Cmd[id], Padding = new Thickness(6, 2, 6, 2),
+                ToolTip = sc == null ? reg.Title(id) : $"{reg.Title(id)} ({sc})",
             });
         }
         ApplyChromeTheme();
@@ -99,12 +100,12 @@ public partial class MainWindow : Window
     private MenuItem MakeItem(string id)
     {
         var def = _vm.Registry.Find(id)!;
-        return new MenuItem { Header = def.Title, Command = _vm.Cmd[id], InputGestureText = _vm.Registry.ShortcutOf(id) ?? "" };
+        return new MenuItem { Header = _vm.Registry.Title(id), Command = _vm.Cmd[id], InputGestureText = _vm.Registry.ShortcutOf(id) ?? "" };
     }
 
     private void AddRecents(MenuItem fileMenu)
     {
-        var recents = new MenuItem { Header = "Projets récents", IsEnabled = _vm.RecentProjects.Count > 0 };
+        var recents = new MenuItem { Header = Text.Get("mainwindowxaml.006"), IsEnabled = _vm.RecentProjects.Count > 0 };
         foreach (var p in _vm.RecentProjects)
             recents.Items.Add(new MenuItem { Header = p.Replace("_", "__"), Command = _vm.Cmd["file.open"], CommandParameter = p });
         fileMenu.Items.Add(recents);
@@ -179,27 +180,27 @@ public partial class MainWindow : Window
 
     private void IssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (IssuesList.SelectedItem is IssueRow row && !_vm.NavigateTo(row)) _vm.Log("Entité introuvable : l'anomalie est périmée.");
+        if (IssuesList.SelectedItem is IssueRow row && !_vm.NavigateTo(row)) _vm.Log(Text.Get("mainwindowxaml.005"));
     }
 
     private void FindingsList_DoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (FindingsList.SelectedItem is FindingRow row && !_vm.NavigateToFinding(row)) _vm.Log("Objet introuvable : le constat est périmé.");
+        if (FindingsList.SelectedItem is FindingRow row && !_vm.NavigateToFinding(row)) _vm.Log(Text.Get("mainwindowxaml.004"));
     }
 
     private void TagIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (TagIssuesList.SelectedItem is TagIssueRow row && !_vm.NavigateTo(row)) _vm.Log("Symbole introuvable : l'anomalie est périmée.");
+        if (TagIssuesList.SelectedItem is TagIssueRow row && !_vm.NavigateTo(row)) _vm.Log(Text.Get("mainwindowxaml.003"));
     }
 
     private void ElectricalIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (ElectricalIssuesList.SelectedItem is ElectricalIssueRow row && !_vm.NavigateTo(row)) _vm.Log("Objet introuvable : l'anomalie est périmée.");
+        if (ElectricalIssuesList.SelectedItem is ElectricalIssueRow row && !_vm.NavigateTo(row)) _vm.Log(Text.Get("mainwindowxaml.002"));
     }
 
     private void LogicalTree_DoubleClick(object sender, MouseButtonEventArgs e)
     {
-        if (((TreeView)sender).SelectedItem is ComponentNode node && !_vm.Trees.Navigate(node)) _vm.Log("Objet non dessiné : rien à afficher dans le folio.");
+        if (((TreeView)sender).SelectedItem is ComponentNode node && !_vm.Trees.Navigate(node)) _vm.Log(Text.Get("mainwindowxaml.001"));
     }
 
     private void LogicalTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)

@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -17,7 +18,7 @@ public sealed class LayoutWindow : Window
     public LayoutWindow(MainViewModel vm)
     {
         var p = vm.LayoutPanel;
-        Title = "Implantation d'armoire";
+        Title = Text.Get("layoutwindow.020");
         Width = 1250; Height = 780;
         DataContext = p;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -28,10 +29,10 @@ public sealed class LayoutWindow : Window
         var tools = new WrapPanel { Margin = new Thickness(4) };
         foreach (var (id, text) in new[]
         {
-            ("layout.panel.place", "Placer une armoire…"), ("layout.panel.edit", "Modifier l'armoire…"), ("layout.view.place", "Afficher l'armoire…"), ("layout.panel.delete", "Supprimer l'armoire"),
-            ("layout.component.place", "Placer l'objet choisi"), ("layout.rail.add", "Rail DIN…"), ("layout.duct.add", "Goulotte…"), ("layout.accessory.add", "Accessoire…"),
-            ("layout.item.rotate", "Pivoter"), ("layout.item.mount", "Poser sur un rail"), ("layout.item.delete", "Supprimer l'élément"), ("layout.dimension.add", "Cote…"),
-            ("layout.grid.toggle", "Grille de face"), ("layout.check", "Contrôler"), ("layout.export", "Exporter…"),
+            ("layout.panel.place", Text.Get("layoutwindow.019")), ("layout.panel.edit", Text.Get("layoutwindow.018")), ("layout.view.place", Text.Get("layoutwindow.017")), ("layout.panel.delete", Text.Get("layoutwindow.016")),
+            ("layout.component.place", Text.Get("layoutwindow.015")), ("layout.rail.add", Text.Get("layoutwindow.014")), ("layout.duct.add", Text.Get("layoutwindow.013")), ("layout.accessory.add", Text.Get("layoutwindow.012")),
+            ("layout.item.rotate", Text.Get("layoutwindow.011")), ("layout.item.mount", Text.Get("layoutwindow.010")), ("layout.item.delete", Text.Get("layoutwindow.009")), ("layout.dimension.add", Text.Get("layoutwindow.008")),
+            ("layout.grid.toggle", Text.Get("layoutwindow.007")), ("layout.check", Text.Get("layoutwindow.006")), ("layout.export", Text.Get("dialogs.014")),
         })
             tools.Children.Add(new Button { Content = text, Command = vm.Cmd[id], Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) });
 
@@ -52,8 +53,8 @@ public sealed class LayoutWindow : Window
             if (toPlace.SelectedItem is PlaceRow row && vm.Registry.CanExecute("layout.component.place", row.Item)) vm.Registry.Execute("layout.component.place", row.Item);
         };
         var left = new DockPanel { Width = 330 };
-        var toPlaceTitle = new TextBlock { Text = "À placer (double-clic = placer sur la vue)", Margin = new Thickness(4), FontWeight = FontWeights.SemiBold };
-        var enclosuresTitle = new TextBlock { Text = "Armoires", Margin = new Thickness(4), FontWeight = FontWeights.SemiBold };
+        var toPlaceTitle = new TextBlock { Text = Text.Get("layoutwindow.005"), Margin = new Thickness(4), FontWeight = FontWeights.SemiBold };
+        var enclosuresTitle = new TextBlock { Text = Text.Get("layoutwindow.004"), Margin = new Thickness(4), FontWeight = FontWeights.SemiBold };
         DockPanel.SetDock(enclosuresTitle, Dock.Top);
         DockPanel.SetDock(enclosures, Dock.Top);
         DockPanel.SetDock(toPlaceTitle, Dock.Top);
@@ -67,9 +68,9 @@ public sealed class LayoutWindow : Window
             grid.Columns.Add(new DataGridTextColumn { Header = p.Columns[i], Binding = new Binding($"Cells[{i}]") });
 
         var issues = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Issues, Height = 170 };
-        issues.Columns.Add(new DataGridTextColumn { Header = "Anomalie (indicative)", Binding = new Binding(nameof(LayoutIssueRow.KindText)), Width = 260 });
-        issues.Columns.Add(new DataGridTextColumn { Header = "Sujet", Binding = new Binding(nameof(LayoutIssueRow.Subject)), Width = 200 });
-        issues.Columns.Add(new DataGridTextColumn { Header = "Détail", Binding = new Binding(nameof(LayoutIssueRow.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.003"), Binding = new Binding(nameof(LayoutIssueRow.KindText)), Width = 260 });
+        issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.002"), Binding = new Binding(nameof(LayoutIssueRow.Subject)), Width = 200 });
+        issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.001"), Binding = new Binding(nameof(LayoutIssueRow.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         issues.MouseDoubleClick += (_, _) =>
         {
             if (issues.SelectedItem is LayoutIssueRow row)

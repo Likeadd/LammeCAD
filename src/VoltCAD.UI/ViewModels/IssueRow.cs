@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using VoltCAD.Application.Documents;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Potentials;
@@ -10,14 +11,14 @@ public sealed record IssueRow(IssueKind Kind, string KindText, string Subject, s
 {
     public static string KindLabel(IssueKind k) => k switch
     {
-        IssueKind.UnconnectedPin => "Broche non connectée",
-        IssueKind.FloatingWire => "Fil flottant",
-        IssueKind.ShortCircuit => "Court-circuit",
-        IssueKind.OffPageUnmatched => "Renvoi sans correspondant",
-        IssueKind.WireNumberConflict => "Conflit de numéros de fil",
-        IssueKind.WireNumberDuplicate => "Numéro de fil en double",
-        IssueKind.UnknownSymbol => "Symbole inconnu",
-        IssueKind.InvalidGeometry => "Géométrie invalide",
+        IssueKind.UnconnectedPin => Text.Get("issuerow.009"),
+        IssueKind.FloatingWire => Text.Get("issuerow.008"),
+        IssueKind.ShortCircuit => Text.Get("x.shortcircuit"),
+        IssueKind.OffPageUnmatched => Text.Get("issuerow.007"),
+        IssueKind.WireNumberConflict => Text.Get("issuerow.006"),
+        IssueKind.WireNumberDuplicate => Text.Get("issuerow.005"),
+        IssueKind.UnknownSymbol => Text.Get("issuerow.004"),
+        IssueKind.InvalidGeometry => Text.Get("issuerow.003"),
         _ => k.ToString(),
     };
 
@@ -36,11 +37,11 @@ public sealed record IssueRow(IssueKind Kind, string KindText, string Subject, s
                 var name = s.Tag.Length > 0 ? s.Tag : s.SymbolKey;
                 if (n.IsWire) return name;
                 var label = catalog.Find(s.SymbolKey)?.Pin(n.Pin)?.Label;
-                return $"{name} / broche {(string.IsNullOrEmpty(label) ? n.Pin : label)}";
+                return Text.Format("issuerow.002", name, (string.IsNullOrEmpty(label) ? n.Pin : label));
             case Wire w:
-                return string.IsNullOrWhiteSpace(w.Number) ? "Fil" : $"Fil {w.Number}";
+                return string.IsNullOrWhiteSpace(w.Number) ? Text.Get("electricalvms.002") : Text.Format("electricalvms.001", w.Number);
             default:
-                return "(entité supprimée)";
+                return Text.Get("issuerow.001");
         }
     }
 }

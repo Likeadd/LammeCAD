@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows;
 using VoltCAD.UI.ViewModels;
 
@@ -8,6 +9,7 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Text.Current = Text.ForLanguage(UiSettings.Load().EffectiveLanguage());
         DispatcherUnhandledException += (_, a) =>
         {
             try
@@ -17,7 +19,7 @@ public partial class App : System.Windows.Application
                 File.AppendAllText(Path.Combine(dir, "error.log"), DateTime.Now.ToString("O") + Environment.NewLine + a.Exception + Environment.NewLine);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            MessageBox.Show(a.Exception.Message, "VoltCAD — erreur", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(a.Exception.Message, Text.Get("appxaml.001"), MessageBoxButton.OK, MessageBoxImage.Error);
             a.Handled = true;
         };
         var vm = new MainViewModel();

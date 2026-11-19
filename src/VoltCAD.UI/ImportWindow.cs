@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -25,46 +26,46 @@ public sealed class ImportWindow : Window
     private readonly ComboBox _kind = new() { Width = 140 }, _sheet = new() { Width = 140 }, _encoding = new() { Width = 110 }, _delimiter = new() { Width = 90 },
         _mode = new() { Width = 170 }, _policy = new() { Width = 220 };
     private readonly TextBox _path = new() { Width = 420 };
-    private readonly CheckBox _strips = new() { Content = "Créer les borniers manquants", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-    private readonly CheckBox _errorsOnly = new() { Content = "Erreurs seulement", Margin = new Thickness(8, 0, 0, 0) };
+    private readonly CheckBox _strips = new() { Content = Text.Get("importwindow.040"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly CheckBox _errorsOnly = new() { Content = Text.Get("importwindow.039"), Margin = new Thickness(8, 0, 0, 0) };
     private readonly DataGrid _grid = new() { AutoGenerateColumns = false, IsReadOnly = true };
     private readonly StackPanel _mapping = new();
     private readonly TextBlock _summary = new() { Margin = new Thickness(4), TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _warning = new() { Margin = new Thickness(4), Foreground = Brushes.DarkOrange, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
-    private readonly Button _apply = new() { Content = "Appliquer", IsEnabled = false, MinWidth = 90, Margin = new Thickness(4) };
+    private readonly Button _apply = new() { Content = Text.Get("importwindow.038"), IsEnabled = false, MinWidth = 90, Margin = new Thickness(4) };
     private ImportPreview? _preview;
     private readonly Dictionary<string, string> _overrides = new(StringComparer.Ordinal);
     private bool _loading;
 
-    private static readonly (string Label, ExchangeKind Kind)[] Kinds =
-        { ("Équipements", ExchangeKind.Components), ("Bornes", ExchangeKind.Terminals), ("Câbles", ExchangeKind.Cables), ("Articles", ExchangeKind.Articles) };
+    private static (string Label, ExchangeKind Kind)[] Kinds =>
+        new (string Label, ExchangeKind Kind)[] { (Text.Get("importwindow.037"), ExchangeKind.Components), (Text.Get("importwindow.036"), ExchangeKind.Terminals), (Text.Get("importwindow.035"), ExchangeKind.Cables), (Text.Get("importwindow.034"), ExchangeKind.Articles) };
 
     public ImportWindow(MainViewModel vm, ExchangeKind? kind)
     {
         _vm = vm;
-        Title = "Importer des données (listes)";
+        Title = Text.Get("importwindow.033");
         Width = 1150; Height = 760;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         foreach (var (l, _) in Kinds) _kind.Items.Add(l);
         _kind.SelectedIndex = kind is { } k ? Array.FindIndex(Kinds, x => x.Kind == k) : 0;
-        foreach (var e in new[] { "Détecté", "utf-8", "utf-16le", "utf-16be", "windows-1252" }) _encoding.Items.Add(e);
-        foreach (var d in new[] { "Détecté", ";", ",", "Tabulation" }) _delimiter.Items.Add(d);
+        foreach (var e in new[] { Text.Get("importwindow.032"), "utf-8", "utf-16le", "utf-16be", "windows-1252" }) _encoding.Items.Add(e);
+        foreach (var d in new[] { Text.Get("importwindow.032"), ";", ",", Text.Get("importwindow.031") }) _delimiter.Items.Add(d);
         _encoding.SelectedIndex = 0; _delimiter.SelectedIndex = 0;
-        foreach (var m in new[] { "Créer et mettre à jour", "Créer seulement", "Mettre à jour seulement" }) _mode.Items.Add(m);
-        foreach (var p in new[] { "Tout ou rien (défaut)", "Ignorer les lignes en erreur" }) _policy.Items.Add(p);
+        foreach (var m in new[] { Text.Get("importwindow.030"), Text.Get("importwindow.029"), Text.Get("importwindow.028") }) _mode.Items.Add(m);
+        foreach (var p in new[] { Text.Get("importwindow.027"), Text.Get("importwindow.026") }) _policy.Items.Add(p);
         _mode.SelectedIndex = 0; _policy.SelectedIndex = 0;
 
-        var browse = new Button { Content = "Parcourir…", Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+        var browse = new Button { Content = Text.Get("importwindow.025"), Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
         browse.Click += (_, _) =>
         {
-            var f = _vm.Ui.PickOpenFile("Tableur (*.xlsx;*.xlsm;*.csv;*.txt;*.tsv)|*.xlsx;*.xlsm;*.csv;*.txt;*.tsv", "Importer des données");
+            var f = _vm.Ui.PickOpenFile(Text.Get("importwindow.024"), Text.Get("importwindow.023"));
             if (f != null) { _path.Text = f; _overrides.Clear(); Refresh(true); }
         };
         var top = new WrapPanel { Margin = new Thickness(4) };
         foreach (var (label, c) in new (string, FrameworkElement)[]
         {
-            ("Nature", _kind), ("Fichier", _path), ("", browse), ("Feuille", _sheet), ("Encodage", _encoding), ("Séparateur", _delimiter),
+            (Text.Get("importwindow.022"), _kind), (Text.Get("importwindow.021"), _path), ("", browse), (Text.Get("importwindow.020"), _sheet), (Text.Get("importwindow.019"), _encoding), (Text.Get("importwindow.018"), _delimiter),
         })
         {
             if (label.Length > 0) top.Children.Add(new TextBlock { Text = label, Margin = new Thickness(8, 4, 4, 0), VerticalAlignment = VerticalAlignment.Center });
@@ -83,9 +84,9 @@ public sealed class ImportWindow : Window
         _errorsOnly.Click += (_, _) => ShowRows();
         _path.LostFocus += (_, _) => { if (_preview == null || _preview.Path != _path.Text) { _overrides.Clear(); Refresh(true); } };
 
-        foreach (var (h, p, w) in new[] { ("Ligne", nameof(ImportRowView.Line), 55.0), ("Action", nameof(ImportRowView.Action), 100.0), ("Clé", nameof(ImportRowView.Key), 150.0), ("Changements", nameof(ImportRowView.Changes), 360.0) })
+        foreach (var (h, p, w) in new[] { (Text.Get("importwindow.017"), nameof(ImportRowView.Line), 55.0), (Text.Get("importwindow.016"), nameof(ImportRowView.Action), 100.0), (Text.Get("importwindow.015"), nameof(ImportRowView.Key), 150.0), (Text.Get("importwindow.014"), nameof(ImportRowView.Changes), 360.0) })
             _grid.Columns.Add(new DataGridTextColumn { Header = h, Binding = new Binding(p), Width = w });
-        _grid.Columns.Add(new DataGridTextColumn { Header = "Messages", Binding = new Binding(nameof(ImportRowView.Messages)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        _grid.Columns.Add(new DataGridTextColumn { Header = Text.Get("importwindow.013"), Binding = new Binding(nameof(ImportRowView.Messages)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         var rowStyle = new Style(typeof(DataGridRow));
         var err = new DataTrigger { Binding = new Binding(nameof(ImportRowView.HasError)), Value = true };
         err.Setters.Add(new Setter(Control.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xD9, 0xD9))));
@@ -93,10 +94,10 @@ public sealed class ImportWindow : Window
         _grid.RowStyle = rowStyle;
 
         _apply.Click += (_, _) => Apply();
-        var close = new Button { Content = "Fermer", IsCancel = true, MinWidth = 90, Margin = new Thickness(4) };
+        var close = new Button { Content = Text.Get("importwindow.012"), IsCancel = true, MinWidth = 90, Margin = new Thickness(4) };
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _apply, close } };
 
-        var mappingBox = new GroupBox { Header = "Correspondance des colonnes (fichier → champ)", Content = new ScrollViewer { Content = _mapping, MaxHeight = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
+        var mappingBox = new GroupBox { Header = Text.Get("importwindow.011"), Content = new ScrollViewer { Content = _mapping, MaxHeight = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
         var head = new StackPanel { Children = { top, options, mappingBox, _warning, _summary } };
         var root = new DockPanel { Margin = new Thickness(6) };
         DockPanel.SetDock(head, Dock.Top);
@@ -123,7 +124,7 @@ public sealed class ImportWindow : Window
         if (string.IsNullOrWhiteSpace(_path.Text)) return;
         try
         {
-            _warning.Text = SelectedKind == ExchangeKind.Articles ? "L'import d'articles est NON ANNULABLE : une sauvegarde « .vlib.bak » est conservée (une seule)." : "";
+            _warning.Text = SelectedKind == ExchangeKind.Articles ? Text.Get("importwindow.010") : "";
             if (reread || _preview == null)
             {
                 var read = reread && _preview != null && _preview.Path == _path.Text ? ReadOptions() : new TabularReadOptions(null, _encoding.SelectedIndex > 0 ? (string)_encoding.SelectedItem : null, ReadOptions().Delimiter);
@@ -189,14 +190,14 @@ public sealed class ImportWindow : Window
         _grid.ItemsSource = rows.ToList();
         var s = p.Summary;
         var fileMsgs = string.Join("\n", p.Messages.Where(m => m.Line == 0).Select(m => $"{m.Severity} [{m.Code}] {m.Text}"));
-        _summary.Text = $"{s.Created} à créer · {s.Updated} à modifier · {s.Unchanged} inchangée(s) · {s.Skipped} ignorée(s) · {s.Rejected} rejetée(s) · {s.BlankLines} ligne(s) vide(s) — {s.Errors} erreur(s), {s.Warnings} avertissement(s)"
+        _summary.Text = Text.Format("importwindow.009", s.Created, s.Updated, s.Unchanged, s.Skipped, s.Rejected, s.BlankLines, s.Errors, s.Warnings)
             + (fileMsgs.Length > 0 ? "\n" + fileMsgs : "");
         _apply.IsEnabled = p.CanApply;
     }
 
     private static string ActionText(RowAction a) => a switch
     {
-        RowAction.Create => "Créer", RowAction.Update => "Modifier", RowAction.Unchanged => "Inchangée", RowAction.Skipped => "Ignorée", _ => "Rejetée",
+        RowAction.Create => Text.Get("importwindow.008"), RowAction.Update => Text.Get("importwindow.007"), RowAction.Unchanged => Text.Get("importwindow.006"), RowAction.Skipped => Text.Get("importwindow.005"), _ => Text.Get("importwindow.004"),
     };
 
     private void Apply()
@@ -204,15 +205,15 @@ public sealed class ImportWindow : Window
         if (_preview == null) return;
         try
         {
-            if (_preview.Plan.Kind == ExchangeKind.Articles && !_vm.Ui.AskYesNo("L'import d'articles ne peut pas être annulé. Appliquer ?", warning: true)) return;
+            if (_preview.Plan.Kind == ExchangeKind.Articles && !_vm.Ui.AskYesNo(Text.Get("importwindow.003"), warning: true)) return;
             _vm.ApplyImport(_preview);
-            _vm.Ui.Info("Import appliqué.");
+            _vm.Ui.Info(Text.Get("importwindow.002"));
             _preview = null;
             Refresh(true);
         }
         catch (StalePlanException)
         {
-            _vm.Ui.Warn("Le document a changé depuis l'aperçu : l'aperçu est recalculé sur la même table.");
+            _vm.Ui.Warn(Text.Get("importwindow.001"));
             if (_preview != null) { _preview = _vm.ImportSvc.Replan(_preview, Options()); ShowRows(); }
         }
         catch (StaleCatalogException ex)

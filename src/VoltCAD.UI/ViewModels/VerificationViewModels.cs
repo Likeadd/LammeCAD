@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VoltCAD.Domain.Entities;
@@ -33,7 +34,7 @@ public sealed class FindingRow
 public sealed class VerificationPanelViewModel : ObservableObject
 {
     private readonly MainViewModel _main;
-    private string _summary = "Vérification : non exécutée";
+    private string _summary = Text.Get("verificationvms.003");
     private string _banner = "";
     private string _skipped = "";
     private string _filter = "";
@@ -57,7 +58,7 @@ public sealed class VerificationPanelViewModel : ObservableObject
 
     /// <summary>Vrai dès que le document a changé depuis le dernier rapport.</summary>
     public bool IsStale { get => _stale; private set { if (SetProperty(ref _stale, value)) OnPropertyChanged(nameof(StaleText)); } }
-    public string StaleText => IsStale ? "Résultat périmé : le document a changé depuis la dernière vérification." : "";
+    public string StaleText => IsStale ? Text.Get("verificationvms.004") : "";
 
     /// <summary>Reconstruit les lignes depuis le dernier rapport du service.</summary>
     public void Refresh()
@@ -68,7 +69,7 @@ public sealed class VerificationPanelViewModel : ObservableObject
         if (report == null || ctx == null)
         {
             _all = Array.Empty<FindingRow>();
-            Summary = "Vérification : non exécutée";
+            Summary = Text.Get("verificationvms.003");
             Banner = "";
             SkippedText = "";
             IsStale = true;
@@ -77,11 +78,11 @@ public sealed class VerificationPanelViewModel : ObservableObject
         }
         _all = report.Findings.Select(f => new FindingRow(f,
             f.Subject is { } s ? ctx.Describe(s) : "",
-            f.FolioId is { } fid && ctx.FolioNumber(fid) is { } n ? $"Folio {n}" : "")).ToList();
-        Summary = $"Vérification : {report.Count(Severity.Error)} erreur(s), {report.Count(Severity.Warning)} avertissement(s), {report.Count(Severity.Info)} information(s)";
+            f.FolioId is { } fid && ctx.FolioNumber(fid) is { } n ? Text.Format("mvm-commands.033", n) : "")).ToList();
+        Summary = Text.Format("verificationvms.002", report.Count(Severity.Error), report.Count(Severity.Warning), report.Count(Severity.Info));
         Banner = string.Join("\n", report.Disclaimers);
         SkippedText = report.Skipped.Count == 0 ? ""
-            : "Règles non évaluées : " + string.Join(" ; ", report.Skipped.GroupBy(x => x.Reason).OrderBy(g => g.Key, StringComparer.Ordinal)
+            : Text.Get("verificationvms.001") + string.Join(" ; ", report.Skipped.GroupBy(x => x.Reason).OrderBy(g => g.Key, StringComparer.Ordinal)
                 .Select(g => $"{g.Key} ({string.Join(", ", g.Select(x => x.RuleId))})"));
         IsStale = svc.IsStale;
         ApplyFilter();
@@ -105,20 +106,22 @@ public sealed class VerificationPanelViewModel : ObservableObject
 /// <summary>Libellés français des choix de gravité de la fenêtre de réglages.</summary>
 public static class RuleChoices
 {
-    public const string Default = "Par défaut", Off = "Désactivée", Info = "Information", Warning = "Avertissement", Error = "Erreur";
-    public static readonly IReadOnlyList<string> All = new[] { Default, Off, Info, Warning, Error };
+    public static string Default => Text.Get("x.rule.default");
+    public static string Off => Text.Get("x.rule.off");
+    public static string Info => Text.Get("x.rule.info");
+    public static string Warning => Text.Get("x.rule.warning");
+    public static string Error => Text.Get("x.rule.error");
+    public static IReadOnlyList<string> All => new[] { Default, Off, Info, Warning, Error };
 
     public static string Of(RuleSetting s) => !s.Enabled ? Off : s.Severity switch
     {
         Severity.Info => Info, Severity.Warning => Warning, Severity.Error => Error, _ => Default,
     };
 
-    public static RuleSetting Parse(string choice) => choice switch
-    {
-        Off => new RuleSetting(false, null),
-        Info => new RuleSetting(true, Severity.Info),
-        Warning => new RuleSetting(true, Severity.Warning),
-        Error => new RuleSetting(true, Severity.Error),
-        _ => new RuleSetting(true, null),
-    };
+    public static RuleSetting Parse(string choice) =>
+        choice == Off ? new RuleSetting(false, null)
+        : choice == Info ? new RuleSetting(true, Severity.Info)
+        : choice == Warning ? new RuleSetting(true, Severity.Warning)
+        : choice == Error ? new RuleSetting(true, Severity.Error)
+        : new RuleSetting(true, null);
 }

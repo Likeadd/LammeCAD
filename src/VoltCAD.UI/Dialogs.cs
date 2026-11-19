@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -21,7 +22,7 @@ public sealed class PromptWindow : Window
         _box.Text = initial;
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 0, 6, 0) };
         ok.Click += (_, _) => DialogResult = true;
-        var cancel = new Button { Content = "Annuler", IsCancel = true, MinWidth = 70 };
+        var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 70 };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } };
         Content = new StackPanel { Margin = new Thickness(12), Children = { new TextBlock { Text = label }, _box, buttons } };
         Loaded += (_, _) => { _box.Focus(); _box.SelectAll(); };
@@ -45,7 +46,7 @@ public sealed class PaletteWindow : Window
     public PaletteWindow(CommandRegistry registry)
     {
         _registry = registry;
-        Title = "Palette de commandes";
+        Title = Text.Get("dialogs.017");
         Width = 520;
         SizeToContent = SizeToContent.Height;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -68,7 +69,7 @@ public sealed class PaletteWindow : Window
         _list.ItemsSource = _registry.Search(_query.Text).Select(d =>
         {
             var sc = _registry.ShortcutOf(d.Id);
-            return new Row(d.Id, $"{d.Menu} › {d.Title}" + (sc == null ? "" : $"   [{sc}]"));
+            return new Row(d.Id, $"{_registry.MenuTitle(d.Menu)} › {_registry.Title(d.Id)}" + (sc == null ? "" : $"   [{sc}]"));
         }).ToList();
         if (_list.Items.Count > 0) _list.SelectedIndex = 0;
     }
@@ -102,16 +103,16 @@ public sealed class ShortcutsWindow : Window
     public ShortcutsWindow(MainViewModel main)
     {
         _main = main;
-        Title = "Configurer les raccourcis";
+        Title = Text.Get("dialogs.016");
         Width = 560;
         Height = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
-        var import = new Button { Content = "Importer…", Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2) };
+        var import = new Button { Content = Text.Get("dialogs.015"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2) };
         import.Click += (_, _) => { main.ImportShortcuts(); Fill(); };
-        var export = new Button { Content = "Exporter…", Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2) };
+        var export = new Button { Content = Text.Get("dialogs.014"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2) };
         export.Click += (_, _) => main.ExportShortcuts();
-        var reset = new Button { Content = "Réinitialiser", Padding = new Thickness(8, 2, 8, 2) };
+        var reset = new Button { Content = Text.Get("dialogs.013"), Padding = new Thickness(8, 2, 8, 2) };
         reset.Click += (_, _) => { main.Registry.ResetShortcuts(); Fill(); };
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6), Children = { import, export, reset } };
         var scroll = new ScrollViewer { Content = _rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -135,7 +136,7 @@ public sealed class ShortcutsWindow : Window
             var grid = new Grid { Margin = new Thickness(0, 1, 0, 1) };
             grid.ColumnDefinitions.Add(new ColumnDefinition());
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.Children.Add(new TextBlock { Text = $"{d.Menu} › {d.Title}", VerticalAlignment = VerticalAlignment.Center });
+            grid.Children.Add(new TextBlock { Text = $"{_main.Registry.MenuTitle(d.Menu)} › {_main.Registry.Title(d.Id)}", VerticalAlignment = VerticalAlignment.Center });
             Grid.SetColumn(box, 1);
             grid.Children.Add(box);
             _rows.Children.Add(grid);
@@ -151,7 +152,7 @@ public sealed class ShortcutsWindow : Window
         if (gesture == null) return;
         var conflict = _main.Registry.SetShortcut(id, gesture);
         box.Text = gesture;
-        _status.Text = conflict == null ? "" : $"Attention : « {gesture} » est aussi affecté à {conflict}.";
+        _status.Text = conflict == null ? "" : Text.Format("dialogs.012", gesture, conflict);
     }
 }
 
@@ -167,7 +168,7 @@ public sealed class TagSettingsWindow : Window
     public TagSettingsWindow(TagSettingsDraft draft)
     {
         _draft = draft;
-        Title = "Réglages de repérage";
+        Title = Text.Get("dialogs.011");
         SizeToContent = SizeToContent.WidthAndHeight;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ResizeMode = ResizeMode.NoResize;
@@ -180,8 +181,8 @@ public sealed class TagSettingsWindow : Window
         {
             _draft.TagScheme = (VoltCAD.Domain.Tagging.TagScheme)Math.Max(0, _scheme.SelectedIndex);
             _draft.WireScheme = (VoltCAD.Domain.Tagging.WireNumberScheme)Math.Max(0, _wire.SelectedIndex);
-            _tth.Text = $"Gabarit du schéma : {_draft.TagTemplateHint}";
-            _wth.Text = $"Gabarit du schéma : {_draft.WireTemplateHint}";
+            _tth.Text = Text.Format("dialogs.010", _draft.TagTemplateHint);
+            _wth.Text = Text.Format("dialogs.010", _draft.WireTemplateHint);
         }
         _scheme.SelectionChanged += (_, _) => Hints();
         _wire.SelectionChanged += (_, _) => Hints();
@@ -189,26 +190,26 @@ public sealed class TagSettingsWindow : Window
         _ff.Text = draft.FolioFunction; _fl.Text = draft.FolioLocation;
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 0, 6, 0) };
         ok.Click += (_, _) => { Commit(); DialogResult = true; };
-        var cancel = new Button { Content = "Annuler", IsCancel = true, MinWidth = 70 };
+        var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 70 };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0), Children = { ok, cancel } };
         var panel = new StackPanel
         {
             Margin = new Thickness(12), MinWidth = 380,
             Children =
             {
-                new TextBlock { Text = "Schéma de repérage des composants :" }, _scheme,
-                Row("Gabarit repères", _tt), _tth,
-                new TextBlock { Text = "Schéma de numérotation des fils :", Margin = new Thickness(0, 8, 0, 0) }, _wire,
-                Row("Gabarit fils", _wt), _wth,
-                new TextBlock { Text = "IEC 81346 — projet : fonction (=) et localisation (+) par défaut", FontWeight = FontWeights.SemiBold },
-                Row("Fonction", _pf), Row("Localisation", _pl),
+                new TextBlock { Text = Text.Get("dialogs.008") }, _scheme,
+                Row(Text.Get("dialogs.007"), _tt), _tth,
+                new TextBlock { Text = Text.Get("dialogs.006"), Margin = new Thickness(0, 8, 0, 0) }, _wire,
+                Row(Text.Get("dialogs.005"), _wt), _wth,
+                new TextBlock { Text = Text.Get("dialogs.004"), FontWeight = FontWeights.SemiBold },
+                Row(Text.Get("dialogs.002"), _pf), Row(Text.Get("dialogs.001"), _pl),
             },
         };
         if (draft.FolioId != null)
         {
-            panel.Children.Add(new TextBlock { Text = $"IEC 81346 — folio {draft.FolioName}", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 0) });
-            panel.Children.Add(Row("Fonction", _ff));
-            panel.Children.Add(Row("Localisation", _fl));
+            panel.Children.Add(new TextBlock { Text = Text.Format("dialogs.003", draft.FolioName), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 0) });
+            panel.Children.Add(Row(Text.Get("dialogs.002"), _ff));
+            panel.Children.Add(Row(Text.Get("dialogs.001"), _fl));
         }
         panel.Children.Add(buttons);
         Content = panel;

@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using VoltCAD.Application.Revisions;
 using VoltCAD.Application.Tools;
 using VoltCAD.Application.Verification;
@@ -18,7 +19,7 @@ public sealed record RevisionArgs(Guid Id, Guid? To = null);
 /// <summary>Vérificateur de projet, révisions et extensions (P9 : F-15, F-14, F-21).</summary>
 public sealed partial class MainViewModel
 {
-    private const string CheckExportFilter = "Classeur Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Document PDF (*.pdf)|*.pdf|JSON (*.json)|*.json";
+    private static string CheckExportFilter => Text.Get("x.filter.CheckExportFilter");
 
     /// <summary>Journal des révisions du projet courant (hors historique d'annulation).</summary>
     public RevisionLog Revisions { get; private set; } = new();
@@ -78,18 +79,18 @@ public sealed partial class MainViewModel
     {
         var report = CheckSvc.Run(filter);
         CheckPanel.Refresh();
-        Log($"Vérification : {report.Count(Severity.Error)} erreur(s), {report.Count(Severity.Warning)} avertissement(s), {report.Count(Severity.Info)} information(s).");
+        Log(Text.Format("mvm-verification.018", report.Count(Severity.Error), report.Count(Severity.Warning), report.Count(Severity.Info)));
         ResultsTabRequested?.Invoke(5);
     }
 
     private void ExportCheck(string? path)
     {
         if (CheckSvc.IsStale) RunCheck(CheckSvc.LastFilter);   // rapport périmé : recalcul avant export
-        path ??= Ui.PickSaveFile(CheckExportFilter, "Exporter le rapport de vérification", ".xlsx", "verification");
+        path ??= Ui.PickSaveFile(CheckExportFilter, Text.Get("mvm-verification.017"), ".xlsx", "verification");
         if (path == null) return;
-        var format = ExportFormats.FromExtension(path) ?? throw new ArgumentException("extension non prise en charge (xlsx, csv, pdf, json)");
+        var format = ExportFormats.FromExtension(path) ?? throw new ArgumentException(Text.Get("mvm-verification.016"));
         VerificationExport.Write(CheckSvc.LastReport!, CheckSvc.LastContext, path, format);
-        Log($"Rapport de vérification exporté : {path}");
+        Log(Text.Format("mvm-verification.015", path));
     }
 
     private void EditCheckSettings(IReadOnlyDictionary<string, RuleSetting>? changes)
@@ -101,7 +102,7 @@ public sealed partial class MainViewModel
             var current = RuleChoices.Of(CheckSvc.SettingOf(r.Id));
             return new FormField($"{r.Id} — {r.Title}", () => current, s => current = s, RuleChoices.All);
         }).ToList();
-        if (!Ui.EditForm("Réglages de vérification", fields, () => null)) return;
+        if (!Ui.EditForm(Text.Get("mvm-verification.014"), fields, () => null)) return;
         var diff = new Dictionary<string, RuleSetting>(StringComparer.Ordinal);
         for (int i = 0; i < rules.Count; i++)
         {
@@ -136,13 +137,13 @@ public sealed partial class MainViewModel
         if (args != null) (name, note) = (args.Name, args.Note);
         else
         {
-            var n = Ui.PromptText("Créer une révision", "Nom de la révision :");
+            var n = Ui.PromptText(Text.Get("mvm-verification.013"), Text.Get("mvm-verification.006"));
             if (n == null) return;
             name = n;
-            note = Ui.PromptText("Créer une révision", "Note (facultative) :") ?? "";
+            note = Ui.PromptText(Text.Get("mvm-verification.013"), Text.Get("mvm-verification.004")) ?? "";
         }
         var entry = RevisionSvc.Create(name, note);
-        Log($"Révision créée : « {entry.Info.Name} » ({entry.Info.EntityCount} entités). Elle n'est pas annulable ; enregistrez le projet pour la conserver.");
+        Log(Text.Format("mvm-verification.012", entry.Info.Name, entry.Info.EntityCount));
     }
 
     private Guid? PickRevision(RevisionArgs? args) => args?.Id ?? RevisionPanel.SelectedId;
@@ -151,39 +152,39 @@ public sealed partial class MainViewModel
     {
         if (PickRevision(args) is not { } from) { RevisionPanel.Refresh(); Ui.ShowRevisionWindow(this); return; }
         RevisionPanel.Compare(from, args?.To);
-        Log($"Comparaison : {RevisionPanel.DiffSummary}.");
+        Log(Text.Format("mvm-verification.011", RevisionPanel.DiffSummary));
     }
 
     private void RestoreRevision(RevisionArgs? args)
     {
         if (PickRevision(args) is not { } id) { RevisionPanel.Refresh(); Ui.ShowRevisionWindow(this); return; }
-        var entry = Revisions.Find(id) ?? throw new InvalidOperationException("révision introuvable");
+        var entry = Revisions.Find(id) ?? throw new InvalidOperationException(Text.Get("mvm-verification.003"));
         var preview = RevisionSvc.PreviewRestore(id);
-        if (preview.IsEmpty) { Ui.Info($"L'état courant est identique à la révision « {entry.Info.Name} » : rien à restaurer."); return; }
-        var msg = $"Restaurer la révision « {entry.Info.Name} » ?\n{preview.Count(DiffKind.Added)} entité(s) ajoutée(s), {preview.Count(DiffKind.Removed)} supprimée(s), " +
-                  $"{preview.Count(DiffKind.Modified)} modifiée(s). La restauration s'annule en une étape (Ctrl+Z).";
+        if (preview.IsEmpty) { Ui.Info(Text.Format("mvm-verification.010", entry.Info.Name)); return; }
+        var msg = Text.Format("mvm-verification.009", entry.Info.Name, preview.Count(DiffKind.Added), preview.Count(DiffKind.Removed)) +
+                  Text.Format("mvm-verification.008", preview.Count(DiffKind.Modified));
         if (!Ui.AskYesNo(msg, warning: true)) return;
         foreach (var f in Folios) ReturnToSelect(f);   // un outil en cours (aperçu de fil) est annulé avant la restauration
         var net = RevisionSvc.Restore(id);
-        Log($"Révision « {entry.Info.Name} » restaurée : {net.Count(DiffKind.Added)} ajoutée(s), {net.Count(DiffKind.Removed)} supprimée(s), {net.Count(DiffKind.Modified)} modifiée(s).");
+        Log(Text.Format("mvm-verification.007", entry.Info.Name, net.Count(DiffKind.Added), net.Count(DiffKind.Removed), net.Count(DiffKind.Modified)));
     }
 
     /// <summary>Renomme une révision (nom et note saisis) ; hors historique d'annulation.</summary>
     public void RenameRevision(Guid id) => Guard(() =>
     {
-        var entry = Revisions.Find(id) ?? throw new InvalidOperationException("révision introuvable");
-        var name = Ui.PromptText("Renommer la révision", "Nom de la révision :", entry.Info.Name);
+        var entry = Revisions.Find(id) ?? throw new InvalidOperationException(Text.Get("mvm-verification.003"));
+        var name = Ui.PromptText(Text.Get("mvm-verification.005"), Text.Get("mvm-verification.006"), entry.Info.Name);
         if (name == null) return;
-        var note = Ui.PromptText("Renommer la révision", "Note (facultative) :", entry.Info.Note) ?? entry.Info.Note;
+        var note = Ui.PromptText(Text.Get("mvm-verification.005"), Text.Get("mvm-verification.004"), entry.Info.Note) ?? entry.Info.Note;
         RevisionSvc.Rename(id, name, note);
     });
 
     private void DeleteRevision(RevisionArgs? args)
     {
         if (PickRevision(args) is not { } id) { RevisionPanel.Refresh(); Ui.ShowRevisionWindow(this); return; }
-        var entry = Revisions.Find(id) ?? throw new InvalidOperationException("révision introuvable");
-        if (!Ui.AskYesNo($"Supprimer la révision « {entry.Info.Name} » ?\nAction non annulable.", warning: true)) return;
+        var entry = Revisions.Find(id) ?? throw new InvalidOperationException(Text.Get("mvm-verification.003"));
+        if (!Ui.AskYesNo(Text.Format("mvm-verification.002", entry.Info.Name), warning: true)) return;
         RevisionSvc.Delete(id);
-        Log($"Révision supprimée : « {entry.Info.Name} ».");
+        Log(Text.Format("mvm-verification.001", entry.Info.Name));
     }
 }

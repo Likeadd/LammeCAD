@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Data.Common;
 using System.Text.Json;
 using VoltCAD.Application.Articles;
@@ -21,10 +22,10 @@ public sealed record CreateCatalogArgs(string Path, string Currency = "");
 public sealed partial class MainViewModel
 {
     public const string DemoCatalogFile = "articles-demo.vlib";
-    private const string ReportExportFilter = "Classeur Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Document PDF (*.pdf)|*.pdf";
-    private const string CatalogFilter = "Base d'articles VoltCAD (*.vlib)|*.vlib";
-    private const string ArticlesJsonFilter = "Articles VoltCAD (*.json)|*.json";
-    private const string ReportJsonFilter = "Définition de rapport (*.json)|*.json";
+    private static string ReportExportFilter => Text.Get("x.filter.ReportExportFilter");
+    private static string CatalogFilter => Text.Get("x.filter.CatalogFilter");
+    private static string ArticlesJsonFilter => Text.Get("x.filter.ArticlesJsonFilter");
+    private static string ReportJsonFilter => Text.Get("x.filter.ReportJsonFilter");
 
     public ReportService ReportSvc { get; private set; } = null!;
     public ArticleService ArticleSvc { get; private set; } = null!;
@@ -96,12 +97,12 @@ public sealed partial class MainViewModel
     {
         try { a(); return true; }
         catch (StalePlanException) { Report(ReportTexts.StalePlan); }
-        catch (LibraryValidationException ex) { Report("Fichier ou données refusés. " + ex.Message); }
-        catch (ProjectCorruptedException ex) { Report("Fichier corrompu ou illisible : " + ex.Message); }
-        catch (JsonException ex) { Report("Fichier JSON invalide : " + ex.Message); }
-        catch (FileNotFoundException ex) { Report("Fichier introuvable : " + ex.FileName); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Report("Erreur de fichier : " + ex.Message); }
-        catch (DbException ex) { Report("Erreur de base de données : " + ex.Message); }
+        catch (LibraryValidationException ex) { Report(Text.Get("mvm-reports.046") + ex.Message); }
+        catch (ProjectCorruptedException ex) { Report(Text.Get("mvm-reports.045") + ex.Message); }
+        catch (JsonException ex) { Report(Text.Get("mvm-reports.044") + ex.Message); }
+        catch (FileNotFoundException ex) { Report(Text.Get("mvm-reports.043") + ex.FileName); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Report(Text.Get("mvm-reports.042") + ex.Message); }
+        catch (DbException ex) { Report(Text.Get("mvm-reports.041") + ex.Message); }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException) { Report(ex.Message); }
         return false;
     }
@@ -128,7 +129,7 @@ public sealed partial class MainViewModel
         switch (p)
         {
             case ReportDefinition d: ReportPanel.Select(d); break;
-            case string key: if (!ReportPanel.Select(key)) throw new InvalidOperationException($"modèle de rapport inconnu : {key}"); break;
+            case string key: if (!ReportPanel.Select(key)) throw new InvalidOperationException(Text.Format("mvm-reports.040", key)); break;
             default: ReportPanel.Run(); break;
         }
         Ui.ShowReportsWindow(this);
@@ -136,11 +137,11 @@ public sealed partial class MainViewModel
 
     private void LoadReportDefinition(string? path)
     {
-        path ??= Ui.PickOpenFile(ReportJsonFilter, "Charger une définition de rapport");
+        path ??= Ui.PickOpenFile(ReportJsonFilter, Text.Get("mvm-reports.039"));
         if (path == null) return;
         var def = ReportDefinitionStore.Read(path);
         ReportPanel.AddLoaded(def);
-        Log($"Définition de rapport chargée : {def.Title} ({def.Key}).");
+        Log(Text.Format("mvm-reports.038", def.Title, def.Key));
         Ui.ShowReportsWindow(this);
     }
 
@@ -148,24 +149,24 @@ public sealed partial class MainViewModel
     {
         if (ReportPanel.Table == null) ReportPanel.Run();
         var table = ReportPanel.Table!;
-        path ??= Ui.PickSaveFile(ReportExportFilter, "Exporter le rapport", ".xlsx", table.Key);
+        path ??= Ui.PickSaveFile(ReportExportFilter, Text.Get("mvm-reports.037"), ".xlsx", table.Key);
         if (path == null) return;
         var currency = ArticleCatalog?.Currency ?? "";
         if (path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase)) ReportExport.WriteCsv(table, path, currency);
         else if (path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) ReportExport.WritePdf(table, path, currency);
         else ReportExport.WriteExcel(table, path, currency);
-        Log($"Rapport exporté : {path} ({table.Rows.Count} ligne(s)).");
+        Log(Text.Format("mvm-reports.036", path, table.Rows.Count));
     }
 
     private void InsertReport(bool confirmed)
     {
         var def = ReportPanel.Definition;
         var plan = ReportSvc.PlanFolios(def);
-        if (plan.IsEmpty) { Log($"Rapport « {def.Title} » : folios déjà à jour."); return; }
-        if (!confirmed && !Ui.AskYesNo($"Insérer le rapport « {def.Title} » dans des folios ({plan.Added.Count} ajout(s), {plan.Updated.Count} mise(s) à jour, {plan.Removed.Count} suppression(s)) ?"
+        if (plan.IsEmpty) { Log(Text.Format("mvm-reports.035", def.Title)); return; }
+        if (!confirmed && !Ui.AskYesNo(Text.Format("mvm-reports.034", def.Title, plan.Added.Count, plan.Updated.Count, plan.Removed.Count)
             + Environment.NewLine + Environment.NewLine + ReportTexts.RegenerationWarning, warning: true)) return;
         int n = ReportSvc.GenerateFolios(def);
-        Log($"Rapport « {def.Title} » inséré : {n} entité(s) écrite(s). {ReportTexts.RegenerationWarning}");
+        Log(Text.Format("mvm-reports.033", def.Title, n, ReportTexts.RegenerationWarning));
     }
 
     private void CompareBom()
@@ -183,7 +184,7 @@ public sealed partial class MainViewModel
         Settings.ArticleCatalogPath = catalog.Path;
         SaveSettings();
         ArticleCatalogChanged();
-        Log($"Base d'articles : {catalog.Path} ({catalog.Count} articles)." + (IsDemoCatalog ? " " + ReportTexts.DemoNotice : ""));
+        Log(Text.Format("mvm-reports.032", catalog.Path, catalog.Count) + (IsDemoCatalog ? " " + ReportTexts.DemoNotice : ""));
     }
 
     /// <summary>À appeler après toute modification du catalogue : l'explorateur et les panneaux sont reconstruits.</summary>
@@ -205,29 +206,29 @@ public sealed partial class MainViewModel
         var demo = Path.Combine(ArticleDataDirectory, DemoCatalogFile);
         if (File.Exists(demo)) { SetArticleCatalog(SqliteArticleCatalog.Open(demo)); return; }
         if (Settings.ArticleDemoDeclined || !Directory.Exists(ArticleAssetsDirectory)) return;
-        if (Ui.AskYesNo("Aucune base d'articles n'est ouverte. Construire la base de démonstration ?" + Environment.NewLine + ReportTexts.DemoNotice)) BuildDemoCatalog(askFirst: false);
+        if (Ui.AskYesNo(Text.Get("mvm-reports.031") + Environment.NewLine + ReportTexts.DemoNotice)) BuildDemoCatalog(askFirst: false);
         else { Settings.ArticleDemoDeclined = true; SaveSettings(); }
     });
 
     private void BuildDemoCatalog(bool askFirst)
     {
-        if (askFirst && !Ui.AskYesNo("Construire la base de démonstration ? " + ReportTexts.DemoNotice)) return;
+        if (askFirst && !Ui.AskYesNo(Text.Get("mvm-reports.030") + ReportTexts.DemoNotice)) return;
         Directory.CreateDirectory(ArticleDataDirectory);
         SetArticleCatalog(ArticleLibrary.BuildFromFolder(ArticleAssetsDirectory, Path.Combine(ArticleDataDirectory, DemoCatalogFile)));
     }
 
     private void OpenCatalog(string? path)
     {
-        path ??= Ui.PickOpenFile(CatalogFilter, "Ouvrir une base d'articles");
+        path ??= Ui.PickOpenFile(CatalogFilter, Text.Get("mvm-reports.029"));
         if (path == null) return;
         SetArticleCatalog(SqliteArticleCatalog.Open(path));
     }
 
     private void CreateCatalog(CreateCatalogArgs? args)
     {
-        var path = args?.Path ?? Ui.PickSaveFile(CatalogFilter, "Nouvelle base d'articles", ".vlib", "articles");
+        var path = args?.Path ?? Ui.PickSaveFile(CatalogFilter, Text.Get("mvm-reports.028"), ".vlib", "articles");
         if (path == null) return;
-        var currency = args?.Currency ?? Ui.PromptText("Nouvelle base d'articles", "Devise (3 lettres majuscules, ex. EUR ; vide = aucune) :", "EUR");
+        var currency = args?.Currency ?? Ui.PromptText(Text.Get("mvm-reports.028"), Text.Get("mvm-reports.027"), "EUR");
         if (currency == null) return;
         SetArticleCatalog(SqliteArticleCatalog.Create(path, currency.Trim()));
     }
@@ -239,53 +240,53 @@ public sealed partial class MainViewModel
         {
             cat.Upsert(given);
             ArticleCatalogChanged();
-            Log($"Article {given.Reference} enregistré.");
+            Log(Text.Format("mvm-reports.024", given.Reference));
             return;
         }
         var key = creating ? null : p as string ?? CatalogPanel.Selected?.Reference;
         var existing = key != null ? cat.Find(key) : null;
-        if (!creating && existing == null) throw new InvalidOperationException("sélectionnez un article du catalogue");
+        if (!creating && existing == null) throw new InvalidOperationException(Text.Get("mvm-reports.023"));
         var draft = ArticleDraft.From(existing);
-        if (!Form("Article", draft.Fields, () =>
+        if (!Form(Text.Get("reportwindows.010"), draft.Fields, () =>
         {
             var a = draft.Apply(existing);
-            if (existing != null && a.Key != existing.Key) throw new ArgumentException("la référence d'un article existant ne se modifie pas : créez un nouvel article.");
-            if (existing == null && cat.Find(a.Reference) != null) throw new ArgumentException($"la référence « {a.Reference} » existe déjà : modifiez l'article existant.");
+            if (existing != null && a.Key != existing.Key) throw new ArgumentException(Text.Get("mvm-reports.026"));
+            if (existing == null && cat.Find(a.Reference) != null) throw new ArgumentException(Text.Format("mvm-reports.025", a.Reference));
             return a;
         }, out var article)) return;
         cat.Upsert(article);
         ArticleCatalogChanged();
-        Log($"Article {article.Reference} enregistré.");
+        Log(Text.Format("mvm-reports.024", article.Reference));
     }
 
     private void DeleteArticle(string? reference)
     {
         var cat = RequireCatalog();
-        reference ??= CatalogPanel.Selected?.Reference ?? throw new InvalidOperationException("sélectionnez un article du catalogue");
-        if (cat.Find(reference) == null) throw new InvalidOperationException($"article introuvable : {reference}");
-        if (!Ui.AskYesNo($"Supprimer l'article « {reference} » du catalogue ? Les projets qui le référencent le verront « inconnu ».", warning: true)) return;
+        reference ??= CatalogPanel.Selected?.Reference ?? throw new InvalidOperationException(Text.Get("mvm-reports.023"));
+        if (cat.Find(reference) == null) throw new InvalidOperationException(Text.Format("mvm-reports.022", reference));
+        if (!Ui.AskYesNo(Text.Format("mvm-reports.021", reference), warning: true)) return;
         cat.Remove(reference);
         ArticleCatalogChanged();
-        Log($"Article {reference} supprimé du catalogue.");
+        Log(Text.Format("mvm-reports.020", reference));
     }
 
     private void ImportArticles(string? path)
     {
         var cat = RequireCatalog();
-        path ??= Ui.PickOpenFile(ArticlesJsonFilter, "Importer des articles");
+        path ??= Ui.PickOpenFile(ArticlesJsonFilter, Text.Get("mvm-reports.019"));
         if (path == null) return;
         var n = cat.Import(ArticleLibrary.ReadJsonFile(path));
         ArticleCatalogChanged();
-        Log($"Import : {n} article(s) ajouté(s) ou modifié(s) depuis {path}.");
+        Log(Text.Format("mvm-reports.018", n, path));
     }
 
     private void ExportArticles(string? path)
     {
         var cat = RequireCatalog();
-        path ??= Ui.PickSaveFile(ArticlesJsonFilter, "Exporter les articles", ".json", "articles");
+        path ??= Ui.PickSaveFile(ArticlesJsonFilter, Text.Get("mvm-reports.017"), ".json", "articles");
         if (path == null) return;
         ArticleLibrary.WriteJsonFile(path, cat.ToFile());
-        Log($"Export : {cat.Count} article(s) écrits dans {path}.");
+        Log(Text.Format("mvm-reports.016", cat.Count, path));
     }
 
     // ---------- articles du projet ----------
@@ -312,12 +313,12 @@ public sealed partial class MainViewModel
         if (!direct)
         {
             var lines = plan.Changes.Take(12).Select(c => $"  {SubjectName(c.Entity)} : {c.Old} → {c.New}").ToList();
-            if (plan.Changes.Count > 12) lines.Add($"  … et {plan.Changes.Count - 12} autre(s)");
-            if (!Ui.AskYesNo($"{plan.Changes.Count} référence(s) seront mises à jour :" + Environment.NewLine + string.Join(Environment.NewLine, lines)
-                + Environment.NewLine + Environment.NewLine + "Appliquer la mise à jour ?")) return;
+            if (plan.Changes.Count > 12) lines.Add(Text.Format("mvm-power.011", plan.Changes.Count - 12));
+            if (!Ui.AskYesNo(Text.Format("mvm-reports.015", plan.Changes.Count) + Environment.NewLine + string.Join(Environment.NewLine, lines)
+                + Environment.NewLine + Environment.NewLine + Text.Get("mvm-reports.014"))) return;
         }
         int n = CatalogPanel.ApplyUpdate();
-        Log($"Mise à jour depuis le catalogue : {n} entité(s) modifiée(s).");
+        Log(Text.Format("mvm-reports.013", n));
     }
 
     /// <summary>Entités sélectionnées (folio actif) et objet logique sélectionné (arbres).</summary>
@@ -332,15 +333,15 @@ public sealed partial class MainViewModel
     private void AssignArticle(string? reference)
     {
         var rows = SelectionIds();
-        if (rows.Count == 0) throw new InvalidOperationException("sélectionnez un équipement (symbole, composant, borne, câble…)");
-        reference ??= Ui.PromptText("Affecter un article", "Référence de l'article (vide = retirer) :", CatalogPanel.Selected?.Reference ?? "");
+        if (rows.Count == 0) throw new InvalidOperationException(Text.Get("mvm-reports.012"));
+        reference ??= Ui.PromptText(Text.Get("mvm-reports.011"), Text.Get("mvm-reports.010"), CatalogPanel.Selected?.Reference ?? "");
         if (reference == null) return;
         var plan = NavSvc.PlanBulkEdit(rows, BulkEdit.Article, reference);
-        foreach (var w in plan.Warnings) Log("Attention : " + w);
-        foreach (var r in plan.Rejected) Log($"Refusé : {SubjectName(r.Entity)} — {ReportTexts.Reason(r.Reason)} {r.Detail}".TrimEnd());
-        if (plan.IsEmpty) { Ui.Warn("Aucun changement : " + (plan.Rejected.Count > 0 ? "la sélection ne peut pas porter d'article." : "l'article est déjà affecté.")); return; }
-        int n = NavSvc.Apply(plan, "Affecter l'article");
-        Log($"Article « {reference} » affecté à {n} objet(s).");
+        foreach (var w in plan.Warnings) Log(Text.Get("mvm-reports.009") + w);
+        foreach (var r in plan.Rejected) Log(Text.Format("mvm-reports.008", SubjectName(r.Entity), ReportTexts.Reason(r.Reason), r.Detail).TrimEnd());
+        if (plan.IsEmpty) { Ui.Warn(Text.Get("mvm-reports.007") + (plan.Rejected.Count > 0 ? Text.Get("mvm-reports.006") : Text.Get("mvm-reports.005"))); return; }
+        int n = NavSvc.Apply(plan, Text.Get("mvm-reports.004"));
+        Log(Text.Format("mvm-reports.003", reference, n));
     }
 
     // ---------- navigation ----------
@@ -352,7 +353,7 @@ public sealed partial class MainViewModel
         GoToPanel.Search();
         switch (GoToPanel.Results.Count)
         {
-            case 0: Ui.Warn($"Aucun élément trouvé pour « {text} »."); break;
+            case 0: Ui.Warn(Text.Format("mvm-reports.002", text)); break;
             case 1: GoToPanel.Open(GoToPanel.Results[0]); break;
             default: Ui.ShowGoToWindow(this); break;
         }
@@ -377,7 +378,7 @@ public sealed partial class MainViewModel
         foreach (var id in row.Entities)
             if (Doc.Get<FolioEntity>(id) != null) return NavigateTo(id);
         if (row.Folio is { } f && Folios.FirstOrDefault(x => x.FolioId == f) is { } vm) { ActiveFolio = vm; return true; }
-        Log("Cette ligne n'a pas de représentation dessinée.");
+        Log(Text.Get("mvm-reports.001"));
         return false;
     }
 }

@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using VoltCAD.Application.Exchange;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Exchange;
@@ -11,8 +12,8 @@ namespace VoltCAD.UI.ViewModels;
 /// <summary>Exports (Excel/CSV) et imports (création en masse, commentaires d'E/S) des objets P5. Fichiers = entrées non fiables : erreurs listées, rien d'écrit si l'import est refusé.</summary>
 public sealed partial class MainViewModel
 {
-    private const string TableFilter = "Classeur Excel (*.xlsx)|*.xlsx|Fichier CSV (*.csv)|*.csv";
-    private const string TableOpenFilter = "Tableur (*.xlsx;*.csv)|*.xlsx;*.csv";
+    private static string TableFilter => Text.Get("x.filter.TableFilter");
+    private static string TableOpenFilter => Text.Get("x.filter.TableOpenFilter");
 
     private void RegisterExchangeCommands()
     {
@@ -36,32 +37,32 @@ public sealed partial class MainViewModel
 
     private void Export(string? path, string name, IReadOnlyList<ExportSheet> sheets)
     {
-        path ??= Ui.PickSaveFile(TableFilter, "Exporter", ".xlsx", name);
+        path ??= Ui.PickSaveFile(TableFilter, Text.Get("mvm-exchange.013"), ".xlsx", name);
         if (path == null) return;
         if (path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase)) TableExport.WriteCsv(sheets[0], path);
         else TableExport.WriteExcel(sheets, path);
-        Log($"Export : {path} ({sheets.Sum(s => s.Rows.Count)} ligne(s)).");
+        Log(Text.Format("mvm-exchange.012", path, sheets.Sum(s => s.Rows.Count)));
     }
 
     private void LogErrors(IEnumerable<ImportError> errors, string what)
     {
-        foreach (var e in errors) Log($"{what}, ligne {e.Line} : {e.Message}");
+        foreach (var e in errors) Log(Text.Format("mvm-exchange.007", what, e.Line, e.Message));
     }
 
     private void ImportIoComments(string? path)
     {
-        path ??= Ui.PickOpenFile(TableOpenFilter, "Importer des commentaires d'E/S");
+        path ??= Ui.PickOpenFile(TableOpenFilter, Text.Get("mvm-exchange.011"));
         if (path == null) return;
         var data = TabularReader.Read(path);
         var plan = IoCommentImporter.Plan(data, Doc.Entities.ToList());
-        LogErrors(data.Errors.Concat(plan.Errors), "Import E/S");
+        LogErrors(data.Errors.Concat(plan.Errors), Text.Get("mvm-exchange.010"));
         if (plan.Changes.Count > 0)
         {
-            using var tx = Doc.Begin("Importer les commentaires d'E/S");
+            using var tx = Doc.Begin(Text.Get("mvm-exchange.009"));
             foreach (var c in plan.Changes) tx.Update(c.Updated);
             tx.Commit();
         }
-        Log($"Import E/S : {plan.Changes.Count} voie(s) modifiée(s), {data.Errors.Count + plan.Errors.Count} erreur(s).");
+        Log(Text.Format("mvm-exchange.008", plan.Changes.Count, data.Errors.Count + plan.Errors.Count));
     }
 
     /// <summary>
@@ -76,20 +77,20 @@ public sealed partial class MainViewModel
         var preview = ImportSvc.Preview(path, opts);
         if (adapt != null) preview = ImportSvc.Replan(preview with { Table = adapt(preview.Table) }, opts);
         foreach (var m in preview.Plan.Messages.Where(m => m.Severity != ImportSeverity.Info))
-            Log($"{what}, ligne {m.Line} : {m.Text}");
+            Log(Text.Format("mvm-exchange.007", what, m.Line, m.Text));
         int errors = preview.Plan.Messages.Count(m => m.Severity == ImportSeverity.Error);
         if (preview.Plan.CanApply)
         {
             var r = ImportSvc.Apply(preview);
-            Log($"{what} : {r.Added} entité(s) créée(s), {errors} erreur(s).");
+            Log(Text.Format("mvm-exchange.006", what, r.Added, errors));
         }
-        else Log($"{what} : rien d'importé, {errors} erreur(s).");
+        else Log(Text.Format("mvm-exchange.005", what, errors));
     }
 
     private void ImportTerminals(string? path)
     {
         var strip = StripFor(null) is { } id ? Doc.Get<TerminalStrip>(id) : null;
-        ImportViaService(path, ExchangeKind.Terminals, "Importer des bornes", "Import de bornes", t => PrepareTerminals(t, strip));
+        ImportViaService(path, ExchangeKind.Terminals, Text.Get("mvm-exchange.004"), Text.Get("mvm-exchange.003"), t => PrepareTerminals(t, strip));
         ShowIssues(ElectricalIssueRow.TerminalOrigin, TerminalIssueRows(TerminalSvc.Check()));
     }
 
@@ -106,7 +107,7 @@ public sealed partial class MainViewModel
         int cStrip = map.FieldToColumn[iStrip] ?? -1;
         if (cStrip < 0 && strip != null)
         {
-            header.Add("Bornier");
+            header.Add(Text.Get("mvm-electrical.028"));
             cStrip = header.Count - 1;
             foreach (var r in rows) { while (r.Count < cStrip) r.Add(""); r.Add(strip.Tag.Trim()); }
         }
@@ -139,5 +140,5 @@ public sealed partial class MainViewModel
         return t with { Header = header.ToValueList(), Rows = t.Rows.Select((r, i) => r with { Cells = rows[i].ToValueList() }).ToValueList() };
     }
 
-    private void ImportCables(string? path) => ImportViaService(path, ExchangeKind.Cables, "Importer des câbles", "Import de câbles");
+    private void ImportCables(string? path) => ImportViaService(path, ExchangeKind.Cables, Text.Get("mvm-exchange.002"), Text.Get("mvm-exchange.001"));
 }

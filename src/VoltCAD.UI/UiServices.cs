@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows;
 using Microsoft.Win32;
 using VoltCAD.Application.Commands;
@@ -122,7 +123,7 @@ public sealed class WpfUiServices : IUiServices
     {
         var dlg = new System.Windows.Controls.PrintDialog { PageRangeSelection = System.Windows.Controls.PageRangeSelection.AllPages };
         if (dlg.ShowDialog() != true) return;
-        dlg.PrintDocument(new Printing.FolioPaginator(plan.Pages, plan.Settings.Monochrome), "VoltCAD — " + (vm.Doc.Info?.Name ?? "projet"));
+        dlg.PrintDocument(new Printing.FolioPaginator(plan.Pages, plan.Settings.Monochrome), Text.Get("uiservices.001") + (vm.Doc.Info?.Name ?? "projet"));
     }
 
     public void ShowExplorerWindow(MainViewModel vm) => new ExplorerWindow(vm) { Owner = Owner }.Show();

@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VoltCAD.Domain.Articles;
@@ -33,17 +34,17 @@ public sealed class EnclosureDraft
 
     public IReadOnlyList<FormField> Fields => new[]
     {
-        new FormField("Localisation (sans « + », ex. CAB1)", () => Location, v => Location = v),
-        new FormField("Description", () => Description, v => Description = v),
-        new FormField("Largeur extérieure (mm)", () => Width, v => Width = v),
-        new FormField("Hauteur extérieure (mm)", () => Height, v => Height = v),
-        new FormField("Profondeur extérieure (mm)", () => Depth, v => Depth = v),
-        new FormField("Largeur de la plaque de montage (mm)", () => PlateWidth, v => PlateWidth = v),
-        new FormField("Hauteur de la plaque de montage (mm)", () => PlateHeight, v => PlateHeight = v),
-        new FormField("Profondeur utile sur plaque (mm, 0 = non contrôlée)", () => UsableDepth, v => UsableDepth = v),
-        new FormField("Article de l'armoire (référence)", () => Article, v => Article = v),
-        new FormField("Écart minimal entre éléments (mm, saisi, sans valeur normative)", () => MinGap, v => MinGap = v),
-        new FormField("Marge au bord de la face (mm, saisie, sans valeur normative)", () => EdgeMargin, v => EdgeMargin = v),
+        new FormField(Text.Get("layoutvms.037"), () => Location, v => Location = v),
+        new FormField(Text.Get("layoutvms.036"), () => Description, v => Description = v),
+        new FormField(Text.Get("layoutvms.035"), () => Width, v => Width = v),
+        new FormField(Text.Get("layoutvms.034"), () => Height, v => Height = v),
+        new FormField(Text.Get("layoutvms.033"), () => Depth, v => Depth = v),
+        new FormField(Text.Get("layoutvms.032"), () => PlateWidth, v => PlateWidth = v),
+        new FormField(Text.Get("layoutvms.031"), () => PlateHeight, v => PlateHeight = v),
+        new FormField(Text.Get("layoutvms.030"), () => UsableDepth, v => UsableDepth = v),
+        new FormField(Text.Get("layoutvms.029"), () => Article, v => Article = v),
+        new FormField(Text.Get("layoutvms.028"), () => MinGap, v => MinGap = v),
+        new FormField(Text.Get("layoutvms.027"), () => EdgeMargin, v => EdgeMargin = v),
     };
 
     /// <summary>Armoire modifiée ; saisie invalide ou armoire incohérente → <see cref="ArgumentException"/> en français.</summary>
@@ -51,12 +52,12 @@ public sealed class EnclosureDraft
     {
         var e = @base with
         {
-            Location = Location.Trim(), Description = Description, Width = FormParse.Number("Largeur", Width), Height = FormParse.Number("Hauteur", Height),
-            Depth = FormParse.Number("Profondeur", Depth), PlateWidth = FormParse.Number("Largeur de plaque", PlateWidth), PlateHeight = FormParse.Number("Hauteur de plaque", PlateHeight),
-            UsableDepth = FormParse.Number("Profondeur utile", UsableDepth), ArticleRef = string.IsNullOrWhiteSpace(Article) ? null : Article.Trim(),
-            Rules = new LayoutRules(FormParse.Number("Écart minimal", MinGap), FormParse.Number("Marge au bord", EdgeMargin)),
+            Location = Location.Trim(), Description = Description, Width = FormParse.Number(Text.Get("outputwindows.013"), Width), Height = FormParse.Number(Text.Get("outputwindows.012"), Height),
+            Depth = FormParse.Number(Text.Get("layoutvms.014"), Depth), PlateWidth = FormParse.Number(Text.Get("layoutvms.026"), PlateWidth), PlateHeight = FormParse.Number(Text.Get("layoutvms.025"), PlateHeight),
+            UsableDepth = FormParse.Number(Text.Get("layoutvms.024"), UsableDepth), ArticleRef = string.IsNullOrWhiteSpace(Article) ? null : Article.Trim(),
+            Rules = new LayoutRules(FormParse.Number(Text.Get("layoutvms.023"), MinGap), FormParse.Number(Text.Get("layoutvms.022"), EdgeMargin)),
         };
-        if (e.Error() is { } err) throw new ArgumentException("Armoire invalide : " + err);
+        if (e.Error() is { } err) throw new ArgumentException(Text.Get("layoutvms.021") + err);
         return e;
     }
 }
@@ -68,16 +69,16 @@ public sealed class OwnItemDraft
 
     public IReadOnlyList<FormField> Fields => new[]
     {
-        new FormField("Longueur (mm)", () => Length, v => Length = v), new FormField("Hauteur (mm)", () => Height, v => Height = v),
-        new FormField("Profondeur (mm)", () => Depth, v => Depth = v), new FormField("Article (référence, facultatif)", () => Article, v => Article = v),
-        new FormField("Libellé (facultatif)", () => Label, v => Label = v),
+        new FormField(Text.Get("layoutvms.020"), () => Length, v => Length = v), new FormField(Text.Get("layoutvms.019"), () => Height, v => Height = v),
+        new FormField(Text.Get("layoutvms.018"), () => Depth, v => Depth = v), new FormField(Text.Get("layoutvms.017"), () => Article, v => Article = v),
+        new FormField(Text.Get("layoutvms.016"), () => Label, v => Label = v),
     };
 
     public NewLayoutItemArgs Apply()
     {
-        var size = new Dimensions(FormParse.Number("Longueur", Length), FormParse.Number("Hauteur", Height), FormParse.Number("Profondeur", Depth));
-        foreach (var (v, n) in new[] { (size.Width, "Longueur"), (size.Height, "Hauteur"), (size.Depth, "Profondeur") })
-            if (!(v > 0 && v <= 100_000)) throw new ArgumentException($"« {n} » : valeur hors ]0 ; 100 000] mm");
+        var size = new Dimensions(FormParse.Number(Text.Get("layoutvms.015"), Length), FormParse.Number(Text.Get("outputwindows.012"), Height), FormParse.Number(Text.Get("layoutvms.014"), Depth));
+        foreach (var (v, n) in new[] { (size.Width, Text.Get("layoutvms.015")), (size.Height, Text.Get("outputwindows.012")), (size.Depth, Text.Get("layoutvms.014")) })
+            if (!(v > 0 && v <= 100_000)) throw new ArgumentException(Text.Format("layoutvms.013", n));
         return new NewLayoutItemArgs(size, string.IsNullOrWhiteSpace(Article) ? null : Article.Trim(), Label.Trim());
     }
 }
@@ -89,14 +90,14 @@ public sealed class DimensionDraft
 
     public IReadOnlyList<FormField> Fields => new[]
     {
-        new FormField("Point 1 : X (mm de face)", () => X1, v => X1 = v), new FormField("Point 1 : Y (mm de face)", () => Y1, v => Y1 = v),
-        new FormField("Point 2 : X (mm de face)", () => X2, v => X2 = v), new FormField("Point 2 : Y (mm de face)", () => Y2, v => Y2 = v),
-        new FormField("Décalage de la ligne de cote (mm de face, signé)", () => Offset, v => Offset = v),
+        new FormField(Text.Get("layoutvms.012"), () => X1, v => X1 = v), new FormField(Text.Get("layoutvms.011"), () => Y1, v => Y1 = v),
+        new FormField(Text.Get("layoutvms.010"), () => X2, v => X2 = v), new FormField(Text.Get("layoutvms.009"), () => Y2, v => Y2 = v),
+        new FormField(Text.Get("layoutvms.008"), () => Offset, v => Offset = v),
     };
 
     public (Point2 Start, Point2 End, double Offset) Apply() =>
-        (new Point2(FormParse.Number("Point 1 : X", X1), FormParse.Number("Point 1 : Y", Y1)), new Point2(FormParse.Number("Point 2 : X", X2), FormParse.Number("Point 2 : Y", Y2)),
-            FormParse.Number("Décalage", Offset));
+        (new Point2(FormParse.Number(Text.Get("layoutvms.007"), X1), FormParse.Number(Text.Get("layoutvms.006"), Y1)), new Point2(FormParse.Number(Text.Get("layoutvms.005"), X2), FormParse.Number(Text.Get("layoutvms.004"), Y2)),
+            FormParse.Number(Text.Get("layoutvms.003"), Offset));
 }
 
 public sealed record EnclosureRow(EntityId Id, string Text);
@@ -125,7 +126,7 @@ public sealed class LayoutPanelViewModel : ObservableObject
 
     public LayoutPanelViewModel(MainViewModel vm) { _vm = vm; }
 
-    public string Disclaimer => LayoutReport.Disclaimer;
+    public string Disclaimer => Text.Get("x.disclaimer.layout");
     public IReadOnlyList<string> Columns => LayoutTable.Columns;
     public ObservableCollection<EnclosureRow> Enclosures { get; } = new();
     public ObservableCollection<PlaceRow> ToPlace { get; } = new();
@@ -136,7 +137,7 @@ public sealed class LayoutPanelViewModel : ObservableObject
     public EntityId? SelectedEnclosure { get => _selectedEnclosure; set => SetProperty(ref _selectedEnclosure, value); }
     public PlaceRow? SelectedPlaceable { get => _selectedPlaceable; set => SetProperty(ref _selectedPlaceable, value); }
 
-    private static string Location(Enclosure e) => LayoutTextOf(e.Location) is { Length: > 0 } l ? "+" + l : "(sans localisation)";
+    private static string Location(Enclosure e) => LayoutTextOf(e.Location) is { Length: > 0 } l ? "+" + l : Text.Get("layoutvms.002");
     private static string LayoutTextOf(string s) => (s ?? "").Trim().TrimStart('+').Trim();
 
     /// <summary>Recalcule les listes à partir de l'état courant (jamais d'écriture dans le document).</summary>
@@ -163,7 +164,7 @@ public sealed class LayoutPanelViewModel : ObservableObject
         var report = SelectedEnclosure is { } se ? svc.ReportFor(se) : svc.Report;
         foreach (var i in report.Issues)
             Issues.Add(new LayoutIssueRow(i.Kind, LayoutTable.Label(i), SubjectText(i.Subject, names), i.Detail, i.Subject));
-        Status = $"{svc.Enclosures.Count} armoire(s), {table.Rows.Count} élément(s), {ToPlace.Count} à placer, {Issues.Count} anomalie(s). {LayoutReport.Disclaimer}";
+        Status = Text.Format("layoutvms.001", svc.Enclosures.Count, table.Rows.Count, ToPlace.Count, Issues.Count, Text.Get("x.disclaimer.layout"));
     }
 
     private string SubjectText(EntityId id, IReadOnlyDictionary<EntityId, string> names)

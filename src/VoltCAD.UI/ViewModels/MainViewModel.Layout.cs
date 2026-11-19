@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using VoltCAD.Application.Documents;
 using VoltCAD.Application.Layout;
 using VoltCAD.Application.Tools;
@@ -17,7 +18,7 @@ namespace VoltCAD.UI.ViewModels;
 /// </summary>
 public sealed partial class MainViewModel
 {
-    private const string LayoutExportFilter = "Classeur Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Document PDF (*.pdf)|*.pdf|Image PNG du plan (*.png)|*.png";
+    private static string LayoutExportFilter => Text.Get("x.filter.LayoutExportFilter");
     private const int PlanWidthPx = 1680, PlanHeightPx = 1188;
 
     private Enclosure? _lastEnclosure;
@@ -27,7 +28,7 @@ public sealed partial class MainViewModel
     public LayoutPanelViewModel LayoutPanel { get; private set; } = null!;
 
     /// <summary>Texte du bandeau permanent des contrôles d'implantation.</summary>
-    public string LayoutDisclaimer => LayoutReport.Disclaimer;
+    public string LayoutDisclaimer => Text.Get("x.disclaimer.layout");
 
     /// <summary>Vrai tant que la fenêtre d'implantation est ouverte : ses listes sont alors recalculées à chaque changement utile.</summary>
     public bool LayoutPanelActive { get; set; }
@@ -58,9 +59,9 @@ public sealed partial class MainViewModel
         Reg("layout.panel.delete", "Supprimer l'armoire", L, "F-12", null, DeleteEnclosure, p => EnclosureFor(p) != null);
         Reg("layout.view.place", "Afficher l'armoire sur le folio (recréer ses vues)…", L, "F-12", null, PlaceViews, p => ViewsFolio() is { } vf && (p is NewViewArgs || (EnclosureFor(p) is { } ve && MissingFaces(vf.Id, ve).Count > 0)));
         Reg("layout.component.place", "Placer un appareil, un bornier ou un automate…", L, "F-12", null, PlaceComponent, _ => HasLayoutViews(), sep: true, isTool: true);
-        Reg("layout.rail.add", "Ajouter un rail DIN…", L, "F-12", null, p => PlaceOwn(p, LayoutItemKind.Rail, "Rail DIN"), _ => HasLayoutViews(), isTool: true);
-        Reg("layout.duct.add", "Ajouter une goulotte…", L, "F-12", null, p => PlaceOwn(p, LayoutItemKind.Duct, "Goulotte"), _ => HasLayoutViews(), isTool: true);
-        Reg("layout.accessory.add", "Ajouter un accessoire…", L, "F-12", null, p => PlaceOwn(p, LayoutItemKind.Accessory, "Accessoire"), _ => HasLayoutViews(), isTool: true);
+        Reg("layout.rail.add", "Ajouter un rail DIN…", L, "F-12", null, p => PlaceOwn(p, LayoutItemKind.Rail, Text.Get("mvm-layout.033")), _ => HasLayoutViews(), isTool: true);
+        Reg("layout.duct.add", "Ajouter une goulotte…", L, "F-12", null, p => PlaceOwn(p, LayoutItemKind.Duct, Text.Get("mvm-layout.032")), _ => HasLayoutViews(), isTool: true);
+        Reg("layout.accessory.add", "Ajouter un accessoire…", L, "F-12", null, p => PlaceOwn(p, LayoutItemKind.Accessory, Text.Get("mvm-layout.031")), _ => HasLayoutViews(), isTool: true);
         Reg("layout.item.rotate", "Pivoter l'élément d'un quart de tour", L, "F-12", null, RotateItems, p => LayoutTargets(p).Any(i => Doc.Get(i) is LayoutItem), sep: true);
         Reg("layout.item.mount", "Poser sur un rail", L, "F-12", null, MountItems, p => p is MountArgs || LayoutTargets(p).Count >= 2);
         Reg("layout.item.delete", "Supprimer l'élément d'implantation", L, "F-12", null, DeleteLayoutItems, p => LayoutTargets(p).Count > 0);
@@ -124,13 +125,13 @@ public sealed partial class MainViewModel
         else
         {
             var draft = EnclosureDraft.From(_lastEnclosure);
-            if (!Form("Placer une armoire", draft.Fields, () => draft.Apply(new Enclosure { Id = EntityId.New(), Width = 0, Height = 0, Depth = 0, PlateWidth = 0, PlateHeight = 0 }), out template)) return;
+            if (!Form(Text.Get("mvm-layout.029"), draft.Fields, () => draft.Apply(new Enclosure { Id = EntityId.New(), Width = 0, Height = 0, Depth = 0, PlateWidth = 0, PlateHeight = 0 }), out template)) return;
         }
         var folio = ActiveFolio == null ? null : Doc.Get<Folio>(ActiveFolio.FolioId);
         bool createFolio = folio is not { Kind: FolioKind.Layout };
-        if (createFolio && !Ui.AskYesNo("Le folio courant n'est pas un folio d'implantation. Créer un folio d'implantation pour cette armoire ?")) return;
+        if (createFolio && !Ui.AskYesNo(Text.Get("mvm-layout.030"))) return;
         Enclosure placed;
-        using (var tx = Doc.Begin("Placer une armoire"))
+        using (var tx = Doc.Begin(Text.Get("mvm-layout.029")))
         {
             var folioId = createFolio ? LayoutCmds.AddLayoutFolio().Id : folio!.Id;
             (placed, _, _) = LayoutCmds.PlaceEnclosure(template, folioId);
@@ -139,7 +140,7 @@ public sealed partial class MainViewModel
         _lastEnclosure = placed;
         LayoutPanel.SelectedEnclosure = placed.Id;
         var v = LayoutCmds.Service.Context.Views.First(x => x.EnclosureId == placed.Id);
-        Log($"Armoire {(placed.Location.Length > 0 ? "+" + placed.Location : "")} placée : vues de face et de fond à l'échelle 1:{v.ScaleDenominator}. {LayoutReport.Disclaimer}");
+        Log(Text.Format("mvm-layout.028", (placed.Location.Length > 0 ? "+" + placed.Location : ""), v.ScaleDenominator, Text.Get("x.disclaimer.layout")));
     });
 
     private Folio? ViewsFolio() => ActiveFolio == null ? null : Doc.Get<Folio>(ActiveFolio.FolioId) is { Kind: FolioKind.Layout } f ? f : null;
@@ -153,14 +154,14 @@ public sealed partial class MainViewModel
     /// <summary>Recrée les vues d'une armoire existante (faces sans vue sur le folio actif) ; aucun élément n'est modifié.</summary>
     private void PlaceViews(object? p) => Guard(() =>
     {
-        var folio = ViewsFolio() ?? throw new InvalidOperationException("le folio courant n'est pas un folio d'implantation");
-        var id = p is NewViewArgs a ? a.Enclosure : EnclosureFor(p) ?? throw new InvalidOperationException("sélectionnez une armoire");
-        var enc = Doc.Get<Enclosure>(id) ?? throw new InvalidOperationException("armoire introuvable");
+        var folio = ViewsFolio() ?? throw new InvalidOperationException(Text.Get("mvm-layout.027"));
+        var id = p is NewViewArgs a ? a.Enclosure : EnclosureFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-layout.020"));
+        var enc = Doc.Get<Enclosure>(id) ?? throw new InvalidOperationException(Text.Get("mvm-layout.026"));
         var faces = (p as NewViewArgs)?.Faces ?? MissingFaces(folio.Id, id);
-        if (faces.Count == 0) throw new InvalidOperationException("l'armoire est déjà affichée sur ce folio (face et fond)");
+        if (faces.Count == 0) throw new InvalidOperationException(Text.Get("mvm-layout.025"));
         var scale = (p as NewViewArgs)?.Scale ?? LayoutCommands.ChooseScale(folio, enc);
         var created = new List<LayoutView>();
-        using (var tx = Doc.Begin("Ajouter les vues d'armoire"))
+        using (var tx = Doc.Begin(Text.Get("mvm-layout.024")))
         {
             foreach (var face in faces)
             {
@@ -175,41 +176,41 @@ public sealed partial class MainViewModel
             }
             tx.Commit();
         }
-        Log($"{created.Count} vue(s) d'armoire créée(s) à l'échelle 1:{created[0].ScaleDenominator}.");
+        Log(Text.Format("mvm-layout.023", created.Count, created[0].ScaleDenominator));
     });
 
     private void EditEnclosure(object? p) => Guard(() =>
     {
-        var id = EnclosureFor(p) ?? throw new InvalidOperationException("sélectionnez une armoire");
+        var id = EnclosureFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-layout.020"));
         var existing = Doc.Get<Enclosure>(id)!;
         Enclosure? updated = p is NewEnclosureArgs a ? a.Template with { Id = id } : null;
         if (updated == null)
         {
             var draft = EnclosureDraft.From(existing);
-            if (!Form("Modifier l'armoire", draft.Fields, () => draft.Apply(existing), out updated)) return;
+            if (!Form(Text.Get("mvm-layout.022"), draft.Fields, () => draft.Apply(existing), out updated)) return;
         }
         LayoutCmds.EditEnclosure(updated!);
         _lastEnclosure = updated;
-        Log($"Armoire {(updated!.Location.Length > 0 ? "+" + updated.Location : "")} modifiée.");
+        Log(Text.Format("mvm-layout.021", (updated!.Location.Length > 0 ? "+" + updated.Location : "")));
     });
 
     private void DeleteEnclosure(object? p) => Guard(() =>
     {
-        var id = EnclosureFor(p) ?? throw new InvalidOperationException("sélectionnez une armoire");
+        var id = EnclosureFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-layout.020"));
         var e = Doc.Get<Enclosure>(id)!;
-        if (!Ui.AskYesNo($"Supprimer l'armoire « {(e.Location.Length > 0 ? "+" + e.Location : "sans localisation")} », ses éléments, ses vues et ses cotes ?", warning: true)) return;
+        if (!Ui.AskYesNo(Text.Format("mvm-layout.019", (e.Location.Length > 0 ? "+" + e.Location : "sans localisation")), warning: true)) return;
         LayoutCmds.DeleteEnclosure(id);
         if (LayoutPanel.SelectedEnclosure == id) LayoutPanel.SelectedEnclosure = null;
-        Log("Armoire supprimée.");
+        Log(Text.Get("mvm-layout.018"));
     });
 
     // ---------- outils de placement ----------
 
     private void StartLayoutTool(LayoutPlaceRequest request)
     {
-        if (ActiveFolio == null || !HasLayoutViews()) throw new InvalidOperationException("le folio courant ne porte aucune vue d'armoire : placez d'abord une armoire");
+        if (ActiveFolio == null || !HasLayoutViews()) throw new InvalidOperationException(Text.Get("mvm-layout.017"));
         ActiveFolio.SetTool(new LayoutPlaceTool(ActiveFolio.Context, request));
-        Log("Placement : cliquez dans une vue d'armoire (R pivote, Échap annule).");
+        Log(Text.Get("mvm-layout.016"));
     }
 
     private void PlaceComponent(object? p) => Guard(() =>
@@ -222,7 +223,7 @@ public sealed partial class MainViewModel
         };
         if (placeable == null)
         {
-            Log("Choisissez un objet dans la liste « À placer ».");
+            Log(Text.Get("mvm-layout.015"));
             LayoutPanel.Refresh();
             Ui.ShowLayoutWindow(this);
             return;
@@ -247,8 +248,8 @@ public sealed partial class MainViewModel
     private void RotateItems(object? p) => Guard(() =>
     {
         var ids = LayoutTargets(p).Where(i => Doc.Get(i) is LayoutItem).ToList();
-        if (ids.Count == 0) throw new InvalidOperationException("sélectionnez un élément d'implantation");
-        using var tx = Doc.Begin("Pivoter");
+        if (ids.Count == 0) throw new InvalidOperationException(Text.Get("mvm-layout.014"));
+        using var tx = Doc.Begin(Text.Get("layoutwindow.011"));
         foreach (var id in ids) LayoutCmds.Rotate(id);
         tx.Commit();
     });
@@ -259,8 +260,8 @@ public sealed partial class MainViewModel
         var items = LayoutTargets(p).Select(i => Doc.Get<LayoutItem>(i)).Where(i => i != null).Select(i => i!).ToList();
         var rails = items.Where(i => i.Kind == LayoutItemKind.Rail).ToList();
         var devices = items.Where(i => !i.IsOwn).ToList();
-        if (rails.Count != 1 || devices.Count == 0) throw new InvalidOperationException("sélectionnez un ou plusieurs appareils, bornier ou automates, puis un seul rail");
-        using var tx = Doc.Begin("Poser sur un rail");
+        if (rails.Count != 1 || devices.Count == 0) throw new InvalidOperationException(Text.Get("mvm-layout.013"));
+        using var tx = Doc.Begin(Text.Get("layoutwindow.010"));
         foreach (var d in devices) LayoutCmds.Mount(d.Id, rails[0].Id);
         tx.Commit();
     });
@@ -268,22 +269,22 @@ public sealed partial class MainViewModel
     private void DeleteLayoutItems(object? p) => Guard(() =>
     {
         var n = LayoutCmds.DeleteItems(LayoutTargets(p));
-        Log($"{n} élément(s) d'implantation supprimé(s).");
+        Log(Text.Format("mvm-layout.012", n));
     });
 
     private void AddDimension(object? p) => Guard(() =>
     {
         if (p is NewDimensionArgs a) { LayoutCmds.AddDimension(a.Enclosure, a.Face, a.Start, a.End, a.Offset); return; }
-        var (enclosure, face) = ViewTarget() ?? throw new InvalidOperationException("sélectionnez une vue d'armoire ou un élément");
+        var (enclosure, face) = ViewTarget() ?? throw new InvalidOperationException(Text.Get("mvm-layout.011"));
         var draft = new DimensionDraft();
-        if (!Form("Ajouter une cote", draft.Fields, draft.Apply, out var d)) return;
+        if (!Form(Text.Get("mvm-layout.010"), draft.Fields, draft.Apply, out var d)) return;
         LayoutCmds.AddDimension(enclosure, face, d.Start, d.End, d.Offset);
     });
 
     private void ToggleLayoutGrid()
     {
         LayoutCmds.FaceGridEnabled = !LayoutCmds.FaceGridEnabled;
-        Log("Accrochage à la grille de face (5 mm) : " + (LayoutCmds.FaceGridEnabled ? "activé" : "désactivé") + ".");
+        Log(Text.Get("mvm-layout.009") + (LayoutCmds.FaceGridEnabled ? Text.Get("mvm-layout.008") : Text.Get("mvm-layout.007")) + ".");
     }
 
     // ---------- contrôle et export ----------
@@ -291,7 +292,7 @@ public sealed partial class MainViewModel
     private void CheckLayout(object? p) => Guard(() =>
     {
         var report = LayoutSvc.Report;
-        Log(LayoutReport.Disclaimer);
+        Log(Text.Get("x.disclaimer.layout"));
         var table = LayoutSvc.Table;
         var names = table.Rows.ToDictionary(r => r.Item, r => $"{r.Kind} {r.Tag}".Trim());
         foreach (var i in report.Issues.Take(300))
@@ -299,10 +300,10 @@ public sealed partial class MainViewModel
             var subject = names.TryGetValue(i.Subject, out var n) ? n
                 : Doc.Get(i.Subject) is Enclosure e ? "+" + e.Location
                 : LayoutSvc.Context.Placeables.FirstOrDefault(x => x.DeviceId == i.Subject)?.Tag ?? SubjectName(i.Subject);
-            Log($"Implantation : {LayoutTable.Label(i)} — {subject}{(i.Detail.Length > 0 ? " (" + i.Detail + ")" : "")}");
+            Log(Text.Format("mvm-layout.006", LayoutTable.Label(i), subject, (i.Detail.Length > 0 ? " (" + i.Detail + ")" : "")));
         }
-        if (report.Issues.Count > 300) Log($"Implantation : … et {report.Issues.Count - 300} autre(s) anomalie(s).");
-        Log($"Implantation : {report.Issues.Count} anomalie(s) géométrique(s) sur des seuils saisis.");
+        if (report.Issues.Count > 300) Log(Text.Format("mvm-layout.005", report.Issues.Count - 300));
+        Log(Text.Format("mvm-layout.004", report.Issues.Count));
         LayoutPanel.Refresh();
         ResultsTabRequested?.Invoke(4);
     });
@@ -319,7 +320,7 @@ public sealed partial class MainViewModel
     private void ExportLayout(object? p) => Guard(() =>
     {
         var args = p as ExportLayoutArgs;
-        var path = args?.Path ?? p as string ?? Ui.PickSaveFile(LayoutExportFilter, "Exporter la liste d'implantation", ".xlsx", "implantation");
+        var path = args?.Path ?? p as string ?? Ui.PickSaveFile(LayoutExportFilter, Text.Get("mvm-layout.003"), ".xlsx", "implantation");
         if (path == null) return;
         var enclosure = args?.Enclosure;
         var table = enclosure is { } e ? LayoutSvc.TableFor(e) : LayoutSvc.Table;
@@ -329,12 +330,12 @@ public sealed partial class MainViewModel
         else if (path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) LayoutExport.WritePdf(export, PlanPng(), path);
         else if (path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
         {
-            var png = PlanPng() ?? throw new InvalidOperationException("aucun folio d'implantation à exporter");
+            var png = PlanPng() ?? throw new InvalidOperationException(Text.Get("mvm-layout.002"));
             var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try { File.WriteAllBytes(tmp, png); File.Move(tmp, path, overwrite: true); }
             finally { if (File.Exists(tmp)) File.Delete(tmp); }
         }
         else LayoutExport.WriteExcel(export, path);
-        Log($"Export : {path}. {LayoutReport.Disclaimer}");
+        Log(Text.Format("mvm-layout.001", path, Text.Get("x.disclaimer.layout")));
     });
 }

@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using VoltCAD.Application.Exchange;
 using VoltCAD.Application.Printing;
 using VoltCAD.Domain.Drawing;
@@ -19,8 +20,8 @@ public sealed record LayoutDxfArgs(string Path, EntityId? Enclosure = null, Layo
 /// <summary>Import de listes, exports (listes, PDF, DXF) et impression (F-14, ADR-0012) : services, commandes et enchaînements utilisés par les fenêtres.</summary>
 public sealed partial class MainViewModel
 {
-    private const string PdfFilter = "Document PDF (*.pdf)|*.pdf";
-    private const string DxfLayoutFilter = "Dessin DXF R12 (*.dxf)|*.dxf";
+    private static string PdfFilter => Text.Get("x.filter.PdfFilter");
+    private static string DxfLayoutFilter => Text.Get("x.filter.DxfLayoutFilter");
 
     public ImportService ImportSvc { get; private set; } = null!;
     public ExportService ExportSvc { get; private set; } = null!;
@@ -59,7 +60,7 @@ public sealed partial class MainViewModel
             return;
         }
         var r = ExportSvc.ExportLists(a.Path, a.Kinds, a.Format, a.Overwrite);
-        Log($"Export des listes : {string.Join(", ", r.Files)}");
+        Log(Text.Format("mvm-output.014", string.Join(", ", r.Files)));
     }
 
     // ---------- PDF / DXF ----------
@@ -67,7 +68,7 @@ public sealed partial class MainViewModel
     private FolioSelection ParseSelection(string text)
     {
         var (sel, _, error) = FolioSelection.Parse(text);
-        if (error != null) throw new ArgumentException($"Sélection de folios : {error}");
+        if (error != null) throw new ArgumentException(Text.Format("mvm-output.013", error));
         return sel;
     }
 
@@ -79,8 +80,8 @@ public sealed partial class MainViewModel
             return;
         }
         var r = ExportSvc.ExportPdf(a.Path, ParseSelection(a.Selection), a.UsePrintLayout, default, a.Overwrite);
-        foreach (var w in r.Notes) Log($"Export PDF : {w}");
-        Log($"Export PDF : {a.Path}");
+        foreach (var w in r.Notes) Log(Text.Format("mvm-output.012", w));
+        Log(Text.Format("mvm-output.012", a.Path));
     }
 
     private void ExportDxf(ExportDxfArgs? a)
@@ -91,20 +92,20 @@ public sealed partial class MainViewModel
             return;
         }
         var r = ExportSvc.ExportDxf(a.Folder, ParseSelection(a.Selection), new DxfOptions(a.Monochrome), a.Overwrite);
-        Log($"Export DXF : {r.Files.Count} fichier(s) dans {a.Folder}, {r.Refused.Count} refusé(s).");
-        foreach (var x in r.Refused) Log($"Export DXF refusé : {x.File} — {x.Reason}");
-        foreach (var n in r.Notes) Log($"Export DXF : {n}");
-        if (r.Refused.Count > 0) Ui.Warn($"{r.Refused.Count} fichier(s) DXF refusé(s) : voir le panneau Résultats.");
+        Log(Text.Format("mvm-output.011", r.Files.Count, a.Folder, r.Refused.Count));
+        foreach (var x in r.Refused) Log(Text.Format("mvm-output.010", x.File, x.Reason));
+        foreach (var n in r.Notes) Log(Text.Format("mvm-output.009", n));
+        if (r.Refused.Count > 0) Ui.Warn(Text.Format("mvm-output.008", r.Refused.Count));
     }
 
     private void ExportLayoutDxf(LayoutDxfArgs a)
     {
-        var enclosure = a.Enclosure ?? EnclosureFor(null) ?? throw new InvalidOperationException("Aucune armoire choisie.");
-        var path = a.Path.Length > 0 ? a.Path : Ui.PickSaveFile(DxfLayoutFilter, "Exporter le plan d'implantation", ".dxf", "implantation");
+        var enclosure = a.Enclosure ?? EnclosureFor(null) ?? throw new InvalidOperationException(Text.Get("mvm-output.007"));
+        var path = a.Path.Length > 0 ? a.Path : Ui.PickSaveFile(DxfLayoutFilter, Text.Get("mvm-output.006"), ".dxf", "implantation");
         if (path == null) return;
         var r = ExportSvc.ExportLayoutDxf(path, enclosure, a.Face, a.Overwrite);
-        foreach (var n in r.Notes) Log($"Plan d'implantation : {n}");
-        Log($"Plan d'implantation exporté : {path}");
+        foreach (var n in r.Notes) Log(Text.Format("mvm-output.005", n));
+        Log(Text.Format("mvm-output.004", path));
     }
 
     // ---------- impression ----------
@@ -116,7 +117,7 @@ public sealed partial class MainViewModel
     {
         var plan = PlanPrint();
         Ui.PrintPages(this, plan);
-        Log($"Impression : {plan.Job.Pages.Count} page(s).");
+        Log(Text.Format("mvm-output.003", plan.Job.Pages.Count));
     }
 
     // ---------- import ----------
@@ -129,9 +130,9 @@ public sealed partial class MainViewModel
         {
             NavSvc.NotifyCatalogChanged();
             LayoutSvc.InvalidateCatalog();
-            Log($"Import d'articles : {r.Articles} article(s) écrit(s) (non annulable ; sauvegarde « .bak » conservée).");
+            Log(Text.Format("mvm-output.002", r.Articles));
         }
-        else Log($"Import : {r.Added} créé(s), {r.Updated} modifié(s), {r.Removed} supprimé(s) ({preview.FileName}).");
+        else Log(Text.Format("mvm-output.001", r.Added, r.Updated, r.Removed, preview.FileName));
         return r;
     }
 }

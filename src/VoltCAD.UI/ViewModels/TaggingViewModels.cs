@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VoltCAD.Application.Documents;
@@ -39,7 +40,7 @@ public sealed class ComponentTreeViewModel
             var node = new ComponentNode
             {
                 Id = d.Id, Target = d.Anchor.Symbol.Id, IsExpanded = open.Contains(d.Id),
-                Text = $"{(d.Tag.Length > 0 ? d.Tag : "(sans repère)")} — {d.Members.Count} symbole(s){(d.Locked ? " [verrouillé]" : "")}",
+                Text = Text.Format("taggingvms.020", (d.Tag.Length > 0 ? d.Tag : "(sans repère)"), d.Members.Count, (d.Locked ? " [verrouillé]" : "")),
             };
             foreach (var m in d.Members)
                 node.Children.Add(new ComponentNode
@@ -50,7 +51,7 @@ public sealed class ComponentTreeViewModel
             items.Add((d.Tag, node));
         }
         foreach (var c in model.UnusedComponents)
-            items.Add((c.Tag.Trim(), new ComponentNode { Id = c.Id, Target = null, Text = $"{c.Tag.Trim()} — aucun symbole" }));
+            items.Add((c.Tag.Trim(), new ComponentNode { Id = c.Id, Target = null, Text = Text.Format("taggingvms.019", c.Tag.Trim()) }));
         // repères non vides d'abord, par ordre alphabétique ; l'ordre du modèle (emplacement) départage les ex æquo
         foreach (var (_, node) in items.Select((x, i) => (x, i)).OrderBy(t => t.x.Tag.Length == 0).ThenBy(t => t.x.Tag, StringComparer.Ordinal).ThenBy(t => t.i)
                      .Select(t => t.x))
@@ -66,16 +67,16 @@ public sealed record TagIssueRow(TagIssueKind Kind, string KindText, string Subj
 {
     public static string KindLabel(TagIssueKind k) => k switch
     {
-        TagIssueKind.DuplicateTag => "Repère en double",
-        TagIssueKind.MultipleCoils => "Plusieurs bobines",
-        TagIssueKind.OrphanContact => "Contact sans bobine",
-        TagIssueKind.MissingComponent => "Composant introuvable",
-        TagIssueKind.ContactOverCapacity => "Contacts en surnombre",
-        TagIssueKind.InvalidContactCapacity => "Capacité de contacts illisible",
-        TagIssueKind.WireNumberConflict => "Conflit de numéros de fil",
-        TagIssueKind.WireNumberDuplicate => "Numéro de fil en double",
-        TagIssueKind.MissingFolio => "Folio introuvable",
-        TagIssueKind.DuplicateFolioNumber => "Numéro de folio en double",
+        TagIssueKind.DuplicateTag => Text.Get("taggingvms.018"),
+        TagIssueKind.MultipleCoils => Text.Get("taggingvms.017"),
+        TagIssueKind.OrphanContact => Text.Get("taggingvms.016"),
+        TagIssueKind.MissingComponent => Text.Get("taggingvms.015"),
+        TagIssueKind.ContactOverCapacity => Text.Get("taggingvms.014"),
+        TagIssueKind.InvalidContactCapacity => Text.Get("taggingvms.013"),
+        TagIssueKind.WireNumberConflict => Text.Get("issuerow.006"),
+        TagIssueKind.WireNumberDuplicate => Text.Get("issuerow.005"),
+        TagIssueKind.MissingFolio => Text.Get("taggingvms.012"),
+        TagIssueKind.DuplicateFolioNumber => Text.Get("taggingvms.011"),
         _ => k.ToString(),
     };
 
@@ -85,7 +86,7 @@ public sealed record TagIssueRow(TagIssueKind Kind, string KindText, string Subj
         EntityId? target = doc.Get(i.Subject) is FolioEntity ? i.Subject : dev?.Anchor.Symbol.Id;
         var folio = target is { } t && doc.Get<FolioEntity>(t) is { } fe ? doc.Get<Folio>(fe.FolioId) : null;
         var subjectFolio = doc.Get<Folio>(i.Subject);
-        string subject = subjectFolio != null ? $"Folio {subjectFolio.Number} - {subjectFolio.Name}"
+        string subject = subjectFolio != null ? Text.Format("taggingvms.010", subjectFolio.Number, subjectFolio.Name)
             : dev == null ? i.Subject.ToString() : dev.Tag.Length > 0 ? dev.Tag : dev.Anchor.Symbol.SymbolKey;
         return new TagIssueRow(i.Kind, KindLabel(i.Kind), subject, folio == null ? "—" : $"{folio.Number} - {folio.Name}", i.Detail, target);
     }
@@ -94,8 +95,8 @@ public sealed record TagIssueRow(TagIssueKind Kind, string KindText, string Subj
 /// <summary>Brouillon de la fenêtre « Réglages de repérage » : schémas, aspects IEC 81346 du projet et du folio courant.</summary>
 public sealed class TagSettingsDraft
 {
-    public static readonly IReadOnlyList<string> TagSchemeLabels = new[] { "Séquentiel (K1, K2…)", "Par folio (K301…)", "Folio-colonne (K305…)", "IEC 81346 (=A1+L2-K1)", "ANSI / JIC (1CR…)" };
-    public static readonly IReadOnlyList<string> WireSchemeLabels = new[] { "Séquentiel (1, 2…)", "Folio-colonne (305…)", "Origine (nom du potentiel)", "Type de fil (préfixe + compteur)" };
+    public static IReadOnlyList<string> TagSchemeLabels => new[] { Text.Get("taggingvms.009"), Text.Get("taggingvms.008"), Text.Get("taggingvms.007"), Text.Get("taggingvms.006"), Text.Get("taggingvms.005") };
+    public static IReadOnlyList<string> WireSchemeLabels => new[] { Text.Get("taggingvms.004"), Text.Get("taggingvms.003"), Text.Get("taggingvms.002"), Text.Get("taggingvms.001") };
     private static readonly string[] TagKeys = { "sequential", "perFolio", "folioColumn", "iec81346", "ansi" };
     private static readonly string[] WireKeys = { "sequential", "folioColumn", "origin", "voltageType" };
 

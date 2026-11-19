@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using VoltCAD.Application.Tagging;
 using VoltCAD.Domain.Entities;
@@ -7,7 +8,7 @@ namespace VoltCAD.UI.ViewModels;
 /// <summary>Repérage, numérotation des fils, composants et renvois croisés (F-05) : commandes du registre et panneaux.</summary>
 public sealed partial class MainViewModel
 {
-    private string _tagIssueSummary = "Repérage (0)";
+    private string _tagIssueSummary = Text.Get("mvm-tagging.013");
 
     public TaggingService Tagging { get; private set; } = null!;
     public CrossReferenceService CrossRefs { get; private set; } = null!;
@@ -23,14 +24,14 @@ public sealed partial class MainViewModel
         Reg("tag.auto", "Repérer tout le projet", C, "F-05", null, p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true))));
         Reg("tag.auto.selection", "Repérer la sélection", C, "F-05", null, p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true, SelectedSymbols()))), HasSymbolSelection);
         Reg("tag.clear", "Effacer les repères de la sélection", C, "F-05", null,
-            _ => RunTagging(() => Log($"Repères effacés : {Tagging.ClearTags(SelectedSymbols())} équipement(s).")), HasSymbolSelection);
+            _ => RunTagging(() => Log(Text.Format("mvm-tagging.012", Tagging.ClearTags(SelectedSymbols())))), HasSymbolSelection);
         Reg("component.assign", "Rattacher la sélection à un composant…", C, "F-05", null, AssignComponent, HasSymbolSelection, sep: true);
         Reg("component.rename", "Renommer le composant…", C, "F-05", null, RenameComponent, HasOneSymbol);
         Reg("tag.lock", "Verrouiller le repère", C, "F-05", null, _ => RunTagging(() => Tagging.SetLocked(SelectedSymbols(), true)), HasSymbolSelection, sep: true);
         Reg("tag.unlock", "Déverrouiller le repère", C, "F-05", null, _ => RunTagging(() => Tagging.SetLocked(SelectedSymbols(), false)), HasSymbolSelection);
         Reg("tag.settings", "Réglages de repérage…", C, "F-05", null, _ => EditTagSettings(), null, sep: true);
         Reg("wire.number.auto", "Numéroter les fils automatiquement", W, "F-04", null,
-            p => RunTagging(() => Log(Tagging.AutoNumberWires(p is true) is var n and > 0 ? $"Fils numérotés : {n} changement(s)." : "Fils : aucun changement.")));
+            p => RunTagging(() => Log(Tagging.AutoNumberWires(p is true) is var n and > 0 ? Text.Format("mvm-tagging.011", n) : Text.Get("mvm-tagging.010"))));
     }
 
     private bool HasSymbolSelection(object? _) => ActiveFolio != null && SelectedSymbols().Count > 0;
@@ -50,19 +51,19 @@ public sealed partial class MainViewModel
         }
     }
 
-    private void ReportTags(int changes) => Log(changes > 0 ? $"Repérage : {changes} changement(s)." : "Repérage : aucun changement.");
+    private void ReportTags(int changes) => Log(changes > 0 ? Text.Format("mvm-tagging.009", changes) : Text.Get("mvm-tagging.008"));
 
     private void AssignComponent(object? p)
     {
-        var tag = p as string ?? Ui.PromptText("Rattacher à un composant", "Repère du composant (créé s'il n'existe pas) :");
+        var tag = p as string ?? Ui.PromptText(Text.Get("mvm-tagging.007"), Text.Get("mvm-tagging.006"));
         if (string.IsNullOrWhiteSpace(tag)) return;
-        RunTagging(() => Log($"Rattaché au composant {Tagging.AssignToComponent(SelectedSymbols(), tag).Tag}."));
+        RunTagging(() => Log(Text.Format("mvm-tagging.005", Tagging.AssignToComponent(SelectedSymbols(), tag).Tag)));
     }
 
     private void RenameComponent(object? p)
     {
         var sym = SelectedSymbols()[0];
-        var tag = p as string ?? Ui.PromptText("Renommer le composant", "Nouveau repère :", TagOf(Doc.Get<SymbolInstance>(sym)!));
+        var tag = p as string ?? Ui.PromptText(Text.Get("mvm-tagging.004"), Text.Get("mvm-tagging.003"), TagOf(Doc.Get<SymbolInstance>(sym)!));
         if (string.IsNullOrWhiteSpace(tag)) return;
         RunTagging(() => Tagging.RenameComponent(sym, tag));
     }
@@ -78,7 +79,7 @@ public sealed partial class MainViewModel
         RunTagging(() =>
         {
             Tagging.UpdateSettings(draft.ToChanges());
-            Log("Réglages de repérage enregistrés.");
+            Log(Text.Get("mvm-tagging.002"));
         });
     }
 
@@ -96,7 +97,7 @@ public sealed partial class MainViewModel
             if (row.Target is { } t && VoltCAD.Application.Power.GeneratedContent.IsGenerated(Doc.Get(t))) continue; // calques gen.* : pas de double comptage
             TagIssues.Add(row);
         }
-        TagIssueSummary = $"Repérage ({TagIssues.Count})";
+        TagIssueSummary = Text.Format("mvm-tagging.001", TagIssues.Count);
         foreach (var f in Folios) f.RaiseRedraw();
     }
 

@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using VoltCAD.UI.ViewModels;
@@ -17,30 +18,30 @@ public sealed class PluginWindow : Window
     public PluginWindow(MainViewModel vm)
     {
         _vm = vm;
-        Title = "Extensions";
+        Title = Text.Get("pluginwindow.014");
         Width = 920; Height = 560;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var plugins = vm.Plugins;
 
         _list.ItemsSource = plugins.Rows;
-        GridKit.Columns(_list, ("Identifiant", nameof(PluginRow.Id)), ("Nom", nameof(PluginRow.Name)), ("Version", nameof(PluginRow.Version)),
-            ("Contenu", nameof(PluginRow.ContentText)), ("État", nameof(PluginRow.StateText)));
+        GridKit.Columns(_list, (Text.Get("pluginwindow.013"), nameof(PluginRow.Id)), (Text.Get("pluginwindow.012"), nameof(PluginRow.Name)), (Text.Get("pluginwindow.011"), nameof(PluginRow.Version)),
+            (Text.Get("pluginwindow.010"), nameof(PluginRow.ContentText)), (Text.Get("pluginwindow.009"), nameof(PluginRow.StateText)));
 
         var diagnostics = new ListBox { ItemsSource = plugins.Diagnostics, MaxHeight = 150 };
-        var orphans = new ListBox { ItemsSource = plugins.OrphanApprovals, MaxHeight = 70, ToolTip = "Accords dont le dossier a disparu : « Oublier » les retire." };
+        var orphans = new ListBox { ItemsSource = plugins.OrphanApprovals, MaxHeight = 70, ToolTip = Text.Get("pluginwindow.008") };
         var bar = new WrapPanel
         {
             Children =
             {
-                GridKit.Btn("Actualiser", () => plugins.Reload()),
-                GridKit.Btn("Approuver…", Approve),
-                GridKit.Btn("Retirer l'accord", () => { if (Current() is { } r) plugins.Revoke(r.Id); }),
-                GridKit.Btn("Oublier l'accord orphelin", () => { if (orphans.SelectedItem is string id) plugins.Revoke(id); }),
+                GridKit.Btn(Text.Get("outputwindows.004"), () => plugins.Reload()),
+                GridKit.Btn(Text.Get("pluginwindow.007"), Approve),
+                GridKit.Btn(Text.Get("pluginwindow.006"), () => { if (Current() is { } r) plugins.Revoke(r.Id); }),
+                GridKit.Btn(Text.Get("pluginwindow.005"), () => { if (orphans.SelectedItem is string id) plugins.Revoke(id); }),
             },
         };
         var info = new TextBlock
         {
-            Text = $"Dossier des extensions : {vm.PluginsDirectory}\nAucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers sont ignorés et signalés.",
+            Text = Text.Format("pluginwindow.004", vm.PluginsDirectory),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 4, 6, 4),
         };
         var panel = new DockPanel();
@@ -54,10 +55,10 @@ public sealed class PluginWindow : Window
     private void Approve()
     {
         if (Current() is not { } r) return;
-        if (!r.CanApprove) { _vm.Ui.Info("Cette extension est déjà approuvée ou invalide."); return; }
+        if (!r.CanApprove) { _vm.Ui.Info(Text.Get("pluginwindow.003")); return; }
         var msg = r.ApprovedHash == null
-            ? $"Approuver l'extension « {r.Name} » ?\nEmpreinte : {r.Hash}"
-            : $"L'extension « {r.Name} » a été modifiée depuis votre accord.\nAncienne empreinte : {r.ApprovedHash}\nNouvelle empreinte : {r.Hash}\nApprouver le nouveau contenu ?";
+            ? Text.Format("pluginwindow.002", r.Name, r.Hash)
+            : Text.Format("pluginwindow.001", r.Name, r.ApprovedHash, r.Hash);
         if (_vm.Ui.AskYesNo(msg, warning: true)) _vm.Plugins.Approve(r.Id);
     }
 }

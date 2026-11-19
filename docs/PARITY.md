@@ -214,7 +214,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Réglages généraux | `env.settings.general` | F-21 | à faire | |
-| Choisir la langue | `env.language.set` | F-21 | à faire | |
+| Choisir la langue | `env.language.set` | F-21 | partiel | fr/en, appliquée au démarrage ; messages Domain/Application en français (ADR-0013) ; test `LocalizationUiTests.Language_command_persists_the_choice_without_changing_the_running_language` |
 | Choisir le thème | `env.theme.set` | F-21 | à faire | |
 | Choisir les unités | `env.units.set` | F-21 | à faire | |
 | Choisir la norme de dessin | `env.standards.set` | F-21 | à faire | |

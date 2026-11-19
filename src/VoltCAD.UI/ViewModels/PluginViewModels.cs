@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using VoltCAD.Domain.Verification;
@@ -20,13 +21,13 @@ public sealed class PluginRow
     public string Name => Plugin.Name;
     public string Version => Plugin.Version;
     public string Hash => Plugin.ContentSha256;
-    public string ContentText => $"{Plugin.DeclaredRules} règle(s), {Plugin.DeclaredExports} export(s)";
+    public string ContentText => Text.Format("pluginvms.007", Plugin.DeclaredRules, Plugin.DeclaredExports);
     public string StateText => Plugin.State switch
     {
-        PluginState.Approved => "Approuvée",
-        PluginState.PendingApproval => "En attente d'approbation",
-        PluginState.Changed => "Modifiée depuis l'approbation : désactivée",
-        _ => "Invalide",
+        PluginState.Approved => Text.Get("pluginvms.006"),
+        PluginState.PendingApproval => Text.Get("pluginvms.005"),
+        PluginState.Changed => Text.Get("pluginvms.004"),
+        _ => Text.Get("pluginvms.003"),
     };
     public bool CanApprove => Plugin.State is PluginState.PendingApproval or PluginState.Changed;
 }
@@ -70,8 +71,8 @@ public sealed class PluginsViewModel : ObservableObject
     /// <summary>Enregistre l'accord de l'utilisateur pour le contenu actuel (empreinte). Une extension invalide ne s'approuve pas.</summary>
     public void Approve(string id)
     {
-        var p = _plugins.FirstOrDefault(x => x.Id == id) ?? throw new InvalidOperationException($"extension inconnue : {id}");
-        if (p.State is PluginState.Invalid) throw new InvalidOperationException("une extension invalide ne peut pas être approuvée");
+        var p = _plugins.FirstOrDefault(x => x.Id == id) ?? throw new InvalidOperationException(Text.Format("pluginvms.002", id));
+        if (p.State is PluginState.Invalid) throw new InvalidOperationException(Text.Get("pluginvms.001"));
         _main.Settings.ApprovedPlugins[id] = p.ContentSha256;
         _main.SaveSettingsNow();
         Reload();

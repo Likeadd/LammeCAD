@@ -1,3 +1,4 @@
+using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using System.Text.Json;
 using System.Windows;
@@ -49,7 +50,7 @@ public sealed record MainViewModelOptions
 /// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers, anomalies.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
-    private const string FileFilter = "Projet VoltCAD (*.vcad)|*.vcad";
+    private static string FileFilter => Text.Get("x.filter.FileFilter");
     private readonly MainViewModelOptions _opt;
     private readonly AutosaveManager _autosave;
     private readonly List<string> _order = new();
@@ -60,7 +61,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool _recovered;
     private bool _dark;
     private FolioViewModel? _active;
-    private string _issueSummary = "Anomalies (0)";
+    private string _issueSummary = Text.Get("mainviewmodel.007");
 
     public MainViewModel() : this(new MainViewModelOptions()) { }
 
@@ -91,7 +92,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
-        SetDocument(ProjectDocument.CreateNew("Nouveau projet"), null, null, false);
+        SetDocument(ProjectDocument.CreateNew(Text.Get("mvm-commands.026")), null, null, false);
         if (options.AutosaveTimer)
         {
             _autosaveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
@@ -137,7 +138,7 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsDark => _dark;
     public bool IsModified => Doc.IsDirty || Revisions.IsDirty || _recovered;
 
-    public string Title => $"{(IsModified ? "*" : "")}{(_path != null ? Path.GetFileName(_path) : Doc.Info?.Name ?? "Sans titre")} — VoltCAD";
+    public string Title => Text.Format("mainviewmodel.006", (IsModified ? "*" : ""), (_path != null ? Path.GetFileName(_path) : Doc.Info?.Name ?? "Sans titre"));
 
     public FolioViewModel? ActiveFolio
     {
@@ -165,7 +166,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void SaveSettings()
     {
         try { Settings.Save(_opt.SettingsDirectory); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log("Préférences non enregistrées : " + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mainviewmodel.005") + ex.Message); }
     }
 
     private void Refresh()
@@ -231,7 +232,7 @@ public sealed partial class MainViewModel : ObservableObject
         Issues.Clear();
         foreach (var i in result.Issues)
             if (!VoltCAD.Application.Power.GeneratedContent.IsExcluded(Doc, i.Subject.Entity, i.FolioId)) Issues.Add(IssueRow.From(i, Doc, Catalog)); // calques gen.* : pas de double comptage
-        IssueSummary = $"Anomalies ({Issues.Count})";
+        IssueSummary = Text.Format("mainviewmodel.004", Issues.Count);
     }
 
     /// <summary>Navigation depuis le panneau Résultats : active le folio de l'entité, la sélectionne et la cadre. Faux si l'entité n'existe plus.</summary>
@@ -276,7 +277,7 @@ public sealed partial class MainViewModel : ObservableObject
         else if (added != null) ActiveFolio = added;
     }
 
-    public string? PromptText(string label) => Ui.PromptText("Texte", label);
+    public string? PromptText(string label) => Ui.PromptText(Text.Get("mainviewmodel.003"), label);
 
     // ---------- bibliothèque ----------
 
@@ -309,12 +310,12 @@ public sealed partial class MainViewModel : ObservableObject
             });
             UseCatalog(catalog);
             Library.SetCatalog(catalog);
-            Log($"Bibliothèque chargée : {catalog.Count} symboles.");
+            Log(Text.Format("mainviewmodel.002", catalog.Count));
         }
         catch (Exception ex)
         {
-            Library.SetError("Bibliothèque indisponible : " + ex.Message);
-            Log("Bibliothèque indisponible : " + ex.Message);
+            Library.SetError(Text.Get("mainviewmodel.001") + ex.Message);
+            Log(Text.Get("mainviewmodel.001") + ex.Message);
         }
     }
 }
