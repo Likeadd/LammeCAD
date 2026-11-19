@@ -43,11 +43,16 @@ public class ThemeTests
 
     private static readonly object PackLock = new();
 
-    /// <summary>Le schéma pack:// n'est enregistré par WPF qu'à la création d'un objet Application (absent dans l'hôte de test).</summary>
+    /// <summary>
+    /// Le chargement pack://application passe par WebRequest, dont le préfixe « pack:// » n'est enregistré que par la création d'un objet Application
+    /// (absent dans l'hôte de test). Cause de l'instabilité d'origine : la garde testait aussi UriParser.IsKnownScheme("pack"), que d'autres tests
+    /// parallèles rendent vrai (initialisation statique de PackUriHelper) sans enregistrer le préfixe WebRequest : l'Application n'était alors pas créée
+    /// et le chargement échouait (« The URI prefix is not recognized »). La garde ne porte plus que sur Application.Current, sous verrou.
+    /// </summary>
     private static void EnsurePackScheme()
     {
         lock (PackLock)
-            if (!UriParser.IsKnownScheme("pack") && System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            if (System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
     }
 
     private static T OnSta<T>(Func<T> f)

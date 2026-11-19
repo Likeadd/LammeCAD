@@ -20,7 +20,7 @@ Mesure faite pendant le lot : cette égalité est **inatteignable** avec un rend
 7. **Zoom molette** : `PreviewTransform` donne la matrice qui amène l'image en cache dans la nouvelle vue (affichage provisoire), nulle si la révision, le thème, la taille ou les options ont changé ; le rendu complet au repos reste à l'UI (`FolioCanvas`, hors lot L1).
 
 ## Conséquences
-- Pan de 10 % de la largeur sur le pire cas : **≈ 9 ms** (≈ 9 % du rendu complet) ; rendu complet par le cache = rendu direct (≈ 101 ms, A4).
+- Pan de 10 % de la largeur sur le pire cas : **≈ 9 ms** (≈ 9 % du rendu complet) ; rendu complet par le cache = rendu direct (≈ 101 ms, A4). Borne A4 : rapport cache/direct ≤ 1,25. Mesuré sur 12 exécutions : 0,97 à 1,05 (moyenne 1,01), variance due au bruit machine ; l'ancienne borne 1,1 laissait 0,05 de marge et était instable. 1,25 reste sensible à un vrai surcoût de 25 % ou plus.
 - Le cache ne détecte pas un catalogue de symboles modifié en place (même référence) ni un catalogue d'articles changé sans nouvelle révision : l'appelant appelle `Invalidate()`.
 - L'UI doit paner en **pixels physiques entiers** (arrondir les deltas souris en DIP × échelle) pour bénéficier du décalage ; un pan fractionnaire reste correct (rendu complet).
 - Usage mono-thread (thread UI). Mémoire : une image W × H × 4 octets par folio ouvert, libérée par `Release` à la fermeture de l'onglet.
