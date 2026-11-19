@@ -12,8 +12,35 @@ using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI;
 
+/// <summary>Modèle de contenu AvalonDock : le canevas pour les folios ; les panneaux ancrés (contrôles WPF directs) restent affichés tels quels.</summary>
+public sealed class DockTemplateSelector : DataTemplateSelector
+{
+    public DataTemplate? FolioTemplate { get; set; }
+
+    public override DataTemplate? SelectTemplate(object? item, DependencyObject container) => item is FolioViewModel ? FolioTemplate : null;
+}
+
 public partial class MainWindow : Window
 {
+    static MainWindow() =>
+        EventManager.RegisterClassHandler(typeof(AvalonDock.Controls.LayoutDocumentPaneControl), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => TabsToBottom((FrameworkElement)s)));
+
+    /// <summary>
+    /// Onglets de folios sous le canevas : le gabarit du thème AvalonDock place la bande d'onglets en première ligne d'une grille à deux lignes ;
+    /// on échange les deux lignes une fois le gabarit appliqué (aucun gabarit de remplacement, le thème reste maître du reste).
+    /// </summary>
+    internal static void TabsToBottom(FrameworkElement pane)
+    {
+        if (pane.Tag is "tabs-bottom" || pane is not Control c || c.Template?.FindName("HeaderPanel", c) is not FrameworkElement header) return;
+        DependencyObject? child = header;
+        while (child != null && VisualTreeHelper.GetParent(child) is { } parent && parent is not Grid { RowDefinitions.Count: 2 }) child = parent;
+        if (child == null || VisualTreeHelper.GetParent(child) is not Grid grid || grid.RowDefinitions.Count != 2) return;
+        grid.RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
+        grid.RowDefinitions[1].Height = GridLength.Auto;
+        foreach (UIElement e in grid.Children) Grid.SetRow(e, ReferenceEquals(e, child) ? 1 : 0);
+        pane.Tag = "tabs-bottom";
+    }
+
     private readonly MainViewModel _vm;
     private readonly string? _startupFile;
 
@@ -24,7 +51,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = vm;
         vm.Owner = this;
-        foreach (var root in new FrameworkElement[] { ExplorerTabs, LibraryRoot, PropsRoot, ResultsTabs }) root.DataContext = vm;
+        foreach (var root in new FrameworkElement[] { ExplorerTabs, LibraryRoot, PropsTabs, HistoryRoot, PreviewRoot, ResultsTabs }) root.DataContext = vm;
         CheckRoot.DataContext = vm.CheckPanel;
         if (CollectionViewSource.GetDefaultView(vm.CheckPanel.Rows) is { } checkView)
         {
@@ -43,12 +70,15 @@ public partial class MainWindow : Window
             view.LiveSortingProperties.Add(nameof(FolioViewModel.Number));
         }
 
+        Preview.Bind(vm);
+        vm.Library.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LibraryViewModel.SelectedKey)) PreviewEmpty.Visibility = Preview.HasSymbol ? Visibility.Collapsed : Visibility.Visible; };
         vm.MenusChanged += BuildMenus;
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;
         vm.ResultsTabRequested += i => ResultsTabs.SelectedIndex = i;
         vm.ShowLibraryRequested += () => { LibraryPane.IsActive = true; LibSearch.Focus(); };
         vm.ActivateRequested += f => Dispatcher.BeginInvoke(() => Dock.ActiveContent = f);
+        PreviewEmpty.Visibility = Preview.HasSymbol ? Visibility.Collapsed : Visibility.Visible;
         BuildMenus();
         ApplyTheme();
         // Démarrage différé : la fenêtre s'affiche d'abord, la bibliothèque se charge en arrière-plan.
@@ -62,7 +92,9 @@ public partial class MainWindow : Window
         MainMenu.Items.Clear();
         foreach (var m in MenuBuilder.BuildMenus(_vm)) MainMenu.Items.Add(m);
         MainToolBar.Items.Clear();
-        foreach (var t in MenuBuilder.BuildToolbar(_vm)) MainToolBar.Items.Add(t);
+        foreach (var t in MenuBuilder.BuildFileToolbar(_vm)) MainToolBar.Items.Add(t);
+        DrawToolBar.Items.Clear();
+        foreach (var t in MenuBuilder.BuildDrawToolbar(_vm)) DrawToolBar.Items.Add(t);
         ApplyChromeTheme();
     }
 
@@ -74,8 +106,9 @@ public partial class MainWindow : Window
         Dock.Theme = _vm.IsDark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
         var bg = (Brush)dict[SystemColors.WindowBrushKey];
         var fg = (Brush)dict[SystemColors.WindowTextBrushKey];
-        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, FindingsList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs }) { c.Background = bg; c.Foreground = fg; }
-        ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg;
+        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, FindingsList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs, ExplorerFilterBox, HistoryList, PropsTabs }) { c.Background = bg; c.Foreground = fg; }
+        ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg; HistoryRoot.Background = bg;
+        TextElement.SetForeground(HistoryRoot, fg); TextElement.SetForeground(PreviewRoot, fg);
         PropsList.Foreground = fg;
         TextElement.SetForeground(PropsRoot, fg);
         TextElement.SetForeground(LibraryRoot, fg);
@@ -104,6 +137,7 @@ public partial class MainWindow : Window
         }
         Paint(MainMenu); PaintItems(MainMenu);
         Paint(MainToolBar); PaintItems(MainToolBar);
+        Paint(DrawToolBar); PaintItems(DrawToolBar);
         Paint(MainStatusBar);
         ToolTray.Background = chromeBg;
     }
@@ -148,6 +182,14 @@ public partial class MainWindow : Window
     private void ComponentTree_DoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (ComponentTree.SelectedItem is ComponentNode node) _vm.Components.Navigate(node);
+    }
+
+    private void LibTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e) =>
+        _vm.Library.SelectedKey = (e.NewValue as SymbolNode)?.Key;
+
+    private void HistoryList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (HistoryList.SelectedItem is HistoryRow row) _vm.History.UndoTo(row.Number);
     }
 
     private void LibTree_DoubleClick(object sender, MouseButtonEventArgs e)

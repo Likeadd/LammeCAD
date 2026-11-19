@@ -41,6 +41,10 @@ public sealed class LibraryViewModel : ObservableObject
     public string SearchText { get => _search; set { if (SetProperty(ref _search, value)) Rebuild(); } }
     public string StatusText { get => _status; private set => SetProperty(ref _status, value); }
 
+    /// <summary>Clé du symbole sélectionné dans l'arbre (aperçu) ; nulle si une catégorie ou rien n'est sélectionné.</summary>
+    public string? SelectedKey { get => _selected; set => SetProperty(ref _selected, value); }
+    private string? _selected;
+
     public void SetCatalog(SqliteSymbolCatalog catalog) { _catalog = catalog; Rebuild(); }
     public void SetError(string message) => StatusText = message;
 

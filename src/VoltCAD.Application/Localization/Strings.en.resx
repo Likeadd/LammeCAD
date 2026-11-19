@@ -1086,4 +1086,19 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="x.wire" xml:space="preserve"><value>wire</value></data>
   <data name="x.yes" xml:space="preserve"><value>yes</value></data>
   <data name="a11y.canvas" xml:space="preserve"><value>Sheet {0}: {1} selected item(s)</value></data>
+  <data name="mainwindowui.029" xml:space="preserve"><value>History</value></data>
+  <data name="mainwindowui.030" xml:space="preserve"><value>Preview</value></data>
+  <data name="mainwindowui.031" xml:space="preserve"><value>Filter sheets…</value></data>
+  <data name="mainwindowui.032" xml:space="preserve"><value>Interface language</value></data>
+  <data name="mainwindowui.033" xml:space="preserve"><value>(not saved)</value></data>
+  <data name="mainwindowui.034" xml:space="preserve"><value>{0} selected item(s)</value></data>
+  <data name="mainwindowui.035" xml:space="preserve"><value>No.</value></data>
+  <data name="mainwindowui.036" xml:space="preserve"><value>Action</value></data>
+  <data name="mainwindowui.037" xml:space="preserve"><value>Double-click: go back to this step</value></data>
+  <data name="mainwindowui.038" xml:space="preserve"><value>No symbol selected</value></data>
+  <data name="mainwindowui.039" xml:space="preserve"><value>General</value></data>
+  <data name="mainwindowui.040" xml:space="preserve"><value>File and view</value></data>
+  <data name="mainwindowui.041" xml:space="preserve"><value>Drawing and insertion</value></data>
+  <data name="mainwindowui.042" xml:space="preserve"><value>Project: {0}</value></data>
+  <data name="mainwindowui.043" xml:space="preserve"><value>Explorer: filter</value></data>
 </root>

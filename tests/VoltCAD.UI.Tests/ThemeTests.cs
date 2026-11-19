@@ -41,7 +41,7 @@ public class ThemeTests
         Ratio(t.Grid, t.Paper).Should().BeGreaterOrEqualTo(3, "grille");
     }
 
-    private static readonly object PackLock = new();
+    internal static readonly object PackLock = new();
 
     /// <summary>
     /// Le chargement pack://application passe par WebRequest, dont le préfixe « pack:// » n'est enregistré que par la création d'un objet Application

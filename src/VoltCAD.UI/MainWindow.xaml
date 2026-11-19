@@ -8,22 +8,33 @@
         PreviewKeyDown="Window_PreviewKeyDown">
     <DockPanel>
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" />
-        <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top"><ToolBar x:Name="MainToolBar" /></ToolBarTray>
+        <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top">
+            <ToolBar x:Name="MainToolBar" Band="0" AutomationProperties.Name="{local:T mainwindowui.040}" />
+            <ToolBar x:Name="DrawToolBar" Band="1" AutomationProperties.Name="{local:T mainwindowui.041}" />
+        </ToolBarTray>
         <Border x:Name="CalcBanner" DockPanel.Dock="Top" Background="#FFF3CD" BorderBrush="Goldenrod" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding CalcBannerVisibility}">
             <TextBlock Text="{Binding CalcBannerText}" Foreground="Black" FontWeight="SemiBold" TextWrapping="Wrap" />
         </Border>
         <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom">
-            <StatusBarItem><TextBlock Text="{Binding ActiveFolio.CursorText}" MinWidth="190" /></StatusBarItem>
+            <StatusBarItem><TextBlock x:Name="StatusPath" Text="{Binding ProjectPathText, StringFormat={local:T mainwindowui.042}}" MaxWidth="420" TextTrimming="CharacterEllipsis" /></StatusBarItem>
             <Separator />
-            <StatusBarItem><TextBlock Text="{Binding ActiveFolio.ToolName, StringFormat={local:T mainwindowui.028}}" MinWidth="150" /></StatusBarItem>
+            <StatusBarItem><TextBlock Text="{Binding ActiveFolio.ToolName, StringFormat={local:T mainwindowui.028}}" MinWidth="130" /></StatusBarItem>
             <Separator />
             <StatusBarItem><TextBlock Text="{Binding ActiveFolio.SnapText}" /></StatusBarItem>
+            <Separator />
+            <StatusBarItem><TextBlock Text="{Binding ActiveFolio.CursorText}" MinWidth="170" /></StatusBarItem>
+            <Separator />
+            <StatusBarItem><TextBlock Text="{Binding SelectionText}" /></StatusBarItem>
         </StatusBar>
 
         <ad:DockingManager x:Name="Dock" DocumentsSource="{Binding Folios}" ActiveContentChanged="Dock_ActiveContentChanged">
-            <ad:DockingManager.LayoutItemTemplate>
-                <DataTemplate><local:FolioCanvas /></DataTemplate>
-            </ad:DockingManager.LayoutItemTemplate>
+            <ad:DockingManager.LayoutItemTemplateSelector>
+                <local:DockTemplateSelector>
+                    <local:DockTemplateSelector.FolioTemplate>
+                        <DataTemplate><local:FolioCanvas /></DataTemplate>
+                    </local:DockTemplateSelector.FolioTemplate>
+                </local:DockTemplateSelector>
+            </ad:DockingManager.LayoutItemTemplateSelector>
             <ad:DockingManager.LayoutItemContainerStyle>
                 <Style TargetType="{x:Type ad:LayoutItem}">
                     <Setter Property="Title" Value="{Binding Model.Title}" />
@@ -32,10 +43,19 @@
             </ad:DockingManager.LayoutItemContainerStyle>
             <ad:LayoutRoot>
                 <ad:LayoutPanel Orientation="Horizontal">
-                    <ad:LayoutAnchorablePaneGroup DockWidth="270" Orientation="Vertical">
+                    <ad:LayoutAnchorablePaneGroup DockWidth="280" Orientation="Vertical">
                         <ad:LayoutAnchorablePane>
                             <ad:LayoutAnchorable x:Name="ExplorerPane" Title="{local:T mainwindowui.001}" ContentId="explorer" CanClose="False" CanHide="False">
-                                <TabControl x:Name="ExplorerTabs">
+                                <TabControl x:Name="ExplorerTabs" TabStripPlacement="Left">
+                                <TabControl.Resources>
+                                    <Style TargetType="TabItem">
+                                        <Setter Property="HeaderTemplate">
+                                            <Setter.Value>
+                                                <DataTemplate><TextBlock Text="{Binding}" Margin="0,4"><TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform></TextBlock></DataTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </TabControl.Resources>
                                 <TabItem Header="{local:T outputwindows.002}">
                                 <DockPanel x:Name="ExplorerRoot">
                                     <WrapPanel DockPanel.Dock="Top">
@@ -44,7 +64,8 @@
                                         <Button Content="{local:T reportwindows.026}" Command="{Binding Cmd[folio.delete]}" Margin="2" Padding="6,1" />
                                         <Button Content="{local:T mainwindowui.003}" Command="{Binding Cmd[folio.renumber]}" Margin="2" Padding="6,1" />
                                     </WrapPanel>
-                                    <ListBox x:Name="FolioList" ItemsSource="{Binding Folios}" SelectedItem="{Binding ActiveFolio, Mode=TwoWay}" DisplayMemberPath="Title" />
+                                    <TextBox x:Name="ExplorerFilterBox" DockPanel.Dock="Top" Margin="2" Text="{Binding ExplorerFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T mainwindowui.031}" AutomationProperties.Name="{local:T mainwindowui.043}" />
+                                    <ListBox x:Name="FolioList" ItemsSource="{Binding FolioListView}" SelectedItem="{Binding ActiveFolio, Mode=TwoWay}" DisplayMemberPath="Title" />
                                 </DockPanel>
                                 </TabItem>
                                 <TabItem Header="{local:T reportvms.046}">
@@ -82,26 +103,17 @@
                                 </TabControl>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
-                        <ad:LayoutAnchorablePane>
-                            <ad:LayoutAnchorable x:Name="LibraryPane" Title="{local:T mainwindowui.009}" ContentId="library" CanClose="False" CanHide="False">
-                                <DockPanel x:Name="LibraryRoot">
-                                    <TextBox x:Name="LibSearch" DockPanel.Dock="Top" Margin="2" Text="{Binding Library.SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T mainwindowui.010}" />
-                                    <TextBlock DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" />
-                                    <TreeView x:Name="LibTree" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick">
-                                        <TreeView.ItemContainerStyle>
-                                            <Style TargetType="TreeViewItem">
-                                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                                            </Style>
-                                        </TreeView.ItemContainerStyle>
-                                        <TreeView.Resources>
-                                            <HierarchicalDataTemplate DataType="{x:Type vm:CategoryNode}" ItemsSource="{Binding Items}">
-                                                <TextBlock Text="{Binding Name}" />
-                                            </HierarchicalDataTemplate>
-                                            <DataTemplate DataType="{x:Type vm:SymbolNode}">
-                                                <TextBlock Text="{Binding Display}" />
-                                            </DataTemplate>
-                                        </TreeView.Resources>
-                                    </TreeView>
+                        <ad:LayoutAnchorablePane DockHeight="0.6*">
+                            <ad:LayoutAnchorable x:Name="HistoryPane" Title="{local:T mainwindowui.029}" ContentId="history" CanClose="False" CanHide="False">
+                                <DockPanel x:Name="HistoryRoot">
+                                    <ListView x:Name="HistoryList" ItemsSource="{Binding History.Rows}" MouseDoubleClick="HistoryList_DoubleClick" ToolTip="{local:T mainwindowui.037}">
+                                        <ListView.View>
+                                            <GridView>
+                                                <GridViewColumn Header="{local:T mainwindowui.035}" DisplayMemberBinding="{Binding Number}" Width="44" />
+                                                <GridViewColumn Header="{local:T mainwindowui.036}" DisplayMemberBinding="{Binding Action}" Width="190" />
+                                            </GridView>
+                                        </ListView.View>
+                                    </ListView>
                                 </DockPanel>
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
@@ -212,9 +224,10 @@
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutPanel>
-                    <ad:LayoutAnchorablePane DockWidth="270">
+                    <ad:LayoutAnchorablePaneGroup DockWidth="290" Orientation="Vertical">
+                    <ad:LayoutAnchorablePane DockHeight="*">
                         <ad:LayoutAnchorable x:Name="PropsPane" Title="{local:T mainwindowui.027}" ContentId="properties" CanClose="False" CanHide="False">
-                            <DockPanel x:Name="PropsRoot">
+                            <TabControl x:Name="PropsTabs"><TabItem Header="{local:T mainwindowui.039}"><DockPanel x:Name="PropsRoot">
                                 <TextBlock DockPanel.Dock="Top" Margin="4" FontWeight="Bold" Text="{Binding Properties.Header}" />
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <ItemsControl x:Name="PropsList" ItemsSource="{Binding Properties.Rows}">
@@ -232,9 +245,41 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </ScrollViewer>
-                            </DockPanel>
+                            </DockPanel></TabItem></TabControl>
                         </ad:LayoutAnchorable>
                     </ad:LayoutAnchorablePane>
+                        <ad:LayoutAnchorablePane DockHeight="*">
+                            <ad:LayoutAnchorable x:Name="LibraryPane" Title="{local:T mainwindowui.009}" ContentId="library" CanClose="False" CanHide="False">
+                                <DockPanel x:Name="LibraryRoot">
+                                    <TextBox x:Name="LibSearch" DockPanel.Dock="Top" Margin="2" Text="{Binding Library.SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T mainwindowui.010}" />
+                                    <TextBlock DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" />
+                                    <TreeView x:Name="LibTree" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged">
+                                        <TreeView.ItemContainerStyle>
+                                            <Style TargetType="TreeViewItem">
+                                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                                            </Style>
+                                        </TreeView.ItemContainerStyle>
+                                        <TreeView.Resources>
+                                            <HierarchicalDataTemplate DataType="{x:Type vm:CategoryNode}" ItemsSource="{Binding Items}">
+                                                <TextBlock Text="{Binding Name}" />
+                                            </HierarchicalDataTemplate>
+                                            <DataTemplate DataType="{x:Type vm:SymbolNode}">
+                                                <TextBlock Text="{Binding Display}" />
+                                            </DataTemplate>
+                                        </TreeView.Resources>
+                                    </TreeView>
+                                </DockPanel>
+                            </ad:LayoutAnchorable>
+                        </ad:LayoutAnchorablePane>
+                        <ad:LayoutAnchorablePane DockHeight="0.9*">
+                            <ad:LayoutAnchorable x:Name="PreviewPane" Title="{local:T mainwindowui.030}" ContentId="preview" CanClose="False" CanHide="False">
+                                <Grid x:Name="PreviewRoot">
+                                    <local:SymbolPreviewCanvas x:Name="Preview" />
+                                    <TextBlock x:Name="PreviewEmpty" Text="{local:T mainwindowui.038}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8" />
+                                </Grid>
+                            </ad:LayoutAnchorable>
+                        </ad:LayoutAnchorablePane>
+                    </ad:LayoutAnchorablePaneGroup>
                 </ad:LayoutPanel>
             </ad:LayoutRoot>
         </ad:DockingManager>

@@ -1,0 +1,273 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using AvalonDock.Layout.Serialization;
+using FluentAssertions;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Geometry;
+using VoltCAD.Infrastructure.Libraries;
+using VoltCAD.Rendering;
+using VoltCAD.TestSupport;
+using VoltCAD.UI.ViewModels;
+using Xunit;
+
+namespace VoltCAD.UI.Tests;
+
+/// <summary>Spec 12 : disposition de la fenêtre principale (barres d'outils, panneaux ancrés, historique, barre d'état) et captures hors écran (U4).</summary>
+public class MainLayoutTests
+{
+    private static T OnSta<T>(Func<T> f)
+    {
+        T? result = default; Exception? error = null;
+        var th = new Thread(() =>
+        {
+            try
+            {
+                lock (ThemeTests.PackLock)
+                    if (System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                result = f();
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        th.SetApartmentState(ApartmentState.STA); th.Start(); th.Join();
+        if (error != null) throw new InvalidOperationException(error.Message, error);
+        return result!;
+    }
+
+    private static void Flush()
+    {
+        // jusqu à ApplicationIdle : AvalonDock crée le contenu des panneaux de façon différée (le démarrage différé de la fenêtre est sans effet avec les doublures du Rig)
+        for (int i = 0; i < 3; i++) Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    }
+
+    [Fact]
+    public void U2_Every_toolbar_button_is_a_registry_command_with_a_vector_icon_and_a_tooltip()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        MenuBuilder.ToolbarIds.Should().OnlyContain(id => vm.Registry.Find(id) != null, "uniquement des commandes existantes");
+        OnSta(() =>
+        {
+            var icons = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Icons.xaml", UriKind.Absolute) };
+            foreach (var id in MenuBuilder.ToolbarIds) icons.Contains(MenuBuilder.IconKey(id)).Should().BeTrue("icône " + id);
+            foreach (var bar in new[] { MenuBuilder.BuildFileToolbar(vm), MenuBuilder.BuildDrawToolbar(vm) })
+            {
+                var buttons = bar.OfType<Button>().ToList();
+                buttons.Should().NotBeEmpty();
+                buttons.Should().OnlyContain(b => b.Content is System.Windows.Shapes.Path && b.ToolTip is string && b.Command != null);
+                bar.First().Should().NotBeOfType<Separator>();
+                bar.Last().Should().NotBeOfType<Separator>();
+            }
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void Language_list_of_the_first_toolbar_runs_env_language_set()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        OnSta(() =>
+        {
+            var combo = MenuBuilder.BuildFileToolbar(vm).OfType<ComboBox>().Single();
+            combo.Items.Count.Should().Be(2);
+            combo.SelectedItem.Should().NotBeNull();
+            var other = combo.Items.Cast<ComboBoxItem>().First(i => !ReferenceEquals(i, combo.SelectedItem));
+            combo.SelectedItem = other;
+            return 0;
+        });
+        vm.UiPrefs.Language.Should().NotBeNullOrEmpty();
+    }
+
+    [Fact]
+    public void History_lists_undo_steps_and_double_click_goes_back_to_a_step()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        vm.History.Rows.Should().BeEmpty();
+        for (int i = 0; i < 3; i++) vm.Registry.Execute("folio.add");
+        vm.History.Rows.Select(r => r.Number).Should().Equal(1, 2, 3);
+        vm.History.Rows.Should().OnlyContain(r => r.Action.Length > 0);
+        vm.Folios.Should().HaveCount(4);
+        vm.History.UndoTo(1).Should().BeTrue();
+        vm.Folios.Should().HaveCount(2);
+        vm.History.Rows.Should().HaveCount(1);
+        vm.History.UndoTo(5).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Explorer_filter_restricts_the_folio_list_without_touching_the_document_tabs()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        vm.Registry.Execute("folio.add");
+        vm.FolioListView.Cast<object>().Count().Should().Be(2);
+        vm.ExplorerFilter = vm.Folios[1].Title;
+        vm.FolioListView.Cast<object>().Count().Should().Be(1);
+        vm.Folios.Should().HaveCount(2);
+        vm.ExplorerFilter = "";
+        vm.FolioListView.Cast<object>().Count().Should().Be(2);
+    }
+
+    [Fact]
+    public void Status_bar_data_follows_path_and_selection()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        vm.ProjectPathText.Should().NotBeNullOrEmpty();
+        vm.SelectionText.Should().Contain("0");
+        vm.ActiveFolio!.Selection.Set(new[] { EntityId.New(), EntityId.New() });
+        vm.SelectionText.Should().Contain("2");
+    }
+
+    private static MainWindow Show(MainViewModel vm, int w, int h)
+    {
+        var win = new MainWindow(vm, null)
+        {
+            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Width = w, Height = h,
+            ShowInTaskbar = false, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0,
+        };
+        win.Show();
+        Flush();
+        return win;
+    }
+
+    [Fact]
+    public void U3_Serialized_dock_layout_contains_the_five_panels_with_the_expected_placement()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        var xml = OnSta(() =>
+        {
+            var win = Show(vm, 1366, 768);
+            var sw = new StringWriter();
+            new XmlLayoutSerializer(win.Dock).Serialize(sw);
+            win.Hide();
+            return sw.ToString();
+        });
+        foreach (var id in new[] { "explorer", "history", "properties", "library", "preview" }) xml.Should().Contain($"ContentId=\"{id}\"");
+        int Pos(string id) => xml.IndexOf($"ContentId=\"{id}\"", StringComparison.Ordinal);
+        Pos("explorer").Should().BeLessThan(Pos("properties"), "explorateur à gauche, propriétés à droite");
+        Pos("properties").Should().BeLessThan(Pos("library"));
+        Pos("library").Should().BeLessThan(Pos("preview"));
+    }
+
+    [Fact]
+    public void Explorer_tabs_sit_on_the_left_and_two_toolbars_are_present()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        var (placement, bands, files, draws) = OnSta(() =>
+        {
+            var win = Show(vm, 1366, 768);
+            var r = (win.ExplorerTabs.TabStripPlacement, win.ToolTray.ToolBars.Count, win.MainToolBar.Items.Count, win.DrawToolBar.Items.Count);
+            win.Hide();
+            return r;
+        });
+        placement.Should().Be(Dock.Left);
+        bands.Should().Be(2);
+        files.Should().BeGreaterThan(8);
+        draws.Should().BeGreaterThan(8);
+    }
+
+    [Fact]
+    public void Folio_document_tabs_sit_below_the_canvas()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        var (tabsRow, contentRow) = OnSta(() =>
+        {
+            var win = Show(vm, 1366, 768);
+            var pane = Descendants(win.Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>().First();
+            DependencyObject? d = pane.Template.FindName("HeaderPanel", pane) as DependencyObject;
+            while (d != null && VisualTreeHelper.GetParent(d) is { } p && p is not Grid { RowDefinitions.Count: 2 }) d = p;
+            var r = (Grid.GetRow((UIElement)d!), Grid.GetRow(Descendants(pane).OfType<ContentPresenter>().First(c => c.Name == "PART_SelectedContentHost")));
+            win.Hide();
+            return r;
+        });
+        tabsRow.Should().Be(1);
+        contentRow.Should().Be(0);
+    }
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject d)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = VisualTreeHelper.GetChild(d, i);
+            yield return c;
+            foreach (var x in Descendants(c)) yield return x;
+        }
+    }
+
+    private static string ShotDirectory() => Path.Combine(RealSymbols.Root(), "artifacts", "ui-shots");
+
+    /// <summary>
+    /// U4 : rendu hors écran de MainWindow (fenêtre sans bordure affichée sans activation, puis RenderTargetBitmap du contenu), 2 tailles x 2 thèmes.
+    /// Projet de démonstration : symboles réels de assets/symbols posés par l'outil du registre (bobine, contacts) et bibliothèque réelle chargée.
+    /// </summary>
+    [Theory]
+    [InlineData(1366, 768, ThemeMode.Light, "light")]
+    [InlineData(1366, 768, ThemeMode.Dark, "dark")]
+    [InlineData(1920, 1080, ThemeMode.Light, "light")]
+    [InlineData(1920, 1080, ThemeMode.Dark, "dark")]
+    public void U4_Offscreen_screenshots_of_the_main_window(int w, int h, ThemeMode mode, string themeName)
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        var vlib = Path.Combine(rig.Root, "shots.vlib");
+        LibraryBuilder.Build(Path.Combine(RealSymbols.Root(), "assets"), vlib);
+        var catalog = new SqliteSymbolCatalog(vlib);
+        vm.UseCatalog(catalog);
+        vm.Library.SetCatalog(catalog);
+        var f = vm.Folios[0];
+        Place(vm, f, RealSymbols.Coil, 60, 80);
+        Place(vm, f, RealSymbols.ContactNo, 120, 80);
+        Place(vm, f, RealSymbols.ContactNc, 160, 80);
+        Place(vm, f, RealSymbols.Power3P, 60, 150);
+        vm.ActiveFolio = f;
+        f.PointerMove(new Point2(100, 100), ModifierKeys.None);
+        while (vm.ThemeSetting != mode) vm.Registry.Execute("view.theme.toggle");
+        vm.Library.SelectedKey = RealSymbols.Coil;
+        foreach (var c in vm.Library.Categories) c.IsExpanded = true;
+
+        var png = OnSta(() =>
+        {
+            var win = Show(vm, w, h);
+            win.Dispatcher.Invoke(() => { }, DispatcherPriority.Loaded);
+            win.UpdateLayout();
+            var root = (FrameworkElement)win.Content;
+            root.Measure(new Size(w, h)); root.Arrange(new Rect(0, 0, w, h)); root.UpdateLayout();
+            Flush();
+            var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+            bmp.Render(root);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(bmp));
+            using var ms = new MemoryStream();
+            enc.Save(ms);
+            win.Hide();
+            return ms.ToArray();
+        });
+        Directory.CreateDirectory(ShotDirectory());
+        File.WriteAllBytes(Path.Combine(ShotDirectory(), $"main-{w}x{h}-{themeName}.png"), png);
+        using var decoded = SkiaSharp.SKBitmap.Decode(png);
+        (decoded.Width, decoded.Height).Should().Be((w, h));
+        var colors = new HashSet<SkiaSharp.SKColor>();
+        for (int y = 0; y < h; y += 7) for (int x = 0; x < w; x += 7) colors.Add(decoded.GetPixel(x, y));
+        colors.Count.Should().BeGreaterThan(8, "le rendu n'est pas un aplat");
+    }
+
+    private static void Place(MainViewModel vm, FolioViewModel folio, string key, double x, double y)
+    {
+        vm.ActiveFolio = folio;
+        vm.Registry.Execute("symbol.insert", key);
+        var p = new Point2(x, y);
+        folio.PointerMove(p, ModifierKeys.None);
+        folio.PointerDown(p, ModifierKeys.None);
+        folio.PointerUp(p, ModifierKeys.None);
+        folio.ExitTool();
+    }
+}

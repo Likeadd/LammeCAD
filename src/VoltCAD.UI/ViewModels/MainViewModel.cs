@@ -1,5 +1,7 @@
 using VoltCAD.Application.Localization;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
@@ -80,6 +82,10 @@ public sealed partial class MainViewModel : ObservableObject
         Cmd = new CommandSet(Registry);
         Library = new LibraryViewModel();
         Properties = new PropertiesViewModel(this);
+        History = new HistoryViewModel(this);
+        FolioListView = (ListCollectionView)new CollectionViewSource { Source = Folios }.View;
+        FolioListView.SortDescriptions.Add(new SortDescription(nameof(FolioViewModel.Number), ListSortDirection.Ascending));
+        FolioListView.Filter = o => o is FolioViewModel f && (_explorerFilter.Length == 0 || f.Title.Contains(_explorerFilter, StringComparison.CurrentCultureIgnoreCase));
         Components = new ComponentTreeViewModel(this);
         Trees = new ElectricalTreesViewModel(this);
         if (options.LoadLibrary) LoadPlcTemplates();
@@ -115,6 +121,16 @@ public sealed partial class MainViewModel : ObservableObject
     public RenderOptions Options { get; } = new();
     public LibraryViewModel Library { get; }
     public PropertiesViewModel Properties { get; }
+    public HistoryViewModel History { get; }
+
+    /// <summary>Vue des folios de l'explorateur (indépendante de celle des onglets de documents) : tri par numéro, filtre par titre.</summary>
+    public ListCollectionView FolioListView { get; }
+    private string _explorerFilter = "";
+    public string ExplorerFilter { get => _explorerFilter; set { if (SetProperty(ref _explorerFilter, value ?? "")) FolioListView.Refresh(); } }
+
+    /// <summary>Texte de la barre d'état : chemin du projet, ou mention « non enregistré ».</summary>
+    public string ProjectPathText => _path ?? Text.Get("mainwindowui.033");
+    public string SelectionText => Text.Format("mainwindowui.034", _active?.Selection.Count ?? 0);
     public ObservableCollection<FolioViewModel> Folios { get; } = new();
     public ObservableCollection<string> Results { get; } = new();
 
@@ -165,13 +181,14 @@ public sealed partial class MainViewModel : ObservableObject
             _active = value;
             if (_active != null) _active.Selection.Changed += OnSelectionChanged;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(SelectionText));
             if (Power != null) NotifyCalcBanner();
             Properties.Refresh();
             if (value != null) ActivateRequested?.Invoke(value);
         }
     }
 
-    private void OnSelectionChanged(object? s, EventArgs e) { Properties.ClearLogical(); Properties.Refresh(); }
+    private void OnSelectionChanged(object? s, EventArgs e) { Properties.ClearLogical(); Properties.Refresh(); OnPropertyChanged(nameof(SelectionText)); }
 
     public IReadOnlyList<string> MenuOrder => _order;
     public bool SeparatorBefore(string id) => _sepBefore.Contains(id);
@@ -187,6 +204,8 @@ public sealed partial class MainViewModel : ObservableObject
     private void Refresh()
     {
         OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(ProjectPathText));
+        History?.Rebuild();
         CommandManager.InvalidateRequerySuggested();
     }
 

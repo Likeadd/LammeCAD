@@ -1,5 +1,11 @@
+using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using WpfPath = System.Windows.Shapes.Path;
 using VoltCAD.Application.Localization;
 using VoltCAD.UI.ViewModels;
 
@@ -10,12 +16,24 @@ public static class MenuBuilder
 {
     private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Borniers/Connecteurs", "Fils/Câbles", "Automates", "Implantation", "Rapports", "Catalogue d'articles", "Vérification", "Révisions", "Outils", "Fenêtre", "Aide" };
 
-    public static readonly string[] ToolbarIds =
+    /// <summary>Barre 1 : fichier, édition, annuler/rétablir, zoom, impression, thème (la liste de langue s'ajoute après).</summary>
+    public static readonly string[] FileToolbarIds =
     {
-        "file.new", "file.open", "file.save", "-", "edit.undo", "edit.redo", "-",
-        "draw.select", "draw.wire", "draw.line", "draw.rect", "draw.circle", "draw.arc", "draw.polyline", "draw.text", "-",
-        "view.zoom.in", "view.zoom.out", "view.zoom.fit", "view.theme.toggle",
+        "file.new", "file.open", "file.save", "file.print", "-", "edit.undo", "edit.redo", "-",
+        "view.zoom.in", "view.zoom.out", "view.zoom.fit", "-", "view.theme.toggle",
     };
+
+    /// <summary>Barre 2 : outils de dessin et d'insertion.</summary>
+    public static readonly string[] DrawToolbarIds =
+    {
+        "draw.select", "symbol.insert", "draw.wire", "terminal.add", "-",
+        "draw.line", "draw.rect", "draw.circle", "draw.arc", "draw.polyline", "draw.text", "-", "layout.dimension.add",
+    };
+
+    public static IEnumerable<string> ToolbarIds => FileToolbarIds.Concat(DrawToolbarIds).Where(i => i != "-");
+
+    /// <summary>Langues proposées par la liste de la barre 1 (code = paramètre de <c>env.language.set</c>) ; noms dans leur propre langue.</summary>
+    public static readonly (string Code, string Name)[] LanguageChoices = { ("fr", "Français"), ("en", "English") };
 
     /// <summary>Libellé sans marque de mnémonique (« _Fichier » → « Fichier », « __ » → « _ »).</summary>
     public static string PlainName(string header)
@@ -50,26 +68,76 @@ public static class MenuBuilder
         return result;
     }
 
-    public static IReadOnlyList<object> BuildToolbar(MainViewModel vm)
+    public static IReadOnlyList<object> BuildToolbar(MainViewModel vm) => BuildFileToolbar(vm).Concat(BuildDrawToolbar(vm)).ToList();
+
+    public static IReadOnlyList<object> BuildFileToolbar(MainViewModel vm)
+    {
+        var result = Build(vm, FileToolbarIds);
+        if (vm.Registry.Find("env.language.set") != null) { result.Add(new Separator()); result.Add(BuildLanguageSelector(vm)); }
+        return result;
+    }
+
+    public static IReadOnlyList<object> BuildDrawToolbar(MainViewModel vm) => Build(vm, DrawToolbarIds);
+
+    private static List<object> Build(MainViewModel vm, IEnumerable<string> ids)
     {
         var reg = vm.Registry;
+        var icons = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Icons.xaml", UriKind.Absolute) };
         var result = new List<object>();
-        foreach (var id in ToolbarIds)
+        foreach (var id in ids)
         {
-            if (id == "-") { result.Add(new Separator()); continue; }
+            if (id == "-") { if (result.Count > 0 && result[^1] is not Separator) result.Add(new Separator()); continue; }
             if (reg.Find(id) == null) continue;
             var sc = reg.ShortcutOf(id);
             var title = reg.Title(id);
             var button = new Button
             {
-                Content = title.Replace("…", ""), Command = vm.Cmd[id], Padding = new System.Windows.Thickness(6, 2, 6, 2),
+                Content = icons[IconKey(id)] is Geometry g ? IconPath(g) : title.Replace("…", ""),
+                Command = vm.Cmd[id], Padding = new Thickness(4), MinWidth = 26, MinHeight = 26,
                 ToolTip = sc == null ? title : $"{title} ({sc})",
             };
             AutomationProperties.SetName(button, PlainName(title).Replace("…", ""));
             if (sc != null) AutomationProperties.SetAcceleratorKey(button, sc);
             result.Add(button);
         }
+        if (result.Count > 0 && result[^1] is Separator) result.RemoveAt(result.Count - 1);
         return result;
+    }
+
+    /// <summary>Clé de l'icône vectorielle d'une commande (<c>Themes/Icons.xaml</c>).</summary>
+    public static string IconKey(string id) => "Icon." + id;
+
+    private static WpfPath IconPath(Geometry g)
+    {
+        var p = new WpfPath { Data = g, Width = 16, Height = 16, StrokeThickness = 1.3, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, SnapsToDevicePixels = true };
+        p.SetBinding(Shape.StrokeProperty, new Binding("Foreground") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ButtonBase), 1) });
+        var dim = new Style(typeof(WpfPath));
+        dim.Triggers.Add(new DataTrigger
+        {
+            Binding = new Binding("IsEnabled") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ButtonBase), 1) }, Value = false,
+            Setters = { new Setter(UIElement.OpacityProperty, 0.35) },
+        });
+        p.Style = dim;
+        return p;
+    }
+
+    /// <summary>Liste de langue (commande <c>env.language.set</c>) : le choix est enregistré, appliqué au prochain démarrage.</summary>
+    public static ComboBox BuildLanguageSelector(MainViewModel vm)
+    {
+        var combo = new ComboBox { MinWidth = 86, ToolTip = Text.Get("mainwindowui.032") };
+        AutomationProperties.SetName(combo, Text.Get("mainwindowui.032"));
+        var current = vm.UiPrefs.EffectiveLanguage();
+        foreach (var (code, name) in LanguageChoices)
+        {
+            var item = new ComboBoxItem { Content = name, Tag = code };
+            combo.Items.Add(item);
+            if (code == current) combo.SelectedItem = item;
+        }
+        combo.SelectionChanged += (_, e) =>
+        {
+            if (e.AddedItems.Count == 1 && e.RemovedItems.Count == 1 && e.AddedItems[0] is ComboBoxItem { Tag: string code }) vm.Registry.Execute("env.language.set", code);
+        };
+        return combo;
     }
 
     private static MenuItem MakeItem(MainViewModel vm, string id)

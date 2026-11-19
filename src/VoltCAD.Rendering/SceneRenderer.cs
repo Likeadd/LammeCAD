@@ -246,6 +246,23 @@ public sealed class SceneRenderer
         if (tool != null) DrawTool(canvas, tool, th, px, options);
     }
 
+    /// <summary>Aperçu d'un symbole de bibliothèque seul (même tracé que sur le folio), centré et ajusté à la zone, fond = papier du thème.</summary>
+    public void RenderSymbolPreview(SKCanvas canvas, int widthPx, int heightPx, SymbolDefinition def, Theme theme)
+    {
+        canvas.Clear(theme.Paper);
+        var bb = def.Bounds();
+        if (widthPx <= 0 || heightPx <= 0 || bb.IsEmpty) return;
+        const double margin = 12;
+        double scale = Math.Min((widthPx - (2 * margin)) / Math.Max(bb.Width, 1), (heightPx - (2 * margin)) / Math.Max(bb.Height, 1));
+        if (scale <= 0) return;
+        canvas.Save();
+        canvas.Translate((float)((widthPx / 2.0) - (scale * (bb.X + (bb.Width / 2)))), (float)((heightPx / 2.0) - (scale * (bb.Y + (bb.Height / 2)))));
+        canvas.Scale((float)scale, (float)scale);
+        DrawSymbolBody(canvas, def, theme.Ink, theme, 1 / scale, null, true, false);
+        canvas.Restore();
+        ReleaseFrameResources();
+    }
+
     private void ReleaseFrameResources()
     {
         foreach (var p in _paints.Values) p.Dispose();

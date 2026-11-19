@@ -1086,4 +1086,19 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="x.wire" xml:space="preserve"><value>fil</value></data>
   <data name="x.yes" xml:space="preserve"><value>oui</value></data>
   <data name="a11y.canvas" xml:space="preserve"><value>Folio {0} : {1} élément(s) sélectionné(s)</value></data>
+  <data name="mainwindowui.029" xml:space="preserve"><value>Historique</value></data>
+  <data name="mainwindowui.030" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="mainwindowui.031" xml:space="preserve"><value>Filtrer les folios…</value></data>
+  <data name="mainwindowui.032" xml:space="preserve"><value>Langue de l'interface</value></data>
+  <data name="mainwindowui.033" xml:space="preserve"><value>(non enregistré)</value></data>
+  <data name="mainwindowui.034" xml:space="preserve"><value>{0} élément(s) sélectionné(s)</value></data>
+  <data name="mainwindowui.035" xml:space="preserve"><value>N°</value></data>
+  <data name="mainwindowui.036" xml:space="preserve"><value>Action</value></data>
+  <data name="mainwindowui.037" xml:space="preserve"><value>Double-clic : revenir à cette étape</value></data>
+  <data name="mainwindowui.038" xml:space="preserve"><value>Aucun symbole sélectionné</value></data>
+  <data name="mainwindowui.039" xml:space="preserve"><value>Général</value></data>
+  <data name="mainwindowui.040" xml:space="preserve"><value>Fichier et affichage</value></data>
+  <data name="mainwindowui.041" xml:space="preserve"><value>Dessin et insertion</value></data>
+  <data name="mainwindowui.042" xml:space="preserve"><value>Projet : {0}</value></data>
+  <data name="mainwindowui.043" xml:space="preserve"><value>Explorateur : filtre</value></data>
 </root>
