@@ -1,5 +1,6 @@
 using VoltCAD.Application.Localization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using VoltCAD.UI.ViewModels;
@@ -12,6 +13,9 @@ public sealed class FormWindow : Window
     private readonly IReadOnlyList<FormField> _fields;
     private readonly Func<string?> _validate;
     private readonly List<Control> _editors = new();
+
+    /// <summary>Champs de saisie dans l'ordre des champs du formulaire (= ordre de tabulation).</summary>
+    internal IReadOnlyList<Control> Editors => _editors;
     private readonly TextBlock _error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
 
     public FormWindow(string title, IReadOnlyList<FormField> fields, Func<string?> validate)
@@ -31,6 +35,9 @@ public sealed class FormWindow : Window
             Control editor = fields[i].Choices is { } choices
                 ? new ComboBox { IsEditable = true, ItemsSource = choices, Text = fields[i].Get(), Margin = new Thickness(0, 2, 0, 2) }
                 : new TextBox { Text = fields[i].Get(), Margin = new Thickness(0, 2, 0, 2) };
+            AutomationProperties.SetName(editor, fields[i].Label);
+            AutomationProperties.SetLabeledBy(editor, label);
+            editor.TabIndex = i;
             Grid.SetRow(label, i);
             Grid.SetRow(editor, i);
             Grid.SetColumn(editor, 1);
@@ -39,8 +46,11 @@ public sealed class FormWindow : Window
             _editors.Add(editor);
         }
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 6, 0) };
+        AutomationProperties.SetName(ok, "OK");
+        ok.TabIndex = fields.Count;
         ok.Click += (_, _) => Accept();
-        var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 80 };
+        var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 80, TabIndex = fields.Count + 1 };
+        AutomationProperties.SetName(cancel, Text.Get("dialogs.009"));
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0), Children = { ok, cancel } };
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = grid, MaxHeight = 640 };
         Content = new StackPanel { Margin = new Thickness(12), Children = { scroll, _error, bar } };

@@ -564,23 +564,26 @@ public class ThemeAndShortcutTests
         int raised = 0; vm.ThemeChanged += () => raised++;
         vm.Registry.Execute("view.theme.toggle");
         vm.IsDark.Should().BeTrue();
-        vm.Options.Theme.Should().Be(Theme.Dark);
+        vm.Options.Theme.Should().Be(AppThemes.Dark);
         raised.Should().Be(1);
         File.Exists(UiSettings.FilePath(rig.UiDir)).Should().BeTrue();
-        UiSettings.Load(rig.UiDir).DarkTheme.Should().BeTrue();
+        UiSettings.Load(rig.UiDir).Theme.Should().Be(ThemeMode.Dark);
 
         var vm2 = rig.Vm();
         vm2.IsDark.Should().BeTrue("le thème est restauré au démarrage");
-        vm2.Options.Theme.Should().Be(Theme.Dark);
+        vm2.Options.Theme.Should().Be(AppThemes.Dark);
         vm2.Registry.Execute("view.theme.toggle");
-        UiSettings.Load(rig.UiDir).DarkTheme.Should().BeFalse();
+        vm2.Registry.Execute("view.theme.toggle");
+        UiSettings.Load(rig.UiDir).Theme.Should().Be(ThemeMode.System);
+        vm2.Registry.Execute("view.theme.toggle");
+        UiSettings.Load(rig.UiDir).Theme.Should().Be(ThemeMode.Light);
     }
 
     [Fact]
     public void Corrupt_or_missing_ui_json_falls_back_to_light()
     {
         using var rig = new Rig();
-        UiSettings.Load(rig.UiDir).DarkTheme.Should().BeFalse();
+        UiSettings.Load(rig.UiDir).Theme.Should().Be(ThemeMode.Light);
         Directory.CreateDirectory(rig.UiDir);
         File.WriteAllText(UiSettings.FilePath(rig.UiDir), "{ pas du json");
         rig.Vm().IsDark.Should().BeFalse();

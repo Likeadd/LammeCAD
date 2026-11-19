@@ -14,14 +14,6 @@ namespace VoltCAD.UI;
 
 public partial class MainWindow : Window
 {
-    private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Borniers/Connecteurs", "Fils/Câbles", "Automates", "Implantation", "Rapports", "Catalogue d'articles", "Vérification", "Révisions", "Outils", "Fenêtre", "Aide" };
-    private static readonly string[] ToolbarIds =
-    {
-        "file.new", "file.open", "file.save", "-", "edit.undo", "edit.redo", "-",
-        "draw.select", "draw.wire", "draw.line", "draw.rect", "draw.circle", "draw.arc", "draw.polyline", "draw.text", "-",
-        "view.zoom.in", "view.zoom.out", "view.zoom.fit", "view.theme.toggle",
-    };
-
     private readonly MainViewModel _vm;
     private readonly string? _startupFile;
 
@@ -67,58 +59,21 @@ public partial class MainWindow : Window
 
     private void BuildMenus()
     {
-        var reg = _vm.Registry;
         MainMenu.Items.Clear();
-        foreach (var name in MenuNames.Concat(reg.All.Select(d => d.Menu)).Distinct())
-        {
-            var top = new MenuItem { Header = reg.MenuTitle(name) };
-            foreach (var id in _vm.MenuOrder.Where(i => reg.Find(i)?.Menu == name))
-            {
-                if (_vm.SeparatorBefore(id) && top.Items.Count > 0) top.Items.Add(new Separator());
-                top.Items.Add(MakeItem(id));
-                if (id == "file.open") AddRecents(top);
-            }
-            if (top.Items.Count > 0) MainMenu.Items.Add(top);
-        }
-
+        foreach (var m in MenuBuilder.BuildMenus(_vm)) MainMenu.Items.Add(m);
         MainToolBar.Items.Clear();
-        foreach (var id in ToolbarIds)
-        {
-            if (id == "-") { MainToolBar.Items.Add(new Separator()); continue; }
-            var def = reg.Find(id);
-            if (def == null) continue;
-            var sc = reg.ShortcutOf(id);
-            MainToolBar.Items.Add(new Button
-            {
-                Content = reg.Title(id).Replace("…", ""), Command = _vm.Cmd[id], Padding = new Thickness(6, 2, 6, 2),
-                ToolTip = sc == null ? reg.Title(id) : $"{reg.Title(id)} ({sc})",
-            });
-        }
+        foreach (var t in MenuBuilder.BuildToolbar(_vm)) MainToolBar.Items.Add(t);
         ApplyChromeTheme();
-    }
-
-    private MenuItem MakeItem(string id)
-    {
-        var def = _vm.Registry.Find(id)!;
-        return new MenuItem { Header = _vm.Registry.Title(id), Command = _vm.Cmd[id], InputGestureText = _vm.Registry.ShortcutOf(id) ?? "" };
-    }
-
-    private void AddRecents(MenuItem fileMenu)
-    {
-        var recents = new MenuItem { Header = Text.Get("mainwindowxaml.006"), IsEnabled = _vm.RecentProjects.Count > 0 };
-        foreach (var p in _vm.RecentProjects)
-            recents.Items.Add(new MenuItem { Header = p.Replace("_", "__"), Command = _vm.Cmd["file.open"], CommandParameter = p });
-        fileMenu.Items.Add(recents);
     }
 
     // ---------- thème ----------
 
     private void ApplyTheme()
     {
-        bool dark = _vm.IsDark;
-        Dock.Theme = dark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
-        var bg = new SolidColorBrush(dark ? Color.FromRgb(0x25, 0x25, 0x26) : Colors.White);
-        var fg = new SolidColorBrush(dark ? Color.FromRgb(0xF1, 0xF1, 0xF1) : Colors.Black);
+        var dict = ThemeDictionaries.Load(_vm.ActiveThemeMode);
+        Dock.Theme = _vm.IsDark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
+        var bg = (Brush)dict[SystemColors.WindowBrushKey];
+        var fg = (Brush)dict[SystemColors.WindowTextBrushKey];
         foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, FindingsList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs }) { c.Background = bg; c.Foreground = fg; }
         ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg;
         PropsList.Foreground = fg;
@@ -129,33 +84,15 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Menus, barre d'outils, barre d'état : couleurs système remplacées au niveau de la fenêtre (fonds des popups et survols des menus)
-    /// et pinceaux explicites sur chaque élément construit (le thème clair retire ces surcharges et rend la main au thème Windows).
+    /// Menus, barre d'outils, barre d'état : couleurs système du thème (<c>Themes/*.xaml</c>) posées au niveau de la fenêtre
+    /// (fonds des popups, survols) et pinceaux explicites sur chaque élément construit. Non vérifié à l'écran.
     /// </summary>
     private void ApplyChromeTheme()
     {
-        bool dark = _vm.IsDark;
-        var keys = new (ResourceKey Key, Color Dark)[]
-        {
-            (SystemColors.MenuBrushKey, Color.FromRgb(0x2D, 0x2D, 0x30)), (SystemColors.MenuBarBrushKey, Color.FromRgb(0x2D, 0x2D, 0x30)),
-            (SystemColors.MenuTextBrushKey, Color.FromRgb(0xF1, 0xF1, 0xF1)), (SystemColors.ControlBrushKey, Color.FromRgb(0x2D, 0x2D, 0x30)),
-            (SystemColors.ControlTextBrushKey, Color.FromRgb(0xF1, 0xF1, 0xF1)), (SystemColors.WindowBrushKey, Color.FromRgb(0x25, 0x25, 0x26)),
-            (SystemColors.WindowTextBrushKey, Color.FromRgb(0xF1, 0xF1, 0xF1)), (SystemColors.HighlightBrushKey, Color.FromRgb(0x3E, 0x3E, 0x42)),
-            (SystemColors.HighlightTextBrushKey, Color.FromRgb(0xFF, 0xFF, 0xFF)), (SystemColors.ControlLightBrushKey, Color.FromRgb(0x3E, 0x3E, 0x42)),
-            (SystemColors.GrayTextBrushKey, Color.FromRgb(0x99, 0x99, 0x99)),
-        };
-        foreach (var (key, color) in keys)
-        {
-            if (dark) Resources[key] = new SolidColorBrush(color);
-            else Resources.Remove(key);
-        }
-        Brush? chromeBg = dark ? new SolidColorBrush(Color.FromRgb(0x2D, 0x2D, 0x30)) : null;
-        Brush? chromeFg = dark ? new SolidColorBrush(Color.FromRgb(0xF1, 0xF1, 0xF1)) : null;
-        void Paint(Control c)
-        {
-            if (chromeBg == null) { c.ClearValue(Control.BackgroundProperty); c.ClearValue(Control.ForegroundProperty); }
-            else { c.Background = chromeBg; c.Foreground = chromeFg; }
-        }
+        var dict = ThemeDictionaries.Load(_vm.ActiveThemeMode);
+        foreach (var key in ThemeDictionaries.SystemKeys) Resources[key] = dict[key];
+        Brush chromeBg = (Brush)dict[SystemColors.MenuBrushKey], chromeFg = (Brush)dict[SystemColors.MenuTextBrushKey];
+        void Paint(Control c) { c.Background = chromeBg; c.Foreground = chromeFg; }
         void PaintItems(ItemsControl parent)
         {
             foreach (var item in parent.Items)
@@ -168,7 +105,7 @@ public partial class MainWindow : Window
         Paint(MainMenu); PaintItems(MainMenu);
         Paint(MainToolBar); PaintItems(MainToolBar);
         Paint(MainStatusBar);
-        ToolTray.Background = chromeBg ?? SystemColors.ControlBrush;
+        ToolTray.Background = chromeBg;
     }
 
     // ---------- événements ----------

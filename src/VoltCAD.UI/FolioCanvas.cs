@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Automation;
+using VoltCAD.Application.Localization;
 using System.Windows.Input;
 using SkiaSharp.Views.Desktop;
 using SkiaSharp.Views.WPF;
@@ -30,10 +32,17 @@ public sealed class FolioCanvas : SKElement
         if (_vm != null) _vm.Redraw -= Repaint;
         _vm = vm;
         if (_vm != null) _vm.Redraw += Repaint;
+        UpdateAutomationName();
         InvalidateVisual();
     }
 
-    private void Repaint() => InvalidateVisual();
+    private void Repaint() { UpdateAutomationName(); InvalidateVisual(); }
+
+    /// <summary>Nom d'automatisation : folio affiché et nombre d'éléments sélectionnés (lecteurs d'écran).</summary>
+    private void UpdateAutomationName() =>
+        AutomationProperties.SetName(this, _vm == null ? "" : AutomationName(_vm.Name, _vm.Selection.Count));
+
+    internal static string AutomationName(string folioName, int selected) => Text.Format("a11y.canvas", folioName, selected);
 
     protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)
     {

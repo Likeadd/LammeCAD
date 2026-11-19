@@ -130,7 +130,7 @@
   <data name="cmd.tools.register-file-association" xml:space="preserve"><value>Associer les fichiers .vcad à VoltCAD</value></data>
   <data name="cmd.tools.shortcuts.export" xml:space="preserve"><value>Exporter le profil de raccourcis…</value></data>
   <data name="cmd.tools.shortcuts.import" xml:space="preserve"><value>Importer un profil de raccourcis…</value></data>
-  <data name="cmd.view.theme.toggle" xml:space="preserve"><value>Thème clair / sombre</value></data>
+  <data name="cmd.view.theme.toggle" xml:space="preserve"><value>Thème : clair / sombre / contraste élevé / système</value></data>
   <data name="cmd.view.zoom.fit" xml:space="preserve"><value>Zoom étendu</value></data>
   <data name="cmd.view.zoom.in" xml:space="preserve"><value>Zoom avant</value></data>
   <data name="cmd.view.zoom.out" xml:space="preserve"><value>Zoom arrière</value></data>
@@ -1077,4 +1077,5 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="x.terminals" xml:space="preserve"><value>bornes</value></data>
   <data name="x.wire" xml:space="preserve"><value>fil</value></data>
   <data name="x.yes" xml:space="preserve"><value>oui</value></data>
+  <data name="a11y.canvas" xml:space="preserve"><value>Folio {0} : {1} élément(s) sélectionné(s)</value></data>
 </root>

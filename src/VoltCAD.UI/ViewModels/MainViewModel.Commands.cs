@@ -49,7 +49,7 @@ public sealed partial class MainViewModel
         Reg("view.zoom.in", "Zoom avant", V, "F-02", "Ctrl+Add", _ => ActiveFolio!.ZoomBy(1.25), HasFolio);
         Reg("view.zoom.out", "Zoom arrière", V, "F-02", "Ctrl+Subtract", _ => ActiveFolio!.ZoomBy(0.8), HasFolio);
         Reg("view.zoom.fit", "Zoom étendu", V, "F-02", "Ctrl+0", _ => ActiveFolio!.ZoomExtents(), HasFolio);
-        Reg("view.theme.toggle", "Thème clair / sombre", V, "F-17", "Ctrl+Shift+T", _ => ToggleTheme(), sep: true);
+        Reg("view.theme.toggle", "Thème : clair / sombre / contraste élevé / système", V, "F-17", "Ctrl+Shift+T", _ => ToggleTheme(), sep: true);
 
         Reg("symbol.insert", "Insérer un symbole", I, "F-03", null, InsertSymbol, HasFolio, isTool: true);
         Reg("draw.wire", "Fil", I, "F-04", "W", _ => SetTool("draw.wire"), HasFolio, isTool: true);
@@ -115,12 +115,14 @@ public sealed partial class MainViewModel
 
     private void ToggleTheme()
     {
-        _dark = !_dark;
-        Options.Theme = _dark ? Theme.Dark : Theme.Light;
-        UiPrefs.DarkTheme = _dark;
+        _themeSetting = ThemeResolver.Next(_themeSetting);
+        ApplyThemeChoice();
+        UiPrefs.Theme = _themeSetting;
         try { UiPrefs.Save(_opt.UiSettingsDirectory); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.035") + ex.Message); }
         OnPropertyChanged(nameof(IsDark));
+        OnPropertyChanged(nameof(IsHighContrast));
+        OnPropertyChanged(nameof(ThemeSetting));
         ThemeChanged?.Invoke();
         foreach (var f in Folios) f.RaiseRedraw();
     }

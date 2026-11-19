@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using VoltCAD.Application.Localization;
 using VoltCAD.Infrastructure.Settings;
 
@@ -10,7 +11,21 @@ public sealed class UiSettings
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    public bool DarkTheme { get; set; }
+    /// <summary>Thème choisi (nul tant que rien n'est enregistré : l'ancien booléen <see cref="DarkTheme"/> est alors lu).</summary>
+    [JsonPropertyName("Theme")]
+    public ThemeMode? ThemeChoice { get; set; }
+
+    /// <summary>Ancien réglage (avant P11/L3), lu mais plus écrit.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? DarkTheme { get; set; }
+
+    /// <summary>Thème effectif du réglage : choix enregistré, sinon ancien booléen, sinon clair.</summary>
+    [JsonIgnore]
+    public ThemeMode Theme
+    {
+        get => ThemeChoice ?? (DarkTheme == true ? ThemeMode.Dark : ThemeMode.Light);
+        set { ThemeChoice = value; DarkTheme = null; }
+    }
 
     /// <summary>Langue choisie (<c>fr</c> ou <c>en</c>) ; nulle tant que l'utilisateur n'a pas choisi (défaut : culture du système).</summary>
     public string? Language { get; set; }

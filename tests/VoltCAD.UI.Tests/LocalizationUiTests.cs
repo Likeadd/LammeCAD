@@ -109,7 +109,7 @@ public class LocalizationUiTests
         Directory.CreateDirectory(rig.UiDir);
         File.WriteAllText(UiSettings.FilePath(rig.UiDir), "{ \"DarkTheme\": true }");
         var s = UiSettings.Load(rig.UiDir);
-        s.DarkTheme.Should().BeTrue();
+        s.Theme.Should().Be(ThemeMode.Dark);
         s.Language.Should().BeNull();
     }
 

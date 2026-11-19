@@ -130,7 +130,7 @@
   <data name="cmd.tools.register-file-association" xml:space="preserve"><value>Associate .vcad files with VoltCAD</value></data>
   <data name="cmd.tools.shortcuts.export" xml:space="preserve"><value>Export the shortcut profile…</value></data>
   <data name="cmd.tools.shortcuts.import" xml:space="preserve"><value>Import a shortcut profile…</value></data>
-  <data name="cmd.view.theme.toggle" xml:space="preserve"><value>Light / dark theme</value></data>
+  <data name="cmd.view.theme.toggle" xml:space="preserve"><value>Theme: light / dark / high contrast / system</value></data>
   <data name="cmd.view.zoom.fit" xml:space="preserve"><value>Zoom extents</value></data>
   <data name="cmd.view.zoom.in" xml:space="preserve"><value>Zoom in</value></data>
   <data name="cmd.view.zoom.out" xml:space="preserve"><value>Zoom out</value></data>
@@ -1077,4 +1077,5 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="x.terminals" xml:space="preserve"><value>terminals</value></data>
   <data name="x.wire" xml:space="preserve"><value>wire</value></data>
   <data name="x.yes" xml:space="preserve"><value>yes</value></data>
+  <data name="a11y.canvas" xml:space="preserve"><value>Sheet {0}: {1} selected item(s)</value></data>
 </root>

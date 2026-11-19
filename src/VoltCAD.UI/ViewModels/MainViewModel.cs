@@ -45,6 +45,8 @@ public sealed record MainViewModelOptions
     public TimeSpan? CrossRefDebounce { get; init; }
     /// <summary>Dossier des extensions déclaratives (nul : %LOCALAPPDATA%\VoltCAD\plugins).</summary>
     public string? PluginsDirectory { get; init; }
+    /// <summary>Réglages Windows pour le thème « système » (nul : lecture réelle ; injectable pour les tests).</summary>
+    public Func<SystemThemeInfo>? SystemTheme { get; init; }
 }
 
 /// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers, anomalies.</summary>
@@ -59,7 +61,8 @@ public sealed partial class MainViewModel : ObservableObject
     private string? _path;
     private ProjectFileLock? _lock;
     private bool _recovered;
-    private bool _dark;
+    private ThemeMode _themeSetting;
+    private ThemeMode _activeMode;
     private FolioViewModel? _active;
     private string _issueSummary = Text.Get("mainviewmodel.007");
 
@@ -72,8 +75,8 @@ public sealed partial class MainViewModel : ObservableObject
         _autosave = new AutosaveManager(options.AutosaveDirectory);
         Settings = AppSettings.Load(options.SettingsDirectory);
         UiPrefs = UiSettings.Load(options.UiSettingsDirectory);
-        _dark = UiPrefs.DarkTheme;
-        Options.Theme = _dark ? Theme.Dark : Theme.Light;
+        _themeSetting = UiPrefs.Theme;
+        ApplyThemeChoice();
         Cmd = new CommandSet(Registry);
         Library = new LibraryViewModel();
         Properties = new PropertiesViewModel(this);
@@ -135,7 +138,19 @@ public sealed partial class MainViewModel : ObservableObject
     public event Action? ThemeChanged;
     public event Action? MenusChanged;
 
-    public bool IsDark => _dark;
+    /// <summary>Thème choisi (peut être « système »).</summary>
+    public ThemeMode ThemeSetting => _themeSetting;
+    /// <summary>Thème effectif (système résolu).</summary>
+    public ThemeMode ActiveThemeMode => _activeMode;
+    /// <summary>Vrai pour les thèmes à fond sombre (sombre, contraste élevé).</summary>
+    public bool IsDark => _activeMode != ThemeMode.Light;
+    public bool IsHighContrast => _activeMode == ThemeMode.HighContrast;
+
+    private void ApplyThemeChoice()
+    {
+        _activeMode = ThemeResolver.Resolve(_themeSetting, (_opt.SystemTheme ?? ThemeResolver.QuerySystem)());
+        Options.Theme = AppThemes.For(_activeMode);
+    }
     public bool IsModified => Doc.IsDirty || Revisions.IsDirty || _recovered;
 
     public string Title => Text.Format("mainviewmodel.006", (IsModified ? "*" : ""), (_path != null ? Path.GetFileName(_path) : Doc.Info?.Name ?? "Sans titre"));
