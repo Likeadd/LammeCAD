@@ -50,6 +50,7 @@ internal sealed class EntityIdConverter : JsonConverter<EntityId>
 [JsonDerivedType(typeof(LayoutView), "layoutView")]
 [JsonDerivedType(typeof(LayoutDimension), "layoutDimension")]
 [JsonDerivedType(typeof(NetworkSettings), "networkSettings")]
+[JsonDerivedType(typeof(TitleBlockDefinition), "titleBlockDefinition")]
 public abstract record Entity
 {
     public required EntityId Id { get; init; }
@@ -88,6 +89,8 @@ public sealed record Folio : Entity
     public double GridSpacing { get; init; } = 5;
     public int Columns { get; init; } = 20;
     public int Rows { get; init; } = 8;
+    /// <summary>Propriétés libres du folio : <c>titleblock.template</c> (cartouche du folio), <c>var.X</c> (variables de cartouche). Absent d'un fichier ancien = vide.</summary>
+    public ValueMap Properties { get; init; } = ValueMap.Empty;
 }
 
 public enum ShapeKind { Line, Rect, Circle, Arc, Polyline }

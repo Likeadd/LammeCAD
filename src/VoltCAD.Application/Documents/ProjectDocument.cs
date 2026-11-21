@@ -1,3 +1,4 @@
+using VoltCAD.Domain.Drawing;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
@@ -346,6 +347,18 @@ public sealed class ProjectDocument
                     throw new ArgumentException($"format de folio invalide : {f.Width} × {f.Height}");
                 if (!(double.IsFinite(f.GridSpacing) && f.GridSpacing > 0)) throw new ArgumentException($"pas de grille invalide : {f.GridSpacing}");
                 if (f.Name == null) throw new ArgumentException("nom de folio nul");
+                foreach (var kv in f.Properties)
+                {
+                    if (kv.Key == null || kv.Key.Length > 64 || kv.Key.Any(char.IsControl)) throw new ArgumentException("propriété de folio : clé de 64 caractères au plus, sans caractère de contrôle");
+                    if (kv.Value == null || kv.Value.Length > 256 || kv.Value.Any(char.IsControl)) throw new ArgumentException($"propriété de folio « {kv.Key} » : 256 caractères au plus, sans caractère de contrôle");
+                }
+                break;
+            case TitleBlockDefinition tb:
+                if (tb.Template == null) throw new ArgumentException("gabarit de cartouche nul");
+                if (tb.Name == null || tb.Name.Length > 128 || tb.Name.Any(char.IsControl)) throw new ArgumentException("nom de cartouche : 128 caractères au plus, sans caractère de contrôle");
+                if (TitleBlocks.Validate(tb.Template) is { Count: > 0 } bad) throw new ArgumentException("cartouche invalide : " + bad[0]);
+                if (_store.Values.Any(v => v is TitleBlockDefinition o && o.Id != tb.Id && o.Template.Id.Equals(tb.Template.Id, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidOperationException($"identifiant de cartouche déjà utilisé : {tb.Template.Id}");
                 break;
             default:
                 ValidateElectrical(e);

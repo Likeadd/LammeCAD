@@ -358,7 +358,7 @@ public sealed class SceneRenderer
     private void DrawTitleBlock(SKCanvas c, Folio f, Theme th, double px)
     {
         var info = _doc.Info;
-        var items = TitleBlocks.Draw(TitleBlocks.Resolve(info), TitleBlocks.Fields(info, f, _doc.Folios.Count()), f.Width, f.Height);
+        var items = TitleBlocks.Draw(TitleBlocks.Resolve(info, f, _doc.All<TitleBlockDefinition>().ToList()), TitleBlocks.Fields(info, f, _doc.Folios.Count()), f.Width, f.Height);
         using var painter = new DrawingPainter(false, th, _face);
         painter.PaintItems(c, items, px);
     }
