@@ -207,8 +207,11 @@ public class ReviewP0RegressionTests
         File.Exists(copy).Should().BeTrue();
 
         a.Dispose();   // équivalent d'un arrêt brutal de A : la propriété est libérée, les copies restent
+        var offered = b.FindRecoverable();
+        offered.Should().HaveCount(2);
+        b.Discard(null);   // simple fermeture : une copie seulement proposée (« plus tard ») n'est jamais supprimée (B1)
         b.FindRecoverable().Should().HaveCount(2);
-        b.Discard(null);   // refus de restaurer la copie sans fichier : l'orpheline proposée est retirée
+        b.DiscardEntry(offered.Single(e => e.SourcePath == ""));   // refus explicite de restaurer la copie sans fichier
         b.FindRecoverable().Should().ContainSingle().Which.SourcePath.Should().Be(Path.GetFullPath(project));
     }
 

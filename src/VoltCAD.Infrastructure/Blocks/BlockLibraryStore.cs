@@ -20,15 +20,23 @@ public sealed class BlockLibraryStore
 {
     public const string Extension = ".vblock";
     public const int MaxListed = 1000, MaxScanned = 10_000, MaxStem = 40;
+    /// <summary>Octets lus (hors index) par balayage de la bibliothèque.</summary>
+    public const long MaxScanBytes = 256L * 1024 * 1024;
 
     private static readonly HashSet<string> Reserved = new(StringComparer.Ordinal)
     {
         "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
-        "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
+        "com0", "lpt0", "conin", "conout", "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
     };
 
     private readonly Action<string> _log;
     private readonly Action<string>? _beforeReplace;
+    private readonly object _gate = new();
+    private readonly Dictionary<string, Indexed> _index = new(StringComparer.OrdinalIgnoreCase);
+    private int _decoded;
+
+    /// <summary>Diagnostic/tests : nombre de fichiers lus et décodés depuis la création du magasin.</summary>
+    internal int FilesDecoded => Volatile.Read(ref _decoded);
 
     /// <param name="directory">Dossier de la bibliothèque (nul : <see cref="DefaultDirectory"/>).</param>
     /// <param name="log">Journal des fichiers omis (nul : ignoré).</param>
@@ -50,29 +58,59 @@ public sealed class BlockLibraryStore
     // ---------- lecture ----------
 
     /// <summary>Blocs valides, triés par nom ; au plus <see cref="MaxListed"/>. Illisible ou en double : omis et journalisé.</summary>
+    /// <remarks>
+    /// Index en mémoire par fichier (taille + date d'écriture) : seul un fichier nouveau ou modifié est relu et décodé. Les octets lus par
+    /// balayage sont bornés (<see cref="MaxScanBytes"/>) ; les fichiers non traités le sont au balayage suivant.
+    /// </remarks>
     public IReadOnlyList<BlockEntry> List()
     {
-        var entries = new List<BlockEntry>();
-        var files = Candidates();
-        foreach (var path in files)
+        lock (_gate)
         {
-            var file = Path.GetFileName(path);
-            var r = ReadFile(path);
-            if (!r.IsOk) { _log(Text.Format("p14.l4c.store.log.unreadable", file, r.Error)); continue; }
-            var h = r.Value!.Header;
-            if (entries.FirstOrDefault(e => SameName(e.Header.Name, h.Name)) is { } first)
+            var entries = new List<BlockEntry>();
+            var files = Candidates();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            long budget = MaxScanBytes;
+            foreach (var path in files)
             {
-                _log(Text.Format("p14.l4c.store.log.duplicate", file, first.FileName));
-                continue;
+                var file = Path.GetFileName(path);
+                seen.Add(path);
+                var (hit, error) = Index(path, ref budget);
+                if (error != null) { _log(Text.Format("p14.l4c.store.log.unreadable", file, error)); continue; }
+                if (hit == null) continue;
+                var h = hit;
+                if (entries.FirstOrDefault(e => SameName(e.Header.Name, h.Name)) is { } first)
+                {
+                    _log(Text.Format("p14.l4c.store.log.duplicate", file, first.FileName));
+                    continue;
+                }
+                if (entries.Count >= MaxListed)
+                {
+                    _log(Text.Format("p14.l4c.store.log.capped", MaxListed));
+                    break;
+                }
+                entries.Add(new BlockEntry(h, file));
             }
-            if (entries.Count >= MaxListed)
-            {
-                _log(Text.Format("p14.l4c.store.log.capped", MaxListed));
-                break;
-            }
-            entries.Add(new BlockEntry(h, file));
+            foreach (var k in _index.Keys.Where(k => !seen.Contains(k)).ToList()) _index.Remove(k);
+            return entries.OrderBy(e => e.Header.Name, StringComparer.OrdinalIgnoreCase).ThenBy(e => e.Header.Name, StringComparer.Ordinal).ToList();
         }
-        return entries.OrderBy(e => e.Header.Name, StringComparer.OrdinalIgnoreCase).ThenBy(e => e.Header.Name, StringComparer.Ordinal).ToList();
+    }
+
+    private sealed record Indexed(long Length, long Ticks, BlockHeader? Header, string? Error);
+
+    /// <summary>En-tête (ou motif d'illisibilité) d'un fichier, depuis l'index s'il est à jour. En-tête nul sans erreur : budget d'octets épuisé.</summary>
+    private (BlockHeader? Header, string? Error) Index(string path, ref long budget)
+    {
+        long length, ticks;
+        try { var fi = new FileInfo(path); length = fi.Length; ticks = fi.LastWriteTimeUtc.Ticks; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return (null, Text.Format("p14.l4c.store.io", ex.Message)); }
+        if (_index.TryGetValue(path, out var c) && c.Length == length && c.Ticks == ticks) return (c.Header, c.Error);
+        if (length > BlockCodec.MaxBytes) { var big = Text.Format("p14.l4c.store.toobig", length, BlockCodec.MaxBytes); _index[path] = new Indexed(length, ticks, null, big); return (null, big); }
+        if (budget < length) { _log(Text.Format("p14.l4c.store.log.capped", MaxScanBytes / (1024 * 1024) + " Mio")); budget = 0; return (null, null); }
+        budget -= length;
+        var r = ReadFile(path);
+        var e = new Indexed(length, ticks, r.IsOk ? r.Value!.Header : null, r.IsOk ? null : r.Error);
+        _index[path] = e;
+        return (e.Header, e.Error);
     }
 
     /// <summary>Fichiers <c>.vblock</c> du dossier, triés (ordinal) pour un résultat déterministe, au plus <see cref="MaxScanned"/>.</summary>
@@ -99,13 +137,14 @@ public sealed class BlockLibraryStore
     }
 
     /// <summary>Taille bornée <b>avant</b> lecture, puis décodage complet ; toute erreur est un message.</summary>
-    private static Result<Block, string> ReadFile(string path)
+    private Result<Block, string> ReadFile(string path)
     {
         try
         {
             long length = new FileInfo(path).Length;
             if (length > BlockCodec.MaxBytes) return Result<Block, string>.Fail(Text.Format("p14.l4c.store.toobig", length, BlockCodec.MaxBytes));
             var bytes = File.ReadAllBytes(path);
+            Interlocked.Increment(ref _decoded);
             return BlockCodec.TryDecode(bytes);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
@@ -154,8 +193,10 @@ public sealed class BlockLibraryStore
     {
         var e = Find(name);
         if (e == null) return Text.Format("p14.l4c.store.unknown", name);
-        try { File.Delete(Path.Combine(Directory, e.FileName)); return null; }
+        var target = Path.Combine(Directory, e.FileName);
+        try { File.Delete(target); return null; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return Text.Format("p14.l4c.store.io", ex.Message); }
+        finally { lock (_gate) _index.Remove(target); }
     }
 
     /// <summary>Importe un fichier externe : taille bornée, <see cref="BlockCodec.TryDecode"/>, puis <see cref="Save"/> (jamais une copie brute).</summary>
@@ -170,9 +211,10 @@ public sealed class BlockLibraryStore
     /// <summary>Exporte le bloc vers <paramref name="path"/> (encodage canonique, écriture atomique).</summary>
     public string? Export(string name, string path)
     {
+        if (!string.Equals(Path.GetExtension(path ?? ""), Extension, StringComparison.OrdinalIgnoreCase)) return Text.Format("p14.l4c.store.badpath", path ?? "");
         var r = Load(name);
         if (!r.IsOk) return r.Error;
-        return WriteAtomic(path, BlockCodec.Encode(r.Value!));
+        return WriteAtomic(path!, BlockCodec.Encode(r.Value!));
     }
 
     private string? Write(Block block, string fileName)
@@ -181,9 +223,13 @@ public sealed class BlockLibraryStore
         try { bytes = BlockCodec.Encode(block); }
         catch (ArgumentException ex) { return Text.Format("p14.l4c.header.invalid", ex.Message); }
         if (bytes.Length > BlockCodec.MaxBytes) return Text.Get("p14.l4c.toolarge");
+        var check = BlockCodec.TryDecode(bytes);   // jamais écrire un fichier que la relecture refuserait (l'ancien bloc reste intact)
+        if (!check.IsOk) return Text.Format("p14.l4c.header.invalid", check.Error);
         try { System.IO.Directory.CreateDirectory(Directory); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { return Text.Format("p14.l4c.store.io", ex.Message); }
-        return WriteAtomic(Path.Combine(Directory, fileName), bytes);
+        var target = Path.Combine(Directory, fileName);
+        try { return WriteAtomic(target, bytes); }
+        finally { lock (_gate) _index.Remove(target); }
     }
 
     /// <summary>Temporaire unique dans le même dossier, écrit et vidé sur disque, puis remplacement ; échec : message, temporaire supprimé.</summary>

@@ -90,6 +90,42 @@ public class BackupStoreTests
         File.Exists(a.Path).Should().BeFalse();
     }
 
+    [Fact]
+    public void M3_clock_set_back_never_deletes_the_backup_just_written()
+    {
+        using var t = new TempDir();
+        var clock = new FakeClock();
+        var store = new BackupStore(clock.Get);
+        var project = t.File("p.vcad");
+        store.Create(Doc(), new RevisionLog(), project, 2);
+        clock.Tick();
+        store.Create(Doc(), new RevisionLog(), project, 2);
+        clock.Now = clock.Now.AddHours(-1);
+        var e = store.Create(Doc(), new RevisionLog(), project, 2);
+        File.Exists(e.Path).Should().BeTrue();
+        store.List(project).Select(x => x.Path).Should().Contain(e.Path);
+        var e2 = store.Create(Doc(), new RevisionLog(), project, 2);
+        File.Exists(e2.Path).Should().BeTrue();
+        Directory.GetFiles(BackupStore.FolderFor(project)).Length.Should().BeLessThanOrEqualTo(3);
+    }
+
+    [Fact]
+    public void M2_protected_file_survives_rotation_even_when_it_is_the_oldest()
+    {
+        using var t = new TempDir();
+        var clock = new FakeClock();
+        var store = new BackupStore(clock.Get);
+        var project = t.File("p.vcad");
+        var made = new List<BackupEntry>();
+        for (int i = 0; i < 10; i++) { made.Add(store.Create(Doc(), new RevisionLog(), project, 10)); clock.Tick(); }
+        var safety = store.Create(Doc(), new RevisionLog(), project, 10, protect: made[0].Path);
+        File.Exists(made[0].Path).Should().BeTrue("le fichier restauré n'est jamais supprimé par la sauvegarde de sécurité");
+        File.Exists(safety.Path).Should().BeTrue();
+        var one = store.Create(Doc(), new RevisionLog(), project, 1, protect: made[0].Path);
+        File.Exists(one.Path).Should().BeTrue();
+        File.Exists(made[0].Path).Should().BeTrue();
+    }
+
     [Theory]
     [InlineData(0, 1)]
     [InlineData(-5, 1)]

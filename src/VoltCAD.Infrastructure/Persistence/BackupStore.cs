@@ -37,20 +37,21 @@ public sealed class BackupStore
     /// <param name="revisions">Journal copié tel quel.</param>
     /// <param name="projectPath">Chemin du projet enregistré.</param>
     /// <param name="keep">Nombre de sauvegardes conservées (borné à [1, 100]).</param>
+    /// <param name="protect">Fichier jamais supprimé par la rotation (sauvegarde sur le point d'être restaurée) : le dossier peut alors contenir une sauvegarde de plus.</param>
     /// <param name="onTempWritten">Diagnostic/tests : appelé une fois le temporaire validé, avant le remplacement.</param>
-    public BackupEntry Create(ProjectDocument doc, RevisionLog revisions, string projectPath, int keep, Action<string>? onTempWritten = null)
+    public BackupEntry Create(ProjectDocument doc, RevisionLog revisions, string projectPath, int keep, Action<string>? onTempWritten = null, string? protect = null)
     {
         if (string.IsNullOrWhiteSpace(projectPath)) throw new ArgumentException("projet non enregistré", nameof(projectPath));
         keep = ClampKeep(keep);
         var folder = FolderFor(projectPath);
-        Directory.CreateDirectory(folder);
         var name = System.IO.Path.GetFileNameWithoutExtension(projectPath);
         var now = _utcNow().ToUniversalTime();
         var stamp = now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         string target = System.IO.Path.Combine(folder, $"{name}.{stamp}Z.vcad");
+        Directory.CreateDirectory(folder);
         for (int n = 1; File.Exists(target); n++) target = System.IO.Path.Combine(folder, $"{name}.{stamp}Z-{n}.vcad");
         ProjectStore.SaveCopy(doc, revisions, target, onTempWritten);
-        Rotate(projectPath, keep);
+        Rotate(projectPath, keep, target, protect);
         return new BackupEntry(target, Parse(System.IO.Path.GetFileName(target), PatternFor(projectPath))?.Utc ?? now, new FileInfo(target).Length);
     }
 
@@ -79,10 +80,15 @@ public sealed class BackupStore
         return list.OrderByDescending(x => x.Item2.Utc).ThenByDescending(x => x.Item2.Suffix).ToList();
     }
 
-    private static void Rotate(string projectPath, int keep)
+    /// <summary>Ne garde que les <paramref name="keep"/> plus récentes, sans jamais supprimer le fichier qui vient d'être écrit (horloge reculée) ni celui à protéger.</summary>
+    private static void Rotate(string projectPath, int keep, string justWritten, string? protect)
     {
+        static bool Same(string a, string? b) => b != null && string.Equals(System.IO.Path.GetFullPath(a), System.IO.Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
         foreach (var (entry, _) in Scan(projectPath).Skip(keep))
+        {
+            if (Same(entry.Path, justWritten) || Same(entry.Path, protect)) continue;
             SqliteFile.TryDelete(entry.Path);
+        }
     }
 
     /// <summary>Sauvegardes de ce projet, la plus récente d'abord ; fichiers hors motif et temporaires ignorés.</summary>

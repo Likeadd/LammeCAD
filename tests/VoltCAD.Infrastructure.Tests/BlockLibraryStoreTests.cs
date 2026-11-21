@@ -48,6 +48,45 @@ public sealed class BlockLibraryStoreTests : IDisposable
         s.Load("DÉMARREUR ÉTOILE-TRIANGLE / Ü").IsOk.Should().BeTrue("la recherche est insensible à la casse");
     }
 
+    private static Block MakeUnreadable(string name)
+    {
+        var f = new ClipboardFragment(1, new[] { (FolioEntity)new TextItem { Id = EntityId.New(), FolioId = EntityId.New(), Position = new Point2(0, 0), Text = new string('x', 5000) } }.ToValueList(),
+            ValueList<Component>.Empty, new Point2(0, 0), 5, "");
+        return new Block(new BlockHeader(name, "d", "c", new DateTimeOffset(2026, 11, 21, 8, 0, 0, TimeSpan.Zero)), f);
+    }
+
+    [Fact]
+    public void M1_unreadable_block_is_refused_and_the_old_file_stays_byte_identical()
+    {
+        var s = Store();
+        s.Save(Make("Bloc"), false).Should().BeNull();
+        var file = Files().Single();
+        var before = File.ReadAllBytes(file);
+        s.Save(MakeUnreadable("Bloc"), overwrite: true).Should().NotBeNullOrWhiteSpace();
+        File.ReadAllBytes(file).Should().Equal(before);
+        s.Save(MakeUnreadable("Autre"), false).Should().NotBeNullOrWhiteSpace();
+        Files().Should().ContainSingle();
+        s.List().Should().ContainSingle().Which.Header.Name.Should().Be("Bloc");
+    }
+
+    [Fact]
+    public void M4_load_reads_only_the_requested_file_and_the_listing_is_cached_until_a_write()
+    {
+        var s = Store();
+        for (int i = 0; i < 5; i++) s.Save(Make("B" + i), false).Should().BeNull();
+        s.List().Should().HaveCount(5);
+        var before = s.FilesDecoded;
+        s.List().Should().HaveCount(5);
+        s.Load("B3").IsOk.Should().BeTrue();
+        s.FilesDecoded.Should().Be(before + 1, "List est servi par le cache, Load ne décode que son fichier");
+        s.Save(Make("B9"), false).Should().BeNull();
+        s.List().Should().HaveCount(6);
+        s.Delete("B0").Should().BeNull();
+        s.List().Select(e => e.Header.Name).Should().NotContain("B0");
+        File.WriteAllBytes(Path.Combine(_dir, "ext.vblock"), BlockCodec.Encode(Make("Externe")));
+        s.List().Select(e => e.Header.Name).Should().Contain("Externe", "un fichier ajouté hors du magasin invalide le cache");
+    }
+
     [Fact]
     public void Missing_directory_lists_nothing_and_save_creates_it()
     {

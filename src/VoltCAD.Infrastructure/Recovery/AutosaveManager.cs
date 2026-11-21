@@ -26,7 +26,7 @@ public sealed class AutosaveManager : IDisposable
     private readonly string _dir;
     private readonly string _session = Guid.NewGuid().ToString("N");
     private readonly Dictionary<string, FileStream> _owned = new(StringComparer.OrdinalIgnoreCase);
-    /// <summary>Copies orphelines de documents sans fichier proposées par <see cref="FindRecoverable"/> : <c>Discard(null)</c> les retire aussi.</summary>
+    /// <summary>Copies orphelines de documents sans fichier effectivement <b>ouvertes</b> par l'utilisateur (<see cref="Adopt"/>) : <c>Discard(null)</c> les retire aussi. Une copie seulement listée n'est jamais adoptée.</summary>
     private readonly HashSet<string> _adoptedUntitled = new(StringComparer.OrdinalIgnoreCase);
 
     public AutosaveManager(string? directory = null)
@@ -65,7 +65,7 @@ public sealed class AutosaveManager : IDisposable
 
     /// <summary>
     /// Supprime la copie (après enregistrement ou fermeture propre). <paramref name="projectPath"/> nul : copie de la session
-    /// et copies orphelines sans fichier proposées par <see cref="FindRecoverable"/>. Une copie détenue par une autre instance est conservée.
+    /// et copies orphelines sans fichier ouvertes (<see cref="Adopt"/>). Une copie seulement proposée (« plus tard ») n'est jamais supprimée. Une copie détenue par une autre instance est conservée.
     /// </summary>
     public void Discard(string? projectPath)
     {
@@ -80,6 +80,13 @@ public sealed class AutosaveManager : IDisposable
             }
             else if (!OwnedByAnotherInstance(f) && File.Exists(f)) File.Delete(f);
         }
+    }
+
+    /// <summary>La copie sans fichier <paramref name="entry"/> vient d'être ouverte : son contenu vit désormais dans la session, <c>Discard(null)</c> la supprimera.</summary>
+    public void Adopt(RecoveryEntry entry)
+    {
+        var f = Path.GetFullPath(entry.AutosavePath);
+        if (entry.SourcePath == "" && !_owned.ContainsKey(entry.AutosavePath) && !OwnedByAnotherInstance(f)) _adoptedUntitled.Add(entry.AutosavePath);
     }
 
     /// <summary>
@@ -119,7 +126,6 @@ public sealed class AutosaveManager : IDisposable
                 if (source == "" || !File.Exists(source) || File.GetLastWriteTimeUtc(source) < saved)
                 {
                     list.Add(new RecoveryEntry(f, source, saved) { EntityCount = meta.TryGetValue("entity_count", out var n) && int.TryParse(n, out var count) && count >= 0 ? count : 0 });
-                    if (source == "" && !_owned.ContainsKey(f)) _adoptedUntitled.Add(f);
                 }
             }
             catch (Exception ex) when (ex is ProjectCorruptedException or KeyNotFoundException or FormatException or IOException or UnauthorizedAccessException) { }

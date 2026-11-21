@@ -46,6 +46,18 @@ public class BlockServiceTests
     }
 
     [Fact]
+    public void M1_create_refuses_content_the_clipboard_codec_would_reject()
+    {
+        var t = new ClipEnv();
+        var svc = new BlockService(t.Doc, t.Clip);
+        var big = new TextItem { Id = EntityId.New(), FolioId = t.Folio, Text = new string('x', 5000) };
+        using (var tx = t.Doc.Begin("long")) { tx.Add(big); tx.Commit(); }
+        var r = svc.Create(t.Folio, new[] { t.Coil.Id, big.Id }, Header());
+        r.IsOk.Should().BeFalse("le bloc serait illisible à la relecture");
+        r.Error.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
     public void Create_refusals_leave_no_change_set()
     {
         var t = new ClipEnv();

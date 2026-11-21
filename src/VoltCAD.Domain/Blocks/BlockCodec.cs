@@ -20,7 +20,7 @@ public static class BlockCodec
 {
     public const string EnvelopeFormat = "voltcad.block";
     public const int Version = 1, MaxBytes = ClipboardCodec.MaxBytes + 64 * 1024;
-    public const int MaxDepth = 32, MaxName = 64, MaxCategory = 64, MaxDescription = 1024;
+    public const int MaxDepth = ClipboardCodec.MaxDepth + 1, MaxName = 64, MaxCategory = 64, MaxDescription = 1024;
 
     /// <summary>Motif du refus d'un en-tête (nul si valide) : nom 1-64 non vide, catégorie ≤ 64, description ≤ 1 024, aucun caractère de contrôle.</summary>
     public static string? ValidateHeader(BlockHeader? h)
@@ -94,7 +94,7 @@ public static class BlockCodec
         if (Text(h, "category") is not { } category) return Fail("catégorie du bloc absente ou invalide");
         if (Text(h, "description") is not { } description) return Fail("description du bloc absente ou invalide");
         if (Text(h, "createdUtc") is not { } created
-            || !DateTimeOffset.TryParse(created, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var when))
+            || !DateTimeOffset.TryParse(created, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var when))
             return Fail("date de création absente ou invalide");
         var header = new BlockHeader(name, description, category, when.ToUniversalTime());
         if (ValidateHeader(header) is { } bad) return Fail(bad);

@@ -37,7 +37,10 @@ public sealed class BlockService
         var r = _clipboard.CreateFragment(folio, selection);
         if (!r.IsOk) return Result<Block, string>.Fail(r.Error!);
         var block = new Block(header, r.Value! with { Token = Guid.Empty, SourceProject = "" });
-        if (BlockCodec.Encode(block).Length > BlockCodec.MaxBytes) return Result<Block, string>.Fail(Text.Get("p14.l4c.toolarge"));
+        var bytes = BlockCodec.Encode(block);
+        if (bytes.Length > BlockCodec.MaxBytes) return Result<Block, string>.Fail(Text.Get("p14.l4c.toolarge"));
+        var check = BlockCodec.TryDecode(bytes);   // le bloc doit être relisible (limites du fragment : chaînes, coordonnées, profondeur)
+        if (!check.IsOk) return Result<Block, string>.Fail(Text.Format("p14.l4c.header.invalid", check.Error));
         return Result<Block, string>.Ok(block);
     }
 

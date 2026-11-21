@@ -49,6 +49,41 @@ public class RecoveryListUiTests
     }
 
     [Fact]
+    public void B1_later_then_clean_shutdown_keeps_every_copy()
+    {
+        using var rig = new Rig();
+        TwoCrashes(rig);
+        var ui = new FakeUi { FormEdit = f => f[1].Text = Text.Get("p14.f.rec.later") };
+        var vm = rig.Vm(ui);
+        vm.Startup(null);
+        vm.Registry.Execute("file.recovery.list");
+        vm.Registry.Execute("file.new");
+        vm.Shutdown();
+        Copies(rig).Should().HaveCount(2, "« plus tard » ne supprime rien, même après une fermeture propre");
+    }
+
+    [Fact]
+    public void B1_opening_one_copy_then_new_project_and_shutdown_keeps_the_other()
+    {
+        using var rig = new Rig();
+        TwoCrashes(rig);
+        var ui = new FakeUi
+        {
+            FormEdit = f =>
+            {
+                f[0].Text = f[0].Choices!.Single(i => i.Contains("p.vcad"));
+                f[1].Text = Text.Get("p14.f.rec.open");
+            },
+        };
+        var vm = rig.Vm(ui);
+        vm.Startup(null);
+        vm.Registry.Execute("file.new");
+        vm.Shutdown();
+        var left = new VoltCAD.Infrastructure.Recovery.AutosaveManager(rig.Autosave).FindRecoverable();
+        left.Should().ContainSingle().Which.SourcePath.Should().Be("", "la copie du projet sans fichier, jamais choisie, subsiste");
+    }
+
+    [Fact]
     public void D6_opening_the_second_copy_loads_it_as_modified_under_its_original_path()
     {
         using var rig = new Rig();

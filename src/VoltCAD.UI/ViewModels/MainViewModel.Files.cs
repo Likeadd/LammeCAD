@@ -185,6 +185,7 @@ public sealed partial class MainViewModel
             var file = ProjectStore.OpenProject(entry.AutosavePath);
             var lk = src == "" ? null : ProjectFileLock.TryAcquire(src);
             SetDocument(file.Document, lk == null ? null : src, lk, true, file.Revisions);
+            _autosave.Adopt(entry);   // seule la copie ouverte est adoptée (supprimée à l'enregistrement/fermeture) ; les autres restent
             Log(Text.Get("mvm-commands.011"));
         }
         catch (Exception ex)
@@ -224,7 +225,7 @@ public sealed partial class MainViewModel
         catch (Exception ex) when (Io(ex) || ex is FileNotFoundException) { Ui.Error(Text.Format("p14.f.bk.bad", ex.Message)); return; }
         if (!Ui.AskYesNo(Text.Format("p14.f.bk.confirm", Path.GetFileName(file)), warning: true)) return;
         BackupEntry safety;
-        try { safety = Backups.Create(Doc, Revisions, _path, Settings.BackupKeep); }   // la restauration reste réversible
+        try { safety = Backups.Create(Doc, Revisions, _path, Settings.BackupKeep, protect: file); }   // la restauration reste réversible
         catch (Exception ex) when (Io(ex)) { Ui.Error(Text.Format("p14.f.bk.fail", ex.Message)); return; }
         var keepLock = _lock;
         _lock = null;                                                                    // SetDocument libère le verrou précédent : on le transmet

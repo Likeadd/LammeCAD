@@ -23,7 +23,7 @@ public sealed class WorkspaceStore
     private static readonly HashSet<string> Reserved = new(StringComparer.OrdinalIgnoreCase)
     {
         "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
-        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+        "COM0", "LPT0", "CONIN$", "CONOUT$", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
     };
 
     private readonly string _dir;
@@ -39,7 +39,7 @@ public sealed class WorkspaceStore
         if (name != name.Trim() || name.EndsWith('.')) return Text.Get("p14.ws.name.edge");
         if (name.Any(char.IsControl) || name.IndexOfAny(ForbiddenChars) >= 0) return Text.Get("p14.ws.name.chars");
         var stem = name.Split('.')[0].TrimEnd();
-        if (Reserved.Contains(stem)) return Text.Get("p14.ws.name.reserved");
+        if (Reserved.Contains(stem) || (stem.Length == 4 && (stem.StartsWith("COM", StringComparison.OrdinalIgnoreCase) || stem.StartsWith("LPT", StringComparison.OrdinalIgnoreCase)) && "¹²³".Contains(stem[3]))) return Text.Get("p14.ws.name.reserved");
         if (string.Equals(name, LastName, StringComparison.OrdinalIgnoreCase)) return Text.Get("p14.ws.name.reserved");
         return null;
     }
@@ -108,7 +108,7 @@ public sealed class WorkspaceStore
 
     private static string? CheckReader(TextReader tr)
     {
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersFromEntities = 0, MaxCharactersInDocument = MaxBytes };
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersFromEntities = 1024, MaxCharactersInDocument = MaxBytes };
         using var xr = XmlReader.Create(tr, settings);
         bool root = false;
         int depth = 0;
