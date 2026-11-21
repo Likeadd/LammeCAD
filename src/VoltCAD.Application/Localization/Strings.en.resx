@@ -1393,4 +1393,39 @@ Assign anyway?</value></data>
   <data name="p13.l3d.address.sheet" xml:space="preserve"><value>Addresses</value></data>
   <data name="p13.l3d.check.ok" xml:space="preserve"><value>No I/O issue.</value></data>
   <data name="p13.l3d.check.done" xml:space="preserve"><value>{0} I/O issue(s).</value></data>
+  <data name="cmd.terminal.bridge.add" xml:space="preserve"><value>Add bridge</value></data>
+  <data name="cmd.terminal.bridge.remove" xml:space="preserve"><value>Remove bridge</value></data>
+  <data name="cmd.terminal.jumper.add" xml:space="preserve"><value>Add jumper</value></data>
+  <data name="cmd.terminal.jumper.remove" xml:space="preserve"><value>Remove jumper</value></data>
+  <data name="cmd.terminal.reorder" xml:space="preserve"><value>Reorder terminals</value></data>
+  <data name="cmd.terminal.strip.report" xml:space="preserve"><value>Terminal strip plan</value></data>
+  <data name="cmd.terminal.check" xml:space="preserve"><value>Check terminal consistency</value></data>
+  <data name="p13.l3a.bridge.select" xml:space="preserve"><value>Select at least two terminals (explorer or linked symbols).</value></data>
+  <data name="p13.l3a.jumper.select" xml:space="preserve"><value>Select at least two terminal levels (symbols linked to terminals).</value></data>
+  <data name="p13.l3a.level.title" xml:space="preserve"><value>Bridge level</value></data>
+  <data name="p13.l3a.level.prompt" xml:space="preserve"><value>Level (1 to {0}):</value></data>
+  <data name="p13.l3a.level.bad" xml:space="preserve"><value>Unreadable level.</value></data>
+  <data name="p13.l3a.bridge.done" xml:space="preserve"><value>Bridge "{0}": {1} terminal(s).</value></data>
+  <data name="p13.l3a.bridge.removed" xml:space="preserve"><value>Bridge "{0}" removed ({1} level(s)).</value></data>
+  <data name="p13.l3a.jumper.done" xml:space="preserve"><value>Jumper "{0}": {1} level(s).</value></data>
+  <data name="p13.l3a.jumper.removed" xml:space="preserve"><value>Jumper "{0}" removed ({1} level(s)).</value></data>
+  <data name="p13.l3a.bridge.none" xml:space="preserve"><value>No bridge in this terminal strip.</value></data>
+  <data name="p13.l3a.jumper.none" xml:space="preserve"><value>No jumper in this terminal strip.</value></data>
+  <data name="p13.l3a.f.bridge" xml:space="preserve"><value>Bridge</value></data>
+  <data name="p13.l3a.f.jumper" xml:space="preserve"><value>Jumper</value></data>
+  <data name="p13.l3a.f.action" xml:space="preserve"><value>Action</value></data>
+  <data name="p13.l3a.f.rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="p13.l3a.act.up" xml:space="preserve"><value>Move up</value></data>
+  <data name="p13.l3a.act.down" xml:space="preserve"><value>Move down</value></data>
+  <data name="p13.l3a.act.rank" xml:space="preserve"><value>To rank</value></data>
+  <data name="p13.l3a.reorder.ask" xml:space="preserve"><value>This reordering breaks bridges:
+{0}
+Remove them?</value></data>
+  <data name="p13.l3a.reorder.done" xml:space="preserve"><value>{0} terminal(s) reordered; the order no longer follows the drawing.</value></data>
+  <data name="p13.l3a.reorder.none" xml:space="preserve"><value>Order already as requested: nothing to do.</value></data>
+  <data name="p13.l3a.joins" xml:space="preserve"><value>Warning: {0} — {1} (the drawing does not show the link).</value></data>
+  <data name="p13.l3a.report" xml:space="preserve"><value>Terminal strip plan {0}: {1} row(s), {2} spare(s), {3} bridge(s), {4} jumper(s).</value></data>
+  <data name="p13.l3a.export.ask" xml:space="preserve"><value>Export the terminal strip plan?</value></data>
+  <data name="p13.l3a.check.ok" xml:space="preserve"><value>No terminal consistency issue.</value></data>
+  <data name="p13.l3a.check.n" xml:space="preserve"><value>{0} terminal consistency issue(s).</value></data>
 </root>

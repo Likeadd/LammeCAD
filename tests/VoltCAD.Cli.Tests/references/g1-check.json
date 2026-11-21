@@ -2,7 +2,7 @@
   "format": "voltcad-check/1",
   "input": {
     "path": "g1.vcad",
-    "contentSha256": "30535ea161fe5ec15a7b6272b598b78351b9987fb1ce7b666f2d1dae5185c5bf",
+    "contentSha256": "b497969678d3d68453a3d93e84713232ad152c711c2646edf042e96442ebbf6b",
     "schemaVersion": 2
   },
   "summary": {
@@ -25,6 +25,12 @@
       "id": "cable.core-assigned-twice",
       "module": "cable",
       "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.core-end-strip-mismatch",
+      "module": "cable",
+      "severity": "warning",
       "origin": "builtIn"
     },
     {
@@ -95,6 +101,12 @@
     },
     {
       "id": "cable.section-mismatch",
+      "module": "cable",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.wire-color-mismatch",
       "module": "cable",
       "severity": "warning",
       "origin": "builtIn"
@@ -562,6 +574,18 @@
       "origin": "builtIn"
     },
     {
+      "id": "terminal.invalid-jumper",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.jumper-joins-potentials",
+      "module": "terminal",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
       "id": "terminal.missing-strip",
       "module": "terminal",
       "severity": "error",
@@ -574,6 +598,12 @@
       "origin": "builtIn"
     },
     {
+      "id": "terminal.protective-terminal-mismatch",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
       "id": "terminal.reserved-terminal-wired",
       "module": "terminal",
       "severity": "error",
@@ -581,6 +611,18 @@
     },
     {
       "id": "terminal.symbol-linked-twice",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.symbol-tag-mismatch",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "terminal.unmanaged-terminal-symbol",
       "module": "terminal",
       "severity": "warning",
       "origin": "builtIn"

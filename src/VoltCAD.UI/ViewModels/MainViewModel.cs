@@ -105,6 +105,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterOutputCommands();
         RegisterDailyCommands();
         RegisterCableCommands();
+        RegisterTerminalCommands();
         RegisterPlcCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));

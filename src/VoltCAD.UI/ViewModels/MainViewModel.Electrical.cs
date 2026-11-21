@@ -80,7 +80,9 @@ public sealed partial class MainViewModel
         Reg("terminal.add", "Ajouter des bornes…", B, "F-06", null, AddTerminals, _ => TerminalSvc.Strips.Any());
         Reg("terminal.number.auto", "Numéroter les bornes automatiquement", B, "F-06", null, p => RunTagging(() =>
         {
-            int n = TerminalSvc.AutoNumber(p is true);
+            int n = p is AutoNumberArgs a
+                ? TerminalSvc.AutoNumber(a.RenumberExisting, a.Strip is { } only ? new HashSet<EntityId> { only } : null)
+                : TerminalSvc.AutoNumber(p is true);
             Log(n > 0 ? Text.Format("mvm-electrical.052", n) : Text.Get("mvm-electrical.051"));
             ShowIssues(ElectricalIssueRow.TerminalOrigin, TerminalIssueRows(TerminalSvc.Check()));
         }), _ => TerminalSvc.Strips.Any());
@@ -198,7 +200,8 @@ public sealed partial class MainViewModel
                 if (string.IsNullOrWhiteSpace(label)) return;
                 args = new BridgeArgs(new[] { t.Id, order[i + 1].Id }, label);
             }
-            TerminalSvc.SetBridge(args.Terminals.ToList(), args.Label, args.Level);
+            if (string.IsNullOrWhiteSpace(args.Label)) TerminalSvc.SetBridge(args.Terminals.ToList(), args.Label, args.Level);
+            else TerminalSvc.Apply(TerminalSvc.PlanBridge(args.Terminals.ToList(), args.Level, args.Label), "Ponter les bornes");
             Log(string.IsNullOrWhiteSpace(args.Label) ? Text.Get("mvm-electrical.036") : Text.Format("mvm-electrical.035", args.Label.Trim(), args.Terminals.Count));
         });
     }

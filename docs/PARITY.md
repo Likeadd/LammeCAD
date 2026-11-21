@@ -116,14 +116,17 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 |---|---|---|---|---|
 | Générer une réglette de bornes | `terminal.strip.generate` | F-06 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Ajouter une borne | `terminal.add` | F-06 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
-| Numérotation automatique des bornes | `terminal.number.auto` | F-06 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
-| Ajouter un pont entre bornes | `terminal.bridge.add` | F-06 | à faire | hors v1 |
-| Ajouter un cavalier | `terminal.jumper.add` | F-06 | à faire | hors v1 |
-| Réordonner les bornes | `terminal.reorder` | F-06 | à faire | hors v1 |
+| Numérotation automatique des bornes | `terminal.number.auto` | F-06 | partiel | portée bornier par paramètre explicite (`AutoNumberArgs`) ; sans paramètre : tout le projet (pas de choix interactif de portée) ; `TerminalEditPlanTests` (A5, FsCheck), `TerminalCommandsUiTests.Scoped_auto_numbering_with_a_strip_argument_leaves_the_other_strip_alone`, ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
+| Ajouter un pont entre bornes | `terminal.bridge.add` | F-06 | fait | label « P1 »… par défaut, refus (chevauchement, réserve, PE/non PE, borne déjà pontée) sans ChangeSet (ADR-0017) ; `TerminalEditPlanTests.A1_bridge_on_three_terminals_changes_three_and_takes_the_first_free_label`, `TerminalCommandsTests.A1_bridge_is_one_named_undo_step_and_undo_restores_the_initial_state`, `TerminalCommandsUiTests.Bridge_add_and_remove_are_single_named_exact_undo_steps` |
+| Retirer un pont | `terminal.bridge.remove` | F-06 | fait | `TerminalEditPlanTests.Bridge_remove_clears_every_level_with_the_label_and_refuses_an_unknown_one`, `TerminalCommandsUiTests.Bridge_add_and_remove_are_single_named_exact_undo_steps` |
+| Ajouter un cavalier | `terminal.jumper.add` | F-06 | fait | liaison documentée entre niveaux quelconques d'un bornier, ne joint pas les potentiels (`JumperJoinsPotentials` signalé) ; cavaliers non dessinés sur les folios générés (report) ; `TerminalEditPlanTests.A3_jumper_between_two_potentials_is_applied_and_reports_it_while_a_dry_one_does_not`, `TerminalCommandsUiTests.Jumper_add_and_remove_are_single_named_exact_undo_steps` |
+| Retirer un cavalier | `terminal.jumper.remove` | F-06 | fait | `TerminalEditPlanTests.Jumper_rules_one_member_pe_mix_level_already_taken_and_overlap_allowed`, `TerminalCommandsUiTests.Jumper_add_and_remove_are_single_named_exact_undo_steps` |
+| Réordonner les bornes | `terminal.reorder` | F-06 | fait | `Order` = 10 × rang, ordre figé (ADR-0017) ; formulaire monter/descendre/rang pour une borne (déplacement de plusieurs bornes par paramètre seulement) ; `TerminalEditPlanTests.A4_move_puts_the_terminal_first_with_orders_10_20_and_keeps_numbers`, `TerminalEditPlanTests.A4_move_that_breaks_a_bridge_is_refused_unless_it_is_dropped_and_listed`, `TerminalCommandsUiTests.Reorder_is_one_step_and_a_bridge_breaking_move_is_refused_with_the_bridges_listed` |
 | Vue schéma des bornes | `terminal.diagram.view` | F-06 | à faire | hors v1 |
 | Créer un connecteur | `connector.create` | F-06 | à faire | hors v1 |
 | Affecter une broche de connecteur | `connector.pin.assign` | F-06 | à faire | hors v1 |
-| Liste des bornes | `terminal.strip.report` | F-06 | à faire | hors v1 |
+| Liste des bornes | `terminal.strip.report` | F-06 | fait | plan de bornes (une ligne par borne et niveau, côtés A/B, fils, câbles), journal et export CSV/Excel, aucune transaction ; `TerminalStripReportTests.A6_golden_strip_plan`, `TerminalCommandsUiTests.Strip_report_and_check_write_no_change_set_and_the_report_exports_to_csv` |
+| Contrôler la cohérence des bornes | `terminal.check` | F-06 | fait | symbole de borne non désigné, borne PE ↔ potentiel PE (À VALIDER), repère affiché périmé, cavaliers ; rapport seul ; `TerminalCoherenceTests.T1_terminal_symbol_designated_by_no_level`, `TerminalCoherenceTests.T3_displayed_tag_different_from_the_strip_tag`, `TerminalCommandsUiTests.Strip_report_and_check_write_no_change_set_and_the_report_exports_to_csv` |
 
 ## Automates
 

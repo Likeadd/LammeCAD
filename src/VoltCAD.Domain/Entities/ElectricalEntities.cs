@@ -8,6 +8,12 @@ public sealed record SymbolLink(EntityId Symbol, string Pin = "");
 
 public enum TerminalStripKind { TerminalBlock, Connector }
 
+/// <summary>
+/// Genre des contacts d'un connecteur : mâle, femelle, ou non précisé. Convention de désignation publique « mâle/femelle » des contacts,
+/// sans référence à un connecteur du commerce (source : usage courant, ADR-0017). // À VALIDER par un électricien/BE avant usage réel
+/// </summary>
+public enum ConnectorGender { None, Male, Female }
+
 /// <summary>Bornier ou connecteur (repère « X1 », « -X2 »).</summary>
 public sealed record TerminalStrip : Entity
 {
@@ -20,6 +26,10 @@ public sealed record TerminalStrip : Entity
     /// <summary>Premier numéro de la numérotation automatique, incrémenté (« 1 », « 01 », « A »).</summary>
     public string FirstNumber { get; init; } = "1";
     public ValueMap Attributes { get; init; } = ValueMap.Empty;
+    /// <summary>Genre des contacts (connecteur seulement ; <see cref="ConnectorGender.None"/> pour un bornier).</summary>
+    public ConnectorGender Gender { get; init; }
+    /// <summary>Connecteur apparié (association : la cible peut être absente, anomalie signalée par le contrôle, ADR-0017).</summary>
+    public EntityId? MateId { get; init; }
 }
 
 public enum TerminalKind { Feedthrough, Protective, Neutral, Fuse, Disconnect, Diode, Sensor, Other }
@@ -30,6 +40,11 @@ public sealed record TerminalLevel
     public string Name { get; init; } = "";
     /// <summary>Label de pont : les niveaux de même label, même indice et même bornier sont pontés.</summary>
     public string Bridge { get; init; } = "";
+    /// <summary>
+    /// Label de cavalier (liaison filaire documentée entre niveaux quelconques du même bornier, ADR-0017) ; un niveau porte un seul label.
+    /// Comme le pont, il ne joint pas les potentiels.
+    /// </summary>
+    public string Jumper { get; init; } = "";
     public SymbolLink? Symbol { get; init; }
 }
 

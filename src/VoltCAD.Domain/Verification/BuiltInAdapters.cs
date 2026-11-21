@@ -36,6 +36,7 @@ internal static class BuiltInAdapters
         {
             nameof(TerminalIssueKind.MissingStrip), nameof(TerminalIssueKind.DuplicateStripTag), nameof(TerminalIssueKind.DuplicateNumber), nameof(TerminalIssueKind.InvalidBridge),
             nameof(TerminalIssueKind.MissingSymbol), nameof(TerminalIssueKind.ReservedTerminalWired), nameof(TerminalIssueKind.BridgeJoinsPotentials),
+            nameof(TerminalIssueKind.InvalidJumper), nameof(TerminalIssueKind.JumperJoinsPotentials),
         },
         [Cable] = new[]
         {
@@ -129,6 +130,11 @@ internal static class BuiltInAdapters
         ["terminal.bridge-joins-potentials"] = "Pont reliant des potentiels différents",
         ["terminal.duplicate-level-name"] = "Nom de niveau de borne en double",
         ["terminal.core-end-open"] = "Extrémité d'âme non raccordée",
+        ["terminal.invalid-jumper"] = "Cavalier de bornes invalide",
+        ["terminal.jumper-joins-potentials"] = "Cavalier reliant des potentiels différents",
+        ["terminal.unmanaged-terminal-symbol"] = "Symbole de borne désigné par aucune borne",
+        ["terminal.protective-terminal-mismatch"] = "Borne de protection incohérente avec le potentiel PE",
+        ["terminal.symbol-tag-mismatch"] = "Repère de symbole de borne différent du bornier",
         ["cable.missing-cable"] = "Âme sans câble",
         ["cable.core-unassigned"] = "Âme non affectée",
         ["cable.core-assigned-twice"] = "Fil affecté à plusieurs âmes",

@@ -364,6 +364,9 @@ public sealed class ProjectDocument
             case TerminalStrip ts:
                 NotNull(ts.Tag, "repère"); NotNull(ts.Location, "localisation"); NotNull(ts.Description, "description"); NotNull(ts.FirstNumber, "premier numéro");
                 if (!Enum.IsDefined(ts.Kind)) throw new ArgumentException($"type de bornier invalide : {(int)ts.Kind}");
+                if (!Enum.IsDefined(ts.Gender)) throw new ArgumentException($"genre de connecteur invalide : {(int)ts.Gender}");
+                if (ts.Gender != ConnectorGender.None && ts.Kind != TerminalStripKind.Connector) throw new ArgumentException("un genre n'est permis que sur un connecteur");
+                if (ts.MateId == ts.Id) throw new ArgumentException("un connecteur ne peut pas être apparié à lui-même");
                 break;
             case Terminal t:
                 Parent<TerminalStrip>(t.StripId, "bornier");
@@ -373,7 +376,8 @@ public sealed class ProjectDocument
                 foreach (var l in t.Levels)
                 {
                     if (l == null) throw new ArgumentException("niveau nul");
-                    NotNull(l.Name, "nom de niveau"); NotNull(l.Bridge, "pont");
+                    NotNull(l.Name, "nom de niveau"); NotNull(l.Bridge, "pont"); NotNull(l.Jumper, "cavalier");
+                    if (l.Jumper.Length > 64 || l.Jumper.Any(char.IsControl)) throw new ArgumentException("cavalier : 64 caractères au plus, sans caractère de contrôle");
                     if (l.Symbol is { Pin: null }) throw new ArgumentException("broche de lien nulle");
                 }
                 break;

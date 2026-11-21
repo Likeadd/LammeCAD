@@ -28,6 +28,16 @@ public enum TerminalIssueKind
     DuplicateLevelName,
     /// <summary>Extrémité du fil d'une âme raccordée à aucune broche (liste de câble : extrémité « »).</summary>
     CoreEndOpen,
+    /// <summary>Cavalier sur un seul niveau, ou mêlant PE et non PE (ADR-0017).</summary>
+    InvalidJumper,
+    /// <summary>Niveaux reliés par un cavalier sur des potentiels différents : le schéma ne montre pas le cavalier.</summary>
+    JumperJoinsPotentials,
+    /// <summary>Symbole de rôle borne (hors contenu généré) désigné par aucun niveau de borne.</summary>
+    UnmanagedTerminalSymbol,
+    /// <summary>Borne de protection sur un potentiel non PE, ou potentiel PE traversant une borne non protectrice (À VALIDER).</summary>
+    ProtectiveTerminalMismatch,
+    /// <summary>Repère affiché d'un symbole lié différent du repère du bornier (affichage périmé).</summary>
+    SymbolTagMismatch,
 }
 
 public sealed record TerminalIssue(TerminalIssueKind Kind, EntityId Subject, string Detail);
@@ -52,12 +62,14 @@ public sealed record TerminalNumberPlan(ValueList<TerminalNumberChange> Changes,
 /// <summary>Numérotation et contrôle des bornes (spec phase 5, ADR-0006). Fonctions pures.</summary>
 public static class TerminalNumbering
 {
-    public static TerminalNumberPlan Plan(IEnumerable<Entity> entities, bool renumberExisting = true)
+    /// <summary><paramref name="strips"/> non nul : seuls ces borniers sont numérotés (≡ plan complet restreint à leurs bornes).</summary>
+    public static TerminalNumberPlan Plan(IEnumerable<Entity> entities, bool renumberExisting = true, IReadOnlySet<EntityId>? strips = null)
     {
         var all = Snapshot.Index(entities);
         var changes = new List<TerminalNumberChange>();
         foreach (var (strip, terms) in Strips(all))
         {
+            if (strips != null && !strips.Contains(strip.Id)) continue;
             var taken = new HashSet<string>(StringComparer.Ordinal);
             foreach (var t in terms) if (Locked(t)) taken.Add(t.Number.Trim());
             var final = new Dictionary<EntityId, string>();
@@ -210,6 +222,7 @@ public static class TerminalNumbering
                     issues.Add(new(TerminalIssueKind.DuplicateLevelName, t.Id, Designation(strip, t, g.First().Level)));
             }
             CheckBridges(strip, terms, issues);
+            CheckJumpers(strip, terms, issues);
         }
         Sort(issues);
         return issues;
@@ -227,6 +240,32 @@ public static class TerminalNumbering
                     list.Add((i, ordered[i], l + 1));
                 }
         return d;
+    }
+
+    /// <summary>Membres des cavaliers d'un bornier : label → (position dans l'ordre, borne, niveau 1-based).</summary>
+    internal static Dictionary<string, List<(int Pos, Terminal T, int Level)>> Jumpers(List<Terminal> ordered)
+    {
+        var d = new Dictionary<string, List<(int, Terminal, int)>>(StringComparer.Ordinal);
+        for (int i = 0; i < ordered.Count; i++)
+            for (int l = 0; l < ordered[i].Levels.Count; l++)
+                if (ordered[i].Levels[l]?.Jumper?.Trim() is { Length: > 0 } label)
+                {
+                    if (!d.TryGetValue(label, out var list)) d[label] = list = new();
+                    list.Add((i, ordered[i], l + 1));
+                }
+        return d;
+    }
+
+    private static void CheckJumpers(TerminalStrip strip, List<Terminal> terms, List<TerminalIssue> issues)
+    {
+        var tag = strip.Tag.Trim();
+        foreach (var (label, ms) in Jumpers(terms))
+        {
+            var subject = ms.Select(m => m.T.Id).MinBy(id => id.Value);
+            if (ms.Count < 2) issues.Add(new(TerminalIssueKind.InvalidJumper, subject, $"{tag} « {label} » : un seul niveau"));
+            else if (ms.Select(m => m.T.Kind == TerminalKind.Protective).Distinct().Count() > 1)
+                issues.Add(new(TerminalIssueKind.InvalidJumper, subject, $"{tag} « {label} » : PE et non PE"));
+        }
     }
 
     private static void CheckBridges(TerminalStrip strip, List<Terminal> terms, List<TerminalIssue> issues)

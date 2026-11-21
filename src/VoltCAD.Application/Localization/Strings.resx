@@ -1393,4 +1393,39 @@ Affecter malgré tout ?</value></data>
   <data name="p13.l3d.address.sheet" xml:space="preserve"><value>Adresses</value></data>
   <data name="p13.l3d.check.ok" xml:space="preserve"><value>Aucune anomalie d'entrées/sorties.</value></data>
   <data name="p13.l3d.check.done" xml:space="preserve"><value>{0} anomalie(s) d'entrées/sorties.</value></data>
+  <data name="cmd.terminal.bridge.add" xml:space="preserve"><value>Ajouter un pont</value></data>
+  <data name="cmd.terminal.bridge.remove" xml:space="preserve"><value>Retirer le pont</value></data>
+  <data name="cmd.terminal.jumper.add" xml:space="preserve"><value>Ajouter un cavalier</value></data>
+  <data name="cmd.terminal.jumper.remove" xml:space="preserve"><value>Retirer le cavalier</value></data>
+  <data name="cmd.terminal.reorder" xml:space="preserve"><value>Réordonner les bornes</value></data>
+  <data name="cmd.terminal.strip.report" xml:space="preserve"><value>Plan de bornes</value></data>
+  <data name="cmd.terminal.check" xml:space="preserve"><value>Contrôler la cohérence des bornes</value></data>
+  <data name="p13.l3a.bridge.select" xml:space="preserve"><value>Sélectionnez au moins deux bornes (explorateur ou symboles liés).</value></data>
+  <data name="p13.l3a.jumper.select" xml:space="preserve"><value>Sélectionnez au moins deux niveaux de bornes (symboles liés à des bornes).</value></data>
+  <data name="p13.l3a.level.title" xml:space="preserve"><value>Niveau du pont</value></data>
+  <data name="p13.l3a.level.prompt" xml:space="preserve"><value>Niveau (1 à {0}) :</value></data>
+  <data name="p13.l3a.level.bad" xml:space="preserve"><value>Niveau illisible.</value></data>
+  <data name="p13.l3a.bridge.done" xml:space="preserve"><value>Pont « {0} » : {1} borne(s).</value></data>
+  <data name="p13.l3a.bridge.removed" xml:space="preserve"><value>Pont « {0} » retiré ({1} niveau(x)).</value></data>
+  <data name="p13.l3a.jumper.done" xml:space="preserve"><value>Cavalier « {0} » : {1} niveau(x).</value></data>
+  <data name="p13.l3a.jumper.removed" xml:space="preserve"><value>Cavalier « {0} » retiré ({1} niveau(x)).</value></data>
+  <data name="p13.l3a.bridge.none" xml:space="preserve"><value>Aucun pont dans ce bornier.</value></data>
+  <data name="p13.l3a.jumper.none" xml:space="preserve"><value>Aucun cavalier dans ce bornier.</value></data>
+  <data name="p13.l3a.f.bridge" xml:space="preserve"><value>Pont</value></data>
+  <data name="p13.l3a.f.jumper" xml:space="preserve"><value>Cavalier</value></data>
+  <data name="p13.l3a.f.action" xml:space="preserve"><value>Action</value></data>
+  <data name="p13.l3a.f.rank" xml:space="preserve"><value>Rang</value></data>
+  <data name="p13.l3a.act.up" xml:space="preserve"><value>Monter</value></data>
+  <data name="p13.l3a.act.down" xml:space="preserve"><value>Descendre</value></data>
+  <data name="p13.l3a.act.rank" xml:space="preserve"><value>Au rang</value></data>
+  <data name="p13.l3a.reorder.ask" xml:space="preserve"><value>Ce réordonnancement rompt des ponts :
+{0}
+Les retirer ?</value></data>
+  <data name="p13.l3a.reorder.done" xml:space="preserve"><value>{0} borne(s) réordonnée(s) ; l'ordre ne suit plus le schéma.</value></data>
+  <data name="p13.l3a.reorder.none" xml:space="preserve"><value>Ordre déjà conforme : rien à faire.</value></data>
+  <data name="p13.l3a.joins" xml:space="preserve"><value>Attention : {0} — {1} (le schéma ne montre pas la liaison).</value></data>
+  <data name="p13.l3a.report" xml:space="preserve"><value>Plan de bornes {0} : {1} ligne(s), {2} réserve(s), {3} pont(s), {4} cavalier(s).</value></data>
+  <data name="p13.l3a.export.ask" xml:space="preserve"><value>Exporter le plan de bornes ?</value></data>
+  <data name="p13.l3a.check.ok" xml:space="preserve"><value>Aucune anomalie de cohérence des bornes.</value></data>
+  <data name="p13.l3a.check.n" xml:space="preserve"><value>{0} anomalie(s) de cohérence des bornes.</value></data>
 </root>

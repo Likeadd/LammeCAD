@@ -123,6 +123,17 @@ public static class ConnectionLists
                 if (pots.Count > 1)
                     issues.Add(new(TerminalIssueKind.BridgeJoinsPotentials, ms.Select(m => m.T.Id).MinBy(id => id.Value), $"{strip.Tag} « {label} »"));
             }
+
+            foreach (var (label, ms) in TerminalNumbering.Jumpers(terms))
+            {
+                var pots = new HashSet<NodeRef>();
+                foreach (var m in ms)
+                    if (levelGroup.TryGetValue((m.T.Id, m.Level), out var jg) && potentials.OfPin(jg.Symbol.Id, jg.Pins[0]) is { } p
+                        && p.Members.Any(n => n.Entity != jg.Symbol.Id))
+                        pots.Add(p.Id);
+                if (pots.Count > 1)
+                    issues.Add(new(TerminalIssueKind.JumperJoinsPotentials, ms.Select(m => m.T.Id).MinBy(id => id.Value), $"{strip.Tag} « {label} »"));
+            }
         }
 
         // 4. câbles
