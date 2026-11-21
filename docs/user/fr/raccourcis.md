@@ -22,10 +22,17 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 |---|---|---|
 | Ouvrir la documentation | `help.docs.open` | `F1` |
 
+## Composants
+
+| Commande | Identifiant | Raccourci |
+|---|---|---|
+| Propriétés du composant… | `component.edit.properties` | `Alt+Enter` |
+
 ## Fenêtre
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
+| Aller à l'élément lié | `window.goto.related` | `Ctrl+Shift+G` |
 | Aller à… | `window.goto` | `Ctrl+G` |
 | Folio précédent | `window.folio.previous` | `Ctrl+PageUp` |
 | Folio suivant | `window.folio.next` | `Ctrl+PageDown` |

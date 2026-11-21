@@ -122,7 +122,7 @@ public sealed class FolioRasterCache : IDisposable
             switch (plan.Kind)
             {
                 case RasterUpdate.Full:
-                    using (var c = new SKCanvas(e.Bitmap)) _renderer.Render(c, widthPx, heightPx, folioId, cam, options);
+                    using (var c = new SKCanvas(e.Bitmap)) _renderer.RenderContent(c, widthPx, heightPx, folioId, cam, options);
                     break;
                 case RasterUpdate.Shifted:
                     Shift(e.Bitmap, plan.Dx, plan.Dy);

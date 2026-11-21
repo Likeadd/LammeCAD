@@ -138,7 +138,7 @@ public class EditCommandsUiTests
         using (var tx = vm.Doc.Begin("w")) { tx.Add(w); tx.Commit(); }
         f.Selection.Set(new[] { w.Id });
         vm.Registry.Execute("edit.rename");
-        vm.Results.Last().Should().Contain(Text.Get("p12.rename.wire.unavailable"));
+        vm.Doc.Get<Wire>(w.Id)!.Should().Match<Wire>(x => x.Number == "b" && x.NumberLocked, "F2 sur un fil : wire.number.manual (P12 L2-b)");
     }
 
     [Fact]

@@ -1211,4 +1211,115 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="p12.find.preview" xml:space="preserve"><value>{0} replacement(s), {1} refused. Apply?</value></data>
   <data name="p12.find.locked" xml:space="preserve"><value>(locked)</value></data>
   <data name="p12.find.applied" xml:space="preserve"><value>{0} row(s) replaced.</value></data>
+  <data name="cmd.component.edit.properties" xml:space="preserve"><value>Component properties…</value></data>
+  <data name="cmd.component.attribute.edit" xml:space="preserve"><value>Edit attributes…</value></data>
+  <data name="cmd.component.tag.assign" xml:space="preserve"><value>Assign a tag…</value></data>
+  <data name="cmd.wire.number.manual" xml:space="preserve"><value>Manual wire number…</value></data>
+  <data name="cmd.wire.break" xml:space="preserve"><value>Break a wire</value></data>
+  <data name="cmd.wire.trace" xml:space="preserve"><value>Trace the wire</value></data>
+  <data name="cmd.wire.color.assign" xml:space="preserve"><value>Assign a wire colour…</value></data>
+  <data name="cmd.wire.length.calc" xml:space="preserve"><value>Calculate wire lengths (indicative)</value></data>
+  <data name="cmd.cable.properties" xml:space="preserve"><value>Cable properties…</value></data>
+  <data name="cmd.window.goto.related" xml:space="preserve"><value>Go to related item</value></data>
+  <data name="tool.wire.break" xml:space="preserve"><value>Break a wire</value></data>
+  <data name="p12.tx.wire.number" xml:space="preserve"><value>Manual wire number</value></data>
+  <data name="p12.tx.wire.break" xml:space="preserve"><value>Break a wire</value></data>
+  <data name="p12.tx.wire.color" xml:space="preserve"><value>Wire colour</value></data>
+  <data name="p12.tx.wire.reserve" xml:space="preserve"><value>Wire length allowance</value></data>
+  <data name="p12.tx.component.properties" xml:space="preserve"><value>Component properties</value></data>
+  <data name="p12.tx.component.attributes" xml:space="preserve"><value>Edit attributes</value></data>
+  <data name="p12.tx.cable.properties" xml:space="preserve"><value>Cable properties</value></data>
+  <data name="p12.l2.wire.missing" xml:space="preserve"><value>Wire not found.</value></data>
+  <data name="p12.l2.wire.none" xml:space="preserve"><value>No wire selected.</value></data>
+  <data name="p12.l2.number.label" xml:space="preserve"><value>Number (empty = back to automatic numbering):</value></data>
+  <data name="p12.l2.number.invalid" xml:space="preserve"><value>Wire number refused: at most {0} characters, no control character.</value></data>
+  <data name="p12.l2.number.taken" xml:space="preserve"><value>Number "{0}" is already locked on another potential.</value></data>
+  <data name="p12.l2.number.unchanged" xml:space="preserve"><value>Wire number unchanged.</value></data>
+  <data name="p12.l2.number.done" xml:space="preserve"><value>Number "{0}" locked on {1} wire(s) of the potential.</value></data>
+  <data name="p12.l2.number.cleared" xml:space="preserve"><value>Number cleared and lock released on {0} wire(s) of the potential.</value></data>
+  <data name="p12.l2.break.endpoint" xml:space="preserve"><value>Break refused: the point is an end of the wire.</value></data>
+  <data name="p12.l2.break.bend" xml:space="preserve"><value>Break refused: the point is a bend of the wire.</value></data>
+  <data name="p12.l2.break.short" xml:space="preserve"><value>Break with gap refused: segment too short for one grid step.</value></data>
+  <data name="p12.l2.break.notonwire" xml:space="preserve"><value>Break refused: the point is not on the wire.</value></data>
+  <data name="p12.l2.break.nowire" xml:space="preserve"><value>Click a wire to break it (Shift+click: with a gap).</value></data>
+  <data name="p12.l2.break.done" xml:space="preserve"><value>Wire broken in two (same potential).</value></data>
+  <data name="p12.l2.break.donegap" xml:space="preserve"><value>Wire broken with a gap: two potentials, the second part is no longer numbered.</value></data>
+  <data name="p12.l2.break.core" xml:space="preserve"><value>{0} cable core(s) remain assigned to the first part of the wire.</value></data>
+  <data name="p12.l2.color.label" xml:space="preserve"><value>IEC 60757 colour (empty = remove):</value></data>
+  <data name="p12.l2.color.scope" xml:space="preserve"><value>Scope:</value></data>
+  <data name="p12.l2.color.scope.wires" xml:space="preserve"><value>selected wires</value></data>
+  <data name="p12.l2.color.scope.potential" xml:space="preserve"><value>whole potential</value></data>
+  <data name="p12.l2.color.invalid" xml:space="preserve"><value>Unknown colour. Allowed codes: {0}.</value></data>
+  <data name="p12.l2.color.gnye" xml:space="preserve"><value>Warning: green-yellow on {0} wire(s) outside the PE potential.</value></data>
+  <data name="p12.l2.color.unchanged" xml:space="preserve"><value>Wire colour unchanged.</value></data>
+  <data name="p12.l2.color.done" xml:space="preserve"><value>Colour {0} assigned to {1} wire(s).</value></data>
+  <data name="p12.l2.trace.done" xml:space="preserve"><value>Potential trace: {0} member(s), {1} wire(s), {2} pin(s). Esc clears.</value></data>
+  <data name="p12.l2.length.reserve" xml:space="preserve"><value>Allowance per end (mm):</value></data>
+  <data name="p12.l2.length.reserve.invalid" xml:space="preserve"><value>Invalid allowance: number from 0 to 10,000 mm.</value></data>
+  <data name="p12.l2.length.noinfo" xml:space="preserve"><value>Project without information: setting impossible.</value></data>
+  <data name="p12.l2.length.h1" xml:space="preserve"><value>Assumptions: Manhattan distance between the centres of the layout footprints, same enclosure and same face.</value></data>
+  <data name="p12.l2.length.h2" xml:space="preserve"><value>Allowance of {0} mm per end (project setting wire.length.reserve).</value></data>
+  <data name="p12.l2.length.h3" xml:space="preserve"><value>Ducts and actual routing not taken into account. Indicative estimate, not compliant, never stored — TO BE VALIDATED by an electrician/design office before real use.</value></data>
+  <data name="p12.l2.length.mm" xml:space="preserve"><value>{0} mm</value></data>
+  <data name="p12.l2.length.reason.none" xml:space="preserve"><value>calculated</value></data>
+  <data name="p12.l2.length.reason.endnotplaced" xml:space="preserve"><value>not computable: {0} not placed in an enclosure</value></data>
+  <data name="p12.l2.length.reason.placedtwice" xml:space="preserve"><value>not computable: {0} placed several times</value></data>
+  <data name="p12.l2.length.reason.unknownsize" xml:space="preserve"><value>not computable: dimensions of {0} unknown</value></data>
+  <data name="p12.l2.length.reason.differentenclosures" xml:space="preserve"><value>not computable: ends in different enclosures</value></data>
+  <data name="p12.l2.length.reason.differentfaces" xml:space="preserve"><value>not computable: ends on different faces</value></data>
+  <data name="p12.l2.length.done" xml:space="preserve"><value>{0} length(s) calculated out of {1} connection(s).</value></data>
+  <data name="p12.l2.mixed" xml:space="preserve"><value>(various)</value></data>
+  <data name="p12.l2.props.tag" xml:space="preserve"><value>Tag (product "−"):</value></data>
+  <data name="p12.l2.props.functioncode" xml:space="preserve"><value>Function code</value></data>
+  <data name="p12.l2.props.article" xml:space="preserve"><value>Article:</value></data>
+  <data name="p12.l2.props.function" xml:space="preserve"><value>Function "=":</value></data>
+  <data name="p12.l2.props.location" xml:space="preserve"><value>Location "+":</value></data>
+  <data name="p12.l2.props.done" xml:space="preserve"><value>Component properties saved.</value></data>
+  <data name="p12.l2.props.nosymbol" xml:space="preserve"><value>No device selected.</value></data>
+  <data name="p12.l2.props.invalid" xml:space="preserve"><value>Value refused ({0}): at most {1} characters, no control character.</value></data>
+  <data name="p12.l2.props.tag.multi" xml:space="preserve"><value>The tag can only be changed for one device at a time.</value></data>
+  <data name="p12.l2.props.nocomponent" xml:space="preserve"><value>Device without component: assign it to a tag first (Assign a tag…).</value></data>
+  <data name="p12.l2.props.article.refused" xml:space="preserve"><value>Article refused: {0}</value></data>
+  <data name="p12.l2.attr.component" xml:space="preserve"><value>Component attributes</value></data>
+  <data name="p12.l2.attr.symbol" xml:space="preserve"><value>Symbol attributes</value></data>
+  <data name="p12.l2.attr.hint" xml:space="preserve"><value>Empty value = attribute removed. Function, location, lock and article are edited by their own commands.</value></data>
+  <data name="p12.l2.attr.key" xml:space="preserve"><value>Key</value></data>
+  <data name="p12.l2.attr.value" xml:space="preserve"><value>Value</value></data>
+  <data name="p12.l2.attr.done" xml:space="preserve"><value>Attributes saved.</value></data>
+  <data name="p12.l2.attr.unchanged" xml:space="preserve"><value>Attributes unchanged.</value></data>
+  <data name="p12.l2.attr.emptykey" xml:space="preserve"><value>Row {0}: empty key.</value></data>
+  <data name="p12.l2.attr.keytoolong" xml:space="preserve"><value>Row {0}: key longer than {2} characters.</value></data>
+  <data name="p12.l2.attr.controlcharacter" xml:space="preserve"><value>Row {0}: control character in key "{1}".</value></data>
+  <data name="p12.l2.attr.duplicatekey" xml:space="preserve"><value>Row {0}: duplicate key "{1}".</value></data>
+  <data name="p12.l2.attr.valuetoolong" xml:space="preserve"><value>Row {0}: value of "{1}" longer than {3} characters.</value></data>
+  <data name="p12.l2.attr.reservedkey" xml:space="preserve"><value>Row {0}: reserved key "{1}" (edited through the component properties or its own command).</value></data>
+  <data name="p12.l2.tag.label" xml:space="preserve"><value>Existing or new tag:</value></data>
+  <data name="p12.l2.tag.empty" xml:space="preserve"><value>Empty tag.</value></data>
+  <data name="p12.l2.tag.done" xml:space="preserve"><value>Selection assigned to tag {0}.</value></data>
+  <data name="p12.l2.cable.missing" xml:space="preserve"><value>Cable not found.</value></data>
+  <data name="p12.l2.cable.tag.empty" xml:space="preserve"><value>Empty cable tag.</value></data>
+  <data name="p12.l2.cable.tag.taken" xml:space="preserve"><value>Cable "{0}" already exists.</value></data>
+  <data name="p12.l2.cable.cores.range" xml:space="preserve"><value>Number of cores outside [1, 1000]: {0}.</value></data>
+  <data name="p12.l2.cable.cores.assigned" xml:space="preserve"><value>Number of cores {0} lower than the assigned cores ({1}).</value></data>
+  <data name="p12.l2.cable.section" xml:space="preserve"><value>Cross-section refused: finite number above 0 and at most {0} mm².</value></data>
+  <data name="p12.l2.cable.length" xml:space="preserve"><value>Length refused: finite number from 0 to {0} m.</value></data>
+  <data name="p12.l2.cable.end" xml:space="preserve"><value>Origin or destination: terminal strip, component or PLC expected.</value></data>
+  <data name="p12.l2.cable.end.unknown" xml:space="preserve"><value>No terminal strip, component or PLC tagged "{0}".</value></data>
+  <data name="p12.l2.cable.end.ambiguous" xml:space="preserve"><value>Tag "{0}" is ambiguous (several objects).</value></data>
+  <data name="p12.l2.cable.number" xml:space="preserve"><value>Invalid number: {0}</value></data>
+  <data name="p12.l2.cable.done" xml:space="preserve"><value>Properties of cable {0} saved.</value></data>
+  <data name="p12.l2.cable.f.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="p12.l2.cable.f.reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="p12.l2.cable.f.type" xml:space="preserve"><value>Type</value></data>
+  <data name="p12.l2.cable.f.cores" xml:space="preserve"><value>Number of cores</value></data>
+  <data name="p12.l2.cable.f.section" xml:space="preserve"><value>Cross-section (mm²)</value></data>
+  <data name="p12.l2.cable.f.pe" xml:space="preserve"><value>Protective core (G)</value></data>
+  <data name="p12.l2.cable.f.length" xml:space="preserve"><value>Length (m)</value></data>
+  <data name="p12.l2.cable.f.from" xml:space="preserve"><value>Origin (tag)</value></data>
+  <data name="p12.l2.cable.f.to" xml:space="preserve"><value>Destination (tag)</value></data>
+  <data name="p12.l2.related.schematic" xml:space="preserve"><value>Schematic</value></data>
+  <data name="p12.l2.related.terminal" xml:space="preserve"><value>Terminal strip</value></data>
+  <data name="p12.l2.related.layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="p12.l2.related.none" xml:space="preserve"><value>No related item.</value></data>
+  <data name="p12.l2.related.pick" xml:space="preserve"><value>Related item:</value></data>
 </root>

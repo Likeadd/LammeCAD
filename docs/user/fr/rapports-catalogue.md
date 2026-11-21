@@ -12,6 +12,7 @@
 
 - **Explorateur de données** (`window.data.explorer`, fait) : listes, recherche, tri, double-clic pour ouvrir, modification en masse avec aperçu.
 - **Aller à un élément** (`window.goto`, Ctrl+G, fait) : par numéro de folio ou par élément.
+- **Aller à l'élément lié** (`window.goto.related`, Ctrl+Maj+G) : depuis un symbole, une borne, un bornier, un câble ou un élément d'implantation, ouvre l'autre vue du même objet (schéma, bornier, implantation) ; choix dans une liste s'il y en a plusieurs.
 
 ## Catalogue d'articles
 

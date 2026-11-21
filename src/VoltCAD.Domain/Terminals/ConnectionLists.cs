@@ -10,10 +10,11 @@ namespace VoltCAD.Domain.Terminals;
 /// <summary>
 /// Ligne de liste de raccordement. Bornier : <see cref="Item"/> = borne, <see cref="Level"/> = niveau, <see cref="Side"/> « A »/« B »
 /// (« » : niveau sans raccordement). Câble : âme, indice d'âme. Composant : symbole, 0. <see cref="Section"/> en mm², 0 = inconnue.
+/// <see cref="Source"/>/<see cref="Target"/> : broches reliées (lignes de bornier et de composant raccordées ; nulles pour les âmes et les niveaux libres).
 /// </summary>
 public sealed record ConnectionRow(
     EntityId Item, int Level, string Side, string From, string To, string WireNumber, string Potential,
-    string Cable, string Core, string Color, double Section);
+    string Cable, string Core, string Color, double Section, NodeRef? Source = null, NodeRef? Target = null);
 
 public sealed record ConnectionList(EntityId Owner, string Title, ValueList<ConnectionRow> Rows);
 
@@ -280,8 +281,8 @@ public static class ConnectionLists
                     best = k;
             var to = Designate(target);
             return best == null
-                ? new ConnectionRow(item, level, side, from, to, number, Names(normal), "", "", "", 0)
-                : new ConnectionRow(item, level, side, from, to, number, Names(normal), best.C.Tag, CoreLabel(best.K), best.K.Color, CableCheck.EffectiveSection(best.C, best.K));
+                ? new ConnectionRow(item, level, side, from, to, number, Names(normal), "", "", "", 0, node, target)
+                : new ConnectionRow(item, level, side, from, to, number, Names(normal), best.C.Tag, CoreLabel(best.K), best.K.Color, CableCheck.EffectiveSection(best.C, best.K), node, target);
         }
     }
 

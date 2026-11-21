@@ -311,6 +311,7 @@ public sealed class ProjectDocument
             case Wire w:
                 foreach (var p in w.Points) Finite(p, "point de fil");
                 if (!Wire.IsOrthogonal(w.Points)) throw new ArgumentException("un fil est une polyligne orthogonale d'au moins 2 points");
+                if (!VoltCAD.Domain.Cables.WireColors.IsCanonical(w.Color)) throw new ArgumentException($"couleur de fil inconnue : {w.Color}");
                 break;
             case GraphicShape s:
                 foreach (var p in s.Points) Finite(p, "point de forme");

@@ -6,6 +6,9 @@
 - Réglages du repérage (`tag.settings`) : gabarits de repérage, avec indication des champs non définis. Un gabarit invalide est refusé.
 - Repérage d'une sélection (`tag.auto.selection`), effacement (`tag.clear`), verrouillage et déverrouillage (`tag.lock`, `tag.unlock`).
 - Le renommage d'un repère est propagé aux renvois.
+- **Affecter un repère** (`component.tag.assign`) : rattache les symboles sélectionnés à l'équipement d'un repère existant ou nouveau (liste modifiable) ; les composants laissés sans symbole sont supprimés dans la même étape d'annulation.
+- **Propriétés du composant** (`component.edit.properties`, Alt+Entrée) : repère (produit « − »), code fonction, article, fonction « = » et emplacement « + » (IEC 81346). En multi-sélection, les valeurs différentes s'affichent « (divers) » et seuls les champs modifiés sont écrits.
+- **Modifier les attributs** (`component.attribute.edit`) : grille clé/valeur du composant et du symbole ; clé non vide (64 caractères au plus, unique), valeur de 4 096 caractères au plus, valeur vide = attribut retiré. Fonction, emplacement, verrou et article restent réservés à leurs commandes.
 - La table de repérage ANSI est **À VALIDER** par un électricien.
 
 ## Renvois croisés
@@ -14,5 +17,5 @@
 
 ## Limites
 
-- **Renuméroter par feuille** (`tag.renumber.sheet`) et **Repérage manuel d'un fil** (`wire.number.manual`) ne sont pas encore disponibles.
+- **Renuméroter par feuille** (`tag.renumber.sheet`) n'est pas encore disponible. Le repérage manuel d'un fil (`wire.number.manual`) est décrit dans [Câblage et potentiels](cablage-potentiels.md).
 - Les renvois sont recalculés en entier à chaque changement (pas de mise à jour incrémentale).

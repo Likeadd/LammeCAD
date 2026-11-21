@@ -41,7 +41,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Tout sélectionner | `edit.select.all` | F-02 | partiel | folio actif seulement ; `EditingTests.Select_all_and_delete_selection_are_one_undo_step` |
 | Dupliquer | `edit.duplicate` | F-02 | fait | `ClipboardServiceTests.Duplicate_is_one_transaction_offset_by_two_grid_steps_and_leaves_the_clipboard_alone` |
 | Rechercher et remplacer | `edit.find.replace` | F-02 | partiel | aperçu en boîte de confirmation (30 lignes) et non dans une fenêtre dédiée ; `FindReplaceTests.Pathological_pattern_answers_within_a_second_and_bad_patterns_are_refused`, `EditAndReplaceServiceTests.Find_replace_three_texts_and_a_tag_is_one_undo_step_and_refuses_stale_plans`, `EditAndReplaceServiceTests.Find_replace_producing_a_duplicate_tag_refuses_that_row_and_applies_the_others`, `EditCommandsUiTests.Find_replace_previews_then_applies_in_one_step` |
-| Renommer l'élément | `edit.rename` | F-02 | partiel | équipement, texte, folio ; fil : renvoie à `wire.number.manual` (lot P12 L2-b, pas encore livré) ; `EditCommandsUiTests.F2_renames_the_folio_without_selection_and_the_text_of_a_selected_text` |
+| Renommer l'élément | `edit.rename` | F-02 | fait | équipement, texte, folio ; fil → `wire.number.manual` ; `EditCommandsUiTests.F2_renames_the_folio_without_selection_and_the_text_of_a_selected_text`, `DailyCommandsUiTests.F2_on_a_wire_runs_the_manual_wire_number_on_the_potential` |
 | Inverser la sélection | `edit.select.invert` | F-02 | fait | `EditAndReplaceServiceTests.Invert_selection_twice_is_identity_and_skips_generated_content`, `EditCommandsUiTests.Invert_selection_twice_restores_it_without_transaction` |
 
 ## Affichage
@@ -81,13 +81,13 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Modifier les propriétés du composant | `component.edit.properties` | F-05 | à faire | hors v1 |
-| Affecter un repère | `component.tag.assign` | F-05 | à faire | hors v1 |
+| Modifier les propriétés du composant | `component.edit.properties` | F-05 | partiel | Alt+Entrée ; repère, code fonction, article, aspects « = » « + » ; multi-sélection « (divers) » ; manque : sélecteur de catalogue dans la fenêtre (article saisi), code fonction refusé sur un équipement sans composant ; `DailyWireAndComponentTests.Properties_read_mixed_values_and_write_only_changed_fields_in_one_step`, `DailyWireAndComponentTests.Properties_refusals_leave_no_changeset`, `DailyCommandsUiTests.Component_properties_and_tag_assign_through_the_forms` |
+| Affecter un repère | `component.tag.assign` | F-05 | fait | `DailyWireAndComponentTests.Tag_assign_attaches_a_contact_to_K1_cross_references_include_it_and_undo_restores_the_old_component`, `DailyCommandsUiTests.Component_properties_and_tag_assign_through_the_forms` |
 | Remplacer le composant | `component.replace` | F-09 | fait | `EditAndReplaceServiceTests.Component_replace_is_one_transaction_and_lists_refusals` |
 | Pivoter le composant | `edit.rotate` (`component.rotate`, `edit.rotate.ccw`, `edit.mirror`) | F-05 | fait | R / Maj+R / M, fils élastiques ; `EditAndReplaceServiceTests.Four_rotations_and_two_mirrors_are_identity_in_four_and_two_undo_steps`, `EditAndReplaceServiceTests.Rotating_a_symbol_tied_by_two_unselected_wires_keeps_the_potential_partition`, `EditCommandsUiTests.R_and_M_transform_the_selection_with_the_select_tool_and_go_to_the_active_tool_otherwise` |
 | Rechercher un composant | `window.data.explorer` (`component.search`) | F-09 | partiel | recherche dans l'explorateur de données ; ReportsUiTests.Explorer_lists_search_sort_and_open_rows_without_drawing |
 | Lier au catalogue fabricant | `component.article.assign` (`component.catalog.link`) | F-09 | partiel | `component.article.assign` (sélection, via plan en masse) ; manque : lien vers la fiche technique depuis la grille ; ReportsUiTests.Assign_article_to_the_selected_object_is_one_undo_step_with_warnings_and_cancel |
-| Modifier les attributs | `component.attribute.edit` | F-05 | à faire | hors v1 |
+| Modifier les attributs | `component.attribute.edit` | F-05 | fait | grille clé/valeur composant + symbole, clés réservées protégées ; `DailyWireAndComponentTests.Attributes_grid_writes_component_and_symbol_in_one_step_and_keeps_reserved_keys`, `DailyCommandsUiTests.Attribute_grid_view_model_validates_then_applies_in_one_step`, `WireDailyTests.Attribute_grid_validation_reports_the_first_bad_row` |
 | Réinitialiser la numérotation | `component.number.reset` | F-05 | à faire | hors v1 |
 | Ouvrir la fiche technique | `component.datasheet.open` | F-09 | à faire | hors v1 |
 | Lister les composants du projet | `window.data.explorer` (`component.list`) | F-09 | partiel | explorateur de données (`window.data.explorer`), liste des composants ; ReportsUiTests.Explorer_lists_search_sort_and_open_rows_without_drawing |
@@ -97,14 +97,14 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Repérage automatique des fils | `wire.number.auto` | F-04 | fait | `TaggingUiTests.Acceptance_P4_two_folios_coil_and_three_contacts_tag_crossrefs_wire_numbers_undo_redo` |
-| Repérage manuel d'un fil | `wire.number.manual` | F-04 | à faire | hors v1 |
+| Repérage manuel d'un fil | `wire.number.manual` | F-04 | fait | numéro porté par le potentiel, verrouillé ; `WireDailyTests.Manual_number_is_written_and_locked_on_every_wire_of_the_potential`, `WireDailyTests.Automatic_numbering_never_changes_a_locked_number`, `DailyWireAndComponentTests.Manual_number_locked_elsewhere_is_refused_without_changeset` |
 | Créer un câble | `cable.new` (`cable.create`) | F-06 | partiel | commande `cable.new` ; ElectricalUiTests |
-| Propriétés du câble | `cable.properties` | F-06 | à faire | hors v1 |
+| Propriétés du câble | `cable.properties` | F-06 | fait | `DailyWireAndComponentTests.Cable_properties_are_validated_then_written_in_one_step`, `DailyCommandsUiTests.Cable_properties_form_and_goto_related` |
 | Affecter un fil à un câble | `cable.assign-cores` (`cable.wire.assign`) | F-06 | partiel | commande `cable.assign-cores` ; ElectricalUiTests |
-| Affecter une couleur de fil | `wire.color.assign` | F-06 | à faire | hors v1 |
-| Calculer la longueur des fils | `wire.length.calc` | F-06 | à faire | hors v1 |
-| Suivre un fil (tracé) | `wire.trace` | F-04 | à faire | hors v1 |
-| Couper un fil en deux | `wire.break` | F-04 | à faire | hors v1 |
+| Affecter une couleur de fil | `wire.color.assign` | F-06 | partiel | `Wire.Color` IEC 60757, fils ou tout le potentiel, règle `cable.wire-protective-color` ; manque : couleur rendue dans le trait (report spec 13 § 8) ; `DailyWireAndComponentTests.Color_assign_on_wires_or_whole_potential_with_green_yellow_warning`, `WireDailyTests.Green_yellow_wire_outside_the_pe_potential_is_a_verification_warning`, `WireColorPersistenceTests` |
+| Calculer la longueur des fils | `wire.length.calc` | F-06 | partiel | estimation indicative (Manhattan entre centres d'implantation + réserve 150 mm par extrémité), jamais stockée ; manque : goulottes et cheminements, faces différentes ; `WireLengthsTests.Golden_three_lines_computed_by_hand`, `DailyCommandsUiTests.Wire_length_calc_logs_disclaimer_assumptions_and_rows_without_storing_anything` |
+| Suivre un fil (tracé) | `wire.trace` | F-04 | fait | surbrillance tous folios (calque d'interaction), liste au journal, Échap efface ; `WireTraceRenderTests.Traced_members_are_highlighted_and_other_entities_are_unchanged`, `DailyCommandsUiTests.Wire_break_tool_trace_and_escape` |
+| Couper un fil en deux | `wire.break` | F-04 | fait | outil ; Maj+clic : avec écart ; `WireDailyTests.Break_without_gap_keeps_the_potential_partition_and_copies_the_values`, `DailyWireAndComponentTests.Break_then_undo_restores_the_identical_state`, `DailyWireAndComponentTests.Break_tool_cuts_at_the_projected_click_and_shift_adds_a_gap` |
 | Liste des câbles | `cable.list.report` | F-06 | à faire | hors v1 |
 
 ## Borniers/Connecteurs
@@ -232,6 +232,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 |---|---|---|---|---|
 | Explorateur de données | `window.data.explorer` | F-20 | fait | listes, recherche, tri, double-clic, modification en masse avec aperçu ; ReportsUiTests.Bulk_edit_preview_apply_is_one_undo_step_and_reserved_fields_are_refused, ReportsUiTests.Bulk_edit_stale_plan_says_recalculate_and_changes_nothing |
 | Aller à un élément | `window.goto` | F-20 | fait | Ctrl+G ; ReportsUiTests.GoTo_resolves_folio_numbers_shows_a_list_and_centres_the_view |
+| Aller à l'élément lié | `window.goto.related` | F-20 | fait | Ctrl+Maj+G ; schéma ↔ bornier ↔ implantation ; `RelatedElementsTests`, `DailyCommandsUiTests.Cable_properties_form_and_goto_related` |
 | Enregistrer l'espace de travail | `window.workspace.save` | F-20 | à faire | hors v1 |
 | Charger un espace de travail | `window.workspace.load` | F-20 | à faire | hors v1 |
 | Mosaïque des fenêtres | `window.tile` | F-17 | à faire | hors v1 |

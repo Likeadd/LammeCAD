@@ -31,6 +31,8 @@ public interface IUiServices
     void OpenDocument(string path);
     /// <summary>Fenêtre des réglages de repérage : modifie le brouillon, vrai si validée.</summary>
     bool EditTagSettings(TagSettingsDraft draft);
+    /// <summary>Grille d'attributs (composant et symbole) : modifie la grille, <paramref name="validate"/> rend une erreur (fenêtre maintenue) ou nul ; vrai si validée.</summary>
+    bool EditAttributes(AttributeGridViewModel grid, Func<string?> validate);
     /// <summary>Assistant d'E/S d'automate : modifie l'assistant pas à pas, vrai si l'utilisateur demande l'application.</summary>
     bool RunPlcWizard(VoltCAD.Application.Plc.PlcIoWizard wizard);
     /// <summary>Fenêtre « Tableaux et circuits » (non modale).</summary>
@@ -134,6 +136,8 @@ public sealed class WpfUiServices : IUiServices
     public void ShowGoToWindow(MainViewModel vm) => new GoToWindow(vm) { Owner = Owner }.ShowDialog();
 
     public bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate) => new FormWindow(title, fields, validate) { Owner = Owner }.ShowDialog() == true;
+
+    public bool EditAttributes(AttributeGridViewModel grid, Func<string?> validate) => new AttributesWindow(grid, validate) { Owner = Owner }.ShowDialog() == true;
 
     public void UpdateJumpList(IEnumerable<string> recent) => WindowsIntegration.UpdateJumpList(recent);
     public void RegisterFileAssociation(string exePath) => WindowsIntegration.RegisterFileAssociation(exePath);

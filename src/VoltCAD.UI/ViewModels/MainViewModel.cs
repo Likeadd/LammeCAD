@@ -103,6 +103,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterLayoutCommands();
         RegisterVerificationCommands();
         RegisterOutputCommands();
+        RegisterDailyCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
@@ -239,6 +240,7 @@ public sealed partial class MainViewModel : ObservableObject
         CreateLayoutServices();
         CreateOutputServices();
         CreateVerificationServices(revisions ?? new RevisionLog());
+        CreateDailyServices();
         doc.Changed += OnDocChanged;
         Trees.Rebuild();
         SyncFolios();

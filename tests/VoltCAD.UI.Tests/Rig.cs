@@ -38,6 +38,16 @@ public sealed class FakeUi : IUiServices
     public Func<PlcIoWizard, bool>? WizardEdit { get; set; }
     public bool RunPlcWizard(PlcIoWizard wizard) => WizardEdit?.Invoke(wizard) ?? false;
     public bool EditTagSettings(TagSettingsDraft draft) { if (TagSettingsEdit == null) return false; TagSettingsEdit(draft); return true; }
+    /// <summary>Simule la saisie dans la grille d'attributs ; nul = fenêtre annulée.</summary>
+    public Action<AttributeGridViewModel>? AttributesEdit { get; set; }
+    public bool EditAttributes(AttributeGridViewModel grid, Func<string?> validate)
+    {
+        if (AttributesEdit == null) return false;
+        AttributesEdit(grid);
+        var error = validate();
+        if (error != null) { Messages.Add("form: " + error); return false; }
+        return true;
+    }
     public int PowerWindows { get; private set; }
     public void ShowPowerWindow(MainViewModel vm) => PowerWindows++;
     public int LayoutWindows { get; private set; }

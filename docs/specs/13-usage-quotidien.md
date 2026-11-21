@@ -122,3 +122,15 @@ Copie des objets logiques (borniers, câbles, automates) avec leurs liens ; coll
 - Pivoter / miroir : l'enveloppe prend le point d'insertion des textes, pas leur boîte (le texte garde son sens de lecture au miroir).
 - F2 sur un fil : exécute `wire.number.manual` s'il est enregistré (L2-b), sinon message.
 - Aperçus (`edit.find.replace`, refus de `component.replace`) : boîte de confirmation de 30 lignes, pas de fenêtre dédiée.
+
+## 11. Décisions du builder (L2)
+- `Wire.Color` : champ JSON optionnel (défaut « ») ; aucune migration SQLite (schéma de tables inchangé, `user_version` 2) ; anciens fichiers lus sans le champ ; valeur non canonique (hors table, `null`) refusée à l'ouverture comme toute entité invalide. L'ajout change l'empreinte canonique des ensembles contenant des fils (`RevisionPayload.Hash`) : références `g1-check.json`, `g3-diff.json` régénérées (empreintes et nouvelle règle seulement) ; les révisions déjà stockées restent vérifiées sur leurs octets.
+- Règle de vérification : `cable.wire-protective-color` (avertissement, potentiels requis).
+- `wire.number.manual` : seul un numéro **verrouillé** ailleurs est refusé ; numéro identique non verrouillé ailleurs accepté (la numérotation automatique le réattribue). Longueur ≤ 64, sans caractère de contrôle.
+- `wire.break` avec écart : la 2e partie commence un pas plus loin sur le segment coupé ; si la place manque en aval, la 1re partie finit un pas plus tôt ; segment trop court des deux côtés → refus.
+- `wire.trace` : liste au journal (pas de panneau dédié) ; surbrillance dans le calque d'interaction (jamais dans l'image en cache).
+- `wire.length.calc` : lignes des listes de raccordement des borniers et composants (chaque paire de broches une fois) ; extrémité = équipement ou bornier ; non calculable aussi si l'élément est placé plusieurs fois, d'encombrement inconnu, ou si les deux extrémités sont sur des faces différentes ; réserve hors [0, 10 000] mm refusée.
+- `component.edit.properties` : repère modifiable pour un seul équipement à la fois ; code fonction porté par le composant (équipement sans composant → refus, affecter d'abord un repère) ; article saisi (plan d'édition en masse, avertissements du catalogue), pas de sélecteur.
+- `component.attribute.edit` : clés réservées = fonction, emplacement, verrou de repère, article ; valeur vide = attribut retiré.
+- `window.goto.related` : plusieurs cibles → choix dans une liste (formulaire) ; une borne est ouverte comme objet logique (panneau Propriétés).
+- Raccourci « Alt+Entrée » : `Gestures` nomme désormais la touche Entrée « Enter » (Key.Return ≡ Key.Enter).

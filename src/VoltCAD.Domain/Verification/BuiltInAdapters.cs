@@ -205,6 +205,7 @@ internal static class BuiltInAdapters
         ["layout.missing-board"] = "Tableau de l'implantation absent",
         ["terminal.unwired"] = "Borne non raccordée",
         ["cable.no-cores"] = "Câble sans âme",
+        ["cable.wire-protective-color"] = "Fil vert-jaune hors potentiel PE",
         ["device.no-article"] = "Équipement sans article",
         ["tag.duplicate-across-kinds"] = "Même repère sur des objets de familles différentes",
         ["check.invalid-setting"] = "Réglage de vérification illisible ou inconnu",

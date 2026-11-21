@@ -107,6 +107,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     /// <summary>Échap / clic droit : annule l'action en cours puis revient à l'outil de sélection.</summary>
     public void ExitTool()
     {
+        _owner.ClearTrace();                       // Échap efface aussi le tracé de potentiel (état de vue, wire.trace)
         Tool.KeyDown(ToolKey.Escape);
         if (Tool is SelectTool) Selection.Clear();
         else _owner.ReturnToSelect(this);

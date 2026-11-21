@@ -12,7 +12,8 @@
 - **Créer un câble** (commande `cable.new`, partiel).
 - **Affecter un fil à un câble** (commande `cable.assign-cores`, partiel). Les extrémités d'une âme ne se raccordent pas encore à des bornes par commande.
 - La vérification des câbles (âmes, couleurs IEC) est **À VALIDER**.
-- Non disponibles : propriétés du câble (`cable.properties`), liste des câbles dédiée (`cable.list.report`, voir [Rapports](rapports-catalogue.md)).
+- **Propriétés du câble** (`cable.properties`) : repère unique, référence, type, nombre d'âmes (au moins les âmes affectées), section, âme de protection, longueur, origine et destination (repère d'un bornier, composant ou automate) ; les anomalies du câble sont affichées après validation.
+- Non disponible : liste des câbles dédiée (`cable.list.report`, voir [Rapports](rapports-catalogue.md)).
 
 ## Automates
 

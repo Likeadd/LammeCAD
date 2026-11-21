@@ -2,7 +2,7 @@
   "format": "voltcad-check/1",
   "input": {
     "path": "g1.vcad",
-    "contentSha256": "cc5dec3a2a376280fa8ca1ec29aff9870091cb128c9484bed803d6d08e0bbeb2",
+    "contentSha256": "30535ea161fe5ec15a7b6272b598b78351b9987fb1ce7b666f2d1dae5185c5bf",
     "schemaVersion": 2
   },
   "summary": {
@@ -95,6 +95,12 @@
     },
     {
       "id": "cable.section-mismatch",
+      "module": "cable",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.wire-protective-color",
       "module": "cable",
       "severity": "warning",
       "origin": "builtIn"

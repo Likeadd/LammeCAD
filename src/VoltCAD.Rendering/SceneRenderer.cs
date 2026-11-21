@@ -45,6 +45,18 @@ public sealed class RenderOptions
     public CrossReferences? CrossRefs { get; set; }
     /// <summary>Service d'implantation : fournit le contexte et les anomalies des vues d'armoire (nul : aucune vue dessinée).</summary>
     public LayoutService? Layout { get; set; }
+    /// <summary>
+    /// État de vue « Tracer un fil » (<c>wire.trace</c>, spec P12 § 7) : membres du potentiel surlignés dans le calque d'interaction, jamais
+    /// dans le contenu en cache ni dans le document (nul : aucun tracé).
+    /// </summary>
+    public TraceHighlight? Trace { get; set; }
+}
+
+/// <summary>Membres d'un potentiel à surligner : fils entiers et broches de symboles (tous folios ; chaque folio dessine les siens).</summary>
+public sealed record TraceHighlight(IReadOnlySet<EntityId> Wires, IReadOnlyList<NodeRef> Pins)
+{
+    /// <summary>Couleur de surbrillance du tracé (distincte de la sélection, lisible sur les thèmes clair et sombre).</summary>
+    public static SKColor Color { get; } = new(0xE0, 0x00, 0xA0);
 }
 
 /// <summary>
@@ -97,6 +109,20 @@ public sealed class SceneRenderer
         RenderCore(canvas, widthPx, heightPx, folioId, cam, options, selection, tool);
     }
 
+    /// <summary>
+    /// Contenu seul pour <see cref="FolioRasterCache"/> : sans le tracé (<see cref="RenderOptions.Trace"/>), qui appartient au calque
+    /// d'interaction (sinon il resterait dans l'image en cache après Échap).
+    /// </summary>
+    internal void RenderContent(SKCanvas canvas, int widthPx, int heightPx, EntityId folioId, Camera cam, RenderOptions? options)
+    {
+        _cull = null;
+        _contentOnly = true;
+        try { RenderCore(canvas, widthPx, heightPx, folioId, cam, options, null, null); }
+        finally { _contentOnly = false; }
+    }
+
+    private bool _contentOnly;
+
     // Zones monde des bandes à rendre (FolioRasterCache) : nul = tout le champ.
     private Rect2[]? _cull;
     // Plus long repère affiché du folio (marge de requête des bandes), recalculé à chaque révision.
@@ -127,8 +153,9 @@ public sealed class SceneRenderer
         canvas.Save();
         canvas.ClipRegion(region);
         _cull = cull;
+        _contentOnly = true;
         try { RenderCore(canvas, widthPx, heightPx, folioId, cam, options, null, null); }
-        finally { _cull = null; canvas.Restore(); }
+        finally { _cull = null; _contentOnly = false; canvas.Restore(); }
     }
 
     /// <summary>
@@ -229,7 +256,7 @@ public sealed class SceneRenderer
     public void RenderOverlay(SKCanvas canvas, EntityId folioId, Camera cam, RenderOptions? options = null, Selection? selection = null, Tool? tool = null)
     {
         options ??= new RenderOptions();
-        if (_doc.Get<Folio>(folioId) == null || (selection == null && tool == null)) return;
+        if (_doc.Get<Folio>(folioId) == null || (selection == null && tool == null && options.Trace == null)) return;
         canvas.Save();
         var mat = cam.Matrix;
         canvas.Concat(ref mat);
@@ -240,6 +267,7 @@ public sealed class SceneRenderer
 
     private void DrawOverlay(SKCanvas canvas, EntityId folioId, Theme th, double px, RenderOptions options, Selection? selection, Tool? tool)
     {
+        if (!_contentOnly && options.Trace is { } trace) DrawTrace(canvas, folioId, trace, px);
         if (selection != null)
             foreach (var id in selection.Ids)
                 if (_doc.Get(id) is FolioEntity e && e.FolioId == folioId) DrawSelection(canvas, e, th, px);
@@ -699,6 +727,29 @@ public sealed class SceneRenderer
     }
 
     // ---------- sélection et outils ----------
+
+    /// <summary>Tracé d'un potentiel : fils du folio repassés en trait épais, broches marquées d'un disque (couleur <see cref="TraceHighlight.Color"/>).</summary>
+    private void DrawTrace(SKCanvas c, EntityId folioId, TraceHighlight trace, double px)
+    {
+        using var line = Stroke(TraceHighlight.Color, Math.Max(0.7, 3 * px), px);   // au moins 3 px : lisible à tout zoom
+        line.StrokeCap = SKStrokeCap.Round;
+        line.StrokeJoin = SKStrokeJoin.Round;
+        foreach (var id in trace.Wires)
+        {
+            if (_doc.Get<Wire>(id) is not { } w || w.FolioId != folioId || w.Points.Count < 2) continue;
+            using var path = new SKPath();
+            path.MoveTo((float)w.Points[0].X, (float)w.Points[0].Y);
+            for (int i = 1; i < w.Points.Count; i++) path.LineTo((float)w.Points[i].X, (float)w.Points[i].Y);
+            c.DrawPath(path, line);
+        }
+        using var dot = Fill(TraceHighlight.Color);
+        foreach (var n in trace.Pins)
+            if (_doc.Get<SymbolInstance>(n.Entity) is { } s && s.FolioId == folioId && _index.Catalog.Find(s.SymbolKey)?.Pin(n.Pin) is { } cp)
+            {
+                var p = s.Transform.Apply(cp.Position);
+                c.DrawCircle((float)p.X, (float)p.Y, (float)Math.Max(1.0, 3 * px), dot);
+            }
+    }
 
     private void DrawSelection(SKCanvas c, FolioEntity e, Theme th, double px)
     {

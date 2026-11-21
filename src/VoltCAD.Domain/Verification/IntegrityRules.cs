@@ -22,6 +22,7 @@ internal static class IntegrityRules
             new[] { BuiltInAdapters.Spec(BuiltInAdapters.Terminal, "Unwired", needsPotentials: true), BuiltInAdapters.Spec(BuiltInAdapters.Terminal, nameof(TerminalIssueKind.ReservedTerminalWired), needsPotentials: true) },
             Wiring),
         new("cable-cores", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Cable, "NoCores") }, NoCores),
+        new("wire-colors", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Cable, "WireProtectiveColor", needsPotentials: true) }, WireProtectiveColor),
         new("device-articles", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Device, "NoArticle") }, NoArticle),
         new("tag-families", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Tag, "DuplicateAcrossKinds") }, AcrossKinds),
         new("check-settings", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Check, "InvalidSetting") }, InvalidSettings),
@@ -73,6 +74,17 @@ internal static class IntegrityRules
         var withCores = ctx.Report.All.Values.OfType<CableCore>().Select(k => k.CableId).ToHashSet();
         foreach (var c in ctx.Report.All.Values.OfType<Cable>().OrderBy(c => c.Id.Value))
             if (!withCores.Contains(c.Id)) yield return BuiltInAdapters.Make(ctx, BuiltInAdapters.Cable, "NoCores", c.Id, Norm(c.Tag));
+    }
+
+    // ---- cable.wire-protective-color (spec P12 § 6) ----
+
+    /// <summary>Fil vert-jaune (<see cref="WireColors.Protective"/>) dont le potentiel ne porte pas le nom PE : avertissement.</summary>
+    private static IEnumerable<Finding> WireProtectiveColor(VerificationContext ctx, ISet<string> active)
+    {
+        if (ctx.Potentials is not { } potentials) yield break;
+        foreach (var w in ctx.Report.All.Values.OfType<Wire>().Where(w => w.Color == WireColors.Protective && !ctx.Report.GeneratedIds.Contains(w.Id)).OrderBy(w => w.Id.Value))
+            if (potentials.OfWire(w.Id)?.Names.Contains(PotentialEngine.EarthName) != true)
+                yield return BuiltInAdapters.Make(ctx, BuiltInAdapters.Cable, "WireProtectiveColor", w.Id, Norm(w.Number));
     }
 
     // ---- device.no-article ----
