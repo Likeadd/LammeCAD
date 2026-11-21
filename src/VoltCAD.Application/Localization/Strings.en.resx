@@ -1520,4 +1520,76 @@ Remove them?</value></data>
   <data name="p14.l4b.import.done" xml:space="preserve"><value>Title block "{0}" imported.</value></data>
   <data name="p14.l4b.export.done" xml:space="preserve"><value>Title block "{0}" exported: {1}</value></data>
   <data name="p14.l4b.delete.done" xml:space="preserve"><value>Title block "{0}" removed from the project.</value></data>
+  <data name="cmd.file.save.copy" xml:space="preserve"><value>Save a copy…</value></data>
+  <data name="cmd.file.autosave.toggle" xml:space="preserve"><value>Autosave</value></data>
+  <data name="cmd.file.recovery.list" xml:space="preserve"><value>Recovery copies…</value></data>
+  <data name="cmd.file.backup.create" xml:space="preserve"><value>Create backup</value></data>
+  <data name="cmd.file.backup.restore" xml:space="preserve"><value>Restore backup…</value></data>
+  <data name="cmd.env.autosave.config" xml:space="preserve"><value>Autosave settings…</value></data>
+  <data name="cmd.window.workspace.save" xml:space="preserve"><value>Save workspace…</value></data>
+  <data name="cmd.window.workspace.load" xml:space="preserve"><value>Load workspace…</value></data>
+  <data name="cmd.window.workspace.delete" xml:space="preserve"><value>Delete workspace…</value></data>
+  <data name="cmd.window.workspace.reset" xml:space="preserve"><value>Reset layout</value></data>
+  <data name="p14.f.choice.bad" xml:space="preserve"><value>Invalid choice.</value></data>
+  <data name="p14.f.yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="p14.f.no" xml:space="preserve"><value>No</value></data>
+  <data name="p14.f.on" xml:space="preserve"><value>on</value></data>
+  <data name="p14.f.off" xml:space="preserve"><value>off</value></data>
+  <data name="p14.f.copy.title" xml:space="preserve"><value>Save a copy</value></data>
+  <data name="p14.f.copy.same" xml:space="preserve"><value>The chosen path is the current project: use Save.</value></data>
+  <data name="p14.f.copy.locked" xml:space="preserve"><value>This file is in use by another instance: copy refused.</value></data>
+  <data name="p14.f.copy.done" xml:space="preserve"><value>Copy saved: {0}</value></data>
+  <data name="p14.f.copy.fail" xml:space="preserve"><value>Copy failed: {0}</value></data>
+  <data name="p14.f.autosave.on" xml:space="preserve"><value>Autosave enabled.</value></data>
+  <data name="p14.f.autosave.off" xml:space="preserve"><value>Autosave disabled (session copy deleted).</value></data>
+  <data name="p14.f.autosave.title" xml:space="preserve"><value>Autosave</value></data>
+  <data name="p14.f.autosave.enabled" xml:space="preserve"><value>Autosave</value></data>
+  <data name="p14.f.autosave.interval" xml:space="preserve"><value>Interval in seconds (30 to 1800)</value></data>
+  <data name="p14.f.autosave.keep" xml:space="preserve"><value>Backups kept (1 to 100)</value></data>
+  <data name="p14.f.autosave.bad" xml:space="preserve"><value>"{0}": integer expected.</value></data>
+  <data name="p14.f.autosave.saved" xml:space="preserve"><value>Autosave {0}, every {1} s; {2} backups kept.</value></data>
+  <data name="p14.f.rec.none" xml:space="preserve"><value>No recovery copy.</value></data>
+  <data name="p14.f.rec.title" xml:space="preserve"><value>Recovery copies</value></data>
+  <data name="p14.f.rec.copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="p14.f.rec.action" xml:space="preserve"><value>Action</value></data>
+  <data name="p14.f.rec.open" xml:space="preserve"><value>Open</value></data>
+  <data name="p14.f.rec.delete" xml:space="preserve"><value>Delete the copy</value></data>
+  <data name="p14.f.rec.later" xml:space="preserve"><value>Later</value></data>
+  <data name="p14.f.rec.item" xml:space="preserve"><value>{0}. {1} — {2} — {3} entities</value></data>
+  <data name="p14.f.rec.deleted" xml:space="preserve"><value>Recovery copy deleted: {0}</value></data>
+  <data name="p14.f.bk.unsaved" xml:space="preserve"><value>Save the project first: backups are stored next to its file.</value></data>
+  <data name="p14.f.bk.created" xml:space="preserve"><value>Backup created: {0}</value></data>
+  <data name="p14.f.bk.fail" xml:space="preserve"><value>Backup failed: {0}</value></data>
+  <data name="p14.f.bk.title" xml:space="preserve"><value>Restore a backup</value></data>
+  <data name="p14.f.bk.field" xml:space="preserve"><value>Backup</value></data>
+  <data name="p14.f.bk.item" xml:space="preserve"><value>{0}. {1} UTC — {2} KB</value></data>
+  <data name="p14.f.bk.other" xml:space="preserve"><value>Other file…</value></data>
+  <data name="p14.f.bk.pick" xml:space="preserve"><value>Choose a backup</value></data>
+  <data name="p14.f.bk.bad" xml:space="preserve"><value>Unreadable backup, project unchanged: {0}</value></data>
+  <data name="p14.f.bk.confirm" xml:space="preserve"><value>Replace the current project with backup "{0}"? The current state is backed up first.</value></data>
+  <data name="p14.f.bk.restored" xml:space="preserve"><value>Backup restored: {0} (previous state kept in {1}). Save to write it to the project.</value></data>
+  <data name="p14.ws.name.empty" xml:space="preserve"><value>Empty name.</value></data>
+  <data name="p14.ws.name.long" xml:space="preserve"><value>Name too long (maximum {0} characters).</value></data>
+  <data name="p14.ws.name.edge" xml:space="preserve"><value>The name must not start or end with a space, nor end with a dot.</value></data>
+  <data name="p14.ws.name.chars" xml:space="preserve"><value>Forbidden characters: &lt; &gt; : " / \ | ? * and control characters.</value></data>
+  <data name="p14.ws.name.reserved" xml:space="preserve"><value>Reserved name.</value></data>
+  <data name="p14.ws.xml.big" xml:space="preserve"><value>Layout file too large (maximum 1 MiB).</value></data>
+  <data name="p14.ws.xml.invalid" xml:space="preserve"><value>Invalid layout: {0}</value></data>
+  <data name="p14.ws.xml.root" xml:space="preserve"><value>Invalid layout: unexpected root.</value></data>
+  <data name="p14.ws.xml.deep" xml:space="preserve"><value>Invalid layout: nesting too deep.</value></data>
+  <data name="p14.ws.xml.encoding" xml:space="preserve"><value>Invalid layout: encoding.</value></data>
+  <data name="p14.ws.missing" xml:space="preserve"><value>Workspace not found.</value></data>
+  <data name="p14.ws.io" xml:space="preserve"><value>File access failed: {0}</value></data>
+  <data name="p14.ws.save.title" xml:space="preserve"><value>Save workspace</value></data>
+  <data name="p14.ws.save.prompt" xml:space="preserve"><value>Workspace name:</value></data>
+  <data name="p14.ws.overwrite" xml:space="preserve"><value>Workspace "{0}" exists: replace it?</value></data>
+  <data name="p14.ws.saved" xml:space="preserve"><value>Workspace saved: {0}</value></data>
+  <data name="p14.ws.none" xml:space="preserve"><value>No saved workspace.</value></data>
+  <data name="p14.ws.pick" xml:space="preserve"><value>Workspace</value></data>
+  <data name="p14.ws.loaded" xml:space="preserve"><value>Workspace loaded: {0}</value></data>
+  <data name="p14.ws.apply.fail" xml:space="preserve"><value>Layout not applied: {0}</value></data>
+  <data name="p14.ws.unavailable" xml:space="preserve"><value>The layout is not available here.</value></data>
+  <data name="p14.ws.delete.confirm" xml:space="preserve"><value>Delete workspace "{0}"?</value></data>
+  <data name="p14.ws.deleted" xml:space="preserve"><value>Workspace deleted: {0}</value></data>
+  <data name="p14.ws.reset" xml:space="preserve"><value>Default layout restored.</value></data>
 </root>

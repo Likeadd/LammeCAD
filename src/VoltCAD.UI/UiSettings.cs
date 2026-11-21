@@ -35,6 +35,9 @@ public sealed class UiSettings
     public bool SnapToGrid { get; set; } = true;
     public bool ShowRulers { get; set; }
 
+    /// <summary>Nom du dernier espace de travail chargé ou enregistré (spec 15 § 6) ; nul = disposition par défaut. Jamais dans le document.</summary>
+    public string? Workspace { get; set; }
+
     /// <summary>Langue effective : valeur enregistrée si fr/en, français si inconnue, culture système si absente.</summary>
     public string EffectiveLanguage(CultureInfo? system = null) =>
         Language == null ? Text.DefaultLanguage(system ?? CultureInfo.InstalledUICulture)

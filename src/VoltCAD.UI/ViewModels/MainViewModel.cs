@@ -112,15 +112,16 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterPlcCommands();
         RegisterProjectCommands();
         RegisterTitleBlockCommands();
+        RegisterFileCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
         SetDocument(ProjectDocument.CreateNew(Text.Get("mvm-commands.026")), null, null, false);
         if (options.AutosaveTimer)
         {
-            _autosaveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
+            _autosaveTimer = new DispatcherTimer { Interval = AutosaveInterval };
             _autosaveTimer.Tick += (_, _) => AutosaveNow();
-            _autosaveTimer.Start();
+            if (Settings.AutosaveEnabled) _autosaveTimer.Start();
         }
     }
 

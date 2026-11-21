@@ -1520,4 +1520,76 @@ Les retirer ?</value></data>
   <data name="p14.l4b.import.done" xml:space="preserve"><value>Cartouche « {0} » importé.</value></data>
   <data name="p14.l4b.export.done" xml:space="preserve"><value>Cartouche « {0} » exporté : {1}</value></data>
   <data name="p14.l4b.delete.done" xml:space="preserve"><value>Cartouche « {0} » supprimé du projet.</value></data>
+  <data name="cmd.file.save.copy" xml:space="preserve"><value>Enregistrer une copie…</value></data>
+  <data name="cmd.file.autosave.toggle" xml:space="preserve"><value>Enregistrement automatique</value></data>
+  <data name="cmd.file.recovery.list" xml:space="preserve"><value>Copies de récupération…</value></data>
+  <data name="cmd.file.backup.create" xml:space="preserve"><value>Créer une sauvegarde de secours</value></data>
+  <data name="cmd.file.backup.restore" xml:space="preserve"><value>Restaurer une sauvegarde…</value></data>
+  <data name="cmd.env.autosave.config" xml:space="preserve"><value>Configurer l'enregistrement automatique…</value></data>
+  <data name="cmd.window.workspace.save" xml:space="preserve"><value>Enregistrer l'espace de travail…</value></data>
+  <data name="cmd.window.workspace.load" xml:space="preserve"><value>Charger un espace de travail…</value></data>
+  <data name="cmd.window.workspace.delete" xml:space="preserve"><value>Supprimer un espace de travail…</value></data>
+  <data name="cmd.window.workspace.reset" xml:space="preserve"><value>Disposition par défaut</value></data>
+  <data name="p14.f.choice.bad" xml:space="preserve"><value>Choix invalide.</value></data>
+  <data name="p14.f.yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="p14.f.no" xml:space="preserve"><value>Non</value></data>
+  <data name="p14.f.on" xml:space="preserve"><value>activé</value></data>
+  <data name="p14.f.off" xml:space="preserve"><value>désactivé</value></data>
+  <data name="p14.f.copy.title" xml:space="preserve"><value>Enregistrer une copie</value></data>
+  <data name="p14.f.copy.same" xml:space="preserve"><value>Le chemin choisi est celui du projet courant : utilisez Enregistrer.</value></data>
+  <data name="p14.f.copy.locked" xml:space="preserve"><value>Ce fichier est utilisé par une autre instance : copie refusée.</value></data>
+  <data name="p14.f.copy.done" xml:space="preserve"><value>Copie enregistrée : {0}</value></data>
+  <data name="p14.f.copy.fail" xml:space="preserve"><value>Copie impossible : {0}</value></data>
+  <data name="p14.f.autosave.on" xml:space="preserve"><value>Enregistrement automatique activé.</value></data>
+  <data name="p14.f.autosave.off" xml:space="preserve"><value>Enregistrement automatique désactivé (copie de la session supprimée).</value></data>
+  <data name="p14.f.autosave.title" xml:space="preserve"><value>Enregistrement automatique</value></data>
+  <data name="p14.f.autosave.enabled" xml:space="preserve"><value>Enregistrement automatique</value></data>
+  <data name="p14.f.autosave.interval" xml:space="preserve"><value>Intervalle en secondes (30 à 1800)</value></data>
+  <data name="p14.f.autosave.keep" xml:space="preserve"><value>Sauvegardes de secours conservées (1 à 100)</value></data>
+  <data name="p14.f.autosave.bad" xml:space="preserve"><value>« {0} » : nombre entier attendu.</value></data>
+  <data name="p14.f.autosave.saved" xml:space="preserve"><value>Enregistrement automatique {0}, toutes les {1} s ; {2} sauvegardes de secours conservées.</value></data>
+  <data name="p14.f.rec.none" xml:space="preserve"><value>Aucune copie de récupération.</value></data>
+  <data name="p14.f.rec.title" xml:space="preserve"><value>Copies de récupération</value></data>
+  <data name="p14.f.rec.copy" xml:space="preserve"><value>Copie</value></data>
+  <data name="p14.f.rec.action" xml:space="preserve"><value>Action</value></data>
+  <data name="p14.f.rec.open" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="p14.f.rec.delete" xml:space="preserve"><value>Supprimer la copie</value></data>
+  <data name="p14.f.rec.later" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="p14.f.rec.item" xml:space="preserve"><value>{0}. {1} — {2} — {3} entités</value></data>
+  <data name="p14.f.rec.deleted" xml:space="preserve"><value>Copie de récupération supprimée : {0}</value></data>
+  <data name="p14.f.bk.unsaved" xml:space="preserve"><value>Enregistrez d'abord le projet : les sauvegardes de secours sont rangées à côté de son fichier.</value></data>
+  <data name="p14.f.bk.created" xml:space="preserve"><value>Sauvegarde de secours créée : {0}</value></data>
+  <data name="p14.f.bk.fail" xml:space="preserve"><value>Sauvegarde de secours impossible : {0}</value></data>
+  <data name="p14.f.bk.title" xml:space="preserve"><value>Restaurer une sauvegarde</value></data>
+  <data name="p14.f.bk.field" xml:space="preserve"><value>Sauvegarde</value></data>
+  <data name="p14.f.bk.item" xml:space="preserve"><value>{0}. {1} UTC — {2} Ko</value></data>
+  <data name="p14.f.bk.other" xml:space="preserve"><value>Autre fichier…</value></data>
+  <data name="p14.f.bk.pick" xml:space="preserve"><value>Choisir une sauvegarde</value></data>
+  <data name="p14.f.bk.bad" xml:space="preserve"><value>Sauvegarde illisible, projet inchangé : {0}</value></data>
+  <data name="p14.f.bk.confirm" xml:space="preserve"><value>Remplacer le projet courant par la sauvegarde « {0} » ? L'état courant est d'abord sauvegardé.</value></data>
+  <data name="p14.f.bk.restored" xml:space="preserve"><value>Sauvegarde restaurée : {0} (état précédent conservé dans {1}). Enregistrez pour l'écrire dans le projet.</value></data>
+  <data name="p14.ws.name.empty" xml:space="preserve"><value>Nom vide.</value></data>
+  <data name="p14.ws.name.long" xml:space="preserve"><value>Nom trop long (maximum {0} caractères).</value></data>
+  <data name="p14.ws.name.edge" xml:space="preserve"><value>Le nom ne doit ni commencer ou finir par une espace, ni finir par un point.</value></data>
+  <data name="p14.ws.name.chars" xml:space="preserve"><value>Caractères interdits : &lt; &gt; : " / \ | ? * et caractères de contrôle.</value></data>
+  <data name="p14.ws.name.reserved" xml:space="preserve"><value>Nom réservé.</value></data>
+  <data name="p14.ws.xml.big" xml:space="preserve"><value>Fichier de disposition trop volumineux (maximum 1 Mio).</value></data>
+  <data name="p14.ws.xml.invalid" xml:space="preserve"><value>Disposition invalide : {0}</value></data>
+  <data name="p14.ws.xml.root" xml:space="preserve"><value>Disposition invalide : racine inattendue.</value></data>
+  <data name="p14.ws.xml.deep" xml:space="preserve"><value>Disposition invalide : imbrication excessive.</value></data>
+  <data name="p14.ws.xml.encoding" xml:space="preserve"><value>Disposition invalide : encodage.</value></data>
+  <data name="p14.ws.missing" xml:space="preserve"><value>Espace de travail introuvable.</value></data>
+  <data name="p14.ws.io" xml:space="preserve"><value>Accès au fichier impossible : {0}</value></data>
+  <data name="p14.ws.save.title" xml:space="preserve"><value>Enregistrer l'espace de travail</value></data>
+  <data name="p14.ws.save.prompt" xml:space="preserve"><value>Nom de l'espace :</value></data>
+  <data name="p14.ws.overwrite" xml:space="preserve"><value>L'espace « {0} » existe : le remplacer ?</value></data>
+  <data name="p14.ws.saved" xml:space="preserve"><value>Espace de travail enregistré : {0}</value></data>
+  <data name="p14.ws.none" xml:space="preserve"><value>Aucun espace de travail enregistré.</value></data>
+  <data name="p14.ws.pick" xml:space="preserve"><value>Espace de travail</value></data>
+  <data name="p14.ws.loaded" xml:space="preserve"><value>Espace de travail chargé : {0}</value></data>
+  <data name="p14.ws.apply.fail" xml:space="preserve"><value>Disposition non appliquée : {0}</value></data>
+  <data name="p14.ws.unavailable" xml:space="preserve"><value>La disposition n'est pas disponible ici.</value></data>
+  <data name="p14.ws.delete.confirm" xml:space="preserve"><value>Supprimer l'espace de travail « {0} » ?</value></data>
+  <data name="p14.ws.deleted" xml:space="preserve"><value>Espace de travail supprimé : {0}</value></data>
+  <data name="p14.ws.reset" xml:space="preserve"><value>Disposition par défaut rétablie.</value></data>
 </root>

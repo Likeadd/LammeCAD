@@ -7,7 +7,11 @@ using VoltCAD.Infrastructure.Persistence;
 namespace VoltCAD.Infrastructure.Recovery;
 
 /// <summary>Copie de récupération détectée au démarrage. <see cref="SourcePath"/> est vide pour un document jamais enregistré.</summary>
-public sealed record RecoveryEntry(string AutosavePath, string SourcePath, DateTime SavedUtc);
+public sealed record RecoveryEntry(string AutosavePath, string SourcePath, DateTime SavedUtc)
+{
+    /// <summary>Nombre d'entités de la copie (méta <c>entity_count</c>) ; 0 si absent.</summary>
+    public int EntityCount { get; init; }
+}
 
 /// <summary>
 /// Copies périodiques dans <c>%LOCALAPPDATA%\VoltCAD\autosave</c> ; ne modifie jamais l'état « enregistré » du document.
@@ -79,6 +83,24 @@ public sealed class AutosaveManager : IDisposable
     }
 
     /// <summary>
+    /// Supprime une copie proposée par <see cref="FindRecoverable"/> (et elle seule). Une copie détenue par une autre instance vivante,
+    /// ou située hors du dossier de récupération, n'est jamais supprimée.
+    /// </summary>
+    public void DiscardEntry(RecoveryEntry entry)
+    {
+        var f = Path.GetFullPath(entry.AutosavePath);
+        if (!string.Equals(Path.GetDirectoryName(f), Path.GetFullPath(_dir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase)
+            || !f.EndsWith(".autosave.vcad", StringComparison.OrdinalIgnoreCase)) return;
+        _adoptedUntitled.Remove(entry.AutosavePath);
+        if (_owned.Remove(entry.AutosavePath, out var owner))
+        {
+            if (File.Exists(f)) File.Delete(f);
+            owner.Dispose();
+        }
+        else if (!OwnedByAnotherInstance(f) && File.Exists(f)) File.Delete(f);
+    }
+
+    /// <summary>
     /// Copies à proposer : documents sans fichier, ou copie plus récente que le fichier d'origine. Les copies illisibles et celles
     /// d'une autre instance encore vivante sont ignorées.
     /// </summary>
@@ -96,7 +118,7 @@ public sealed class AutosaveManager : IDisposable
                 var saved = DateTime.Parse(meta["saved_utc"], null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime();
                 if (source == "" || !File.Exists(source) || File.GetLastWriteTimeUtc(source) < saved)
                 {
-                    list.Add(new RecoveryEntry(f, source, saved));
+                    list.Add(new RecoveryEntry(f, source, saved) { EntityCount = meta.TryGetValue("entity_count", out var n) && int.TryParse(n, out var count) && count >= 0 ? count : 0 });
                     if (source == "" && !_owned.ContainsKey(f)) _adoptedUntitled.Add(f);
                 }
             }

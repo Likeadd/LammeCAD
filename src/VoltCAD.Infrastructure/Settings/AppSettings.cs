@@ -21,6 +21,17 @@ public sealed class AppSettings
     /// <summary>Extensions approuvées : identifiant vers empreinte SHA-256 de leur contenu (ADR-0011 § 3). Toute modification désactive l'extension.</summary>
     public Dictionary<string, string> ApprovedPlugins { get; set; } = new();
 
+    public const int MinAutosaveSeconds = 30, MaxAutosaveSeconds = 1800, DefaultAutosaveSeconds = 60, DefaultBackupKeep = 10;
+
+    /// <summary>Enregistrement automatique (copie de récupération) : bascule et intervalle en secondes (bornés à [30, 1 800]).</summary>
+    public bool AutosaveEnabled { get; set; } = true;
+    public int AutosaveIntervalSeconds { get; set; } = DefaultAutosaveSeconds;
+
+    /// <summary>Nombre de sauvegardes de secours conservées par projet (bornées à [1, 100]).</summary>
+    public int BackupKeep { get; set; } = DefaultBackupKeep;
+
+    public static int ClampAutosaveSeconds(int seconds) => Math.Clamp(seconds, MinAutosaveSeconds, MaxAutosaveSeconds);
+
     public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VoltCAD");
 
     /// <summary>Charge les préférences ; fichier absent ou illisible : valeurs par défaut (une préférence corrompue ne doit pas empêcher de démarrer).</summary>
@@ -30,6 +41,8 @@ public sealed class AppSettings
         {
             var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath(directory)), Json);
             if (s == null) return new AppSettings();
+            s.AutosaveIntervalSeconds = ClampAutosaveSeconds(s.AutosaveIntervalSeconds);
+            s.BackupKeep = Math.Clamp(s.BackupKeep, 1, 100);
             s.RecentProjects = (s.RecentProjects ?? new()).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
             s.ShortcutOverrides = (s.ShortcutOverrides ?? new()).Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value);
             s.ApprovedPlugins = (s.ApprovedPlugins ?? new()).Where(kv => !string.IsNullOrEmpty(kv.Key) && !string.IsNullOrEmpty(kv.Value)).ToDictionary(kv => kv.Key, kv => kv.Value);

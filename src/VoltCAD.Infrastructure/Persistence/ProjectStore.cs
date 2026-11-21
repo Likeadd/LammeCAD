@@ -130,6 +130,19 @@ public static class ProjectStore
         revisions.MarkSaved();
     }
 
+    /// <summary>
+    /// Écrit l'état courant et le journal dans <paramref name="path"/> (atomique) <b>sans</b> rien déclarer « enregistré » : ni
+    /// <see cref="ProjectDocument.MarkSaved"/>, ni <see cref="RevisionLog.MarkSaved"/>, ni <see cref="RevisionLog.Rebind"/>.
+    /// Refusé pendant une transaction. Échec : destination inchangée, temporaire supprimé.
+    /// </summary>
+    public static void SaveCopy(ProjectDocument doc, RevisionLog revisions, string path, Action<string>? onTempWritten = null)
+    {
+        ArgumentNullException.ThrowIfNull(doc);
+        ArgumentNullException.ThrowIfNull(revisions);
+        if (doc.InTransaction) throw new InvalidOperationException("copie impossible pendant une opération en cours");
+        WriteAtomic(doc.Entities.ToList(), path, null, onTempWritten, RowsOf(revisions, out _));
+    }
+
     private sealed record EncodedPayload(byte[] Payload, string Sha256);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<IRevisionContent, EncodedPayload> EncodedCache = new();
 

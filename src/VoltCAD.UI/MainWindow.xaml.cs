@@ -7,6 +7,8 @@ using System.Windows.Data;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
+using AvalonDock.Layout;
+using AvalonDock.Layout.Serialization;
 using AvalonDock.Themes;
 using VoltCAD.UI.ViewModels;
 
@@ -91,6 +93,84 @@ public partial class MainWindow : Window
         ApplyTheme();
         // Démarrage différé : la fenêtre s'affiche d'abord, la bibliothèque se charge en arrière-plan.
         Loaded += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => vm.Startup(_startupFile));
+        // espaces de travail : la disposition par défaut est capturée AVANT toute restauration de la dernière disposition
+        RememberPanels();
+        vm.CaptureLayout = CaptureLayout;
+        vm.ApplyLayout = ApplyLayout;
+        Loaded += (_, _) =>
+        {
+            vm.DefaultLayout ??= CaptureLayout();
+            vm.RestoreLastLayout();
+        };
+    }
+
+    // ---------- espaces de travail (spec 15 § 6.3) ----------
+
+    /// <summary>Contenu des panneaux ancrés par <c>ContentId</c>, mémorisé à la construction : un espace qui omet un panneau ne le fait pas disparaître définitivement.</summary>
+    private readonly Dictionary<string, object> _panelContents = new();
+
+    private void RememberPanels()
+    {
+        foreach (var a in Dock.Layout.Descendents().OfType<LayoutAnchorable>())
+            if (!string.IsNullOrEmpty(a.ContentId) && a.Content != null) _panelContents[a.ContentId] = a.Content;
+    }
+
+    /// <summary>Disposition courante sérialisée par AvalonDock.</summary>
+    internal string CaptureLayout()
+    {
+        using var sw = new StringWriter();
+        new XmlLayoutSerializer(Dock).Serialize(sw);
+        return sw.ToString();
+    }
+
+    /// <summary>
+    /// Applique une disposition : seuls les panneaux connus (<c>ContentId</c> des panneaux ancrés) sont restaurés, les inconnus sont ignorés ;
+    /// les documents (folios) ne sont jamais créés ni fermés par un espace (ils sont rattachés depuis la liste des folios).
+    /// Échec : la disposition précédente est rétablie, un message est rendu.
+    /// </summary>
+    internal string? ApplyLayout(string xml)
+    {
+        RememberPanels();
+        var known = _panelContents;
+        var previous = CaptureLayout();
+        try { Deserialize(xml, known); }
+        catch (Exception ex)
+        {
+            try { Deserialize(previous, known); }
+            catch (Exception) { /* disposition précédente non rétablie : rien de plus à tenter */ }
+            return ex.Message;
+        }
+        ReattachFolios();
+        return null;
+    }
+
+    private void Deserialize(string xml, Dictionary<string, object> known)
+    {
+        var serializer = new XmlLayoutSerializer(Dock);
+        serializer.LayoutSerializationCallback += (_, e) =>
+        {
+            if (e.Model is LayoutAnchorable a && !string.IsNullOrEmpty(a.ContentId) && known.TryGetValue(a.ContentId, out var content)) e.Content = content;
+            else e.Cancel = true;   // document ou panneau inconnu : jamais restauré
+        };
+        using var sr = new StringReader(xml);
+        serializer.Deserialize(sr);
+    }
+
+    /// <summary>Garantit un onglet par folio après un changement de disposition.</summary>
+    private void ReattachFolios()
+    {
+        var layout = Dock.Layout;
+        var present = layout.Descendents().OfType<LayoutDocument>().Select(d => d.Content).ToHashSet();
+        var missing = _vm.Folios.Where(f => !present.Contains(f)).ToList();
+        if (missing.Count == 0) return;
+        var pane = layout.Descendents().OfType<LayoutDocumentPane>().FirstOrDefault();
+        if (pane == null)
+        {
+            pane = new LayoutDocumentPane();
+            layout.RootPanel.Children.Add(pane);
+        }
+        foreach (var f in missing) pane.Children.Add(new LayoutDocument { Content = f });
+        if (_vm.ActiveFolio != null) Dock.ActiveContent = _vm.ActiveFolio;
     }
 
     // ---------- menus et barre d'outils alimentés par le registre ----------
@@ -232,6 +312,7 @@ public partial class MainWindow : Window
     {
         base.OnClosing(e);
         if (!_vm.ConfirmDiscard()) { e.Cancel = true; return; }
+        _vm.SaveLastLayout();
         _vm.Shutdown();
     }
 }

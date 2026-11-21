@@ -15,9 +15,11 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Enregistrer sous | `file.save.as` | F-01 | partiel | dialogue WPF non exercé à l'écran ; `FileTests.SaveAs_then_open_in_a_new_session_round_trips_the_whole_document` |
 | Fermer le projet | `file.close` | F-01 | à faire | hors v1 |
 | Liste des projets récents | (hors registre ; `file.recent.list` non créé) | F-01 | partiel | liste des récents du menu Fichier et Jump List, sans commande au registre ; Jump List non exercée sous Windows ; `FileTests.Recent_projects_are_tracked_persisted_and_feed_the_jump_list`, `ThemeAndShortcutTests.AppSettings_recent_list_is_deduplicated_bounded_and_survives_corruption` |
-| Enregistrement automatique | `file.autosave.toggle` | F-01 | à faire | hors v1 : l'enregistrement automatique (copie de récupération) existe sans bascule ; `RecoveryTests` |
-| Sauvegarde de secours | `file.backup.create` | F-14 | à faire | hors v1 |
-| Restaurer une sauvegarde | `file.backup.restore` | F-14 | à faire | hors v1 |
+| Enregistrer une copie | `file.save.copy` | F-01 | partiel | sélecteur de fichier WPF non exercé à l'écran ; ne marque rien « enregistré » ; `SaveCopyTests.D1_copy_reads_back_equal_and_leaves_dirty_flags_journal_and_content_untouched`, `FileCommandsUiTests.Save_copy_writes_the_current_state_and_keeps_path_modified_state_and_lock` |
+| Enregistrement automatique | `file.autosave.toggle` | F-01 | partiel | bascule, intervalle (30 à 1 800 s, défaut 60 s) et réglage persistant dans `AppSettings` ; pas de case à cocher dans le menu (commande de bascule) ; `FileCommandsUiTests.D5_toggle_off_stops_writing_deletes_the_session_copy_and_persists_the_setting`, `RecoveryTests` |
+| Copies de récupération | `file.recovery.list` | F-01 | fait | toutes les copies listées : ouvrir, supprimer, plus tard ; `RecoveryListUiTests.D6_two_recoverable_copies_are_both_listed_and_later_deletes_nothing`, `RecoveryListUiTests.D6_opening_the_second_copy_loads_it_as_modified_under_its_original_path` |
+| Sauvegarde de secours | `file.backup.create` | F-14 | fait | `<nom>.backups` à côté du projet, rotation limitée au motif ; `BackupStoreTests.D3_twelve_backups_with_keep_ten_leave_ten_newest_and_touch_nothing_else`, `FileCommandsUiTests.Backup_create_writes_next_to_the_project_and_rotates_with_the_configured_count` |
+| Restaurer une sauvegarde | `file.backup.restore` | F-14 | fait | état courant sauvegardé d'abord (réversible), document « modifié », pile d'annulation vide ; `FileCommandsUiTests.D4_restore_saves_the_current_state_first_then_replaces_the_document_as_modified_with_an_empty_undo_stack`, `FileCommandsUiTests.D4_corrupted_backup_is_refused_and_leaves_document_and_backups_untouched` |
 | Exporter en PDF | `file.export.pdf` | F-14 | fait | `PdfExportTests.G6_three_folios_in_folio_size_give_three_pages_with_exact_media_boxes_and_no_image` ; `OutputUiTests.Acceptance_export_lists_edit_file_preview_skip_invalid_apply_undo_page_setup_pdf_dxf_and_print_preview` |
 | Exporter les données | `file.export.data` | F-14 | fait | `ListExportTests.G4_xlsx_round_trip_gives_zero_changes_for_every_nature_and_neutralizes_text` |
 | Importer des données | `file.import.data` | F-14 | fait | `ImportPlannerTests.G1_exact_messages_actions_and_field_changes` ; `ImportServiceTests.Invariant2_apply_is_one_undo_step_undo_restores_exactly_and_redo_replays` ; `TabularReaderHostileTests` (G3) |
@@ -240,7 +242,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Choisir le thème | `view.theme.toggle` (`env.theme.set`) | F-21 | partiel | clair / sombre / contraste élevé / système, par cycle (pas de sélecteur direct) ; chrome WPF non vérifié à l'écran ; Narrateur non exercé ; tests `ThemeTests` |
 | Choisir les unités | `env.units.set` | F-21 | à faire | hors v1 |
 | Choisir la norme de dessin | `env.standards.set` | F-21 | à faire | hors v1 |
-| Configurer l'enregistrement automatique | `env.autosave.config` | F-21 | à faire | hors v1 |
+| Configurer l'enregistrement automatique | `env.autosave.config` | F-21 | fait | formulaire générique (activé, intervalle borné, sauvegardes conservées) ; `FileCommandsUiTests.D5_config_clamps_interval_and_keep_and_rejects_non_numbers` |
 | Configurer les raccourcis | `env.shortcuts.config` | F-21 | partiel | éditeur de raccourcis, profils import/export ; fenêtre non exercée à l'écran ; `ThemeAndShortcutTests.Shortcut_override_is_persisted_reloaded_and_shown_as_typed`, `ThemeAndShortcutTests.Shortcut_profile_export_import_round_trip_ignores_unknown_commands_and_survives_garbage` |
 | Configurer les chemins | `env.paths.config` | F-21 | à faire | hors v1 |
 | Gérer les extensions | `env.plugins.manage` | F-21 | partiel | extensions déclaratives seulement (aucun code chargé) ; VerificationRevisionUiTests.Plugins_are_listed_pending_then_approved_by_hash_and_changed_ones_are_disabled |
@@ -253,8 +255,10 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Explorateur de données | `window.data.explorer` | F-20 | fait | listes, recherche, tri, double-clic, modification en masse avec aperçu ; ReportsUiTests.Bulk_edit_preview_apply_is_one_undo_step_and_reserved_fields_are_refused, ReportsUiTests.Bulk_edit_stale_plan_says_recalculate_and_changes_nothing |
 | Aller à un élément | `window.goto` | F-20 | fait | Ctrl+G ; ReportsUiTests.GoTo_resolves_folio_numbers_shows_a_list_and_centres_the_view |
 | Aller à l'élément lié | `window.goto.related` | F-20 | fait | Ctrl+Maj+G ; schéma ↔ bornier ↔ implantation ; `RelatedElementsTests`, `DailyCommandsUiTests.Cable_properties_form_and_goto_related` |
-| Enregistrer l'espace de travail | `window.workspace.save` | F-20 | à faire | hors v1 |
-| Charger un espace de travail | `window.workspace.load` | F-20 | à faire | hors v1 |
+| Enregistrer l'espace de travail | `window.workspace.save` | F-20 | partiel | disposition AvalonDock des panneaux seulement (ni barres d'outils ni raccourcis) ; rendu non vérifié à l'écran ; `FileCommandsUiTests.D7_workspace_saved_then_loaded_applies_the_same_layout_and_remembers_the_name`, `WorkspaceStoreTests` |
+| Charger un espace de travail | `window.workspace.load` | F-20 | partiel | fichier hostile refusé, panneaux inconnus ignorés, folios jamais touchés ; rendu non vérifié à l'écran ; `WorkspaceLayoutWindowTests.D7_layout_round_trips_ignores_unknown_panels_never_touches_folios_and_refuses_garbage`, `FileCommandsUiTests.Workspace_with_an_invalid_name_or_hostile_file_is_refused_and_the_layout_is_unchanged` |
+| Supprimer un espace de travail | `window.workspace.delete` | F-20 | fait | `FileCommandsUiTests.Workspace_overwrite_asks_for_confirmation_and_deleting_asks_too` |
+| Disposition par défaut | `window.workspace.reset` | F-20 | fait | `FileCommandsUiTests.D7_workspace_saved_then_loaded_applies_the_same_layout_and_remembers_the_name` |
 | Mosaïque des fenêtres | `window.tile` | F-17 | à faire | hors v1 |
 | Fenêtres en cascade | `window.cascade` | F-17 | à faire | hors v1 |
 | Fermer toutes les fenêtres | `window.close.all` | F-17 | à faire | hors v1 |

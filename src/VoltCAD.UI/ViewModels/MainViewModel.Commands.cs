@@ -318,10 +318,10 @@ public sealed partial class MainViewModel
         catch (Exception ex) { Log(Text.Get("mvm-commands.015") + ex.Message); }
     }
 
-    /// <summary>Écrit la copie de récupération si le projet est modifié (minuterie de 60 s).</summary>
+    /// <summary>Écrit la copie de récupération si le projet est modifié et l'enregistrement automatique activé (minuterie, 60 s par défaut).</summary>
     public void AutosaveNow()
     {
-        if (!IsModified) return;
+        if (!Settings.AutosaveEnabled || !IsModified) return;
         try { _autosave.Write(Doc, Revisions, _path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
     }
@@ -333,26 +333,18 @@ public sealed partial class MainViewModel
         if (_opt.LoadArticles) StartArticleCatalog();
         UpdateJumpList();
         if (argPath != null) { Open(argPath); return; }
-        var entry = _autosave.FindRecoverable().FirstOrDefault();
-        if (entry == null) return;
+        var entries = _autosave.FindRecoverable();
+        if (entries.Count == 0) return;
+        if (entries.Count > 1) { RecoveryList(entries); return; }   // liste de récupération : ouvrir, supprimer ou plus tard
+        var entry = entries[0];
         string src = entry.SourcePath;
         string what = src == "" ? Text.Get("mvm-commands.013") : Path.GetFileName(src);
         if (!Ui.AskYesNo(Text.Format("mvm-commands.012", what, entry.SavedUtc.ToLocalTime())))
         {
-            _autosave.Discard(src == "" ? null : src);
+            _autosave.DiscardEntry(entry);
             return;
         }
-        try
-        {
-            var file = ProjectStore.OpenProject(entry.AutosavePath);
-            var lk = src == "" ? null : ProjectFileLock.TryAcquire(src);
-            SetDocument(file.Document, lk == null ? null : src, lk, true, file.Revisions);
-            Log(Text.Get("mvm-commands.011"));
-        }
-        catch (Exception ex)
-        {
-            Ui.Warn(Text.Format("mvm-commands.010", ex.Message));
-        }
+        OpenRecovery(entry);
     }
 
     /// <summary>Simule un arrêt brutal (tests) : le système libère verrou et propriété des copies de récupération, rien n'est supprimé.</summary>
