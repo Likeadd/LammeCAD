@@ -164,6 +164,19 @@ public class LayerServiceTests
     }
 
     [Fact]
+    public void E8b_define_rename_define_accepts_the_original_name_again()
+    {
+        var t = new TestEnv();
+        var svc = new LayerService(t.Doc);
+        svc.Apply(svc.PlanDefine("A", true, false, null, ""), "x");
+        svc.Apply(svc.PlanRename("A", "B"), "x");
+        svc.Apply(svc.PlanDefine("A", true, false, null, ""), "x").Should().BeTrue();
+        Txt(t, "A");
+        svc.Apply(svc.PlanUpdate("A", false, null, null, false), "x").Should().BeTrue();
+        svc.Table.Get("A").Visible.Should().BeFalse();
+    }
+
+    [Fact]
     public void E10_drawing_tools_create_on_the_current_layer()
     {
         var t = new TestEnv();
@@ -199,14 +212,21 @@ public class LayerServiceTests
         {
             string n = names[rnd.Next(names.Length)], m = names[rnd.Next(names.Length)];
             var texts = t.Of<TextItem>().Select(x => x.Id).ToList();
-            var plan = rnd.Next(4) switch
+            int kind = rnd.Next(4);
+            var plan = kind switch
             {
                 0 => svc.PlanDefine(n, rnd.Next(2) == 0, false, null, ""),
                 1 => svc.PlanRename(n, m),
                 2 => svc.PlanDelete(n, m),
                 _ => svc.PlanAssign(texts.Where(_ => rnd.Next(2) == 0).ToList(), n),
             };
-            if (plan.IsRefused) { if (plan.Changes.Count != 0) return false; continue; }
+            if (plan.IsRefused)
+            {
+                if (plan.Changes.Count != 0) return false;
+                // oracle indépendant : un Define refusé = nom invalide ou calque déjà présent dans la table (jamais un refus à tort)
+                if (kind == 0 && LayerTable.CheckName(n) == null && !LayerTable.Build(t.Doc.Entities).Contains(n)) return false;
+                continue;
+            }
             if (svc.Apply(plan, "op")) steps++;
             var defs = t.Doc.All<LayerDefinition>().Select(d => d.Name.ToUpperInvariant()).ToList();
             if (defs.Distinct().Count() != defs.Count) return false;

@@ -35,7 +35,8 @@ public sealed partial class MainViewModel
     private void RunProject(Action a)
     {
         try { a(); }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or InvalidDataException or IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or InvalidDataException or IOException or UnauthorizedAccessException
+            or VoltCAD.Infrastructure.Persistence.ProjectCorruptedException or Microsoft.Data.Sqlite.SqliteException)
         {
             Log(ex.Message);
             Ui.Warn(ex.Message);

@@ -15,8 +15,27 @@ public sealed class Selection
     public int Count => _ids.Count;
     public bool Contains(EntityId id) => _ids.Contains(id);
 
-    public void Attach(ProjectDocument doc) => doc.Changed += (_, e) =>
+    private ProjectDocument? _doc;
+
+    /// <summary>Retire les entités d'un calque masqué ou verrouillé (spec P14 L4-e § 7.3 : non sélectionnables, quelle que soit la source).</summary>
+    private IEnumerable<EntityId> Pickable(IEnumerable<EntityId> ids)
     {
+        var list = ids.ToList();
+        if (_doc == null || list.Count == 0) return list;
+        var table = LayerTable.Build(_doc.Entities);
+        if (!table.HasEffect) return list;
+        return list.Where(i => _doc.Get(i) is not FolioEntity f || table.IsPickable(f)).ToList();
+    }
+
+    public void Attach(ProjectDocument doc)
+    {
+        _doc = doc;
+        doc.Changed += OnChanged;
+    }
+
+    private void OnChanged(object? sender, DocumentChangedEventArgs e)
+    {
+        var doc = _doc!;
         if (e.Kind == ChangeKind.Load) { Clear(); return; }
         bool changed = false;
         bool layerChanged = false;
@@ -33,11 +52,11 @@ public sealed class Selection
                 if (doc.Get(id) is FolioEntity f && !table.IsPickable(f)) changed |= _ids.Remove(id);
         }
         if (changed) Changed?.Invoke(this, EventArgs.Empty);
-    };
+    }
 
     public void Set(IEnumerable<EntityId> ids)
     {
-        var n = ids.ToHashSet();
+        var n = Pickable(ids).ToHashSet();
         if (n.SetEquals(_ids)) return;
         _ids.Clear();
         foreach (var i in n) _ids.Add(i);
@@ -47,13 +66,17 @@ public sealed class Selection
     public void Add(IEnumerable<EntityId> ids)
     {
         bool ch = false;
-        foreach (var i in ids) ch |= _ids.Add(i);
+        foreach (var i in Pickable(ids)) ch |= _ids.Add(i);
         if (ch) Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void Toggle(EntityId id)
     {
-        if (!_ids.Remove(id)) _ids.Add(id);
+        if (!_ids.Remove(id))
+        {
+            if (!Pickable(new[] { id }).Any()) return;
+            _ids.Add(id);
+        }
         Changed?.Invoke(this, EventArgs.Empty);
     }
 

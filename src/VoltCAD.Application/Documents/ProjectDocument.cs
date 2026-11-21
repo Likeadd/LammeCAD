@@ -94,6 +94,9 @@ public sealed class ProjectDocument
     /// références et règles de <see cref="Validate"/>) : sinon <see cref="InvalidDataException"/> nommant l'entité fautive,
     /// et le document est inchangé.
     /// </summary>
+    /// <summary>Plafond du nombre de définitions de cartouche (et de calques) d'un projet : borne le coût de validation d'un fichier hostile.</summary>
+    public const int MaxDefinitions = 1000;
+
     public void Load(IEnumerable<Entity> entities)
     {
         if (_active != null) throw new InvalidOperationException("transaction en cours");
@@ -126,13 +129,27 @@ public sealed class ProjectDocument
         }
         if (list.Count(e => e is ProjectInfo) > 1) throw new InvalidDataException("plusieurs ProjectInfo");
         if (list.Count(e => e is NetworkSettings) > 1) throw new InvalidDataException("plusieurs NetworkSettings");
+        var tbCount = list.Count(e => e is TitleBlockDefinition);
+        if (tbCount > MaxDefinitions) throw new InvalidDataException($"trop de définitions de cartouche : {tbCount} (maximum {MaxDefinitions})");
+        var layerCount = list.Count(e => e is LayerDefinition);
+        if (layerCount > MaxDefinitions) throw new InvalidDataException($"trop de définitions de calque : {layerCount} (maximum {MaxDefinitions})");
         foreach (var e in list)
         {
-            try { staged.ValidateCore(e); }
-            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+            try { staged.ValidateCore(e, whole: true); }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : {ex.Message}", ex);
             }
+        }
+        // unicité en O(n), après la validation entité par entité (aucun déréférencement d'une entité non validée)
+        var tbIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var layerNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var e in list)
+        {
+            if (e is TitleBlockDefinition tb && !tbIds.Add(tb.Template.Id))
+                throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : identifiant de cartouche déjà utilisé : {tb.Template.Id}");
+            if (e is LayerDefinition ld && !layerNames.Add(ld.Name))
+                throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : calque déjà défini : {ld.Name}");
         }
     }
 
@@ -290,13 +307,24 @@ public sealed class ProjectDocument
         if (before is FolioEntity b && e is FolioEntity nf && b.FolioId != nf.FolioId)
             throw new InvalidOperationException("le folio d'une entité ne peut pas changer (supprimer puis recréer)");
         // calques (P14 L4-e) : un nom non conforme déjà présent (fichier) est toléré au chargement, jamais créé ni renommé par l'édition
-        if (e is LayerDefinition ld && (before is not LayerDefinition lb || lb.Name != ld.Name) && LayerTable.CheckName(ld.Name ?? "") is { } badName)
+        // (un nom déjà porté par une entité du document, ex. lu d'un fichier, reste gérable : masquer, verrouiller, colorer)
+        if (e is LayerDefinition ld && (before is not LayerDefinition lb || lb.Name != ld.Name) && LayerTable.CheckName(ld.Name ?? "") is { } badName && !LayerNameInUse(ld.Name))
             throw new ArgumentException(badName);
-        ValidateCore(e);
+        if (before == null && e is TitleBlockDefinition && _store.Values.Count(v => v is TitleBlockDefinition) >= MaxDefinitions)
+            throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de cartouche");
+        if (before == null && e is LayerDefinition && _store.Values.Count(v => v is LayerDefinition) >= MaxDefinitions)
+            throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de calque");
+        ValidateCore(e, whole: false);
     }
 
     /// <summary>Règles propres à l'entité et à ses références, partagées par l'édition et le chargement. Toute valeur réelle doit être finie.</summary>
-    private void ValidateCore(Entity e)
+    private bool LayerNameInUse(string? name) =>
+        name != null && _store.Values.Any(v => (v is FolioEntity f && string.Equals(f.Layer, name, StringComparison.OrdinalIgnoreCase))
+            || (v is LayerDefinition d && string.Equals(d.Name, name, StringComparison.OrdinalIgnoreCase)));
+
+    /// <param name="e">Entité à valider.</param>
+    /// <param name="whole">Chargement complet : l'unicité des définitions est vérifiée en O(n) par <see cref="ValidateWhole"/>, pas ici.</param>
+    private void ValidateCore(Entity e, bool whole)
     {
         if (e is FolioEntity fe)
         {
@@ -361,13 +389,13 @@ public sealed class ProjectDocument
                 if (tb.Template == null) throw new ArgumentException("gabarit de cartouche nul");
                 if (tb.Name == null || tb.Name.Length > 128 || tb.Name.Any(char.IsControl)) throw new ArgumentException("nom de cartouche : 128 caractères au plus, sans caractère de contrôle");
                 if (TitleBlocks.Validate(tb.Template) is { Count: > 0 } bad) throw new ArgumentException("cartouche invalide : " + bad[0]);
-                if (_store.Values.Any(v => v is TitleBlockDefinition o && o.Id != tb.Id && o.Template.Id.Equals(tb.Template.Id, StringComparison.OrdinalIgnoreCase)))
+                if (!whole && _store.Values.Any(v => v is TitleBlockDefinition { Template.Id: { } oid } o && o.Id != tb.Id && oid.Equals(tb.Template.Id, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException($"identifiant de cartouche déjà utilisé : {tb.Template.Id}");
                 break;
             case LayerDefinition ld:
                 if (ld.Name == null || ld.Name.Length > 4096) throw new ArgumentException("nom de calque nul ou trop long");
                 if (ld.Description == null || ld.Description.Length > 4096) throw new ArgumentException("description de calque nulle ou trop longue");
-                if (_store.Values.Any(v => v is LayerDefinition o && o.Id != ld.Id && string.Equals(o.Name, ld.Name, StringComparison.OrdinalIgnoreCase)))
+                if (!whole && _store.Values.Any(v => v is LayerDefinition o && o.Id != ld.Id && string.Equals(o.Name, ld.Name, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException($"calque déjà défini : {ld.Name}");
                 break;
             default:

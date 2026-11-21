@@ -29,10 +29,19 @@ public static class LayerPlans
         new(new ValueList<LayerChange>(changes), ValueList<string>.Empty, new ValueList<string>(notes));
 
     /// <summary>Identifiant déterministe de la définition d'un calque (plans purs : aucun GUID aléatoire).</summary>
-    private static EntityId DefinitionId(string name)
+    /// <summary>
+    /// Fonction pure de <paramref name="all"/> : le sel augmente tant que l'identifiant est pris (un calque renommé garde l'identifiant
+    /// dérivé de son ancien nom, qui ne doit pas empêcher de redéfinir ce nom).
+    /// </summary>
+    private static EntityId DefinitionId(IReadOnlyList<Entity> all, string name)
     {
-        var h = SHA256.HashData(Encoding.UTF8.GetBytes("layer:" + name.ToUpperInvariant()));
-        return new EntityId(new Guid(h.AsSpan(0, 16)));
+        var used = all.Select(e => e.Id).ToHashSet();
+        for (int salt = 0; ; salt++)
+        {
+            var h = SHA256.HashData(Encoding.UTF8.GetBytes("layer:" + name.ToUpperInvariant() + (salt == 0 ? "" : ":" + salt)));
+            var id = new EntityId(new Guid(h.AsSpan(0, 16)));
+            if (!used.Contains(id)) return id;
+        }
     }
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
@@ -52,8 +61,7 @@ public static class LayerPlans
         if (all.OfType<LayerDefinition>().Count() >= LayerTable.MaxLayers) return Refuse($"plus de {LayerTable.MaxLayers} calques");
         // un nom déjà utilisé par des entités garde l'orthographe des entités
         var canonical = t.Contains(name) ? t.Get(name).Name : name;
-        var def = new LayerDefinition { Id = DefinitionId(canonical), Name = canonical, Visible = visible, Locked = locked, Color = color, Description = description };
-        if (all.Any(e => e.Id == def.Id)) return Refuse($"le calque « {name} » existe déjà");
+        var def = new LayerDefinition { Id = DefinitionId(all, canonical), Name = canonical, Visible = visible, Locked = locked, Color = color, Description = description };
         return Ok(new List<LayerChange> { new(def.Id, null, def) });
     }
 
@@ -73,8 +81,7 @@ public static class LayerPlans
             return after == d ? Ok(new List<LayerChange>()) : Ok(new List<LayerChange> { new(d.Id, d, after) });
         }
         if (nv == s.Visible && nl == s.Locked && nc == s.Color) return Ok(new List<LayerChange>());
-        var def = new LayerDefinition { Id = DefinitionId(s.Name), Name = s.Name, Visible = nv, Locked = nl, Color = nc };
-        if (all.Any(e => e.Id == def.Id)) return Refuse($"le calque « {name} » est incohérent");
+        var def = new LayerDefinition { Id = DefinitionId(all, s.Name), Name = s.Name, Visible = nv, Locked = nl, Color = nc };
         return Ok(new List<LayerChange> { new(def.Id, null, def) });
     }
 
@@ -90,7 +97,7 @@ public static class LayerPlans
         if (!Same(from, to) && t.Contains(to)) return Refuse($"le calque « {to} » existe déjà (pas de fusion silencieuse)");
         var changes = new List<LayerChange>();
         foreach (var d in all.OfType<LayerDefinition>().Where(d => Same(d.Name ?? "", from)))
-            changes.Add(new LayerChange(d.Id, d, d with { Name = to }));
+            if (d.Name != to) changes.Add(new LayerChange(d.Id, d, d with { Name = to }));
         var moved = 0;
         foreach (var e in all.OfType<FolioEntity>().Where(e => Same(e.Layer, from)))
         {
@@ -111,6 +118,7 @@ public static class LayerPlans
         if (GeneratedContent.IsGenerated(new TextItem { Id = default, FolioId = default, Layer = name })) return Refuse("un calque de contenu généré ne se supprime pas");
         if (moveTo == null || !t.Contains(moveTo)) return Refuse($"calque de réaffectation inconnu : « {moveTo} »");
         if (Same(name, moveTo)) return Refuse("le calque de réaffectation doit être différent");
+        if (LayerTable.IsReserved(moveTo)) return Refuse($"« {moveTo} » est un calque réservé (système ou contenu généré) : choisissez un autre calque de réaffectation");
         var target = t.Get(moveTo).Name;
         var changes = new List<LayerChange>();
         foreach (var d in all.OfType<LayerDefinition>().Where(d => Same(d.Name ?? "", name)))
@@ -152,6 +160,7 @@ public static class LayerPlans
         var t = LayerTable.Build(all);
         if (name == null || !t.Contains(name)) return Refuse($"calque inconnu : « {name} »");
         var target = t.Get(name).Name;
+        if (LayerTable.IsReserved(target)) return Refuse($"« {target} » est un calque réservé (système ou contenu généré) : il ne peut pas être le calque courant");
         if (t.Current == target) return Ok(new List<LayerChange>());
         if (CurrentChange(all, target) is not { } ch) return Refuse("le document ne contient pas de ProjectInfo");
         return Ok(new List<LayerChange> { ch });

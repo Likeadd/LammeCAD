@@ -190,4 +190,42 @@ public class LayerPlanTests
         LayerPlans.Rename(all, "A", "B"); LayerPlans.Delete(all, "A");
         all.Should().Equal(snapshot);
     }
+
+    [Theory]
+    [InlineData("gen.report.bom")]
+    [InlineData("VC_DXF")]
+    [InlineData("vc_x")]
+    public void Delete_refuses_generated_or_system_target(string target)
+    {
+        var all = new Entity[] { Info, T("Notes"), T(target) };
+        var p = LayerPlans.Delete(all, "Notes", target);
+        p.IsRefused.Should().BeTrue(); p.Changes.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("gen.terminal.x")]
+    [InlineData("VC_X")]
+    public void SetCurrent_refuses_reserved_prefixes(string name)
+    {
+        var p = LayerPlans.SetCurrent(new Entity[] { Info, T(name) }, name);
+        p.IsRefused.Should().BeTrue(); p.Changes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Define_Rename_Define_with_the_original_name_works_and_can_be_hidden()
+    {
+        var all = new List<Entity> { Info };
+        all = Apply(all, LayerPlans.Define(all, "A", true, false, null, ""));
+        all = Apply(all, LayerPlans.Rename(all, "A", "B"));
+        var again = LayerPlans.Define(all, "A", true, false, null, "");
+        again.IsRefused.Should().BeFalse();
+        all = Apply(all, again);
+        all.OfType<LayerDefinition>().Select(d => d.Id).Distinct().Should().HaveCount(2);
+        // calque implicite « A » (entité) après renommage : masquable
+        var all2 = new List<Entity> { Info, D("A") };
+        all2 = Apply(all2, LayerPlans.Rename(all2, "A", "B"));
+        all2.Add(T("A"));
+        var hide = LayerPlans.Update(all2, "A", false, null, null, false);
+        hide.IsRefused.Should().BeFalse(); hide.Changes.Should().ContainSingle();
+    }
 }

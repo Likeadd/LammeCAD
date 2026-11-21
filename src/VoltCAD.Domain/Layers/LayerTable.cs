@@ -82,6 +82,11 @@ public sealed class LayerTable
     /// <summary>Vrai si au moins un calque est masqué, verrouillé ou coloré (sinon le rendu et le pointage restent strictement identiques à P13).</summary>
     public bool HasEffect => _all.Any(s => !s.Visible || s.Locked || s.Color != null);
 
+    /// <summary>Calque système (<c>VC_*</c>, insensible à la casse) ou de contenu généré (<c>gen.*</c>) : aucun contenu utilisateur ne doit y être placé.</summary>
+    public static bool IsReserved(string? name) =>
+        name != null && (name.StartsWith(ReservedPrefix, StringComparison.OrdinalIgnoreCase)
+            || name.StartsWith(VoltCAD.Domain.Reports.GeneratedContent.LayerPrefix, StringComparison.Ordinal));
+
     /// <summary>Motif de refus d'un nom de calque (saisie), ou nul s'il est valide.</summary>
     public static string? CheckName(string name)
     {

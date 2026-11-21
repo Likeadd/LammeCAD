@@ -123,7 +123,7 @@ public sealed partial class MainViewModel
         {
             var name = PickedLayerOrAsk("layer.delete");
             if (string.IsNullOrEmpty(name)) return;
-            var others = LayerTable.Build(Doc.Entities).All.Select(s => s.Name).Where(n => !string.Equals(n, name, StringComparison.OrdinalIgnoreCase)).ToList();
+            var others = LayerTable.Build(Doc.Entities).All.Select(s => s.Name).Where(n => !string.Equals(n, name, StringComparison.OrdinalIgnoreCase) && !LayerTable.IsReserved(n)).ToList();
             string target = LayerTable.Default;
             var fields = new List<FormField> { new(Text.Get("p14.l4e.prompt.moveto"), () => target, v => target = v, others) };
             if (!Ui.EditForm(Text.Get("cmd.layer.delete"), fields, () => others.Contains(target) ? null : Text.Get("p14.l4e.prompt.unknown"))) return;

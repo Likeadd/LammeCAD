@@ -97,4 +97,24 @@ public class TitleBlockRenderTests
         for (int x = 470; x < 830; x++) for (int y = 528; y < 584; y++) if (a.GetPixel(x, y) != b.GetPixel(x, y)) diff++;
         diff.Should().Be(0);
     }
+
+    [Fact]
+    public void B7_legacy_project_renders_byte_for_byte_like_the_image_produced_before_L4b()
+    {
+        // image de référence produite sur le commit qui précède L4-b (f46688b), projet P13 : un folio, cartouche standard, grille masquée
+        var d = new DirectoryInfo(AppContext.BaseDirectory);
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "VoltCAD.slnx"))) d = d.Parent;
+        var refPath = Path.Combine(d!.FullName, "tests", "VoltCAD.Rendering.Tests", "references", "titleblock-standard-p13.png");
+        File.Exists(refPath).Should().BeTrue();
+        var legacyF = new EntityId(new Guid("22222222-2222-2222-2222-222222222222"));
+        using var now = Render(new Entity[]
+        {
+            new ProjectInfo { Id = new EntityId(new Guid("11111111-1111-1111-1111-111111111111")), Name = "Projet" },
+            new Folio { Id = legacyF, Name = "Folio 1" },
+        }, legacyF, "p14-b7-vs-reference");
+        using var reference = SKBitmap.Decode(File.ReadAllBytes(refPath));
+        now.Width.Should().Be(reference.Width);
+        now.Height.Should().Be(reference.Height);
+        Same(now, reference).Should().BeTrue("le rendu d'un projet P13 doit rester identique octet pour octet");
+    }
 }

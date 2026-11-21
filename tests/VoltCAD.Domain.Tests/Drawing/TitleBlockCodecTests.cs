@@ -102,7 +102,7 @@ public class TitleBlockCodecTests
     }
 
     [Fact]
-    public void B3_exactly_256_KiB_envelope_limit()
+    public void B3_more_than_256_KiB_is_refused()
     {
         TitleBlocks.TryDecode(new byte[TitleBlocks.MaxBytes + 1]).Error.Should().Contain("volumineux");
     }
@@ -112,7 +112,7 @@ public class TitleBlockCodecTests
     {
         var good = TitleBlocks.Encode(Ok);
         var rng = new Random(12345);
-        int accepted = 0;
+        int accepted = 0, refused = 0;
         for (int i = 0; i < 10_000; i++)
         {
             var m = (byte[])good.Clone();
@@ -120,9 +120,11 @@ public class TitleBlockCodecTests
             for (int k = 0; k < n; k++) m[rng.Next(m.Length)] = (byte)rng.Next(256);
             var r = TitleBlocks.TryDecode(m);
             if (r.IsOk) { accepted++; TitleBlocks.Validate(r.Value!).Should().BeEmpty(); }
-            else r.Error.Should().NotBeNullOrEmpty();
+            else { refused++; r.Error.Should().NotBeNullOrEmpty(); }
         }
-        accepted.Should().BeGreaterThanOrEqualTo(0);
+        (accepted + refused).Should().Be(10_000);
+        refused.Should().BeGreaterThan(0);
+        TitleBlocks.TryDecode(good).IsOk.Should().BeTrue();
     }
 
     [Fact]

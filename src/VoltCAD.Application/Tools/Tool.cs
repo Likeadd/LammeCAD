@@ -55,7 +55,7 @@ public sealed class ToolContext
     public void Invalidate() => Invalidated?.Invoke();
 
     /// <summary>Calque courant (<c>ProjectInfo.Settings["layers.current"]</c>, défaut « 0 ») : les outils de dessin y créent leurs entités (P14 L4-e).</summary>
-    public string CurrentLayer => Doc.Info is { } i && i.Settings.TryGetValue(VoltCAD.Domain.Layers.LayerTable.CurrentKey, out var l) && !string.IsNullOrEmpty(l) ? l : VoltCAD.Domain.Layers.LayerTable.Default;
+    public string CurrentLayer => Doc.Info is { } i && i.Settings.TryGetValue(VoltCAD.Domain.Layers.LayerTable.CurrentKey, out var l) && !string.IsNullOrEmpty(l) && !VoltCAD.Domain.Layers.LayerTable.IsReserved(l) ? l : VoltCAD.Domain.Layers.LayerTable.Default;
 
     public int NextZ() => Doc.EntitiesOf(FolioId).Select(e => e.ZOrder).DefaultIfEmpty(0).Max() + 1;
 }
