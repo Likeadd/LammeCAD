@@ -20,9 +20,12 @@ public sealed class PasteTool : Tool
     private bool _mirror, _hasPos;
     private Point2 _pos;
 
-    public PasteTool(ToolContext c, ClipboardService service, ClipboardFragment fragment, Action<PasteResult>? done = null) : base(c)
+    private readonly string? _transactionName;
+
+    // transactionName : nom de la transaction (nul : « Coller ») ; l'insertion d'un bloc y met « Insérer le bloc « nom » ».
+    public PasteTool(ToolContext c, ClipboardService service, ClipboardFragment fragment, Action<PasteResult>? done = null, string? transactionName = null) : base(c)
     {
-        _svc = service; _fragment = fragment; _done = done;
+        _svc = service; _fragment = fragment; _done = done; _transactionName = transactionName;
     }
 
     public override string Id => "paste";
@@ -47,7 +50,7 @@ public sealed class PasteTool : Tool
     {
         if (Completed) return;
         PointerMove(p);
-        var r = _svc.Paste(_fragment, C.FolioId, Offset, _quarter, _mirror);
+        var r = _svc.Paste(_fragment, C.FolioId, Offset, _quarter, _mirror, _transactionName);
         Result = r;
         if (r.Ok) C.Selection.Set(r.Pasted);
         Completed = true;

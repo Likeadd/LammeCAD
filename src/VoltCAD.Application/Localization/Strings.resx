@@ -1592,4 +1592,43 @@ Les retirer ?</value></data>
   <data name="p14.ws.delete.confirm" xml:space="preserve"><value>Supprimer l'espace de travail « {0} » ?</value></data>
   <data name="p14.ws.deleted" xml:space="preserve"><value>Espace de travail supprimé : {0}</value></data>
   <data name="p14.ws.reset" xml:space="preserve"><value>Disposition par défaut rétablie.</value></data>
+  <data name="cmd.block.create" xml:space="preserve"><value>Créer un bloc</value></data>
+  <data name="cmd.block.insert" xml:space="preserve"><value>Insérer un bloc</value></data>
+  <data name="cmd.block.library" xml:space="preserve"><value>Bibliothèque de blocs</value></data>
+  <data name="p14.l4c.tx.insert" xml:space="preserve"><value>Insérer le bloc « {0} »</value></data>
+  <data name="p14.l4c.header.invalid" xml:space="preserve"><value>Bloc refusé : {0}</value></data>
+  <data name="p14.l4c.toolarge" xml:space="preserve"><value>Bloc trop volumineux pour un fichier de bloc.</value></data>
+  <data name="p14.l4c.filter" xml:space="preserve"><value>Blocs VoltCAD (*.vblock)|*.vblock</value></data>
+  <data name="p14.l4c.store.exists" xml:space="preserve"><value>Un bloc nommé « {0} » existe déjà.</value></data>
+  <data name="p14.l4c.store.unknown" xml:space="preserve"><value>Bloc introuvable : « {0} ».</value></data>
+  <data name="p14.l4c.store.io" xml:space="preserve"><value>Fichier de bloc inaccessible : {0}</value></data>
+  <data name="p14.l4c.store.toobig" xml:space="preserve"><value>Fichier de bloc trop volumineux ({0} octets, maximum {1}).</value></data>
+  <data name="p14.l4c.store.badpath" xml:space="preserve"><value>Nom de fichier refusé : {0}</value></data>
+  <data name="p14.l4c.store.log.unreadable" xml:space="preserve"><value>Fichier de bloc ignoré : {0} ({1})</value></data>
+  <data name="p14.l4c.store.log.duplicate" xml:space="preserve"><value>Fichier de bloc en double ignoré : {0} (même nom que {1})</value></data>
+  <data name="p14.l4c.store.log.capped" xml:space="preserve"><value>Bibliothèque de blocs limitée à {0} fichiers : les suivants sont ignorés.</value></data>
+  <data name="p14.l4c.create.name" xml:space="preserve"><value>Nom du bloc</value></data>
+  <data name="p14.l4c.create.category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="p14.l4c.create.description" xml:space="preserve"><value>Description</value></data>
+  <data name="p14.l4c.create.replace" xml:space="preserve"><value>Un bloc « {0} » existe déjà : le remplacer ?</value></data>
+  <data name="p14.l4c.create.done" xml:space="preserve"><value>Bloc « {0} » enregistré dans la bibliothèque ({1} élément(s)).</value></data>
+  <data name="p14.l4c.create.lostlinks" xml:space="preserve"><value>{0} lien(s) logique(s) non enregistré(s) dans le bloc (bornes, câbles, automates).</value></data>
+  <data name="p14.l4c.insert.hint" xml:space="preserve"><value>Bloc « {0} » : cliquer pour placer (R : pivoter, M : miroir, Échap : annuler).</value></data>
+  <data name="p14.l4c.library.rename.title" xml:space="preserve"><value>Renommer le bloc</value></data>
+  <data name="p14.l4c.library.rename.label" xml:space="preserve"><value>Nouveau nom</value></data>
+  <data name="p14.l4c.library.renamed" xml:space="preserve"><value>Bloc renommé : « {0} » → « {1} ».</value></data>
+  <data name="p14.l4c.library.delete.confirm" xml:space="preserve"><value>Supprimer le bloc « {0} » de la bibliothèque ? Cette action est définitive.</value></data>
+  <data name="p14.l4c.library.deleted" xml:space="preserve"><value>Bloc supprimé : « {0} ».</value></data>
+  <data name="p14.l4c.library.import.title" xml:space="preserve"><value>Importer un bloc</value></data>
+  <data name="p14.l4c.library.import.refused" xml:space="preserve"><value>Import refusé : {0}</value></data>
+  <data name="p14.l4c.library.imported" xml:space="preserve"><value>Bloc importé : « {0} ».</value></data>
+  <data name="p14.l4c.library.export.title" xml:space="preserve"><value>Exporter un bloc</value></data>
+  <data name="p14.l4c.library.exported" xml:space="preserve"><value>Bloc « {0} » exporté : {1}</value></data>
+  <data name="p14.l4c.window.rename" xml:space="preserve"><value>Renommer…</value></data>
+  <data name="p14.l4c.window.delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="p14.l4c.window.import" xml:space="preserve"><value>Importer…</value></data>
+  <data name="p14.l4c.window.export" xml:space="preserve"><value>Exporter…</value></data>
+  <data name="p14.l4c.window.empty" xml:space="preserve"><value>La bibliothèque est vide : sélectionnez des éléments puis « Créer un bloc ».</value></data>
+  <data name="p14.l4c.window.info" xml:space="preserve"><value>{0}&#13;&#10;{1} élément(s) · créé le {2}</value></data>
+  <data name="p14.l4c.window.nopreview" xml:space="preserve"><value>Aperçu indisponible.</value></data>
 </root>

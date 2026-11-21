@@ -134,7 +134,7 @@ public sealed class Rig : IDisposable
         {
             SettingsDirectory = Settings, UiSettingsDirectory = UiDir, AutosaveDirectory = Autosave, LibraryDirectory = Path.Combine(Root, "lib"),
             Ui = ui ?? new FakeUi(), AutosaveTimer = false, LoadLibrary = false, LoadArticles = false, ArticleAssetsDirectory = Path.Combine(Root, "assets-articles"), CrossRefDebounce = TimeSpan.Zero,
-            Clipboard = clipboard ?? new FakeClipboard(),
+            Clipboard = clipboard ?? new FakeClipboard(), BlocksDirectory = Path.Combine(Root, "blocks"),
         });
         _vms.Add(vm);
         return vm;

@@ -81,8 +81,9 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Importer un cartouche | `titleblock.import` | F-14 | fait | `TitleBlockCommandsUiTests.Import_of_hostile_files_is_refused_with_a_message_and_no_change` ; `TitleBlockCodecTests.B4_ten_thousand_mutations_never_throw` |
 | Exporter le cartouche | `titleblock.export` | F-14 | fait | `TitleBlockCommandsUiTests.Import_assign_variables_export_delete_cycle_through_commands` ; `TitleBlockCodecTests.B8_export_then_import_is_equal` |
 | Supprimer un cartouche du projet | `titleblock.delete` | F-14 | fait | `TitleBlockServiceTests.B5_delete_referenced_definition_is_refused_listing_folios` |
-| Créer un bloc | `block.create` | F-13 | à faire | hors v1 |
-| Insérer un bloc | `block.insert` | F-13 | à faire | hors v1 |
+| Créer un bloc | `block.create` | F-13 | fait | bloc = fragment ADR-0016 de la sélection dans la bibliothèque utilisateur (`.vblock`), liens logiques perdus comptés ; `BlockServiceTests.C4_block_with_a_terminal_linked_symbol_is_created_with_counted_lost_links_and_insertion_adds_no_terminal_level` ; `BlockCommandsUiTests.Create_writes_a_vblock_without_touching_the_project_and_lists_it_in_the_library` |
+| Insérer un bloc | `block.insert` | F-13 | partiel | outil de collage (fantôme, R, M), 1 clic = 1 transaction, repérage I3 ; sans nom, fenêtre de bibliothèque avec aperçu Skia (fenêtre WPF non affichée en test) ; `BlockServiceTests.C3_inserting_twice_gives_K2_then_K3_with_no_duplicated_tag` ; `BlockCommandsUiTests.Insert_uses_the_paste_tool_one_click_one_undo_step_named_after_the_block` |
+| Bibliothèque de blocs (renommer, supprimer, importer, exporter) | `block.library` | F-13 | fait | `BlockLibraryStoreTests.C6_two_files_with_the_same_name_list_only_one_and_journal_the_other` ; `BlockLibraryStoreTests.C7_interrupted_write_keeps_the_old_file_and_leaves_no_temporary_file` ; `BlockCodecTests.C5_ten_thousand_byte_mutations_never_throw` ; `BlockCommandsUiTests.Library_renames_deletes_imports_and_exports_with_refusals_as_warnings` |
 | Enregistrer une macro | `macro.record` | F-13 | à faire | hors v1 |
 | Exécuter une macro | `macro.run` | F-13 | à faire | hors v1 |
 

@@ -53,6 +53,8 @@ public sealed record MainViewModelOptions
     public Func<SystemThemeInfo>? SystemTheme { get; init; }
     /// <summary>Presse-papiers (nul : presse-papiers Windows ; doublure dans les tests).</summary>
     public VoltCAD.Application.Clipboard.IClipboardPort? Clipboard { get; init; }
+    /// <summary>Bibliothèque de blocs (nul : %APPDATA%\VoltCAD\blocks ; dossier temporaire dans les tests).</summary>
+    public string? BlocksDirectory { get; init; }
 }
 
 /// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers, anomalies.</summary>
@@ -113,6 +115,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterProjectCommands();
         RegisterTitleBlockCommands();
         RegisterFileCommands();
+        RegisterBlockCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
