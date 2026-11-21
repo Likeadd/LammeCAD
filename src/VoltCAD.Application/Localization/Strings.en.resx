@@ -1244,6 +1244,7 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="p12.l2.break.nowire" xml:space="preserve"><value>Click a wire to break it (Shift+click: with a gap).</value></data>
   <data name="p12.l2.break.done" xml:space="preserve"><value>Wire broken in two (same potential).</value></data>
   <data name="p12.l2.break.donegap" xml:space="preserve"><value>Wire broken with a gap: two potentials, the second part is no longer numbered.</value></data>
+  <data name="p12.l2.break.contact" xml:space="preserve"><value>Break refused: the break point (or the end created by the gap) lies on a pin or another wire that was not connected to this wire; the break would create a connection.</value></data>
   <data name="p12.l2.break.core" xml:space="preserve"><value>{0} cable core(s) remain assigned to the first part of the wire.</value></data>
   <data name="p12.l2.color.label" xml:space="preserve"><value>IEC 60757 colour (empty = remove):</value></data>
   <data name="p12.l2.color.scope" xml:space="preserve"><value>Scope:</value></data>

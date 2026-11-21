@@ -161,15 +161,18 @@ public sealed class ClipboardService
         var rewrite = new Dictionary<EntityId, Entity>();
         var conflicts = new List<(string Old, string Temp, List<EntityId> Symbols, EntityId Key)>();
         int n = 0;
-        foreach (var d in pastedModel.Devices.Where(d => d.Tag.Length > 0 && used.Contains(d.Tag)))
+        // un repère collé conservé occupe sa place : un second équipement du fragment au même repère est en conflit
+        foreach (var d in pastedModel.Devices.Where(d => d.Tag.Length > 0))
         {
+            if (used.Add(d.Tag)) continue;
             var temp = Placeholder + (n++).ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (d.Component is { } c) rewrite[c.Id] = c with { Tag = temp, Attributes = c.Attributes.Without(TagEngine.LockedAttribute) };
             foreach (var m in d.Members) rewrite[m.Symbol.Id] = m.Symbol with { Tag = temp, Attributes = m.Symbol.Attributes.Without(TagEngine.LockedAttribute) };
             conflicts.Add((d.Tag, temp, d.Members.Select(m => m.Symbol.Id).ToList(), d.Component?.Id ?? d.Members[0].Symbol.Id));
         }
-        foreach (var c in pastedModel.UnusedComponents.Where(c => used.Contains(c.Tag.Trim())))
+        foreach (var c in pastedModel.UnusedComponents.Where(c => c.Tag.Trim().Length > 0))
         {
+            if (used.Add(c.Tag.Trim())) continue;
             var temp = Placeholder + (n++).ToString(System.Globalization.CultureInfo.InvariantCulture);
             rewrite[c.Id] = c with { Tag = temp, Attributes = c.Attributes.Without(TagEngine.LockedAttribute) };
             conflicts.Add((c.Tag.Trim(), temp, new List<EntityId>(), c.Id));

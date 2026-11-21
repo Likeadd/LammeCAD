@@ -118,6 +118,7 @@ public static class ClipboardCodec
         {
             if (e is not Component c) return Fail($"type non autorisé parmi les composants : {e?.GetType().Name ?? "nul"}");
             if (!ids.Add(c.Id)) return Fail($"identifiant en double : {c.Id}");
+            if (Fields(c) is { } f) return Fail(f);
             comps.Add(c);
         }
         var compIds = comps.Select(c => c.Id).ToHashSet();
@@ -127,12 +128,34 @@ public static class ClipboardCodec
             if (e is not (GraphicShape or TextItem or SymbolInstance or Wire)) return Fail($"type non autorisé : {e?.GetType().Name ?? "nul"}");
             if (GeneratedContent.IsGenerated(e)) return Fail("contenu généré non autorisé");
             if (!ids.Add(e.Id)) return Fail($"identifiant en double : {e.Id}");
+            if (Fields(e) is { } f) return Fail(f);
             if (Geometry((FolioEntity)e) is { } g) return Fail(g);
             var fe = (FolioEntity)e;
             if (fe is SymbolInstance { ComponentId: { } cid } s && !compIds.Contains(cid)) fe = s with { ComponentId = null };
             items.Add(fe);
         }
         return Result<ClipboardFragment, string>.Ok(new ClipboardFragment(version, items.ToValueList(), comps.ToValueList(), p.Anchor, p.SourceGridSpacing, p.SourceProject) { Token = token });
+    }
+
+    /// <summary>Marqueur réservé aux repères provisoires du collage (U+2060) : interdit dans un repère venu du presse-papiers.</summary>
+    public const char ReservedTagChar = '⁠';
+
+    /// <summary>Champs obligatoires non nuls ; repère sans <see cref="ReservedTagChar"/>.</summary>
+    private static string? Fields(Entity e)
+    {
+        string? missing = e switch
+        {
+            Component c => c.Tag == null ? "Tag" : c.FunctionCode == null ? "FunctionCode" : null,
+            SymbolInstance s => s.SymbolKey == null ? "SymbolKey" : s.Tag == null ? "Tag" : null,
+            TextItem t => t.Text == null ? "Text" : null,
+            Wire w => w.Color == null ? "Color" : null,
+            GraphicShape g => g.Stroke == null ? "Stroke" : null,
+            _ => null,
+        };
+        if (missing == null && e is FolioEntity { Layer: null }) missing = "Layer";
+        if (missing != null) return $"champ obligatoire nul : {missing} ({e.Id})";
+        string? tag = e switch { Component c => c.Tag, SymbolInstance s => s.Tag, _ => null };
+        return tag != null && tag.Contains(ReservedTagChar) ? $"repère contenant un caractère réservé (U+2060) : {e.Id}" : null;
     }
 
     private static bool Coord(Point2 p) => Coord(p.X) && Coord(p.Y);

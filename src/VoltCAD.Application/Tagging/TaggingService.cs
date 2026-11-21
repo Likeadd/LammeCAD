@@ -14,6 +14,9 @@ namespace VoltCAD.Application.Tagging;
 /// </summary>
 public sealed class TaggingService
 {
+    /// <summary>Longueur maximale d'un repère saisi (<see cref="AssignToComponent"/>), alignée sur le repère manuel de fil.</summary>
+    public const int MaxTagLength = ManualWireNumber.MaxLength;
+
     private readonly ProjectDocument _doc;
     private readonly ISymbolCatalog _catalog;
     private readonly PotentialService? _potentials;
@@ -96,18 +99,27 @@ public sealed class TaggingService
         ids.Select(i => m.Devices.FirstOrDefault(d => d.Id == i) ?? m.DeviceOf(i)).Where(d => d != null).Select(d => d!).Distinct();
 
     /// <summary>
-    /// Rattache les symboles (équipements) au composant de ce repère, créé s'il n'existe pas. Les composants laissés sans symbole sont supprimés.
+    /// Rattache les symboles (équipements) au composant de ce repère, créé s'il n'existe pas. Les composants laissés sans symbole sont supprimés,
+    /// sauf s'ils sont visés par un élément d'implantation. Refus (aucune écriture) : repère vide, trop long ou avec caractère de contrôle
+    /// (<see cref="ArgumentException"/>) ; symbole d'un équipement au repère verrouillé (<see cref="InvalidOperationException"/>).
     /// </summary>
     public Component AssignToComponent(IEnumerable<EntityId> symbols, string tag)
     {
         tag = tag?.Trim() ?? "";
         if (tag.Length == 0) throw new ArgumentException("repère vide", nameof(tag));
+        if (tag.Length > MaxTagLength || tag.Any(char.IsControl))
+            throw new ArgumentException($"repère invalide : {MaxTagLength} caractères au plus, sans caractère de contrôle", nameof(tag));
         var targets = symbols.Distinct().Select(id => _doc.Get<SymbolInstance>(id))
             .Where(s => s != null && (_catalog.Find(s.SymbolKey) is not { } d || DeviceModel.IsDeviceRole(d.Role))).Select(s => s!).ToList();
         if (targets.Count == 0) throw new InvalidOperationException("aucun symbole à rattacher");
 
-        using var tx = _doc.Begin("Rattacher au composant");
         var comp = _doc.All<Component>().Where(c => c.Tag.Trim() == tag).MinBy(c => c.Id.Value);
+        var model = Model();
+        // un équipement au repère verrouillé ne change pas de repère : refus avant toute écriture
+        if (targets.Where(s => comp == null || s.ComponentId != comp.Id).Select(s => model.DeviceOf(s.Id)).FirstOrDefault(d => d is { Locked: true }) is { } locked)
+            throw new InvalidOperationException($"le repère « {locked.Tag} » est verrouillé : déverrouiller l'équipement avant de le rattacher à un autre repère");
+
+        using var tx = _doc.Begin("Rattacher au composant");
         if (comp == null) { comp = new Component { Id = EntityId.New(), Tag = tag }; tx.Add(comp); }
         var previous = new HashSet<EntityId>();
         foreach (var s in targets)
@@ -115,8 +127,10 @@ public sealed class TaggingService
             if (s.ComponentId is { } old && old != comp.Id) previous.Add(old);
             tx.Update(s with { ComponentId = comp.Id, Tag = comp.Tag });
         }
+        // un composant visé par un élément d'implantation est gardé (pas de cible pendante, comme Couper)
+        var targeted = _doc.All<LayoutItem>().Select(i => i.Target).OfType<EntityId>().ToHashSet();
         foreach (var old in previous)
-            if (_doc.Contains(old) && !_doc.SymbolsOf(old).Any()) tx.Remove(old);
+            if (_doc.Contains(old) && !_doc.SymbolsOf(old).Any() && !targeted.Contains(old)) tx.Remove(old);
         tx.Commit();
         return comp;
     }

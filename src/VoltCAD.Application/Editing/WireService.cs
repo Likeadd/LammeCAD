@@ -80,7 +80,9 @@ public sealed class WireService
     /// <summary>
     /// <c>wire.break</c> : coupe le fil au point <paramref name="at"/> (sur le fil). Sans écart : même potentiel, 2e partie avec les mêmes
     /// valeurs. Avec écart (<paramref name="withGap"/>, un pas de grille du folio) : 2e partie sans numéro ni verrou. Les âmes qui visent le
-    /// fil restent sur la 1re partie (signalé).
+    /// fil restent sur la 1re partie (signalé). Les potentiels sont recalculés sur l'état coupé avant d'écrire : (a) refus si la coupure
+    /// crée une connexion (point de coupure ou extrémité de l'écart sur une broche ou un fil non reliés) ; (b) numéro et verrou levés, dans
+    /// la même transaction, sur tous les fils qui ne sont plus dans le potentiel de la 1re partie (I3 : aucun numéro dupliqué).
     /// </summary>
     public WireOpResult Break(EntityId wire, Point2 at, bool withGap)
     {
@@ -97,16 +99,55 @@ public sealed class WireService
                 _ => Text.Get("p12.l2.break.notonwire"),
             });
         var parts = r.Value!;
+        var before = Current();
+        var after = new PotentialEngine(_catalog).Compute(_doc.All<FolioEntity>().Where(e => e.Id != wire).Append(parts.First).Append(parts.Second));
+        if (CreatesContact(before, after, parts)) return WireOpResult.Refused(Text.Get("p12.l2.break.contact"));
+        var cleared = NumbersToClear(before, after, parts);
+        if (cleared.Any(GeneratedContent.IsGenerated)) return WireOpResult.Refused(Text.Get("p12.edit.generated"));
         using (var tx = _doc.Begin(Text.Get("p12.tx.wire.break")))
         {
             tx.Update(parts.First);
-            tx.Add(parts.Second);
+            tx.Add(cleared.FirstOrDefault(c => c.Id == parts.Second.Id) ?? parts.Second);
+            foreach (var c in cleared.Where(c => c.Id != parts.Second.Id)) tx.Update(c);
             tx.Commit();
         }
         var warnings = new List<string>();
         int cores = _doc.All<CableCore>().Count(k => k.Wire == wire);
         if (cores > 0) warnings.Add(Text.Format("p12.l2.break.core", cores));
-        return new WireOpResult(true, Text.Get(withGap ? "p12.l2.break.donegap" : "p12.l2.break.done"), 2, parts.Second.Id) { Warnings = warnings };
+        return new WireOpResult(true, Text.Get(withGap ? "p12.l2.break.donegap" : "p12.l2.break.done"), 2 + cleared.Count(c => c.Id != parts.Second.Id), parts.Second.Id) { Warnings = warnings };
+    }
+
+    /// <summary>
+    /// Vrai si la coupure relie le fil à un nœud (broche ou autre fil) qui n'était pas dans son potentiel : point de coupure ou extrémité
+    /// créée par l'écart posé sur un croisement sans jonction ou sur une broche que le fil ne faisait que traverser.
+    /// </summary>
+    private static bool CreatesContact(PotentialResult before, PotentialResult after, WireBreakResult parts)
+    {
+        var cut = before.OfWire(parts.First.Id)?.Id;
+        bool Foreign(NodeRef m) =>
+            !(m.IsWire && (m.Entity == parts.First.Id || m.Entity == parts.Second.Id))
+            && (cut is not { } c || before.ByNode.GetValueOrDefault(m)?.Id != c);
+        return new[] { parts.First.Id, parts.Second.Id }.Any(id => after.OfWire(id)?.Members.Any(Foreign) == true);
+    }
+
+    /// <summary>
+    /// I3 : fils du potentiel coupé (2e partie comprise) qui ne sont plus dans le potentiel de la 1re partie et portent un numéro ou un
+    /// verrou, avec numéro et verrou levés. Ils passent dans un autre potentiel : garder le numéro le dupliquerait.
+    /// </summary>
+    private List<Wire> NumbersToClear(PotentialResult before, PotentialResult after, WireBreakResult parts)
+    {
+        var keep = after.OfWire(parts.First.Id)?.Id;
+        var ids = before.OfWire(parts.First.Id)?.Members.Where(m => m.IsWire).Select(m => m.Entity).ToHashSet() ?? new HashSet<EntityId>();
+        ids.Remove(parts.First.Id);
+        ids.Add(parts.Second.Id);
+        var result = new List<Wire>();
+        foreach (var id in ids.OrderBy(i => i.Value))
+        {
+            if (keep is { } k && after.OfWire(id)?.Id == k) continue;
+            var w = id == parts.Second.Id ? parts.Second : _doc.Get<Wire>(id);
+            if (w != null && (w.Number != null || w.NumberLocked)) result.Add(w with { Number = null, NumberLocked = false });
+        }
+        return result;
     }
 
     // ---------- couleur ----------

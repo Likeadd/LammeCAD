@@ -1244,6 +1244,7 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="p12.l2.break.nowire" xml:space="preserve"><value>Cliquer sur un fil pour le couper (Maj+clic : avec écart).</value></data>
   <data name="p12.l2.break.done" xml:space="preserve"><value>Fil coupé en deux (même potentiel).</value></data>
   <data name="p12.l2.break.donegap" xml:space="preserve"><value>Fil coupé avec écart : deux potentiels, la 2e partie n'est plus numérotée.</value></data>
+  <data name="p12.l2.break.contact" xml:space="preserve"><value>Coupure refusée : le point de coupure (ou l'extrémité créée par l'écart) tombe sur une broche ou un autre fil qui n'étaient pas reliés à ce fil ; la coupure créerait une connexion.</value></data>
   <data name="p12.l2.break.core" xml:space="preserve"><value>{0} âme(s) de câble restent affectées à la 1re partie du fil.</value></data>
   <data name="p12.l2.color.label" xml:space="preserve"><value>Couleur IEC 60757 (vide = retirer) :</value></data>
   <data name="p12.l2.color.scope" xml:space="preserve"><value>Portée :</value></data>

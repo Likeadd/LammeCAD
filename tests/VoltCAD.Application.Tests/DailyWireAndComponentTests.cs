@@ -214,6 +214,132 @@ public class DailyWireAndComponentTests
         t.Doc.All<Wire>().Should().HaveCount(6);
     }
 
+    // ---------- coupure : revue L2 (I3, connexions créées) ----------
+
+    private sealed class BreakEnv
+    {
+        public ProjectDocument Doc { get; } = ProjectDocument.CreateNew("B");
+        public InMemorySymbolCatalog Catalog { get; } = new WireEnv().Catalog;
+        public EntityId Folio { get; }
+        public PotentialService Potentials { get; }
+        public WireService Wires { get; }
+
+        public BreakEnv()
+        {
+            Folio = Doc.Folios.First().Id;
+            Potentials = new PotentialService(Doc, Catalog);
+            Wires = new WireService(Doc, Catalog, Potentials);
+        }
+
+        public Wire W(params (double X, double Y)[] p) => new() { Id = EntityId.New(), FolioId = Folio, Points = p.Select(q => new Point2(q.X, q.Y)).ToValueList() };
+
+        public SymbolInstance Dev(double x, double y) => new() { Id = EntityId.New(), FolioId = Folio, SymbolKey = WireEnv.Dev, Position = new Point2(x, y) };
+
+        public void Add(params FolioEntity[] es)
+        {
+            using var tx = Doc.Begin("init");
+            foreach (var e in es) tx.Add(e);
+            tx.Commit();
+        }
+
+        /// <summary>Partition des potentiels, la 2e partie du fil coupé (<paramref name="second"/>) ramenée sur le fil d'origine.</summary>
+        public List<HashSet<string>> Sets(EntityId? cut = null, EntityId? second = null) =>
+            Potentials.Result.Potentials.Select(p => p.Members.Select(m => second is { } s && m == new NodeRef(s) ? new NodeRef(cut!.Value).ToString() : m.ToString()).ToHashSet()).ToList();
+    }
+
+    [Fact]
+    public void Gap_break_clears_number_and_lock_on_every_wire_of_the_potential_that_no_longer_holds_the_first_part()
+    {
+        var t = new BreakEnv();
+        var a = t.W((0, 0), (0, 50));
+        var b = t.W((0, 50), (50, 50));
+        t.Add(a, b);
+        t.Wires.SetManualNumber(a.Id, "7").Ok.Should().BeTrue();
+        int steps = t.Doc.UndoHistory.Count;
+        var r = t.Wires.Break(a.Id, new Point2(0, 20), withGap: true);
+        r.Ok.Should().BeTrue();
+        t.Doc.UndoHistory.Should().HaveCount(steps + 1, "une seule étape d'annulation");
+        t.Doc.Get<Wire>(a.Id)!.Should().Match<Wire>(w => w.Number == "7" && w.NumberLocked);
+        t.Doc.Get<Wire>(b.Id)!.Should().Match<Wire>(w => w.Number == null && !w.NumberLocked);
+        t.Doc.Get<Wire>(r.Created!.Value)!.Should().Match<Wire>(w => w.Number == null && !w.NumberLocked);
+        VoltCAD.Domain.Tagging.WireNumbering.Plan(t.Doc.Entities, t.Potentials.Result).Issues.Should().BeEmpty();
+        t.Doc.Undo();
+        t.Doc.Get<Wire>(b.Id)!.Should().Match<Wire>(w => w.Number == "7" && w.NumberLocked);
+    }
+
+    [Theory]
+    [InlineData(50, false)]     // point de coupure sur le croisement
+    [InlineData(45, true)]      // extrémité créée par l'écart (45 + 5) sur le croisement
+    public void Break_on_an_unconnected_crossing_is_refused_and_keeps_the_partition(double x, bool gap)
+    {
+        var t = new BreakEnv();
+        var a = t.W((0, 0), (100, 0));
+        var b = t.W((50, -50), (50, 50));
+        t.Add(a, b);
+        var partition = t.Sets();
+        partition.Should().HaveCount(2);
+        int steps = t.Doc.UndoHistory.Count, rev = t.Doc.Revision;
+        var r = t.Wires.Break(a.Id, new Point2(x, 0), gap);
+        r.Ok.Should().BeFalse();
+        r.Message.Should().Be(Text.Get("p12.l2.break.contact"));
+        (t.Doc.UndoHistory.Count, t.Doc.Revision).Should().Be((steps, rev));
+        t.Sets().Should().BeEquivalentTo(partition);
+    }
+
+    [Fact]
+    public void Break_on_a_pin_the_wire_passes_over_is_refused_and_keeps_the_partition()
+    {
+        var t = new BreakEnv();
+        var s = t.Dev(50, 5);                          // broche 1 en (50 ; 0), sous le fil, non reliée
+        var a = t.W((0, 0), (100, 0));
+        t.Add(s, a);
+        var partition = t.Sets();
+        t.Potentials.Result.OfWire(a.Id)!.Members.Should().ContainSingle();
+        int steps = t.Doc.UndoHistory.Count;
+        var r = t.Wires.Break(a.Id, new Point2(50, 0), withGap: false);
+        r.Ok.Should().BeFalse();
+        r.Message.Should().Be(Text.Get("p12.l2.break.contact"));
+        t.Doc.UndoHistory.Should().HaveCount(steps);
+        t.Sets().Should().BeEquivalentTo(partition);
+    }
+
+    /// <summary>
+    /// Coupure aléatoire d'un fil horizontal près d'un fil vertical (croisement, té ou disjoint) et d'une broche : soit refus sans
+    /// <c>ChangeSet</c>, soit aucune fusion de potentiels (sans écart : partition identique, la 2e partie comptée comme le fil d'origine ;
+    /// avec écart : chaque potentiel après est inclus dans un potentiel avant, ceux qui ne contenaient pas le fil sont inchangés).
+    /// </summary>
+    [Property(MaxTest = 200)]
+    public void Break_never_merges_potentials(byte cross, byte mode, byte pin, byte cut, bool gap)
+    {
+        var t = new BreakEnv();
+        var a = t.W((0, 0), (100, 0));
+        double bx = 10 + (cross % 81), px = 10 + (pin % 81), cx = 5 + (cut % 91);
+        var b = (mode % 3) switch
+        {
+            0 => t.W((bx, -50), (bx, 50)),          // croisement sans jonction
+            1 => t.W((bx, 0), (bx, 50)),            // té : relié
+            _ => t.W((bx, -50), (bx, -10)),         // disjoint
+        };
+        t.Add(a, b, t.Dev(px, 5));
+        var before = t.Sets();
+        int steps = t.Doc.UndoHistory.Count;
+        var r = t.Wires.Break(a.Id, new Point2(cx, 0), gap);
+        if (!r.Ok)
+        {
+            t.Doc.UndoHistory.Should().HaveCount(steps);
+            t.Sets().Should().BeEquivalentTo(before);
+            return;
+        }
+        var after = t.Sets(a.Id, r.Created);
+        var cutKey = new NodeRef(a.Id).ToString();
+        if (!gap) after.Should().BeEquivalentTo(before);
+        else
+        {
+            after.Should().OnlyContain(p => before.Any(q => p.IsSubsetOf(q)));
+            foreach (var q in before.Where(q => !q.Contains(cutKey))) after.Should().ContainEquivalentOf(q);
+        }
+    }
+
     // ---------- couleur ----------
 
     [Fact]
@@ -307,6 +433,38 @@ public class DailyWireAndComponentTests
         t.Doc.Undo();
         t.Snapshot().Should().Equal(before);
         t.Doc.Get<Component>(k2).Should().NotBeNull();
+    }
+
+    [Fact]
+    public void Tag_assign_keeps_an_emptied_component_that_a_layout_item_targets()
+    {
+        var (t, _, c3) = Components();
+        var k2 = c3.ComponentId!.Value;
+        var enc = new Enclosure { Id = EntityId.New(), Width = 600, Height = 800, Depth = 250, PlateWidth = 500, PlateHeight = 700 };
+        var item = new LayoutItem { Id = EntityId.New(), EnclosureId = enc.Id, Kind = LayoutItemKind.Device, Target = k2 };
+        using (var tx = t.Doc.Begin("implantation"))
+        {
+            tx.Add(enc);
+            tx.Add(item);
+            tx.Commit();
+        }
+        t.Tagging.AssignToComponent(new[] { c3.Id }, "K1");
+        t.Doc.Contains(k2).Should().BeTrue("visé par un élément d'implantation : aucune cible pendante");
+    }
+
+    [Fact]
+    public void Tag_assign_refuses_a_locked_device_and_an_invalid_tag_without_changeset()
+    {
+        var (t, _, c3) = Components();
+        int steps = t.Doc.UndoHistory.Count;
+        t.Tagging.Invoking(s => s.AssignToComponent(new[] { c3.Id }, new string('K', TaggingService.MaxTagLength + 1))).Should().Throw<ArgumentException>();
+        t.Tagging.Invoking(s => s.AssignToComponent(new[] { c3.Id }, "K\u00011")).Should().Throw<ArgumentException>();
+        t.Doc.UndoHistory.Should().HaveCount(steps);
+        t.Tagging.SetLocked(new[] { c3.Id }, true);
+        steps = t.Doc.UndoHistory.Count;
+        t.Tagging.Invoking(s => s.AssignToComponent(new[] { c3.Id }, "K1")).Should().Throw<InvalidOperationException>().WithMessage("*K2*");
+        t.Doc.UndoHistory.Should().HaveCount(steps);
+        t.Doc.Get<SymbolInstance>(c3.Id)!.ComponentId.Should().Be(c3.ComponentId);
     }
 
     [Fact]

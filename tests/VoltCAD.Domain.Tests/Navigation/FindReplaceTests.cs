@@ -52,6 +52,32 @@ public class FindReplaceTests
         plan.IsStale(changed).Should().BeTrue();
     }
 
+    private static Wire W(double x0, double y0, double x1, double y1, string n, bool locked) =>
+        new() { Id = EntityId.New(), FolioId = F, Points = ValueList.Of(new Point2(x0, y0), new Point2(x1, y1)), Number = n, NumberLocked = locked };
+
+    [Fact]
+    public void Locked_wire_numbers_never_end_up_on_two_potentials()
+    {
+        var head = new List<Entity> { new ProjectInfo { Id = EntityId.New() }, new Folio { Id = F } };
+        var one = W(0, 0, 5, 0, "1", true); var two = W(0, 10, 5, 10, "2", true); var free = W(0, 20, 5, 20, "7", false);
+        var all = head.Concat(new Entity[] { one, two, free }).ToList();
+
+        var merge = FindReplace.Plan(all, new FindQuery("[12]", Fields: FindFields.WireNumbers, UseRegex: true), "X").Value!;
+        merge.Rows.Should().HaveCount(2).And.OnlyContain(r => r.Refusal != null && r.Refusal.Contains("X"));
+        merge.Edit.Changes.Should().BeEmpty();
+
+        var onto = FindReplace.Plan(all, new FindQuery("1", Fields: FindFields.WireNumbers), "7").Value!;
+        onto.Rows.Single().Refusal.Should().Contain("7");
+        onto.Edit.Changes.Should().BeEmpty();
+
+        // deux fils verrouillés d'un même potentiel renommés ensemble : accepté
+        var a = W(0, 0, 5, 0, "1", true); var b = W(5, 0, 5, 5, "1", true);
+        var same = head.Concat(new Entity[] { a, b, free }).ToList();
+        var ok = FindReplace.Plan(same, new FindQuery("1", Fields: FindFields.WireNumbers), "X").Value!;
+        ok.Accepted.Should().Be(2);
+        ok.Edit.Changes.Should().HaveCount(2);
+    }
+
     [Fact]
     public void Duplicate_tag_empty_tag_and_locked_wire_numbers_are_refused_per_row()
     {

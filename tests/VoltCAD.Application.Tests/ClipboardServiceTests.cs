@@ -120,6 +120,37 @@ public class ClipboardServiceTests
         t.Snapshot().Should().Equal(after);
     }
 
+    private static ClipboardFragment TwoDevices(EntityId folio, string tagA, string tagB)
+    {
+        var a = new Component { Id = EntityId.New(), Tag = tagA };
+        var b = new Component { Id = EntityId.New(), Tag = tagB };
+        var sa = new SymbolInstance { Id = EntityId.New(), FolioId = folio, SymbolKey = RealSymbols.Coil, Position = new Point2(200, 150), ComponentId = a.Id, Tag = tagA ?? "" };
+        var sb = new SymbolInstance { Id = EntityId.New(), FolioId = folio, SymbolKey = RealSymbols.Coil, Position = new Point2(250, 150), ComponentId = b.Id, Tag = tagB ?? "" };
+        return new ClipboardFragment(1, ValueList.Of<FolioEntity>(sa, sb), ValueList.Of(a, b), new Point2(200, 150), 5, "");
+    }
+
+    [Fact]
+    public void Paste_of_a_component_with_a_null_tag_is_refused_without_exception()
+    {
+        var t = new ClipEnv();
+        var before = t.Snapshot();
+        var r = t.Clip.Paste(TwoDevices(t.Folio, null!, "Z1"), t.Folio, default, 0, false);
+        r.Ok.Should().BeFalse();
+        r.Message.Should().Contain("nul");
+        t.Snapshot().Should().Equal(before);
+    }
+
+    [Fact]
+    public void Two_pasted_devices_with_the_same_free_tag_do_not_merge_into_one_tag()
+    {
+        var t = new ClipEnv();
+        var r = t.Clip.Paste(TwoDevices(t.Folio, "Z9", "Z9"), t.Folio, default, 0, false);
+        r.Ok.Should().BeTrue(r.Message);
+        var tags = t.Doc.All<Component>().Where(c => c.Id != t.K1.Id).Select(c => c.Tag).ToList();
+        tags.Should().HaveCount(2).And.Contain("Z9").And.NotContain("").And.OnlyHaveUniqueItems();
+        tags.Should().OnlyContain(s => !s.Contains('⁠'));
+    }
+
     [Fact]
     public void A4_a_contact_copied_alone_becomes_a_distinct_device()
     {

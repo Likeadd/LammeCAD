@@ -117,6 +117,36 @@ public class ClipboardCodecTests
         Decode(Json(f).Replace("\"Items\":[", "\"Items\":[null,")).Error.Should().Contain("non autorisé");
     }
 
+    [Theory]
+    [InlineData("component", "Tag")]
+    [InlineData("component", "FunctionCode")]
+    [InlineData("symbol", "Tag")]
+    [InlineData("symbol", "SymbolKey")]
+    [InlineData("symbol", "Layer")]
+    [InlineData("text", "Text")]
+    [InlineData("wire", "Color")]
+    [InlineData("shape", "Stroke")]
+    public void A2_null_mandatory_fields_are_refused_with_a_message(string kind, string field)
+    {
+        var json = Json(Sample(11, 4));
+        var start = json.IndexOf("\"$kind\":\"" + kind + "\"", StringComparison.Ordinal);
+        var at = json.IndexOf("\"" + field + "\":", start, StringComparison.Ordinal) + field.Length + 3;
+        int end = json[at] == '"' ? json.IndexOf('"', at + 1) + 1 : json.IndexOf('}', at) + 1;
+        var r = Decode(json[..at] + "null" + json[end..]);
+        r.IsOk.Should().BeFalse();
+        r.Error.Should().Contain("nul");
+    }
+
+    [Fact]
+    public void A2_tag_containing_the_word_joiner_is_refused()
+    {
+        var f = Sample(12, 1);
+        var c = f.Components[0] with { Tag = "⁠paste⁠0" };
+        Decode(Json(f with { Components = ValueList.Of(c) })).Error.Should().Contain("repère");
+        var s = (SymbolInstance)f.Items[0] with { Tag = "A⁠" };
+        Decode(Json(f with { Items = ValueList.Of<FolioEntity>(s) })).Error.Should().Contain("repère");
+    }
+
     [Fact]
     public void A2_dangling_component_reference_is_reset_to_null()
     {

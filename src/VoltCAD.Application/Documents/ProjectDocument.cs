@@ -337,6 +337,10 @@ public sealed class ProjectDocument
                 Finite(t.Angle, "angle");
                 if (t.Text == null) throw new ArgumentException("texte nul");
                 break;
+            case Component c:
+                if (c.Tag == null) throw new ArgumentException("repère nul");
+                if (c.FunctionCode == null) throw new ArgumentException("code de fonction nul");
+                break;
             case Folio f:
                 if (!(double.IsFinite(f.Width) && f.Width > 0 && double.IsFinite(f.Height) && f.Height > 0))
                     throw new ArgumentException($"format de folio invalide : {f.Width} × {f.Height}");

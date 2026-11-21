@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using VoltCAD.Domain.Articles;
 using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Potentials;
 using VoltCAD.Domain.Reports;
 using VoltCAD.Domain.Symbols;
 using VoltCAD.Domain.Tagging;
@@ -128,7 +129,7 @@ public static class FindReplace
                 if (f.Title != null && rx.IsMatch(f.Title))
                     rows.Add(new Row(f.Id, f.Id, BulkEdit.FolioTitle, f.Title, Replace(f.Title), new() { (f, f.Title) }, false, false));
 
-        var refusals = Refuse(rows, all, model, replacement != null);
+        var refusals = Refuse(rows, all, model, replacement != null, symbols);
         var matches = new List<FindMatch>();
         var changes = new List<BulkEditChange>();
         var rejected = new List<BulkEditRejected>();
@@ -146,7 +147,7 @@ public static class FindReplace
         return new FindReplacePlan(sorted, edit);
     }
 
-    private static Dictionary<Row, string> Refuse(List<Row> rows, List<Entity> all, DeviceModel? model, bool replacing)
+    private static Dictionary<Row, string> Refuse(List<Row> rows, List<Entity> all, DeviceModel? model, bool replacing, ISymbolCatalog symbols)
     {
         var why = new Dictionary<Row, string>();
         if (!replacing) return why;
@@ -179,14 +180,36 @@ public static class FindReplace
             }
         }
 
-        // numéros de fil verrouillés : jamais partagés par deux potentiels (I3)
-        var wireRows = rows.Where(r => r.Field == BulkEdit.WireNumber && !why.ContainsKey(r)).ToList();
-        if (wireRows.Count > 0)
+        // numéros de fil verrouillés : jamais partagés par deux potentiels (I3). Point fixe par potentiel, comme pour les repères :
+        // un numéro porté (après plan) par ≥ 2 potentiels dont au moins un le verrouille est refusé à toute ligne qui y mène.
+        var wireRows = rows.Where(r => r.Field == BulkEdit.WireNumber).ToList();
+        if (wireRows.Any(r => !why.ContainsKey(r)))
         {
-            var changing = wireRows.Select(r => r.Entity).ToHashSet();
-            var locked = all.OfType<Wire>().Where(w => w.NumberLocked && w.Number is { Length: > 0 } && !changing.Contains(w.Id)).Select(w => w.Number!).ToHashSet(StringComparer.Ordinal);
-            foreach (var r in wireRows)
-                if (r.After.Length > 0 && locked.Contains(r.After)) why[r] = $"numéro de fil verrouillé déjà utilisé : {r.After}";
+            var potentials = new PotentialEngine(symbols).Compute(all.OfType<FolioEntity>());
+            var wires = all.OfType<Wire>().ToList();
+            var key = new Dictionary<EntityId, NodeRef>();
+            foreach (var w in wires) key[w.Id] = potentials.OfWire(w.Id)?.Id ?? new NodeRef(w.Id);
+            var byWire = wireRows.ToDictionary(r => r.Entity);
+            bool changed = true;
+            while (changed)
+            {
+                changed = false;
+                var carriers = new Dictionary<string, (HashSet<NodeRef> Potentials, bool Locked)>(StringComparer.Ordinal);
+                foreach (var w in wires)
+                {
+                    var n = byWire.TryGetValue(w.Id, out var r) && !why.ContainsKey(r) ? r.After : w.Number?.Trim();
+                    if (string.IsNullOrEmpty(n)) continue;
+                    if (!carriers.TryGetValue(n, out var c)) carriers[n] = c = (new HashSet<NodeRef>(), false);
+                    c.Potentials.Add(key[w.Id]);
+                    carriers[n] = (c.Potentials, c.Locked || w.NumberLocked);
+                }
+                foreach (var r in wireRows.Where(r => !why.ContainsKey(r) && r.After.Length > 0))
+                    if (carriers[r.After] is { Locked: true } c && c.Potentials.Count > 1)
+                    {
+                        why[r] = $"numéro de fil verrouillé déjà utilisé : {r.After}";
+                        changed = true;
+                    }
+            }
         }
         return why;
     }
