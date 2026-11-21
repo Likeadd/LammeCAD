@@ -1,6 +1,7 @@
 using VoltCAD.Domain.Drawing;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Layers;
 using VoltCAD.Domain.Geometry;
 
 namespace VoltCAD.Application.Documents;
@@ -288,6 +289,9 @@ public sealed class ProjectDocument
             throw new InvalidOperationException("un projet n'a qu'un seul NetworkSettings");
         if (before is FolioEntity b && e is FolioEntity nf && b.FolioId != nf.FolioId)
             throw new InvalidOperationException("le folio d'une entité ne peut pas changer (supprimer puis recréer)");
+        // calques (P14 L4-e) : un nom non conforme déjà présent (fichier) est toléré au chargement, jamais créé ni renommé par l'édition
+        if (e is LayerDefinition ld && (before is not LayerDefinition lb || lb.Name != ld.Name) && LayerTable.CheckName(ld.Name ?? "") is { } badName)
+            throw new ArgumentException(badName);
         ValidateCore(e);
     }
 
@@ -359,6 +363,12 @@ public sealed class ProjectDocument
                 if (TitleBlocks.Validate(tb.Template) is { Count: > 0 } bad) throw new ArgumentException("cartouche invalide : " + bad[0]);
                 if (_store.Values.Any(v => v is TitleBlockDefinition o && o.Id != tb.Id && o.Template.Id.Equals(tb.Template.Id, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException($"identifiant de cartouche déjà utilisé : {tb.Template.Id}");
+                break;
+            case LayerDefinition ld:
+                if (ld.Name == null || ld.Name.Length > 4096) throw new ArgumentException("nom de calque nul ou trop long");
+                if (ld.Description == null || ld.Description.Length > 4096) throw new ArgumentException("description de calque nulle ou trop longue");
+                if (_store.Values.Any(v => v is LayerDefinition o && o.Id != ld.Id && string.Equals(o.Name, ld.Name, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidOperationException($"calque déjà défini : {ld.Name}");
                 break;
             default:
                 ValidateElectrical(e);

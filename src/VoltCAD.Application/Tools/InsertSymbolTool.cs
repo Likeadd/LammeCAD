@@ -71,7 +71,7 @@ public sealed class InsertSymbolTool : Tool
         PointerMove(p);
         var sym = new SymbolInstance
         {
-            Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), SymbolKey = _key, Position = _pos, Rotation = _rot, Mirror = _mirror,
+            Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, SymbolKey = _key, Position = _pos, Rotation = _rot, Mirror = _mirror,
         };
         using var tx = C.Doc.Begin("Insérer symbole");
         tx.Add(sym);

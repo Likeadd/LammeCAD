@@ -4,6 +4,7 @@ using VoltCAD.Application.Scene;
 using VoltCAD.Application.Tools;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layers;
 using VoltCAD.Domain.Reports;
 
 namespace VoltCAD.Application.Editing;
@@ -64,11 +65,19 @@ public sealed class EditService
         return new EditResult(true, rubber.Disconnected > 0 ? Text.Format("p12.edit.disconnected", rubber.Disconnected) : null, rubber.Disconnected);
     }
 
+    /// <summary>Toutes les entités sélectionnables du folio : calques masqués et verrouillés exclus (P14 L4-e). Aucune transaction.</summary>
+    public IReadOnlyList<EntityId> SelectAll(EntityId folio)
+    {
+        var layers = LayerTable.Build(_doc.Entities);
+        return _doc.EntitiesOf(folio).Where(layers.IsPickable).Select(e => e.Id).ToList();
+    }
+
     /// <summary>Entités sélectionnables du folio (hors contenu généré) qui ne sont pas dans <paramref name="current"/>. Aucune transaction.</summary>
     public IReadOnlyList<EntityId> InvertSelection(EntityId folio, IEnumerable<EntityId> current)
     {
         var cur = current.ToHashSet();
-        return _doc.EntitiesOf(folio).Where(e => !GeneratedContent.IsGenerated(e) && !cur.Contains(e.Id)).Select(e => e.Id).OrderBy(i => i.Value).ToList();
+        var layers = LayerTable.Build(_doc.Entities);
+        return _doc.EntitiesOf(folio).Where(e => !GeneratedContent.IsGenerated(e) && !cur.Contains(e.Id) && layers.IsPickable(e)).Select(e => e.Id).OrderBy(i => i.Value).ToList();
     }
 
     /// <summary>Remplace le texte d'un <see cref="TextItem"/> (une transaction ; refus du contenu généré). Faux si rien n'a changé.</summary>

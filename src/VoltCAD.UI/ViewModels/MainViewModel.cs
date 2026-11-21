@@ -116,6 +116,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterTitleBlockCommands();
         RegisterFileCommands();
         RegisterBlockCommands();
+        RegisterLayerCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
@@ -224,6 +225,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(ProjectPathText));
         History?.Rebuild();
+        _layersVm?.Rebuild();
         CommandManager.InvalidateRequerySuggested();
     }
 
@@ -268,6 +270,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnElectricalDocChanged(e);
         OnLayoutDocChanged(e);
         OnVerificationDocChanged();
+        OnLayersDocChanged(e);
         Properties.Refresh();
         Refresh();
     }

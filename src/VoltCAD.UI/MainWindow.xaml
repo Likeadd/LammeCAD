@@ -125,6 +125,26 @@
                                     </ListView>
                                 </DockPanel>
                             </ad:LayoutAnchorable>
+                            <ad:LayoutAnchorable x:Name="LayersPane" Title="{local:T p14.l4e.pane}" ContentId="layers" CanClose="False" CanHide="True">
+                                <DockPanel x:Name="LayersRoot">
+                                    <ListView x:Name="LayersList" ItemsSource="{Binding Layers.Rows}" SelectedItem="{Binding Layers.Selected, Mode=TwoWay}" MouseDoubleClick="LayersList_DoubleClick">
+                                        <ListView.View>
+                                            <GridView>
+                                                <GridViewColumn Header="{local:T p14.l4e.col.current}" DisplayMemberBinding="{Binding Marker}" Width="36" />
+                                                <GridViewColumn Header="{local:T p14.l4e.col.name}" DisplayMemberBinding="{Binding Name}" Width="110" />
+                                                <GridViewColumn Header="{local:T p14.l4e.col.visible}" Width="56">
+                                                    <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsVisible, Mode=TwoWay}" /></DataTemplate></GridViewColumn.CellTemplate>
+                                                </GridViewColumn>
+                                                <GridViewColumn Header="{local:T p14.l4e.col.locked}" Width="70">
+                                                    <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsLocked, Mode=TwoWay}" /></DataTemplate></GridViewColumn.CellTemplate>
+                                                </GridViewColumn>
+                                                <GridViewColumn Header="{local:T p14.l4e.col.color}" DisplayMemberBinding="{Binding ColorText}" Width="70" />
+                                                <GridViewColumn Header="{local:T p14.l4e.col.count}" DisplayMemberBinding="{Binding Count}" Width="56" />
+                                            </GridView>
+                                        </ListView.View>
+                                    </ListView>
+                                </DockPanel>
+                            </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutAnchorablePaneGroup>
                     <ad:LayoutPanel Orientation="Vertical">

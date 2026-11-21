@@ -9,6 +9,7 @@ using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Drawing;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layers;
 using VoltCAD.Domain.Layout;
 using VoltCAD.Domain.Potentials;
 using VoltCAD.Domain.Symbols;
@@ -222,8 +223,9 @@ public sealed class SceneRenderer
         if (_picsPx != px) { ClearPics(); _picsPx = px; }
         _visible.Clear();
         var ids = _cull == null ? _index.Query(folioId, view.Inflate(2)) : _index.Query(folioId, CullQuery(folioId, view.Inflate(2), options));
+        _layers = LayersFor();
         foreach (var id in ids)
-            if (_doc.Get(id) is FolioEntity fe) _visible.Add((fe.ZOrder, _visible.Count, fe));
+            if (_doc.Get(id) is FolioEntity fe && (!_layers.HasEffect || _layers.IsVisible(fe))) _visible.Add((fe.ZOrder, _visible.Count, fe));   // calque masqué : non dessiné (P14 L4-e)
         _visible.Sort(static (a, b) => a.Z != b.Z ? a.Z.CompareTo(b.Z) : a.Seq.CompareTo(b.Seq));   // tri stable par ZOrder
         foreach (var v in _visible)
         {
@@ -377,6 +379,23 @@ public sealed class SceneRenderer
     }
 
 
+    // ---------- calques (P14 L4-e) ----------
+
+    private LayerTable? _layerTable;
+    private int _layerRevision = -1;
+    private LayerTable _layers = LayerTable.Build(Array.Empty<Entity>());
+
+    /// <summary>Table des calques du document, recalculée seulement quand le document change.</summary>
+    private LayerTable LayersFor()
+    {
+        if (_layerTable == null || _layerRevision != _doc.Revision) { _layerTable = LayerTable.Build(_doc.Entities); _layerRevision = _doc.Revision; }
+        return _layerTable;
+    }
+
+    /// <summary>Remplace le noir par défaut (encre du thème) par la couleur du calque, pour les formes et textes du document uniquement (jamais les primitives transitoires).</summary>
+    private SKColor BlackInk(FolioEntity e, Theme th) =>
+        _layers.HasEffect && _layers.ColorOf(e) is { } c && ReferenceEquals(_doc.Get(e.Id), e) ? Argb(c) : th.Ink;
+
     // ---------- entités ----------
 
     private void DrawEntity(SKCanvas c, FolioEntity e, Theme th, double px, Camera cam, RenderOptions o, SKColor? tint)
@@ -400,7 +419,7 @@ public sealed class SceneRenderer
         {
             case Wire w when w.Points.Count >= 2: pen = Pen(th.Wire, 0.4, px); pts = w.Points; break;
             case GraphicShape { Kind: ShapeKind.Line or ShapeKind.Polyline, Filled: false } s when s.Points.Count >= 2:
-                pen = Pen(s.Stroke.Color == 0xFF000000 ? th.Ink : Argb(s.Stroke.Color), s.Stroke.Width, px, s.Stroke.Dash);
+                pen = Pen(s.Stroke.Color == 0xFF000000 ? BlackInk(s, th) : Argb(s.Stroke.Color), s.Stroke.Width, px, s.Stroke.Dash);
                 pts = s.Points; break;
             default: pts = Array.Empty<Point2>(); return null;
         }
@@ -448,7 +467,7 @@ public sealed class SceneRenderer
     private void DrawShape(SKCanvas c, GraphicShape s, Theme th, double px, SKColor? tint)
     {
         // Le noir pur d'une forme suit l'encre du thème (lisible en thème sombre) ; les autres couleurs sont conservées.
-        var col = tint ?? (s.Stroke.Color == 0xFF000000 ? th.Ink : Argb(s.Stroke.Color));
+        var col = tint ?? (s.Stroke.Color == 0xFF000000 ? BlackInk(s, th) : Argb(s.Stroke.Color));
         var p = Pen(col, s.Stroke.Width, px, s.Stroke.Dash);
         var f = s.Filled ? Brush(new SKColor(col.Red, col.Green, col.Blue, 90)) : null;
         var pts = s.Points;
@@ -475,7 +494,7 @@ public sealed class SceneRenderer
     private void DrawText(SKCanvas c, TextItem t, Theme th, SKColor? tint)
     {
         using var font = new SKFont(_face, (float)t.Height) { Subpixel = true, Edging = SKFontEdging.SubpixelAntialias };
-        using var p = Fill(tint ?? (t.Color == 0xFF000000 ? th.Ink : Argb(t.Color)));
+        using var p = Fill(tint ?? (t.Color == 0xFF000000 ? BlackInk(t, th) : Argb(t.Color)));
         var box = EntityGeometry.TextBox(t with { Angle = 0, Position = new Point2(0, 0) });
         // Ancrage : la boîte non pivotée donne le décalage entre le point de pose et l'origine du texte (ligne de base à gauche).
         float dx = (float)box.X, dy = (float)(box.Bottom - (t.Height * 0.2));

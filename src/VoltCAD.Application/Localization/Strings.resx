@@ -1631,4 +1631,28 @@ Les retirer ?</value></data>
   <data name="p14.l4c.window.empty" xml:space="preserve"><value>La bibliothèque est vide : sélectionnez des éléments puis « Créer un bloc ».</value></data>
   <data name="p14.l4c.window.info" xml:space="preserve"><value>{0}&#13;&#10;{1} élément(s) · créé le {2}</value></data>
   <data name="p14.l4c.window.nopreview" xml:space="preserve"><value>Aperçu indisponible.</value></data>
+  <data name="cmd.view.layers.panel" xml:space="preserve"><value>Panneau des calques</value></data>
+  <data name="cmd.layer.new" xml:space="preserve"><value>Nouveau calque</value></data>
+  <data name="cmd.layer.rename" xml:space="preserve"><value>Renommer le calque</value></data>
+  <data name="cmd.layer.delete" xml:space="preserve"><value>Supprimer le calque</value></data>
+  <data name="cmd.layer.assign" xml:space="preserve"><value>Affecter au calque</value></data>
+  <data name="cmd.layer.current" xml:space="preserve"><value>Définir le calque courant</value></data>
+  <data name="p14.l4e.tx.visible" xml:space="preserve"><value>Afficher / masquer le calque « {0} »</value></data>
+  <data name="p14.l4e.tx.lock" xml:space="preserve"><value>Verrouiller / déverrouiller le calque « {0} »</value></data>
+  <data name="p14.l4e.tx.new" xml:space="preserve"><value>Nouveau calque « {0} »</value></data>
+  <data name="p14.l4e.tx.rename" xml:space="preserve"><value>Renommer le calque « {0} » en « {1} »</value></data>
+  <data name="p14.l4e.tx.delete" xml:space="preserve"><value>Supprimer le calque « {0} »</value></data>
+  <data name="p14.l4e.tx.assign" xml:space="preserve"><value>Affecter au calque « {0} »</value></data>
+  <data name="p14.l4e.tx.current" xml:space="preserve"><value>Calque courant « {0} »</value></data>
+  <data name="p14.l4e.prompt.name" xml:space="preserve"><value>Nom du calque</value></data>
+  <data name="p14.l4e.prompt.moveto" xml:space="preserve"><value>Calque qui reçoit les entités</value></data>
+  <data name="p14.l4e.prompt.unknown" xml:space="preserve"><value>Calque inconnu.</value></data>
+  <data name="p14.l4e.warn.created" xml:space="preserve"><value>Avertissement : {0} entité(s) créée(s) sur le calque masqué ou verrouillé « {1} ».</value></data>
+  <data name="p14.l4e.pane" xml:space="preserve"><value>Calques</value></data>
+  <data name="p14.l4e.col.current" xml:space="preserve"><value>Cour.</value></data>
+  <data name="p14.l4e.col.name" xml:space="preserve"><value>Nom</value></data>
+  <data name="p14.l4e.col.visible" xml:space="preserve"><value>Visible</value></data>
+  <data name="p14.l4e.col.locked" xml:space="preserve"><value>Verrouillé</value></data>
+  <data name="p14.l4e.col.color" xml:space="preserve"><value>Couleur</value></data>
+  <data name="p14.l4e.col.count" xml:space="preserve"><value>Entités</value></data>
 </root>

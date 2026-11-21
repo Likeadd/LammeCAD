@@ -1,5 +1,6 @@
 using VoltCAD.Application.Documents;
 using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Layers;
 
 namespace VoltCAD.Application;
 
@@ -18,8 +19,19 @@ public sealed class Selection
     {
         if (e.Kind == ChangeKind.Load) { Clear(); return; }
         bool changed = false;
+        bool layerChanged = false;
         foreach (var c in e.Effective.Changes)
+        {
             if (c.After == null) changed |= _ids.Remove(c.Id);
+            else if (c.After is LayerDefinition || (c.After is FolioEntity fe && c.Before is FolioEntity fb && fe.Layer != fb.Layer && _ids.Contains(c.Id))) layerChanged = true;
+        }
+        // une entité sélectionnée dont le calque devient masqué ou verrouillé quitte la sélection (P14 L4-e)
+        if (layerChanged && _ids.Count > 0)
+        {
+            var table = LayerTable.Build(doc.Entities);
+            foreach (var id in _ids.ToList())
+                if (doc.Get(id) is FolioEntity f && !table.IsPickable(f)) changed |= _ids.Remove(id);
+        }
         if (changed) Changed?.Invoke(this, EventArgs.Empty);
     };
 

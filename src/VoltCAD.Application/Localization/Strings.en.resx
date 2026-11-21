@@ -1631,4 +1631,28 @@ Remove them?</value></data>
   <data name="p14.l4c.window.empty" xml:space="preserve"><value>The library is empty: select items, then "Create block".</value></data>
   <data name="p14.l4c.window.info" xml:space="preserve"><value>{0}&#13;&#10;{1} item(s) · created {2}</value></data>
   <data name="p14.l4c.window.nopreview" xml:space="preserve"><value>Preview unavailable.</value></data>
+  <data name="cmd.view.layers.panel" xml:space="preserve"><value>Layers panel</value></data>
+  <data name="cmd.layer.new" xml:space="preserve"><value>New layer</value></data>
+  <data name="cmd.layer.rename" xml:space="preserve"><value>Rename layer</value></data>
+  <data name="cmd.layer.delete" xml:space="preserve"><value>Delete layer</value></data>
+  <data name="cmd.layer.assign" xml:space="preserve"><value>Move to layer</value></data>
+  <data name="cmd.layer.current" xml:space="preserve"><value>Set current layer</value></data>
+  <data name="p14.l4e.tx.visible" xml:space="preserve"><value>Show / hide layer "{0}"</value></data>
+  <data name="p14.l4e.tx.lock" xml:space="preserve"><value>Lock / unlock layer "{0}"</value></data>
+  <data name="p14.l4e.tx.new" xml:space="preserve"><value>New layer "{0}"</value></data>
+  <data name="p14.l4e.tx.rename" xml:space="preserve"><value>Rename layer "{0}" to "{1}"</value></data>
+  <data name="p14.l4e.tx.delete" xml:space="preserve"><value>Delete layer "{0}"</value></data>
+  <data name="p14.l4e.tx.assign" xml:space="preserve"><value>Move to layer "{0}"</value></data>
+  <data name="p14.l4e.tx.current" xml:space="preserve"><value>Current layer "{0}"</value></data>
+  <data name="p14.l4e.prompt.name" xml:space="preserve"><value>Layer name</value></data>
+  <data name="p14.l4e.prompt.moveto" xml:space="preserve"><value>Layer that receives the entities</value></data>
+  <data name="p14.l4e.prompt.unknown" xml:space="preserve"><value>Unknown layer.</value></data>
+  <data name="p14.l4e.warn.created" xml:space="preserve"><value>Warning: {0} item(s) created on the hidden or locked layer "{1}".</value></data>
+  <data name="p14.l4e.pane" xml:space="preserve"><value>Layers</value></data>
+  <data name="p14.l4e.col.current" xml:space="preserve"><value>Cur.</value></data>
+  <data name="p14.l4e.col.name" xml:space="preserve"><value>Name</value></data>
+  <data name="p14.l4e.col.visible" xml:space="preserve"><value>Visible</value></data>
+  <data name="p14.l4e.col.locked" xml:space="preserve"><value>Locked</value></data>
+  <data name="p14.l4e.col.color" xml:space="preserve"><value>Color</value></data>
+  <data name="p14.l4e.col.count" xml:space="preserve"><value>Items</value></data>
 </root>

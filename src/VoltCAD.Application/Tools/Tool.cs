@@ -54,6 +54,9 @@ public sealed class ToolContext
     public event Action? Invalidated;
     public void Invalidate() => Invalidated?.Invoke();
 
+    /// <summary>Calque courant (<c>ProjectInfo.Settings["layers.current"]</c>, défaut « 0 ») : les outils de dessin y créent leurs entités (P14 L4-e).</summary>
+    public string CurrentLayer => Doc.Info is { } i && i.Settings.TryGetValue(VoltCAD.Domain.Layers.LayerTable.CurrentKey, out var l) && !string.IsNullOrEmpty(l) ? l : VoltCAD.Domain.Layers.LayerTable.Default;
+
     public int NextZ() => Doc.EntitiesOf(FolioId).Select(e => e.ZOrder).DefaultIfEmpty(0).Max() + 1;
 }
 
@@ -108,7 +111,7 @@ public abstract class Tool
 
     protected GraphicShape NewShape(ShapeKind kind, IEnumerable<Point2> pts, double radius = 0, double start = 0, double sweep = 0) => new()
     {
-        Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Kind = kind,
+        Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Kind = kind,
         Points = new ValueList<Point2>(pts), Radius = radius, StartAngle = start, SweepAngle = sweep, Stroke = C.Style.Stroke,
     };
 }

@@ -60,7 +60,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = vm;
         vm.Owner = this;
-        foreach (var root in new FrameworkElement[] { ExplorerTabs, LibraryRoot, PropsTabs, HistoryRoot, PreviewRoot, ResultsTabs }) root.DataContext = vm;
+        foreach (var root in new FrameworkElement[] { ExplorerTabs, LibraryRoot, PropsTabs, HistoryRoot, LayersRoot, PreviewRoot, ResultsTabs }) root.DataContext = vm;
         CheckRoot.DataContext = vm.CheckPanel;
         if (CollectionViewSource.GetDefaultView(vm.CheckPanel.Rows) is { } checkView)
         {
@@ -85,6 +85,7 @@ public partial class MainWindow : Window
         vm.MenusChanged += BuildMenus;
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;
+        vm.LayersPanelToggleRequested += () => LayersPane.IsVisible = !LayersPane.IsVisible;
         vm.ResultsTabRequested += i => ResultsTabs.SelectedIndex = i;
         vm.ShowLibraryRequested += () => { LibraryPane.IsActive = true; LibSearch.Focus(); };
         vm.ActivateRequested += f => Dispatcher.BeginInvoke(() => Dock.ActiveContent = f);
@@ -194,8 +195,8 @@ public partial class MainWindow : Window
         Dock.Theme = _vm.IsDark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
         var bg = (Brush)dict[SystemColors.WindowBrushKey];
         var fg = (Brush)dict[SystemColors.WindowTextBrushKey];
-        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, FindingsList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs, ExplorerFilterBox, HistoryList, PropsTabs }) { c.Background = bg; c.Foreground = fg; }
-        ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg; HistoryRoot.Background = bg;
+        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, FindingsList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs, ExplorerFilterBox, HistoryList, LayersList, PropsTabs }) { c.Background = bg; c.Foreground = fg; }
+        ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg; HistoryRoot.Background = bg; LayersRoot.Background = bg;
         TextElement.SetForeground(HistoryRoot, fg); TextElement.SetForeground(PreviewRoot, fg);
         PropsList.Foreground = fg;
         TextElement.SetForeground(PropsRoot, fg);
@@ -274,6 +275,11 @@ public partial class MainWindow : Window
 
     private void LibTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e) =>
         _vm.Library.SelectedKey = (e.NewValue as SymbolNode)?.Key;
+
+    private void LayersList_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (LayersList.SelectedItem is LayerRow row) _vm.Registry.Execute("layer.current", new LayerCurrentArgs(row.Name));
+    }
 
     private void HistoryList_DoubleClick(object sender, MouseButtonEventArgs e)
     {

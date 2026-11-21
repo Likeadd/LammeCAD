@@ -59,7 +59,12 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Afficher / masquer la grille | `view.grid.toggle` | F-02 | fait | F7, état de vue persistant (`UiSettings`) ; `ViewTogglesRenderTests.Grid_is_absent_when_disabled`, `EditCommandsUiTests.View_toggles_are_view_state_persisted_outside_the_document` |
 | Accrochage à la grille | `view.snap.toggle` | F-02 | fait | F9, grille seule (broches et extrémités restent accrochées), « ACCR. » en barre d'état ; `EditCommandsUiTests.View_toggles_are_view_state_persisted_outside_the_document` |
 | Règles graduées | `view.rulers.toggle` | F-02 | fait | Ctrl+R, règles haut/gauche hors cache de contenu ; `ViewTogglesRenderTests.Rulers_are_drawn_on_top_and_left_only_when_enabled` |
-| Panneau des calques | `view.layers.panel` | F-17 | à faire | hors v1 |
+| Panneau des calques | `view.layers.panel` | F-17 | partiel | grille nom / visible / verrouillé / couleur / nombre (bascule = 1 transaction) ; fenêtre WPF et disposition AvalonDock non vérifiées à l'écran ; `LayerCommandsUiTests.Panel_toggles_are_one_transaction_each_and_hiding_purges_the_selection` ; `LayerRenderTests.E1_hidden_layer_is_absent_from_screen_and_paper_and_undo_restores_bytes` |
+| Nouveau calque | `layer.new` | F-17 | fait | noms 1-64 car., `VC_` et `gen.` réservés, « 0 » indestructible ; `LayerPlanTests.Define_refuses_bad_names` ; `LayerCommandsUiTests.Refusals_warn_and_write_no_changeset` |
+| Renommer le calque | `layer.rename` | F-17 | fait | 1 transaction, toutes les entités suivent, pas de fusion ; `LayerServiceTests.E3_rename_is_one_transaction_and_refused_to_existing_name_without_changeset` |
+| Supprimer le calque | `layer.delete` | F-17 | fait | réaffectation puis retrait de la définition, undo exact ; `LayerServiceTests.E4_delete_with_reassignment_then_undo_restores_exactly` |
+| Affecter au calque | `layer.assign` | F-17 | fait | contenu généré refusé, idempotent ; `LayerPlanTests.Assign_moves_entities_ignores_already_there_and_refuses_generated` ; `LayerCommandsUiTests.New_rename_assign_current_delete_each_write_one_undo_step_and_the_panel_follows` |
+| Définir le calque courant | `layer.current` | F-17 | fait | outils fil, symbole, formes, texte créent sur le calque courant ; `LayerServiceTests.E10_drawing_tools_create_on_the_current_layer` |
 | Afficher / masquer les barres d'outils | `view.toolbar.toggle` | F-17 | à faire | hors v1 |
 | Plein écran | `view.fullscreen` | F-17 | à faire | hors v1 |
 | Rafraîchir l'affichage | `view.refresh` | F-17 | à faire | hors v1 |

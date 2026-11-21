@@ -2,6 +2,7 @@ using VoltCAD.Application.Documents;
 using VoltCAD.Application.Layout;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layers;
 using VoltCAD.Domain.Layout;
 using VoltCAD.Domain.Symbols;
 
@@ -22,6 +23,15 @@ public sealed class SceneIndex : IDisposable
     // zones d'implantation : (folio, source) → vue qui la porte. Une même source vue deux fois sur un folio n'y compte qu'une fois (vue de plus petit Id).
     private readonly Dictionary<(EntityId Folio, EntityId Source), EntityId> _layoutKeys = new();
     private LayoutService? _layout;
+    private LayerTable? _layers;   // calques (P14 L4-e) : recalculé paresseusement quand une définition change
+
+    /// <summary>Vrai si l'entité peut être pointée ou sélectionnée (calque visible et déverrouillé). Les zones d'implantation (non-entités de folio) le sont toujours.</summary>
+    public bool IsPickable(EntityId id)
+    {
+        if (_doc.Get(id) is not FolioEntity fe) return true;
+        _layers ??= LayerTable.Build(_doc.Entities);
+        return !_layers.HasEffect || _layers.IsPickable(fe);
+    }
 
     public SceneIndex(ProjectDocument doc, ISymbolCatalog catalog)
     {
@@ -85,10 +95,11 @@ public sealed class SceneIndex : IDisposable
 
     private void OnChanged(object? sender, DocumentChangedEventArgs ev)
     {
-        if (ev.Kind == ChangeKind.Load) { Rebuild(); return; }
+        if (ev.Kind == ChangeKind.Load) { _layers = null; Rebuild(); return; }
         bool layoutChanged = false, targetChanged = false;
         foreach (var c in ev.Effective.Changes)
         {
+            if (c.Before is LayerDefinition || c.After is LayerDefinition) _layers = null;
             layoutChanged |= IsLayoutEntity(c.Before) || IsLayoutEntity(c.After);
             targetChanged |= IsLayoutTarget(c.Before) || IsLayoutTarget(c.After);
             switch (c.After)
@@ -171,6 +182,7 @@ public sealed class SceneIndex : IDisposable
         double bestArea = 0;
         foreach (var id in Query(folio, new Rect2(p.X - tolerance, p.Y - tolerance, 2 * tolerance, 2 * tolerance)))
         {
+            if (!IsPickable(id)) continue;   // calque masqué ou verrouillé : non pointable (Query reste complet : rendu et accrochage)
             double d;
             int z;
             double area = 0;
@@ -218,6 +230,7 @@ public sealed class SceneIndex : IDisposable
         var res = new List<EntityId>();
         foreach (var id in Query(folio, rect))
         {
+            if (!IsPickable(id)) continue;
             var b = BoundsIn(folio, id);
             if (crossing ? b.Intersects(rect) : rect.Contains(b)) res.Add(id);
         }

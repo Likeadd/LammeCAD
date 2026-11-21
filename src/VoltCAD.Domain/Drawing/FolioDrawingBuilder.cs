@@ -1,6 +1,7 @@
 using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layers;
 using VoltCAD.Domain.Layout;
 using VoltCAD.Domain.Symbols;
 
@@ -25,18 +26,24 @@ public static class FolioDrawingBuilder
         var items = new List<DrawItem>();
         items.AddRange(DrawPlacement.Frame(folio));
 
+        // calques (P14 L4-e) : masqué = absent des sorties ; couleur de calque = remplace le noir par défaut des formes et textes. Cadre et cartouche : jamais filtrés.
+        var layers = LayerTable.Build(entities);
+        var layerFx = layers.HasEffect;
         var numbered = new List<Wire>();
         foreach (var e in onFolio)
+        {
+            if (layerFx && !layers.IsVisible(e)) continue;
             switch (e)
             {
-                case GraphicShape s: Shape(items, s, DrawPlacement.UserLayer(s.Layer)); break;
-                case TextItem t: Text(items, t, DrawPlacement.UserLayer(t.Layer)); break;
+                case GraphicShape s: Shape(items, s, DrawPlacement.UserLayer(s.Layer), layerFx ? layers.ColorOf(s) : null); break;
+                case TextItem t: Text(items, t, DrawPlacement.UserLayer(t.Layer), layerFx ? layers.ColorOf(t) : null); break;
                 case Wire w:
                     if (w.Points.Count >= 2) items.Add(new DrawPolyline(DrawPlacement.UserLayer(w.Layer), DrawPlacement.WireColor, DrawPlacement.WireWidth, DashStyle.Solid, w.Points, false, false));
                     if (!string.IsNullOrWhiteSpace(w.Number)) numbered.Add(w);
                     break;
                 case SymbolInstance i: Symbol(items, i, symbols, components, inputs); break;
             }
+        }
         foreach (var w in numbered)
             if (DrawPlacement.WireNumber(w) is { } n)
                 items.Add(new DrawText(DrawPlacement.LayerWireNumber, DrawPlacement.WireColor, 0, DashStyle.Solid, n.Position, DrawPlacement.OneLine(w.Number!.Trim()),
@@ -77,9 +84,9 @@ public static class FolioDrawingBuilder
 
     private static uint ShapeColor(uint c) => c == 0xFF000000 ? DrawPlacement.InkColor : c;
 
-    private static void Shape(List<DrawItem> items, GraphicShape s, string layer)
+    private static void Shape(List<DrawItem> items, GraphicShape s, string layer, uint? layerColor = null)
     {
-        var col = ShapeColor(s.Stroke.Color);
+        var col = s.Stroke.Color == 0xFF000000 && layerColor is { } lc ? lc : ShapeColor(s.Stroke.Color);
         var pts = s.Points;
         double w = s.Stroke.Width;
         var dash = s.Stroke.Dash;
@@ -102,9 +109,9 @@ public static class FolioDrawingBuilder
         }
     }
 
-    private static void Text(List<DrawItem> items, TextItem t, string layer)
+    private static void Text(List<DrawItem> items, TextItem t, string layer, uint? layerColor = null)
     {
-        var col = t.Color == 0xFF000000 ? DrawPlacement.InkColor : t.Color;
+        var col = t.Color == 0xFF000000 ? layerColor ?? DrawPlacement.InkColor : t.Color;
         var lines = DrawPlacement.SplitLines(t.Text);
         for (int k = 0; k < lines.Count; k++)
             if (lines[k].Length > 0)

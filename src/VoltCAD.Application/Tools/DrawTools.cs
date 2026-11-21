@@ -209,7 +209,7 @@ public sealed class TextTool : Tool
         if (string.IsNullOrWhiteSpace(text)) return;
         Commit("Texte", new TextItem
         {
-            Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Position = s, Text = text,
+            Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Position = s, Text = text,
             Height = C.Style.TextHeight, Color = C.Style.TextColor,
         });
         C.Invalidate();

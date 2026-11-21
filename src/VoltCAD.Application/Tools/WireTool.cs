@@ -114,7 +114,7 @@ public sealed class WireTool : Tool
     {
         var pts = Normalize(_pts);
         if (pts != null)
-            Commit("Fil", new Wire { Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Points = new ValueList<Point2>(pts) });
+            Commit("Fil", new Wire { Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Points = new ValueList<Point2>(pts) });
         Cancel();
     }
 
