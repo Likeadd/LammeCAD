@@ -96,7 +96,7 @@ public sealed partial class MainViewModel
         var pin = Doc.Get<Terminal>(args.Pin) ?? throw new InvalidOperationException(Text.Get("p13.l3b.pin.none"));
         ConnectorSvc.AssignPin(args.Pin, new SymbolLink(args.Symbol, args.SymbolPin ?? ""));
         Log(Text.Format("p13.l3b.pin.done", TerminalNumbering.Designation(Doc.Get<TerminalStrip>(pin.StripId), pin)));
-        ShowIssues(ElectricalIssueRow.TerminalOrigin, TerminalIssueRows(TerminalSvc.Check()));
+        ShowIssues(ElectricalIssueRow.ConnectorOrigin, ConnectorIssueRows(ConnectorSvc.Check()));
     }
 
     private void MateConnectors(ConnectorMateArgs? given)
@@ -109,8 +109,8 @@ public sealed partial class MainViewModel
             if (others.Count == 0) throw new InvalidOperationException(Text.Get("p13.l3b.mate.noother"));
             string chosen = others[0].Tag;
             var fields = new List<FormField> { new(Text.Get("p13.l3b.f.partner"), () => chosen, v => chosen = v, others.Select(c => c.Tag).ToList()) };
-            if (!Ui.EditForm(Text.Get("cmd.connector.mate"), fields, () => others.Any(o => o.Tag == chosen.Trim()) ? null : Text.Get("p13.l3b.f.partner"))) return;
-            args = new ConnectorMateArgs(a, others.First(o => o.Tag == chosen.Trim()).Id);
+            if (!Ui.EditForm(Text.Get("cmd.connector.mate"), fields, () => others.Count(o => o.Tag == chosen.Trim()) == 1 ? null : Text.Get("p13.l3b.f.partner"))) return;
+            args = new ConnectorMateArgs(a, others.Single(o => o.Tag == chosen.Trim()).Id);
         }
         var plan = ConnectorSvc.PlanMate(args.A, args.B);
         int n = ConnectorSvc.Apply(plan, "Apparier les connecteurs");

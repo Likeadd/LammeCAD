@@ -52,6 +52,8 @@ public sealed record StripEdit(EntityId Strip, TerminalStrip Before, TerminalStr
 public sealed record StripEditPlan(ValueList<StripEdit> Edits, ValueList<ConnectorIssue> Issues, ValueList<string> Refusals)
 {
     public ValueList<string> Notes { get; init; } = ValueList<string>.Empty;
+    /// <summary>Révision du document au calcul (rempli par le service, I7 ; revue L3-b M1) ; nul = plan pur.</summary>
+    public int? Revision { get; init; }
     public bool IsRefused => Refusals.Count > 0;
     public bool IsEmpty => Edits.Count == 0;
 }
@@ -133,7 +135,7 @@ public static class ConnectorMating
     {
         var idx = Snapshot.Index(all);
         if (idx.GetValueOrDefault(a) is not TerminalStrip s) return Refuse($"connecteur introuvable : {a}");
-        if (s.Kind != TerminalStripKind.Connector) return Refuse($"« {s.Tag} » n'est pas un connecteur");
+        if (s.Kind != TerminalStripKind.Connector && s.MateId == null) return Refuse($"« {s.Tag} » n'est pas un connecteur");
         var after = new Dictionary<EntityId, TerminalStrip>();
         if (s.MateId != null) after[a] = s with { MateId = null };
         foreach (var x in idx.Values.OfType<TerminalStrip>().Where(x => x.Id != a && x.MateId == a).OrderBy(x => x.Id.Value))
@@ -181,15 +183,19 @@ public static class ConnectorMating
             paired.Add(t.Id);
         }
 
+        // MateId sur un bornier non connecteur (fichier importé ou édité) : signalé, effaçable par Unmate
+        foreach (var s in idx.Values.OfType<TerminalStrip>().Where(s => s.Kind != TerminalStripKind.Connector && s.MateId != null).OrderBy(s => s.Id.Value))
+            issues.Add(new(ConnectorIssueKind.MateNotConnector, s.Id, $"{s.Tag} : n'est pas un connecteur"));
+
         // broches sans nom, doublons
         foreach (var c in connectors)
         {
-            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var counts = pins[c.Id].Select(Name).Where(n => n.Length > 0).GroupBy(n => n, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count());
             foreach (var t in pins[c.Id])
             {
                 var n = Name(t);
                 if (n.Length == 0) issues.Add(new(ConnectorIssueKind.UnnamedPin, t.Id, $"{c.Tag} : broche sans nom (rang {t.Order})"));
-                else if (!seen.Add(n)) issues.Add(new(ConnectorIssueKind.DuplicatePin, t.Id, $"{c.Tag}:{n}"));
+                else if (counts[n] > 1) issues.Add(new(ConnectorIssueKind.DuplicatePin, t.Id, $"{c.Tag}:{n}"));   // toutes les occurrences (comme DuplicateNumber)
             }
         }
 

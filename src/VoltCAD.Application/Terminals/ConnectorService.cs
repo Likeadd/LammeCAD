@@ -76,20 +76,20 @@ public sealed class ConnectorService
         tx.Commit();
     }
 
-    public StripEditPlan PlanMate(EntityId a, EntityId b) => ConnectorMating.Mate(_doc.Entities.ToList(), a, b);
+    public StripEditPlan PlanMate(EntityId a, EntityId b) => ConnectorMating.Mate(_doc.Entities.ToList(), a, b) with { Revision = _doc.Revision };
 
-    public StripEditPlan PlanUnmate(EntityId a) => ConnectorMating.Unmate(_doc.Entities.ToList(), a);
+    public StripEditPlan PlanUnmate(EntityId a) => ConnectorMating.Unmate(_doc.Entities.ToList(), a) with { Revision = _doc.Revision };
 
     /// <summary>
     /// Applique le plan en UNE transaction nommée (tous les connecteurs modifiés ensemble : la symétrie n'est jamais rompue entre deux étapes
-    /// d'annulation). Plan refusé : <see cref="InvalidOperationException"/> ; périmé (un connecteur a changé depuis le calcul) :
+    /// d'annulation). Plan refusé : <see cref="InvalidOperationException"/> ; périmé (le document a changé depuis le calcul, ou un connecteur visé a changé) :
     /// <see cref="StalePlanException"/> ; rien n'est écrit dans ces cas. Retourne le nombre de connecteurs modifiés (0 : aucun ChangeSet).
     /// </summary>
     public int Apply(StripEditPlan plan, string name)
     {
         if (plan.IsRefused) throw new InvalidOperationException(string.Join(" ; ", plan.Refusals));
         if (plan.IsEmpty) return 0;
-        int stale = plan.Edits.Count(e => _doc.Get<TerminalStrip>(e.Strip) != e.Before);
+        int stale = plan.Revision is { } rev && rev != _doc.Revision ? plan.Edits.Count : plan.Edits.Count(e => _doc.Get<TerminalStrip>(e.Strip) != e.Before);
         if (stale > 0) throw new StalePlanException(stale);
         using var tx = _doc.Begin(name);
         foreach (var e in plan.Edits) tx.Update(e.After);

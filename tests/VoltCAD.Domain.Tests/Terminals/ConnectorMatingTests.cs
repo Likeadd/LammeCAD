@@ -222,6 +222,28 @@ public class ConnectorMatingTests
     }
 
     [Fact]
+    public void Review_m1_every_occurrence_of_a_duplicate_pin_is_reported()
+    {
+        var a = Conn("X10");
+        var es = new List<Entity> { a, Pin(a, "1", 1), Pin(a, "1", 2), Pin(a, "2", 3) };
+        ConnectorMating.Check(es).Count(i => i.Kind == ConnectorIssueKind.DuplicatePin).Should().Be(2);
+    }
+
+    [Fact]
+    public void Review_m2_mate_id_on_a_non_connector_strip_is_reported_and_unmate_clears_it()
+    {
+        var x = Strip("X1") with { MateId = EntityId.New() };
+        var es = new List<Entity> { x, T(x) };
+        ConnectorMating.Check(es).Should().Contain(i => i.Kind == ConnectorIssueKind.MateNotConnector && i.Subject == x.Id);
+        var plan = ConnectorMating.Unmate(es, x.Id);
+        plan.IsRefused.Should().BeFalse();
+        plan.Edits.Should().ContainSingle().Which.After.MateId.Should().BeNull();
+        ConnectorMating.Check(Apply(es, plan)).Should().BeEmpty();
+        var plain = Strip("X2");
+        ConnectorMating.Unmate(new List<Entity> { plain }, plain.Id).IsRefused.Should().BeTrue("non connecteur sans MateId : rien à effacer");
+    }
+
+    [Fact]
     public void Check_reports_unnamed_and_duplicate_pins_and_pin_pairing()
     {
         var a = Conn("X10"); var b = Conn("X11");

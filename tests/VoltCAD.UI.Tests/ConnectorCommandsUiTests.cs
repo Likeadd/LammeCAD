@@ -192,6 +192,22 @@ public class ConnectorCommandsUiTests
     }
 
     [Fact]
+    public void Review_m5_pin_assign_shows_the_connector_issues()
+    {
+        using var rig = new Rig();
+        var (vm, _) = Scene(rig);
+        var a = Create(vm, "X10", ConnectorGender.Male);
+        var b = Create(vm, "X11", ConnectorGender.Female);
+        vm.Registry.Execute("connector.mate", new ConnectorMateArgs(a.Id, b.Id));
+        vm.TerminalSvc.RemoveStrip(b.Id);
+        var pin = TerminalNumbering.Ordered(vm.Doc.Entities.ToList(), a.Id)[0];
+        var sym = new SymbolInstance { Id = EntityId.New(), FolioId = vm.Doc.All<Folio>().First().Id, SymbolKey = ElectricalScene.Term };
+        using (var tx = vm.Doc.Begin("scène")) { tx.Add(sym); tx.Commit(); }
+        vm.Registry.Execute("connector.pin.assign", new ConnectorPinAssignArgs(pin.Id, sym.Id)).Should().BeTrue();
+        vm.ElectricalIssues.Should().Contain(i => i.Origin == ElectricalIssueRow.ConnectorOrigin && i.Subject == "X10");
+    }
+
+    [Fact]
     public void A_dangling_mate_after_deleting_a_connector_shows_in_the_connector_issues()
     {
         using var rig = new Rig();

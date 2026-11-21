@@ -207,6 +207,26 @@ public class ConnectorServiceTests
     }
 
     [Fact]
+    public void Review_M1_plan_then_removal_undo_then_apply_is_stale_and_keeps_symmetry()
+    {
+        var r = new Rig();
+        var xa = r.Svc.Create("XA", ConnectorGender.None, 1);
+        var xb = r.Svc.Create("XB", ConnectorGender.None, 1);
+        var xc = r.Svc.Create("XC", ConnectorGender.None, 1);
+        r.Svc.Apply(r.Svc.PlanMate(xa.Id, xc.Id), "Apparier les connecteurs");
+        r.Terminals.RemoveStrip(xc.Id);
+        var plan = r.Svc.PlanMate(xa.Id, xb.Id);
+        r.Doc.Undo();                                           // XC revient avec MateId = XA
+        var before = r.Snap();
+        r.Svc.Invoking(s => s.Apply(plan, "Apparier les connecteurs")).Should().Throw<StalePlanException>();
+        r.Snap().Should().BeEquivalentTo(before);
+        r.SymmetryErrors().Should().BeEmpty();
+        var unmate = r.Svc.PlanUnmate(xa.Id);
+        r.Terminals.AddTerminals(xb.Id, 1);
+        r.Svc.Invoking(s => s.Apply(unmate, "Désapparier les connecteurs")).Should().Throw<StalePlanException>();
+    }
+
+    [Fact]
     public void B7_deleting_a_mated_connector_leaves_the_other_dangling_then_MateMissing_and_undo_restores_symmetry()
     {
         var r = new Rig();
