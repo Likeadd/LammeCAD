@@ -29,6 +29,7 @@ public sealed partial class MainViewModel
     private string _connectionSummary = Text.Get("mvm-electrical.054");
 
     public TerminalService TerminalSvc { get; private set; } = null!;
+    public ConnectorService ConnectorSvc { get; private set; } = null!;
     public CableService CableSvc { get; private set; } = null!;
     public PlcService PlcSvc { get; private set; } = null!;
     public PlcTemplateLibrary PlcTemplates { get; } = PlcTemplateLibrary.Generic();
@@ -61,6 +62,7 @@ public sealed partial class MainViewModel
     private void CreateElectricalServices()
     {
         TerminalSvc = new TerminalService(Doc, Catalog, Potentials);
+        ConnectorSvc = new ConnectorService(Doc, Catalog, Potentials);
         CableSvc = new CableService(Doc, Catalog, Potentials);
         PlcSvc = new PlcService(Doc, Catalog, Potentials, PlcTemplates);
         CreatePowerServices();

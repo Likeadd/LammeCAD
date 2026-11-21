@@ -1428,4 +1428,38 @@ Remove them?</value></data>
   <data name="p13.l3a.export.ask" xml:space="preserve"><value>Export the terminal strip plan?</value></data>
   <data name="p13.l3a.check.ok" xml:space="preserve"><value>No terminal consistency issue.</value></data>
   <data name="p13.l3a.check.n" xml:space="preserve"><value>{0} terminal consistency issue(s).</value></data>
+  <data name="cmd.connector.create" xml:space="preserve"><value>Create connector</value></data>
+  <data name="cmd.connector.pin.assign" xml:space="preserve"><value>Assign connector pin</value></data>
+  <data name="cmd.connector.mate" xml:space="preserve"><value>Mate connectors</value></data>
+  <data name="cmd.connector.unmate" xml:space="preserve"><value>Unmate</value></data>
+  <data name="cmd.connector.connections.report" xml:space="preserve"><value>Connector connection list</value></data>
+  <data name="p13.l3b.f.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="p13.l3b.f.gender" xml:space="preserve"><value>Contact gender</value></data>
+  <data name="p13.l3b.f.pins" xml:space="preserve"><value>Number of pins (1 to 1,000)</value></data>
+  <data name="p13.l3b.f.first" xml:space="preserve"><value>First pin</value></data>
+  <data name="p13.l3b.f.partner" xml:space="preserve"><value>Connector to mate</value></data>
+  <data name="p13.l3b.gender.none" xml:space="preserve"><value>Unspecified</value></data>
+  <data name="p13.l3b.gender.male" xml:space="preserve"><value>Male</value></data>
+  <data name="p13.l3b.gender.female" xml:space="preserve"><value>Female</value></data>
+  <data name="p13.l3b.create.bad" xml:space="preserve"><value>Invalid input: tag, gender, number of pins (1 to 1,000) and first pin are required.</value></data>
+  <data name="p13.l3b.create.done" xml:space="preserve"><value>Connector "{0}" created: {1} pin(s).</value></data>
+  <data name="p13.l3b.pin.none" xml:space="preserve"><value>Select a connector pin (explorer) and a symbol on the folio.</value></data>
+  <data name="p13.l3b.pin.done" xml:space="preserve"><value>Pin {0} linked to the symbol.</value></data>
+  <data name="p13.l3b.mate.none" xml:space="preserve"><value>Choose the connector to mate (explorer).</value></data>
+  <data name="p13.l3b.mate.noother" xml:space="preserve"><value>No other connector to mate.</value></data>
+  <data name="p13.l3b.mate.done" xml:space="preserve"><value>Connectors "{0}" and "{1}" mated.</value></data>
+  <data name="p13.l3b.mate.same" xml:space="preserve"><value>"{0}" and "{1}" are already mated.</value></data>
+  <data name="p13.l3b.unmate.done" xml:space="preserve"><value>Connector "{0}" unmated.</value></data>
+  <data name="p13.l3b.unmate.nothing" xml:space="preserve"><value>"{0}" is not mated.</value></data>
+  <data name="p13.l3b.report" xml:space="preserve"><value>Connector connection list: {0} pair(s), {1} single connector(s), {2} issue(s).</value></data>
+  <data name="p13.l3b.sheet" xml:space="preserve"><value>Connectors</value></data>
+  <data name="electricalissue.MateMissing" xml:space="preserve"><value>Mated connector missing</value></data>
+  <data name="electricalissue.MateNotConnector" xml:space="preserve"><value>Mated with an object that is not a connector</value></data>
+  <data name="electricalissue.MateAsymmetric" xml:space="preserve"><value>Mating is not reciprocal</value></data>
+  <data name="electricalissue.SameGender" xml:space="preserve"><value>Mated connectors of the same gender</value></data>
+  <data name="electricalissue.PinWithoutCounterpart" xml:space="preserve"><value>Pin without counterpart</value></data>
+  <data name="electricalissue.PinCountMismatch" xml:space="preserve"><value>Different pin counts</value></data>
+  <data name="electricalissue.MatedPinPotentialMismatch" xml:space="preserve"><value>Mated pins: different wire numbers</value></data>
+  <data name="electricalissue.UnnamedPin" xml:space="preserve"><value>Unnamed pin</value></data>
+  <data name="electricalissue.DuplicatePin" xml:space="preserve"><value>Duplicate pin name</value></data>
 </root>

@@ -1428,4 +1428,38 @@ Les retirer ?</value></data>
   <data name="p13.l3a.export.ask" xml:space="preserve"><value>Exporter le plan de bornes ?</value></data>
   <data name="p13.l3a.check.ok" xml:space="preserve"><value>Aucune anomalie de cohérence des bornes.</value></data>
   <data name="p13.l3a.check.n" xml:space="preserve"><value>{0} anomalie(s) de cohérence des bornes.</value></data>
+  <data name="cmd.connector.create" xml:space="preserve"><value>Créer un connecteur</value></data>
+  <data name="cmd.connector.pin.assign" xml:space="preserve"><value>Affecter une broche de connecteur</value></data>
+  <data name="cmd.connector.mate" xml:space="preserve"><value>Apparier les connecteurs</value></data>
+  <data name="cmd.connector.unmate" xml:space="preserve"><value>Désapparier</value></data>
+  <data name="cmd.connector.connections.report" xml:space="preserve"><value>Liste de connexions des connecteurs</value></data>
+  <data name="p13.l3b.f.tag" xml:space="preserve"><value>Repère</value></data>
+  <data name="p13.l3b.f.gender" xml:space="preserve"><value>Genre des contacts</value></data>
+  <data name="p13.l3b.f.pins" xml:space="preserve"><value>Nombre de broches (1 à 1 000)</value></data>
+  <data name="p13.l3b.f.first" xml:space="preserve"><value>Première broche</value></data>
+  <data name="p13.l3b.f.partner" xml:space="preserve"><value>Connecteur à apparier</value></data>
+  <data name="p13.l3b.gender.none" xml:space="preserve"><value>Non précisé</value></data>
+  <data name="p13.l3b.gender.male" xml:space="preserve"><value>Mâle</value></data>
+  <data name="p13.l3b.gender.female" xml:space="preserve"><value>Femelle</value></data>
+  <data name="p13.l3b.create.bad" xml:space="preserve"><value>Saisie invalide : repère, genre, nombre de broches (1 à 1 000) et première broche sont requis.</value></data>
+  <data name="p13.l3b.create.done" xml:space="preserve"><value>Connecteur « {0} » créé : {1} broche(s).</value></data>
+  <data name="p13.l3b.pin.none" xml:space="preserve"><value>Sélectionnez une broche de connecteur (explorateur) et un symbole du folio.</value></data>
+  <data name="p13.l3b.pin.done" xml:space="preserve"><value>Broche {0} liée au symbole.</value></data>
+  <data name="p13.l3b.mate.none" xml:space="preserve"><value>Choisissez le connecteur à apparier (explorateur).</value></data>
+  <data name="p13.l3b.mate.noother" xml:space="preserve"><value>Aucun autre connecteur à apparier.</value></data>
+  <data name="p13.l3b.mate.done" xml:space="preserve"><value>Connecteurs « {0} » et « {1} » appariés.</value></data>
+  <data name="p13.l3b.mate.same" xml:space="preserve"><value>« {0} » et « {1} » sont déjà appariés.</value></data>
+  <data name="p13.l3b.unmate.done" xml:space="preserve"><value>Connecteur « {0} » désapparié.</value></data>
+  <data name="p13.l3b.unmate.nothing" xml:space="preserve"><value>« {0} » n'est pas apparié.</value></data>
+  <data name="p13.l3b.report" xml:space="preserve"><value>Liste de connexions des connecteurs : {0} paire(s), {1} connecteur(s) seul(s), {2} anomalie(s).</value></data>
+  <data name="p13.l3b.sheet" xml:space="preserve"><value>Connecteurs</value></data>
+  <data name="electricalissue.MateMissing" xml:space="preserve"><value>Connecteur apparié absent</value></data>
+  <data name="electricalissue.MateNotConnector" xml:space="preserve"><value>Appariement avec un objet qui n'est pas un connecteur</value></data>
+  <data name="electricalissue.MateAsymmetric" xml:space="preserve"><value>Appariement non réciproque</value></data>
+  <data name="electricalissue.SameGender" xml:space="preserve"><value>Connecteurs appariés de même genre</value></data>
+  <data name="electricalissue.PinWithoutCounterpart" xml:space="preserve"><value>Broche sans homologue</value></data>
+  <data name="electricalissue.PinCountMismatch" xml:space="preserve"><value>Nombres de broches différents</value></data>
+  <data name="electricalissue.MatedPinPotentialMismatch" xml:space="preserve"><value>Broches appariées : numéros de fil différents</value></data>
+  <data name="electricalissue.UnnamedPin" xml:space="preserve"><value>Broche sans nom</value></data>
+  <data name="electricalissue.DuplicatePin" xml:space="preserve"><value>Nom de broche en double</value></data>
 </root>

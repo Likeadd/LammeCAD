@@ -132,7 +132,7 @@ public sealed class ElectricalTreesViewModel
 /// <summary>Anomalie P5 du panneau Résultats : <see cref="Target"/> = entité dessinée où naviguer (nul : objet non dessiné).</summary>
 public sealed record ElectricalIssueRow(string Origin, string KindText, string Subject, string Detail, EntityId SubjectId, EntityId? Target)
 {
-    public const string TerminalOrigin = "Bornes", CableOrigin = "Câbles", PlcOrigin = "Automates";
+    public const string TerminalOrigin = "Bornes", ConnectorOrigin = "Connecteurs", CableOrigin = "Câbles", PlcOrigin = "Automates";
 
     
 

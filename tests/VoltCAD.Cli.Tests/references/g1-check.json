@@ -124,6 +124,60 @@
       "origin": "builtIn"
     },
     {
+      "id": "connector.duplicate-pin",
+      "module": "connector",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "connector.mate-asymmetric",
+      "module": "connector",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "connector.mate-missing",
+      "module": "connector",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "connector.mate-not-connector",
+      "module": "connector",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "connector.mated-pin-potential-mismatch",
+      "module": "connector",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "connector.pin-count-mismatch",
+      "module": "connector",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
+      "id": "connector.pin-without-counterpart",
+      "module": "connector",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "connector.same-gender",
+      "module": "connector",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "connector.unnamed-pin",
+      "module": "connector",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
       "id": "device.no-article",
       "module": "device",
       "severity": "info",

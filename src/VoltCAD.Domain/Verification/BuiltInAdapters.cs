@@ -24,7 +24,7 @@ internal sealed record RuleGroup(string Name, IReadOnlyList<RuleSpec> Rules, Fun
 /// </summary>
 internal static class BuiltInAdapters
 {
-    public const string Potential = "potential", Tag = "tag", Terminal = "terminal", Cable = "cable", Plc = "plc",
+    public const string Potential = "potential", Tag = "tag", Terminal = "terminal", Connector = "connector", Cable = "cable", Plc = "plc",
         Article = "article", Power = "power", Layout = "layout", Device = "device", Check = "check";
 
     // À VALIDER par un électricien/BE avant usage réel (gravités indicatives ; source : spec phase 9 § 3.2)
@@ -37,6 +37,10 @@ internal static class BuiltInAdapters
             nameof(TerminalIssueKind.MissingStrip), nameof(TerminalIssueKind.DuplicateStripTag), nameof(TerminalIssueKind.DuplicateNumber), nameof(TerminalIssueKind.InvalidBridge),
             nameof(TerminalIssueKind.MissingSymbol), nameof(TerminalIssueKind.ReservedTerminalWired), nameof(TerminalIssueKind.BridgeJoinsPotentials),
             nameof(TerminalIssueKind.InvalidJumper), nameof(TerminalIssueKind.JumperJoinsPotentials),
+        },
+        [Connector] = new[]
+        {
+            nameof(ConnectorIssueKind.MateMissing), nameof(ConnectorIssueKind.MateNotConnector), nameof(ConnectorIssueKind.MateAsymmetric), nameof(ConnectorIssueKind.DuplicatePin),
         },
         [Cable] = new[]
         {
@@ -64,6 +68,7 @@ internal static class BuiltInAdapters
     private static readonly Dictionary<string, string[]> InfoKinds = new()
     {
         [Terminal] = new[] { nameof(TerminalIssueKind.Unnumbered) },
+        [Connector] = new[] { nameof(ConnectorIssueKind.PinCountMismatch) },
         [Cable] = new[] { nameof(CableIssueKind.CoresMissing) },
         [Plc] = new[] { nameof(PlcIssueKind.Unassigned), nameof(PlcIssueKind.Unaddressed) },
         [Power] = new[] { nameof(PowerIssueKind.ProvisionalCurrent) },
@@ -211,6 +216,15 @@ internal static class BuiltInAdapters
         ["layout.duplicate-tag"] = "Repère en double dans l'implantation",
         ["layout.unplaced"] = "Équipement non placé",
         ["layout.missing-board"] = "Tableau de l'implantation absent",
+        ["connector.mate-missing"] = "Connecteur apparié absent",
+        ["connector.mate-not-connector"] = "Appariement avec un objet qui n'est pas un connecteur",
+        ["connector.mate-asymmetric"] = "Appariement de connecteurs non réciproque",
+        ["connector.same-gender"] = "Connecteurs appariés de même genre",
+        ["connector.pin-without-counterpart"] = "Broche de connecteur sans homologue",
+        ["connector.pin-count-mismatch"] = "Connecteurs appariés de nombres de broches différents",
+        ["connector.mated-pin-potential-mismatch"] = "Broches appariées raccordées à des numéros de fil différents",
+        ["connector.unnamed-pin"] = "Broche de connecteur sans nom",
+        ["connector.duplicate-pin"] = "Nom de broche de connecteur en double",
         ["terminal.unwired"] = "Borne non raccordée",
         ["cable.no-cores"] = "Câble sans âme",
         ["cable.wire-protective-color"] = "Fil vert-jaune hors potentiel PE",
@@ -259,6 +273,19 @@ internal static class BuiltInAdapters
 
             new("terminal", Specs<TerminalIssueKind>(Terminal), (ctx, active) =>
                 TerminalNumbering.Check(ctx.Report.All.Values).Select(i => Make(ctx, Terminal, i.Kind.ToString(), i.Subject, i.Detail))),
+
+            // MatedPinPotentialMismatch lit les potentiels (listes de raccordement) ; les autres anomalies sont structurelles
+            new("connector", Specs<ConnectorIssueKind>(Connector, k => k == ConnectorIssueKind.MatedPinPotentialMismatch), (ctx, active) =>
+            {
+                var all = ctx.Report.All.Values.ToList();
+                // la liste de raccordement (second DeviceModel) n'est construite que s'il existe un appariement à comparer
+                bool needsReport = ctx.Potentials != null && all.OfType<TerminalStrip>().Any(s => s.Kind == TerminalStripKind.Connector && s.MateId != null)
+                    && active.Contains(RuleId(Connector, nameof(ConnectorIssueKind.MatedPinPotentialMismatch)));
+                var issues = needsReport
+                    ? ConnectorConnectionList.Build(all, ConnectionLists.Build(all, ctx.Symbols, ctx.Potentials!)).Issues
+                    : ConnectorMating.Check(all);
+                return issues.Select(i => Make(ctx, Connector, i.Kind.ToString(), i.Subject, i.Detail));
+            }),
 
             new("cable", Specs<CableIssueKind>(Cable, k => k is CableIssueKind.ProtectiveColorMisuse or CableIssueKind.ProtectiveCoreMissing), (ctx, active) =>
             {
