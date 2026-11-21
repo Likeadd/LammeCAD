@@ -197,10 +197,38 @@ public class CableAssignmentTests
         s.Plan(new[] { a }, explicitCores: Map((a.Id, s.Cores[2].Id))).Refusals.Should().NotBeEmpty("âme occupée");
         s.Plan(new[] { a }, explicitCores: Map((busy.Id, s.Cores[3].Id))).Refusals.Should().NotBeEmpty("fil non sélectionné");
 
-        // PE sur une âme explicite non vert-jaune : accepté, signalé par le contrôle
+        // revue m2 : PE sur une âme explicite non vert-jaune = refus symétrique
         var peOnBlue = s.Plan(new[] { pe }, explicitCores: Map((pe.Id, s.Cores[1].Id)));
-        peOnBlue.Refusals.Should().BeEmpty();
-        peOnBlue.Issues.Should().Contain(i => i.Kind == CableIssueKind.ProtectiveCoreMissing);
+        peOnBlue.Refusals.Should().ContainSingle().Which.Should().Contain("PE");
+        peOnBlue.Changes.Should().BeEmpty();
+        s.Plan(new[] { pe }, explicitCores: Map((pe.Id, s.Cores[0].Id))).Refusals.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Review_m1_confirmation_is_not_offered_when_the_cores_are_insufficient_anyway()
+    {
+        var s = new Scene(1, pe: false);
+        var other = new Cable { Id = EntityId.New(), Tag = "W2", CoreCount = 2 };
+        var a = s.Lone(100, 40);
+        var b = s.Lone(150, 40);
+        s.Es.AddRange(new Entity[] { other, new CableCore { Id = EntityId.New(), CableId = other.Id, Index = 1, Color = "BU", Wire = a.Id } });
+        var plan = s.Plan(new[] { a, b });
+        plan.Changes.Should().BeEmpty();
+        plan.NeedsConfirmation.Should().BeFalse("2 fils pour 1 âme : confirmer serait refusé");
+        s.Plan(new[] { a, b }, release: true).Refusals.Should().NotBeEmpty();
+        s.Plan(new[] { a }).NeedsConfirmation.Should().BeTrue("1 fil, 1 âme : la confirmation aboutit");
+    }
+
+    [Fact]
+    public void Review_m3_cores_beyond_core_count_are_not_offered()
+    {
+        var s = new Scene(1, pe: false);
+        s.Set(s.Cores[0], s.Lone(300, 40).Id);                       // âme 1 occupée
+        var extra = new CableCore { Id = EntityId.New(), CableId = s.Cable.Id, Index = 9, Color = "BU" };
+        s.Es.Add(extra);
+        var plan = s.Plan(new[] { s.Lone(100, 40) });
+        plan.Changes.Should().BeEmpty();
+        plan.Refusals.Should().NotBeEmpty("seule l'âme 1 (occupée) est visible dans la liste des conducteurs");
     }
 
     [Fact]

@@ -93,14 +93,14 @@ public sealed class PlcService
 
     // ---------- édition (plans purs, spec P13 L3-d) ----------
 
-    public PlcEditPlan PlanMoveModule(EntityId module, int rack, int slot) => PlcEditPlans.MoveModule(_doc.Entities.ToList(), module, rack, slot);
+    public PlcEditPlan PlanMoveModule(EntityId module, int rack, int slot) => PlcEditPlans.MoveModule(_doc.Entities.ToList(), module, rack, slot) with { Revision = _doc.Revision };
 
     /// <summary><paramref name="manualAddress"/> nul ou vide : verrou levé ; sinon adresse verrouillée.</summary>
     public PlcEditPlan PlanEditPoint(EntityId point, string signal, string comment, string? manualAddress) =>
-        PlcEditPlans.EditPoint(_doc.Entities.ToList(), point, signal, comment, manualAddress);
+        PlcEditPlans.EditPoint(_doc.Entities.ToList(), point, signal, comment, manualAddress) with { Revision = _doc.Revision };
 
     public PlcEditPlan PlanAssignPoint(EntityId point, SymbolLink? link, bool force) =>
-        PlcEditPlans.AssignPoint(_doc.Entities.ToList(), _catalog, point, link, force);
+        PlcEditPlans.AssignPoint(_doc.Entities.ToList(), _catalog, point, link, force) with { Revision = _doc.Revision };
 
     /// <summary>
     /// Applique le plan en UNE transaction ; retourne le nombre d'entités modifiées (0 = rien à faire, aucun ChangeSet).
@@ -111,7 +111,7 @@ public sealed class PlcService
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.IsRefused) throw new InvalidOperationException(string.Join(" ; ", plan.Refusals));
         if (plan.IsEmpty) return 0;
-        var stale = plan.Edits.Count(e => _doc.Get(e.Id) != e.Before);
+        var stale = plan.Revision is { } rev && rev != _doc.Revision ? plan.Edits.Count : plan.Edits.Count(e => _doc.Get(e.Id) != e.Before);
         if (stale > 0) throw new StalePlanException(stale);
         using var tx = _doc.Begin(name);
         foreach (var e in plan.Edits) tx.Update(e.After);

@@ -136,16 +136,16 @@ public sealed class CableService
         IReadOnlyDictionary<EntityId, EntityId>? explicitCores = null, bool releaseOtherCables = false)
     {
         var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
-        return CableAssignment.Plan(s.Entities, s.Potentials, cable, wires, wholePotential, explicitCores, releaseOtherCables);
+        return CableAssignment.Plan(s.Entities, s.Potentials, cable, wires, wholePotential, explicitCores, releaseOtherCables) with { Revision = _doc.Revision };
     }
 
     /// <summary>Plan de libération d'âmes (<see cref="CableAssignment.Unassign"/>).</summary>
     public CableAssignmentPlan PlanUnassign(EntityId cable, IReadOnlyList<EntityId> cores) =>
-        CableAssignment.Unassign(_doc.Entities.ToList(), cable, cores);
+        CableAssignment.Unassign(_doc.Entities.ToList(), cable, cores) with { Revision = _doc.Revision };
 
     /// <summary>
     /// Applique un plan d'affectation en UNE transaction « Affecter des fils au câble » ; retourne le nombre d'âmes écrites (0 = rien à faire,
-    /// aucune transaction). Plan refusé → <see cref="InvalidOperationException"/> (messages) ; âme modifiée depuis le calcul → <see cref="StalePlanException"/>.
+    /// aucune transaction). Plan refusé → <see cref="InvalidOperationException"/> (messages) ; document modifié depuis le calcul (ou âme visée modifiée) → <see cref="StalePlanException"/>.
     /// Seules les âmes sont écrites (jamais un fil, un potentiel ni une couleur).
     /// </summary>
     public int Apply(CableAssignmentPlan plan) => Write(plan, Localization.Text.Get("p13.tx.cable.assign"));
@@ -159,7 +159,7 @@ public sealed class CableService
         if (plan.Refusals.Count > 0) throw new InvalidOperationException(string.Join(" ", plan.Refusals));
         if (plan.Changes.Count == 0) return 0;
         var current = plan.Changes.Select(c => (Change: c, Core: _doc.Get<CableCore>(c.Core))).ToList();
-        int stale = current.Count(x => x.Core == null || x.Core.Wire != x.Change.OldWire);
+        int stale = plan.Revision is { } rev && rev != _doc.Revision ? current.Count : current.Count(x => x.Core == null || x.Core.Wire != x.Change.OldWire);
         if (stale > 0) throw new StalePlanException(stale);
         using var tx = _doc.Begin(name);
         foreach (var (change, core) in current) tx.Update(core! with { Wire = change.NewWire });

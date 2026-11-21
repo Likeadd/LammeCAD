@@ -19,6 +19,8 @@ public sealed record CoreAssignment(EntityId Core, EntityId? OldWire, EntityId? 
 public sealed record CableAssignmentPlan(EntityId Cable, ValueList<CoreAssignment> Changes, ValueList<CableIssue> Issues, ValueList<string> Refusals)
 {
     public bool NeedsConfirmation { get; init; }
+    /// <summary>Révision du document au calcul (rempli par le service, ADR-0017 § 1 + spec 14 I7) ; nul = plan pur, seules les entités visées sont comparées.</summary>
+    public int? Revision { get; init; }
 }
 
 /// <summary>
@@ -47,7 +49,9 @@ public static class CableAssignment
 
         if (index.GetValueOrDefault(cable) is not Cable cab) { refusals.Add("câble introuvable"); return Refuse(); }
         if (wires.Count > MaxWires) { refusals.Add($"trop de fils ({wires.Count} > {MaxWires})"); return Refuse(); }
-        var mine = index.Values.OfType<CableCore>().Where(k => k.CableId == cable).OrderBy(k => k.Index).ThenBy(k => k.Id.Value).ToList();
+        var allMine = index.Values.OfType<CableCore>().Where(k => k.CableId == cable).OrderBy(k => k.Index).ThenBy(k => k.Id.Value).ToList();
+        // revue m3 : seules les âmes 1…CoreCount (première âme de chaque indice) sont offertes, comme dans la liste des conducteurs
+        var mine = allMine.Where(k => k.Index >= 1 && k.Index <= cab.CoreCount).GroupBy(k => k.Index).Select(g => g.First()).ToList();
 
         // 1. fils → potentiels
         var selected = new List<Wire>();
@@ -80,7 +84,7 @@ public static class CableAssignment
         var todo = new List<Group>();
         foreach (var g in groups)
         {
-            if (mine.Any(k => k.Wire is { } kw && index.GetValueOrDefault(kw) is Wire && KeyOf(kw) == g.Key)) continue;
+            if (allMine.Any(k => k.Wire is { } kw && index.GetValueOrDefault(kw) is Wire && KeyOf(kw) == g.Key)) continue;
             var ids = g.Wires.Select(w => w.Id).ToHashSet();
             foreach (var oc in otherCores.Where(k => ids.Contains(k.Wire!.Value)).OrderBy(k => k.Id.Value))
             {
@@ -108,16 +112,18 @@ public static class CableAssignment
                 }
                 var core = index.GetValueOrDefault(cid) as CableCore;
                 if (core == null || core.CableId != cable) { refusals.Add($"l'âme {cid} n'appartient pas au câble {cab.Tag}"); continue; }
+                if (mine.All(k => k.Id != core.Id)) { refusals.Add($"l'âme {cab.Tag}.{core.Index} est hors de 1…{cab.CoreCount} ou en double"); continue; }
                 if (!Free(core)) { refusals.Add($"l'âme {cab.Tag}.{core.Index} est déjà occupée"); continue; }
                 if (!used.Add(core.Id) || chosen.ContainsKey(g.Key)) { refusals.Add($"l'âme {cab.Tag}.{core.Index} est désignée plusieurs fois"); continue; }
                 if (!g.Pe && CoreColors.IsProtective(core.Color)) { refusals.Add($"l'âme {cab.Tag}.{core.Index} est vert-jaune : réservée au potentiel PE"); continue; }
+                if (g.Pe && !CoreColors.IsProtective(core.Color)) { refusals.Add($"l'âme {cab.Tag}.{core.Index} n'est pas vert-jaune : le potentiel PE exige une âme vert-jaune"); continue; }
                 chosen[g.Key] = core;
             }
         var auto = todo.Where(g => !chosen.ContainsKey(g.Key)).ToList();
         int available = free.Count(k => !used.Contains(k.Id));
-        if (refusals.Count == 0 && auto.Count > available)
+        if (refusals.Count == conflicts && auto.Count > available)
             refusals.Add($"âmes libres insuffisantes sur {cab.Tag} : {auto.Count} nécessaire(s) / {available} libre(s)");
-        if (refusals.Count == 0)
+        if (refusals.Count == conflicts)
             foreach (var g in auto)
             {
                 var core = free.FirstOrDefault(k => !used.Contains(k.Id) && CoreColors.IsProtective(k.Color) == g.Pe);

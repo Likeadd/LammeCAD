@@ -14,6 +14,8 @@ public sealed record TerminalEdit(EntityId Terminal, Terminal Before, Terminal A
 public sealed record TerminalEditPlan(ValueList<TerminalEdit> Edits, ValueList<TerminalIssue> Issues, ValueList<string> Refusals)
 {
     public ValueList<string> Notes { get; init; } = ValueList<string>.Empty;
+    /// <summary>Révision du document au calcul (rempli par le service, ADR-0017 § 1 + spec 14 I7) ; nul = plan pur, seules les entités visées sont comparées.</summary>
+    public int? Revision { get; init; }
     public bool IsRefused => Refusals.Count > 0;
     public bool IsEmpty => Edits.Count == 0;
 }
@@ -108,7 +110,9 @@ public static class BridgePlan
         }
         var plan = TerminalEditSupport.Finish(idx,
             terms.Select(t => new TerminalEdit(t.Id, t, TerminalEditSupport.WithLevel(t, level, l => l with { Bridge = name }))), null, catalog, potentials);
-        var invalid = plan.Issues.Where(i => i.Kind == TerminalIssueKind.InvalidBridge && i.Detail.Contains($"« {name} »", StringComparison.Ordinal))
+        // revue M1 : seules les anomalies du bornier visé comptent (Issues porte tout le projet)
+        var inStrip = idx.Values.OfType<Terminal>().Where(t => t.StripId == terms[0].StripId).Select(t => t.Id).Append(terms[0].StripId).ToHashSet();
+        var invalid = plan.Issues.Where(i => i.Kind == TerminalIssueKind.InvalidBridge && inStrip.Contains(i.Subject) && i.Detail.Contains($"« {name} »", StringComparison.Ordinal))
             .Select(i => i.Detail).Distinct().ToList();
         return invalid.Count > 0 ? TerminalEditSupport.Refuse(invalid.ToArray()) : plan;
     }

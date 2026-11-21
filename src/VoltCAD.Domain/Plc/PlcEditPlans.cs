@@ -16,6 +16,8 @@ public sealed record PlcEdit(EntityId Id, Entity Before, Entity After);
 public sealed record PlcEditPlan(ValueList<PlcEdit> Edits, ValueList<PlcIssue> Issues, ValueList<string> Refusals)
 {
     public bool IsRefused => Refusals.Count > 0;
+    /// <summary>Révision du document au calcul (rempli par le service, ADR-0017 § 1 + spec 14 I7) ; nul = plan pur, seules les entités visées sont comparées.</summary>
+    public int? Revision { get; init; }
     public bool IsEmpty => Edits.Count == 0;
 
     public IEnumerable<Entity> ApplyTo(IEnumerable<Entity> entities)

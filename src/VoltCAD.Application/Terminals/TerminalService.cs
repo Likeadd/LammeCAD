@@ -108,24 +108,24 @@ public sealed class TerminalService
     {
         CheckCount(terminals.Count);
         var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
-        return BridgePlan.Add(s.Entities, terminals, level, label, _catalog, s.Potentials);
+        return BridgePlan.Add(s.Entities, terminals, level, label, _catalog, s.Potentials) with { Revision = _doc.Revision };
     }
 
-    public TerminalEditPlan PlanBridgeRemove(EntityId strip, string label) => BridgePlan.Remove(_doc.Entities.ToList(), strip, label);
+    public TerminalEditPlan PlanBridgeRemove(EntityId strip, string label) => BridgePlan.Remove(_doc.Entities.ToList(), strip, label) with { Revision = _doc.Revision };
 
     public TerminalEditPlan PlanJumper(IReadOnlyList<(EntityId Terminal, int Level)> members, string? label = null)
     {
         CheckCount(members.Count);
         var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
-        return JumperPlan.Add(s.Entities, members, label, _catalog, s.Potentials);
+        return JumperPlan.Add(s.Entities, members, label, _catalog, s.Potentials) with { Revision = _doc.Revision };
     }
 
-    public TerminalEditPlan PlanJumperRemove(EntityId strip, string label) => JumperPlan.Remove(_doc.Entities.ToList(), strip, label);
+    public TerminalEditPlan PlanJumperRemove(EntityId strip, string label) => JumperPlan.Remove(_doc.Entities.ToList(), strip, label) with { Revision = _doc.Revision };
 
     public TerminalEditPlan PlanMove(EntityId strip, IReadOnlyList<EntityId> moved, int targetIndex, bool dropBrokenBridges)
     {
         CheckCount(moved.Count);
-        return TerminalOrderPlan.Move(_doc.Entities.ToList(), strip, moved, targetIndex, dropBrokenBridges);
+        return TerminalOrderPlan.Move(_doc.Entities.ToList(), strip, moved, targetIndex, dropBrokenBridges) with { Revision = _doc.Revision };
     }
 
     private static void CheckCount(int n)
@@ -134,14 +134,14 @@ public sealed class TerminalService
     }
 
     /// <summary>
-    /// Applique le plan en UNE transaction nommée. Plan refusé → <see cref="InvalidOperationException"/> ; plan périmé (une borne a changé
-    /// depuis le calcul) → <see cref="StalePlanException"/> ; dans les deux cas rien n'est écrit. Retourne le nombre de bornes modifiées (0 : aucun ChangeSet).
+    /// Applique le plan en UNE transaction nommée. Plan refusé → <see cref="InvalidOperationException"/> ; plan périmé (le document a changé
+    /// depuis le calcul, ou une borne visée a changé) → <see cref="StalePlanException"/> ; dans les deux cas rien n'est écrit. Retourne le nombre de bornes modifiées (0 : aucun ChangeSet).
     /// </summary>
     public int Apply(TerminalEditPlan plan, string name)
     {
         if (plan.IsRefused) throw new InvalidOperationException(string.Join(" ; ", plan.Refusals));
         if (plan.IsEmpty) return 0;
-        int stale = plan.Edits.Count(e => _doc.Get<Terminal>(e.Terminal) != e.Before);
+        int stale = plan.Revision is { } rev && rev != _doc.Revision ? plan.Edits.Count : plan.Edits.Count(e => _doc.Get<Terminal>(e.Terminal) != e.Before);
         if (stale > 0) throw new StalePlanException(stale);
         using var tx = _doc.Begin(name);
         foreach (var e in plan.Edits) tx.Update(e.After);

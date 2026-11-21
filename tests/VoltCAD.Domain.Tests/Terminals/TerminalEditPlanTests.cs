@@ -212,6 +212,19 @@ public class TerminalEditPlanTests
     }
 
     [Fact]
+    public void Review_M1_orphan_bridge_of_another_strip_does_not_block_a_bridge_here()
+    {
+        var (es, _, t) = Plain();
+        var x2 = Strip("X2");
+        es.Add(x2);
+        es.Add(T(x2, L(bridge: "P1")) with { Number = "1", Order = 1 });          // pont P1 orphelin (une seule borne)
+        var def = BridgePlan.Add(es, new[] { t[1].Id, t[2].Id }, 1);
+        def.IsRefused.Should().BeFalse(def.Refusals.FirstOrDefault());
+        def.Edits.Should().OnlyContain(e => e.After.Levels[0].Bridge == "P1");
+        BridgePlan.Add(es, new[] { t[3].Id, t[4].Id }, 1, "P1").IsRefused.Should().BeFalse("label explicite : l'autre bornier ne compte pas");
+    }
+
+    [Fact]
     public void Plans_never_touch_anything_but_terminals_and_leave_the_input_untouched()
     {
         var (es, _, t) = Plain();
