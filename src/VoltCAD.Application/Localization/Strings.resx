@@ -1323,4 +1323,30 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="p12.l2.related.layout" xml:space="preserve"><value>Implantation</value></data>
   <data name="p12.l2.related.none" xml:space="preserve"><value>Aucun élément lié.</value></data>
   <data name="p12.l2.related.pick" xml:space="preserve"><value>Élément lié :</value></data>
+  <data name="cmd.cable.wire.assign" xml:space="preserve"><value>Affecter des fils à un câble…</value></data>
+  <data name="cmd.cable.wire.unassign" xml:space="preserve"><value>Libérer les âmes…</value></data>
+  <data name="cmd.cable.conductors.report" xml:space="preserve"><value>Liste des conducteurs…</value></data>
+  <data name="cmd.cable.list.report" xml:space="preserve"><value>Liste des câbles</value></data>
+  <data name="p13.tx.cable.assign" xml:space="preserve"><value>Affecter des fils au câble</value></data>
+  <data name="p13.tx.cable.unassign" xml:space="preserve"><value>Libérer les âmes</value></data>
+  <data name="p13.l3c.f.cable" xml:space="preserve"><value>Câble</value></data>
+  <data name="p13.l3c.f.whole" xml:space="preserve"><value>Tout le potentiel</value></data>
+  <data name="p13.l3c.nocable" xml:space="preserve"><value>Aucun câble : créez d'abord un câble.</value></data>
+  <data name="p13.l3c.wire" xml:space="preserve"><value>fil {0}</value></data>
+  <data name="p13.l3c.release" xml:space="preserve"><value>Des fils sont déjà affectés à des âmes d'autres câbles :
+{0}
+Libérer ces âmes et continuer ?</value></data>
+  <data name="p13.l3c.confirm" xml:space="preserve"><value>Affecter les fils au câble {0} ?
+{1}</value></data>
+  <data name="p13.l3c.done" xml:space="preserve"><value>Câble {0} : {1} âme(s) écrite(s).</value></data>
+  <data name="p13.l3c.nothing" xml:space="preserve"><value>Rien à affecter : ces potentiels sont déjà sur le câble {0}.</value></data>
+  <data name="p13.l3c.unassign.ask" xml:space="preserve"><value>Libérer {1} âme(s) du câble {0} ?</value></data>
+  <data name="p13.l3c.unassigned" xml:space="preserve"><value>Câble {0} : {1} âme(s) libérée(s).</value></data>
+  <data name="p13.l3c.unassign.none" xml:space="preserve"><value>Aucune âme à libérer.</value></data>
+  <data name="p13.l3c.conductors" xml:space="preserve"><value>Câble {0} : {1} âme(s) utilisée(s), {2} en réserve, {3} absente(s).</value></data>
+  <data name="p13.l3c.export.ask" xml:space="preserve"><value>Exporter la liste des conducteurs en CSV ?</value></data>
+  <data name="p13.l3c.export.filter" xml:space="preserve"><value>Fichier CSV (*.csv)|*.csv</value></data>
+  <data name="p13.l3c.exported" xml:space="preserve"><value>Liste exportée : {0}</value></data>
+  <data name="electricalissue.CoreEndStripMismatch" xml:space="preserve"><value>Extrémité d'âme sur un autre bornier</value></data>
+  <data name="electricalissue.WireColorMismatch" xml:space="preserve"><value>Couleur de fil différente de l'âme</value></data>
 </root>

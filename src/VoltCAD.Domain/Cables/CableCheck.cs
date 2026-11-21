@@ -33,6 +33,9 @@ public static class CoreColors
         return null;
     }
 
+    /// <summary>Forme canonique pour comparer deux couleurs : « YEGN » ≡ « GNYE ».</summary>
+    public static string Canonical(string normalized) => normalized == "YEGN" ? Protective : normalized;
+
     public static bool IsProtective(string? color) => Normalize(color) is "GNYE" or "YEGN";
 
     // À VALIDER par un électricien/BE avant usage réel (HD 308 S2:2001, tableaux 1 et 2)
@@ -76,6 +79,10 @@ public enum CableIssueKind
     DuplicateCableTag,
     /// <summary>Moins d'âmes (indices 1…CoreCount distincts) que <see cref="Cable.CoreCount"/> : information.</summary>
     CoresMissing,
+    /// <summary>Extrémité d'âme liée à une borne d'un bornier différent de l'origine/destination du câble (bornier) : avertissement.</summary>
+    CoreEndStripMismatch,
+    /// <summary>Couleur du fil différente de celle de l'âme affectée (codes IEC 60757 normalisés ; à valider) : avertissement.</summary>
+    WireColorMismatch,
 }
 
 public sealed record CableIssue(CableIssueKind Kind, EntityId Subject, string Detail);
@@ -116,6 +123,11 @@ public static partial class CableCheck
                     $"{c.Tag} : âme{(absent.Count > 1 ? "s" : "")} {string.Join(", ", absent.Take(20))}{(absent.Count > 20 ? "…" : "")} absente{(absent.Count > 1 ? "s" : "")}"));
         }
 
+        var stripOfSymbol = new Dictionary<EntityId, EntityId>();
+        foreach (var t in all.Values.OfType<Terminal>().OrderBy(t => t.Id.Value))
+            foreach (var lv in t.Levels)
+                if (lv?.Symbol is { } sl) stripOfSymbol.TryAdd(sl.Symbol, t.StripId);
+
         foreach (var k in cores)
         {
             if (all.GetValueOrDefault(k.CableId) is not Cable c) { issues.Add(new(CableIssueKind.MissingCable, k.Id, k.CableId.ToString())); continue; }
@@ -124,8 +136,17 @@ public static partial class CableCheck
             if (k.Wire == null && k.From == null && k.To == null) issues.Add(new(CableIssueKind.CoreUnassigned, k.Id, name));
             if (k.CrossSection > 0 && c.CrossSection > 0 && Math.Abs(k.CrossSection - c.CrossSection) > Eps)
                 issues.Add(new(CableIssueKind.SectionMismatch, k.Id, $"{name} : âme {Mm(k.CrossSection)} / câble {Mm(c.CrossSection)}"));
+            foreach (var (end, cableEnd, label) in new[] { (k.From, c.From, "origine"), (k.To, c.To, "destination") })
+                if (end != null && cableEnd is { } ce && all.GetValueOrDefault(ce) is TerminalStrip expected
+                    && stripOfSymbol.TryGetValue(end.Symbol, out var actual) && actual != ce)
+                    issues.Add(new(CableIssueKind.CoreEndStripMismatch, k.Id,
+                        $"{name} : {label} {(all.GetValueOrDefault(actual) as TerminalStrip)?.Tag ?? actual.ToString()} / câble {expected.Tag}"));
             if (k.Wire is not { } wid) continue;
             if (all.GetValueOrDefault(wid) is not Wire w) { issues.Add(new(CableIssueKind.MissingWire, k.Id, $"{name} : {wid}")); continue; }
+            if (!string.IsNullOrWhiteSpace(w.Color) && !string.IsNullOrWhiteSpace(k.Color)
+                && CoreColors.Normalize(w.Color) is { } wc && CoreColors.Normalize(k.Color) is { } kc
+                && !string.Equals(CoreColors.Canonical(wc), CoreColors.Canonical(kc), StringComparison.Ordinal))
+                issues.Add(new(CableIssueKind.WireColorMismatch, k.Id, $"{name} : fil {w.Color} / âme {k.Color}"));
             if (byWire[wid] > 1) issues.Add(new(CableIssueKind.CoreAssignedTwice, k.Id, $"{name} : fil {w.Number ?? wid.ToString()}"));
             double eff = EffectiveSection(c, k);
             if (WireSection(w.WireType) is { } ws && eff > 0 && Math.Abs(ws - eff) > Eps)

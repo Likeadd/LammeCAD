@@ -2,11 +2,13 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using VoltCAD.Application.Documents;
 using VoltCAD.Application.Potentials;
+using VoltCAD.Application.Reports;
 using VoltCAD.Application.Terminals;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Cables;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Symbols;
+using VoltCAD.Domain.Terminals;
 
 namespace VoltCAD.Application.Cables;
 
@@ -123,6 +125,75 @@ public sealed class CableService
         var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
         return CableCheck.Run(s.Entities, s.Potentials);
     }
+
+    // ---------- P13 L3-c : affectation multiconducteurs ----------
+
+    /// <summary>
+    /// Calcule (sans écrire) l'affectation de fils aux âmes d'un câble existant, sur un instantané des entités et des potentiels
+    /// (<see cref="CableAssignment.Plan"/>). <paramref name="releaseOtherCables"/> : confirmation de libérer les âmes d'autres câbles.
+    /// </summary>
+    public CableAssignmentPlan PlanAssign(EntityId cable, IReadOnlyList<EntityId> wires, bool wholePotential,
+        IReadOnlyDictionary<EntityId, EntityId>? explicitCores = null, bool releaseOtherCables = false)
+    {
+        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        return CableAssignment.Plan(s.Entities, s.Potentials, cable, wires, wholePotential, explicitCores, releaseOtherCables);
+    }
+
+    /// <summary>Plan de libération d'âmes (<see cref="CableAssignment.Unassign"/>).</summary>
+    public CableAssignmentPlan PlanUnassign(EntityId cable, IReadOnlyList<EntityId> cores) =>
+        CableAssignment.Unassign(_doc.Entities.ToList(), cable, cores);
+
+    /// <summary>
+    /// Applique un plan d'affectation en UNE transaction « Affecter des fils au câble » ; retourne le nombre d'âmes écrites (0 = rien à faire,
+    /// aucune transaction). Plan refusé → <see cref="InvalidOperationException"/> (messages) ; âme modifiée depuis le calcul → <see cref="StalePlanException"/>.
+    /// Seules les âmes sont écrites (jamais un fil, un potentiel ni une couleur).
+    /// </summary>
+    public int Apply(CableAssignmentPlan plan) => Write(plan, Localization.Text.Get("p13.tx.cable.assign"));
+
+    /// <summary>Libère les âmes désignées en UNE transaction « Libérer les âmes » ; retourne le nombre d'âmes libérées.</summary>
+    public int Unassign(EntityId cable, IReadOnlyList<EntityId> cores) => Write(PlanUnassign(cable, cores), Localization.Text.Get("p13.tx.cable.unassign"));
+
+    private int Write(CableAssignmentPlan plan, string name)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        if (plan.Refusals.Count > 0) throw new InvalidOperationException(string.Join(" ", plan.Refusals));
+        if (plan.Changes.Count == 0) return 0;
+        var current = plan.Changes.Select(c => (Change: c, Core: _doc.Get<CableCore>(c.Core))).ToList();
+        int stale = current.Count(x => x.Core == null || x.Core.Wire != x.Change.OldWire);
+        if (stale > 0) throw new StalePlanException(stale);
+        using var tx = _doc.Begin(name);
+        foreach (var (change, core) in current) tx.Update(core! with { Wire = change.NewWire });
+        tx.Commit();
+        return current.Count;
+    }
+
+    /// <summary>Liste des conducteurs d'un câble (<see cref="ConductorList"/>), potentiels et raccordements calculés sur l'état courant.</summary>
+    public ConductorList BuildConductorList(EntityId cable)
+    {
+        if (_doc.Get<Cable>(cable) == null) throw new InvalidOperationException(Localization.Text.Get("p12.l2.cable.missing"));
+        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        return ConductorList.Build(s.Entities, cable, ConnectionLists.Build(s.Entities, _catalog, s.Potentials));
+    }
+
+    /// <summary>Lignes de la liste des câbles : repère, désignation, type, origine, destination, longueur (m), nombre d'âmes utilisées / déclarées.</summary>
+    public IReadOnlyList<IReadOnlyList<string>> BuildCableList()
+    {
+        var rows = new List<IReadOnlyList<string>>();
+        foreach (var c in Cables)
+        {
+            var cores = CoresOf(c.Id);
+            int used = cores.Count(k => k.Wire != null || k.From != null || k.To != null);
+            string End(EntityId? id) => id is { } i ? _doc.Get(i) switch { TerminalStrip x => x.Tag, Component x => x.Tag, PlcDevice x => x.Tag, _ => "" } : "";
+            rows.Add(new[]
+            {
+                c.Tag, CableCheck.Designation(c), c.Type, End(c.From), End(c.To),
+                c.Length.ToString("0.##", CultureInfo.InvariantCulture), $"{used}/{c.CoreCount}",
+            });
+        }
+        return rows;
+    }
+
+    public static readonly IReadOnlyList<string> CableListColumns = new[] { "Repère", "Désignation", "Type", "Origine", "Destination", "Longueur (m)", "Âmes utilisées" };
 
     public const int MaxText = 256;
     public const double MaxCrossSection = 1000, MaxLength = 1_000_000;

@@ -142,6 +142,8 @@ internal static class BuiltInAdapters
         ["cable.protective-core-missing"] = "Conducteur de protection manquant",
         ["cable.duplicate-cable-tag"] = "Repère de câble en double",
         ["cable.cores-missing"] = "Âmes déclarées non créées",
+        ["cable.core-end-strip-mismatch"] = "Extrémité d'âme sur un autre bornier que celui du câble",
+        ["cable.wire-color-mismatch"] = "Couleur de fil différente de celle de l'âme",
         ["plc.missing-plc"] = "Carte sans automate",
         ["plc.missing-module"] = "Voie sans carte",
         ["plc.duplicate-plc-tag"] = "Repère d'automate en double",

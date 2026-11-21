@@ -1323,4 +1323,30 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="p12.l2.related.layout" xml:space="preserve"><value>Layout</value></data>
   <data name="p12.l2.related.none" xml:space="preserve"><value>No related item.</value></data>
   <data name="p12.l2.related.pick" xml:space="preserve"><value>Related item:</value></data>
+  <data name="cmd.cable.wire.assign" xml:space="preserve"><value>Assign wires to cable…</value></data>
+  <data name="cmd.cable.wire.unassign" xml:space="preserve"><value>Release cores…</value></data>
+  <data name="cmd.cable.conductors.report" xml:space="preserve"><value>Conductor list…</value></data>
+  <data name="cmd.cable.list.report" xml:space="preserve"><value>Cable list</value></data>
+  <data name="p13.tx.cable.assign" xml:space="preserve"><value>Assign wires to cable</value></data>
+  <data name="p13.tx.cable.unassign" xml:space="preserve"><value>Release cores</value></data>
+  <data name="p13.l3c.f.cable" xml:space="preserve"><value>Cable</value></data>
+  <data name="p13.l3c.f.whole" xml:space="preserve"><value>Whole potential</value></data>
+  <data name="p13.l3c.nocable" xml:space="preserve"><value>No cable: create a cable first.</value></data>
+  <data name="p13.l3c.wire" xml:space="preserve"><value>wire {0}</value></data>
+  <data name="p13.l3c.release" xml:space="preserve"><value>Some wires are already assigned to cores of other cables:
+{0}
+Release these cores and continue?</value></data>
+  <data name="p13.l3c.confirm" xml:space="preserve"><value>Assign the wires to cable {0}?
+{1}</value></data>
+  <data name="p13.l3c.done" xml:space="preserve"><value>Cable {0}: {1} core(s) written.</value></data>
+  <data name="p13.l3c.nothing" xml:space="preserve"><value>Nothing to assign: these potentials are already on cable {0}.</value></data>
+  <data name="p13.l3c.unassign.ask" xml:space="preserve"><value>Release {1} core(s) of cable {0}?</value></data>
+  <data name="p13.l3c.unassigned" xml:space="preserve"><value>Cable {0}: {1} core(s) released.</value></data>
+  <data name="p13.l3c.unassign.none" xml:space="preserve"><value>No core to release.</value></data>
+  <data name="p13.l3c.conductors" xml:space="preserve"><value>Cable {0}: {1} core(s) used, {2} spare, {3} missing.</value></data>
+  <data name="p13.l3c.export.ask" xml:space="preserve"><value>Export the conductor list as CSV?</value></data>
+  <data name="p13.l3c.export.filter" xml:space="preserve"><value>CSV file (*.csv)|*.csv</value></data>
+  <data name="p13.l3c.exported" xml:space="preserve"><value>List exported: {0}</value></data>
+  <data name="electricalissue.CoreEndStripMismatch" xml:space="preserve"><value>Core end on another terminal strip</value></data>
+  <data name="electricalissue.WireColorMismatch" xml:space="preserve"><value>Wire color differs from the core</value></data>
 </root>
