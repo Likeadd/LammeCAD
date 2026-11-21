@@ -17,6 +17,40 @@ using Xunit;
 
 namespace VoltCAD.UI.Tests;
 
+/// <summary>Theory ignorée (skip réel xUnit, résolu à la découverte) quand aucun rendu WPF utilisable n'est disponible (pas de session interactive).</summary>
+public sealed class ScreenTheoryAttribute : TheoryAttribute
+{
+    private static readonly Lazy<string?> Reason = new(Probe);
+
+    public ScreenTheoryAttribute() { if (Reason.Value is { } r) Skip = r; }
+
+    private static string? Probe()
+    {
+        if (!Environment.UserInteractive) return "Aucune session Windows interactive (Environment.UserInteractive = false) : rendu WPF indisponible.";
+        bool ok = false; Exception? error = null;
+        var th = new Thread(() =>
+        {
+            try
+            {
+                var visual = new System.Windows.Shapes.Rectangle { Width = 32, Height = 32, Fill = Brushes.Red };
+                var root = new Grid { Width = 64, Height = 64, Background = Brushes.White };
+                root.Children.Add(visual);
+                root.Measure(new Size(64, 64)); root.Arrange(new Rect(0, 0, 64, 64)); root.UpdateLayout();
+                var bmp = new RenderTargetBitmap(64, 64, 96, 96, PixelFormats.Pbgra32);
+                bmp.Render(root);
+                var px = new byte[64 * 64 * 4];
+                bmp.CopyPixels(px, 64 * 4, 0);
+                ok = px.Chunk(4).Select(p => (p[0], p[1], p[2])).Distinct().Count() > 1;
+            }
+            catch (Exception ex) { error = ex; }
+        }) { IsBackground = true };
+        th.SetApartmentState(ApartmentState.STA); th.Start();
+        if (!th.Join(TimeSpan.FromSeconds(15))) return "Sonde de rendu WPF sans réponse (15 s) : aucun écran utilisable.";
+        if (error != null) return "Sonde de rendu WPF en échec : " + error.Message;
+        return ok ? null : "Rendu WPF uniforme (aucun écran utilisable) : capture hors écran impossible.";
+    }
+}
+
 /// <summary>Spec 12 : disposition de la fenêtre principale (barres d'outils, panneaux ancrés, historique, barre d'état) et captures hors écran (U4).</summary>
 public class MainLayoutTests
 {
@@ -209,7 +243,7 @@ public class MainLayoutTests
     /// U4 : rendu hors écran de MainWindow (fenêtre sans bordure affichée sans activation, puis RenderTargetBitmap du contenu), 2 tailles x 2 thèmes.
     /// Projet de démonstration : symboles réels de assets/symbols posés par l'outil du registre (bobine, contacts) et bibliothèque réelle chargée.
     /// </summary>
-    [Theory]
+    [ScreenTheory]
     [InlineData(1366, 768, ThemeMode.Light, "light")]
     [InlineData(1366, 768, ThemeMode.Dark, "dark")]
     [InlineData(1920, 1080, ThemeMode.Light, "light")]
