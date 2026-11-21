@@ -9,7 +9,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Nouveau projet | `file.new` | F-01 | partiel | dialogue WPF non exercé à l'écran ; pas de modèle de projet ; `FileTests.New_project_has_one_folio_is_clean_and_titled`, `FileTests.New_project_when_modified_with_yes_saves_first_and_cancel_keeps_everything` |
+| Nouveau projet | `file.new` | F-01 | partiel | dialogue WPF non exercé à l'écran ; projet vierge (modèles : `file.new.template`) ; `FileTests.New_project_has_one_folio_is_clean_and_titled`, `FileTests.New_project_when_modified_with_yes_saves_first_and_cancel_keeps_everything` |
 | Ouvrir un projet | `file.open` | F-01 | partiel | sélecteur de fichier WPF non exercé à l'écran ; `FileTests.Open_corrupt_file_reports_error_keeps_current_project_and_releases_the_lock`, `FileTests.Open_via_command_with_picker_when_modified_asks_and_honours_cancel_and_no` |
 | Enregistrer le projet | `file.save` | F-01 | partiel | dialogue WPF non exercé à l'écran ; `FileTests.Save_again_writes_to_the_same_path_without_asking_again`, `FileTests.Save_failure_is_reported_and_leaves_state_unchanged` |
 | Enregistrer sous | `file.save.as` | F-01 | partiel | dialogue WPF non exercé à l'écran ; `FileTests.SaveAs_then_open_in_a_new_session_round_trips_the_whole_document` |
@@ -25,7 +25,10 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Imprimer | `file.print` | F-14 | partiel | `OutputUiTests.Paginator_gives_the_right_page_count_sizes_and_a_non_blank_render_without_a_printer` : impression vectorielle non exercée sur une imprimante réelle |
 | Mise en page d'impression | `file.page.setup` | F-14 | fait | `PrintLayoutTests.G7_fit_on_a4_landscape_gives_scale_and_centered_offset` ; `PrintServiceTests.Each_settings_change_is_one_undo_step_and_an_identical_value_writes_nothing` |
 | Réglages du cartouche (2 modèles intégrés) | `titleblock.settings` | F-14 | fait | `FolioDrawingTests.Extended_title_block_adds_a_row_with_drawn_by_and_folio_n_of_N` ; images de référence inchangées |
-| Propriétés du projet | `file.project.properties` | F-01 | à faire | hors v1 |
+| Propriétés du projet | `file.project.properties` | F-01 | partiel | une seule fenêtre (champs préfixés « Général » / « Réglages par défaut ») et non deux onglets ; `ProjectCommandsUiTests.Properties_apply_is_one_named_undo_step_and_undo_is_exact` ; `ProjectPropertiesServiceTests.Valid_change_is_one_named_undo_step_and_undo_restores_state` |
+| Nouveau projet depuis un modèle | `file.new.template` | F-01 | partiel | fenêtre WPF non exercée à l'écran ; modèles intégrés `iec-a3` et `ansi-b` (formats À VALIDER) ; `ProjectCommandsUiTests.A1_save_as_template_then_create_from_it_replaces_the_document_cleanly` ; `ProjectTemplateStoreTests.A1_save_then_instantiate_gives_same_entities_except_project_id_and_name` |
+| Enregistrer comme modèle | `file.template.save` | F-01 | fait | `ProjectCommandsUiTests.Overwrite_asks_confirmation_and_declining_keeps_old_template` ; `ProjectTemplateStoreTests.A4_interrupted_write_keeps_old_template_and_leaves_no_temp_file` |
+| Supprimer un modèle | `file.template.delete` | F-01 | fait | `ProjectCommandsUiTests.Delete_template_needs_confirmation` |
 
 ## Édition
 

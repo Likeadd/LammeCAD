@@ -179,7 +179,7 @@ public sealed partial class MainViewModel
     {
         int n = Doc.Folios.Select(f => f.Number).DefaultIfEmpty(0).Max() + 1;
         using var tx = Doc.Begin(Text.Get("mvm-commands.034"));
-        tx.Add(new Folio { Id = EntityId.New(), Name = Text.Format("mvm-commands.033", n), Number = n });
+        tx.Add(VoltCAD.Domain.Projects.ProjectDefaults.NewFolio(Doc.Info, EntityId.New(), Text.Format("mvm-commands.033", n), n));
         tx.Commit();
     }
 

@@ -1462,4 +1462,38 @@ Les retirer ?</value></data>
   <data name="electricalissue.MatedPinPotentialMismatch" xml:space="preserve"><value>Broches appariées : numéros de fil différents</value></data>
   <data name="electricalissue.UnnamedPin" xml:space="preserve"><value>Broche sans nom</value></data>
   <data name="electricalissue.DuplicatePin" xml:space="preserve"><value>Nom de broche en double</value></data>
+  <data name="cmd.file.new.template" xml:space="preserve"><value>Nouveau projet depuis un modèle</value></data>
+  <data name="cmd.file.template.save" xml:space="preserve"><value>Enregistrer comme modèle</value></data>
+  <data name="cmd.file.template.delete" xml:space="preserve"><value>Supprimer un modèle</value></data>
+  <data name="cmd.file.project.properties" xml:space="preserve"><value>Propriétés du projet</value></data>
+  <data name="p14.l4a.tpl.builtin" xml:space="preserve"><value>{0} (intégré)</value></data>
+  <data name="p14.l4a.tpl.choose" xml:space="preserve"><value>Modèle</value></data>
+  <data name="p14.l4a.tpl.name" xml:space="preserve"><value>Nom du nouveau projet</value></data>
+  <data name="p14.l4a.tpl.bad" xml:space="preserve"><value>Choisissez un modèle et saisissez un nom.</value></data>
+  <data name="p14.l4a.tpl.done" xml:space="preserve"><value>Projet « {0} » créé depuis le modèle « {1} ».</value></data>
+  <data name="p14.l4a.save.name" xml:space="preserve"><value>Nom du modèle</value></data>
+  <data name="p14.l4a.save.desc" xml:space="preserve"><value>Description</value></data>
+  <data name="p14.l4a.save.keep" xml:space="preserve"><value>Conserver le contenu des folios</value></data>
+  <data name="p14.l4a.save.overwrite" xml:space="preserve"><value>Le modèle « {0} » existe déjà. Le remplacer ?</value></data>
+  <data name="p14.l4a.save.done" xml:space="preserve"><value>Modèle « {0} » enregistré ({1}).</value></data>
+  <data name="p14.l4a.delete.none" xml:space="preserve"><value>Aucun modèle utilisateur à supprimer.</value></data>
+  <data name="p14.l4a.delete.unknown" xml:space="preserve"><value>Modèle utilisateur introuvable : {0}</value></data>
+  <data name="p14.l4a.delete.confirm" xml:space="preserve"><value>Supprimer le modèle « {0} » ?</value></data>
+  <data name="p14.l4a.delete.done" xml:space="preserve"><value>Modèle « {0} » supprimé.</value></data>
+  <data name="p14.l4a.props.noinfo" xml:space="preserve"><value>Le document ne contient pas de propriétés de projet.</value></data>
+  <data name="p14.l4a.props.name" xml:space="preserve"><value>Général : nom du projet</value></data>
+  <data name="p14.l4a.props.client" xml:space="preserve"><value>Général : client</value></data>
+  <data name="p14.l4a.props.job" xml:space="preserve"><value>Général : affaire</value></data>
+  <data name="p14.l4a.props.standard" xml:space="preserve"><value>Général : référentiel</value></data>
+  <data name="p14.l4a.props.language" xml:space="preserve"><value>Général : langue</value></data>
+  <data name="p14.l4a.props.description" xml:space="preserve"><value>Général : description</value></data>
+  <data name="p14.l4a.props.address" xml:space="preserve"><value>Général : adresse</value></data>
+  <data name="p14.l4a.props.author" xml:space="preserve"><value>Général : auteur</value></data>
+  <data name="p14.l4a.props.width" xml:space="preserve"><value>Réglages par défaut : largeur des folios (mm)</value></data>
+  <data name="p14.l4a.props.height" xml:space="preserve"><value>Réglages par défaut : hauteur des folios (mm)</value></data>
+  <data name="p14.l4a.props.grid" xml:space="preserve"><value>Réglages par défaut : pas de grille (mm)</value></data>
+  <data name="p14.l4a.props.columns" xml:space="preserve"><value>Réglages par défaut : colonnes</value></data>
+  <data name="p14.l4a.props.rows" xml:space="preserve"><value>Réglages par défaut : rangées</value></data>
+  <data name="p14.l4a.props.done" xml:space="preserve"><value>Propriétés du projet modifiées.</value></data>
+  <data name="p14.l4a.props.same" xml:space="preserve"><value>Propriétés du projet inchangées.</value></data>
 </root>

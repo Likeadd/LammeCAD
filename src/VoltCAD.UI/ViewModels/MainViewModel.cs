@@ -36,6 +36,8 @@ public sealed record MainViewModelOptions
     public string? UiSettingsDirectory { get; init; }
     public string? AutosaveDirectory { get; init; }
     public string? LibraryDirectory { get; init; }
+    /// <summary>Dossier des modèles de projet (nul : %APPDATA%\VoltCAD\templates).</summary>
+    public string? TemplatesDirectory { get; init; }
     public IUiServices? Ui { get; init; }
     public bool AutosaveTimer { get; init; } = true;
     public bool LoadLibrary { get; init; } = true;
@@ -108,6 +110,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterTerminalCommands();
         RegisterConnectorCommands();
         RegisterPlcCommands();
+        RegisterProjectCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };

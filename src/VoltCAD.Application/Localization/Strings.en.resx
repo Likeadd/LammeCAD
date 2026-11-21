@@ -1462,4 +1462,38 @@ Remove them?</value></data>
   <data name="electricalissue.MatedPinPotentialMismatch" xml:space="preserve"><value>Mated pins: different wire numbers</value></data>
   <data name="electricalissue.UnnamedPin" xml:space="preserve"><value>Unnamed pin</value></data>
   <data name="electricalissue.DuplicatePin" xml:space="preserve"><value>Duplicate pin name</value></data>
+  <data name="cmd.file.new.template" xml:space="preserve"><value>New project from template</value></data>
+  <data name="cmd.file.template.save" xml:space="preserve"><value>Save as template</value></data>
+  <data name="cmd.file.template.delete" xml:space="preserve"><value>Delete template</value></data>
+  <data name="cmd.file.project.properties" xml:space="preserve"><value>Project properties</value></data>
+  <data name="p14.l4a.tpl.builtin" xml:space="preserve"><value>{0} (built-in)</value></data>
+  <data name="p14.l4a.tpl.choose" xml:space="preserve"><value>Template</value></data>
+  <data name="p14.l4a.tpl.name" xml:space="preserve"><value>New project name</value></data>
+  <data name="p14.l4a.tpl.bad" xml:space="preserve"><value>Choose a template and enter a name.</value></data>
+  <data name="p14.l4a.tpl.done" xml:space="preserve"><value>Project "{0}" created from template "{1}".</value></data>
+  <data name="p14.l4a.save.name" xml:space="preserve"><value>Template name</value></data>
+  <data name="p14.l4a.save.desc" xml:space="preserve"><value>Description</value></data>
+  <data name="p14.l4a.save.keep" xml:space="preserve"><value>Keep sheet contents</value></data>
+  <data name="p14.l4a.save.overwrite" xml:space="preserve"><value>Template "{0}" already exists. Replace it?</value></data>
+  <data name="p14.l4a.save.done" xml:space="preserve"><value>Template "{0}" saved ({1}).</value></data>
+  <data name="p14.l4a.delete.none" xml:space="preserve"><value>No user template to delete.</value></data>
+  <data name="p14.l4a.delete.unknown" xml:space="preserve"><value>User template not found: {0}</value></data>
+  <data name="p14.l4a.delete.confirm" xml:space="preserve"><value>Delete template "{0}"?</value></data>
+  <data name="p14.l4a.delete.done" xml:space="preserve"><value>Template "{0}" deleted.</value></data>
+  <data name="p14.l4a.props.noinfo" xml:space="preserve"><value>The document has no project properties.</value></data>
+  <data name="p14.l4a.props.name" xml:space="preserve"><value>General: project name</value></data>
+  <data name="p14.l4a.props.client" xml:space="preserve"><value>General: client</value></data>
+  <data name="p14.l4a.props.job" xml:space="preserve"><value>General: job</value></data>
+  <data name="p14.l4a.props.standard" xml:space="preserve"><value>General: standard</value></data>
+  <data name="p14.l4a.props.language" xml:space="preserve"><value>General: language</value></data>
+  <data name="p14.l4a.props.description" xml:space="preserve"><value>General: description</value></data>
+  <data name="p14.l4a.props.address" xml:space="preserve"><value>General: address</value></data>
+  <data name="p14.l4a.props.author" xml:space="preserve"><value>General: author</value></data>
+  <data name="p14.l4a.props.width" xml:space="preserve"><value>Defaults: sheet width (mm)</value></data>
+  <data name="p14.l4a.props.height" xml:space="preserve"><value>Defaults: sheet height (mm)</value></data>
+  <data name="p14.l4a.props.grid" xml:space="preserve"><value>Defaults: grid spacing (mm)</value></data>
+  <data name="p14.l4a.props.columns" xml:space="preserve"><value>Defaults: columns</value></data>
+  <data name="p14.l4a.props.rows" xml:space="preserve"><value>Defaults: rows</value></data>
+  <data name="p14.l4a.props.done" xml:space="preserve"><value>Project properties changed.</value></data>
+  <data name="p14.l4a.props.same" xml:space="preserve"><value>Project properties unchanged.</value></data>
 </root>
