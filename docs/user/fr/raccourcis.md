@@ -8,6 +8,9 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
+| Accrochage à la grille | `view.snap.toggle` | `F9` |
+| Afficher la grille | `view.grid.toggle` | `F7` |
+| Règles graduées | `view.rulers.toggle` | `Ctrl+R` |
 | Thème : clair / sombre / contraste élevé / système | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Zoom arrière | `view.zoom.out` | `Ctrl+Subtract` |
 | Zoom avant | `view.zoom.in` | `Ctrl+Add` |
@@ -56,7 +59,18 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Annuler | `edit.undo` | `Ctrl+Z` |
-| Renommer le folio… | `folio.rename` | `F2` |
+| Coller | `edit.paste` | `Ctrl+V` |
+| Coller en place | `edit.paste.in.place` | `Ctrl+Shift+V` |
+| Copier | `edit.copy` | `Ctrl+C` |
+| Couper | `edit.cut` | `Ctrl+X` |
+| Dupliquer | `edit.duplicate` | `Ctrl+D` |
+| Inverser la sélection | `edit.select.invert` | `Ctrl+Shift+I` |
+| Miroir | `edit.mirror` | `M` |
+| Pivoter | `edit.rotate` | `R` |
+| Pivoter (sens inverse) | `edit.rotate.ccw` | `Shift+R` |
+| Rechercher et remplacer… | `edit.find.replace` | `Ctrl+H` |
+| Rechercher… | `edit.find` | `Ctrl+F` |
+| Renommer… | `edit.rename` | `F2` |
 | Rétablir | `edit.redo` | `Ctrl+Y` |
 | Supprimer la sélection | `edit.delete` | `Delete` |
 | Tout sélectionner | `edit.select.all` | `Ctrl+A` |

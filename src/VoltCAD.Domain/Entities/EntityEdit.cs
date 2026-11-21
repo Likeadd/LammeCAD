@@ -42,4 +42,24 @@ public static class EntityEdit
             _ => e,
         };
     }
+
+    /// <summary>
+    /// Miroir horizontal autour de l'axe vertical d'abscisse <paramref name="x"/>. Symbole : position, bascule de <c>Mirror</c> et
+    /// rotation inversée (le miroir du monde conjugue la rotation) ; texte : position seule (jamais d'écriture inversée) ;
+    /// formes et fils : géométrie (arc : départ 180° − a, ouverture opposée). Deux miroirs successifs rendent l'entité d'origine.
+    /// </summary>
+    public static Entity MirrorAcross(this Entity e, double x)
+    {
+        Point2 M(Point2 p) => new((2 * x) - p.X, p.Y);
+        ValueList<Point2> MP(ValueList<Point2> pts) => new(pts.Select(M));
+        return e switch
+        {
+            GraphicShape { Kind: ShapeKind.Arc } s => s with { Points = MP(s.Points), StartAngle = 180 - s.StartAngle, SweepAngle = -s.SweepAngle },
+            GraphicShape s => s with { Points = MP(s.Points) },
+            Wire w => w with { Points = MP(w.Points) },
+            TextItem t => t with { Position = M(t.Position) },
+            SymbolInstance i => i with { Position = M(i.Position), Mirror = !i.Mirror, Rotation = (Rotation90)((360 - (int)i.Rotation) % 360) },
+            _ => e,
+        };
+    }
 }

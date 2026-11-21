@@ -9,7 +9,16 @@
 
 ## Grille et accrochage
 
-- La bascule de l'affichage de la grille (`view.grid.toggle`) et de l'accrochage (`view.snap.toggle`) n'est pas encore disponible.
+- **Afficher la grille** (`view.grid.toggle`, F7) et **Accrochage à la grille** (`view.snap.toggle`, F9) : réglages de vue, conservés d'une session à l'autre, jamais enregistrés dans le projet. Sans accrochage à la grille, les broches et les extrémités de fil restent accrochées. La barre d'état indique « ACCR. : actif » ou « inactif ».
+- **Règles graduées** (`view.rulers.toggle`, Ctrl+R) : règles en mm du folio en haut et à gauche.
+
+## Édition
+
+- **Couper**, **Copier**, **Coller** (Ctrl+X, Ctrl+C, Ctrl+V) : le collage suit le curseur ; R et Maj+R pivotent, M applique un miroir, un clic pose, Échap annule. **Coller en place** (Ctrl+Maj+V) garde les coordonnées. **Dupliquer** (Ctrl+D) colle une copie décalée de deux pas de grille sans toucher au presse-papiers.
+- Les symboles collés forment toujours un **nouvel équipement** : un contact copié seul n'est pas rattaché à la bobine d'origine. Un repère libre est conservé (couper-coller), sinon il est recalculé. Les numéros de fil ne sont pas copiés. Les bornes, câbles et automates ne sont pas copiés : le nombre de liens perdus est affiché.
+- **Pivoter** (R, Maj+R) et **Miroir** (M) transforment la sélection ; les fils reliés suivent les broches.
+- **Renommer** (F2) : repère d'un équipement, contenu d'un texte, ou nom du folio si rien n'est sélectionné.
+- **Inverser la sélection** (Ctrl+Maj+I), **Rechercher** (Ctrl+F), **Rechercher et remplacer** (Ctrl+H, aperçu avant application, une seule étape d'annulation).
 
 ## Sorties graphiques
 

@@ -126,12 +126,11 @@ public sealed class SelectTool : Tool
 
     /// <summary>
     /// Fils non sélectionnés dont une extrémité est posée sur une broche d'un symbole sélectionné : l'extrémité suit le symbole
-    /// (<paramref name="d"/>), et un coude est inséré là où le segment adjacent cesserait d'être orthogonal.
+    /// (<paramref name="d"/>) par <see cref="WireRubberBand"/>.
     /// </summary>
     private List<Wire> RubberBand(Vector2 d)
     {
-        var result = new List<Wire>();
-        if (d.X == 0 && d.Y == 0) return result;
+        if (d.X == 0 && d.Y == 0) return new List<Wire>();
         var pins = new List<Point2>();
         foreach (var id in C.Selection.Ids)
         {
@@ -139,50 +138,7 @@ public sealed class SelectTool : Tool
             var tf = s.Transform;
             foreach (var cp in def.ConnectionPoints) pins.Add(tf.Apply(cp.Position));
         }
-        const double tol = Point2.Tolerance;
-        var seen = new HashSet<EntityId>();
-        foreach (var pin in pins)
-        {
-            foreach (var id in C.Index.Query(C.FolioId, new Rect2(pin.X - tol, pin.Y - tol, 2 * tol, 2 * tol)))
-            {
-                if (C.Selection.Contains(id) || !seen.Add(id) || C.Doc.Get(id) is not Wire w || w.Points.Count < 2) continue;
-                bool first = pins.Any(q => q.Near(w.Points[0], tol)), last = pins.Any(q => q.Near(w.Points[^1], tol));
-                if (!first && !last) continue;
-                if (Reroute(w, first, last, d) is { } moved) result.Add(moved);
-            }
-        }
-        return result;
-    }
-
-    private static Wire? Reroute(Wire w, bool moveFirst, bool moveLast, Vector2 d)
-    {
-        var old = w.Points;
-        int n = old.Count;
-        var pts = new List<Point2>(n + 2);
-        for (int i = 0; i < n; i++)
-        {
-            bool moved = (i == 0 && moveFirst) || (i == n - 1 && moveLast);
-            var cur = moved ? old[i] + d : old[i];
-            if (i > 0)
-            {
-                var prev = pts[^1];
-                bool prevMoved = (i == 1 && moveFirst) || (i - 1 == n - 1 && moveLast);
-                bool ortho = Math.Abs(prev.X - cur.X) < Point2.Tolerance || Math.Abs(prev.Y - cur.Y) < Point2.Tolerance;
-                if (!ortho && prevMoved != moved)
-                {
-                    // Le coude garde l'orientation d'origine du segment côté point fixe et rejoint l'extrémité mobile par la perpendiculaire.
-                    bool wasHorizontal = Math.Abs(old[i - 1].Y - old[i].Y) < Point2.Tolerance;
-                    var fixedPt = moved ? prev : cur;
-                    var movedPt = moved ? cur : prev;
-                    pts.Add(wasHorizontal ? new Point2(movedPt.X, fixedPt.Y) : new Point2(fixedPt.X, movedPt.Y));
-                }
-            }
-            pts.Add(cur);
-        }
-        var clean = new List<Point2>(pts.Count);
-        foreach (var p in pts)
-            if (clean.Count == 0 || !clean[^1].Near(p)) clean.Add(p);
-        return clean.Count < 2 ? null : w with { Points = new ValueList<Point2>(clean) };
+        return WireRubberBand.Compute(C.Doc, C.Index, C.FolioId, C.Selection.Ids, pins, p => p + d).Moved.ToList();
     }
 
     public override Rect2? Marquee => _state == State.Marquee ? Rect2.FromPoints(_origin, _cur) : null;

@@ -1,0 +1,92 @@
+using VoltCAD.Application.Documents;
+using VoltCAD.Application.Scene;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Geometry;
+
+namespace VoltCAD.Application.Tools;
+
+/// <summary>Fils reroutés et extrémités qui n'ont pas pu suivre leur broche (laissées en place, donc déconnectées).</summary>
+public sealed record RubberBandResult(IReadOnlyList<Wire> Moved, int Disconnected);
+
+/// <summary>
+/// Retenue de câblage (spec P12 § 4) : fils non concernés dont une extrémité est posée sur une broche qui bouge. Le déplacement est
+/// donné <b>par extrémité</b> (<c>position de broche avant → après</c>), ce qui couvre translation, rotation, miroir et remplacement de
+/// symbole. Un coude est inséré là où le segment adjacent cesserait d'être orthogonal ; si le fil ne peut pas rester orthogonal, il
+/// reste en place et ses extrémités mobiles sont comptées comme déconnectées.
+/// </summary>
+public static class WireRubberBand
+{
+    /// <param name="doc">Document (fils lus à leur état courant).</param>
+    /// <param name="index">Index spatial (fils proches des broches).</param>
+    /// <param name="folio">Folio des broches.</param>
+    /// <param name="exclude">Entités transformées elles-mêmes (sélection) : jamais reroutées.</param>
+    /// <param name="pins">Positions des broches avant transformation.</param>
+    /// <param name="move">Position après pour une position avant ; nul = ne bouge pas.</param>
+    public static RubberBandResult Compute(ProjectDocument doc, SceneIndex index, EntityId folio, IReadOnlyCollection<EntityId> exclude,
+        IReadOnlyList<Point2> pins, Func<Point2, Point2?> move)
+    {
+        var result = new List<Wire>();
+        int lost = 0;
+        if (pins.Count == 0) return new RubberBandResult(result, 0);
+        const double tol = Point2.Tolerance;
+        var skip = exclude as ISet<EntityId> ?? exclude.ToHashSet();
+        var seen = new HashSet<EntityId>();
+        foreach (var pin in pins)
+        {
+            foreach (var id in index.Query(folio, new Rect2(pin.X - tol, pin.Y - tol, 2 * tol, 2 * tol)).ToList())
+            {
+                if (skip.Contains(id) || !seen.Add(id) || doc.Get(id) is not Wire w || w.Points.Count < 2) continue;
+                Point2? first = pins.Any(q => q.Near(w.Points[0], tol)) ? Moved(move(w.Points[0]), w.Points[0]) : null;
+                Point2? last = pins.Any(q => q.Near(w.Points[^1], tol)) ? Moved(move(w.Points[^1]), w.Points[^1]) : null;
+                if (first == null && last == null) continue;
+                var r = Reroute(w, first, last);
+                if (r != null && Wire.IsOrthogonal(r.Points)) result.Add(r);
+                else lost += (first != null ? 1 : 0) + (last != null ? 1 : 0);
+            }
+        }
+        return new RubberBandResult(result, lost);
+    }
+
+    /// <summary>Paires (avant, après) → fonction de déplacement (tolérance de connexion).</summary>
+    public static Func<Point2, Point2?> FromPairs(IReadOnlyList<(Point2 Before, Point2 After)> pairs) => p =>
+    {
+        foreach (var (b, a) in pairs) if (b.Near(p)) return a;
+        return null;
+    };
+
+    private static Point2? Moved(Point2? to, Point2 from) => to is { } t && !t.Near(from, 0) ? t : null;
+
+    private static Wire? Reroute(Wire w, Point2? newFirst, Point2? newLast)
+    {
+        var old = w.Points;
+        int n = old.Count;
+        bool IsMoved(int i) => (i == 0 && newFirst != null) || (i == n - 1 && newLast != null);
+        Point2 At(int i) => i == 0 && newFirst is { } f ? f : i == n - 1 && newLast is { } l ? l : old[i];
+        var pts = new List<Point2>(n + 2);
+        for (int i = 0; i < n; i++)
+        {
+            bool moved = IsMoved(i);
+            var cur = At(i);
+            if (i > 0)
+            {
+                var prev = pts[^1];
+                bool prevMoved = IsMoved(i - 1);
+                bool ortho = Math.Abs(prev.X - cur.X) < Point2.Tolerance || Math.Abs(prev.Y - cur.Y) < Point2.Tolerance;
+                if (!ortho && prevMoved != moved)
+                {
+                    // Le coude garde l'orientation d'origine du segment côté point fixe et rejoint l'extrémité mobile par la perpendiculaire.
+                    bool wasHorizontal = Math.Abs(old[i - 1].Y - old[i].Y) < Point2.Tolerance;
+                    var fixedPt = moved ? prev : cur;
+                    var movedPt = moved ? cur : prev;
+                    pts.Add(wasHorizontal ? new Point2(movedPt.X, fixedPt.Y) : new Point2(fixedPt.X, movedPt.Y));
+                }
+            }
+            pts.Add(cur);
+        }
+        var clean = new List<Point2>(pts.Count);
+        foreach (var p in pts)
+            if (clean.Count == 0 || !clean[^1].Near(p)) clean.Add(p);
+        return clean.Count < 2 ? null : w with { Points = new ValueList<Point2>(clean) };
+    }
+}

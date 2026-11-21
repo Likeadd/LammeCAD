@@ -26,6 +26,8 @@ public sealed class RenderOptions
 {
     public Theme Theme { get; set; } = Theme.Light;
     public bool ShowGrid { get; set; } = true;
+    /// <summary>Règles graduées haut/gauche (mm du folio), dessinées par <see cref="SceneRenderer.RenderRulers"/> hors cache de contenu.</summary>
+    public bool ShowRulers { get; set; }
     public bool ShowPinLabels { get; set; } = true;
     /// <summary>Repère complet du composant à côté du symbole.</summary>
     public bool ShowTags { get; set; } = true;
@@ -747,6 +749,62 @@ public sealed class SceneRenderer
         }
     }
 
+    // ---------- règles graduées ----------
+
+    /// <summary>Épaisseur des règles (px).</summary>
+    public const int RulerSize = 18;
+
+    /// <summary>
+    /// Règles graduées en haut et à gauche, en coordonnées écran (jamais dans le cache de contenu, qui se décale au pan) : graduations en
+    /// mm du folio (pas 1-2-5 × 10ⁿ, au moins 6 px entre deux traits), libellés tous les 5 ou 10 pas, limitées à l'étendue de la feuille.
+    /// Sans effet si <see cref="RenderOptions.ShowRulers"/> est faux.
+    /// </summary>
+    public void RenderRulers(SKCanvas canvas, int widthPx, int heightPx, EntityId folioId, Camera cam, RenderOptions? options = null)
+    {
+        options ??= new RenderOptions();
+        if (!options.ShowRulers || widthPx <= 0 || heightPx <= 0 || _doc.Get<Folio>(folioId) is not { } f) return;
+        var th = options.Theme;
+        double minor = 1;
+        foreach (var m in new[] { 1d, 2, 5, 10, 20, 50, 100, 200, 500, 1000 }) { minor = m; if (m * cam.Zoom >= 6) break; }
+        int labelEvery = minor is 2 or 20 or 200 ? 5 : 10;
+        using var band = Fill(th.Background);
+        using var ink = new SKPaint { Color = th.Muted, Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = false };
+        using var font = new SKFont(_face, 9);
+        using var text = new SKPaint { Color = th.Muted, IsAntialias = true };
+        canvas.Save();
+        canvas.DrawRect(0, 0, widthPx, RulerSize, band);
+        canvas.DrawRect(0, 0, RulerSize, heightPx, band);
+        canvas.DrawLine(0, RulerSize - 0.5f, widthPx, RulerSize - 0.5f, ink);
+        canvas.DrawLine(RulerSize - 0.5f, 0, RulerSize - 0.5f, heightPx, ink);
+        var view = cam.VisibleWorld(widthPx, heightPx);
+        long i0 = (long)Math.Ceiling(Math.Max(view.X, 0) / minor), i1 = (long)Math.Floor(Math.Min(view.Right, f.Width) / minor);
+        for (long i = i0; i <= i1 && i - i0 < 5000; i++)
+        {
+            float x = (float)Math.Round(cam.WorldToView(new Point2(i * minor, 0)).X) + 0.5f;
+            if (x < RulerSize) continue;
+            bool major = i % labelEvery == 0;
+            canvas.DrawLine(x, RulerSize - (major ? 10 : 4), x, RulerSize, ink);
+            if (major) canvas.DrawText(FormattableString.Invariant($"{i * minor:0}"), x + 2, 9, font, text);
+        }
+        long j0 = (long)Math.Ceiling(Math.Max(view.Y, 0) / minor), j1 = (long)Math.Floor(Math.Min(view.Bottom, f.Height) / minor);
+        for (long j = j0; j <= j1 && j - j0 < 5000; j++)
+        {
+            float y = (float)Math.Round(cam.WorldToView(new Point2(0, j * minor)).Y) + 0.5f;
+            if (y < RulerSize) continue;
+            bool major = j % labelEvery == 0;
+            canvas.DrawLine(RulerSize - (major ? 10 : 4), y, RulerSize, y, ink);
+            if (major)
+            {
+                canvas.Save();
+                canvas.RotateDegrees(-90, 9, y - 2);
+                canvas.DrawText(FormattableString.Invariant($"{j * minor:0}"), 9, y - 2, font, text);
+                canvas.Restore();
+            }
+        }
+        canvas.DrawRect(0, 0, RulerSize, RulerSize, band);
+        canvas.Restore();
+    }
+
     // ---------- export raster ----------
 
     /// <summary>Rend le folio en PNG (tests, vignettes, export d'image). Cadre toute la feuille si <paramref name="cam"/> est nul.</summary>
@@ -756,7 +814,11 @@ public sealed class SceneRenderer
         cam ??= new Camera();
         if (cam.Zoom == 3 && cam.Origin.X == 0 && cam.Origin.Y == 0) cam.Fit(new Rect2(0, 0, folio.Width, folio.Height), widthPx, heightPx, 12);
         using var bmp = new SKBitmap(widthPx, heightPx);
-        using (var canvas = new SKCanvas(bmp)) Render(canvas, widthPx, heightPx, folioId, cam, options, selection, tool);
+        using (var canvas = new SKCanvas(bmp))
+        {
+            Render(canvas, widthPx, heightPx, folioId, cam, options, selection, tool);
+            RenderRulers(canvas, widthPx, heightPx, folioId, cam, options);
+        }
         using var img = SKImage.FromBitmap(bmp);
         using var data = img.Encode(SKEncodedImageFormat.Png, 100);
         return data.ToArray();

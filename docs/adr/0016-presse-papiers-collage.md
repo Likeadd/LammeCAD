@@ -1,0 +1,21 @@
+# ADR-0016 — Presse-papiers et collage
+
+**Statut** : accepté · **Date** : 2026-11-19 · **Module** : édition (F-02) · Lot : P12 L1 · Spec : `docs/specs/13-usage-quotidien.md` § 3-5
+
+## Contexte
+Copier, couper, coller, dupliquer et remplacer touchent l'identité des entités, le repérage (ADR-0005) et les potentiels (ADR-0004). Le presse-papiers Windows est une **entrée non fiable** : n'importe quel processus peut y écrire.
+
+## Décision
+1. **Fragment** (`Domain/Clipboard/ClipboardFragment`) : entités de folio sélectionnées (`GraphicShape`, `TextItem`, `SymbolInstance`, `Wire`, hors contenu `gen.*`) + composants référencés (données seules), ancre = coin bas-gauche de l'enveloppe accroché à la grille, pas de grille source, identifiant du projet source, **jeton** (`Guid`). Jamais copiés : folios, projet, bornes, borniers, câbles, âmes, automates, implantation, potentiels. Les liens logiques perdus (niveaux de borne, extrémités/fil d'âme, voies d'E/S visant un symbole ou un fil copié) sont **comptés au collage** sur le document cible à partir des identifiants d'origine du fragment et affichés.
+2. **Format** `VoltCAD.Fragment.v1` : JSON UTF-8 (`DomainJson.Options`), enveloppe `{ "format": "voltcad.fragment", "version": 1, "token", "fragment" }`. `CF_UNICODETEXT` en complément (repères et textes, une ligne chacun), jamais relu.
+3. **Lecture** (`ClipboardCodec.TryDecode`) : refus **intégral** avec message, jamais d'exception brute — taille > 4 Mio, profondeur > 32, format/version absents ou ≠ 1 (version supérieure : « fragment d'une version plus récente »), > 5 000 entités ou > 2 000 composants, chaîne > 4 096 caractères, nombre non fini ou |coordonnée| > 10⁶ mm, id en double, type non autorisé, élément nul. Un `ComponentId` pendant est remis à nul (seule référence interne tolérée). Le fragment remappé est ensuite validé par `ProjectDocument.ValidateWhole` (document + fragment) **avant** toute transaction.
+4. **Copie interne** : la dernière copie décodée est gardée en mémoire ; si le contenu Windows porte le même jeton, elle est utilisée telle quelle.
+5. **Remappage pur** (`Instantiate`) : nouveaux `EntityId` partout, folio cible, `ComponentId` vers le nouveau composant, `ZOrder` relatif conservé et décalé au-dessus du maximum du folio cible, miroir puis rotation autour de l'ancre puis translation. **Calques** : il n'existe pas de table de calques (nom libre sur l'entité) ; le nom est donc conservé, un nom vide devient « 0 ». Fils : `Number = null`, `NumberLocked = false`.
+6. **Repérage au collage** — décision utilisateur (spec § 9.1, défaut retenu) : les symboles collés forment **toujours de nouveaux équipements** ; un contact copié seul devient un équipement distinct, jamais un contact de plus du composant d'origine. Repère conservé s'il est libre dans le document cible (couper-coller, inter-projets) ; sinon remplacé par un repère provisoire unique (pour ne pas regrouper le collage avec l'équipement existant) puis recalculé par `TaggingService.PlanTags(renumberExisting: true, symboles collés)` dans la **même** transaction (imbriquée, fusionnée). Verrou de repère levé sur les équipements renumérotés. Sans repère produit par le gabarit : repère vidé + avertissement. Conflits listés `ancien → nouveau`.
+7. **Opérations** : couper = écriture du presse-papiers **puis** suppression en une transaction (échec d'écriture = rien supprimé) ; copier = aucun `ChangeSet` ; dupliquer = copie + collage décalé de 2 pas de grille sans toucher le presse-papiers ; collage refusé = aucun `ChangeSet`, document et presse-papiers inchangés.
+8. **Raccourcis** — décision utilisateur (spec § 9.2, défaut retenu) : F7 grille, F9 accrochage grille, Ctrl+R règles graduées (aucun conflit dans le registre au 2026-11-19) ; F2 passe de `folio.rename` à `edit.rename`. R et M : `edit.rotate` et `edit.mirror` hors outil ; dans un outil actif, ils restent transmis à l'outil (`ToolKey.Rotate`/`Mirror`).
+
+## Conséquences
+- Aucun potentiel ni numéro de fil verrouillé n'est copié : le moteur recalcule (I2), la numérotation automatique renumérote.
+- Le collage entre projets n'emporte pas les articles du catalogue projet ni les objets logiques (report § 8 de la spec).
+- La copie vers d'autres logiciels (DXF/EMF) n'est pas faite.

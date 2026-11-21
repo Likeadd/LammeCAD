@@ -43,7 +43,7 @@ public sealed partial class MainViewModel
         Reg("edit.select.all", "Tout sélectionner", E, "F-02", "Ctrl+A",
             _ => ActiveFolio!.Selection.Set(Doc.EntitiesOf(ActiveFolio.FolioId).Select(x => x.Id)), HasFolio);
         Reg("draw.select", "Outil de sélection", E, "F-02", null, _ => SetTool("draw.select"), HasFolio, sep: true, isTool: true);
-        Reg("folio.rename", "Renommer le folio…", E, "F-20", "F2", _ => RenameFolio(), HasFolio, sep: true);
+        Reg("folio.rename", "Renommer le folio…", E, "F-20", null, _ => RenameFolio(), HasFolio, sep: true);
         Reg("folio.delete", "Supprimer le folio", E, "F-20", null, _ => DeleteFolio(), p => ActiveFolio != null && Folios.Count > 1);
         Reg("folio.renumber", "Renuméroter les folios", E, "F-20", null, _ => RenumberFolios());
 

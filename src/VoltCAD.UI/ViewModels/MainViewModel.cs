@@ -49,6 +49,8 @@ public sealed record MainViewModelOptions
     public string? PluginsDirectory { get; init; }
     /// <summary>Réglages Windows pour le thème « système » (nul : lecture réelle ; injectable pour les tests).</summary>
     public Func<SystemThemeInfo>? SystemTheme { get; init; }
+    /// <summary>Presse-papiers (nul : presse-papiers Windows ; doublure dans les tests).</summary>
+    public VoltCAD.Application.Clipboard.IClipboardPort? Clipboard { get; init; }
 }
 
 /// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers, anomalies.</summary>
@@ -89,7 +91,10 @@ public sealed partial class MainViewModel : ObservableObject
         Components = new ComponentTreeViewModel(this);
         Trees = new ElectricalTreesViewModel(this);
         if (options.LoadLibrary) LoadPlcTemplates();
+        Options.ShowGrid = UiPrefs.ShowGrid;
+        Options.ShowRulers = UiPrefs.ShowRulers;
         RegisterCommands();
+        RegisterEditCommands();
         RegisterTaggingCommands();
         RegisterElectricalCommands();
         RegisterExchangeCommands();
@@ -229,6 +234,7 @@ public sealed partial class MainViewModel : ObservableObject
         Tagging = new TaggingService(doc, Catalog, Potentials);
         CrossRefs = new CrossReferenceService(doc, Catalog, Potentials, _opt.CrossRefDebounce);
         CrossRefs.Updated += OnCrossRefsUpdated;
+        CreateEditServices();
         CreateElectricalServices();
         CreateLayoutServices();
         CreateOutputServices();

@@ -1118,4 +1118,97 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="enum.FolioKind.Cover" xml:space="preserve"><value>Cover page</value></data>
   <data name="enum.FolioKind.Bom" xml:space="preserve"><value>Bill of materials</value></data>
   <data name="enum.FolioKind.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="cmd.edit.cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="cmd.edit.copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="cmd.edit.paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="cmd.edit.paste.in.place" xml:space="preserve"><value>Paste in place</value></data>
+  <data name="cmd.edit.duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="cmd.edit.rotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="cmd.edit.rotate.ccw" xml:space="preserve"><value>Rotate counterclockwise</value></data>
+  <data name="cmd.edit.mirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="cmd.edit.rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="cmd.edit.select.invert" xml:space="preserve"><value>Invert selection</value></data>
+  <data name="cmd.edit.find" xml:space="preserve"><value>Find…</value></data>
+  <data name="cmd.edit.find.replace" xml:space="preserve"><value>Find and replace…</value></data>
+  <data name="cmd.view.grid.toggle" xml:space="preserve"><value>Show grid</value></data>
+  <data name="cmd.view.snap.toggle" xml:space="preserve"><value>Snap to grid</value></data>
+  <data name="cmd.view.rulers.toggle" xml:space="preserve"><value>Rulers</value></data>
+  <data name="cmd.symbol.replace" xml:space="preserve"><value>Replace symbol…</value></data>
+  <data name="cmd.component.replace" xml:space="preserve"><value>Replace component…</value></data>
+  <data name="tool.paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="p12.copy.generated" xml:space="preserve"><value>Generated content: operation refused (regenerate it from its source).</value></data>
+  <data name="p12.copy.nothing" xml:space="preserve"><value>Nothing to copy: the selection holds no shape, text, symbol or wire.</value></data>
+  <data name="p12.copy.toolarge" xml:space="preserve"><value>Selection too large for the clipboard ({0} entities, {1} components).</value></data>
+  <data name="p12.copy.done" xml:space="preserve"><value>{0} item(s) copied.</value></data>
+  <data name="p12.cut.done" xml:space="preserve"><value>{0} item(s) cut.</value></data>
+  <data name="p12.clipboard.writefail" xml:space="preserve"><value>Cannot write to the clipboard: nothing was changed.</value></data>
+  <data name="p12.clipboard.empty" xml:space="preserve"><value>The clipboard holds no VoltCAD fragment.</value></data>
+  <data name="p12.clipboard.refused" xml:space="preserve"><value>Clipboard content refused: {0}</value></data>
+  <data name="p12.tx.cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="p12.tx.paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="p12.tx.pasteinplace" xml:space="preserve"><value>Paste in place</value></data>
+  <data name="p12.tx.duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="p12.tx.rotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="p12.tx.mirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="p12.tx.text" xml:space="preserve"><value>Edit text</value></data>
+  <data name="p12.tx.replace.symbol" xml:space="preserve"><value>Replace symbol</value></data>
+  <data name="p12.tx.replace.component" xml:space="preserve"><value>Replace component</value></data>
+  <data name="p12.tx.findreplace" xml:space="preserve"><value>Find and replace</value></data>
+  <data name="p12.paste.invalid" xml:space="preserve"><value>Paste refused: {0}</value></data>
+  <data name="p12.paste.done" xml:space="preserve"><value>{0} item(s) pasted.</value></data>
+  <data name="p12.paste.renamed" xml:space="preserve"><value>Tag {0} → {1}</value></data>
+  <data name="p12.paste.notag" xml:space="preserve"><value>Tag cleared (the tagging template produces none): {0}</value></data>
+  <data name="p12.paste.lostlinks" xml:space="preserve"><value>{0} logical link(s) not copied (terminals, cables, PLCs).</value></data>
+  <data name="p12.paste.otherproject" xml:space="preserve"><value>Fragment from another project.</value></data>
+  <data name="p12.paste.offsheet" xml:space="preserve"><value>Warning: pasted partly outside the sheet.</value></data>
+  <data name="p12.paste.overlap" xml:space="preserve"><value>Warning: {0} item(s) exactly overlap an existing item.</value></data>
+  <data name="p12.edit.nothing" xml:space="preserve"><value>No item to transform in the selection.</value></data>
+  <data name="p12.edit.generated" xml:space="preserve"><value>Generated content: operation refused.</value></data>
+  <data name="p12.edit.disconnected" xml:space="preserve"><value>{0} wire end(s) could not follow and stay in place.</value></data>
+  <data name="p12.snap.on" xml:space="preserve"><value>SNAP: on</value></data>
+  <data name="p12.snap.off" xml:space="preserve"><value>SNAP: off</value></data>
+  <data name="p12.yes" xml:space="preserve"><value>yes</value></data>
+  <data name="p12.no" xml:space="preserve"><value>no</value></data>
+  <data name="p12.rename.single" xml:space="preserve"><value>Rename: select a single item.</value></data>
+  <data name="p12.rename.text.title" xml:space="preserve"><value>Edit text</value></data>
+  <data name="p12.rename.text.label" xml:space="preserve"><value>Text:</value></data>
+  <data name="p12.rename.wire.unavailable" xml:space="preserve"><value>Manual wire number: not available yet.</value></data>
+  <data name="p12.rename.unsupported" xml:space="preserve"><value>This item cannot be renamed.</value></data>
+  <data name="p12.replace.refused" xml:space="preserve"><value>Replacement refused: the plan holds refused occurrences.</value></data>
+  <data name="p12.replace.stale" xml:space="preserve"><value>Replacement refused: the document changed since the plan was computed.</value></data>
+  <data name="p12.replace.symbol.title" xml:space="preserve"><value>Replace symbol</value></data>
+  <data name="p12.replace.symbol.label" xml:space="preserve"><value>New symbol key:</value></data>
+  <data name="p12.replace.force" xml:space="preserve"><value>Connected pins missing from the new symbol: {0}. Replace anyway (these links will be detached)?</value></data>
+  <data name="p12.replace.refusedone" xml:space="preserve"><value>Replacement refused: {0}</value></data>
+  <data name="p12.replace.old" xml:space="preserve"><value>Current symbol (key)</value></data>
+  <data name="p12.replace.new" xml:space="preserve"><value>New symbol (key)</value></data>
+  <data name="p12.replace.scope" xml:space="preserve"><value>Scope</value></data>
+  <data name="p12.replace.forcefield" xml:space="preserve"><value>Replace anyway when connected pins are missing</value></data>
+  <data name="p12.replace.keys" xml:space="preserve"><value>Enter both symbol keys.</value></data>
+  <data name="p12.replace.none" xml:space="preserve"><value>No occurrence of {0} in the scope.</value></data>
+  <data name="p12.replace.partial" xml:space="preserve"><value>{0} replaceable occurrence(s), {1} refused (not replaced):</value></data>
+  <data name="p12.replace.done" xml:space="preserve"><value>{0} symbol(s) replaced.</value></data>
+  <data name="p12.replace.detached" xml:space="preserve"><value>{0} logical link(s) detached.</value></data>
+  <data name="p12.scope.selection" xml:space="preserve"><value>Selection</value></data>
+  <data name="p12.scope.folio" xml:space="preserve"><value>Active sheet</value></data>
+  <data name="p12.scope.project" xml:space="preserve"><value>Project</value></data>
+  <data name="p12.find.stale" xml:space="preserve"><value>Stale plan: the document changed, run the search again.</value></data>
+  <data name="p12.find.wire" xml:space="preserve"><value>wire</value></data>
+  <data name="p12.find.all" xml:space="preserve"><value>All fields</value></data>
+  <data name="p12.find.texts" xml:space="preserve"><value>Texts</value></data>
+  <data name="p12.find.tags" xml:space="preserve"><value>Device tags</value></data>
+  <data name="p12.find.wires" xml:space="preserve"><value>Wire numbers</value></data>
+  <data name="p12.find.attributes" xml:space="preserve"><value>Attribute values</value></data>
+  <data name="p12.find.folios" xml:space="preserve"><value>Sheet titles</value></data>
+  <data name="p12.find.pattern" xml:space="preserve"><value>Find</value></data>
+  <data name="p12.find.replacement" xml:space="preserve"><value>Replace with</value></data>
+  <data name="p12.find.fields" xml:space="preserve"><value>Fields</value></data>
+  <data name="p12.find.case" xml:space="preserve"><value>Match case</value></data>
+  <data name="p12.find.word" xml:space="preserve"><value>Whole word</value></data>
+  <data name="p12.find.regex" xml:space="preserve"><value>Regular expression</value></data>
+  <data name="p12.find.empty" xml:space="preserve"><value>Empty pattern.</value></data>
+  <data name="p12.find.count" xml:space="preserve"><value>{0} match(es) found.</value></data>
+  <data name="p12.find.preview" xml:space="preserve"><value>{0} replacement(s), {1} refused. Apply?</value></data>
+  <data name="p12.find.locked" xml:space="preserve"><value>(locked)</value></data>
+  <data name="p12.find.applied" xml:space="preserve"><value>{0} row(s) replaced.</value></data>
 </root>

@@ -78,6 +78,9 @@ public static class BulkEdit
 {
     public const string Tag = "tag", Description = "description", Article = "article", Signal = "signal", Comment = "comment",
         Location = "location", AttributePrefix = "attr.";
+
+    /// <summary>Champs de « Rechercher et remplacer » (spec P12 § 5.3), hors <see cref="Fields"/> : jamais proposés à l'édition en masse.</summary>
+    public const string TextContent = "text", WireNumber = "wire.number", FolioTitle = "folio.title";
     public const int MaxValue = 1000;
 
     /// <summary>Champs éditables (plus <c>attr.&lt;nom&gt;</c>, nom non blanc de 1 à 64 caractères sans contrôle, hors <see cref="ReservedAttributes"/>).</summary>
@@ -301,6 +304,9 @@ public static class BulkEdit
             (Location, TerminalStrip s) => s.Location,
             (Location, Component c) => AttrOf(c.Attributes, TagEngine.LocationAttribute),
             (Location, SymbolInstance s) => AttrOf(s.Attributes, TagEngine.LocationAttribute),
+            (TextContent, TextItem t) => t.Text,
+            (WireNumber, Wire w) => w.Number ?? "",
+            (FolioTitle, Folio f) => f.Title,
             _ => null,
         };
     }
@@ -343,6 +349,9 @@ public static class BulkEdit
             (Location, TerminalStrip s) => s with { Location = v },
             (Location, Component c) => c with { Attributes = Set(c.Attributes, TagEngine.LocationAttribute) },
             (Location, SymbolInstance s) => s with { Attributes = Set(s.Attributes, TagEngine.LocationAttribute) },
+            (TextContent, TextItem t) => t with { Text = v },
+            (WireNumber, Wire w) => w with { Number = v.Length == 0 ? null : v },
+            (FolioTitle, Folio f) => f with { Title = v },
             _ => null,
         };
     }

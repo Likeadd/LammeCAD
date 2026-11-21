@@ -11,7 +11,7 @@ namespace VoltCAD.Application.Tools;
 /// <summary>Événement pointeur en coordonnées monde (mm).</summary>
 public readonly record struct PointerInfo(Point2 World, bool Shift = false, bool Ctrl = false, bool Alt = false);
 
-public enum ToolKey { Escape, Enter, Rotate, Mirror }
+public enum ToolKey { Escape, Enter, Rotate, Mirror, RotateBack }
 
 /// <summary>Forme d'aperçu temporaire dessinée par le rendu par-dessus le folio (jamais persistée).</summary>
 public sealed record PreviewShape(ShapeKind Kind, ValueList<Point2> Points, double Radius = 0, double Start = 0, double Sweep = 0, bool Dashed = false, uint Color = 0xFF0078D7);

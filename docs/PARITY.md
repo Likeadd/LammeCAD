@@ -33,16 +33,16 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 |---|---|---|---|---|
 | Annuler | `edit.undo` | F-02 | partiel | historique non persistant (report P9) ; `EditingTests.Undo_redo_through_registry_commands_follow_document_state` |
 | Rétablir | `edit.redo` | F-02 | partiel | historique non persistant (report P9) ; `EditingTests.Undo_redo_through_registry_commands_follow_document_state` |
-| Couper | `edit.cut` | F-02 | à faire | hors v1 |
-| Copier | `edit.copy` | F-02 | à faire | hors v1 |
-| Coller | `edit.paste` | F-02 | à faire | hors v1 |
-| Coller en place | `edit.paste.in.place` | F-02 | à faire | hors v1 |
+| Couper | `edit.cut` | F-02 | fait | presse-papiers écrit puis suppression en 1 transaction (ADR-0016) ; `ClipboardServiceTests.A5_cut_then_paste_keeps_the_free_tag_and_two_undos_restore_the_original`, `ClipboardServiceTests.Cut_with_a_failing_clipboard_changes_nothing`, `EditCommandsUiTests.Cut_duplicate_and_paste_in_place_are_single_undo_steps` |
+| Copier | `edit.copy` | F-02 | partiel | format `VoltCAD.Fragment.v1` + texte ; objets logiques (bornes, câbles, automates) non copiés, liens perdus comptés ; copie vers d'autres logiciels (DXF/EMF) non faite ; `ClipboardServiceTests.Copy_does_not_change_the_document_and_writes_fragment_and_text`, `ClipboardCodecTests.A1_encode_decode_round_trip_is_lossless` |
+| Coller | `edit.paste` | F-02 | partiel | outil de collage (fantôme, R/Maj+R, M) ; presse-papiers Windows non exercé (port en mémoire dans les tests) ; `ClipboardServiceTests.A4_copy_coil_and_two_contacts_pastes_a_new_device_with_a_new_tag_and_undo_restores_exactly`, `ClipboardServiceTests.Copy_paste_undo_restores_the_exact_state`, `ClipboardCodecTests.A3_ten_thousand_byte_mutations_never_crash`, `EditCommandsUiTests.Copy_then_paste_uses_the_paste_tool_one_click_one_step_then_returns_to_selection` |
+| Coller en place | `edit.paste.in.place` | F-02 | fait | `ClipboardServiceTests.Paste_in_place_warns_about_exact_overlap_and_off_sheet` |
 | Supprimer la sélection | `edit.delete` | F-02 | partiel | suppression de la sélection du folio actif seulement ; `EditingTests.Select_all_and_delete_selection_are_one_undo_step` |
 | Tout sélectionner | `edit.select.all` | F-02 | partiel | folio actif seulement ; `EditingTests.Select_all_and_delete_selection_are_one_undo_step` |
-| Dupliquer | `edit.duplicate` | F-02 | à faire | hors v1 |
-| Rechercher et remplacer | `edit.find.replace` | F-02 | à faire | hors v1 : absente du code (aucune commande enregistrée) |
-| Renommer l'élément | `edit.rename` | F-02 | à faire | hors v1 |
-| Inverser la sélection | `edit.select.invert` | F-02 | à faire | hors v1 |
+| Dupliquer | `edit.duplicate` | F-02 | fait | `ClipboardServiceTests.Duplicate_is_one_transaction_offset_by_two_grid_steps_and_leaves_the_clipboard_alone` |
+| Rechercher et remplacer | `edit.find.replace` | F-02 | partiel | aperçu en boîte de confirmation (30 lignes) et non dans une fenêtre dédiée ; `FindReplaceTests.Pathological_pattern_answers_within_a_second_and_bad_patterns_are_refused`, `EditAndReplaceServiceTests.Find_replace_three_texts_and_a_tag_is_one_undo_step_and_refuses_stale_plans`, `EditAndReplaceServiceTests.Find_replace_producing_a_duplicate_tag_refuses_that_row_and_applies_the_others`, `EditCommandsUiTests.Find_replace_previews_then_applies_in_one_step` |
+| Renommer l'élément | `edit.rename` | F-02 | partiel | équipement, texte, folio ; fil : renvoie à `wire.number.manual` (lot P12 L2-b, pas encore livré) ; `EditCommandsUiTests.F2_renames_the_folio_without_selection_and_the_text_of_a_selected_text` |
+| Inverser la sélection | `edit.select.invert` | F-02 | fait | `EditAndReplaceServiceTests.Invert_selection_twice_is_identity_and_skips_generated_content`, `EditCommandsUiTests.Invert_selection_twice_restores_it_without_transaction` |
 
 ## Affichage
 
@@ -51,8 +51,9 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Zoom avant | `view.zoom.in` | F-02 | partiel | commande exécutée en test sans assertion sur la caméra ; molette non exercée ; `EditingTests.Rendering_a_folio_to_an_offscreen_bitmap_uses_theme_and_stores_view_size` |
 | Zoom arrière | `view.zoom.out` | F-02 | partiel | commande exécutée en test sans assertion sur la caméra ; molette non exercée ; `EditingTests.Rendering_a_folio_to_an_offscreen_bitmap_uses_theme_and_stores_view_size` |
 | Ajuster à la feuille | `view.zoom.fit` | F-02 | partiel | commande exécutée en test sans assertion sur la caméra ; `EditingTests.Rendering_a_folio_to_an_offscreen_bitmap_uses_theme_and_stores_view_size` |
-| Afficher / masquer la grille | `view.grid.toggle` | F-02 | à faire | hors v1 : absente du code ; seule `layout.grid.toggle` (accrochage de la vue de face d'armoire) existe |
-| Accrochage à la grille | `view.snap.toggle` | F-02 | à faire | hors v1 : absente du code (l'accrochage grille du dessin est toujours actif, sans bascule) |
+| Afficher / masquer la grille | `view.grid.toggle` | F-02 | fait | F7, état de vue persistant (`UiSettings`) ; `ViewTogglesRenderTests.Grid_is_absent_when_disabled`, `EditCommandsUiTests.View_toggles_are_view_state_persisted_outside_the_document` |
+| Accrochage à la grille | `view.snap.toggle` | F-02 | fait | F9, grille seule (broches et extrémités restent accrochées), « ACCR. » en barre d'état ; `EditCommandsUiTests.View_toggles_are_view_state_persisted_outside_the_document` |
+| Règles graduées | `view.rulers.toggle` | F-02 | fait | Ctrl+R, règles haut/gauche hors cache de contenu ; `ViewTogglesRenderTests.Rulers_are_drawn_on_top_and_left_only_when_enabled` |
 | Panneau des calques | `view.layers.panel` | F-17 | à faire | hors v1 |
 | Afficher / masquer les barres d'outils | `view.toolbar.toggle` | F-17 | à faire | hors v1 |
 | Plein écran | `view.fullscreen` | F-17 | à faire | hors v1 |
@@ -65,7 +66,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 |---|---|---|---|---|
 | Insérer un symbole | `symbol.insert` | F-03 | partiel | outil d'insertion ; sans clé, ouvre la bibliothèque ; `EditingTests.Insert_symbol_needs_a_known_key_otherwise_it_shows_the_library`, `InsertSymbolToolTests` |
 | Parcourir la bibliothèque de symboles | (hors registre ; `symbol.library.browse` non créé) | F-03 | partiel | panneau Bibliothèque (affiché aussi par `symbol.insert` sans clé), sans commande dédiée ; panneau non exercé à l'écran ; `EditingTests.Insert_symbol_needs_a_known_key_otherwise_it_shows_the_library` |
-| Remplacer un symbole | `symbol.replace` | F-03 | à faire | hors v1 |
+| Remplacer un symbole | `symbol.replace` | F-03 | partiel | commande du registre (menu Composants), pas encore au menu contextuel du canevas ; `EditAndReplaceServiceTests.Replacing_no_by_nc_of_same_pinout_keeps_wires_tag_component_and_undo_is_exact`, `EditAndReplaceServiceTests.Moved_pin_drags_its_wire_and_missing_connected_pin_is_refused_or_detached_when_forced`, `FindReplaceTests.Symbol_replace_plan_keeps_identity_refuses_missing_connected_pins_and_role_family_change` |
 | Dessiner un fil | `draw.wire` | F-04 | partiel | fil orthogonal ; fils en T sur un fil retenu ne suivent pas (PROGRESS.md P3) ; `EditingTests.Pointer_events_drive_the_wire_tool_end_to_end_and_potentials_follow`, `WireToolTests` |
 | Dessiner un bus | `draw.bus` | F-04 | à faire | hors v1 |
 | Dessiner une polyligne | `draw.polyline` | F-02 | partiel | pas d'édition des sommets après création ; `DrawToolTests.PolylineTool_enter_commits_escape_cancels`, `EditingTests.Tool_commands_switch_the_active_tool_and_escape_returns_to_selection` |
@@ -82,8 +83,8 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 |---|---|---|---|---|
 | Modifier les propriétés du composant | `component.edit.properties` | F-05 | à faire | hors v1 |
 | Affecter un repère | `component.tag.assign` | F-05 | à faire | hors v1 |
-| Remplacer le composant | `component.replace` | F-09 | à faire | hors v1 |
-| Pivoter le composant | `component.rotate` | F-05 | à faire | hors v1 |
+| Remplacer le composant | `component.replace` | F-09 | fait | `EditAndReplaceServiceTests.Component_replace_is_one_transaction_and_lists_refusals` |
+| Pivoter le composant | `edit.rotate` (`component.rotate`, `edit.rotate.ccw`, `edit.mirror`) | F-05 | fait | R / Maj+R / M, fils élastiques ; `EditAndReplaceServiceTests.Four_rotations_and_two_mirrors_are_identity_in_four_and_two_undo_steps`, `EditAndReplaceServiceTests.Rotating_a_symbol_tied_by_two_unselected_wires_keeps_the_potential_partition`, `EditCommandsUiTests.R_and_M_transform_the_selection_with_the_select_tool_and_go_to_the_active_tool_otherwise` |
 | Rechercher un composant | `window.data.explorer` (`component.search`) | F-09 | partiel | recherche dans l'explorateur de données ; ReportsUiTests.Explorer_lists_search_sort_and_open_rows_without_drawing |
 | Lier au catalogue fabricant | `component.article.assign` (`component.catalog.link`) | F-09 | partiel | `component.article.assign` (sélection, via plan en masse) ; manque : lien vers la fiche technique depuis la grille ; ReportsUiTests.Assign_article_to_the_selected_object_is_one_undo_step_with_warnings_and_cancel |
 | Modifier les attributs | `component.attribute.edit` | F-05 | à faire | hors v1 |
@@ -256,7 +257,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 
 ## Raccourcis par défaut
 
-Table d'objectif (plan initial), **pas** l'état du code : plusieurs commandes citées sont `à faire` (`edit.copy`, `edit.paste`, `edit.rename`, `edit.find.replace`, `view.refresh`, `component.rotate`). Raccourcis effectivement livrés : `docs/user/fr/raccourcis.md`, généré depuis le registre (`HelpDocsTests.E1_raccourcis_md_equals_generator_output`). Ils sont reconfigurables (`env.shortcuts.config`).
+Table d'objectif (plan initial), **pas** l'état du code : certaines commandes citées n'existent pas ou ont un autre raccourci (`view.refresh` à faire ; recherche = Ctrl+F / Ctrl+H ; rotation = R via `edit.rotate`). Raccourcis effectivement livrés : `docs/user/fr/raccourcis.md`, généré depuis le registre (`HelpDocsTests.E1_raccourcis_md_equals_generator_output`). Ils sont reconfigurables (`env.shortcuts.config`).
 
 | Raccourci | Action |
 |---|---|

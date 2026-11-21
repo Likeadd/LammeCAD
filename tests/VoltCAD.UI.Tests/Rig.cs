@@ -86,6 +86,21 @@ public sealed class FakeUi : IUiServices
     }
 }
 
+/// <summary>Presse-papiers en mémoire (aucun accès au presse-papiers Windows pendant les tests).</summary>
+public sealed class FakeClipboard : VoltCAD.Application.Clipboard.IClipboardPort
+{
+    public byte[]? Data { get; set; }
+    public string? PlainText { get; private set; }
+    public bool Fails { get; set; }
+    public bool Write(byte[] fragment, string text)
+    {
+        if (Fails) return false;
+        Data = fragment; PlainText = text;
+        return true;
+    }
+    public byte[]? Read() => Data;
+}
+
 /// <summary>Dossiers temporaires (réglages, interface, autosave, projets) et fabrique de <see cref="MainViewModel"/> sans écran.</summary>
 public sealed class Rig : IDisposable
 {
@@ -103,12 +118,13 @@ public sealed class Rig : IDisposable
     public string Autosave => Path.Combine(Root, "autosave");
     public string Project(string name = "p.vcad") => Path.Combine(Root, name);
 
-    public MainViewModel Vm(FakeUi? ui = null)
+    public MainViewModel Vm(FakeUi? ui = null, FakeClipboard? clipboard = null)
     {
         var vm = new MainViewModel(new MainViewModelOptions
         {
             SettingsDirectory = Settings, UiSettingsDirectory = UiDir, AutosaveDirectory = Autosave, LibraryDirectory = Path.Combine(Root, "lib"),
             Ui = ui ?? new FakeUi(), AutosaveTimer = false, LoadLibrary = false, LoadArticles = false, ArticleAssetsDirectory = Path.Combine(Root, "assets-articles"), CrossRefDebounce = TimeSpan.Zero,
+            Clipboard = clipboard ?? new FakeClipboard(),
         });
         _vms.Add(vm);
         return vm;

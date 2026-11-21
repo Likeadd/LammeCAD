@@ -1118,4 +1118,97 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="enum.FolioKind.Cover" xml:space="preserve"><value>Page de garde</value></data>
   <data name="enum.FolioKind.Bom" xml:space="preserve"><value>Nomenclature</value></data>
   <data name="enum.FolioKind.Other" xml:space="preserve"><value>Autre</value></data>
+  <data name="cmd.edit.cut" xml:space="preserve"><value>Couper</value></data>
+  <data name="cmd.edit.copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="cmd.edit.paste" xml:space="preserve"><value>Coller</value></data>
+  <data name="cmd.edit.paste.in.place" xml:space="preserve"><value>Coller en place</value></data>
+  <data name="cmd.edit.duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="cmd.edit.rotate" xml:space="preserve"><value>Pivoter</value></data>
+  <data name="cmd.edit.rotate.ccw" xml:space="preserve"><value>Pivoter (sens inverse)</value></data>
+  <data name="cmd.edit.mirror" xml:space="preserve"><value>Miroir</value></data>
+  <data name="cmd.edit.rename" xml:space="preserve"><value>Renommer…</value></data>
+  <data name="cmd.edit.select.invert" xml:space="preserve"><value>Inverser la sélection</value></data>
+  <data name="cmd.edit.find" xml:space="preserve"><value>Rechercher…</value></data>
+  <data name="cmd.edit.find.replace" xml:space="preserve"><value>Rechercher et remplacer…</value></data>
+  <data name="cmd.view.grid.toggle" xml:space="preserve"><value>Afficher la grille</value></data>
+  <data name="cmd.view.snap.toggle" xml:space="preserve"><value>Accrochage à la grille</value></data>
+  <data name="cmd.view.rulers.toggle" xml:space="preserve"><value>Règles graduées</value></data>
+  <data name="cmd.symbol.replace" xml:space="preserve"><value>Remplacer le symbole…</value></data>
+  <data name="cmd.component.replace" xml:space="preserve"><value>Remplacer le composant…</value></data>
+  <data name="tool.paste" xml:space="preserve"><value>Coller</value></data>
+  <data name="p12.copy.generated" xml:space="preserve"><value>Contenu généré : opération refusée (le régénérer depuis sa source).</value></data>
+  <data name="p12.copy.nothing" xml:space="preserve"><value>Rien à copier : la sélection ne contient ni forme, ni texte, ni symbole, ni fil.</value></data>
+  <data name="p12.copy.toolarge" xml:space="preserve"><value>Sélection trop grande pour le presse-papiers ({0} entités, {1} composants).</value></data>
+  <data name="p12.copy.done" xml:space="preserve"><value>{0} élément(s) copié(s).</value></data>
+  <data name="p12.cut.done" xml:space="preserve"><value>{0} élément(s) coupé(s).</value></data>
+  <data name="p12.clipboard.writefail" xml:space="preserve"><value>Écriture du presse-papiers impossible : rien n'a été modifié.</value></data>
+  <data name="p12.clipboard.empty" xml:space="preserve"><value>Le presse-papiers ne contient pas de fragment VoltCAD.</value></data>
+  <data name="p12.clipboard.refused" xml:space="preserve"><value>Presse-papiers refusé : {0}</value></data>
+  <data name="p12.tx.cut" xml:space="preserve"><value>Couper</value></data>
+  <data name="p12.tx.paste" xml:space="preserve"><value>Coller</value></data>
+  <data name="p12.tx.pasteinplace" xml:space="preserve"><value>Coller en place</value></data>
+  <data name="p12.tx.duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="p12.tx.rotate" xml:space="preserve"><value>Pivoter</value></data>
+  <data name="p12.tx.mirror" xml:space="preserve"><value>Miroir</value></data>
+  <data name="p12.tx.text" xml:space="preserve"><value>Modifier le texte</value></data>
+  <data name="p12.tx.replace.symbol" xml:space="preserve"><value>Remplacer le symbole</value></data>
+  <data name="p12.tx.replace.component" xml:space="preserve"><value>Remplacer le composant</value></data>
+  <data name="p12.tx.findreplace" xml:space="preserve"><value>Rechercher et remplacer</value></data>
+  <data name="p12.paste.invalid" xml:space="preserve"><value>Collage refusé : {0}</value></data>
+  <data name="p12.paste.done" xml:space="preserve"><value>{0} élément(s) collé(s).</value></data>
+  <data name="p12.paste.renamed" xml:space="preserve"><value>Repère {0} → {1}</value></data>
+  <data name="p12.paste.notag" xml:space="preserve"><value>Repère vidé (le gabarit de repérage n'en produit pas) : {0}</value></data>
+  <data name="p12.paste.lostlinks" xml:space="preserve"><value>{0} lien(s) logique(s) non copié(s) (bornes, câbles, automates).</value></data>
+  <data name="p12.paste.otherproject" xml:space="preserve"><value>Fragment d'un autre projet.</value></data>
+  <data name="p12.paste.offsheet" xml:space="preserve"><value>Avertissement : collage en partie hors de la feuille.</value></data>
+  <data name="p12.paste.overlap" xml:space="preserve"><value>Avertissement : {0} élément(s) exactement superposé(s) à un élément existant.</value></data>
+  <data name="p12.edit.nothing" xml:space="preserve"><value>Aucun élément à transformer dans la sélection.</value></data>
+  <data name="p12.edit.generated" xml:space="preserve"><value>Contenu généré : opération refusée.</value></data>
+  <data name="p12.edit.disconnected" xml:space="preserve"><value>{0} extrémité(s) de fil n'ont pas pu suivre et restent en place.</value></data>
+  <data name="p12.snap.on" xml:space="preserve"><value>ACCR. : actif</value></data>
+  <data name="p12.snap.off" xml:space="preserve"><value>ACCR. : inactif</value></data>
+  <data name="p12.yes" xml:space="preserve"><value>oui</value></data>
+  <data name="p12.no" xml:space="preserve"><value>non</value></data>
+  <data name="p12.rename.single" xml:space="preserve"><value>Renommer : sélectionner un seul élément.</value></data>
+  <data name="p12.rename.text.title" xml:space="preserve"><value>Modifier le texte</value></data>
+  <data name="p12.rename.text.label" xml:space="preserve"><value>Texte :</value></data>
+  <data name="p12.rename.wire.unavailable" xml:space="preserve"><value>Repère manuel de fil : pas encore disponible.</value></data>
+  <data name="p12.rename.unsupported" xml:space="preserve"><value>Cet élément ne se renomme pas.</value></data>
+  <data name="p12.replace.refused" xml:space="preserve"><value>Remplacement refusé : le plan contient des occurrences refusées.</value></data>
+  <data name="p12.replace.stale" xml:space="preserve"><value>Remplacement refusé : le document a changé depuis le calcul du plan.</value></data>
+  <data name="p12.replace.symbol.title" xml:space="preserve"><value>Remplacer le symbole</value></data>
+  <data name="p12.replace.symbol.label" xml:space="preserve"><value>Clé du nouveau symbole :</value></data>
+  <data name="p12.replace.force" xml:space="preserve"><value>Broches raccordées absentes du nouveau symbole : {0}. Remplacer quand même (ces liens seront détachés) ?</value></data>
+  <data name="p12.replace.refusedone" xml:space="preserve"><value>Remplacement refusé : {0}</value></data>
+  <data name="p12.replace.old" xml:space="preserve"><value>Symbole actuel (clé)</value></data>
+  <data name="p12.replace.new" xml:space="preserve"><value>Nouveau symbole (clé)</value></data>
+  <data name="p12.replace.scope" xml:space="preserve"><value>Portée</value></data>
+  <data name="p12.replace.forcefield" xml:space="preserve"><value>Remplacer quand même si des broches raccordées manquent</value></data>
+  <data name="p12.replace.keys" xml:space="preserve"><value>Indiquer les deux clés de symbole.</value></data>
+  <data name="p12.replace.none" xml:space="preserve"><value>Aucune occurrence de {0} dans la portée.</value></data>
+  <data name="p12.replace.partial" xml:space="preserve"><value>{0} occurrence(s) remplaçable(s), {1} refusée(s) (non remplacées) :</value></data>
+  <data name="p12.replace.done" xml:space="preserve"><value>{0} symbole(s) remplacé(s).</value></data>
+  <data name="p12.replace.detached" xml:space="preserve"><value>{0} lien(s) logique(s) détaché(s).</value></data>
+  <data name="p12.scope.selection" xml:space="preserve"><value>Sélection</value></data>
+  <data name="p12.scope.folio" xml:space="preserve"><value>Folio actif</value></data>
+  <data name="p12.scope.project" xml:space="preserve"><value>Projet</value></data>
+  <data name="p12.find.stale" xml:space="preserve"><value>Plan périmé : le document a changé, relancer la recherche.</value></data>
+  <data name="p12.find.wire" xml:space="preserve"><value>fil</value></data>
+  <data name="p12.find.all" xml:space="preserve"><value>Tous les champs</value></data>
+  <data name="p12.find.texts" xml:space="preserve"><value>Textes</value></data>
+  <data name="p12.find.tags" xml:space="preserve"><value>Repères d'équipement</value></data>
+  <data name="p12.find.wires" xml:space="preserve"><value>Numéros de fil</value></data>
+  <data name="p12.find.attributes" xml:space="preserve"><value>Valeurs d'attributs</value></data>
+  <data name="p12.find.folios" xml:space="preserve"><value>Titres de folio</value></data>
+  <data name="p12.find.pattern" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="p12.find.replacement" xml:space="preserve"><value>Remplacer par</value></data>
+  <data name="p12.find.fields" xml:space="preserve"><value>Champs</value></data>
+  <data name="p12.find.case" xml:space="preserve"><value>Respecter la casse</value></data>
+  <data name="p12.find.word" xml:space="preserve"><value>Mot entier</value></data>
+  <data name="p12.find.regex" xml:space="preserve"><value>Expression régulière</value></data>
+  <data name="p12.find.empty" xml:space="preserve"><value>Motif vide.</value></data>
+  <data name="p12.find.count" xml:space="preserve"><value>{0} occurrence(s) trouvée(s).</value></data>
+  <data name="p12.find.preview" xml:space="preserve"><value>{0} remplacement(s), {1} refusé(s). Appliquer ?</value></data>
+  <data name="p12.find.locked" xml:space="preserve"><value>(verrouillé)</value></data>
+  <data name="p12.find.applied" xml:space="preserve"><value>{0} ligne(s) remplacée(s).</value></data>
 </root>

@@ -129,7 +129,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     public void PointerDown(Point2 w, ModifierKeys m)
     {
         Tool.PointerDown(Info(w, m));
-        if (Tool is LayoutPlaceTool { Completed: true }) _owner.ReturnToSelect(this);   // un objet existant n'est placé qu'une fois
+        if (Tool is LayoutPlaceTool { Completed: true } or PasteTool { Completed: true }) _owner.ReturnToSelect(this);   // un objet existant n'est placé qu'une fois ; un collage = un clic
         RaiseRedraw();
     }
     public void PointerUp(Point2 w, ModifierKeys m) { Tool.PointerUp(Info(w, m)); RaiseRedraw(); }
@@ -209,7 +209,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         if (_needsFit && w > 0 && h > 0) { _needsFit = false; ZoomExtents(); }
         var opt = _owner.Options;
         LastFrameWasPreview = false;
-        if (w <= 0 || h <= 0) { _renderer.Render(canvas, w, h, FolioId, Camera, opt, Selection, Tool); return; }
+        if (w <= 0 || h <= 0) { _renderer.Render(canvas, w, h, FolioId, Camera, opt, Selection, Tool); return; }   // vue vide : pas de règles
         if (_zoomPreview && _content != null && RasterCache.PreviewTransform(FolioId, w, h, Camera, opt) is { } m)
         {
             canvas.Clear(opt.Theme.Background);
@@ -225,6 +225,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
             canvas.DrawBitmap(_content, 0, 0);
         }
         _renderer.RenderOverlay(canvas, FolioId, Camera, opt, Selection, Tool);
+        _renderer.RenderRulers(canvas, w, h, FolioId, Camera, opt);
     }
 
     private void OnCamera(object? s, EventArgs e) { Context.Zoom = Camera.Zoom; Repaint(); }

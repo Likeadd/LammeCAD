@@ -29,6 +29,8 @@
             <Separator />
             <StatusBarItem><TextBlock Text="{Binding ActiveFolio.SnapText}" /></StatusBarItem>
             <Separator />
+            <StatusBarItem><TextBlock Text="{Binding SnapStatusText}" /></StatusBarItem>
+            <Separator />
             <StatusBarItem><TextBlock Text="{Binding ActiveFolio.CursorText}" MinWidth="170" /></StatusBarItem>
             <Separator />
             <StatusBarItem><TextBlock Text="{Binding SelectionText}" /></StatusBarItem>

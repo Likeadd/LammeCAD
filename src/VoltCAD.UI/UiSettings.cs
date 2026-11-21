@@ -30,6 +30,11 @@ public sealed class UiSettings
     /// <summary>Langue choisie (<c>fr</c> ou <c>en</c>) ; nulle tant que l'utilisateur n'a pas choisi (défaut : culture du système).</summary>
     public string? Language { get; set; }
 
+    /// <summary>États de vue (spec P12 § 4) : grille affichée, accrochage à la grille, règles graduées. Jamais dans le document ni l'annulation.</summary>
+    public bool ShowGrid { get; set; } = true;
+    public bool SnapToGrid { get; set; } = true;
+    public bool ShowRulers { get; set; }
+
     /// <summary>Langue effective : valeur enregistrée si fr/en, français si inconnue, culture système si absente.</summary>
     public string EffectiveLanguage(CultureInfo? system = null) =>
         Language == null ? Text.DefaultLanguage(system ?? CultureInfo.InstalledUICulture)
