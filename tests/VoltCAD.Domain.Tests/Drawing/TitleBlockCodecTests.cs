@@ -132,6 +132,7 @@ public class TitleBlockCodecTests
         DomainJson.Deserialize(DomainJson.Serialize(d)).Should().Be(d);
         var f = new Folio { Id = EntityId.New(), Properties = ValueMap.Empty.With("var.X", "1") };
         DomainJson.Deserialize(DomainJson.Serialize(f)).Should().Be(f);
+        DomainJson.Serialize(new Folio { Id = EntityId.New() }).Should().NotContain("Properties", "octets des projets existants inchangés");
         // fichier P13 : pas de champ Properties
         var old = DomainJson.Deserialize("{\"$kind\":\"folio\",\"Id\":\"" + EntityId.New() + "\",\"Name\":\"A\",\"Number\":1,\"Title\":\"\",\"Kind\":\"Multiwire\",\"Width\":420,\"Height\":297,\"Revision\":\"\",\"GridSpacing\":5,\"Columns\":20,\"Rows\":8}");
         ((Folio)old).Properties.Count.Should().Be(0);

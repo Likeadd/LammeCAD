@@ -89,7 +89,8 @@ public sealed record Folio : Entity
     public double GridSpacing { get; init; } = 5;
     public int Columns { get; init; } = 20;
     public int Rows { get; init; } = 8;
-    /// <summary>Propriétés libres du folio : <c>titleblock.template</c> (cartouche du folio), <c>var.X</c> (variables de cartouche). Absent d'un fichier ancien = vide.</summary>
+    /// <summary>Propriétés libres du folio : <c>titleblock.template</c> (cartouche du folio), <c>var.X</c> (variables de cartouche). Absent d'un fichier ancien = vide ; vide = non écrit (octets des projets existants inchangés).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ValueMap Properties { get; init; } = ValueMap.Empty;
 }
 
