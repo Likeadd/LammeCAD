@@ -33,6 +33,11 @@ public enum PlcIssueKind
     UnlinkedPlcSymbol,
 }
 
+public enum IoZone { Input, Output }
+
+/// <summary>Plage d'octets d'une carte dans une zone ; <c>LastByte &lt; FirstByte</c> = carte sans voie dans la zone. <c>Imposed</c> : début imposé sur la carte.</summary>
+public sealed record ModuleRange(EntityId Plc, EntityId Module, IoZone Zone, int FirstByte, int LastByte, bool Imposed);
+
 public sealed record PlcIssue(PlcIssueKind Kind, EntityId Subject, string Detail);
 
 public sealed record IoAddressChange(EntityId Point, string OldAddress, string NewAddress);
@@ -58,16 +63,30 @@ public static class PlcAddressing
     public static IoAddressPlan Plan(IEnumerable<Entity> entities, ISymbolCatalog? catalog = null)
     {
         var all = Snapshot.Index(entities);
-        var (final, issues) = Run(all, catalog, assign: true);
+        var (final, issues) = Run(all, catalog, assign: true, null);
         var changes = final.Where(kv => ((IoPoint)all[kv.Key]).Address != kv.Value)
             .Select(kv => new IoAddressChange(kv.Key, ((IoPoint)all[kv.Key]).Address, kv.Value))
             .OrderBy(c => c.Point.Value).ToValueList();
         return new IoAddressPlan(changes, issues.ToValueList());
     }
 
+    /// <summary>
+    /// Plages d'octets de chaque carte et zone, calculées par la même routine que <see cref="Plan"/> (aucun second algorithme).
+    /// Ordre : automate (repère, Id), zone (entrée puis sortie), carte (Rack, Slot, Id). <c>LastByte &lt; FirstByte</c> : carte sans voie dans la zone.
+    /// </summary>
+    public static IReadOnlyList<ModuleRange> Ranges(IEnumerable<Entity> entities, ISymbolCatalog? catalog = null)
+    {
+        var all = Snapshot.Index(entities);
+        var ranges = new List<ModuleRange>();
+        Run(all, catalog, assign: false, ranges);
+        string TagOf(EntityId id) => ((PlcDevice)all[id]).Tag;
+        return ranges.OrderBy(r => TagOf(r.Plc), StringComparer.Ordinal).ThenBy(r => r.Plc.Value).ThenBy(r => r.Zone)
+            .ThenBy(r => ((IoModule)all[r.Module]).Rack).ThenBy(r => ((IoModule)all[r.Module]).Slot).ThenBy(r => r.Module.Value).ToList().AsReadOnly();
+    }
+
     /// <summary>Anomalies de l'état courant (adresses telles qu'elles sont).</summary>
     public static IReadOnlyList<PlcIssue> Check(IEnumerable<Entity> entities, ISymbolCatalog? catalog = null) =>
-        Run(Snapshot.Index(entities), catalog, assign: false).Issues.AsReadOnly();
+        Run(Snapshot.Index(entities), catalog, assign: false, null).Issues.AsReadOnly();
 
     /// <summary>Canal maximal admis (64 blocs × 4 096 voies − 1) ; au-delà : <see cref="PlcIssueKind.ChannelOutOfRange"/>, hors capacité.</summary>
     public const int MaxChannel = (64 * 4096) - 1;
@@ -96,7 +115,7 @@ public static class PlcAddressing
     internal static string ModuleLabel(IoModule m) =>
         m.Tag.Trim().Length > 0 ? m.Tag.Trim() : string.Create(CultureInfo.InvariantCulture, $"{m.Rack}.{m.Slot}");
 
-    private static (Dictionary<EntityId, string> Final, List<PlcIssue> Issues) Run(Dictionary<EntityId, Entity> all, ISymbolCatalog? catalog, bool assign)
+    private static (Dictionary<EntityId, string> Final, List<PlcIssue> Issues) Run(Dictionary<EntityId, Entity> all, ISymbolCatalog? catalog, bool assign, List<ModuleRange>? moduleRanges)
     {
         var issues = new List<PlcIssue>();
         var final = new Dictionary<EntityId, string>();
@@ -136,6 +155,8 @@ public static class PlcAddressing
                 long inStart = m.InputStart ?? inCur, outStart = m.OutputStart ?? outCur;
                 inCur = Math.Max(inCur, inStart + inBytes);
                 outCur = Math.Max(outCur, outStart + outBytes);
+                moduleRanges?.Add(new ModuleRange(plc.Id, m.Id, IoZone.Input, ToInt(inStart), ToInt(inStart + inBytes - 1), m.InputStart != null));
+                moduleRanges?.Add(new ModuleRange(plc.Id, m.Id, IoZone.Output, ToInt(outStart), ToInt(outStart + outBytes - 1), m.OutputStart != null));
                 if (inBytes > 0) ranges.Add((true, inStart, inStart + inBytes, m));
                 if (outBytes > 0) ranges.Add((false, outStart, outStart + outBytes, m));
 
@@ -181,6 +202,8 @@ public static class PlcAddressing
         });
         return (final, issues);
     }
+
+    private static int ToInt(long v) => (int)Math.Clamp(v, int.MinValue, int.MaxValue);
 
     private static bool Locked(IoPoint p) => p.AddressLocked && p.Address.Trim().Length > 0;
 

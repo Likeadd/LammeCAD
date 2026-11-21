@@ -130,13 +130,17 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Assistant d'entrées/sorties | `plc.io.wizard` | F-07 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
-| Affecter une entrée/sortie | `plc.io.assign` | F-07 | à faire | hors v1 |
-| Ajouter un module d'automate | `plc.module.add` | F-07 | à faire | hors v1 |
+| Affecter une entrée/sortie | `plc.io.assign` | F-07 | fait | PlcCommandsUiTests.Io_assign_asks_before_forcing_and_edit_locks_the_address, PlcEditPlanTests.D5_input_channel_on_an_output_symbol_is_refused_and_force_applies_it_with_TypeMismatch |
+| Ajouter un module d'automate | `plc.module.add` | F-07 | partiel | modèle choisi par sa clé (saisie), pas de liste déroulante ; PlcCommandsUiTests.Module_add_move_remove_each_one_transaction_and_undo_restores |
+| Déplacer la carte | `plc.module.move` | F-07 | fait | PlcCommandsTests.D4_move_module_is_one_step_and_undo_restores_exactly_and_addresses_are_not_rewritten, PlcCommandsUiTests.Module_add_move_remove_each_one_transaction_and_undo_restores |
+| Retirer la carte | `plc.module.remove` | F-07 | fait | PlcCommandsUiTests.Module_add_move_remove_each_one_transaction_and_undo_restores |
+| Modifier la voie (adresse manuelle) | `plc.io.edit` | F-07 | fait | PlcCommandsTests.D3_manual_address_is_locked_refused_when_locked_elsewhere_and_released_when_empty |
+| Rapport d'adresses | `plc.address.report` | F-07 | partiel | rapport en journal et export (pas de fenêtre en grille) ; PlcAddressMapTests.D1_golden_address_map_of_a_DI16_and_a_DO8_card |
 | Adressage automatique | `plc.address.auto` | F-07 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
-| Liste des entrées/sorties | `plc.io.list.report` | F-07 | à faire | hors v1 |
+| Liste des entrées/sorties | `plc.io.list.report` | F-07 | partiel | journal et export seulement (pas de fenêtre en grille) ; PlcCommandsUiTests.Reports_and_check_write_nothing_and_export_when_a_path_is_given |
 | Importer des entrées/sorties | `plc.io.import` | F-07 | partiel | commentaires/signaux seulement ; ElectricalExchangeTests |
 | Lier un symbole à une entrée/sortie | `plc.symbol.link` | F-07 | à faire | hors v1 |
-| Vérifier les entrées/sorties | `plc.io.check` | F-07 | à faire | hors v1 |
+| Vérifier les entrées/sorties | `plc.io.check` | F-07 | fait | PlcCommandsUiTests.Reports_and_check_write_nothing_and_export_when_a_path_is_given |
 | Table de références croisées | `plc.io.cross.reference` | F-07 | à faire | hors v1 |
 | Lier un programme d'automate | `plc.program.link` | F-07 | à faire | hors v1 |
 

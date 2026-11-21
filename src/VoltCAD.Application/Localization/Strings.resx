@@ -1349,4 +1349,48 @@ Libérer ces âmes et continuer ?</value></data>
   <data name="p13.l3c.exported" xml:space="preserve"><value>Liste exportée : {0}</value></data>
   <data name="electricalissue.CoreEndStripMismatch" xml:space="preserve"><value>Extrémité d'âme sur un autre bornier</value></data>
   <data name="electricalissue.WireColorMismatch" xml:space="preserve"><value>Couleur de fil différente de l'âme</value></data>
+  <data name="cmd.plc.module.add" xml:space="preserve"><value>Ajouter un module d'automate…</value></data>
+  <data name="cmd.plc.module.move" xml:space="preserve"><value>Déplacer la carte…</value></data>
+  <data name="cmd.plc.module.remove" xml:space="preserve"><value>Retirer la carte</value></data>
+  <data name="cmd.plc.io.assign" xml:space="preserve"><value>Affecter une entrée/sortie…</value></data>
+  <data name="cmd.plc.io.edit" xml:space="preserve"><value>Modifier la voie…</value></data>
+  <data name="cmd.plc.io.list.report" xml:space="preserve"><value>Liste des entrées/sorties</value></data>
+  <data name="cmd.plc.address.report" xml:space="preserve"><value>Rapport d'adresses</value></data>
+  <data name="cmd.plc.io.check" xml:space="preserve"><value>Vérifier les entrées/sorties</value></data>
+  <data name="p13.l3d.plc.none" xml:space="preserve"><value>Aucun automate sélectionné.</value></data>
+  <data name="p13.l3d.module.add.title" xml:space="preserve"><value>Ajouter un module d'automate</value></data>
+  <data name="p13.l3d.module.add.prompt" xml:space="preserve"><value>Clé du modèle de carte ({0}) :</value></data>
+  <data name="p13.l3d.module.add.unknown" xml:space="preserve"><value>Modèle de carte inconnu : {0}.</value></data>
+  <data name="p13.l3d.module.add.done" xml:space="preserve"><value>Carte « {0} » ajoutée à l'automate {1} (rack {2}, emplacement {3}).</value></data>
+  <data name="p13.l3d.module.slot.taken" xml:space="preserve"><value>L'emplacement {0}.{1} est déjà occupé par une autre carte.</value></data>
+  <data name="p13.l3d.module.none" xml:space="preserve"><value>Aucune carte sélectionnée.</value></data>
+  <data name="p13.l3d.module.move.f.rack" xml:space="preserve"><value>Rack (0 à 999)</value></data>
+  <data name="p13.l3d.module.move.f.slot" xml:space="preserve"><value>Emplacement (0 à 999)</value></data>
+  <data name="p13.l3d.module.move.invalid" xml:space="preserve"><value>Rack et emplacement : nombres entiers de 0 à 999.</value></data>
+  <data name="p13.l3d.module.move.tx" xml:space="preserve"><value>Déplacer la carte</value></data>
+  <data name="p13.l3d.module.move.same" xml:space="preserve"><value>La carte est déjà à cet emplacement.</value></data>
+  <data name="p13.l3d.module.move.done" xml:space="preserve"><value>Carte « {0} » déplacée en {1}.{2}. Les adresses ne sont pas recalculées : lancez l'adressage automatique.</value></data>
+  <data name="p13.l3d.module.remove.confirm" xml:space="preserve"><value>Retirer la carte « {0} » et ses {1} voies ({2} affectées) ?</value></data>
+  <data name="p13.l3d.module.remove.done" xml:space="preserve"><value>Carte « {0} » retirée.</value></data>
+  <data name="p13.l3d.io.none" xml:space="preserve"><value>Aucune voie sélectionnée.</value></data>
+  <data name="p13.l3d.io.nochange" xml:space="preserve"><value>Aucune modification.</value></data>
+  <data name="p13.l3d.io.assign.none" xml:space="preserve"><value>Sélectionnez une voie dans l'explorateur et un seul symbole sur le folio.</value></data>
+  <data name="p13.l3d.io.assign.force" xml:space="preserve"><value>{0}
+
+Affecter malgré tout ?</value></data>
+  <data name="p13.l3d.io.assign.tx" xml:space="preserve"><value>Affecter une entrée/sortie</value></data>
+  <data name="p13.l3d.io.assign.done" xml:space="preserve"><value>Voie {0} affectée.</value></data>
+  <data name="p13.l3d.io.edit.f.signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="p13.l3d.io.edit.f.comment" xml:space="preserve"><value>Commentaire</value></data>
+  <data name="p13.l3d.io.edit.f.address" xml:space="preserve"><value>Adresse manuelle (vide = automatique)</value></data>
+  <data name="p13.l3d.io.edit.tx" xml:space="preserve"><value>Modifier la voie</value></data>
+  <data name="p13.l3d.io.edit.done" xml:space="preserve"><value>Voie {0} modifiée.</value></data>
+  <data name="p13.l3d.io.list.done" xml:space="preserve"><value>Liste des entrées/sorties : {0} lignes.</value></data>
+  <data name="p13.l3d.zone.input" xml:space="preserve"><value>entrées</value></data>
+  <data name="p13.l3d.zone.output" xml:space="preserve"><value>sorties</value></data>
+  <data name="p13.l3d.address.row" xml:space="preserve"><value>{0} / {1} ({2}) : octets {3} à {4}, {5} .. {6} {7}</value></data>
+  <data name="p13.l3d.address.done" xml:space="preserve"><value>Rapport d'adresses : {0} lignes, {1} anomalie(s).</value></data>
+  <data name="p13.l3d.address.sheet" xml:space="preserve"><value>Adresses</value></data>
+  <data name="p13.l3d.check.ok" xml:space="preserve"><value>Aucune anomalie d'entrées/sorties.</value></data>
+  <data name="p13.l3d.check.done" xml:space="preserve"><value>{0} anomalie(s) d'entrées/sorties.</value></data>
 </root>

@@ -1349,4 +1349,48 @@ Release these cores and continue?</value></data>
   <data name="p13.l3c.exported" xml:space="preserve"><value>List exported: {0}</value></data>
   <data name="electricalissue.CoreEndStripMismatch" xml:space="preserve"><value>Core end on another terminal strip</value></data>
   <data name="electricalissue.WireColorMismatch" xml:space="preserve"><value>Wire color differs from the core</value></data>
+  <data name="cmd.plc.module.add" xml:space="preserve"><value>Add PLC module…</value></data>
+  <data name="cmd.plc.module.move" xml:space="preserve"><value>Move module…</value></data>
+  <data name="cmd.plc.module.remove" xml:space="preserve"><value>Remove module</value></data>
+  <data name="cmd.plc.io.assign" xml:space="preserve"><value>Assign I/O…</value></data>
+  <data name="cmd.plc.io.edit" xml:space="preserve"><value>Edit I/O channel…</value></data>
+  <data name="cmd.plc.io.list.report" xml:space="preserve"><value>I/O list</value></data>
+  <data name="cmd.plc.address.report" xml:space="preserve"><value>Address report</value></data>
+  <data name="cmd.plc.io.check" xml:space="preserve"><value>Check I/O</value></data>
+  <data name="p13.l3d.plc.none" xml:space="preserve"><value>No PLC selected.</value></data>
+  <data name="p13.l3d.module.add.title" xml:space="preserve"><value>Add PLC module</value></data>
+  <data name="p13.l3d.module.add.prompt" xml:space="preserve"><value>Module template key ({0}):</value></data>
+  <data name="p13.l3d.module.add.unknown" xml:space="preserve"><value>Unknown module template: {0}.</value></data>
+  <data name="p13.l3d.module.add.done" xml:space="preserve"><value>Module "{0}" added to PLC {1} (rack {2}, slot {3}).</value></data>
+  <data name="p13.l3d.module.slot.taken" xml:space="preserve"><value>Slot {0}.{1} is already used by another module.</value></data>
+  <data name="p13.l3d.module.none" xml:space="preserve"><value>No module selected.</value></data>
+  <data name="p13.l3d.module.move.f.rack" xml:space="preserve"><value>Rack (0 to 999)</value></data>
+  <data name="p13.l3d.module.move.f.slot" xml:space="preserve"><value>Slot (0 to 999)</value></data>
+  <data name="p13.l3d.module.move.invalid" xml:space="preserve"><value>Rack and slot: whole numbers from 0 to 999.</value></data>
+  <data name="p13.l3d.module.move.tx" xml:space="preserve"><value>Move module</value></data>
+  <data name="p13.l3d.module.move.same" xml:space="preserve"><value>The module is already at this slot.</value></data>
+  <data name="p13.l3d.module.move.done" xml:space="preserve"><value>Module "{0}" moved to {1}.{2}. Addresses are not recomputed: run automatic addressing.</value></data>
+  <data name="p13.l3d.module.remove.confirm" xml:space="preserve"><value>Remove module "{0}" and its {1} channels ({2} assigned)?</value></data>
+  <data name="p13.l3d.module.remove.done" xml:space="preserve"><value>Module "{0}" removed.</value></data>
+  <data name="p13.l3d.io.none" xml:space="preserve"><value>No channel selected.</value></data>
+  <data name="p13.l3d.io.nochange" xml:space="preserve"><value>No change.</value></data>
+  <data name="p13.l3d.io.assign.none" xml:space="preserve"><value>Select a channel in the explorer and exactly one symbol on the sheet.</value></data>
+  <data name="p13.l3d.io.assign.force" xml:space="preserve"><value>{0}
+
+Assign anyway?</value></data>
+  <data name="p13.l3d.io.assign.tx" xml:space="preserve"><value>Assign I/O</value></data>
+  <data name="p13.l3d.io.assign.done" xml:space="preserve"><value>Channel {0} assigned.</value></data>
+  <data name="p13.l3d.io.edit.f.signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="p13.l3d.io.edit.f.comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="p13.l3d.io.edit.f.address" xml:space="preserve"><value>Manual address (empty = automatic)</value></data>
+  <data name="p13.l3d.io.edit.tx" xml:space="preserve"><value>Edit I/O channel</value></data>
+  <data name="p13.l3d.io.edit.done" xml:space="preserve"><value>Channel {0} edited.</value></data>
+  <data name="p13.l3d.io.list.done" xml:space="preserve"><value>I/O list: {0} rows.</value></data>
+  <data name="p13.l3d.zone.input" xml:space="preserve"><value>inputs</value></data>
+  <data name="p13.l3d.zone.output" xml:space="preserve"><value>outputs</value></data>
+  <data name="p13.l3d.address.row" xml:space="preserve"><value>{0} / {1} ({2}): bytes {3} to {4}, {5} .. {6} {7}</value></data>
+  <data name="p13.l3d.address.done" xml:space="preserve"><value>Address report: {0} rows, {1} issue(s).</value></data>
+  <data name="p13.l3d.address.sheet" xml:space="preserve"><value>Addresses</value></data>
+  <data name="p13.l3d.check.ok" xml:space="preserve"><value>No I/O issue.</value></data>
+  <data name="p13.l3d.check.done" xml:space="preserve"><value>{0} I/O issue(s).</value></data>
 </root>
