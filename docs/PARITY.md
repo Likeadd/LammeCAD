@@ -24,7 +24,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Aperçu avant impression | `file.print.preview` | F-14 | fait | `OutputUiTests.Acceptance_export_lists_edit_file_preview_skip_invalid_apply_undo_page_setup_pdf_dxf_and_print_preview` (fenêtre WPF non affichée en test) |
 | Imprimer | `file.print` | F-14 | partiel | `OutputUiTests.Paginator_gives_the_right_page_count_sizes_and_a_non_blank_render_without_a_printer` : impression vectorielle non exercée sur une imprimante réelle |
 | Mise en page d'impression | `file.page.setup` | F-14 | fait | `PrintLayoutTests.G7_fit_on_a4_landscape_gives_scale_and_centered_offset` ; `PrintServiceTests.Each_settings_change_is_one_undo_step_and_an_identical_value_writes_nothing` |
-| Réglages du cartouche (2 modèles intégrés) | `titleblock.settings` | F-14 | fait | `FolioDrawingTests.Extended_title_block_adds_a_row_with_drawn_by_and_folio_n_of_N` ; images de référence inchangées |
+| Réglages du cartouche (2 modèles intégrés + cartouches du projet) | `titleblock.settings` | F-14 | fait | `FolioDrawingTests.Extended_title_block_adds_a_row_with_drawn_by_and_folio_n_of_N` ; images de référence inchangées |
 | Propriétés du projet | `file.project.properties` | F-01 | partiel | une seule fenêtre (champs préfixés « Général » / « Réglages par défaut ») et non deux onglets ; `ProjectCommandsUiTests.Properties_apply_is_one_named_undo_step_and_undo_is_exact` ; `ProjectPropertiesServiceTests.Valid_change_is_one_named_undo_step_and_undo_restores_state` |
 | Nouveau projet depuis un modèle | `file.new.template` | F-01 | partiel | fenêtre WPF non exercée à l'écran ; modèles intégrés `iec-a3` et `ansi-b` (formats À VALIDER) ; `ProjectCommandsUiTests.A1_save_as_template_then_create_from_it_replaces_the_document_cleanly` ; `ProjectTemplateStoreTests.A1_save_then_instantiate_gives_same_entities_except_project_id_and_name` |
 | Enregistrer comme modèle | `file.template.save` | F-01 | fait | `ProjectCommandsUiTests.Overwrite_asks_confirmation_and_declining_keeps_old_template` ; `ProjectTemplateStoreTests.A4_interrupted_write_keeps_old_template_and_leaves_no_temp_file` |
@@ -74,7 +74,11 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Dessiner un bus | `draw.bus` | F-04 | à faire | hors v1 |
 | Dessiner une polyligne | `draw.polyline` | F-02 | partiel | pas d'édition des sommets après création ; `DrawToolTests.PolylineTool_enter_commits_escape_cancels`, `EditingTests.Tool_commands_switch_the_active_tool_and_escape_returns_to_selection` |
 | Insérer un texte | `draw.text` | F-02 | partiel | outil Texte (raccourci T) ; pas de commande `text.insert` ; `DrawToolTests.TextTool_uses_prompt_style_and_snap`, `EditingTests.Tool_commands_switch_the_active_tool_and_escape_returns_to_selection` |
-| Insérer un cartouche | `titleblock.insert` | F-13 | à faire | hors v1 |
+| Affecter un cartouche aux folios | `titleblock.insert` | F-13 | fait | `TitleBlockCommandsUiTests.Dialogs_drive_assign_variables_export_and_delete` ; `TitleBlockRenderTests.B1_folio_extended_equals_project_extended_and_differs_from_standard` |
+| Variables du cartouche (projet / folio) | `titleblock.variables` | F-13 | fait | `TitleBlockCommandsUiTests.Dialogs_drive_assign_variables_export_and_delete` ; `TitleBlockServiceTests.B2_variables_project_and_folio_one_undo_step_each` |
+| Importer un cartouche | `titleblock.import` | F-14 | fait | `TitleBlockCommandsUiTests.Import_of_hostile_files_is_refused_with_a_message_and_no_change` ; `TitleBlockCodecTests.B4_ten_thousand_mutations_never_throw` |
+| Exporter le cartouche | `titleblock.export` | F-14 | fait | `TitleBlockCommandsUiTests.Import_assign_variables_export_delete_cycle_through_commands` ; `TitleBlockCodecTests.B8_export_then_import_is_equal` |
+| Supprimer un cartouche du projet | `titleblock.delete` | F-14 | fait | `TitleBlockServiceTests.B5_delete_referenced_definition_is_refused_listing_folios` |
 | Créer un bloc | `block.create` | F-13 | à faire | hors v1 |
 | Insérer un bloc | `block.insert` | F-13 | à faire | hors v1 |
 | Enregistrer une macro | `macro.record` | F-13 | à faire | hors v1 |

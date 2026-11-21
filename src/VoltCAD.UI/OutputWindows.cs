@@ -117,7 +117,8 @@ public sealed class PageSetupWindow : Window
         string F(double v) => v.ToString("0.###", CultureInfo.GetCultureInfo("fr-FR"));
         TextBox Box(string key, string text) => _t[key] = new TextBox { Text = text };
         var info = vm.Doc.Info;
-        var template = new ComboBox { ItemsSource = new[] { "standard", "extended" }, SelectedItem = TitleBlocks.Resolve(info).Id };
+        var tbDefs = vm.PrintSvc.Definitions;
+        var template = new ComboBox { ItemsSource = new[] { "standard", "extended" }.Concat(tbDefs.Select(d => d.Template.Id)).ToList(), SelectedItem = (info != null && info.Settings.TryGetValue(TitleBlocks.SettingTemplate, out var tbId) ? TitleBlocks.Find(tbId, tbDefs) : null)?.Id ?? TitleBlocks.Standard.Id };
 
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(210) });
@@ -159,7 +160,7 @@ public sealed class PageSetupWindow : Window
                 };
                 if (next.Error() is { } err) { error.Text = err; return; }
                 vm.PrintSvc.SetSettings(next);
-                vm.PrintSvc.SetTitleBlock((string)template.SelectedItem == "extended" ? TitleBlocks.Extended : TitleBlocks.Standard, new Dictionary<string, string>
+                vm.PrintSvc.SetTitleBlock(TitleBlocks.Find((string)template.SelectedItem, vm.PrintSvc.Definitions) ?? TitleBlocks.Standard, new Dictionary<string, string>
                 {
                     ["titleblock.company"] = _t["c"].Text, ["titleblock.drawnBy"] = _t["d"].Text, ["titleblock.checkedBy"] = _t["v"].Text,
                     ["titleblock.date"] = _t["dt"].Text, ["titleblock.projectNumber"] = _t["n"].Text,

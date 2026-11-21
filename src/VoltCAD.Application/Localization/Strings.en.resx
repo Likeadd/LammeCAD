@@ -1496,4 +1496,28 @@ Remove them?</value></data>
   <data name="p14.l4a.props.rows" xml:space="preserve"><value>Defaults: rows</value></data>
   <data name="p14.l4a.props.done" xml:space="preserve"><value>Project properties changed.</value></data>
   <data name="p14.l4a.props.same" xml:space="preserve"><value>Project properties unchanged.</value></data>
+  <data name="cmd.titleblock.insert" xml:space="preserve"><value>Assign title block to sheets</value></data>
+  <data name="cmd.titleblock.import" xml:space="preserve"><value>Import title block</value></data>
+  <data name="cmd.titleblock.export" xml:space="preserve"><value>Export title block</value></data>
+  <data name="cmd.titleblock.delete" xml:space="preserve"><value>Delete project title block</value></data>
+  <data name="cmd.titleblock.variables" xml:space="preserve"><value>Title block variables</value></data>
+  <data name="p14.l4b.follow" xml:space="preserve"><value>(follow the project)</value></data>
+  <data name="p14.l4b.scope.active" xml:space="preserve"><value>Active sheet</value></data>
+  <data name="p14.l4b.scope.all" xml:space="preserve"><value>All sheets</value></data>
+  <data name="p14.l4b.scope.project" xml:space="preserve"><value>Project</value></data>
+  <data name="p14.l4b.f.template" xml:space="preserve"><value>Title block</value></data>
+  <data name="p14.l4b.f.scope" xml:space="preserve"><value>Sheets</value></data>
+  <data name="p14.l4b.f.varscope" xml:space="preserve"><value>Variable scope</value></data>
+  <data name="p14.l4b.f.varname" xml:space="preserve"><value>Variable name</value></data>
+  <data name="p14.l4b.f.varvalue" xml:space="preserve"><value>Value (empty: remove)</value></data>
+  <data name="p14.l4b.bad.choice" xml:space="preserve"><value>Invalid choice.</value></data>
+  <data name="p14.l4b.nofolio" xml:space="preserve"><value>No active sheet.</value></data>
+  <data name="p14.l4b.unknown" xml:space="preserve"><value>Unknown title block: {0}</value></data>
+  <data name="p14.l4b.assign.done" xml:space="preserve"><value>Title block "{1}" assigned to {0} sheet(s).</value></data>
+  <data name="p14.l4b.vars.done" xml:space="preserve"><value>Title block variables: {0} entered, {1} entity(ies) changed.</value></data>
+  <data name="p14.l4b.import.missing" xml:space="preserve"><value>File not found: {0}</value></data>
+  <data name="p14.l4b.import.toobig" xml:space="preserve"><value>Title block too large ({0} bytes, maximum {1}).</value></data>
+  <data name="p14.l4b.import.done" xml:space="preserve"><value>Title block "{0}" imported.</value></data>
+  <data name="p14.l4b.export.done" xml:space="preserve"><value>Title block "{0}" exported: {1}</value></data>
+  <data name="p14.l4b.delete.done" xml:space="preserve"><value>Title block "{0}" removed from the project.</value></data>
 </root>

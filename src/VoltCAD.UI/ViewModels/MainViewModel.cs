@@ -111,6 +111,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterConnectorCommands();
         RegisterPlcCommands();
         RegisterProjectCommands();
+        RegisterTitleBlockCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
