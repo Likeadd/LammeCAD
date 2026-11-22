@@ -7,9 +7,10 @@ public enum ImportMode { CreateAndUpdate, CreateOnly, UpdateOnly }
 
 public enum ImportPolicy { AllOrNothing, SkipInvalidRows }
 
-/// <summary>Options d'import. <see cref="Seed"/> : graine des identifiants dérivés des créations (tirée une fois par aperçu, fixe dans les tests).</summary>
+/// <summary>Options d'import. <see cref="Seed"/> : graine des identifiants dérivés des créations (tirée une fois par aperçu, fixe dans les tests).
+/// <see cref="ObsoleteMissingOfManufacturer"/> (articles seulement) : les articles du catalogue dont le fabricant figure dans le fichier mais dont la référence en est absente deviennent obsolètes (jamais supprimés).</summary>
 public sealed record ImportOptions(ExchangeKind Kind, ImportMode Mode = ImportMode.CreateAndUpdate, ImportPolicy Policy = ImportPolicy.AllOrNothing,
-    bool CreateMissingStrips = false, ValueMap ColumnOverrides = default, Guid Seed = default);
+    bool CreateMissingStrips = false, ValueMap ColumnOverrides = default, Guid Seed = default, bool ObsoleteMissingOfManufacturer = false);
 
 public enum RowAction { Create, Update, Unchanged, Skipped, Rejected }
 

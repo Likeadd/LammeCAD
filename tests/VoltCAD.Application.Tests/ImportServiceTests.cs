@@ -35,8 +35,15 @@ public class ImportServiceTests
         public IEnumerable<Article> All => Inner.All;
         public IReadOnlyList<Article> Search(ArticleQuery q) => Inner.Search(q);
         public string Currency => "EUR";
-        public void UpsertMany(IReadOnlyList<Article> a, IReadOnlyList<Article?> b)
+        public CatalogVersionInfo? LastInfo;
+        public IReadOnlyList<CatalogVersion> Versions => [];
+        public bool HistoryUsable => true;
+        public IReadOnlyList<CatalogChange> ChangesAfter(long target) => [];
+        public IReadOnlyList<CatalogChange> ChangesOf(long version) => [];
+        public void Rollback(CatalogRollbackPlan plan) { }
+        public void UpsertMany(IReadOnlyList<Article> a, IReadOnlyList<Article?> b, CatalogVersionInfo info, string currency = "")
         {
+            LastInfo = info;
             Calls++;
             if (Throw != null) throw Throw;
             foreach (var x in a) Inner.Upsert(x);
@@ -201,6 +208,20 @@ public class ImportServiceTests
         editor.Calls.Should().Be(1);
         doc.Revision.Should().Be(rev, "le catalogue vit hors du projet : aucune étape d'annulation");
         editor.Find("A-1")!.Designation.Should().Be("deux");
+    }
+
+    [Fact]
+    public void Articles_version_info_carries_file_name_without_path_row_count_and_profile()
+    {
+        var (_, reader, editor, svc) = Rig();
+        reader.Table = Tab(new[] { "Référence", "Désignation" }, new[] { "A-1", "deux" }, new[] { "B-1", "trois" });
+        var p = svc.Preview(@"C:\Users\moi\catalogues\fournisseur.csv", new ImportOptions(ExchangeKind.Articles));
+        svc.Apply(p with { Profile = "Mon profil" });
+        editor.LastInfo!.Kind.Should().Be(CatalogChangeKind.ImportTable);
+        editor.LastInfo.Source.Should().Be("fournisseur.csv");
+        editor.LastInfo.Profile.Should().Be("Mon profil");
+        editor.LastInfo.Label.Should().Contain("2").And.NotContain(@"C:\");
+        svc.Replan(p with { Profile = "x" }, p.Options).Profile.Should().Be("x");
     }
 
     [Fact]

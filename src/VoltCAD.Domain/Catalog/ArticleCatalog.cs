@@ -4,9 +4,10 @@ namespace VoltCAD.Domain.Articles;
 /// Critères de recherche. <see cref="Text"/> : mots (pliés, séparés par des espaces) tous présents dans la référence, le fabricant,
 /// la famille, la désignation, le fournisseur ou les caractéristiques. Filtres <see cref="Family"/>, <see cref="Manufacturer"/>,
 /// <see cref="Supplier"/> : égalité pliée (vide = tous). <see cref="Limit"/> borné à [1, 10 000].
+/// <see cref="SymbolKey"/> : ne garde que les articles dont <c>SymbolKeys</c> ou un canal citent cette clé exacte (vide = tous).
 /// </summary>
 public sealed record ArticleQuery(string Text = "", string Family = "", string Manufacturer = "", string Supplier = "",
-    bool IncludeObsolete = true, int Limit = 200);
+    bool IncludeObsolete = true, int Limit = 200, string SymbolKey = "");
 
 /// <summary>Catalogue d'articles (le domaine ne connaît pas le stockage : mémoire, <c>.vlib</c>).</summary>
 public interface IArticleCatalog
@@ -31,6 +32,7 @@ public static class ArticleSearch
         var text = CatalogText.Fold(query.Text);
         var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         string fam = CatalogText.Fold(query.Family), man = CatalogText.Fold(query.Manufacturer), sup = CatalogText.Fold(query.Supplier);
+        var symbolKey = (query.SymbolKey ?? "").Trim();
         var hits = new List<(int Rank, Article A)>();
         // ponytail: balayage linéaire avec pliage à la volée ; index plein texte (FTS5 du .vlib) si le catalogue dépasse ~100 000 articles
         foreach (var a in articles)
@@ -39,6 +41,7 @@ public static class ArticleSearch
             if (fam.Length > 0 && CatalogText.Fold(a.Family) != fam) continue;
             if (man.Length > 0 && CatalogText.Fold(a.Manufacturer) != man) continue;
             if (sup.Length > 0 && CatalogText.Fold(a.Supplier) != sup) continue;
+            if (symbolKey.Length > 0 && !(a.SymbolKeys.Contains(symbolKey) || a.Channels.Any(c => c.SymbolKey == symbolKey))) continue;
             var key = a.Key;
             int rank = 2;
             if (text.Length > 0 && key == text) rank = 0;

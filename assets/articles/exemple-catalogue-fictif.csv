@@ -1,0 +1,21 @@
+Code article;Libellé;Marque;Prix HT;Famille;Réf. fournisseur
+FICTIF-DJ-10A;Disjoncteur modulaire 10 A (donnée fictive);EXEMPLE FICTIF;12,50;Protection;FOURN-0001
+FICTIF-DJ-16A;Disjoncteur modulaire 16 A (donnée fictive);EXEMPLE FICTIF;13,20;Protection;FOURN-0002
+FICTIF-DJ-20A;Disjoncteur modulaire 20 A (donnée fictive);EXEMPLE FICTIF;14,10;Protection;FOURN-0003
+FICTIF-DJ-32A;Disjoncteur modulaire 32 A (donnée fictive);EXEMPLE FICTIF;16,80;Protection;FOURN-0004
+FICTIF-DJ16A;Disjoncteur modulaire 16 A, doublon probable (donnée fictive);EXEMPLE FICTIF;13,20;Protection;FOURN-0102
+FICTIF-CT-09;Contacteur 9 A bobine 24 V (donnée fictive);EXEMPLE FICTIF;28,00;Commande;FOURN-0010
+FICTIF-CT-12;Contacteur 12 A bobine 24 V (donnée fictive);EXEMPLE FICTIF;31,40;Commande;FOURN-0011
+FICTIF-CT-18;Contacteur 18 A bobine 24 V (donnée fictive);EXEMPLE FICTIF;36,90;Commande;FOURN-0012
+FICTIF-RL-24V;Relais 24 V 2 inverseurs (donnée fictive);EXEMPLE FICTIF;9,80;Commande;FOURN-0020
+FICTIF-RL-230V;Relais 230 V 2 inverseurs (donnée fictive);EXEMPLE FICTIF;10,40;Commande;FOURN-0021
+FICTIF-BT-10;Borne à vis 2,5 mm² (donnée fictive);EXEMPLE FICTIF;0,45;Raccordement;FOURN-0030
+FICTIF-BT10;Borne à vis 2,5 mm², doublon probable (donnée fictive);EXEMPLE FICTIF;0,45;Raccordement;FOURN-0130
+FICTIF-BT-16;Borne à vis 4 mm² (donnée fictive);EXEMPLE FICTIF;0,62;Raccordement;FOURN-0031
+FICTIF-BT-PE;Borne de terre 2,5 mm² (donnée fictive);EXEMPLE FICTIF;0,80;Raccordement;FOURN-0032
+FICTIF-BP-VERT;Bouton poussoir vert (donnée fictive);EXEMPLE FICTIF;6,30;Signalisation;FOURN-0040
+FICTIF-BP-ROUGE;Bouton poussoir rouge (donnée fictive);EXEMPLE FICTIF;6,30;Signalisation;FOURN-0041
+FICTIF-VY-24V;Voyant 24 V vert (donnée fictive);EXEMPLE FICTIF;5,90;Signalisation;FOURN-0042
+FICTIF-AL-24V;Alimentation 24 V 5 A (donnée fictive);EXEMPLE FICTIF;54,00;Alimentation;FOURN-0050
+FICTIF-RAIL-2M;=1+1 rail symétrique 2 m (donnée fictive);EXEMPLE FICTIF;7,20;Accessoire;FOURN-0060
+FICTIF-GOUT-60;Goulotte 60 x 60 (donnée fictive);EXEMPLE FICTIF;11,00;Accessoire;FOURN-0061

@@ -1657,4 +1657,64 @@ Les retirer ?</value></data>
   <data name="p14.l4e.col.locked" xml:space="preserve"><value>Verrouillé</value></data>
   <data name="p14.l4e.col.color" xml:space="preserve"><value>Couleur</value></data>
   <data name="p14.l4e.col.count" xml:space="preserve"><value>Entités</value></data>
+  <data name="cmd.catalog.import.table" xml:space="preserve"><value>Importer un catalogue (CSV, Excel)…</value></data>
+  <data name="cmd.catalog.versions" xml:space="preserve"><value>Versions du catalogue…</value></data>
+  <data name="cmd.catalog.rollback" xml:space="preserve"><value>Revenir à une version du catalogue…</value></data>
+  <data name="cmd.catalog.duplicates" xml:space="preserve"><value>Doublons probables du catalogue</value></data>
+  <data name="p15.l5b.assign.compatible" xml:space="preserve"><value>{0} article(s) compatible(s) avec le symbole sélectionné : {1}. Proposer le premier par défaut ?</value></data>
+  <data name="p15.l5b.btn.rollback" xml:space="preserve"><value>Revenir à cette version…</value></data>
+  <data name="p15.l5b.change.added" xml:space="preserve"><value>ajouté</value></data>
+  <data name="p15.l5b.change.modified" xml:space="preserve"><value>modifié</value></data>
+  <data name="p15.l5b.change.other" xml:space="preserve"><value>autre champ modifié</value></data>
+  <data name="p15.l5b.change.removed" xml:space="preserve"><value>supprimé</value></data>
+  <data name="p15.l5b.col.added" xml:space="preserve"><value>Ajoutés</value></data>
+  <data name="p15.l5b.col.change" xml:space="preserve"><value>Changement</value></data>
+  <data name="p15.l5b.col.changed" xml:space="preserve"><value>Modifiés</value></data>
+  <data name="p15.l5b.col.date" xml:space="preserve"><value>Date</value></data>
+  <data name="p15.l5b.col.detail" xml:space="preserve"><value>Détail</value></data>
+  <data name="p15.l5b.col.key" xml:space="preserve"><value>Référence</value></data>
+  <data name="p15.l5b.col.keys" xml:space="preserve"><value>Références</value></data>
+  <data name="p15.l5b.col.kind" xml:space="preserve"><value>Nature</value></data>
+  <data name="p15.l5b.col.label" xml:space="preserve"><value>Libellé</value></data>
+  <data name="p15.l5b.col.obsoleted" xml:space="preserve"><value>Obsolètes</value></data>
+  <data name="p15.l5b.col.profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="p15.l5b.col.reason" xml:space="preserve"><value>Motif</value></data>
+  <data name="p15.l5b.col.removed" xml:space="preserve"><value>Supprimés</value></data>
+  <data name="p15.l5b.col.signature" xml:space="preserve"><value>Signature</value></data>
+  <data name="p15.l5b.col.source" xml:space="preserve"><value>Source</value></data>
+  <data name="p15.l5b.col.version" xml:space="preserve"><value>N°</value></data>
+  <data name="p15.l5b.duplicates.count" xml:space="preserve"><value>{0} groupe(s) de doublons probables (aucune fusion, aucune écriture) :</value></data>
+  <data name="p15.l5b.duplicates.none" xml:space="preserve"><value>Aucun doublon probable dans le catalogue.</value></data>
+  <data name="p15.l5b.history.unusable" xml:space="preserve"><value>L'historique du catalogue est illisible : le catalogue reste utilisable, mais le retour arrière est impossible.</value></data>
+  <data name="p15.l5b.import.confirm" xml:space="preserve"><value>Importer « {0} » : {1} ajouté(s), {2} modifié(s), {3} rendu(s) obsolète(s), {4} inchangé(s) ; {5} doublon(s) probable(s) (voir le journal). L'import crée une version du catalogue. Continuer ?</value></data>
+  <data name="p15.l5b.import.duplicate" xml:space="preserve"><value>Doublon probable : </value></data>
+  <data name="p15.l5b.import.errors" xml:space="preserve"><value>Import refusé : {0} erreur(s), la première : {1}</value></data>
+  <data name="p15.l5b.import.nothing" xml:space="preserve"><value>« {0} » : aucun changement à importer ({1} article(s) inchangé(s)).</value></data>
+  <data name="p15.l5b.import.warning" xml:space="preserve"><value>Avertissement : </value></data>
+  <data name="p15.l5b.kind.Create" xml:space="preserve"><value>Création</value></data>
+  <data name="p15.l5b.kind.Delete" xml:space="preserve"><value>Suppression</value></data>
+  <data name="p15.l5b.kind.Edit" xml:space="preserve"><value>Modification</value></data>
+  <data name="p15.l5b.kind.ImportJson" xml:space="preserve"><value>Import JSON</value></data>
+  <data name="p15.l5b.kind.ImportTable" xml:space="preserve"><value>Import tableur</value></data>
+  <data name="p15.l5b.kind.Rollback" xml:space="preserve"><value>Retour arrière</value></data>
+  <data name="p15.l5b.obsolete.option" xml:space="preserve"><value>Marquer obsolètes les articles absents du même fabricant</value></data>
+  <data name="p15.l5b.profile.delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="p15.l5b.profile.deleteconfirm" xml:space="preserve"><value>Supprimer le profil « {0} » ?</value></data>
+  <data name="p15.l5b.profile.label" xml:space="preserve"><value>Profil de correspondance :</value></data>
+  <data name="p15.l5b.profile.load" xml:space="preserve"><value>Charger</value></data>
+  <data name="p15.l5b.profile.loaded" xml:space="preserve"><value>Profil « {0} » appliqué ({1} colonne(s)).</value></data>
+  <data name="p15.l5b.profile.missing" xml:space="preserve"><value>En-têtes du profil absents du fichier (ignorés) : {0}.</value></data>
+  <data name="p15.l5b.profile.nofile" xml:space="preserve"><value>Ouvrez d'abord un fichier à importer.</value></data>
+  <data name="p15.l5b.profile.save" xml:space="preserve"><value>Enregistrer…</value></data>
+  <data name="p15.l5b.profile.saved" xml:space="preserve"><value>Profil « {0} » enregistré.</value></data>
+  <data name="p15.l5b.profile.saveprompt" xml:space="preserve"><value>Nom du profil (1 à 64 caractères) :</value></data>
+  <data name="p15.l5b.reason.compact" xml:space="preserve"><value>Référence compacte identique</value></data>
+  <data name="p15.l5b.reason.supplier" xml:space="preserve"><value>Même fournisseur et référence fournisseur</value></data>
+  <data name="p15.l5b.rollback.confirm" xml:space="preserve"><value>Revenir à la version {0} : {1} article(s) rétabli(s), {2} supprimé(s). Cette opération n'est pas annulable par Ctrl+Z ; elle est réversible par une nouvelle version du catalogue. Continuer ?</value></data>
+  <data name="p15.l5b.rollback.done" xml:space="preserve"><value>Catalogue ramené à la version {0} ({1} rétabli(s), {2} supprimé(s)) : nouvelle version ajoutée.</value></data>
+  <data name="p15.l5b.rollback.invalid" xml:space="preserve"><value>Numéro de version invalide : « {0} ».</value></data>
+  <data name="p15.l5b.rollback.noop" xml:space="preserve"><value>Le catalogue est déjà dans l'état de la version {0} : rien à faire.</value></data>
+  <data name="p15.l5b.rollback.prompt" xml:space="preserve"><value>Numéro de la version à rétablir :</value></data>
+  <data name="p15.l5b.versions.count" xml:space="preserve"><value>{0} version(s) conservée(s) du catalogue.</value></data>
+  <data name="p15.l5b.versions.none" xml:space="preserve"><value>Aucune version enregistrée : la première écriture du catalogue en créera une.</value></data>
 </root>

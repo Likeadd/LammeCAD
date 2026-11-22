@@ -8,6 +8,7 @@ using VoltCAD.Application.Reports;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Exchange;
 using VoltCAD.Domain.Reports;
+using VoltCAD.Infrastructure.Import;
 using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI;
@@ -33,6 +34,12 @@ public sealed class ImportWindow : Window
     private readonly TextBlock _summary = new() { Margin = new Thickness(4), TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _warning = new() { Margin = new Thickness(4), Foreground = Brushes.DarkOrange, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
     private readonly Button _apply = new() { Content = Text.Get("importwindow.038"), IsEnabled = false, MinWidth = 90, Margin = new Thickness(4) };
+    private readonly CheckBox _obsolete = new() { Content = Text.Get("p15.l5b.obsolete.option"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
+    private readonly ComboBox _profiles = new() { Width = 200 };
+    private readonly Button _profileLoad = new() { Content = Text.Get("p15.l5b.profile.load"), Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) },
+        _profileSave = new() { Content = Text.Get("p15.l5b.profile.save"), Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) },
+        _profileDelete = new() { Content = Text.Get("p15.l5b.profile.delete"), Margin = new Thickness(4, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+    private string _profileName = "";
     private ImportPreview? _preview;
     private readonly Dictionary<string, string> _overrides = new(StringComparer.Ordinal);
     private bool _loading;
@@ -60,7 +67,7 @@ public sealed class ImportWindow : Window
         browse.Click += (_, _) =>
         {
             var f = _vm.Ui.PickOpenFile(Text.Get("importwindow.024"), Text.Get("importwindow.023"));
-            if (f != null) { _path.Text = f; _overrides.Clear(); Refresh(true); }
+            if (f != null) { _path.Text = f; ResetMapping(); Refresh(true); }
         };
         var top = new WrapPanel { Margin = new Thickness(4) };
         foreach (var (label, c) in new (string, FrameworkElement)[]
@@ -72,17 +79,25 @@ public sealed class ImportWindow : Window
             top.Children.Add(c);
         }
         var options = new WrapPanel { Margin = new Thickness(4) };
-        foreach (FrameworkElement c in new FrameworkElement[] { _mode, _policy, _strips, _errorsOnly }) { if (c is ComboBox) c.Margin = new Thickness(4, 0, 0, 0); options.Children.Add(c); }
+        foreach (FrameworkElement c in new FrameworkElement[] { _mode, _policy, _strips, _obsolete, _errorsOnly }) { if (c is ComboBox) c.Margin = new Thickness(4, 0, 0, 0); options.Children.Add(c); }
+        var profileBar = new WrapPanel { Margin = new Thickness(4) };
+        profileBar.Children.Add(new TextBlock { Text = Text.Get("p15.l5b.profile.label"), Margin = new Thickness(8, 4, 4, 0), VerticalAlignment = VerticalAlignment.Center });
+        foreach (var c in new FrameworkElement[] { _profiles, _profileLoad, _profileSave, _profileDelete }) profileBar.Children.Add(c);
+        _profileLoad.Click += (_, _) => LoadProfile();
+        _profileSave.Click += (_, _) => SaveProfile();
+        _profileDelete.Click += (_, _) => DeleteProfile();
+        _obsolete.Click += (_, _) => Refresh(false);
+        ReloadProfiles();
 
-        _kind.SelectionChanged += (_, _) => { if (!_loading) { _overrides.Clear(); Refresh(true); } };
-        _sheet.SelectionChanged += (_, _) => { if (!_loading) { _overrides.Clear(); Refresh(true); } };
+        _kind.SelectionChanged += (_, _) => { if (!_loading) { ResetMapping(); ReloadProfiles(); Refresh(true); } };
+        _sheet.SelectionChanged += (_, _) => { if (!_loading) { ResetMapping(); Refresh(true); } };
         _encoding.SelectionChanged += (_, _) => { if (!_loading) Refresh(true); };
         _delimiter.SelectionChanged += (_, _) => { if (!_loading) Refresh(true); };
         _mode.SelectionChanged += (_, _) => { if (!_loading) Refresh(false); };
         _policy.SelectionChanged += (_, _) => { if (!_loading) Refresh(false); };
         _strips.Click += (_, _) => Refresh(false);
         _errorsOnly.Click += (_, _) => ShowRows();
-        _path.LostFocus += (_, _) => { if (_preview == null || _preview.Path != _path.Text) { _overrides.Clear(); Refresh(true); } };
+        _path.LostFocus += (_, _) => { if (_preview == null || _preview.Path != _path.Text) { ResetMapping(); Refresh(true); } };
 
         foreach (var (h, p, w) in new[] { (Text.Get("importwindow.017"), nameof(ImportRowView.Line), 55.0), (Text.Get("importwindow.016"), nameof(ImportRowView.Action), 100.0), (Text.Get("importwindow.015"), nameof(ImportRowView.Key), 150.0), (Text.Get("importwindow.014"), nameof(ImportRowView.Changes), 360.0) })
             _grid.Columns.Add(new DataGridTextColumn { Header = h, Binding = new Binding(p), Width = w });
@@ -98,7 +113,7 @@ public sealed class ImportWindow : Window
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _apply, close } };
 
         var mappingBox = new GroupBox { Header = Text.Get("importwindow.011"), Content = new ScrollViewer { Content = _mapping, MaxHeight = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
-        var head = new StackPanel { Children = { top, options, mappingBox, _warning, _summary } };
+        var head = new StackPanel { Children = { top, options, profileBar, mappingBox, _warning, _summary } };
         var root = new DockPanel { Margin = new Thickness(6) };
         DockPanel.SetDock(head, Dock.Top);
         DockPanel.SetDock(bar, Dock.Bottom);
@@ -113,7 +128,8 @@ public sealed class ImportWindow : Window
     private ImportOptions Options() => new(SelectedKind,
         _mode.SelectedIndex switch { 1 => ImportMode.CreateOnly, 2 => ImportMode.UpdateOnly, _ => ImportMode.CreateAndUpdate },
         _policy.SelectedIndex == 1 ? ImportPolicy.SkipInvalidRows : ImportPolicy.AllOrNothing, _strips.IsChecked == true,
-        new ValueMap(_overrides.Select(kv => new KeyValuePair<string, string>(kv.Key, kv.Value))), _preview?.Options.Seed ?? default);
+        new ValueMap(_overrides.Select(kv => new KeyValuePair<string, string>(kv.Key, kv.Value))), _preview?.Options.Seed ?? default,
+        ObsoleteMissingOfManufacturer: SelectedKind == ExchangeKind.Articles && _obsolete.IsChecked == true);
 
     private TabularReadOptions ReadOptions() => new(_sheet.SelectedItem as string,
         _encoding.SelectedIndex > 0 ? (string)_encoding.SelectedItem : null,
@@ -125,10 +141,11 @@ public sealed class ImportWindow : Window
         try
         {
             _warning.Text = SelectedKind == ExchangeKind.Articles ? Text.Get("importwindow.010") : "";
+            _obsolete.Visibility = SelectedKind == ExchangeKind.Articles ? Visibility.Visible : Visibility.Collapsed;
             if (reread || _preview == null)
             {
                 var read = reread && _preview != null && _preview.Path == _path.Text ? ReadOptions() : new TabularReadOptions(null, _encoding.SelectedIndex > 0 ? (string)_encoding.SelectedItem : null, ReadOptions().Delimiter);
-                _preview = _vm.ImportSvc.Preview(_path.Text.Trim(), Options(), read);
+                _preview = _vm.ImportSvc.Preview(_path.Text.Trim(), Options(), read) with { Profile = _profileName };
                 _loading = true;
                 _sheet.Items.Clear();
                 foreach (var s in _preview.Sheets) _sheet.Items.Add(s);
@@ -146,6 +163,61 @@ public sealed class ImportWindow : Window
             _apply.IsEnabled = false;
             _summary.Text = ex.Message;
         }
+    }
+
+    private void ResetMapping() { _overrides.Clear(); _profileName = ""; }
+
+    private void ReloadProfiles()
+    {
+        _profiles.Items.Clear();
+        foreach (var m in _vm.MappingStore.List().Where(m => m.Kind == SelectedKind)) _profiles.Items.Add(m.Name);
+        if (_profiles.Items.Count > 0) _profiles.SelectedIndex = 0;
+    }
+
+    /// <summary>Applique le profil choisi à la table lue : remplace la correspondance courante ; les saisies faites ensuite priment. En-têtes absents : signalés.</summary>
+    private void LoadProfile()
+    {
+        if (_profiles.SelectedItem is not string name) return;
+        if (_preview == null) { _vm.Ui.Warn(Text.Get("p15.l5b.profile.nofile")); return; }
+        var r = _vm.MappingStore.Load(name);
+        if (!r.IsOk) { _vm.Ui.Warn(r.Error!); return; }
+        var applied = r.Value!.Apply(_preview.Table);
+        _overrides.Clear();
+        foreach (var kv in applied.Overrides) _overrides[kv.Key] = kv.Value;
+        _profileName = name;
+        _preview = _preview with { Profile = name };
+        Refresh(false);
+        var missing = applied.MissingHeaders.Count > 0 ? " " + Text.Format("p15.l5b.profile.missing", string.Join(", ", applied.MissingHeaders)) : "";
+        _warning.Text = (_warning.Text.Length > 0 ? _warning.Text + Environment.NewLine : "") + Text.Format("p15.l5b.profile.loaded", name, applied.Overrides.Count) + missing;
+    }
+
+    /// <summary>Enregistre la correspondance effective (en-tête du fichier → champ) sous un nom choisi.</summary>
+    private void SaveProfile()
+    {
+        if (_preview == null) { _vm.Ui.Warn(Text.Get("p15.l5b.profile.nofile")); return; }
+        var name = _vm.Ui.PromptText(Text.Get("p15.l5b.profile.save"), Text.Get("p15.l5b.profile.saveprompt"), _profileName);
+        if (name == null) return;
+        var kind = _preview.Options.Kind;
+        var cols = ExchangeSchema.Columns(kind);
+        var map = ExchangeSchema.Map(kind, _preview.Table.Header, _preview.Options.ColumnOverrides);
+        var pairs = new Dictionary<string, string>(StringComparer.Ordinal);
+        for (int j = 0; j < cols.Count; j++)
+            if (map.FieldToColumn[j] is { } col && !string.IsNullOrWhiteSpace(_preview.Table.Header[col])) pairs[_preview.Table.Header[col]] = cols[j].Field;
+        var saved = _vm.MappingStore.Save(new ImportMapping(name.Trim(), kind, new ValueMap(pairs)));
+        if (!saved.IsOk) { _vm.Ui.Warn(saved.Error!); return; }
+        _profileName = name.Trim();
+        _preview = _preview with { Profile = _profileName };
+        ReloadProfiles();
+        _profiles.SelectedItem = _profileName;
+        _vm.Ui.Info(Text.Format("p15.l5b.profile.saved", _profileName));
+    }
+
+    private void DeleteProfile()
+    {
+        if (_profiles.SelectedItem is not string name) return;
+        if (!_vm.Ui.AskYesNo(Text.Format("p15.l5b.profile.deleteconfirm", name), warning: true)) return;
+        _vm.MappingStore.Delete(name);
+        ReloadProfiles();
     }
 
     private void BuildMapping()

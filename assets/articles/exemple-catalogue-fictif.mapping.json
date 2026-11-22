@@ -1,0 +1,14 @@
+{
+  "format": "voltcad.import-mapping",
+  "version": 1,
+  "name": "Exemple catalogue fictif",
+  "kind": "articles",
+  "columns": {
+    "Code article": "reference",
+    "Famille": "family",
+    "Libellé": "designation",
+    "Marque": "manufacturer",
+    "Prix HT": "price",
+    "Réf. fournisseur": "supplierReference"
+  }
+}

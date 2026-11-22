@@ -24,7 +24,7 @@ public static class ImportPlanner
         ArgumentNullException.ThrowIfNull(o);
         ArgumentNullException.ThrowIfNull(entities);
         if (o.Kind == ExchangeKind.Articles)
-            return PlanArticles(table, o, catalog ?? throw new ArgumentException("un catalogue est requis pour importer des articles", nameof(catalog)));
+            return PlanArticles(table, o, catalog ?? throw new ArgumentException("un catalogue est requis pour importer des articles", nameof(catalog)), symbols);
         var all = new Dictionary<EntityId, Entity>();
         foreach (var e in entities)
         {
@@ -34,12 +34,15 @@ public static class ImportPlanner
         return new EntityPlanner(table, o, all, catalog, symbols).Run();
     }
 
-    public static ImportPlan PlanArticles(TabularTable table, ImportOptions o, IArticleCatalog catalog)
+    /// <summary>Plan d'import d'articles (aucune écriture).</summary>
+    /// <param name="table">Table lue.</param><param name="o">Options.</param><param name="catalog">Catalogue courant.</param>
+    /// <param name="symbols">Bibliothèque de symboles : sert à avertir (<c>article.symbol-unknown</c>) des clés de symbole ou de canal inconnues ; nul : aucun contrôle.</param>
+    public static ImportPlan PlanArticles(TabularTable table, ImportOptions o, IArticleCatalog catalog, ISymbolCatalog? symbols = null)
     {
         ArgumentNullException.ThrowIfNull(table);
         ArgumentNullException.ThrowIfNull(o);
         ArgumentNullException.ThrowIfNull(catalog);
-        return new ArticlePlanner(table, o with { Kind = ExchangeKind.Articles }, catalog).Run();
+        return new ArticlePlanner(table, o with { Kind = ExchangeKind.Articles }, catalog, symbols).Run();
     }
 
     // ------------------------------------------------------------------ commun
@@ -809,7 +812,9 @@ public static class ImportPlanner
         private readonly IArticleCatalog _catalog;
         private readonly List<ImportMessage> _msgs = new();
 
-        public ArticlePlanner(TabularTable table, ImportOptions o, IArticleCatalog catalog) { _table = table; _o = o; _catalog = catalog; }
+        private readonly ISymbolCatalog? _symbols;
+
+        public ArticlePlanner(TabularTable table, ImportOptions o, IArticleCatalog catalog, ISymbolCatalog? symbols) { _table = table; _o = o; _catalog = catalog; _symbols = symbols; }
 
         public ImportPlan Run()
         {
@@ -831,6 +836,7 @@ public static class ImportPlanner
                 .SelectMany(g => g.Select(r => r.Line)).ToHashSet();
             var upserts = new List<Article>();
             var before = new List<Article?>();
+            var upLines = new List<int>();
             foreach (var p in parsed.Rows)
             {
                 var refText = p.Cell("reference");
@@ -876,8 +882,28 @@ public static class ImportPlanner
                 if (!rejected && ArticleValidator.Error(merged) is { } verr) Err("row.invalid-entity", verr);
                 if (rejected) { rows.Add(Row(RowAction.Rejected, ValueList<FieldChange>.Empty)); continue; }
                 if (!isNew && changes.Count == 0) { rows.Add(Row(RowAction.Unchanged, ValueList<FieldChange>.Empty)); continue; }
-                upserts.Add(merged); before.Add(existing);
+                upserts.Add(merged); before.Add(existing); upLines.Add(p.Line);
                 rows.Add(Row(isNew ? RowAction.Create : RowAction.Update, changes.ToValueList()));
+            }
+            if (_symbols != null)
+                for (int i = 0; i < upserts.Count; i++)
+                    foreach (var k in ArticleSymbolCheck.Unknown(upserts[i], _symbols))
+                        _msgs.Add(Msg(upLines[i], "", ImportSeverity.Warning, "article.symbol-unknown", $"clé de symbole inconnue « {k} » (article « {upserts[i].Reference} »)"));
+            var lineOf = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var p in parsed.Rows) if (p.Cell("reference").Length > 0) lineOf.TryAdd(CatalogText.Key(p.Cell("reference")), p.Line);
+            foreach (var g in ArticleDuplicates.FindAgainst(_catalog, upserts))
+                _msgs.Add(Msg(g.Keys.Select(k => lineOf.GetValueOrDefault(k)).FirstOrDefault(l => l > 0), "", ImportSeverity.Warning, "article.probable-duplicate",
+                    $"doublon probable ({(g.Reason == DuplicateReason.CompactReference ? "référence compacte" : "fournisseur et référence fournisseur")} « {g.Signature} ») : {string.Join(", ", g.Keys)}"));
+            if (_o.ObsoleteMissingOfManufacturer)
+            {
+                var fileKeys = parsed.Rows.Where(r => r.Cell("reference").Length > 0).Select(r => CatalogText.Key(r.Cell("reference"))).ToHashSet(StringComparer.Ordinal);
+                var manufacturers = parsed.Rows.Where(r => !r.Bad && r.Has("manufacturer")).Select(r => CatalogText.Fold(r.Cell("manufacturer"))).Where(m => m.Length > 0).ToHashSet(StringComparer.Ordinal);
+                var gone = _catalog.All.Where(a => !a.Obsolete && !fileKeys.Contains(a.Key) && manufacturers.Contains(CatalogText.Fold(a.Manufacturer))).OrderBy(a => a.Key, StringComparer.Ordinal).ToList();
+                foreach (var a in gone) { upserts.Add(a with { Obsolete = true }); before.Add(a); upLines.Add(0); }
+                if (gone.Count > 0)
+                    _msgs.Add(Msg(0, "", ImportSeverity.Info, "article.obsoleted", $"{gone.Count} article(s) rendu(s) obsolète(s) (absents du fichier, même fabricant) : {string.Join(", ", gone.Take(10).Select(a => a.Reference))}{(gone.Count > 10 ? ", …" : "")}"));
+                else if (manufacturers.Count == 0)
+                    _msgs.Add(Msg(0, "", ImportSeverity.Info, "article.obsoleted-none", "option « obsolètes absents » sans effet : aucun fabricant renseigné dans le fichier"));
             }
             var order = Enumerable.Range(0, upserts.Count).OrderBy(i => upserts[i].Key, StringComparer.Ordinal).ToList();
             return Finish(ExchangeKind.Articles, _o, rows, _msgs, [], [], [], order.Select(i => upserts[i]), order.Select(i => before[i]), parsed.Blank);

@@ -48,6 +48,7 @@ public sealed partial class MainViewModel
         ReportSvc = new ReportService(Doc, Catalog, Potentials, () => ArticleCatalog);
         ArticleSvc = new ArticleService(Doc, Catalog, () => ArticleCatalog);
         NavSvc = new NavigationService(Doc, Catalog, Potentials, () => ArticleCatalog);
+        CreateCatalogVersionServices();
         ReportPanel ??= new ReportsViewModel(this);
         ExplorerPanel ??= new ExplorerViewModel(this);
         GoToPanel ??= new GoToViewModel(this);
@@ -82,6 +83,7 @@ public sealed partial class MainViewModel
 
         Reg("window.data.explorer", "Explorateur de données…", W, "F-20", null, _ => Guard(() => { ExplorerPanel.Refresh(); Ui.ShowExplorerWindow(this); }), null, sep: true);
         Reg("window.goto", "Aller à…", W, "F-20", "Ctrl+G", p => Guard(() => GoTo(p as string)));
+        RegisterCatalogVersionCommands();
     }
 
     // ---------- erreurs ----------
@@ -272,12 +274,10 @@ public sealed partial class MainViewModel
 
     private void ImportArticles(string? path)
     {
-        var cat = RequireCatalog();
+        RequireCatalog();
         path ??= Ui.PickOpenFile(ArticlesJsonFilter, Text.Get("mvm-reports.019"));
         if (path == null) return;
-        var n = cat.Import(ArticleLibrary.ReadJsonFile(path));
-        ArticleCatalogChanged();
-        Log(Text.Format("mvm-reports.018", n, path));
+        ImportArticlesPreview(path);
     }
 
     private void ExportArticles(string? path)
@@ -334,7 +334,11 @@ public sealed partial class MainViewModel
     {
         var rows = SelectionIds();
         if (rows.Count == 0) throw new InvalidOperationException(Text.Get("mvm-reports.012"));
-        reference ??= Ui.PromptText(Text.Get("mvm-reports.011"), Text.Get("mvm-reports.010"), CatalogPanel.Selected?.Reference ?? "");
+        var initial = CatalogPanel.Selected?.Reference ?? "";
+        if (reference == null && CompatibleArticles(rows) is { Count: > 0 } compatible
+            && Ui.AskYesNo(Text.Format("p15.l5b.assign.compatible", compatible.Count, string.Join(", ", compatible.Take(8).Select(a => a.Reference)))))
+            initial = compatible[0].Reference;
+        reference ??= Ui.PromptText(Text.Get("mvm-reports.011"), Text.Get("mvm-reports.010"), initial);
         if (reference == null) return;
         var plan = NavSvc.PlanBulkEdit(rows, BulkEdit.Article, reference);
         foreach (var w in plan.Warnings) Log(Text.Get("mvm-reports.009") + w);

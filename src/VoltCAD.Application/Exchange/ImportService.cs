@@ -14,6 +14,8 @@ namespace VoltCAD.Application.Exchange;
 public sealed record ImportPreview(string Path, TabularTable Table, ImportOptions Options, ImportPlan Plan, int DocumentRevision, IReadOnlyList<string> Sheets)
 {
     public string FileName => System.IO.Path.GetFileName(Path);
+    /// <summary>Nom du profil de correspondance appliqué (journal de version du catalogue) ; vide : aucun.</summary>
+    public string Profile { get; init; } = "";
 }
 
 /// <summary>Résultat d'une application : nombres d'entités ajoutées, modifiées, supprimées ; articles écrits.</summary>
@@ -62,14 +64,14 @@ public sealed class ImportService
         ArgumentNullException.ThrowIfNull(preview);
         ArgumentNullException.ThrowIfNull(o);
         if (o.Seed == Guid.Empty) o = o with { Seed = preview.Options.Seed };
-        return Plan(preview.Path, preview.Table, o, preview.Sheets);
+        return Plan(preview.Path, preview.Table, o, preview.Sheets) with { Profile = preview.Profile };
     }
 
     private ImportPreview Plan(string path, TabularTable table, ImportOptions o, IReadOnlyList<string> sheets)
     {
         if (_doc.InTransaction) throw new InvalidOperationException("transaction en cours : import impossible");
         var plan = o.Kind == ExchangeKind.Articles
-            ? ImportPlanner.PlanArticles(table, o, _articles() ?? throw new InvalidOperationException("aucune base d'articles ouverte"))
+            ? ImportPlanner.PlanArticles(table, o, _articles() ?? throw new InvalidOperationException("aucune base d'articles ouverte"), _symbols)
             : ImportPlanner.Plan(table, o, _doc.Entities.ToList(), _articles(), _symbols);
         return new ImportPreview(path, table, o, plan, _doc.Revision, sheets);
     }
@@ -104,7 +106,10 @@ public sealed class ImportService
         var plan = preview.Plan;
         var editor = _editor() ?? throw new InvalidOperationException("aucune base d'articles ouverte");
         if (editor.IsReadOnly) throw new InvalidOperationException("la base d'articles est en lecture seule : import refusé");
-        editor.UpsertMany(plan.ArticleUpserts, plan.ArticleBefore);
+        var file = System.IO.Path.GetFileName(preview.Path);
+        var rows = plan.Rows.Count(r => r.Action is RowAction.Create or RowAction.Update);
+        var label = $"Import de {rows} ligne(s) de tableur ({file})";
+        editor.UpsertMany(plan.ArticleUpserts, plan.ArticleBefore, new CatalogVersionInfo(CatalogChangeKind.ImportTable, label, file, preview.Profile));
         return new ImportResult(0, 0, 0, plan.ArticleUpserts.Count);
     }
 

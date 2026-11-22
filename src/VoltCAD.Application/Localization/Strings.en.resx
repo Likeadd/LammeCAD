@@ -1657,4 +1657,64 @@ Remove them?</value></data>
   <data name="p14.l4e.col.locked" xml:space="preserve"><value>Locked</value></data>
   <data name="p14.l4e.col.color" xml:space="preserve"><value>Color</value></data>
   <data name="p14.l4e.col.count" xml:space="preserve"><value>Items</value></data>
+  <data name="cmd.catalog.import.table" xml:space="preserve"><value>Import catalogue (CSV, Excel)…</value></data>
+  <data name="cmd.catalog.versions" xml:space="preserve"><value>Catalogue versions…</value></data>
+  <data name="cmd.catalog.rollback" xml:space="preserve"><value>Roll back catalogue…</value></data>
+  <data name="cmd.catalog.duplicates" xml:space="preserve"><value>Probable catalogue duplicates</value></data>
+  <data name="p15.l5b.assign.compatible" xml:space="preserve"><value>{0} article(s) compatible with the selected symbol: {1}. Suggest the first one by default?</value></data>
+  <data name="p15.l5b.btn.rollback" xml:space="preserve"><value>Roll back to this version…</value></data>
+  <data name="p15.l5b.change.added" xml:space="preserve"><value>added</value></data>
+  <data name="p15.l5b.change.modified" xml:space="preserve"><value>modified</value></data>
+  <data name="p15.l5b.change.other" xml:space="preserve"><value>other field changed</value></data>
+  <data name="p15.l5b.change.removed" xml:space="preserve"><value>removed</value></data>
+  <data name="p15.l5b.col.added" xml:space="preserve"><value>Added</value></data>
+  <data name="p15.l5b.col.change" xml:space="preserve"><value>Change</value></data>
+  <data name="p15.l5b.col.changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="p15.l5b.col.date" xml:space="preserve"><value>Date</value></data>
+  <data name="p15.l5b.col.detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="p15.l5b.col.key" xml:space="preserve"><value>Reference</value></data>
+  <data name="p15.l5b.col.keys" xml:space="preserve"><value>References</value></data>
+  <data name="p15.l5b.col.kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="p15.l5b.col.label" xml:space="preserve"><value>Label</value></data>
+  <data name="p15.l5b.col.obsoleted" xml:space="preserve"><value>Obsolete</value></data>
+  <data name="p15.l5b.col.profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="p15.l5b.col.reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="p15.l5b.col.removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="p15.l5b.col.signature" xml:space="preserve"><value>Signature</value></data>
+  <data name="p15.l5b.col.source" xml:space="preserve"><value>Source</value></data>
+  <data name="p15.l5b.col.version" xml:space="preserve"><value>No.</value></data>
+  <data name="p15.l5b.duplicates.count" xml:space="preserve"><value>{0} group(s) of probable duplicates (no merge, nothing written):</value></data>
+  <data name="p15.l5b.duplicates.none" xml:space="preserve"><value>No probable duplicate in the catalogue.</value></data>
+  <data name="p15.l5b.history.unusable" xml:space="preserve"><value>The catalogue history is unreadable: the catalogue remains usable, but roll-back is not possible.</value></data>
+  <data name="p15.l5b.import.confirm" xml:space="preserve"><value>Import "{0}": {1} added, {2} changed, {3} made obsolete, {4} unchanged; {5} probable duplicate(s) (see the log). The import creates a catalogue version. Continue?</value></data>
+  <data name="p15.l5b.import.duplicate" xml:space="preserve"><value>Probable duplicate:</value></data>
+  <data name="p15.l5b.import.errors" xml:space="preserve"><value>Import refused: {0} error(s), the first one: {1}</value></data>
+  <data name="p15.l5b.import.nothing" xml:space="preserve"><value>"{0}": nothing to import ({1} unchanged article(s)).</value></data>
+  <data name="p15.l5b.import.warning" xml:space="preserve"><value>Warning:</value></data>
+  <data name="p15.l5b.kind.Create" xml:space="preserve"><value>Creation</value></data>
+  <data name="p15.l5b.kind.Delete" xml:space="preserve"><value>Deletion</value></data>
+  <data name="p15.l5b.kind.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="p15.l5b.kind.ImportJson" xml:space="preserve"><value>JSON import</value></data>
+  <data name="p15.l5b.kind.ImportTable" xml:space="preserve"><value>Spreadsheet import</value></data>
+  <data name="p15.l5b.kind.Rollback" xml:space="preserve"><value>Roll-back</value></data>
+  <data name="p15.l5b.obsolete.option" xml:space="preserve"><value>Mark articles missing from the file (same manufacturer) as obsolete</value></data>
+  <data name="p15.l5b.profile.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="p15.l5b.profile.deleteconfirm" xml:space="preserve"><value>Delete profile "{0}"?</value></data>
+  <data name="p15.l5b.profile.label" xml:space="preserve"><value>Mapping profile:</value></data>
+  <data name="p15.l5b.profile.load" xml:space="preserve"><value>Load</value></data>
+  <data name="p15.l5b.profile.loaded" xml:space="preserve"><value>Profile "{0}" applied ({1} column(s)).</value></data>
+  <data name="p15.l5b.profile.missing" xml:space="preserve"><value>Profile headers missing from the file (ignored): {0}.</value></data>
+  <data name="p15.l5b.profile.nofile" xml:space="preserve"><value>Open a file to import first.</value></data>
+  <data name="p15.l5b.profile.save" xml:space="preserve"><value>Save…</value></data>
+  <data name="p15.l5b.profile.saved" xml:space="preserve"><value>Profile "{0}" saved.</value></data>
+  <data name="p15.l5b.profile.saveprompt" xml:space="preserve"><value>Profile name (1 to 64 characters):</value></data>
+  <data name="p15.l5b.reason.compact" xml:space="preserve"><value>Same compact reference</value></data>
+  <data name="p15.l5b.reason.supplier" xml:space="preserve"><value>Same supplier and supplier reference</value></data>
+  <data name="p15.l5b.rollback.confirm" xml:space="preserve"><value>Roll back to version {0}: {1} article(s) restored, {2} deleted. This cannot be undone with Ctrl+Z; it is reversible through a new catalogue version. Continue?</value></data>
+  <data name="p15.l5b.rollback.done" xml:space="preserve"><value>Catalogue rolled back to version {0} ({1} restored, {2} deleted): new version added.</value></data>
+  <data name="p15.l5b.rollback.invalid" xml:space="preserve"><value>Invalid version number: "{0}".</value></data>
+  <data name="p15.l5b.rollback.noop" xml:space="preserve"><value>The catalogue is already in the state of version {0}: nothing to do.</value></data>
+  <data name="p15.l5b.rollback.prompt" xml:space="preserve"><value>Number of the version to restore:</value></data>
+  <data name="p15.l5b.versions.count" xml:space="preserve"><value>{0} catalogue version(s) kept.</value></data>
+  <data name="p15.l5b.versions.none" xml:space="preserve"><value>No version recorded: the first catalogue write will create one.</value></data>
 </root>

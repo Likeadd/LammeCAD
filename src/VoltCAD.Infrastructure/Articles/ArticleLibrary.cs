@@ -55,7 +55,7 @@ public static class ArticleLibrary
     }
 
     /// <summary>
-    /// Fusionne tous les <c>*.json</c> d'un dossier (assets/articles : base de démonstration fictive) et écrit le <c>.vlib</c>
+    /// Fusionne tous les <c>*.json</c> d'un dossier (assets/articles : base de démonstration fictive ; les profils <c>*.mapping.json</c> d'import sont ignorés) et écrit le <c>.vlib</c>
     /// (atomique). Une seule devise ; clé en double entre fichiers, fichier invalide → <see cref="LibraryValidationException"/> listant toutes les erreurs, rien n'est écrit.
     /// </summary>
     public static SqliteArticleCatalog BuildFromFolder(string folder, string vlibPath, TimeProvider? clock = null)
@@ -65,7 +65,7 @@ public static class ArticleLibrary
         var all = new List<Article>();
         var origin = new Dictionary<string, string>(StringComparer.Ordinal);
         string currency = "";
-        foreach (var file in Directory.EnumerateFiles(folder, "*.json").Order(StringComparer.Ordinal))
+        foreach (var file in Directory.EnumerateFiles(folder, "*.json").Where(f => !f.EndsWith(".mapping.json", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal))
         {
             var name = Path.GetFileName(file);
             ArticleFile f;
