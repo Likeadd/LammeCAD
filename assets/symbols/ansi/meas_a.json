@@ -1,0 +1,122 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "ansi.meas.ammeter", "name": "Ampèremètre (ANSI)", "standard": "ansi", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["ampèremètre", "courant", "mesure", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.3]], "text": "A", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.meas.voltmeter", "name": "Voltmètre (ANSI)", "standard": "ansi", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["voltmètre", "tension", "mesure", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.3]], "text": "V", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.meas.frequency_meter", "name": "Fréquencemètre (ANSI)", "standard": "ansi", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["fréquencemètre", "fréquence", "Hz", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-2.5, 1.3]], "text": "Hz", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.meas.elapsed_time_meter", "name": "Compteur de temps de fonctionnement (horamètre)", "standard": "ansi", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["horamètre", "temps de fonctionnement", "durée", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-2.2, 1.2]], "text": "hr", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.meas.wattmeter", "name": "Wattmètre (ANSI)", "standard": "ansi", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["wattmètre", "puissance", "mesure", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "text", "pts": [[-1.8, 1.3]], "text": "W", "h": 3 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "I1", "position": [-5, -10], "type": "power", "label": "I1" },
+        { "id": "U1", "position": [5, -10], "type": "power", "label": "U1" },
+        { "id": "I2", "position": [-5, 10], "type": "power", "label": "I2" },
+        { "id": "U2", "position": [5, 10], "type": "power", "label": "U2" }
+      ]
+    },
+    {
+      "key": "ansi.meas.power_factor_meter", "name": "Facteur de puissance (ANSI)", "standard": "ansi", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["facteur de puissance", "PF", "mesure", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "text", "pts": [[-3.5, 1.3]], "text": "PF", "h": 3 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "I1", "position": [-5, -10], "type": "power", "label": "I1" },
+        { "id": "U1", "position": [5, -10], "type": "power", "label": "U1" },
+        { "id": "I2", "position": [-5, 10], "type": "power", "label": "I2" },
+        { "id": "U2", "position": [5, 10], "type": "power", "label": "U2" }
+      ]
+    },
+    {
+      "key": "ansi.meas.watthour_meter", "name": "Compteur d'énergie (watt-heure, ANSI)", "standard": "ansi", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["watt-heure", "énergie", "compteur", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -7.5], [7.5, 7.5]] },
+        { "kind": "text", "pts": [[-3.5, 1.3]], "text": "Wh", "h": 3 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -7.5]] },
+        { "kind": "line", "pts": [[-5, 7.5], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 7.5], [5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "L" },
+        { "id": "2", "position": [-5, 10], "type": "power", "label": "L'" },
+        { "id": "3", "position": [5, -10], "type": "power", "label": "N" },
+        { "id": "4", "position": [5, 10], "type": "power", "label": "N'" }
+      ]
+    }
+  ]
+}

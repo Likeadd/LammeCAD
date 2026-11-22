@@ -1,0 +1,146 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "ansi.sens.flow_no", "name": "Détecteur de débit à fermeture (NO)", "standard": "ansi", "category": "Capteurs et contacts de procédé",
+      "functionLetter": "B", "role": "contactNo", "keywords": ["débit", "flux", "NO", "détecteur"],
+      "source": "IEEE 315 / NEMA ICS 19 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "text", "pts": [[-11, 1.2]], "text": "Q", "h": 2.8 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.sens.flow_nc", "name": "Détecteur de débit à ouverture (NF)", "standard": "ansi", "category": "Capteurs et contacts de procédé",
+      "functionLetter": "B", "role": "contactNc", "keywords": ["débit", "flux", "NF", "détecteur"],
+      "source": "IEEE 315 / NEMA ICS 19 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "text", "pts": [[-11, 1.2]], "text": "Q", "h": 2.8 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.sens.level_nc", "name": "Détecteur de niveau à ouverture (NF)", "standard": "ansi", "category": "Capteurs et contacts de procédé",
+      "functionLetter": "B", "role": "contactNc", "keywords": ["niveau", "flotteur", "NF", "détecteur"],
+      "source": "IEEE 315 / NEMA ICS 19 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "text", "pts": [[-11, 1.2]], "text": "L", "h": 2.8 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.sens.pressure_nc", "name": "Pressostat à ouverture (NF)", "standard": "ansi", "category": "Capteurs et contacts de procédé",
+      "functionLetter": "B", "role": "contactNc", "keywords": ["pressostat", "pression", "NF", "pressure switch"],
+      "source": "IEEE 315 / NEMA ICS 19 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "text", "pts": [[-11, 1.2]], "text": "P", "h": 2.8 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.sens.temp_no", "name": "Thermostat à fermeture (NO)", "standard": "ansi", "category": "Capteurs et contacts de procédé",
+      "functionLetter": "B", "role": "contactNo", "keywords": ["thermostat", "température", "NO", "bilame"],
+      "source": "IEEE 315 / NEMA ICS 19 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "text", "pts": [[-11, 1.2]], "text": "T", "h": 2.8 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.sens.prox_nc", "name": "Capteur de proximité 2 fils à ouverture (NF)", "standard": "ansi", "category": "Capteurs et contacts de procédé",
+      "functionLetter": "B", "role": "contactNc", "keywords": ["proximité", "2 fils", "NF", "capteur"],
+      "source": "IEEE 315 / NEMA ICS 19 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "text", "pts": [[-11, 1.2]], "text": "2W", "h": 2.4 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.sens.foot_no", "name": "Interrupteur à pédale à fermeture (NO)", "standard": "ansi", "category": "Capteurs et contacts de procédé",
+      "functionLetter": "B", "role": "contactNo", "keywords": ["pédale", "interrupteur à pied", "NO", "foot switch"],
+      "source": "IEEE 315 / NEMA ICS 19 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "text", "pts": [[-11.5, 1.2]], "text": "PD", "h": 2.4 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.sens.foot_nc", "name": "Interrupteur à pédale à ouverture (NF)", "standard": "ansi", "category": "Capteurs et contacts de procédé",
+      "functionLetter": "B", "role": "contactNc", "keywords": ["pédale", "interrupteur à pied", "NF", "foot switch"],
+      "source": "IEEE 315 / NEMA ICS 19 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
+        { "kind": "line", "pts": [[0, 2.5], [0, 10]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, -2.5]] },
+        { "kind": "line", "pts": [[-4, 2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, -2.5], [4, 2.5]] },
+        { "kind": "line", "pts": [[-4, 0], [-7, 0]] },
+        { "kind": "text", "pts": [[-11.5, 1.2]], "text": "PD", "h": 2.4 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    }
+  ]
+}

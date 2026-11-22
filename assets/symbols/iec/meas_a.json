@@ -1,0 +1,215 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.meas.ammeter", "name": "Ampèremètre", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["ampèremètre", "courant", "mesure", "indicateur"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.3]], "text": "A", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.meas.voltmeter", "name": "Voltmètre", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["voltmètre", "tension", "mesure", "indicateur"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.3]], "text": "V", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.meas.frequency_meter", "name": "Fréquencemètre", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["fréquencemètre", "fréquence", "Hz", "mesure"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-2.5, 1.3]], "text": "Hz", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.meas.ohmmeter", "name": "Ohmmètre", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["ohmmètre", "résistance", "mesure", "indicateur"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-1.3, 1.3]], "text": "Ω", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.meas.thermometer", "name": "Thermomètre (indicateur)", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["thermomètre", "température", "indicateur", "mesure"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "text", "pts": [[-2.5, 1.3]], "text": "°C", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.meas.wattmeter", "name": "Wattmètre", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["wattmètre", "puissance", "mesure", "W"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 7.5 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5.6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5.6]] },
+        { "kind": "line", "pts": [[-5, 5.6], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 5.6], [5, 10]] },
+        { "kind": "text", "pts": [[-1.8, 1.3]], "text": "W", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "I1", "position": [-5, -10], "type": "power", "label": "I1" },
+        { "id": "U1", "position": [5, -10], "type": "power", "label": "U1" },
+        { "id": "I2", "position": [-5, 10], "type": "power", "label": "I2" },
+        { "id": "U2", "position": [5, 10], "type": "power", "label": "U2" }
+      ]
+    },
+    {
+      "key": "iec.meas.varmeter", "name": "Varmètre", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["varmètre", "puissance réactive", "mesure", "var"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 7.5 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5.6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5.6]] },
+        { "kind": "line", "pts": [[-5, 5.6], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 5.6], [5, 10]] },
+        { "kind": "text", "pts": [[-2.6, 1.2]], "text": "var", "h": 2.6 }
+      ],
+      "connectionPoints": [
+        { "id": "I1", "position": [-5, -10], "type": "power", "label": "I1" },
+        { "id": "U1", "position": [5, -10], "type": "power", "label": "U1" },
+        { "id": "I2", "position": [-5, 10], "type": "power", "label": "I2" },
+        { "id": "U2", "position": [5, 10], "type": "power", "label": "U2" }
+      ]
+    },
+    {
+      "key": "iec.meas.power_factor_meter", "name": "Cosφmètre (facteur de puissance)", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["facteur de puissance", "cos φ", "mesure", "cosphimètre"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 7.5 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5.6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5.6]] },
+        { "kind": "line", "pts": [[-5, 5.6], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 5.6], [5, 10]] },
+        { "kind": "text", "pts": [[-3.6, 1.1]], "text": "cos φ", "h": 2.4 }
+      ],
+      "connectionPoints": [
+        { "id": "I1", "position": [-5, -10], "type": "power", "label": "I1" },
+        { "id": "U1", "position": [5, -10], "type": "power", "label": "U1" },
+        { "id": "I2", "position": [-5, 10], "type": "power", "label": "I2" },
+        { "id": "U2", "position": [5, 10], "type": "power", "label": "U2" }
+      ]
+    },
+    {
+      "key": "iec.meas.energy_meter_1ph", "name": "Compteur d'énergie monophasé", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["compteur", "énergie", "monophasé", "Wh"],
+      "source": "IEC 60617 (base de données publique), intégrateurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-7.5, -6], [7.5, 6]] },
+        { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
+        { "kind": "line", "pts": [[5, -10], [5, -6]] },
+        { "kind": "line", "pts": [[-5, 6], [-5, 10]] },
+        { "kind": "line", "pts": [[5, 6], [5, 10]] },
+        { "kind": "text", "pts": [[-3.5, 1.3]], "text": "Wh", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-5, -10], "type": "power", "label": "L" },
+        { "id": "2", "position": [-5, 10], "type": "power", "label": "L'" },
+        { "id": "3", "position": [5, -10], "type": "power", "label": "N" },
+        { "id": "4", "position": [5, 10], "type": "power", "label": "N'" }
+      ]
+    },
+    {
+      "key": "iec.meas.energy_meter_3ph", "name": "Compteur d'énergie triphasé", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["compteur", "énergie", "triphasé", "Wh"],
+      "source": "IEC 60617 (base de données publique), intégrateurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-10, -6], [10, 6]] },
+        { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[7.5, -10], [7.5, -6]] },
+        { "kind": "line", "pts": [[-7.5, 6], [-7.5, 10]] },
+        { "kind": "line", "pts": [[-2.5, 6], [-2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, 6], [2.5, 10]] },
+        { "kind": "line", "pts": [[7.5, 6], [7.5, 10]] },
+        { "kind": "text", "pts": [[-3.5, 1.3]], "text": "Wh", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-7.5, -10], "type": "power", "label": "L1" },
+        { "id": "2", "position": [-2.5, -10], "type": "power", "label": "L2" },
+        { "id": "3", "position": [2.5, -10], "type": "power", "label": "L3" },
+        { "id": "4", "position": [7.5, -10], "type": "power", "label": "N" },
+        { "id": "5", "position": [-7.5, 10], "type": "power", "label": "L1'" },
+        { "id": "6", "position": [-2.5, 10], "type": "power", "label": "L2'" },
+        { "id": "7", "position": [2.5, 10], "type": "power", "label": "L3'" },
+        { "id": "8", "position": [7.5, 10], "type": "power", "label": "N'" }
+      ]
+    },
+    {
+      "key": "iec.meas.phase_sequence", "name": "Indicateur de séquence de phases", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "indicator", "keywords": ["séquence de phases", "triphasé", "indicateur", "rotation"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 7.5 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5.6]] },
+        { "kind": "line", "pts": [[0, -10], [0, -7.5]] },
+        { "kind": "line", "pts": [[5, -10], [5, -5.6]] },
+        { "kind": "text", "pts": [[-3.5, 1.2]], "text": "123", "h": 2.4 }
+      ],
+      "connectionPoints": [
+        { "id": "L1", "position": [-5, -10], "type": "power", "label": "L1" },
+        { "id": "L2", "position": [0, -10], "type": "power", "label": "L2" },
+        { "id": "L3", "position": [5, -10], "type": "power", "label": "L3" }
+      ]
+    },
+    {
+      "key": "iec.meas.recorder", "name": "Enregistreur", "standard": "iec", "category": "Mesure",
+      "functionLetter": "P", "role": "generic", "keywords": ["enregistreur", "enregistrement", "mesure", "trace"],
+      "source": "IEC 60617 (base de données publique), instruments de mesure ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -6], [6, 6]] },
+        { "kind": "polyline", "pts": [[-4, 2], [-2, -2], [0, 2], [2, -2], [4, 2]] },
+        { "kind": "line", "pts": [[0, -10], [0, -6]] },
+        { "kind": "line", "pts": [[0, 6], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "signal", "label": "2" }
+      ]
+    }
+  ]
+}

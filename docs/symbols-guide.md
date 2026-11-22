@@ -17,6 +17,7 @@ Symboles **originaux**, dessinés d'après les normes publiques (IEC 60617 / NF 
 | `keywords` | 2 à 5 mots-clés (fr, éventuellement en). |
 | `primitives` | Dessin (voir ci-dessous). |
 | `connectionPoints` | Broches (voir ci-dessous). |
+| `source` | Facultatif, informatif (ignoré à la lecture) : référence publique consultée, ex. « IEC 60617 (base de données publique) ». Obligatoire pour les symboles ajoutés en L5-a. |
 | `internalLinks` | Facultatif : broches **électriquement équivalentes** (borne traversante, pont) : `[{ "pins": ["1","2"] }]`. |
 
 ### Rôles (`role`)
@@ -47,6 +48,18 @@ Un point s'écrit `[x, y]`.
 
 ### Qualité attendue
 Dessin reconnaissable d'un électricien, proportions sobres, pas de décor. Chaque variante (NO/NF, 1P/2P/3P/4P) est un symbole distinct. Pas de doublon fonctionnel dans une même norme. Un symbole inconnu ou incertain : ne pas l'inventer, le lister dans le compte rendu.
+
+## Familles et sources
+Référence publique consultée par famille. Forme recréée par VoltCAD ; conformité graphique **À VALIDER par un électricien/BE avant usage réel**. Aucun numéro normatif n'est cité sans vérification.
+
+| Norme | Familles (fichiers) | Source |
+|---|---|---|
+| `iec` | `meas_a` (mesure), `safe_a` (sécurité machine), `conn_a` (conducteurs et liaisons) | IEC 60617 (base de données publique) |
+| `ansi` | `meas_a` (mesure), `sens_a` (capteurs et contacts de procédé), `term_a` (bornes et connecteurs), `elec_a` (électronique et composants) | IEEE 315 / ANSI Y32.2, NEMA ICS 19 |
+
+Catégories ajoutées par L5-a : « Mesure », « Sécurité machine », « Conducteurs et liaisons » (`iec`) ; « Mesure », « Capteurs et contacts de procédé », « Bornes et connecteurs », « Électronique et composants » (`ansi`).
+
+Doublons écartés (une fonction déjà couverte n'est pas recréée) : `ansi.sens` NF thermostat (`ansi.ctl.thermostat`), NO flotteur (`ansi.ctl.float_switch`), NO pressostat (`ansi.ctl.pressostat`), fins de course NO/NF (`ansi.ctl.limit_no`, `limit_nc`).
 
 ## Validation
 ```

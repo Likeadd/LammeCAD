@@ -1,0 +1,165 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "ansi.elec.resistor", "name": "Résistance (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "R", "role": "generic", "keywords": ["résistance", "résistor", "ANSI", "composant"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "polyline", "pts": [[0, -5], [2.5, -3.5], [-2.5, -1.5], [2.5, 0.5], [-2.5, 2.5], [0, 3.5], [0, 5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.elec.resistor_variable", "name": "Résistance variable à curseur (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "R", "role": "generic", "keywords": ["résistance variable", "potentiomètre", "curseur", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "polyline", "pts": [[0, -5], [2.5, -3.5], [-2.5, -1.5], [2.5, 0.5], [-2.5, 2.5], [0, 3.5], [0, 5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[10, 0], [1.25, 0]] },
+        { "kind": "polyline", "pts": [[4, -1.2], [1.25, 0], [4, 1.2]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" },
+        { "id": "3", "position": [10, 0], "type": "any", "label": "3" }
+      ]
+    },
+    {
+      "key": "ansi.elec.capacitor", "name": "Condensateur (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "capacité", "ANSI", "composant"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2]] },
+        { "kind": "line", "pts": [[-5, -2], [5, -2]] },
+        { "kind": "line", "pts": [[-5, 2], [5, 2]] },
+        { "kind": "line", "pts": [[0, 2], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.elec.capacitor_polar", "name": "Condensateur polarisé (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "polarisé", "électrolytique", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -2]] },
+        { "kind": "line", "pts": [[-5, -2], [5, -2]] },
+        { "kind": "polyline", "pts": [[-5, 2], [-2.5, 2.8], [0, 3.1], [2.5, 2.8], [5, 2]] },
+        { "kind": "line", "pts": [[0, 2], [0, 10]] },
+        { "kind": "text", "pts": [[-8.5, -1]], "text": "+", "h": 3 }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.elec.inductor", "name": "Inductance (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "", "role": "generic", "keywords": ["inductance", "bobine", "self", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -8]] },
+        { "kind": "arc", "pts": [[0, -6]], "r": 2, "start": -90, "sweep": 180 },
+        { "kind": "arc", "pts": [[0, -2]], "r": 2, "start": -90, "sweep": 180 },
+        { "kind": "arc", "pts": [[0, 2]], "r": 2, "start": -90, "sweep": 180 },
+        { "kind": "arc", "pts": [[0, 6]], "r": 2, "start": -90, "sweep": 180 },
+        { "kind": "line", "pts": [[0, 8], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "ansi.elec.diode", "name": "Diode (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "V", "role": "generic", "keywords": ["diode", "redresseur", "semi-conducteur", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -3]] },
+        { "kind": "polyline", "pts": [[-3, -3], [3, -3], [0, 3], [-3, -3]], "filled": true },
+        { "kind": "line", "pts": [[-3, 3], [3, 3]] },
+        { "kind": "line", "pts": [[0, 3], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [0, -10], "type": "any", "label": "A" },
+        { "id": "K", "position": [0, 10], "type": "any", "label": "K" }
+      ]
+    },
+    {
+      "key": "ansi.elec.zener", "name": "Diode Zener (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "V", "role": "generic", "keywords": ["zener", "diode", "stabilisation", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -3]] },
+        { "kind": "polyline", "pts": [[-3, -3], [3, -3], [0, 3], [-3, -3]], "filled": true },
+        { "kind": "polyline", "pts": [[-3, 4.5], [-3, 3], [3, 3], [3, 1.5]] },
+        { "kind": "line", "pts": [[0, 3], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [0, -10], "type": "any", "label": "A" },
+        { "id": "K", "position": [0, 10], "type": "any", "label": "K" }
+      ]
+    },
+    {
+      "key": "ansi.elec.led", "name": "Diode électroluminescente (LED, ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "V", "role": "generic", "keywords": ["LED", "diode", "lumière", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -3]] },
+        { "kind": "polyline", "pts": [[-3, -3], [3, -3], [0, 3], [-3, -3]], "filled": true },
+        { "kind": "line", "pts": [[-3, 3], [3, 3]] },
+        { "kind": "line", "pts": [[0, 3], [0, 10]] },
+        { "kind": "line", "pts": [[1.5, -6], [4, -8.5]] },
+        { "kind": "line", "pts": [[3.2, -4.2], [5.5, -6.7]] }
+      ],
+      "connectionPoints": [
+        { "id": "A", "position": [0, -10], "type": "any", "label": "A" },
+        { "id": "K", "position": [0, 10], "type": "any", "label": "K" }
+      ]
+    },
+    {
+      "key": "ansi.elec.rectifier_bridge", "name": "Pont redresseur (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "V", "role": "generic", "keywords": ["pont redresseur", "pont de diodes", "AC DC", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "polyline", "pts": [[0, -5], [5, 0], [0, 5], [-5, 0], [0, -5]] },
+        { "kind": "line", "pts": [[-2.5, 0], [2.5, 0]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[-10, 0], [-5, 0]] },
+        { "kind": "line", "pts": [[5, 0], [10, 0]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "+" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "−" },
+        { "id": "3", "position": [-10, 0], "type": "any", "label": "~" },
+        { "id": "4", "position": [10, 0], "type": "any", "label": "~" }
+      ]
+    },
+    {
+      "key": "ansi.elec.heater_element", "name": "Élément chauffant (ANSI)", "standard": "ansi", "category": "Électronique et composants",
+      "functionLetter": "E", "role": "generic", "keywords": ["élément chauffant", "résistance chauffante", "chauffage", "ANSI"],
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "rect", "pts": [[-4, -4], [4, 4]] },
+        { "kind": "polyline", "pts": [[-3, 0], [-1.5, -1.5], [0, 0], [1.5, 1.5], [3, 0]] },
+        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    }
+  ]
+}

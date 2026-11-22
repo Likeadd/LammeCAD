@@ -1,0 +1,117 @@
+{
+  "format": "voltcad-symbols/1",
+  "symbols": [
+    {
+      "key": "iec.conn.shielded_conductor", "name": "Conducteur blindé (en série)", "standard": "iec", "category": "Conducteurs et liaisons",
+      "functionLetter": "W", "role": "generic", "keywords": ["blindé", "écran", "conducteur", "liaison"],
+      "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
+        { "kind": "line", "pts": [[0, -10], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2"] } ]
+    },
+    {
+      "key": "iec.conn.twisted_pair", "name": "Paire torsadée (en série)", "standard": "iec", "category": "Conducteurs et liaisons",
+      "functionLetter": "W", "role": "generic", "keywords": ["paire torsadée", "twisted pair", "conducteur", "liaison"],
+      "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-5, -6], [5, 6]] },
+        { "kind": "polyline", "pts": [[-2.5, -3], [2.5, -1], [-2.5, 1], [2.5, 3]] },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -6]] },
+        { "kind": "line", "pts": [[-2.5, 6], [-2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, 6], [2.5, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1a", "position": [-2.5, -10], "type": "any", "label": "1a" },
+        { "id": "2a", "position": [-2.5, 10], "type": "any", "label": "2a" },
+        { "id": "1b", "position": [2.5, -10], "type": "any", "label": "1b" },
+        { "id": "2b", "position": [2.5, 10], "type": "any", "label": "2b" }
+      ],
+      "internalLinks": [ { "pins": ["1a", "2a"] }, { "pins": ["1b", "2b"] } ]
+    },
+    {
+      "key": "iec.conn.coax", "name": "Câble coaxial (en série)", "standard": "iec", "category": "Conducteurs et liaisons",
+      "functionLetter": "W", "role": "generic", "keywords": ["coaxial", "écran", "âme", "câble"],
+      "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[-2.5, -10], [-2.5, -4.33]] },
+        { "kind": "line", "pts": [[-2.5, 4.33], [-2.5, 10]] },
+        { "kind": "line", "pts": [[2.5, -10], [2.5, -4.33]] },
+        { "kind": "line", "pts": [[2.5, 4.33], [2.5, 10]] },
+        { "kind": "line", "pts": [[-2.5, -4.33], [-2.5, 4.33]] },
+        { "kind": "line", "pts": [[2.5, -4.33], [2.5, 4.33]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [-2.5, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [-2.5, 10], "type": "any", "label": "2" },
+        { "id": "S1", "position": [2.5, -10], "type": "any", "label": "S1" },
+        { "id": "S2", "position": [2.5, 10], "type": "any", "label": "S2" }
+      ],
+      "internalLinks": [ { "pins": ["1", "2"] }, { "pins": ["S1", "S2"] } ]
+    },
+    {
+      "key": "iec.conn.fiber_optic", "name": "Fibre optique (sans continuité électrique)", "standard": "iec", "category": "Conducteurs et liaisons",
+      "functionLetter": "W", "role": "generic", "keywords": ["fibre optique", "optique", "liaison", "câble"],
+      "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "circle", "pts": [[0, 0]], "r": 5 },
+        { "kind": "line", "pts": [[-3.5, 0], [3.5, 0]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "any", "label": "1" },
+        { "id": "2", "position": [0, 10], "type": "any", "label": "2" }
+      ]
+    },
+    {
+      "key": "iec.conn.conductors_n", "name": "Nombre de conducteurs n (annotation)", "standard": "iec", "category": "Conducteurs et liaisons",
+      "functionLetter": "", "role": "generic", "keywords": ["conducteurs", "nombre", "n", "repérage"],
+      "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[-3, 2], [-1, -2]] },
+        { "kind": "line", "pts": [[-1, 2], [1, -2]] },
+        { "kind": "line", "pts": [[1, 2], [3, -2]] },
+        { "kind": "text", "pts": [[4.5, 1.3]], "text": "n", "h": 3 }
+      ],
+      "connectionPoints": []
+    },
+    {
+      "key": "iec.conn.neutral_mark", "name": "Marque de conducteur neutre (annotation)", "standard": "iec", "category": "Conducteurs et liaisons",
+      "functionLetter": "", "role": "generic", "keywords": ["neutre", "marque", "N", "repérage"],
+      "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "line", "pts": [[-2, 2], [0, -2]] },
+        { "kind": "text", "pts": [[1.5, 1.3]], "text": "N", "h": 3 }
+      ],
+      "connectionPoints": []
+    },
+    {
+      "key": "iec.conn.pe_mark", "name": "Marque de conducteur PE (annotation)", "standard": "iec", "category": "Conducteurs et liaisons",
+      "functionLetter": "", "role": "generic", "keywords": ["PE", "terre", "protection", "marque"],
+      "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-5, -3.5], [5, 3.5]] },
+        { "kind": "text", "pts": [[-2.6, 1.2]], "text": "PE", "h": 2.8 }
+      ],
+      "connectionPoints": []
+    },
+    {
+      "key": "iec.conn.pen_mark", "name": "Marque de conducteur PEN (annotation)", "standard": "iec", "category": "Conducteurs et liaisons",
+      "functionLetter": "", "role": "generic", "keywords": ["PEN", "terre", "neutre", "marque"],
+      "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
+      "primitives": [
+        { "kind": "rect", "pts": [[-6, -3.5], [6, 3.5]] },
+        { "kind": "text", "pts": [[-3.6, 1.2]], "text": "PEN", "h": 2.8 }
+      ],
+      "connectionPoints": []
+    }
+  ]
+}
