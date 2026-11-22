@@ -237,7 +237,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Calculer les circuits (indicatif) | `power.calc` | F-11 | partiel | PowerServiceTests.Engine_validation_exceptions_become_french_refused_lines_never_a_crash |
 | Générer l'unifilaire du tableau | `sld.generate` | F-10 | fait | PowerServiceTests.Single_line_generation_is_one_step_idempotent_and_never_touches_user_folios ; SingleLineRenderTests |
 | Exporter le bilan et la note de calcul (Excel, PDF) | `power.export` | F-10 | fait | PowerExportTests ; PowerUiTests.Export_writes_excel_and_pdf_with_the_disclaimer_and_reports_refused_paths_without_crashing |
-| Synoptique multi-tableaux | `sld.synoptic.generate` | F-10 | à faire | hors v1 : modèle prêt (`SupplyCircuit`), générateur de folio à faire |
+| Synoptique multi-tableaux | `sld.synoptic.generate` | F-10 | partiel | arbre d'alimentation par `SupplyCircuit` en primitives sur `gen.syn`, pagination par sous-arbres ; hors périmètre : plan de masse et liaisons par câbles (report P15 § 10) ; SynopticGeneratorTests.S1_golden_one_page_four_frames_three_labelled_links ; SynopticServiceTests ; SynopticRenderTests |
 
 ## Environnement
 

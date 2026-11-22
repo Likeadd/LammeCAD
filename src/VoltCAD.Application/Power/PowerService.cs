@@ -192,6 +192,31 @@ public sealed class PowerService
         return new SingleLineOutcome(true, n, $"Unifilaire généré : {n} changement(s). Les retouches manuelles d'objets générés sont perdues à la régénération.");
     }
 
+    // ---------- synoptique ----------
+
+    /// <summary>
+    /// Génère ou régénère le synoptique multi-tableaux (primitives sur <c>gen.syn</c>) en UNE transaction ; idempotent (0 changement si déjà
+    /// à jour, aucune étape d'annulation). Format refusé : message, pas d'exception ; le plan est recalculé à chaque appel (pas de plan périmé).
+    /// </summary>
+    public SingleLineOutcome GenerateSynoptic(SynopticOptions? options = null)
+    {
+        GeneratedFolioPlan plan;
+        try
+        {
+            plan = SynopticGenerator.Plan(_doc.Entities.ToList(), options);
+        }
+        catch (ArgumentException ex)
+        {
+            return new SingleLineOutcome(false, 0, $"Synoptique non généré : {ex.Message} (format minimal {SynopticOptions.MinWidth} × {SynopticOptions.MinHeight} mm).");
+        }
+        if (plan.IsEmpty) return new SingleLineOutcome(true, 0, "Synoptique déjà à jour.");
+        using var tx = _doc.Begin("Générer le synoptique");
+        int n = ApplyPlan(tx, plan);
+        if (n == 0) return new SingleLineOutcome(true, 0, "Synoptique déjà à jour.");
+        tx.Commit();
+        return new SingleLineOutcome(true, n, $"Synoptique généré : {n} changement(s). Calculs d'aide à la conception, à valider par une personne compétente.");
+    }
+
     /// <summary>Ordre Removed, Added, Updated ; un folio qui porte encore du contenu (utilisateur) n'est jamais supprimé.</summary>
     private int ApplyPlan(Transaction tx, GeneratedFolioPlan plan)
     {

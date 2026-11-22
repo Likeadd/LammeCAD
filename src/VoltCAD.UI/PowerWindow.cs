@@ -30,7 +30,7 @@ public sealed class PowerWindow : Window
             ("power.board.new", Text.Get("powerwindow.024")), ("power.board.edit", Text.Get("powerwindow.023")), ("power.board.delete", Text.Get("powerwindow.022")),
             ("power.circuit.new", Text.Get("powerwindow.021")), ("power.circuit.edit", Text.Get("powerwindow.020")), ("power.circuit.delete", Text.Get("powerwindow.019")),
             ("power.balance", Text.Get("powerwindow.018")), ("power.network.settings", Text.Get("powerwindow.017")), ("power.calc", Text.Get("powerwindow.016")),
-            ("sld.generate", Text.Get("powerwindow.015")), ("power.export", Text.Get("dialogs.014")),
+            ("sld.generate", Text.Get("powerwindow.015")), ("sld.synoptic.generate", Text.Get("powerwindow.026")), ("power.export", Text.Get("dialogs.014")),
         })
             tools.Children.Add(new Button { Content = text, Command = vm.Cmd[id], Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) });
 

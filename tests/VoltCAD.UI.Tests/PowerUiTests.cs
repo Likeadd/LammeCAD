@@ -1,5 +1,6 @@
 using ClosedXML.Excel;
 using FluentAssertions;
+using VoltCAD.Application.Localization;
 using VoltCAD.Application.Power;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Calc;
@@ -18,7 +19,7 @@ public class PowerUiTests
     private static readonly string[] Commands =
     {
         "power.boards", "power.board.new", "power.board.edit", "power.board.delete", "power.circuit.new", "power.circuit.edit", "power.circuit.delete",
-        "power.balance", "power.network.settings", "power.calc", "sld.generate", "power.export",
+        "power.balance", "power.network.settings", "power.calc", "sld.generate", "sld.synoptic.generate", "power.export",
     };
 
     private static MainViewModel Vm(Rig rig, FakeUi? ui = null)
@@ -134,6 +135,24 @@ public class PowerUiTests
         vm.Potentials.Result.Issues.Should().Contain(i => i.FolioId == page.Id, "le moteur de potentiels signale bien ces symboles (catalogue de test sans symboles sld)");
         vm.Issues.Should().NotContain(i => i.FolioId == page.Id);
         vm.TagIssues.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Synoptic_command_is_disabled_without_board_then_one_undo_step_and_idempotent_with_a_bilingual_label()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        vm.Registry.CanExecute("sld.synoptic.generate").Should().BeFalse("aucun tableau");
+        vm.Registry.Execute("power.board.new", "TD1").Should().BeTrue();
+        vm.Registry.CanExecute("sld.synoptic.generate").Should().BeTrue();
+        Step(vm, "sld.synoptic.generate");
+        vm.Doc.Folios.Should().ContainSingle(f => f.Kind == FolioKind.Synoptic);
+        int steps = vm.Doc.UndoHistory.Count;
+        vm.Registry.Execute("sld.synoptic.generate").Should().BeTrue();
+        vm.Doc.UndoHistory.Count.Should().Be(steps, "régénération idempotente");
+        vm.Registry.Find("sld.synoptic.generate")!.Menu.Should().Be("Tableaux et circuits");
+        using (Text.Use(Text.French)) Text.Get("cmd.sld.synoptic.generate").Should().NotBe("cmd.sld.synoptic.generate");
+        using (Text.Use(Text.English)) Text.Get("cmd.sld.synoptic.generate").Should().NotBe("cmd.sld.synoptic.generate");
     }
 
     [Fact]

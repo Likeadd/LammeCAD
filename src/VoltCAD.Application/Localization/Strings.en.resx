@@ -117,6 +117,7 @@ PDF generation: QuestPDF, Community license (MIT) under conditions, paid above U
   <data name="cmd.report.insert" xml:space="preserve"><value>Insert the report into sheets</value></data>
   <data name="cmd.report.run" xml:space="preserve"><value>Reports…</value></data>
   <data name="cmd.sld.generate" xml:space="preserve"><value>Generate the board single-line diagram</value></data>
+  <data name="cmd.sld.synoptic.generate" xml:space="preserve"><value>Generate multi-board overview</value></data>
   <data name="cmd.symbol.insert" xml:space="preserve"><value>Insert a symbol</value></data>
   <data name="cmd.tag.auto" xml:space="preserve"><value>Tag the whole project</value></data>
   <data name="cmd.tag.auto.selection" xml:space="preserve"><value>Tag the selection</value></data>
@@ -870,6 +871,7 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="powerwindow.023" xml:space="preserve"><value>Edit board</value></data>
   <data name="powerwindow.024" xml:space="preserve"><value>New board</value></data>
   <data name="powerwindow.025" xml:space="preserve"><value>Boards and circuits</value></data>
+  <data name="powerwindow.026" xml:space="preserve"><value>Overview</value></data>
   <data name="reporttexts.CatalogChangeNotice" xml:space="preserve"><value>Catalog changes are saved immediately to the .vlib file (outside the project undo history).</value></data>
   <data name="reporttexts.DemoNotice" xml:space="preserve"><value>Fictitious demonstration data: references, manufacturers and prices are not real.</value></data>
   <data name="reporttexts.NoCatalog" xml:space="preserve"><value>No article database is open: open or create a catalog (Article catalog menu).</value></data>

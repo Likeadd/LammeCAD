@@ -74,6 +74,7 @@ public sealed partial class MainViewModel
         Reg("power.network.settings", "Données de réseau pour les calculs…", P, "F-11", null, EditCalcSettings);
         Reg("power.calc", "Calculer les circuits (indicatif)", P, "F-11", null, RunCalc, _ => PowerSvc.Boards.Count > 0);
         Reg("sld.generate", "Générer l'unifilaire du tableau", P, "F-10", null, GenerateSingleLine, p => BoardFor(p) != null, sep: true);
+        Reg("sld.synoptic.generate", "Générer le synoptique multi-tableaux", P, "F-10", null, GenerateSynoptic, _ => PowerSvc.Boards.Count > 0);
         Reg("power.export", "Exporter le bilan et la note de calcul…", P, "F-10", null, p => RunExchange(() => ExportPower(p as string)), _ => PowerSvc.Boards.Count > 0);
     }
 
@@ -255,6 +256,13 @@ public sealed partial class MainViewModel
         Log(outcome.Message);
         if (!outcome.Success) Ui.Warn(outcome.Message);
         NotifyCalcBanner();
+    });
+
+    private void GenerateSynoptic(object? p) => RunPower(() =>
+    {
+        var outcome = PowerSvc.GenerateSynoptic();
+        Log(outcome.Message);
+        if (!outcome.Success) Ui.Warn(outcome.Message);
     });
 
     // ---------- export ----------
