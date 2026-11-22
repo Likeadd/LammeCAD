@@ -70,7 +70,10 @@ public sealed class ImportMappingStore
         var path = Path.Combine(Directory, FileNameOf(name ?? ""));
         if (ImportMappingCodec.CheckName(name) is { } e) return Result<ImportMapping, string>.Fail(e);
         if (!File.Exists(path)) return Result<ImportMapping, string>.Fail($"profil « {name} » introuvable");
-        return Read(path);
+        var r = Read(path);
+        return r.IsOk && !string.Equals(r.Value!.Name, name, StringComparison.OrdinalIgnoreCase)
+            ? Result<ImportMapping, string>.Fail($"profil « {name} » : le fichier contient un profil de nom différent")
+            : r;
     }
 
     /// <summary>Écrit (remplace) le profil ; nom ou contenu invalide, erreur d'E/S → message, rien d'écrit.</summary>

@@ -159,7 +159,7 @@ public class CatalogVersioningTests
         cat.ChangesAfter(1).Select(c => c.Key).Should().Equal("B", "C");
     }
 
-    [Property(MaxTest = 6, QuietOnSuccess = true)]
+    [Property(MaxTest = 40, QuietOnSuccess = true)]
     public Property B3_rollback_to_any_retained_version_restores_the_recorded_state(int seed)
     {
         using var dir = new TempDir();
@@ -167,15 +167,16 @@ public class CatalogVersioningTests
         var cat = Create(dir, A("R0", "0"), A("R1", "0"));
         var states = new Dictionary<long, List<Article>> { [1] = Snapshot(cat) };
         string[] names = ["A", "B", "C", "D", "E"];
-        for (int i = 0; i < 16; i++)
+        for (int i = 0; i < 18; i++)
         {
             var n = names[rnd.Next(names.Length)];
-            switch (rnd.Next(5))
+            switch (rnd.Next(6))
             {
                 case 0: cat.Upsert(A(n, rnd.Next(1000).ToString())); break;
                 case 1: cat.Remove(n); break;
                 case 2: Import(cat, A(n, rnd.Next(1000).ToString()), A(names[rnd.Next(names.Length)] + "x", "z")); break;
                 case 3: cat.UpsertMany([A(n, "m" + rnd.Next(1000))], [cat.Find(n)], Info(CatalogChangeKind.ImportJson)); break;
+                case 5: cat = SqliteArticleCatalog.Open(dir.File("c.vlib")); break;
                 default:
                     var target = cat.Versions[rnd.Next(cat.Versions.Count)].Id;
                     cat.Rollback(CatalogRollback.Plan(cat, cat.Versions, cat.ChangesAfter(target), target));
@@ -189,6 +190,15 @@ public class CatalogVersioningTests
             if (plan.IsRefused) return false.Label("refus : " + string.Join(";", plan.Refusals));
             cat.Rollback(plan);
             if (!Snapshot(cat).SequenceEqual(states[v.Id])) return false.Label($"état de la version {v.Id} non restitué");
+        }
+        cat = SqliteArticleCatalog.Open(dir.File("c.vlib"));
+        var below = cat.Versions[0].Id - 1; // cible « plus ancienne conservée − 1 » (état juste avant la plus ancienne version conservée)
+        if (below >= 1 && states.TryGetValue(below, out var belowState))
+        {
+            var p = CatalogRollback.Plan(cat, cat.Versions, cat.ChangesAfter(below), below);
+            if (p.IsRefused) return false.Label("refus min-1 : " + string.Join(";", p.Refusals));
+            cat.Rollback(p);
+            if (!Snapshot(cat).SequenceEqual(belowState)) return false.Label("état min-1 non restitué");
         }
         return true.ToProperty();
     }
@@ -317,6 +327,60 @@ public class CatalogVersioningTests
         re.Upsert(A("C"));
         re.Versions[^1].Id.Should().Be(3, "les nouvelles écritures continuent d'ajouter des versions");
         re.Find("C").Should().NotBeNull();
+    }
+
+    [Theory]
+    [InlineData("-5", "https://x.test/a.pdf", "A")]
+    [InlineData("5", "file:///C:/Windows/System32/calc.exe", "A")]
+    public void B8bis_valid_json_but_invalid_article_in_history_is_refused_and_catalog_stays_openable(string price, string url, string refKey)
+    {
+        using var dir = new TempDir();
+        var cat = Create(dir, A(refKey, "0"));
+        cat.Upsert(A(refKey, "1"));
+        var json = $"{{\"reference\":\"{refKey}\",\"designation\":\"0\",\"price\":{price},\"datasheetUrl\":\"{url}\"}}";
+        using (var c = new SqliteConnection($"Data Source={dir.File("c.vlib")};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "UPDATE catalog_history SET before_json=$j";
+            cmd.Parameters.AddWithValue("$j", json);
+            cmd.ExecuteNonQuery();
+        }
+        var re = SqliteArticleCatalog.Open(dir.File("c.vlib"));
+        FluentActions.Invoking(() => re.ChangesAfter(1)).Should().Throw<CatalogHistoryException>();
+        re.HistoryUsable.Should().BeFalse();
+        // défense en profondeur : un plan fabriqué à la main n'écrit pas non plus un article invalide
+        var bad = new Article { Reference = refKey, Designation = "0", Price = -5m, DatasheetUrl = url };
+        var plan = new CatalogRollbackPlan(1, new[] { bad }.ToValueList(), ValueList<string>.Empty, new[] { re.Find(refKey) }.ToValueList(), ValueList<string>.Empty);
+        FluentActions.Invoking(() => cat.Rollback(plan)).Should().Throw<Exception>();
+        SqliteArticleCatalog.Open(dir.File("c.vlib")).Find(refKey)!.Designation.Should().Be("1");
+    }
+
+    [Fact]
+    public void M1_second_instance_already_wrote_the_same_thing_memory_follows_the_file()
+    {
+        using var dir = new TempDir();
+        var i1 = Create(dir, A("A", "0"), A("B", "0"));
+        var i2 = SqliteArticleCatalog.Open(dir.File("c.vlib"));
+        i2.Upsert(A("A", "1"));
+        i1.Upsert(A("A", "1"));
+        i1.Find("A")!.Designation.Should().Be("1");
+        i2.Remove("B");
+        i1.Remove("B").Should().BeTrue();
+        i1.Find("B").Should().BeNull();
+        i1.Count.Should().Be(1);
+        i1.Versions.Should().HaveCount(1, "aucune écriture effective, aucune version");
+    }
+
+    [Fact]
+    public void Currency_is_not_adopted_without_an_effective_change()
+    {
+        using var dir = new TempDir();
+        var cat = SqliteArticleCatalog.Create(dir.File("c.vlib"), "", [A("A", "1")]);
+        cat.UpsertMany([cat.Find("A")!], [cat.Find("A")], Info(), "USD");
+        cat.Currency.Should().BeEmpty();
+        SqliteArticleCatalog.Open(dir.File("c.vlib")).Currency.Should().BeEmpty();
+        cat.Versions.Should().ContainSingle();
     }
 
     [Theory]

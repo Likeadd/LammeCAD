@@ -13,6 +13,18 @@ public class ImportMappingStoreTests
         new(name, ExchangeKind.Articles, new ValueMap(new Dictionary<string, string> { [header] = "reference" }));
 
     [Fact]
+    public void Load_refuses_a_file_holding_a_profile_of_another_name()
+    {
+        using var dir = new TempDir();
+        var store = new ImportMappingStore(dir.File("maps"));
+        var path = store.Save(M("Alpha")).Value!;
+        var beta = store.Save(M("Beta")).Value!;
+        File.Copy(beta, path, overwrite: true);
+        store.Load("Alpha").IsOk.Should().BeFalse();
+        store.Load("Beta").IsOk.Should().BeTrue();
+    }
+
+    [Fact]
     public void Save_list_load_delete_roundtrip_with_atomic_write()
     {
         using var dir = new TempDir();

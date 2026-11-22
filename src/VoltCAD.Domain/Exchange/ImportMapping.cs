@@ -59,6 +59,7 @@ public static class ImportMappingCodec
     {
         if (json.Length > MaxBytes) return Result<ImportMapping, string>.Fail($"profil de plus de {MaxBytes / 1024} Kio refusé");
         var bytes = json.ToArray();
+        if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) bytes = bytes[3..];
         try
         {
             StrictJson.CheckUniqueKeys(bytes, MaxDepth, ignoreCase: false);

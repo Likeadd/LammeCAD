@@ -53,6 +53,16 @@ public class ImportMappingTests
     }
 
     [Fact]
+    public void Exact_depth_bound_and_utf8_bom()
+    {
+        string Deep(int n) => Json("\"a\": \"reference\"").Replace("\"columns\"", "\"z\": " + new string('[', n) + new string(']', n) + ", \"columns\"");
+        ImportMappingCodec.TryDecode(B(Deep(ImportMappingCodec.MaxDepth - 1))).IsOk.Should().BeTrue();
+        ImportMappingCodec.TryDecode(B(Deep(ImportMappingCodec.MaxDepth))).IsOk.Should().BeFalse();
+        var withBom = new byte[] { 0xEF, 0xBB, 0xBF }.Concat(B(Json("\"a\": \"reference\""))).ToArray();
+        ImportMappingCodec.TryDecode(withBom).IsOk.Should().BeTrue();
+    }
+
+    [Fact]
     public void Ten_thousand_byte_mutations_never_throw()
     {
         var seed = ImportMappingCodec.Encode(new ImportMapping("p", ExchangeKind.Articles, new ValueMap(new Dictionary<string, string> { ["Code"] = "reference", ["Prix HT"] = "price" })));

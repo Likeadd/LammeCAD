@@ -70,8 +70,9 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
             SetMeta(c, "currency", currency);
             SetMeta(c, "count", list.Count.ToString(CultureInfo.InvariantCulture));
             EnsureHistoryTables(c);
-            created = new CatalogVersion(InsertVersion(c, new CatalogVersionInfo(CatalogChangeKind.Create, "Création du catalogue"), (clock ?? TimeProvider.System).GetUtcNow(), list.Count, 0, 0, 0),
-                (clock ?? TimeProvider.System).GetUtcNow(), CatalogChangeKind.Create, "Création du catalogue", "", "", list.Count, 0, 0, 0);
+            var now = (clock ?? TimeProvider.System).GetUtcNow();
+            created = new CatalogVersion(InsertVersion(c, new CatalogVersionInfo(CatalogChangeKind.Create, "Création du catalogue"), now, list.Count, 0, 0, 0),
+                now, CatalogChangeKind.Create, "Création du catalogue", "", "", list.Count, 0, 0, 0);
             tx.Commit();
         }, null);
         return new SqliteArticleCatalog(path, currency, list, clock, [created!]);
@@ -131,7 +132,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         var stored = article with { Updated = _clock.GetUtcNow() };
         var label = _d.ContainsKey(stored.Key) ? $"Modification de l'article {stored.Reference}" : $"Ajout de l'article {stored.Reference}";
         Commit(new CatalogVersionInfo(CatalogChangeKind.Edit, label), [(stored.Key, stored)], null, null);
-        return stored;
+        return _d.TryGetValue(stored.Key, out var current) ? current : stored;
     }
 
     /// <summary>Vrai si le fichier est en lecture seule (attribut) ou absent.</summary>
@@ -178,6 +179,8 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         if (IsReadOnly) throw new InvalidOperationException("la base d'articles est en lecture seule");
         if (plan.Expected.Count != plan.Upserts.Count + plan.Deletes.Count) throw new ArgumentException("états attendus incohérents avec le plan", nameof(plan));
         if (plan.Upserts.Count + plan.Deletes.Count == 0) return;
+        foreach (var a in plan.Upserts)
+            if (ArticleValidator.Error(a) is { } e) throw new InvalidOperationException($"retour arrière refusé : article invalide dans l'historique ({a?.Reference}) : {e}");
         var changes = plan.Upserts.Select(a => (a.Key, (Article?)a)).Concat(plan.Deletes.Select(k => (k, (Article?)null))).ToList();
         Backup();
         Commit(new CatalogVersionInfo(CatalogChangeKind.Rollback, $"Retour à la version {plan.Target}"), changes, plan.Expected, null);
@@ -225,6 +228,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
             if (!(_d.TryGetValue(a.Key, out var ex) && ex with { Updated = null } == a with { Updated = null }))
                 changed.Add(a with { Updated = a.Updated ?? now });
         var currency = Currency.Length == 0 ? file.Currency : Currency;
+        if (changed.Count > 0) Backup();
         Commit(new CatalogVersionInfo(CatalogChangeKind.ImportJson, "Import JSON"), changed.Select(a => (a.Key, (Article?)a)).ToList(), null, currency != Currency ? currency : null);
         return changed.Count;
     }
@@ -243,6 +247,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
     private void Commit(CatalogVersionInfo info, IReadOnlyList<(string Key, Article? After)> changes, IReadOnlyList<Article?>? expected, string? newCurrency)
     {
         var applied = new List<(string Key, Article? Before, Article? After)>();
+        var observed = new List<(string Key, Article? Current)>();
         CatalogVersion? version = null;
         using (var c = SqliteFile.Connect(Path, SqliteOpenMode.ReadWrite))
         {
@@ -254,9 +259,10 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
                     var before = ReadRow(c, key);
                     if (expected != null && !CatalogRollback.Same(before, expected[i])) throw new StaleCatalogException(after?.Reference ?? before?.Reference ?? key);
                     if (!CatalogRollback.Same(before, after)) applied.Add((key, before, after));
+                    else observed.Add((key, before));
                 }
-                if (newCurrency != null) SetMeta(c, "currency", newCurrency);
                 if (applied.Count == 0) return;
+                if (newCurrency != null) SetMeta(c, "currency", newCurrency);
                 EnsureHistoryTables(c);
                 int added = applied.Count(x => x.Before == null), removed = applied.Count(x => x.After == null);
                 int obsoleted = applied.Count(x => x.Before is { Obsolete: false } && x.After is { Obsolete: true });
@@ -279,7 +285,10 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         }
         foreach (var (key, _, after) in applied)
             if (after != null) _d[key] = after; else _d.Remove(key);
-        if (newCurrency != null) Currency = newCurrency;
+        // le fichier fait foi : une clé déjà dans l'état voulu (autre instance) est recalée en mémoire
+        foreach (var (key, current) in observed)
+            if (current != null) _d[key] = current; else _d.Remove(key);
+        if (newCurrency != null && applied.Count > 0) Currency = newCurrency;
         if (version != null)
         {
             _versions.Add(version);
@@ -408,6 +417,8 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
                 var before = r.IsDBNull(2) ? null : JsonSerializer.Deserialize<Article>(r.GetString(2), ArticleJson.Options) ?? throw new JsonException("article nul");
                 var after = r.IsDBNull(3) ? null : JsonSerializer.Deserialize<Article>(r.GetString(3), ArticleJson.Options) ?? throw new JsonException("article nul");
                 if ((before != null && before.Key != key) || (after != null && after.Key != key)) throw new InvalidDataException($"clé incohérente « {key} »");
+                if (before != null && ArticleValidator.Error(before) is { } be) throw new InvalidDataException($"article invalide ({key}) : {be}");
+                if (after != null && ArticleValidator.Error(after) is { } ae) throw new InvalidDataException($"article invalide ({key}) : {ae}");
                 list.Add(new CatalogChange(r.GetInt64(0), key, before, after));
             }
         }
