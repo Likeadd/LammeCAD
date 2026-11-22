@@ -432,4 +432,119 @@ public class DxfImportPlannerTests
         plan.Added.Should().OnlyContain(e => e is Folio || e is GraphicShape || e is TextItem || e is LayerDefinition);
         plan.Added.Should().NotContain(e => e is Wire || e is SymbolInstance || e is Component);
     }
+
+    // ---------- revue L5-c : B1 (temps borné), M1 (compteurs d'ignorés), M2 (X7/X8 sur Plan) ----------
+
+    private static DxfInsert Ins(string block, int cols = 1, int rows = 1) =>
+        new(block, new DxfPoint(0, 0), 1, 1, 0, cols, rows, 1, 1, Array.Empty<DxfText>());
+
+    private static DxfBlock Blk(string name, IReadOnlyDictionary<string, int>? ignored, params DxfEntity[] ents) =>
+        new(name, new DxfPoint(0, 0), ents, ignored ?? new Dictionary<string, int>());
+
+    private static DxfModel Model(IEnumerable<DxfBlock> blocks, params DxfEntity[] entities)
+    {
+        var d = new Dictionary<string, DxfBlock>(StringComparer.OrdinalIgnoreCase);
+        foreach (var b in blocks) d[b.Name] = b;
+        return new DxfModel("AC1015", 4, Array.Empty<DxfLayer>(), d, entities, new Dictionary<string, int>(), Array.Empty<string>());
+    }
+
+    private static DxfImportPlan PlanModel(DxfModel m) => DxfImportPlanner.Plan(m, Doc(), Mm(), Seed);
+
+    private static DxfModel NestedMinsert(int levels, DxfBlock leaf)
+    {
+        var blocks = new List<DxfBlock> { leaf };
+        string prev = leaf.Name;
+        for (int i = 1; i <= levels; i++)
+        {
+            blocks.Add(Blk("B" + i, null, Ins(prev, 1000)));
+            prev = "B" + i;
+        }
+        return Model(blocks, new DxfLine(new DxfPoint(0, 0), new DxfPoint(1, 1)), Ins(prev, 1000));
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(7)]
+    public void X7_nested_minsert_of_an_empty_block_is_refused_in_bounded_time(int levels)
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var plan = PlanModel(NestedMinsert(levels, Blk("B0", null)));
+        sw.Stop();
+        plan.IsRefused.Should().BeTrue();
+        plan.Added.Should().BeEmpty("refus total, sans troncature");
+        plan.Refusals.Should().Contain(r => r.Contains("parcourir"));
+        sw.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2));
+    }
+
+    [Fact]
+    public void X7_nested_minsert_of_a_block_with_only_ignored_entities_is_refused_in_bounded_time()
+    {
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var plan = PlanModel(NestedMinsert(7, Blk("B0", new Dictionary<string, int> { ["SPLINE"] = 1 })));
+        sw.Stop();
+        plan.IsRefused.Should().BeTrue();
+        plan.Added.Should().BeEmpty();
+        sw.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2));
+    }
+
+    [Fact]
+    public void X7_nested_minsert_of_a_missing_block_is_refused_in_bounded_time()
+    {
+        var blocks = new List<DxfBlock> { Blk("B1", null, Ins("ABSENT", 1000)) };
+        for (int i = 2; i <= 6; i++) blocks.Add(Blk("B" + i, null, Ins("B" + (i - 1), 1000)));
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var plan = PlanModel(Model(blocks, Ins("B6", 1000)));
+        sw.Stop();
+        plan.IsRefused.Should().BeTrue();
+        sw.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2));
+    }
+
+    [Fact]
+    public void M1_ignored_counts_are_exact_in_nested_blocks_and_for_absent_blocks()
+    {
+        var c = Blk("C", new Dictionary<string, int> { ["SPLINE"] = 1 }, new DxfLine(new DxfPoint(0, 0), new DxfPoint(1, 0)));
+        var b = Blk("B", null, Ins("C"), Ins("MISSING"));
+        var plan = PlanModel(Model(new[] { c, b }, Ins("B", 10)));
+        plan.IsRefused.Should().BeFalse(string.Join(";", plan.Refusals));
+        Shapes(plan).Should().HaveCount(10);
+        plan.IgnoredCounts.Should().BeEquivalentTo(new Dictionary<string, string> { ["SPLINE"] = "10", ["INSERT"] = "10" });
+    }
+
+    [Fact]
+    public void M1_two_levels_of_three_cells_count_nine_ignored_hatches()
+    {
+        var a = Blk("A", new Dictionary<string, int> { ["HATCH"] = 1 }, new DxfLine(new DxfPoint(0, 0), new DxfPoint(1, 0)));
+        var mid = Blk("MID", null, Ins("A", 3));
+        var plan = PlanModel(Model(new[] { a, mid }, Ins("MID", 3)));
+        plan.IsRefused.Should().BeFalse(string.Join(";", plan.Refusals));
+        plan.IgnoredCounts.Should().BeEquivalentTo(new Dictionary<string, string> { ["HATCH"] = "9" });
+    }
+
+    [Fact]
+    public void X8_block_section_mutations_never_throw_and_plan_stays_bounded()
+    {
+        var rnd = new Random(7);
+        string[] names = { "A", "B", "a", "", "B\u0000", new string('x', 500), "0" };
+        int[] counts = { -5, 0, 1, 2, 1000, 1001, int.MaxValue, int.MinValue };
+        double[] spacings = { 0, -1, 1e9, double.MaxValue / 4, 1e-300 };
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 2000; i++)
+        {
+            var blocks = new List<DxfBlock>();
+            foreach (var n in new[] { "A", "B" })
+            {
+                var ents = new List<DxfEntity>();
+                for (int k = rnd.Next(3); k >= 0; k--)
+                    ents.Add(new DxfInsert(names[rnd.Next(names.Length)], new DxfPoint(rnd.Next(-5, 5), 0), spacings[rnd.Next(spacings.Length)], spacings[rnd.Next(spacings.Length)], rnd.Next(720),
+                        counts[rnd.Next(counts.Length)], counts[rnd.Next(counts.Length)], spacings[rnd.Next(spacings.Length)], spacings[rnd.Next(spacings.Length)], Array.Empty<DxfText>()));
+                if (rnd.Next(2) == 0) ents.Add(new DxfLine(new DxfPoint(0, 0), new DxfPoint(1, 1)));
+                blocks.Add(Blk(n, rnd.Next(2) == 0 ? new Dictionary<string, int> { ["SPLINE"] = 1 } : null, ents.ToArray()));
+            }
+            var m = Model(blocks, Ins("A", counts[rnd.Next(counts.Length)]), Ins("B", 1, counts[rnd.Next(counts.Length)]));
+            var plan = PlanModel(m);
+            if (plan.IsRefused) plan.Added.Should().BeEmpty();
+            else Shapes(plan).Should().OnlyContain(s => s.Points.All(p => double.IsFinite(p.X) && double.IsFinite(p.Y)));
+        }
+        sw.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(30));
+    }
 }

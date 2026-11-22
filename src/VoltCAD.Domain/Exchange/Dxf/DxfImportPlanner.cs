@@ -180,7 +180,7 @@ public static class DxfImportPlanner
         }
 
         // ----- développement (unités DXF, repère Y vers le haut) -----
-        Walk(model, model.Entities, Aff.Identity, null, 1, ctx);
+        Walk(model, model.Entities, Aff.Identity, null, ctx);
         long colorIgnored = 0;
 
         // ----- calques -----
@@ -422,16 +422,16 @@ public static class DxfImportPlanner
 
     // ---------- développement ----------
 
-    private static void AddIgnored(Ctx ctx, IReadOnlyDictionary<string, int> counts, long mult)
+    private static void AddIgnored(Ctx ctx, IReadOnlyDictionary<string, int> counts)
     {
-        foreach (var (k, v) in counts) AddIgnored(ctx, k, v * mult);
+        foreach (var (k, v) in counts) AddIgnored(ctx, k, v);
     }
 
     private static void AddIgnored(Ctx ctx, string key, long n) => ctx.Ignored[key] = Math.Min(int.MaxValue, ctx.Ignored.GetValueOrDefault(key) + n);
 
-    private static void Walk(DxfModel model, IReadOnlyList<DxfEntity> entities, Aff m, Style? parent, long mult, Ctx ctx)
+    private static void Walk(DxfModel model, IReadOnlyList<DxfEntity> entities, Aff m, Style? parent, Ctx ctx)
     {
-        if (parent == null) AddIgnored(ctx, model.Ignored, 1);
+        if (parent == null) AddIgnored(ctx, model.Ignored);
         foreach (var e in entities)
         {
             var st = Resolve(e, parent);
@@ -505,7 +505,7 @@ public static class DxfImportPlanner
                         for (int i = 0; i <= n; i++)
                         {
                             double t = el.StartRad + (sweep * i / n), ct = Math.Cos(t), stt = Math.Sin(t);
-                            var p = m.Apply(el.C.X + (ct * el.Major.X) + (stt * minx), el.C.Y + (ct * el.Major.Y) + (stt * miny));
+                            var p = mo.Apply(el.C.X + (ct * el.Major.X) + (stt * minx), el.C.Y + (ct * el.Major.Y) + (stt * miny));
                             v.Add((p.X, p.Y, 0));
                         }
                         ctx.Prims.Add(new PPoly(st, v, false));
@@ -522,32 +522,30 @@ public static class DxfImportPlanner
                         {
                             if (mt.Paragraphs[i].Length == 0) continue;
                             double off = i * 1.5 * mt.Height;
-                            var p = m.Apply(mt.P.X + (off * Math.Sin(r)), mt.P.Y - (off * Math.Cos(r)));
-                            ctx.Prims.Add(MakeText(st, m, p.X, p.Y, mt.RotationDeg, mt.Height, anchor, mt.Paragraphs[i]));
+                            var p = mo.Apply(mt.P.X + (off * Math.Sin(r)), mt.P.Y - (off * Math.Cos(r)));
+                            ctx.Prims.Add(MakeText(st, mo, p.X, p.Y, mt.RotationDeg, mt.Height, anchor, mt.Paragraphs[i]));
                         }
                         break;
                     }
                 case DxfInsert ins:
                     {
                         foreach (var at in ins.Attributes) AddText(ctx, Resolve(at, parent), at.FlipX ? Aff.Mul(m, Aff.MirrorX) : m, at);
-                        if (!model.Blocks.TryGetValue(ins.Block, out var block)) { AddIgnored(ctx, "INSERT", mult); break; }
+                        if (!model.Blocks.TryGetValue(ins.Block, out var block)) { AddIgnored(ctx, "INSERT", 1); break; }
                         long cols = Math.Max(1, ins.Columns), rows = Math.Max(1, ins.Rows);
                         long cells = cols * rows;
-                        AddIgnored(ctx, block.Ignored, Math.Min(cells * mult, int.MaxValue));
                         for (int j = 0; j < rows; j++)
                             for (int i = 0; i < cols; i++)
                             {
                                 var cell = Aff.Mul(mo, Aff.Mul(Aff.Translation(ins.P.X, ins.P.Y), Aff.Mul(Aff.Rotation(ins.RotationDeg),
                                     Aff.Mul(Aff.Translation(i * ins.ColumnSpacing, j * ins.RowSpacing), Aff.Mul(Aff.Scaling(ins.ScaleX, ins.ScaleY), Aff.Translation(-block.Base.X, -block.Base.Y))))));
-                                Walk2(model, block, cell, st, Math.Min(cells * mult, int.MaxValue), ctx);
+                                AddIgnored(ctx, block.Ignored);   // une fois par instance réellement parcourue
+                                Walk(model, block.Entities, cell, st, ctx);
                             }
                         break;
                     }
             }
         }
     }
-
-    private static void Walk2(DxfModel model, DxfBlock block, Aff m, Style parent, long mult, Ctx ctx) => Walk(model, block.Entities, m, parent, mult, ctx);
 
     private static void AddText(Ctx ctx, Style st, Aff mo, DxfText t)
     {

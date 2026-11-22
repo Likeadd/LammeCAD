@@ -267,4 +267,17 @@ public class DxfReaderTests
         r.IsOk.Should().BeFalse();
         r.Error.Should().Contain("calques");
     }
+
+    [Fact]
+    public void Ellipse_and_mtext_with_a_tilted_extrusion_are_ignored_and_minus_z_is_flagged()
+    {
+        var ext = new[] { Pair(210, 1), Pair(220, 0), Pair(230, 0) };
+        var m = Ok(Simple(
+            Ent("ELLIPSE", new[] { Pair(8, "0"), Pt(10, 0, 0), Pt(11, 5, 0), Pair(40, 0.5), Pair(41, 0), Pair(42, 6.28) }.Concat(ext).ToArray()),
+            Ent("MTEXT", new[] { Pair(8, "0"), Pt(10, 0, 0), Pair(40, 2), Pair(1, "A") }.Concat(ext).ToArray()),
+            Ent("ELLIPSE", Pair(8, "0"), Pt(10, 0, 0), Pt(11, 5, 0), Pair(40, 0.5), Pair(41, 0), Pair(42, 6.28), Pair(210, 0), Pair(220, 0), Pair(230, -1)),
+            Ent("MTEXT", Pair(8, "0"), Pt(10, 0, 0), Pair(40, 2), Pair(1, "A"), Pair(210, 0), Pair(220, 0), Pair(230, -1))));
+        m.Entities.Should().HaveCount(2).And.OnlyContain(e => e.FlipX);
+        m.Ignored.Should().Contain("ELLIPSE", 1).And.Contain("MTEXT", 1);
+    }
 }

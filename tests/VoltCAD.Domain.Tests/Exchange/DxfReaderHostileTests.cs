@@ -90,7 +90,7 @@ public class DxfReaderHostileTests
     }
 
     [Fact]
-    public void X7_deep_chain_of_100000_blocks_does_not_overflow_the_stack()
+    public void X7_deep_chain_of_3000_blocks_does_not_overflow_the_stack()
     {
         var sb = new StringBuilder();
         for (int i = 1; i <= 3000; i++) sb.Append(Block("B" + i, 0, 0, Insert("0", "B" + (i + 1), 1, 0)));

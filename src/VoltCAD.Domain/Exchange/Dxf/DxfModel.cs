@@ -13,6 +13,9 @@ public static class DxfLimits
     /// <summary>Points produits après développement des blocs (borne de mémoire, majorant : renflements au pire cas).</summary>
     public const long MaxProducedPoints = 2_000_000;
 
+    /// <summary>Entités parcourues au développement (produisent ou non : blocs vides, entités ignorées, blocs absents) : borne le TEMPS, pas seulement la production.</summary>
+    public const long MaxVisits = 1_000_000;
+
     /// <summary>Types ignorés distincts retenus (au-delà : « INCONNU ») : borne la taille du compteur.</summary>
     public const int MaxIgnoredKinds = 64;
 
@@ -85,9 +88,10 @@ public static class DxfExpansion
     {
         ArgumentNullException.ThrowIfNull(model);
         var w = new Walker(model);
-        var (ents, pts, _) = w.List(model.Entities, 0);
+        var (ents, pts, _, visits) = w.List(model.Entities, 0);
         if (w.Error != null) return w.Error;
         if (ents > DxfLimits.MaxEntities) return $"plus de {DxfLimits.MaxEntities} entités à produire (développement des blocs compris) : fichier refusé en entier";
+        if (visits > DxfLimits.MaxVisits) return $"plus de {DxfLimits.MaxVisits} entités à parcourir (développement des blocs compris, blocs vides ou ignorés inclus) : fichier refusé en entier";
         if (pts > DxfLimits.MaxProducedPoints) return $"plus de {DxfLimits.MaxProducedPoints} points à produire (développement des blocs compris) : fichier refusé en entier";
         return null;
     }
@@ -97,16 +101,16 @@ public static class DxfExpansion
     private sealed class Walker
     {
         private readonly DxfModel _m;
-        private readonly Dictionary<string, (long Ents, long Pts, int Height)> _memo = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, (long Ents, long Pts, int Height, long Visits)> _memo = new(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<string> _stack = new(StringComparer.OrdinalIgnoreCase);
 
         public Walker(DxfModel m) => _m = m;
 
         public string? Error { get; private set; }
 
-        public (long Ents, long Pts, int Height) List(IReadOnlyList<DxfEntity> es, int depth)
+        public (long Ents, long Pts, int Height, long Visits) List(IReadOnlyList<DxfEntity> es, int depth)
         {
-            long ents = 0, pts = 0; int height = 0;
+            long ents = 0, pts = 0, visits = 0; int height = 0;
             foreach (var e in es)
             {
                 if (Error != null) break;
@@ -133,17 +137,17 @@ public static class DxfExpansion
                             if (!_m.Blocks.ContainsKey(ins.Block)) break;
                             var b = Block(ins.Block, depth + 1);
                             if (Error != null) break;
-                            ents = Sat(ents + (cells * b.Ents)); pts = Sat(pts + (cells * b.Pts));
+                            ents = Sat(ents + (cells * b.Ents)); pts = Sat(pts + (cells * b.Pts)); visits = Sat(visits + (cells * (1 + b.Visits)));
                             height = Math.Max(height, b.Height);
                             break;
                         }
                 }
-                ents = Sat(ents); pts = Sat(pts);
+                ents = Sat(ents); pts = Sat(pts); visits = Sat(visits + 1);
             }
-            return (ents, pts, height);
+            return (ents, pts, height, visits);
         }
 
-        private (long Ents, long Pts, int Height) Block(string name, int depth)
+        private (long Ents, long Pts, int Height, long Visits) Block(string name, int depth)
         {
             if (_stack.Contains(name)) { Error = $"référence circulaire du bloc « {Short(name)} » : fichier refusé"; return default; }
             if (_memo.TryGetValue(name, out var hit))
@@ -153,9 +157,9 @@ public static class DxfExpansion
             }
             if (depth > DxfLimits.MaxBlockDepth) { Error = TooDeep(); return default; }
             _stack.Add(name);
-            var (e, p, h) = List(_m.Blocks[name].Entities, depth);
+            var (e, p, h, v) = List(_m.Blocks[name].Entities, depth);
             _stack.Remove(name);
-            var r = (e, p, h + 1);
+            var r = (e, p, h + 1, v);
             if (Error == null) _memo[name] = r;
             return r;
         }

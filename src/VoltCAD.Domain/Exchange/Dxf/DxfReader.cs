@@ -412,8 +412,9 @@ public static class DxfReader
                     }
                 Advance();
             }
-            if (c.Paper) { Ignore(ignored, "ELLIPSE"); return; }
-            Add(into, new DxfEllipse(new DxfPoint(x, y), new DxfPoint(mx, my), ratio, p0, p1) { Layer = c.Layer, Color = c.Color, TrueColor = c.True, LineType = c.LineType, Weight = c.Weight });
+            int ext = c.Extrusion();
+            if (c.Paper || ext == 2) { Ignore(ignored, "ELLIPSE"); return; }
+            Add(into, new DxfEllipse(new DxfPoint(x, y), new DxfPoint(mx, my), ratio, p0, p1) { Layer = c.Layer, Color = c.Color, TrueColor = c.True, LineType = c.LineType, Weight = c.Weight, FlipX = ext == 1 });
         }
 
         private void ReadLwPolyline(List<DxfEntity> into, Dictionary<string, int> ignored)
@@ -523,10 +524,11 @@ public static class DxfReader
                     }
                 Advance();
             }
-            if (c.Paper) { Ignore(ignored, "MTEXT"); return; }
+            int ext = c.Extrusion();
+            if (c.Paper || ext == 2) { Ignore(ignored, "MTEXT"); return; }
             if (dir && (dx != 0 || dy != 0)) rot = Math.Atan2(dy, dx) * 180 / Math.PI;
             var paragraphs = DxfStrings.MText(raw.ToString());
-            Add(into, new DxfMText(new DxfPoint(x, y), paragraphs, h, rot, att) { Layer = c.Layer, Color = c.Color, TrueColor = c.True, LineType = c.LineType, Weight = c.Weight });
+            Add(into, new DxfMText(new DxfPoint(x, y), paragraphs, h, rot, att) { Layer = c.Layer, Color = c.Color, TrueColor = c.True, LineType = c.LineType, Weight = c.Weight, FlipX = ext == 1 });
         }
 
         private void ReadInsert(List<DxfEntity> into, Dictionary<string, int> ignored)
