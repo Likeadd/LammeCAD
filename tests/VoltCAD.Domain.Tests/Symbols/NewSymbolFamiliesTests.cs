@@ -198,4 +198,18 @@ public class NewSymbolFamiliesTests
         p2.Should().NotBeNull();
         (p1!.Id == p2!.Id).Should().Be(sameBySeriesLink);
     }
+
+    [Fact]
+    public void Revue_M3_estop_and_capacitor_do_not_duplicate_the_geometry_of_an_existing_symbol()
+    {
+        var all = Directory.GetFiles(Path.Combine(Root(), "assets", "symbols"), "*.json", SearchOption.AllDirectories)
+            .SelectMany(f => SymbolJson.ParseLibrary(File.ReadAllText(f)).Symbols).ToDictionary(s => s.Key, StringComparer.Ordinal);
+        static bool SameGeometry(SymbolDefinition a, SymbolDefinition b) =>
+            a.Primitives.SequenceEqual(b.Primitives) && a.ConnectionPoints.Select(p => p.Position).SequenceEqual(b.ConnectionPoints.Select(p => p.Position));
+        var estop = all["iec.safe.estop_2nc"];
+        foreach (var other in all.Values.Where(s => s.Key != estop.Key)) SameGeometry(estop, other).Should().BeFalse($"estop_2nc = {other.Key}");
+        estop.Primitives.Should().Contain(p => p.Kind == PrimitiveKind.Circle && p.Filled, "tête coup de poing");
+        estop.Primitives.Count(p => p.Kind == PrimitiveKind.Line && p.Points[0].Y == 0 && p.Points[1].Y == 0).Should().BeGreaterThan(3, "liaison mécanique en tirets");
+        SameGeometry(all["ansi.elec.capacitor"], all["ansi.pwr.capacitor_1p"]).Should().BeFalse();
+    }
 }

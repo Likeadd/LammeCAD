@@ -27,6 +27,9 @@ public sealed record SynopticOptions(double Width = 420, double Height = 297)
 public static class SynopticGenerator
 {
     public const string Layer = "gen.syn";
+
+    /// <summary>Plafond de pages générées en une transaction : au-delà, refus avec message (aucune page).</summary>
+    public const int MaxPages = 500;
     public const double BoxWidth = 60, BoxHeight = 30, HGap = 15, LevelGap = 35;
     public const string BannerText = "Calculs d'aide à la conception, à valider par une personne compétente";
 
@@ -78,10 +81,37 @@ public static class SynopticGenerator
                 .ThenBy(x => x.Tag, Comparer<string>.Create(PowerBalance.CompareNatural)).ThenBy(x => x.Id.Value).ToList());
         List<Board> KidsOf(Board x) => kids.GetValueOrDefault(x.Id) ?? new List<Board>();
 
+        // Feuilles et hauteur de chaque sous-arbre : post-ordre ITÉRATIF (pile explicite) — une chaîne de 20 000 tableaux ne doit pas épuiser la pile.
         var leavesMemo = new Dictionary<EntityId, int>();
         var heightMemo = new Dictionary<EntityId, int>();
-        int Leaves(Board x) => leavesMemo.TryGetValue(x.Id, out var v) ? v : leavesMemo[x.Id] = KidsOf(x).Count == 0 ? 1 : KidsOf(x).Sum(Leaves);
-        int Height(Board x) => heightMemo.TryGetValue(x.Id, out var v) ? v : heightMemo[x.Id] = 1 + KidsOf(x).Select(Height).DefaultIfEmpty(0).Max();
+        {
+            var stack = new Stack<(Board B, int I)>();
+            var onStack = new HashSet<EntityId>();
+            foreach (var root in model.Boards)
+            {
+                if (leavesMemo.ContainsKey(root.Id) || !onStack.Add(root.Id)) continue;
+                stack.Push((root, 0));
+                while (stack.Count > 0)
+                {
+                    var (bd, i) = stack.Pop();
+                    var ks = KidsOf(bd);
+                    if (i < ks.Count)
+                    {
+                        stack.Push((bd, i + 1));
+                        var k = ks[i];
+                        if (!leavesMemo.ContainsKey(k.Id) && onStack.Add(k.Id)) stack.Push((k, 0));   // arête de boucle : traitée comme feuille
+                    }
+                    else
+                    {
+                        leavesMemo[bd.Id] = ks.Count == 0 ? 1 : ks.Sum(k => leavesMemo.GetValueOrDefault(k.Id, 1));
+                        heightMemo[bd.Id] = 1 + ks.Select(k => heightMemo.GetValueOrDefault(k.Id, 0)).DefaultIfEmpty(0).Max();
+                        onStack.Remove(bd.Id);
+                    }
+                }
+            }
+        }
+        int Leaves(Board x) => leavesMemo.GetValueOrDefault(x.Id, 1);
+        int Height(Board x) => heightMemo.GetValueOrDefault(x.Id, 1);
 
         int leafCap = (int)Math.Max(1, Math.Floor((o.Width - (2 * FolioFrame.InnerMargin)) / StepX));
         int depthCap = (int)Math.Max(2, Math.Floor((o.Height - FolioFrame.InnerMargin - 45) / StepY));
@@ -120,7 +150,11 @@ public static class SynopticGenerator
                 ? Leaves(blk.Children[0]) <= rem && Height(blk.Children[0]) <= depthCap
                 : blk.Children.Sum(Leaves) <= rem && 1 + blk.Children.Max(Height) <= depthCap;
             var page = pages.Count > 0 && blk.SourcePage < pages.Count && blockFits(leafCap - pages[^1].Used) ? pages[^1] : null;
-            if (page == null) { page = new Page(); pages.Add(page); }
+            if (page == null)
+            {
+                if (pages.Count >= MaxPages) throw new SynopticLimitException($"plus de {MaxPages} pages de synoptique : projet trop grand pour un synoptique unique, aucune page générée");
+                page = new Page(); pages.Add(page);
+            }
             int budget = leafCap - page.Used;
             Item top;
             if (blk.Parent == null) top = Place(blk.Children[0], depthCap, budget);
@@ -190,7 +224,7 @@ public static class SynopticGenerator
                     b.Text(f, s, "t2", x + 2, y + 15, Cut($"{PowerBalance.F(bd.Voltage)} V — {(bd.PhaseCount == 3 ? "Tri" : "Mono")} — {SingleLineGenerator.EarthingText(bd.Earthing)}", 40), 2.5);
                     var amps = new List<string>();
                     if (bd.RatedCurrent > 0) amps.Add($"In {PowerBalance.F(bd.RatedCurrent)} A");
-                    amps.Add($"Ib {PowerBalance.F(bp?.DesignCurrent ?? 0)} A");
+                    amps.Add(bp == null ? "Ib —" : $"Ib {PowerBalance.F(bp.DesignCurrent)} A");
                     b.Text(f, s, "t3", x + 2, y + 20, Cut(string.Join(" — ", amps), 40), 2.5);
                     var subject = report.Issues.Where(i => i.Subject == bd.Id).Select(i => i.Kind).ToHashSet();
                     b.Text(f, s, "t4", x + 2, y + 25, Cut(string.Join(", ", issueOrder.Where(p => subject.Contains(p.Item1)).Select(p => p.Item2)), 40), 2.2);
@@ -229,3 +263,6 @@ public static class SynopticGenerator
         return b.Diff(all);
     }
 }
+
+/// <summary>Synoptique refusé parce qu'il dépasse une borne (<see cref="SynopticGenerator.MaxPages"/>) : le message est destiné à l'utilisateur.</summary>
+public sealed class SynopticLimitException(string message) : Exception(message);

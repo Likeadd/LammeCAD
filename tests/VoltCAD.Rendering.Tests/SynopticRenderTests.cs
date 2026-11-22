@@ -76,6 +76,6 @@ public class SynopticRenderTests
         foreach (var (x, y) in new[] { (52.5, 45.0), (15.0, 110.0), (90.0, 110.0), (15.0, 175.0) })
             Ink(x, y, x + 60, y + 30).Should().BeGreaterThan(150, $"cadre en ({x}, {y})");
         Ink(40, 76, 125, 110).Should().BeGreaterThan(60, "liaisons TGBT → TD1 / TD2 étiquetées");
-        Ink(300, 40, 420, 270).Should().Be(0, "rien à droite : l'arbre tient dans ses trois colonnes");
+        Ink(300, 40, 403, 252).Should().Be(0, "rien à droite (hors cadre du folio et cartouche) : l'arbre tient dans ses trois colonnes");
     }
 }

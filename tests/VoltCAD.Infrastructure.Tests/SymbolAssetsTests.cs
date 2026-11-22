@@ -37,10 +37,7 @@ public class SymbolAssetsTests
         using var t = new TempDir();
         var vlib = t.File("assets.vlib");
 
-        // D'autres agents écrivent encore dans assets/ : on réessaie une fois si un fichier est incomplet.
-        int count;
-        try { count = LibraryBuilder.Build(assets, vlib); }
-        catch (LibraryValidationException) { Thread.Sleep(3000); count = LibraryBuilder.Build(assets, vlib); }
+        int count = LibraryBuilder.Build(assets, vlib);
 
         var cat = new SqliteSymbolCatalog(vlib);
         cat.Count.Should().Be(count);

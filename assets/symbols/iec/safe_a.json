@@ -142,7 +142,7 @@
     {
       "key": "iec.safe.estop_2nc", "name": "Arrêt d'urgence à 2 contacts NF", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "S", "role": "generic", "keywords": ["arrêt d'urgence", "coup de poing", "NF", "sécurité"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD : tête coup de poing, liaison mécanique en tirets ; marque d'ouverture positive non représentée, à valider",
       "primitives": [
         { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
         { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
@@ -151,7 +151,15 @@
         { "kind": "line", "pts": [[5, -10], [5, -5]] },
         { "kind": "line", "pts": [[5, 5], [5, 10]] },
         { "kind": "line", "pts": [[5, 5], [9, -6]] },
-        { "kind": "line", "pts": [[5, -5], [9.5, -5]] }
+        { "kind": "line", "pts": [[5, -5], [9.5, -5]] },
+        { "kind": "line", "pts": [[-3, 0], [-1.5, 0]] },
+        { "kind": "line", "pts": [[-0.5, 0], [1, 0]] },
+        { "kind": "line", "pts": [[2, 0], [3.5, 0]] },
+        { "kind": "line", "pts": [[4.5, 0], [6, 0]] },
+        { "kind": "line", "pts": [[7, 0], [8.5, 0]] },
+        { "kind": "line", "pts": [[9.5, 0], [11, 0]] },
+        { "kind": "line", "pts": [[11, 0], [13, 0]] },
+        { "kind": "circle", "pts": [[16, 0]], "r": 3, "filled": true }
       ],
       "connectionPoints": [
         { "id": "11", "position": [-5, -10], "type": "control", "label": "11" },

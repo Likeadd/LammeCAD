@@ -205,6 +205,10 @@ public sealed class PowerService
         {
             plan = SynopticGenerator.Plan(_doc.Entities.ToList(), options);
         }
+        catch (SynopticLimitException ex)
+        {
+            return new SingleLineOutcome(false, 0, $"Synoptique non généré : {ex.Message}.");
+        }
         catch (ArgumentException ex)
         {
             return new SingleLineOutcome(false, 0, $"Synoptique non généré : {ex.Message} (format minimal {SynopticOptions.MinWidth} × {SynopticOptions.MinHeight} mm).");

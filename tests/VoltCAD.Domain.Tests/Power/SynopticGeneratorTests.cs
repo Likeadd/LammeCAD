@@ -239,4 +239,37 @@ public class SynopticGeneratorTests
         FluentActions.Invoking(() => SynopticGenerator.Plan(es, new SynopticOptions(double.NaN, 210))).Should().Throw<ArgumentException>();
         SynopticGenerator.Plan(es, new SynopticOptions(297, 210)).Added.OfType<Folio>().Should().NotBeEmpty();
     }
+
+    private static List<Entity> Chain(int n)
+    {
+        var es = new List<Entity>();
+        Circuit? prev = null;
+        for (int i = 0; i < n; i++)
+        {
+            var b = B($"R{i}");
+            if (prev != null) b = b with { SupplyCircuit = prev.Id };
+            prev = Feeder(b, "Q", ProtectionKind.CircuitBreaker, "C", 16, 2.5, 5);
+            es.Add(b);
+            es.Add(prev);
+        }
+        return es;
+    }
+
+    [Fact]
+    public void Revue_M2_a_chain_of_2000_boards_is_refused_cleanly_without_overflowing_the_stack()
+    {
+        var act = () => SynopticGenerator.Plan(Chain(2000));
+        act.Should().Throw<SynopticLimitException>().Which.Message.Should().Contain(SynopticGenerator.MaxPages.ToString());
+        var ok = SynopticGenerator.Plan(Chain(60));
+        ok.Added.OfType<Folio>().Should().HaveCountGreaterThan(20, "pages chaînées");
+    }
+
+    [Fact]
+    public void Revue_m4_page_count_is_capped_and_refusal_leaves_nothing()
+    {
+        var (es, _) = Comb(4);
+        SynopticGenerator.Plan(es).Added.OfType<Folio>().Should().HaveCount(1);
+        var act = () => SynopticGenerator.Plan(Chain(1200));
+        act.Should().Throw<SynopticLimitException>();
+    }
 }

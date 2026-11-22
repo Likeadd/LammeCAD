@@ -35,11 +35,11 @@
     {
       "key": "ansi.elec.capacitor", "name": "Condensateur (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "capacité", "ANSI", "composant"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD : armature courbe (armature extérieure), distincte du condensateur à plaques droites ansi.pwr.capacitor_1p",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -2]] },
         { "kind": "line", "pts": [[-5, -2], [5, -2]] },
-        { "kind": "line", "pts": [[-5, 2], [5, 2]] },
+        { "kind": "arc", "pts": [[0, -6]], "r": 8, "start": 51.3, "sweep": 77.4 },
         { "kind": "line", "pts": [[0, 2], [0, 10]] }
       ],
       "connectionPoints": [
