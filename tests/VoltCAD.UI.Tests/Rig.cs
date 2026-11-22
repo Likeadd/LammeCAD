@@ -59,6 +59,8 @@ public sealed class FakeUi : IUiServices
     public int ImportWindows { get; private set; }
     public VoltCAD.Domain.Exchange.ExchangeKind? ImportKind { get; private set; }
     public void ShowImportWindow(MainViewModel vm, VoltCAD.Domain.Exchange.ExchangeKind? kind) { ImportWindows++; ImportKind = kind; }
+    public List<string> DxfImportWindows { get; } = new();
+    public void ShowDxfImportWindow(MainViewModel vm, string path) => DxfImportWindows.Add(path);
     public List<ExportMode> ExportWindows { get; } = new();
     public void ShowExportWindow(MainViewModel vm, ExportMode mode) => ExportWindows.Add(mode);
     public List<bool> PageSetupWindows { get; } = new();

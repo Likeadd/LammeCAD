@@ -6,7 +6,9 @@
 - L'import se fait en deux temps : aperçu exact des messages et des actions, puis application.
 - Politique « tout ou rien » : l'import est appliqué entièrement ou pas du tout.
 - L'application forme une seule étape d'annulation.
-- Non disponibles : import DXF, PDF ou image ; suppression par import ; effacement d'un champ par import.
+- **Importer un dessin DXF** (`file.import.dxf`, partiel) : DXF ASCII seulement (toutes versions). Le dessin devient de la géométrie inerte (lignes, polylignes, cercles, arcs, ellipses, textes, blocs développés) sur des calques VoltCAD, dans un nouveau folio ou un folio existant, ajusté à la feuille ou à l'échelle choisie ; jamais de fil, de symbole ni de composant. L'aperçu donne les compteurs, les unités détectées et les éléments ignorés par type (SPLINE, HATCH, SOLID, cotes, espace papier). Un fichier hors des bornes de sécurité (taille, nombre d'entités, imbrication de blocs) est refusé en entier. Une seule étape d'annulation.
+- **Importer un format de dessin binaire propriétaire** (`file.import.binary-drawing`, à faire) : non pris en charge, format sous licence non publiquement documenté. Contournement : convertir le fichier en DXF ASCII avec un outil tiers dont vous détenez la licence, puis utiliser « Importer un dessin DXF ».
+- Non disponibles : import PDF ou image ; DXF binaire ; suppression par import ; effacement d'un champ par import.
 
 ## Export
 

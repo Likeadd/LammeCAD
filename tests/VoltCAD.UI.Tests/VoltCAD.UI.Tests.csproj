@@ -19,5 +19,5 @@
     <ProjectReference Include="..\..\src\VoltCAD.Rendering\VoltCAD.Rendering.csproj" />
   </ItemGroup>
   <ItemGroup><Compile Include="../_shared/RealSymbols.cs" Link="RealSymbols.cs" /><Compile Include="../_shared/ElectricalScene.cs" Link="ElectricalScene.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="../_shared/LayoutKit.cs" Link="LayoutKit.cs" /><Compile Include="../_shared/VerificationFixtures.cs" Link="VerificationFixtures.cs" /><Compile Include="../_shared/RevisionFixtures.cs" Link="RevisionFixtures.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../_shared/LayoutKit.cs" Link="LayoutKit.cs" /><Compile Include="../_shared/DxfKit.cs" Link="DxfKit.cs" /><Compile Include="../_shared/VerificationFixtures.cs" Link="VerificationFixtures.cs" /><Compile Include="../_shared/RevisionFixtures.cs" Link="RevisionFixtures.cs" /></ItemGroup>
 </Project>

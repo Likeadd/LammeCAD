@@ -1657,6 +1657,7 @@ Remove them?</value></data>
   <data name="p14.l4e.col.locked" xml:space="preserve"><value>Locked</value></data>
   <data name="p14.l4e.col.color" xml:space="preserve"><value>Color</value></data>
   <data name="p14.l4e.col.count" xml:space="preserve"><value>Items</value></data>
+  <data name="p15.l5c.tx.import" xml:space="preserve"><value>Import DXF “{0}”</value></data>
   <data name="cmd.catalog.import.table" xml:space="preserve"><value>Import catalogue (CSV, Excel)…</value></data>
   <data name="cmd.catalog.versions" xml:space="preserve"><value>Catalogue versions…</value></data>
   <data name="cmd.catalog.rollback" xml:space="preserve"><value>Roll back catalogue…</value></data>
@@ -1717,4 +1718,35 @@ Remove them?</value></data>
   <data name="p15.l5b.rollback.prompt" xml:space="preserve"><value>Number of the version to restore:</value></data>
   <data name="p15.l5b.versions.count" xml:space="preserve"><value>{0} catalogue version(s) kept.</value></data>
   <data name="p15.l5b.versions.none" xml:space="preserve"><value>No version recorded: the first catalogue write will create one.</value></data>
+  <data name="cmd.file.import.dxf" xml:space="preserve"><value>Import DXF drawing…</value></data>
+  <data name="p15.l5c.filter" xml:space="preserve"><value>DXF ASCII drawing (*.dxf)|*.dxf</value></data>
+  <data name="p15.l5c.pick" xml:space="preserve"><value>Import a DXF drawing</value></data>
+  <data name="p15.l5c.log" xml:space="preserve"><value>DXF import “{0}”: {1} shape(s), {2} text(s), {3} layer(s) created.</value></data>
+  <data name="p15.l5c.log.ignored" xml:space="preserve"><value>Ignored items ({0}): {1}</value></data>
+  <data name="p15.l5c.log.warning" xml:space="preserve"><value>DXF import warning: {0}</value></data>
+  <data name="p15.l5c.w.title" xml:space="preserve"><value>Import a DXF drawing</value></data>
+  <data name="p15.l5c.w.file" xml:space="preserve"><value>File</value></data>
+  <data name="p15.l5c.w.browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="p15.l5c.w.folio" xml:space="preserve"><value>Target sheet</value></data>
+  <data name="p15.l5c.w.newfolio" xml:space="preserve"><value>New sheet</value></data>
+  <data name="p15.l5c.w.placement" xml:space="preserve"><value>Placement</value></data>
+  <data name="p15.l5c.w.fit" xml:space="preserve"><value>Fit to sheet</value></data>
+  <data name="p15.l5c.w.scale" xml:space="preserve"><value>Scale and origin</value></data>
+  <data name="p15.l5c.w.scalex" xml:space="preserve"><value>Scale (× units)</value></data>
+  <data name="p15.l5c.w.origin" xml:space="preserve"><value>Origin X / Y (mm)</value></data>
+  <data name="p15.l5c.w.unitless" xml:space="preserve"><value>Unit without $INSUNITS (mm)</value></data>
+  <data name="p15.l5c.w.layers" xml:space="preserve"><value>Layers</value></data>
+  <data name="p15.l5c.w.keep" xml:space="preserve"><value>Keep</value></data>
+  <data name="p15.l5c.w.prefix" xml:space="preserve"><value>Prefix</value></data>
+  <data name="p15.l5c.w.single" xml:space="preserve"><value>Single layer</value></data>
+  <data name="p15.l5c.w.prefixtext" xml:space="preserve"><value>Prefix or layer</value></data>
+  <data name="p15.l5c.w.import" xml:space="preserve"><value>Import</value></data>
+  <data name="p15.l5c.w.close" xml:space="preserve"><value>Close</value></data>
+  <data name="p15.l5c.w.summary" xml:space="preserve"><value>{0} shape(s), {1} text(s), {2} new layer(s); 1 DXF unit = {3} mm.</value></data>
+  <data name="p15.l5c.w.ignored" xml:space="preserve"><value>Ignored: {0}</value></data>
+  <data name="p15.l5c.w.warnings" xml:space="preserve"><value>Warnings:</value></data>
+  <data name="p15.l5c.w.refused" xml:space="preserve"><value>Import refused:</value></data>
+  <data name="p15.l5c.w.stale" xml:space="preserve"><value>The document changed since the preview: the preview was recomputed. Nothing was imported.</value></data>
+  <data name="p15.l5c.w.done" xml:space="preserve"><value>Drawing imported (undoable in a single step).</value></data>
+  <data name="p15.l5c.w.badnumber" xml:space="preserve"><value>Unreadable number in the options.</value></data>
 </root>

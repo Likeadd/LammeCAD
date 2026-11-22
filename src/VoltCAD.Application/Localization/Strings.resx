@@ -1657,6 +1657,7 @@ Les retirer ?</value></data>
   <data name="p14.l4e.col.locked" xml:space="preserve"><value>Verrouillé</value></data>
   <data name="p14.l4e.col.color" xml:space="preserve"><value>Couleur</value></data>
   <data name="p14.l4e.col.count" xml:space="preserve"><value>Entités</value></data>
+  <data name="p15.l5c.tx.import" xml:space="preserve"><value>Importer le DXF « {0} »</value></data>
   <data name="cmd.catalog.import.table" xml:space="preserve"><value>Importer un catalogue (CSV, Excel)…</value></data>
   <data name="cmd.catalog.versions" xml:space="preserve"><value>Versions du catalogue…</value></data>
   <data name="cmd.catalog.rollback" xml:space="preserve"><value>Revenir à une version du catalogue…</value></data>
@@ -1717,4 +1718,35 @@ Les retirer ?</value></data>
   <data name="p15.l5b.rollback.prompt" xml:space="preserve"><value>Numéro de la version à rétablir :</value></data>
   <data name="p15.l5b.versions.count" xml:space="preserve"><value>{0} version(s) conservée(s) du catalogue.</value></data>
   <data name="p15.l5b.versions.none" xml:space="preserve"><value>Aucune version enregistrée : la première écriture du catalogue en créera une.</value></data>
+  <data name="cmd.file.import.dxf" xml:space="preserve"><value>Importer un dessin DXF…</value></data>
+  <data name="p15.l5c.filter" xml:space="preserve"><value>Dessin DXF ASCII (*.dxf)|*.dxf</value></data>
+  <data name="p15.l5c.pick" xml:space="preserve"><value>Importer un dessin DXF</value></data>
+  <data name="p15.l5c.log" xml:space="preserve"><value>Import DXF « {0} » : {1} forme(s), {2} texte(s), {3} calque(s) créé(s).</value></data>
+  <data name="p15.l5c.log.ignored" xml:space="preserve"><value>Éléments ignorés ({0}) : {1}</value></data>
+  <data name="p15.l5c.log.warning" xml:space="preserve"><value>Avertissement d'import DXF : {0}</value></data>
+  <data name="p15.l5c.w.title" xml:space="preserve"><value>Importer un dessin DXF</value></data>
+  <data name="p15.l5c.w.file" xml:space="preserve"><value>Fichier</value></data>
+  <data name="p15.l5c.w.browse" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="p15.l5c.w.folio" xml:space="preserve"><value>Folio cible</value></data>
+  <data name="p15.l5c.w.newfolio" xml:space="preserve"><value>Nouveau folio</value></data>
+  <data name="p15.l5c.w.placement" xml:space="preserve"><value>Placement</value></data>
+  <data name="p15.l5c.w.fit" xml:space="preserve"><value>Ajuster à la feuille</value></data>
+  <data name="p15.l5c.w.scale" xml:space="preserve"><value>Échelle et origine</value></data>
+  <data name="p15.l5c.w.scalex" xml:space="preserve"><value>Échelle (× unités)</value></data>
+  <data name="p15.l5c.w.origin" xml:space="preserve"><value>Origine X / Y (mm)</value></data>
+  <data name="p15.l5c.w.unitless" xml:space="preserve"><value>Unité sans $INSUNITS (mm)</value></data>
+  <data name="p15.l5c.w.layers" xml:space="preserve"><value>Calques</value></data>
+  <data name="p15.l5c.w.keep" xml:space="preserve"><value>Conserver</value></data>
+  <data name="p15.l5c.w.prefix" xml:space="preserve"><value>Préfixer</value></data>
+  <data name="p15.l5c.w.single" xml:space="preserve"><value>Un seul calque</value></data>
+  <data name="p15.l5c.w.prefixtext" xml:space="preserve"><value>Préfixe ou calque</value></data>
+  <data name="p15.l5c.w.import" xml:space="preserve"><value>Importer</value></data>
+  <data name="p15.l5c.w.close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="p15.l5c.w.summary" xml:space="preserve"><value>{0} forme(s), {1} texte(s), {2} calque(s) nouveau(x) ; 1 unité DXF = {3} mm.</value></data>
+  <data name="p15.l5c.w.ignored" xml:space="preserve"><value>Ignorés : {0}</value></data>
+  <data name="p15.l5c.w.warnings" xml:space="preserve"><value>Avertissements :</value></data>
+  <data name="p15.l5c.w.refused" xml:space="preserve"><value>Import refusé :</value></data>
+  <data name="p15.l5c.w.stale" xml:space="preserve"><value>Le document a changé depuis l'aperçu : l'aperçu est recalculé. Rien n'a été importé.</value></data>
+  <data name="p15.l5c.w.done" xml:space="preserve"><value>Dessin importé (annulable en une seule étape).</value></data>
+  <data name="p15.l5c.w.badnumber" xml:space="preserve"><value>Nombre illisible dans les options.</value></data>
 </root>

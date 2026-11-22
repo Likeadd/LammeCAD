@@ -46,6 +46,8 @@ public interface IUiServices
     void ShowPluginWindow(MainViewModel vm);
     /// <summary>Fenêtre d'import de listes (aperçu, correspondance des colonnes, application) ; <paramref name="kind"/> : nature présélectionnée.</summary>
     void ShowImportWindow(MainViewModel vm, VoltCAD.Domain.Exchange.ExchangeKind? kind);
+    /// <summary>Fenêtre d'import d'un dessin DXF (aperçu Skia, options, compteurs) sur le fichier choisi.</summary>
+    void ShowDxfImportWindow(MainViewModel vm, string path);
     /// <summary>Fenêtre d'export (listes, PDF ou DXF) : formats, sélection de folios, dossier, remplacement.</summary>
     void ShowExportWindow(MainViewModel vm, ExportMode mode);
     /// <summary>Mise en page d'impression et formulaire du cartouche (<paramref name="titleBlock"/> : onglet cartouche).</summary>
@@ -120,6 +122,7 @@ public sealed class WpfUiServices : IUiServices
     public void ShowRevisionWindow(MainViewModel vm) => new RevisionWindow(vm) { Owner = Owner }.Show();
     public void ShowPluginWindow(MainViewModel vm) => new PluginWindow(vm) { Owner = Owner }.Show();
     public void ShowImportWindow(MainViewModel vm, VoltCAD.Domain.Exchange.ExchangeKind? kind) => new ImportWindow(vm, kind) { Owner = Owner }.Show();
+    public void ShowDxfImportWindow(MainViewModel vm, string path) => new DxfImportWindow(vm, path) { Owner = Owner }.Show();
     public void ShowExportWindow(MainViewModel vm, ExportMode mode) => new ExportWindow(vm, mode) { Owner = Owner }.ShowDialog();
     public void ShowPageSetupWindow(MainViewModel vm, bool titleBlock) => new PageSetupWindow(vm, titleBlock) { Owner = Owner }.ShowDialog();
     public void ShowPrintPreviewWindow(MainViewModel vm) => new PrintPreviewWindow(vm) { Owner = Owner }.Show();
