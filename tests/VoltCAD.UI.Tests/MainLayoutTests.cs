@@ -52,6 +52,7 @@ public sealed class ScreenTheoryAttribute : TheoryAttribute
 }
 
 /// <summary>Spec 12 : disposition de la fenêtre principale (barres d'outils, panneaux ancrés, historique, barre d'état) et captures hors écran (U4).</summary>
+[Collection("MainWindow")]
 public class MainLayoutTests
 {
     private static T OnSta<T>(Func<T> f)

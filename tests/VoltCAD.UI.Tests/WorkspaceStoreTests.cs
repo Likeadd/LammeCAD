@@ -172,6 +172,7 @@ public class WorkspaceStoreTests
 }
 
 /// <summary>D7 : sérialisation et restauration réelles de la disposition AvalonDock (fenêtre principale affichée hors activation).</summary>
+[Collection("MainWindow")]
 public class WorkspaceLayoutWindowTests
 {
     private static T OnSta<T>(Func<T> f)
