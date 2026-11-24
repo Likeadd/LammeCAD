@@ -202,7 +202,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void ApplyThemeChoice()
     {
         _activeMode = ThemeResolver.Resolve(_appearance.Interface.Mode, (_opt.SystemTheme ?? ThemeResolver.QuerySystem)());
-        Options.Theme = FolioThemeMapper.ToTheme(AppearanceComposer.Folio(_appearance, _activeMode));
+        Options.Theme = FolioThemeMapper.ToTheme(AppearanceComposer.FolioSafe(_appearance, _activeMode));
     }
     public bool IsModified => Doc.IsDirty || Revisions.IsDirty || _recovered;
 

@@ -10,10 +10,12 @@ namespace VoltCAD.UI;
 /// <summary>Réglages d'interface (thème…) dans <c>%APPDATA%\VoltCAD\ui.json</c>, séparés des préférences d'<see cref="AppSettings"/>.</summary>
 public sealed class UiSettings
 {
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+    // MaxDepth relevé : un objet d'apparence de version future profond ne doit pas remettre tout le fichier aux défauts (revue L6-a, m2).
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, MaxDepth = 4096 };
 
     /// <summary>Thème choisi (nul tant que rien n'est enregistré : l'ancien booléen <see cref="DarkTheme"/> est alors lu).</summary>
     [JsonPropertyName("Theme")]
+    [JsonConverter(typeof(TolerantThemeConverter))]
     public ThemeMode? ThemeChoice { get; set; }
 
     /// <summary>Ancien réglage (avant P11/L3), lu mais plus écrit.</summary>
@@ -49,6 +51,7 @@ public sealed class UiSettings
     /// <summary>Version de l'objet <c>Appearance</c> (absente : fichier antérieur à P16 ; supérieure à <see cref="AppearanceSettings.Version"/> : version future conservée telle quelle).</summary>
     [JsonPropertyName("AppearanceVersion")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(TolerantVersionConverter))]
     public int? AppearanceVersion { get; set; }
 
     /// <summary>Objet d'apparence tel qu'il est dans le fichier (conservé sans perte tant que l'utilisateur ne change rien).</summary>
@@ -78,9 +81,44 @@ public sealed class UiSettings
 
     private AppearanceSettings ReadAppearance()
     {
-        if (AppearanceVersion == AppearanceSettings.Version && AppearanceRaw is { } raw && AppearanceJson.TryRead(raw, out var read)) return read.Validated();
         var legacy = ThemeChoice ?? (DarkTheme == true ? ThemeMode.Dark : ThemeMode.Light);
+        if (AppearanceVersion == AppearanceSettings.Version && AppearanceRaw is { } raw && AppearanceJson.TryRead(raw, legacy, out var read)) return read.Validated();
         return (AppearanceSettings.Default with { Interface = AppearanceSettings.Default.Interface with { Mode = legacy } }).Validated();
+    }
+
+    /// <summary>
+    /// <c>Theme</c> : nom connu (casse libre, ni entier ni liste) ; toute autre valeur (mode d'une version future, mauvais type) = absent,
+    /// sans remettre le reste du fichier aux défauts. Une version future n'écrit dans <c>Theme</c> qu'une valeur connue des versions antérieures (ADR-0020).
+    /// </summary>
+    private sealed class TolerantThemeConverter : JsonConverter<ThemeMode?>
+    {
+        public override ThemeMode? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType != JsonTokenType.String) { reader.Skip(); return null; }
+            var text = reader.GetString();
+            return text != null && text.All(char.IsAsciiLetter) && Enum.TryParse<ThemeMode>(text, ignoreCase: true, out var m) && Enum.IsDefined(m) ? m : null;
+        }
+
+        public override void Write(Utf8JsonWriter writer, ThemeMode? value, JsonSerializerOptions options)
+        {
+            if (value is { } m) writer.WriteStringValue(m.ToString()); else writer.WriteNullValue();
+        }
+    }
+
+    /// <summary><c>AppearanceVersion</c> : entier 32 bits uniquement ; sinon absent (l'objet <c>Appearance</c> reste conservé tel quel).</summary>
+    private sealed class TolerantVersionConverter : JsonConverter<int?>
+    {
+        public override int? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType == JsonTokenType.Number && reader.TryGetInt32(out var v)) return v;
+            reader.Skip();
+            return null;
+        }
+
+        public override void Write(Utf8JsonWriter writer, int? value, JsonSerializerOptions options)
+        {
+            if (value is { } v) writer.WriteNumberValue(v); else writer.WriteNullValue();
+        }
     }
 
     /// <summary>Valeur de <c>Theme</c> lisible par les versions antérieures (qui ignorent le noir et blanc : elles retombent sur le clair).</summary>

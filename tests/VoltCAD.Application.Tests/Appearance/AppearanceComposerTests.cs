@@ -1,4 +1,6 @@
 using FluentAssertions;
+using FsCheck;
+using FsCheck.Xunit;
 using VoltCAD.Application.Appearance;
 using Xunit;
 
@@ -52,18 +54,10 @@ public class AppearanceComposerTests
         Assert.Throws<ArgumentOutOfRangeException>(() => AppearanceComposer.Folio(With(ThemeMode.System), ThemeMode.System));
     }
 
-    [Fact]
-    public void A9_composer_is_deterministic_for_random_settings()
-    {
-        var rnd = new Random(9);
-        for (int i = 0; i < 1000; i++)
-        {
-            var s = AppearanceValidationTests.Random(rnd);
-            var m = (ThemeMode)rnd.Next(0, 3);
-            AppearanceComposer.Folio(s, m).Should().Be(AppearanceComposer.Folio(s, m));
-            AppearanceComposer.Folio(s.Validated(), m).Should().Be(AppearanceComposer.Folio(s.Validated(), m));
-        }
-    }
+    [Property(MaxTest = 1000)]
+    public Property A9_composer_is_deterministic_for_random_settings() =>
+        Prop.ForAll(Arb.From(AppearanceValidationTests.GenSettings()), Arb.From(Gen.Elements(ThemeMode.Light, ThemeMode.Dark, ThemeMode.HighContrast)), (s, m) =>
+            AppearanceComposer.Folio(s, m) == AppearanceComposer.Folio(s, m) && AppearanceComposer.Folio(s.Validated(), m) == AppearanceComposer.Folio(s.Validated(), m));
 
     [Fact]
     public void Roles_get_and_with_cover_the_eight_roles()

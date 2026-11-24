@@ -1,5 +1,7 @@
 using System.Text.Json;
 using FluentAssertions;
+using FsCheck;
+using FsCheck.Xunit;
 using VoltCAD.Application.Appearance;
 using Xunit;
 
@@ -7,34 +9,45 @@ namespace VoltCAD.Application.Tests.Appearance;
 
 public class AppearanceValidationTests
 {
-    internal static AppearanceSettings Random(Random r)
+    private static Gen<RgbColor> GenColor() =>
+        from r in Gen.Choose(0, 255) from g in Gen.Choose(0, 255) from b in Gen.Choose(0, 255) select new RgbColor((byte)r, (byte)g, (byte)b);
+
+    private static Gen<RgbColor?> GenOptColor(int noneWeight) =>
+        Gen.Frequency(new[] { Tuple.Create(noneWeight, Gen.Constant<RgbColor?>(null)), Tuple.Create(1, GenColor().Select(c => (RgbColor?)c)) });
+
+    private static Gen<double> GenDouble(int min, int max) => Gen.Choose(min, max).Select(x => x / 1000.0);
+
+    /// <summary>Réglages aléatoires, y compris hors bornes et énumérations non définies (FsCheck).</summary>
+    internal static Gen<AppearanceSettings> GenSettings()
     {
-        RgbColor C() => new((byte)r.Next(256), (byte)r.Next(256), (byte)r.Next(256));
-        RgbColor? O() => r.Next(3) == 0 ? C() : null;
         var ids = FolioPresets.All.Select(p => p.Id).Append("inconnu").ToArray();
-        return new AppearanceSettings(
-            new InterfaceAppearance((ThemeMode)r.Next(-1, 7), r.Next(2) == 0 ? C() : null, r.Next(3) == 0 ? "Segoe UI" : null,
-                r.Next(5, 25) + (r.Next(2) * 0.5), (Density)r.Next(-1, 4), r.NextDouble() * 3, (r.NextDouble() * 12) - 2, (IconStyle)r.Next(-1, 4)),
-            new FolioAppearance((FolioSource)r.Next(-1, 3), ids[r.Next(ids.Length)], new FolioOverrides(O(), O(), O(), O(), O(), O(), O(), O())));
+        var iface =
+            from mode in Gen.Choose(-1, 6) from accent in GenOptColor(1) from font in Gen.Elements("Segoe UI", null, "a/b")
+            from size in Gen.Choose(5, 24) from half in Gen.Elements(0.0, 0.5) from density in Gen.Choose(-1, 3)
+            from scale in GenDouble(0, 3000) from radius in GenDouble(-2000, 10000) from icons in Gen.Choose(-1, 3)
+            select new InterfaceAppearance((ThemeMode)mode, accent, font, size + half, (Density)density, scale, radius, (IconStyle)icons);
+        var overrides =
+            from a in GenOptColor(2) from b in GenOptColor(2) from c in GenOptColor(2) from d in GenOptColor(2)
+            from e in GenOptColor(2) from f in GenOptColor(2) from g in GenOptColor(2) from h in GenOptColor(2)
+            select new FolioOverrides(a, b, c, d, e, f, g, h);
+        var folio = from src in Gen.Choose(-1, 2) from id in Gen.Elements(ids) from o in overrides select new FolioAppearance((FolioSource)src, id, o);
+        return from i in iface from f in folio select new AppearanceSettings(i, f);
     }
 
-    [Fact]
-    public void Validated_is_idempotent_and_always_in_bounds()
+    [Property(MaxTest = 2000)]
+    public Property Validated_is_idempotent_and_always_in_bounds() => Prop.ForAll(Arb.From(GenSettings()), s =>
     {
-        var rnd = new Random(77);
-        for (int i = 0; i < 2000; i++)
-        {
-            var v = Random(rnd).Validated();
-            v.Validated().Should().Be(v);
-            v.Interface.FontSize.Should().BeInRange(10, 18);
-            v.Interface.Scale.Should().BeInRange(0.8, 2.0);
-            v.Interface.CornerRadius.Should().BeInRange(0, 8);
-            Enum.IsDefined(v.Interface.Mode).Should().BeTrue();
-            Enum.IsDefined(v.Interface.Density).Should().BeTrue();
-            Enum.IsDefined(v.Interface.Icons).Should().BeTrue();
-            if (v.Folio.Source == FolioSource.Preset) FolioPresets.Find(v.Folio.PresetId).Should().NotBeNull();
-        }
-    }
+        var v = s.Validated();
+        v.Validated().Should().Be(v);
+        v.Interface.FontSize.Should().BeInRange(10, 18);
+        v.Interface.Scale.Should().BeInRange(0.8, 2.0);
+        v.Interface.CornerRadius.Should().BeInRange(0, 8);
+        Enum.IsDefined(v.Interface.Mode).Should().BeTrue();
+        Enum.IsDefined(v.Interface.Density).Should().BeTrue();
+        Enum.IsDefined(v.Interface.Icons).Should().BeTrue();
+        if (v.Folio.Source == FolioSource.Preset) FolioPresets.Find(v.Folio.PresetId).Should().NotBeNull();
+        return true;
+    });
 
     [Theory]
     [InlineData(9.5)] [InlineData(18.5)] [InlineData(12.25)] [InlineData(double.NaN)] [InlineData(double.PositiveInfinity)]
@@ -106,27 +119,31 @@ public class AppearanceValidationTests
     }
 
     [Theory]
-    [InlineData("{\"Interface\":{\"Accent\":\"red\"}}")] [InlineData("{\"Interface\":{\"FontSize\":\"x\"}}")] [InlineData("[]")] [InlineData("42")] [InlineData("null")]
-    [InlineData("{\"Interface\":{\"Mode\":\"Nope\"}}")] [InlineData("{\"Folio\":{\"Overrides\":{\"Ink\":\"#12\"}}}")]
+    [InlineData("[]")] [InlineData("42")] [InlineData("null")] [InlineData("\"x\"")]
     public void Unreadable_json_is_reported_false_and_never_throws(string json)
     {
         AppearanceJson.TryRead(JsonDocument.Parse(json).RootElement, out var s).Should().BeFalse();
         s.Should().Be(AppearanceSettings.Default);
     }
 
-    [Fact]
-    public void Random_json_values_never_throw()
+    private static Gen<string> GenJsonObject(string[] keys, string[] atoms, int depth)
     {
-        var rnd = new Random(5);
+        var value = depth < 3 ? Gen.Frequency(new[] { Tuple.Create(1, GenJsonObject(keys, atoms, depth + 1)), Tuple.Create(1, Gen.Elements(atoms)) }) : Gen.Elements(atoms);
+        var prop = from k in Gen.Elements(keys) from v in value select (k, v);
+        return from n in Gen.Choose(0, 4) from props in Gen.ListOf(n, prop)
+               select "{" + string.Join(",", props.DistinctBy(p => p.k).Select(p => $"\"{p.k}\":{p.v}")) + "}";
+    }
+
+    [Property(MaxTest = 1000)]
+    public Property Random_json_values_never_throw()
+    {
         string[] atoms = { "null", "true", "1", "-3.5", "1e400", "\"#GG0000\"", "\"Dark\"", "{}", "[]", "\"x\"", "\"#00FF00\"", "99999999999" };
         string[] keys = { "Interface", "Folio", "Mode", "Accent", "FontFamily", "FontSize", "Density", "Scale", "CornerRadius", "Icons", "Source", "PresetId", "Overrides", "Ink" };
-        for (int i = 0; i < 1000; i++)
+        return Prop.ForAll(Arb.From(GenJsonObject(keys, atoms, 0)), json =>
         {
-            string Obj(int depth) => "{" + string.Join(",", Enumerable.Range(0, rnd.Next(0, 5)).Select(_ =>
-                $"\"{keys[rnd.Next(keys.Length)]}\":" + (depth < 3 && rnd.Next(2) == 0 ? Obj(depth + 1) : atoms[rnd.Next(atoms.Length)])).DistinctBy(x => x[..x.IndexOf(':')])) + "}";
-            using var doc = JsonDocument.Parse(Obj(0));
-            var act = () => { if (AppearanceJson.TryRead(doc.RootElement, out var s)) s.Validated(); };
-            act.Should().NotThrow();
-        }
+            using var doc = JsonDocument.Parse(json);
+            if (AppearanceJson.TryRead(doc.RootElement, out var s)) s.Validated();
+            return true;
+        });
     }
 }

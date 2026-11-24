@@ -7,17 +7,41 @@ namespace VoltCAD.Application.Appearance;
 public static class AppearanceComposer
 {
     /// <summary>
-    /// Palette effective : base (« suivre l'interface » ou palette prédéfinie) puis surcharges par rôle.
+    /// Palette effective brute : base (« suivre l'interface » ou palette prédéfinie) puis surcharges par rôle, sans filet.
     /// Contraste élevé prioritaire (A6) : « suivre » en mode effectif HighContrast donne la palette pure, surcharges ignorées.
+    /// Sert au contrôle explicite A5 (saisie, thèmes) ; le rendu utilise <see cref="FolioSafe"/>.
     /// </summary>
-    public static FolioPalette Folio(AppearanceSettings settings, ThemeMode resolved)
+    public static FolioPalette Folio(AppearanceSettings settings, ThemeMode resolved) => Base(settings, resolved, out _);
+
+    /// <summary>
+    /// Palette effective avec filet A5 (revue L6-a, M1) : une surcharge d'encre, de fil ou de papier qui rend le dessin invisible
+    /// (&lt; 1,5:1) pour ce mode est ignorée. Déterministe (A9) ; couvre bascule de mode, mode système et ui.json.
+    /// </summary>
+    public static FolioPalette FolioSafe(AppearanceSettings settings, ThemeMode resolved)
+    {
+        var p = Base(settings, resolved, out var basePalette);
+        if (Visible(p.Ink, p.Paper) && Visible(p.Wire, p.Paper)) return p;
+        // 1. surcharges d'encre et de fil illisibles sur le papier effectif : retour à la base pour ce rôle.
+        var ink = Visible(p.Ink, p.Paper) ? p.Ink : basePalette.Ink;
+        var wire = Visible(p.Wire, p.Paper) ? p.Wire : basePalette.Wire;
+        if (Visible(ink, p.Paper) && Visible(wire, p.Paper)) return p with { Ink = ink, Wire = wire };
+        // 2. le papier surchargé cache même l'encre et le fil de la base : papier de la base, puis même contrôle.
+        var paper = basePalette.Paper;
+        ink = Visible(p.Ink, paper) ? p.Ink : basePalette.Ink;
+        wire = Visible(p.Wire, paper) ? p.Wire : basePalette.Wire;
+        return p with { Paper = paper, Ink = ink, Wire = wire };
+    }
+
+    private static FolioPalette Base(AppearanceSettings settings, ThemeMode resolved, out FolioPalette basePalette)
     {
         if (resolved == ThemeMode.System) throw new ArgumentOutOfRangeException(nameof(resolved), "thème système non résolu");
         var f = settings.Folio ?? new FolioAppearance();
-        if (resolved == ThemeMode.HighContrast && f.Source == FolioSource.FollowInterface) return FolioPresets.HighContrast;
-        var basePalette = (f.Source == FolioSource.Preset ? FolioPresets.Find(f.PresetId) : null) ?? FolioPresets.ForMode(resolved);
+        if (resolved == ThemeMode.HighContrast && f.Source == FolioSource.FollowInterface) return basePalette = FolioPresets.HighContrast;
+        basePalette = (f.Source == FolioSource.Preset ? FolioPresets.Find(f.PresetId) : null) ?? FolioPresets.ForMode(resolved);
         return ApplyOverrides(basePalette, f.Overrides);
     }
+
+    private static bool Visible(RgbColor fg, RgbColor paper) => Contrast.Ratio(fg, paper) >= FolioContrast.RefusalBelow;
 
     /// <summary>Jetons d'interface effectifs (fonction pure, A9) pour un thème effectif (jamais <see cref="ThemeMode.System"/>).</summary>
     public static InterfaceTokens Tokens(AppearanceSettings settings, ThemeMode resolved) => InterfaceTokens.Compose(settings, resolved);
@@ -49,6 +73,7 @@ public static class FolioContrast
         Check("pin/paper", p.Pin, 3, false);
         Check("grid/paper", p.Grid, 3, false);
         Check("accent/paper", p.Accent, 3, false);
+        Check("muted/paper", p.Muted, 3, false);
         return new ContrastReport(refusals, warnings);
     }
 }
@@ -59,27 +84,59 @@ public static class AppearanceJson
     private static readonly JsonSerializerOptions Options = new()
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Converters = { new JsonStringEnumConverter(), new RgbColorConverter() },
+        Converters = { new JsonStringEnumConverter(allowIntegerValues: false), new RgbColorConverter() },
     };
 
     public static string Serialize(AppearanceSettings s) => JsonSerializer.Serialize(s, Options);
 
-    /// <summary>Lit un objet d'apparence ; illisible : faux et valeurs par défaut (jamais d'exception). Le résultat n'est pas borné : appeler <see cref="AppearanceSettings.Validated"/>.</summary>
-    public static bool TryRead(JsonElement element, out AppearanceSettings settings)
+    /// <summary>Lit un objet d'apparence ; seul un objet racine illisible donne faux et les valeurs par défaut (jamais d'exception). Le résultat n'est pas borné : appeler <see cref="AppearanceSettings.Validated"/>.</summary>
+    public static bool TryRead(JsonElement element, out AppearanceSettings settings) => TryRead(element, new InterfaceAppearance().Mode, out settings);
+
+    /// <summary>
+    /// Lecture tolérante champ par champ (revue L6-a, m1) : un champ absent, mal typé ou illisible retombe au défaut de ce champ seulement
+    /// (<paramref name="fallbackMode"/> pour le mode d'interface). Énumérations strictes (m3) : nom exact, ni entier, ni liste, ni autre casse.
+    /// </summary>
+    public static bool TryRead(JsonElement element, ThemeMode fallbackMode, out AppearanceSettings settings)
     {
+        settings = AppearanceSettings.Default;
+        if (element.ValueKind != JsonValueKind.Object) return false;
         try
         {
-            var r = element.Deserialize<AppearanceSettings>(Options);
-            if (r != null)
-            {
-                settings = new AppearanceSettings(r.Interface ?? new InterfaceAppearance(), r.Folio ?? new FolioAppearance());
-                return true;
-            }
+            var di = new InterfaceAppearance(fallbackMode);
+            var i = Obj(element, "Interface");
+            var iface = i == null ? di : new InterfaceAppearance(
+                Enum(i.Value, "Mode", di.Mode), Color(i.Value, "Accent"), Str(i.Value, "FontFamily"),
+                Num(i.Value, "FontSize", di.FontSize), Enum(i.Value, "Density", di.Density), Num(i.Value, "Scale", di.Scale),
+                Num(i.Value, "CornerRadius", di.CornerRadius), Enum(i.Value, "Icons", di.Icons));
+            var df = new FolioAppearance();
+            var f = Obj(element, "Folio");
+            var folio = f == null ? df : new FolioAppearance(Enum(f.Value, "Source", df.Source), Str(f.Value, "PresetId"), ReadOverrides(Obj(f.Value, "Overrides")));
+            settings = new AppearanceSettings(iface, folio);
+            return true;
         }
-        catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException or FormatException or ArgumentException or OverflowException) { }
+        catch (Exception ex) when (ex is InvalidOperationException or FormatException or ArgumentException or OverflowException) { }
         settings = AppearanceSettings.Default;
         return false;
     }
+
+    private static JsonElement? Obj(JsonElement parent, string name) =>
+        parent.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Object ? v : null;
+
+    private static string? Str(JsonElement parent, string name) =>
+        parent.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    private static double Num(JsonElement parent, string name, double fallback) =>
+        parent.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetDouble(out var d) && double.IsFinite(d) ? d : fallback;
+
+    private static RgbColor? Color(JsonElement parent, string name) =>
+        Str(parent, name) is { } s && RgbColor.TryParse(s, out var c) ? c : null;
+
+    private static T Enum<T>(JsonElement parent, string name, T fallback) where T : struct, System.Enum =>
+        Str(parent, name) is { } s && System.Enum.GetNames<T>().Contains(s, StringComparer.Ordinal) ? System.Enum.Parse<T>(s) : fallback;
+
+    private static FolioOverrides? ReadOverrides(JsonElement? o) => o == null ? null : new FolioOverrides(
+        Color(o.Value, "Background"), Color(o.Value, "Paper"), Color(o.Value, "Ink"), Color(o.Value, "Wire"),
+        Color(o.Value, "Grid"), Color(o.Value, "Accent"), Color(o.Value, "Pin"), Color(o.Value, "Muted"));
 
     private sealed class RgbColorConverter : JsonConverter<RgbColor>
     {

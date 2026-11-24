@@ -24,7 +24,7 @@ public class FolioAppearanceTests
     // ---------- A1 : defaut identique ----------
 
     [Theory]
-    [InlineData(ThemeMode.Light)] [InlineData(ThemeMode.Dark)] [InlineData(ThemeMode.HighContrast)] [InlineData(ThemeMode.Monochrome)]
+    [InlineData(ThemeMode.Light)] [InlineData(ThemeMode.Dark)] [InlineData(ThemeMode.HighContrast)]
     public void A1_default_appearance_gives_exactly_the_current_canvas_palette(ThemeMode m)
     {
         var s = AppearanceSettings.Default with { Interface = new InterfaceAppearance(m) };

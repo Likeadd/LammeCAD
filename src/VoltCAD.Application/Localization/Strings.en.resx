@@ -1777,6 +1777,7 @@ Remove them?</value></data>
   <data name="appearance.prompt.color" xml:space="preserve"><value>Role (background, paper, ink, wire, grid, accent, pin, muted) then #RRGGBB or default:</value></data>
   <data name="appearance.arg.invalid" xml:space="preserve"><value>Unknown or unreadable appearance value: {0}</value></data>
   <data name="appearance.applied" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="appearance.unchanged" xml:space="preserve"><value>No change: the appearance is already set.</value></data>
   <data name="appearance.contrast.low" xml:space="preserve"><value>Contrast {0:0.0}:1 too low (minimum {1}:1)</value></data>
   <data name="appearance.contrast.refused" xml:space="preserve"><value>Colour refused: the drawing would become invisible. {0}</value></data>
   <data name="appearance.reset.confirm" xml:space="preserve"><value>Reset appearance (light theme, default colours)?</value></data>

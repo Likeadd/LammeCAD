@@ -35,7 +35,14 @@ public sealed partial class MainViewModel
     /// <summary>Applique et enregistre une apparence ; notifie la fenêtre, les folios (nouvelle palette = nouvelle clé du cache de raster, ADR-0015) et l'aperçu de symbole.</summary>
     private void ApplyAppearance(AppearanceSettings settings)
     {
-        _appearance = settings.Validated();
+        var validated = settings.Validated();
+        if (validated == _appearance)
+        {
+            // Sans effet : ui.json n'est pas réécrit (un objet de version future reste conservé tant que rien ne change, D3).
+            Log(Text.Get("appearance.unchanged"));
+            return;
+        }
+        _appearance = validated;
         ApplyThemeChoice();
         UiPrefs.Appearance = _appearance;
         try { UiPrefs.Save(_opt.UiSettingsDirectory); }
@@ -91,21 +98,34 @@ public sealed partial class MainViewModel
         }
         var folio = _appearance.Folio with { Overrides = (_appearance.Folio.Overrides ?? new FolioOverrides()).With(role, color) };
         var candidate = _appearance with { Folio = folio };
-        var report = FolioContrast.Evaluate(AppearanceComposer.Folio(candidate.Validated(), _activeMode));
-        if (report.Refusals.Count > 0)
+        if (color == null) { ApplyAppearance(candidate); return; }
+        var validated = candidate.Validated();
+
+        // A5 : refus si la paire touchée par ce rôle rend le dessin invisible dans le mode courant ou dans un autre mode où les surcharges s'appliquent
+        // (« suivre l'interface » : clair, sombre et noir et blanc ; palette prédéfinie : une seule palette).
+        var pair = role.ToString().ToLowerInvariant() + "/paper";
+        bool Touched(ContrastIssue i) => role == FolioRole.Paper ? i.Pair is "ink/paper" or "wire/paper" : i.Pair == pair;
+        var modes = validated.Folio.Source == FolioSource.FollowInterface
+            ? new[] { _activeMode, ThemeMode.Light, ThemeMode.Dark, ThemeMode.Monochrome }.Distinct().ToArray()
+            : new[] { _activeMode };
+        var refusals = new List<ContrastIssue>();
+        foreach (var mode in modes)
+            foreach (var issue in FolioContrast.Evaluate(AppearanceComposer.Folio(validated, mode)).Refusals.Where(Touched))
+                refusals.Add(mode == _activeMode ? issue : issue with { Pair = $"{issue.Pair} ({mode})" });
+        if (refusals.Count > 0)
         {
-            var msg = Text.Format("appearance.contrast.refused", Describe(report.Refusals));
+            var msg = Text.Format("appearance.contrast.refused", Describe(refusals));
             Log(msg); Ui.Warn(msg);
             return;
         }
-        var pair = role.ToString().ToLowerInvariant() + "/paper";
+        var report = FolioContrast.Evaluate(AppearanceComposer.Folio(validated, _activeMode));
         var warnings = role switch
         {
-            FolioRole.Background or FolioRole.Muted => new List<ContrastIssue>(),
+            FolioRole.Background => new List<ContrastIssue>(),
             FolioRole.Paper => report.Warnings.ToList(),
             _ => report.Warnings.Where(w => w.Pair == pair).ToList(),
         };
-        if (color != null && warnings.Count > 0)
+        if (warnings.Count > 0)
         {
             var msg = Describe(warnings);
             Log(msg); Ui.Warn(msg);
