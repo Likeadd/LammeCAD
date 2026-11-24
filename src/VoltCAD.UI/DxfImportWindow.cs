@@ -83,6 +83,7 @@ public sealed class DxfImportWindow : Window
 
         _apply.Click += (_, _) => Apply();
         var close = new Button { Content = Text.Get("p15.l5c.w.close"), IsCancel = true, MinWidth = 90, Margin = new Thickness(4) };
+        close.Click += (_, _) => Close();
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _apply, close } };
 
         var head = new StackPanel { Children = { top, _summary } };

@@ -110,6 +110,7 @@ public sealed class ImportWindow : Window
 
         _apply.Click += (_, _) => Apply();
         var close = new Button { Content = Text.Get("importwindow.012"), IsCancel = true, MinWidth = 90, Margin = new Thickness(4) };
+        close.Click += (_, _) => Close();
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _apply, close } };
 
         var mappingBox = new GroupBox { Header = Text.Get("importwindow.011"), Content = new ScrollViewer { Content = _mapping, MaxHeight = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };

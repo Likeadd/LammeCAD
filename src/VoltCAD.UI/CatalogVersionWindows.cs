@@ -51,6 +51,7 @@ public sealed class CatalogVersionsWindow : Window
             if (_versions.SelectedItem is CatalogVersionRow r) { _vm.Registry.Execute("catalog.rollback", r.Id); Reload(); }
         };
         var close = new Button { Content = Text.Get("importwindow.012"), IsCancel = true, MinWidth = 90, Margin = new Thickness(4) };
+        close.Click += (_, _) => Close();
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _rollback, close } };
 
         var grid = new Grid();
@@ -129,6 +130,7 @@ public sealed class CatalogDuplicatesWindow : Window
             Keys = string.Join(", ", g.Keys),
         }).ToList();
         var close = new Button { Content = Text.Get("importwindow.012"), IsCancel = true, MinWidth = 90, Margin = new Thickness(4), HorizontalAlignment = HorizontalAlignment.Right };
+        close.Click += (_, _) => Close();
         var root = new DockPanel { Margin = new Thickness(6) };
         DockPanel.SetDock(close, Dock.Bottom);
         root.Children.Add(close); root.Children.Add(grid);
