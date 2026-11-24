@@ -1749,4 +1749,35 @@ Les retirer ?</value></data>
   <data name="p15.l5c.w.stale" xml:space="preserve"><value>Le document a changé depuis l'aperçu : l'aperçu est recalculé. Rien n'a été importé.</value></data>
   <data name="p15.l5c.w.done" xml:space="preserve"><value>Dessin importé (annulable en une seule étape).</value></data>
   <data name="p15.l5c.w.badnumber" xml:space="preserve"><value>Nombre illisible dans les options.</value></data>
+  <data name="cmd.appearance.interface.set" xml:space="preserve"><value>Thème de l'interface</value></data>
+  <data name="cmd.appearance.folio.set" xml:space="preserve"><value>Thème du folio</value></data>
+  <data name="cmd.appearance.folio.color" xml:space="preserve"><value>Couleur du folio</value></data>
+  <data name="cmd.appearance.reset" xml:space="preserve"><value>Réinitialiser l'apparence</value></data>
+  <data name="appearance.mode.light" xml:space="preserve"><value>Clair</value></data>
+  <data name="appearance.mode.dark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="appearance.mode.mono" xml:space="preserve"><value>Noir et blanc</value></data>
+  <data name="appearance.mode.high-contrast" xml:space="preserve"><value>Contraste élevé</value></data>
+  <data name="appearance.mode.system" xml:space="preserve"><value>Système</value></data>
+  <data name="appearance.folio.follow" xml:space="preserve"><value>Suivre l'interface</value></data>
+  <data name="appearance.preset.light" xml:space="preserve"><value>Clair</value></data>
+  <data name="appearance.preset.dark" xml:space="preserve"><value>Sombre</value></data>
+  <data name="appearance.preset.high-contrast" xml:space="preserve"><value>Contraste élevé</value></data>
+  <data name="appearance.preset.mono-black-on-white" xml:space="preserve"><value>Noir sur blanc</value></data>
+  <data name="appearance.preset.mono-white-on-black" xml:space="preserve"><value>Blanc sur noir</value></data>
+  <data name="appearance.role.background" xml:space="preserve"><value>Fond du canevas</value></data>
+  <data name="appearance.role.paper" xml:space="preserve"><value>Papier</value></data>
+  <data name="appearance.role.ink" xml:space="preserve"><value>Encre</value></data>
+  <data name="appearance.role.wire" xml:space="preserve"><value>Fils</value></data>
+  <data name="appearance.role.grid" xml:space="preserve"><value>Grille</value></data>
+  <data name="appearance.role.accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="appearance.role.pin" xml:space="preserve"><value>Broches</value></data>
+  <data name="appearance.role.muted" xml:space="preserve"><value>Texte discret</value></data>
+  <data name="appearance.prompt.interface" xml:space="preserve"><value>Thème (light, dark, mono, high-contrast, system) :</value></data>
+  <data name="appearance.prompt.folio" xml:space="preserve"><value>Thème du folio (follow, light, dark, high-contrast, mono-black-on-white, mono-white-on-black) :</value></data>
+  <data name="appearance.prompt.color" xml:space="preserve"><value>Rôle (background, paper, ink, wire, grid, accent, pin, muted) puis #RRGGBB ou default :</value></data>
+  <data name="appearance.arg.invalid" xml:space="preserve"><value>Valeur d'apparence inconnue ou illisible : {0}</value></data>
+  <data name="appearance.applied" xml:space="preserve"><value>{0} : {1}</value></data>
+  <data name="appearance.contrast.low" xml:space="preserve"><value>Contraste {0:0.0}:1 insuffisant (minimum {1}:1)</value></data>
+  <data name="appearance.contrast.refused" xml:space="preserve"><value>Couleur refusée : le dessin deviendrait invisible. {0}</value></data>
+  <data name="appearance.reset.confirm" xml:space="preserve"><value>Réinitialiser l'apparence (thème clair, couleurs par défaut) ?</value></data>
 </root>

@@ -1,4 +1,5 @@
 using VoltCAD.Application.Localization;
+using VoltCAD.Application.Appearance;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Data;
@@ -69,7 +70,7 @@ public sealed partial class MainViewModel : ObservableObject
     private string? _path;
     private ProjectFileLock? _lock;
     private bool _recovered;
-    private ThemeMode _themeSetting;
+    private AppearanceSettings _appearance;
     private ThemeMode _activeMode;
     private FolioViewModel? _active;
     private string _issueSummary = Text.Get("mainviewmodel.007");
@@ -83,7 +84,7 @@ public sealed partial class MainViewModel : ObservableObject
         _autosave = new AutosaveManager(options.AutosaveDirectory);
         Settings = AppSettings.Load(options.SettingsDirectory);
         UiPrefs = UiSettings.Load(options.UiSettingsDirectory);
-        _themeSetting = UiPrefs.Theme;
+        _appearance = UiPrefs.Appearance;
         ApplyThemeChoice();
         Cmd = new CommandSet(Registry);
         Library = new LibraryViewModel();
@@ -118,6 +119,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterBlockCommands();
         RegisterLayerCommands();
         RegisterDxfImportCommands();
+        RegisterAppearanceCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
@@ -175,17 +177,17 @@ public sealed partial class MainViewModel : ObservableObject
     public event Action? MenusChanged;
 
     /// <summary>Thème choisi (peut être « système »).</summary>
-    public ThemeMode ThemeSetting => _themeSetting;
+    public ThemeMode ThemeSetting => _appearance.Interface.Mode;
     /// <summary>Thème effectif (système résolu).</summary>
     public ThemeMode ActiveThemeMode => _activeMode;
-    /// <summary>Vrai pour les thèmes à fond sombre (sombre, contraste élevé).</summary>
-    public bool IsDark => _activeMode != ThemeMode.Light;
+    /// <summary>Vrai pour les thèmes à fond d'interface sombre (sombre, contraste élevé ; jamais le noir et blanc).</summary>
+    public bool IsDark => InterfacePalettes.IsDark(_activeMode);
     public bool IsHighContrast => _activeMode == ThemeMode.HighContrast;
 
     private void ApplyThemeChoice()
     {
-        _activeMode = ThemeResolver.Resolve(_themeSetting, (_opt.SystemTheme ?? ThemeResolver.QuerySystem)());
-        Options.Theme = AppThemes.For(_activeMode);
+        _activeMode = ThemeResolver.Resolve(_appearance.Interface.Mode, (_opt.SystemTheme ?? ThemeResolver.QuerySystem)());
+        Options.Theme = FolioThemeMapper.ToTheme(AppearanceComposer.Folio(_appearance, _activeMode));
     }
     public bool IsModified => Doc.IsDirty || Revisions.IsDirty || _recovered;
 

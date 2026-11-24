@@ -1,14 +1,10 @@
-using System.Text.Json.Serialization;
 using System.Windows;
 using Microsoft.Win32;
 using SkiaSharp;
+using VoltCAD.Application.Appearance;
 using VoltCAD.Rendering;
 
 namespace VoltCAD.UI;
-
-/// <summary>Choix de thème de l'utilisateur ; <see cref="System"/> suit Windows (contraste élevé d'abord, puis thème d'application).</summary>
-[JsonConverter(typeof(JsonStringEnumConverter))]
-public enum ThemeMode { Light, Dark, HighContrast, System }
 
 /// <summary>Réglages Windows pertinents pour résoudre <see cref="ThemeMode.System"/>.</summary>
 public readonly record struct SystemThemeInfo(bool HighContrast, bool DarkApps);
@@ -34,7 +30,7 @@ public static class ThemeResolver
         return new SystemThemeInfo(SystemParameters.HighContrast, dark);
     }
 
-    /// <summary>Thème suivant du cycle de la commande <c>view.theme.toggle</c>.</summary>
+    /// <summary>Thème suivant du cycle de la commande <c>view.theme.toggle</c> (le noir et blanc est hors cycle : il revient au clair).</summary>
     public static ThemeMode Next(ThemeMode mode) => mode switch
     {
         ThemeMode.Light => ThemeMode.Dark,
@@ -63,6 +59,7 @@ public static class AppThemes
         ThemeMode.Dark => Dark,
         ThemeMode.HighContrast => HighContrast,
         ThemeMode.Light => Light,
+        ThemeMode.Monochrome => FolioThemeMapper.ToTheme(FolioPresets.MonoBlackOnWhite),
         _ => throw new ArgumentOutOfRangeException(nameof(resolved), "thème système non résolu"),
     };
 }
@@ -80,7 +77,7 @@ public static class ThemeDictionaries
 
     public static ResourceDictionary Load(ThemeMode resolved)
     {
-        var name = resolved switch { ThemeMode.Dark => "Dark", ThemeMode.HighContrast => "HighContrast", ThemeMode.Light => "Light", _ => throw new ArgumentOutOfRangeException(nameof(resolved)) };
+        var name = resolved switch { ThemeMode.Dark => "Dark", ThemeMode.HighContrast => "HighContrast", ThemeMode.Light => "Light", ThemeMode.Monochrome => "Monochrome", _ => throw new ArgumentOutOfRangeException(nameof(resolved)) };
         return new ResourceDictionary { Source = new Uri($"pack://application:,,,/VoltCAD;component/Themes/{name}.xaml", UriKind.Absolute) };
     }
 }

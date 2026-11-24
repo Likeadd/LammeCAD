@@ -1749,4 +1749,35 @@ Remove them?</value></data>
   <data name="p15.l5c.w.stale" xml:space="preserve"><value>The document changed since the preview: the preview was recomputed. Nothing was imported.</value></data>
   <data name="p15.l5c.w.done" xml:space="preserve"><value>Drawing imported (undoable in a single step).</value></data>
   <data name="p15.l5c.w.badnumber" xml:space="preserve"><value>Unreadable number in the options.</value></data>
+  <data name="cmd.appearance.interface.set" xml:space="preserve"><value>Interface theme</value></data>
+  <data name="cmd.appearance.folio.set" xml:space="preserve"><value>Sheet theme</value></data>
+  <data name="cmd.appearance.folio.color" xml:space="preserve"><value>Sheet colour</value></data>
+  <data name="cmd.appearance.reset" xml:space="preserve"><value>Reset appearance</value></data>
+  <data name="appearance.mode.light" xml:space="preserve"><value>Light</value></data>
+  <data name="appearance.mode.dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="appearance.mode.mono" xml:space="preserve"><value>Black and white</value></data>
+  <data name="appearance.mode.high-contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="appearance.mode.system" xml:space="preserve"><value>System</value></data>
+  <data name="appearance.folio.follow" xml:space="preserve"><value>Follow interface</value></data>
+  <data name="appearance.preset.light" xml:space="preserve"><value>Light</value></data>
+  <data name="appearance.preset.dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="appearance.preset.high-contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="appearance.preset.mono-black-on-white" xml:space="preserve"><value>Black on white</value></data>
+  <data name="appearance.preset.mono-white-on-black" xml:space="preserve"><value>White on black</value></data>
+  <data name="appearance.role.background" xml:space="preserve"><value>Canvas background</value></data>
+  <data name="appearance.role.paper" xml:space="preserve"><value>Paper</value></data>
+  <data name="appearance.role.ink" xml:space="preserve"><value>Ink</value></data>
+  <data name="appearance.role.wire" xml:space="preserve"><value>Wires</value></data>
+  <data name="appearance.role.grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="appearance.role.accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="appearance.role.pin" xml:space="preserve"><value>Pins</value></data>
+  <data name="appearance.role.muted" xml:space="preserve"><value>Muted text</value></data>
+  <data name="appearance.prompt.interface" xml:space="preserve"><value>Theme (light, dark, mono, high-contrast, system):</value></data>
+  <data name="appearance.prompt.folio" xml:space="preserve"><value>Sheet theme (follow, light, dark, high-contrast, mono-black-on-white, mono-white-on-black):</value></data>
+  <data name="appearance.prompt.color" xml:space="preserve"><value>Role (background, paper, ink, wire, grid, accent, pin, muted) then #RRGGBB or default:</value></data>
+  <data name="appearance.arg.invalid" xml:space="preserve"><value>Unknown or unreadable appearance value: {0}</value></data>
+  <data name="appearance.applied" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="appearance.contrast.low" xml:space="preserve"><value>Contrast {0:0.0}:1 too low (minimum {1}:1)</value></data>
+  <data name="appearance.contrast.refused" xml:space="preserve"><value>Colour refused: the drawing would become invisible. {0}</value></data>
+  <data name="appearance.reset.confirm" xml:space="preserve"><value>Reset appearance (light theme, default colours)?</value></data>
 </root>
