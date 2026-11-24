@@ -1859,4 +1859,13 @@ Les retirer ?</value></data>
   <data name="appearance.sample.check" xml:space="preserve"><value>Case à cocher</value></data>
   <data name="appearance.sample.text" xml:space="preserve"><value>Zone de texte</value></data>
   <data name="appearance.sample.item" xml:space="preserve"><value>Élément {0}</value></data>
+  <data name="appearance.title.minimize" xml:space="preserve"><value>Réduire</value></data>
+  <data name="appearance.title.maximize" xml:space="preserve"><value>Agrandir</value></data>
+  <data name="appearance.title.restore" xml:space="preserve"><value>Restaurer</value></data>
+  <data name="appearance.title.close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="appearance.icons.filled" xml:space="preserve"><value>Plein</value></data>
+  <data name="appearance.frame" xml:space="preserve"><value>Cadre de la fenêtre</value></data>
+  <data name="appearance.frame.native" xml:space="preserve"><value>Cadre Windows</value></data>
+  <data name="appearance.frame.custom" xml:space="preserve"><value>Cadre VoltCAD (barre de titre dessinée)</value></data>
+  <data name="appearance.frame.note" xml:space="preserve"><value>Le cadre Windows est toujours utilisé en contraste élevé.</value></data>
 </root>

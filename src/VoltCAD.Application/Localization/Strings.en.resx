@@ -1859,4 +1859,13 @@ Remove them?</value></data>
   <data name="appearance.sample.check" xml:space="preserve"><value>Check box</value></data>
   <data name="appearance.sample.text" xml:space="preserve"><value>Text box</value></data>
   <data name="appearance.sample.item" xml:space="preserve"><value>Item {0}</value></data>
+  <data name="appearance.title.minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="appearance.title.maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="appearance.title.restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="appearance.title.close" xml:space="preserve"><value>Close</value></data>
+  <data name="appearance.icons.filled" xml:space="preserve"><value>Filled</value></data>
+  <data name="appearance.frame" xml:space="preserve"><value>Window frame</value></data>
+  <data name="appearance.frame.native" xml:space="preserve"><value>Windows frame</value></data>
+  <data name="appearance.frame.custom" xml:space="preserve"><value>VoltCAD frame (drawn title bar)</value></data>
+  <data name="appearance.frame.note" xml:space="preserve"><value>The Windows frame is always used in high contrast.</value></data>
 </root>
