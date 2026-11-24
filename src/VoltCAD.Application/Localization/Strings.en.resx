@@ -1780,4 +1780,42 @@ Remove them?</value></data>
   <data name="appearance.contrast.low" xml:space="preserve"><value>Contrast {0:0.0}:1 too low (minimum {1}:1)</value></data>
   <data name="appearance.contrast.refused" xml:space="preserve"><value>Colour refused: the drawing would become invisible. {0}</value></data>
   <data name="appearance.reset.confirm" xml:space="preserve"><value>Reset appearance (light theme, default colours)?</value></data>
+  <data name="cmd.appearance.theme.save" xml:space="preserve"><value>Save theme…</value></data>
+  <data name="cmd.appearance.theme.apply" xml:space="preserve"><value>Apply theme</value></data>
+  <data name="cmd.appearance.theme.import" xml:space="preserve"><value>Import theme…</value></data>
+  <data name="cmd.appearance.theme.export" xml:space="preserve"><value>Export theme…</value></data>
+  <data name="cmd.appearance.theme.delete" xml:space="preserve"><value>Delete theme</value></data>
+  <data name="appearance.theme.filter" xml:space="preserve"><value>VoltCAD themes (*.vctheme)|*.vctheme</value></data>
+  <data name="appearance.prompt.theme.name" xml:space="preserve"><value>Theme name:</value></data>
+  <data name="appearance.prompt.theme.apply" xml:space="preserve"><value>Theme ({0}):</value></data>
+  <data name="appearance.saved" xml:space="preserve"><value>Theme "{0}" saved.</value></data>
+  <data name="appearance.save.failed" xml:space="preserve"><value>Theme not saved: {0}</value></data>
+  <data name="appearance.theme.failed" xml:space="preserve"><value>Theme operation refused: {0}</value></data>
+  <data name="appearance.theme.applied" xml:space="preserve"><value>Theme "{0}" applied.</value></data>
+  <data name="appearance.theme.unknown" xml:space="preserve"><value>Theme not found: {0}</value></data>
+  <data name="appearance.theme.deleted" xml:space="preserve"><value>Theme "{0}" deleted.</value></data>
+  <data name="appearance.theme.delete.confirm" xml:space="preserve"><value>Delete theme "{0}"?</value></data>
+  <data name="appearance.import.refused" xml:space="preserve"><value>Theme refused: {0}</value></data>
+  <data name="appearance.import.ok" xml:space="preserve"><value>Theme "{0}" imported.</value></data>
+  <data name="appearance.export.ok" xml:space="preserve"><value>Theme "{0}" exported to {1}.</value></data>
+  <data name="appearance.rule.size" xml:space="preserve"><value>file too large (64 KiB maximum)</value></data>
+  <data name="appearance.rule.encoding" xml:space="preserve"><value>invalid encoding (UTF-8 expected)</value></data>
+  <data name="appearance.rule.syntax" xml:space="preserve"><value>unreadable JSON</value></data>
+  <data name="appearance.rule.depth" xml:space="preserve"><value>nesting too deep</value></data>
+  <data name="appearance.rule.duplicate" xml:space="preserve"><value>duplicate property</value></data>
+  <data name="appearance.rule.unknown" xml:space="preserve"><value>unknown property</value></data>
+  <data name="appearance.rule.format" xml:space="preserve"><value>unknown format (voltcad-theme/1 expected)</value></data>
+  <data name="appearance.rule.newer" xml:space="preserve"><value>file created by a newer version of VoltCAD</value></data>
+  <data name="appearance.rule.missing" xml:space="preserve"><value>required property missing</value></data>
+  <data name="appearance.rule.type" xml:space="preserve"><value>wrong value type</value></data>
+  <data name="appearance.rule.name" xml:space="preserve"><value>invalid theme name (1 to 64 characters, no / \ : * ? " &lt; &gt; |, no reserved name)</value></data>
+  <data name="appearance.rule.color" xml:space="preserve"><value>invalid colour (#RRGGBB expected)</value></data>
+  <data name="appearance.rule.enum" xml:space="preserve"><value>value not in the list</value></data>
+  <data name="appearance.rule.number" xml:space="preserve"><value>number out of bounds</value></data>
+  <data name="appearance.rule.font" xml:space="preserve"><value>invalid font name</value></data>
+  <data name="appearance.rule.preset" xml:space="preserve"><value>unknown or inconsistent sheet palette</value></data>
+  <data name="appearance.rule.contrast" xml:space="preserve"><value>contrast too low, the drawing would be invisible</value></data>
+  <data name="appearance.rule.io" xml:space="preserve"><value>file unreadable or not writable</value></data>
+  <data name="appearance.rule.limit" xml:space="preserve"><value>at most 200 saved themes: delete one</value></data>
+  <data name="appearance.rule.builtin" xml:space="preserve"><value>built-in themes cannot be deleted</value></data>
 </root>

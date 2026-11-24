@@ -1780,4 +1780,42 @@ Les retirer ?</value></data>
   <data name="appearance.contrast.low" xml:space="preserve"><value>Contraste {0:0.0}:1 insuffisant (minimum {1}:1)</value></data>
   <data name="appearance.contrast.refused" xml:space="preserve"><value>Couleur refusée : le dessin deviendrait invisible. {0}</value></data>
   <data name="appearance.reset.confirm" xml:space="preserve"><value>Réinitialiser l'apparence (thème clair, couleurs par défaut) ?</value></data>
+  <data name="cmd.appearance.theme.save" xml:space="preserve"><value>Enregistrer le thème…</value></data>
+  <data name="cmd.appearance.theme.apply" xml:space="preserve"><value>Appliquer un thème</value></data>
+  <data name="cmd.appearance.theme.import" xml:space="preserve"><value>Importer un thème…</value></data>
+  <data name="cmd.appearance.theme.export" xml:space="preserve"><value>Exporter le thème…</value></data>
+  <data name="cmd.appearance.theme.delete" xml:space="preserve"><value>Supprimer un thème</value></data>
+  <data name="appearance.theme.filter" xml:space="preserve"><value>Thèmes VoltCAD (*.vctheme)|*.vctheme</value></data>
+  <data name="appearance.prompt.theme.name" xml:space="preserve"><value>Nom du thème :</value></data>
+  <data name="appearance.prompt.theme.apply" xml:space="preserve"><value>Thème ({0}) :</value></data>
+  <data name="appearance.saved" xml:space="preserve"><value>Thème « {0} » enregistré.</value></data>
+  <data name="appearance.save.failed" xml:space="preserve"><value>Thème non enregistré : {0}</value></data>
+  <data name="appearance.theme.failed" xml:space="preserve"><value>Opération sur le thème refusée : {0}</value></data>
+  <data name="appearance.theme.applied" xml:space="preserve"><value>Thème « {0} » appliqué.</value></data>
+  <data name="appearance.theme.unknown" xml:space="preserve"><value>Thème introuvable : {0}</value></data>
+  <data name="appearance.theme.deleted" xml:space="preserve"><value>Thème « {0} » supprimé.</value></data>
+  <data name="appearance.theme.delete.confirm" xml:space="preserve"><value>Supprimer le thème « {0} » ?</value></data>
+  <data name="appearance.import.refused" xml:space="preserve"><value>Thème refusé : {0}</value></data>
+  <data name="appearance.import.ok" xml:space="preserve"><value>Thème « {0} » importé.</value></data>
+  <data name="appearance.export.ok" xml:space="preserve"><value>Thème « {0} » exporté vers {1}.</value></data>
+  <data name="appearance.rule.size" xml:space="preserve"><value>fichier trop volumineux (64 Kio au maximum)</value></data>
+  <data name="appearance.rule.encoding" xml:space="preserve"><value>encodage invalide (UTF-8 attendu)</value></data>
+  <data name="appearance.rule.syntax" xml:space="preserve"><value>JSON illisible</value></data>
+  <data name="appearance.rule.depth" xml:space="preserve"><value>imbrication trop profonde</value></data>
+  <data name="appearance.rule.duplicate" xml:space="preserve"><value>propriété en double</value></data>
+  <data name="appearance.rule.unknown" xml:space="preserve"><value>propriété inconnue</value></data>
+  <data name="appearance.rule.format" xml:space="preserve"><value>format inconnu (voltcad-theme/1 attendu)</value></data>
+  <data name="appearance.rule.newer" xml:space="preserve"><value>fichier créé par une version plus récente de VoltCAD</value></data>
+  <data name="appearance.rule.missing" xml:space="preserve"><value>propriété obligatoire absente</value></data>
+  <data name="appearance.rule.type" xml:space="preserve"><value>type de valeur incorrect</value></data>
+  <data name="appearance.rule.name" xml:space="preserve"><value>nom de thème invalide (1 à 64 caractères, sans / \ : * ? " &lt; &gt; |, pas de nom réservé)</value></data>
+  <data name="appearance.rule.color" xml:space="preserve"><value>couleur invalide (#RRGGBB attendu)</value></data>
+  <data name="appearance.rule.enum" xml:space="preserve"><value>valeur hors de la liste</value></data>
+  <data name="appearance.rule.number" xml:space="preserve"><value>nombre hors bornes</value></data>
+  <data name="appearance.rule.font" xml:space="preserve"><value>nom de police invalide</value></data>
+  <data name="appearance.rule.preset" xml:space="preserve"><value>palette de folio inconnue ou incohérente</value></data>
+  <data name="appearance.rule.contrast" xml:space="preserve"><value>contraste insuffisant, le dessin serait invisible</value></data>
+  <data name="appearance.rule.io" xml:space="preserve"><value>fichier illisible ou impossible à écrire</value></data>
+  <data name="appearance.rule.limit" xml:space="preserve"><value>200 thèmes enregistrés au maximum : supprimez-en un</value></data>
+  <data name="appearance.rule.builtin" xml:space="preserve"><value>les thèmes intégrés ne peuvent pas être supprimés</value></data>
 </root>

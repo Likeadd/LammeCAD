@@ -1,5 +1,6 @@
 using VoltCAD.Application.Appearance;
 using VoltCAD.Application.Localization;
+using VoltCAD.Infrastructure.Settings;
 
 namespace VoltCAD.UI.ViewModels;
 
@@ -24,6 +25,11 @@ public sealed partial class MainViewModel
         Reg("appearance.folio.set", "Thème du folio", V, "F-17", null, p => SetFolioTheme(p as string));
         Reg("appearance.folio.color", "Couleur du folio", V, "F-17", null, p => SetFolioColor(p as string));
         Reg("appearance.reset", "Réinitialiser l'apparence", V, "F-17", null, _ => ResetAppearance());
+        Reg("appearance.theme.save", "Enregistrer le thème…", V, "F-17", null, p => SaveTheme(p as string));
+        Reg("appearance.theme.apply", "Appliquer un thème", V, "F-17", null, p => ApplyTheme(p as string));
+        Reg("appearance.theme.import", "Importer un thème…", V, "F-17", null, p => ImportTheme(p as string));
+        Reg("appearance.theme.export", "Exporter le thème…", V, "F-17", null, p => ExportTheme(p as string));
+        Reg("appearance.theme.delete", "Supprimer un thème", V, "F-17", null, p => DeleteTheme(p as string));
     }
 
     /// <summary>Applique et enregistre une apparence ; notifie la fenêtre, les folios (nouvelle palette = nouvelle clé du cache de raster, ADR-0015) et l'aperçu de symbole.</summary>
@@ -114,5 +120,110 @@ public sealed partial class MainViewModel
     {
         if (!Ui.AskYesNo(Text.Get("appearance.reset.confirm"))) return;
         ApplyAppearance(AppearanceSettings.Default);
+    }
+
+    // ---------- thèmes (P16/L6-c) : fichiers .vctheme non fiables, jamais dans le document ----------
+
+    private ThemeStore? _themes;
+
+    /// <summary>Magasin des thèmes enregistrés (<c>themes</c> à côté de <c>ui.json</c> ; par défaut le dossier <c>themes</c> du profil VoltCAD).</summary>
+    public ThemeStore Themes => _themes ??= new ThemeStore(_opt.UiSettingsDirectory == null ? null : Path.Combine(_opt.UiSettingsDirectory, "themes"));
+
+    /// <summary>Noms des thèmes disponibles : les cinq intégrés puis les thèmes enregistrés (triés).</summary>
+    public IReadOnlyList<string> ThemeNames() => Themes.BuiltIn.Select(t => t.Name).Concat(Themes.List().Select(t => t.Name)).ToList();
+
+    private static string RuleText(ThemeStoreException ex)
+    {
+        var key = "appearance.rule." + ex.Rule;
+        var text = Text.Get(key);
+        return ex.Detail.Length == 0 ? text : $"{text} ({ex.Detail})";
+    }
+
+    private void Refuse(string key, ThemeStoreException ex)
+    {
+        var msg = Text.Format(key, RuleText(ex));
+        Log(msg); Ui.Warn(msg);
+    }
+
+    private void Fail(string key, string arg)
+    {
+        var msg = Text.Format(key, arg);
+        Log(msg); Ui.Warn(msg);
+    }
+
+    private void WarnWeakContrast(ThemeFile theme)
+    {
+        var warnings = ThemeFileCodec.TryParse(ThemeFileCodec.Serialize(theme)).Warnings;
+        if (warnings.Count == 0) return;
+        var msg = Describe(warnings);
+        Log(msg); Ui.Warn(msg);
+    }
+
+    private void SaveTheme(string? arg)
+    {
+        arg ??= Ui.PromptText(Text.Get("cmd.appearance.theme.save"), Text.Get("appearance.prompt.theme.name"), "");
+        if (arg == null) return;
+        try
+        {
+            var saved = Themes.Save(ThemeFile.From(arg, _appearance));
+            Log(Text.Format("appearance.saved", saved.Name));
+        }
+        catch (ThemeStoreException ex) { Refuse("appearance.save.failed", ex); }
+    }
+
+    private void ApplyTheme(string? arg)
+    {
+        arg ??= Ui.PromptText(Text.Get("cmd.appearance.theme.apply"), Text.Format("appearance.prompt.theme.apply", string.Join(", ", ThemeNames())), "");
+        if (arg == null) return;
+        var theme = Themes.Find(arg.Trim());
+        if (theme == null) { Fail("appearance.theme.unknown", arg.Trim()); return; }
+        ApplyAppearance(theme.ToAppearance());
+        Log(Text.Format("appearance.theme.applied", theme.Name));
+    }
+
+    private void ImportTheme(string? path)
+    {
+        path ??= Ui.PickOpenFile(Text.Get("appearance.theme.filter"), Text.Get("cmd.appearance.theme.import"));
+        if (path == null) return;
+        try
+        {
+            var stored = Themes.Import(path);
+            Log(Text.Format("appearance.import.ok", stored.Name));
+            WarnWeakContrast(stored);
+        }
+        catch (ThemeStoreException ex) { Refuse("appearance.import.refused", ex); }
+    }
+
+    private void ExportTheme(string? arg)
+    {
+        arg ??= Ui.PromptText(Text.Get("cmd.appearance.theme.export"), Text.Format("appearance.prompt.theme.apply", string.Join(", ", ThemeNames())), "");
+        if (arg == null) return;
+        var theme = Themes.Find(arg.Trim());
+        if (theme == null) { Fail("appearance.theme.unknown", arg.Trim()); return; }
+        var slug = ThemeStore.Slug(theme.Name);
+        var path = Ui.PickSaveFile(Text.Get("appearance.theme.filter"), Text.Get("cmd.appearance.theme.export"), "vctheme", (slug.Length == 0 ? "theme" : slug) + ThemeStore.Extension);
+        if (path == null) return;
+        try
+        {
+            Themes.Export(theme, path);
+            Log(Text.Format("appearance.export.ok", theme.Name, path));
+        }
+        catch (ThemeStoreException ex) { Refuse("appearance.theme.failed", ex); }
+    }
+
+    private void DeleteTheme(string? arg)
+    {
+        arg ??= Ui.PromptText(Text.Get("cmd.appearance.theme.delete"), Text.Format("appearance.prompt.theme.apply", string.Join(", ", Themes.List().Select(t => t.Name))), "");
+        if (arg == null) return;
+        var name = arg.Trim();
+        try
+        {
+            var theme = Themes.Find(name);
+            if (theme == null) { Fail("appearance.theme.unknown", name); return; }
+            if (Themes.BuiltIn.Any(b => b.Name == theme.Name)) throw new ThemeStoreException("builtin");
+            if (!Ui.AskYesNo(Text.Format("appearance.theme.delete.confirm", theme.Name), warning: true)) return;
+            if (Themes.Delete(theme.Name)) Log(Text.Format("appearance.theme.deleted", theme.Name));
+        }
+        catch (ThemeStoreException ex) { Refuse("appearance.theme.failed", ex); }
     }
 }

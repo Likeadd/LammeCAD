@@ -608,7 +608,8 @@ public class ThemeAndShortcutTests
         var ui = new FakeUi();
         var vm = rig.Vm(ui);
         vm.Registry.Search("rect").Select(d => d.Id).Should().Contain("draw.rect");
-        vm.Registry.Search("thème").Select(d => d.Id).Should().BeEquivalentTo("view.theme.toggle", "appearance.interface.set", "appearance.folio.set");
+        vm.Registry.Search("thème").Select(d => d.Id).Should().BeEquivalentTo("view.theme.toggle", "appearance.interface.set", "appearance.folio.set",
+            "appearance.theme.save", "appearance.theme.apply", "appearance.theme.import", "appearance.theme.export", "appearance.theme.delete");
         vm.Registry.Search("zoom ét").Select(d => d.Id).Should().Equal("view.zoom.fit");
         vm.Registry.Search("introuvable-xyz").Should().BeEmpty();
         vm.Registry.Search("").Count.Should().BeGreaterThan(20);
