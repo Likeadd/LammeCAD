@@ -212,14 +212,14 @@ public static class ThemeFileCodec
     /// <summary>A5 : refus sous 1,5:1 (dessin invisible) ; entre 1,5:1 et le seuil de lisibilité, avertissement. Mode système : palettes claire et sombre.</summary>
     private static IReadOnlyList<ContrastIssue> CheckContrast(ThemeFile theme)
     {
+        var appearance = theme.ToAppearance();
+        var refusals = FolioContrast.RefusalsAcrossModes(appearance, theme.Interface.Mode);
+        if (refusals.Count > 0) throw new ThemeRefusalException("contrast", refusals[0].Pair);
         var modes = theme.Interface.Mode == ThemeMode.System ? new[] { ThemeMode.Light, ThemeMode.Dark } : new[] { theme.Interface.Mode };
         var warnings = new List<ContrastIssue>();
         foreach (var mode in modes)
-        {
-            var report = FolioContrast.Evaluate(AppearanceComposer.Folio(theme.ToAppearance(), mode));
-            if (report.Refusals.Count > 0) throw new ThemeRefusalException("contrast", report.Refusals[0].Pair);
-            foreach (var w in report.Warnings) if (!warnings.Any(x => x.Pair == w.Pair)) warnings.Add(w);
-        }
+            foreach (var w in FolioContrast.Evaluate(AppearanceComposer.Folio(appearance, mode)).Warnings)
+                if (!warnings.Any(x => x.Pair == w.Pair)) warnings.Add(w);
         return warnings;
     }
 

@@ -58,7 +58,8 @@ public sealed class PowerWindow : Window
         issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.001"), Binding = new Binding(nameof(PowerIssueRow.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         var provisionalStyle = new Style(typeof(DataGridRow));
         var trigger = new DataTrigger { Binding = new Binding(nameof(PowerIssueRow.IsProvisional)), Value = true };
-        trigger.Setters.Add(new Setter(Control.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xE0, 0x99))));
+        trigger.Setters.Add(new Setter(Control.BackgroundProperty, new System.Windows.DynamicResourceExtension("Volt.WarningBg")));
+        trigger.Setters.Add(new Setter(Control.ForegroundProperty, new System.Windows.DynamicResourceExtension("Volt.WarningText")));
         trigger.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold));
         provisionalStyle.Triggers.Add(trigger);
         issues.RowStyle = provisionalStyle;

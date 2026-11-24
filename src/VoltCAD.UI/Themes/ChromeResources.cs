@@ -19,6 +19,7 @@ public static class ChromeResources
     {
         "Volt.Bg", "Volt.Surface", "Volt.SurfaceAlt", "Volt.Text", "Volt.TextMuted", "Volt.Border", "Volt.Accent", "Volt.OnAccent", "Volt.Hover",
         "Volt.Pressed", "Volt.Selection", "Volt.SelectionText", "Volt.Focus", "Volt.Disabled", "Volt.TitleBar", "Volt.TitleBarText",
+        "Volt.Highlight", "Volt.HighlightText", "Volt.HoverFill", "Volt.HoverText", "Volt.ErrorBg", "Volt.ErrorText", "Volt.WarningBg", "Volt.WarningText",
     };
 
     /// <summary>Clés de métriques (double, <see cref="CornerRadius"/>, <see cref="FontFamily"/>, <see cref="Thickness"/>).</summary>
@@ -60,6 +61,8 @@ public static class ChromeResources
             ["Volt.TextMuted"] = Brush(t.TextMuted), ["Volt.Border"] = Brush(t.Border), ["Volt.Accent"] = Brush(t.Accent), ["Volt.OnAccent"] = Brush(t.OnAccent),
             ["Volt.Hover"] = Brush(t.Hover), ["Volt.Pressed"] = Brush(t.Pressed), ["Volt.Selection"] = Brush(t.Selection), ["Volt.SelectionText"] = Brush(t.SelectionText),
             ["Volt.Focus"] = Brush(t.Focus), ["Volt.Disabled"] = Brush(t.Disabled), ["Volt.TitleBar"] = Brush(t.TitleBar), ["Volt.TitleBarText"] = Brush(t.TitleBarText),
+            ["Volt.Highlight"] = Brush(t.Highlight), ["Volt.HighlightText"] = Brush(t.HighlightText), ["Volt.HoverFill"] = Brush(t.HoverFill), ["Volt.HoverText"] = Brush(t.HoverText),
+            ["Volt.ErrorBg"] = Brush(t.ErrorBg), ["Volt.ErrorText"] = Brush(t.ErrorText), ["Volt.WarningBg"] = Brush(t.WarningBg), ["Volt.WarningText"] = Brush(t.WarningText),
             ["Volt.FontFamily"] = new FontFamily(t.FontFamily ?? SystemFonts.MessageFontFamily.Source),
             ["Volt.FontSize"] = t.FontSize, ["Volt.Scale"] = t.Scale, ["Volt.IconSize"] = t.IconSize, ["Volt.IconStroke"] = t.IconStroke,
             ["Volt.Radius"] = new CornerRadius(t.Radius), ["Volt.Pad"] = t.Pad, ["Volt.PadThickness"] = new Thickness(t.Pad), ["Volt.RowHeight"] = t.RowHeight,

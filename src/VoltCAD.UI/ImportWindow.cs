@@ -104,7 +104,8 @@ public sealed class ImportWindow : Window
         _grid.Columns.Add(new DataGridTextColumn { Header = Text.Get("importwindow.013"), Binding = new Binding(nameof(ImportRowView.Messages)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         var rowStyle = new Style(typeof(DataGridRow));
         var err = new DataTrigger { Binding = new Binding(nameof(ImportRowView.HasError)), Value = true };
-        err.Setters.Add(new Setter(Control.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xD9, 0xD9))));
+        err.Setters.Add(new Setter(Control.BackgroundProperty, new System.Windows.DynamicResourceExtension("Volt.ErrorBg")));
+        err.Setters.Add(new Setter(Control.ForegroundProperty, new System.Windows.DynamicResourceExtension("Volt.ErrorText")));
         rowStyle.Triggers.Add(err);
         _grid.RowStyle = rowStyle;
 

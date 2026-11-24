@@ -105,13 +105,7 @@ public sealed partial class MainViewModel
         // (« suivre l'interface » : clair, sombre et noir et blanc ; palette prédéfinie : une seule palette).
         var pair = role.ToString().ToLowerInvariant() + "/paper";
         bool Touched(ContrastIssue i) => role == FolioRole.Paper ? i.Pair is "ink/paper" or "wire/paper" : i.Pair == pair;
-        var modes = validated.Folio.Source == FolioSource.FollowInterface
-            ? new[] { _activeMode, ThemeMode.Light, ThemeMode.Dark, ThemeMode.Monochrome }.Distinct().ToArray()
-            : new[] { _activeMode };
-        var refusals = new List<ContrastIssue>();
-        foreach (var mode in modes)
-            foreach (var issue in FolioContrast.Evaluate(AppearanceComposer.Folio(validated, mode)).Refusals.Where(Touched))
-                refusals.Add(mode == _activeMode ? issue : issue with { Pair = $"{issue.Pair} ({mode})" });
+        var refusals = FolioContrast.RefusalsAcrossModes(validated, _activeMode, Touched);
         if (refusals.Count > 0)
         {
             var msg = Text.Format("appearance.contrast.refused", Describe(refusals));

@@ -389,7 +389,7 @@ public class ThemeHotSwitchTests
             return list;
         });
         foreach (var (name, luma, expected) in results)
-            luma.Should().BeApproximately(expected, expected < 0.5 ? 0.06 : 0.08, $"{name} en {mode}");
+            luma.Should().BeApproximately(expected, 0.02, $"{name} en {mode}");
     }
 
     // ---------- R4 : pixels de la fenêtre complète et de chaque popup (session interactive) ----------
@@ -442,7 +442,7 @@ public class ThemeHotSwitchTests
             {
                 var r = el.TransformToAncestor(root).TransformBounds(new Rect(0, 0, el.ActualWidth, el.ActualHeight));
                 var expected = Luma(Color.FromRgb(bg.R, bg.G, bg.B));
-                AreaLuma(px, w, h, r).Should().BeApproximately(expected, 0.1, $"{name} {from}->{to}");
+                AreaLuma(px, w, h, r).Should().BeApproximately(expected, 0.02, $"{name} {from}->{to}");
             }
             // popup du menu : contenu du popup rendu hors HWND
             var popup = FindDescendant<Popup>(file, p => p.Name == "PART_Popup")!;
@@ -450,8 +450,70 @@ public class ThemeHotSwitchTests
             var child = (FrameworkElement)popup.Child;
             child.Measure(new Size(400, 400)); child.Arrange(new Rect(child.DesiredSize));
             var ppx = Render(child, out var pw, out var ph);
-            AreaLuma(ppx, pw, ph, new Rect(0, 0, pw, ph)).Should().BeApproximately(Luma(Color.FromRgb(t.Surface.R, t.Surface.G, t.Surface.B)), 0.12, "sous-menu");
+            AreaLuma(ppx, pw, ph, new Rect(0, 0, pw, ph)).Should().BeApproximately(Luma(Color.FromRgb(t.Surface.R, t.Surface.G, t.Surface.B)), 0.02, "sous-menu");
             win.Close();
+            return 0;
+        });
+    }
+
+    // ---------- audit par RÔLE (sans écran) : ressource effective de l'élément = jeton attendu, et change de luminance entre thèmes ----------
+
+    private static RgbColor? Effective(Brush? b) => b is SolidColorBrush s ? new RgbColor(s.Color.R, s.Color.G, s.Color.B) : null;
+
+    private static double Lum(RgbColor c) => Luma(Color.FromRgb(c.R, c.G, c.B));
+
+    [Theory]
+    [InlineData(ThemeMode.Light, ThemeMode.Monochrome)] [InlineData(ThemeMode.Light, ThemeMode.Dark)] [InlineData(ThemeMode.Dark, ThemeMode.Light)]
+    [InlineData(ThemeMode.Monochrome, ThemeMode.Dark)] [InlineData(ThemeMode.Dark, ThemeMode.HighContrast)]
+    public void Role_audit_menu_toolbars_status_and_layers_take_their_token_and_change_luminance(ThemeMode from, ThemeMode to)
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        SetMode(vm, from);
+        OnSta(() =>
+        {
+            var win = Show(vm);
+            RgbColor?[] Roles(InterfaceTokens t) => new[]
+            {
+                Effective(win.MainMenu.Background), Effective(win.MainToolBar.Background), Effective(win.DrawToolBar.Background),
+                Effective(win.MainStatusBar.Background), Effective(win.LayersList.Background),
+            };
+            var before = Roles(vm.Tokens); var tf = vm.Tokens;
+            SetMode(vm, to);
+            var tt = vm.Tokens;
+            var after = Roles(tt);
+            var expected = new[] { tt.Surface, tt.Surface, tt.Surface, tt.Surface, tt.Bg };
+            var names = new[] { "menu", "barre", "dessin", "statut", "calques" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                after[i].Should().Be(expected[i], $"{names[i]} {from}->{to}");
+                var oldToken = new[] { tf.Surface, tf.Surface, tf.Surface, tf.Surface, tf.Bg }[i];
+                before[i].Should().Be(oldToken, $"{names[i]} avant {from}");
+                if (Lum(oldToken) != Lum(expected[i])) Lum(after[i]!.Value).Should().NotBe(Lum(before[i]!.Value), $"{names[i]} doit changer de luminance {from}->{to}");
+            }
+            win.Close();
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void M3_audit_whitelist_no_longer_hides_signal_row_colours_and_tokens_exist()
+    {
+        ThemeAudit.SignalColors.Should().NotContain(new[] { "#FFD9D9", "#FFE099", "#FFF0C8", "#FFC8C8" });
+        ChromeResources.BrushKeys.Should().Contain(new[] { "Volt.ErrorBg", "Volt.ErrorText", "Volt.WarningBg", "Volt.WarningText", "Volt.Highlight", "Volt.HoverFill" });
+    }
+
+    [Theory]
+    [InlineData(typeof(Button))] [InlineData(typeof(CheckBox))] [InlineData(typeof(ListBoxItem))] [InlineData(typeof(TabItem))] [InlineData(typeof(TreeViewItem))] [InlineData(typeof(ToggleButton))]
+    public void Focus_is_visible_on_every_focusable_control_style(Type type)
+    {
+        OnSta(() =>
+        {
+            var d = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Controls.xaml", UriKind.Absolute) };
+            d.Contains("Volt.FocusVisual").Should().BeTrue();
+            var style = (Style)d[type];
+            var has = type == typeof(Button) || style.Setters.OfType<Setter>().Any(x => x.Property == FrameworkElement.FocusVisualStyleProperty);
+            has.Should().BeTrue(type.Name);
             return 0;
         });
     }

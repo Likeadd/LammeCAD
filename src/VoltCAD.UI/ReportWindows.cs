@@ -39,8 +39,8 @@ internal static class GridKit
             set(t);
             style.Triggers.Add(t);
         }
-        Trigger(nameof(PreviewRow.IsWarning), t => t.Setters.Add(new Setter(Control.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xF0, 0xC8)))));
-        Trigger(nameof(PreviewRow.IsError), t => t.Setters.Add(new Setter(Control.BackgroundProperty, new SolidColorBrush(Color.FromRgb(0xFF, 0xC8, 0xC8)))));
+        Trigger(nameof(PreviewRow.IsWarning), t => { t.Setters.Add(new Setter(Control.BackgroundProperty, new System.Windows.DynamicResourceExtension("Volt.WarningBg"))); t.Setters.Add(new Setter(Control.ForegroundProperty, new System.Windows.DynamicResourceExtension("Volt.WarningText"))); });
+        Trigger(nameof(PreviewRow.IsError), t => { t.Setters.Add(new Setter(Control.BackgroundProperty, new System.Windows.DynamicResourceExtension("Volt.ErrorBg"))); t.Setters.Add(new Setter(Control.ForegroundProperty, new System.Windows.DynamicResourceExtension("Volt.ErrorText"))); });
         Trigger(nameof(PreviewRow.IsSummary), t => t.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold)));
         g.RowStyle = style;
     }

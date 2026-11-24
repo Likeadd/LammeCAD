@@ -77,6 +77,7 @@ public class AppearanceValidationTests
 
     [Theory]
     [InlineData("A/B")] [InlineData("A\\B")] [InlineData("C:")] [InlineData("A\nB")] [InlineData("..\\..\\x")] [InlineData("")]
+    [InlineData("x#y")] [InlineData("Segoe UI#")] [InlineData("A,B")] [InlineData("%5C%5Cserver%5Cshare#X")] [InlineData("100%")]
     public void Bad_font_family_becomes_system_font(string f) => new InterfaceAppearance(FontFamily: f).Validated().FontFamily.Should().BeNull();
 
     [Fact]

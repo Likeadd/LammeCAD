@@ -9,7 +9,9 @@ public sealed record InterfaceTokens(
     RgbColor Bg, RgbColor Surface, RgbColor SurfaceAlt, RgbColor Text, RgbColor TextMuted, RgbColor Border,
     RgbColor Accent, RgbColor OnAccent, RgbColor Hover, RgbColor Pressed, RgbColor Selection, RgbColor SelectionText,
     RgbColor Focus, RgbColor Disabled, RgbColor TitleBar, RgbColor TitleBarText,
-    string? FontFamily, double FontSize, double Scale, double IconSize, double IconStroke, double Radius, double Pad, double RowHeight, double FocusThickness)
+    string? FontFamily, double FontSize, double Scale, double IconSize, double IconStroke, double Radius, double Pad, double RowHeight, double FocusThickness,
+    RgbColor Highlight, RgbColor HighlightText, RgbColor HoverFill, RgbColor HoverText,
+    RgbColor ErrorBg, RgbColor ErrorText, RgbColor WarningBg, RgbColor WarningText)
 {
     public const double BaseFontSize = 12, BaseIconSize = 16;
 
@@ -47,7 +49,28 @@ public sealed record InterfaceTokens(
     public IReadOnlySet<RgbColor> AllColors() => new HashSet<RgbColor>
     {
         Bg, Surface, SurfaceAlt, Text, TextMuted, Border, Accent, OnAccent, Hover, Pressed, Selection, SelectionText, Focus, Disabled, TitleBar, TitleBarText,
+        Highlight, HighlightText, HoverFill, HoverText, ErrorBg, ErrorText, WarningBg, WarningText,
     };
+
+    /// <summary>Contraste minimal d'un fond d'état (surbrillance, survol) contre ses supports (WCAG 1.4.11).</summary>
+    public const double StateMinimum = 3;
+
+    /// <summary>Fonds et textes de signalisation (erreur, avertissement) par mode : paires choisies ensemble, texte ≥ 4,5:1 (revue L6-b/c, M3).</summary>
+    public static (RgbColor ErrorBg, RgbColor ErrorText, RgbColor WarningBg, RgbColor WarningText) Signals(ThemeMode resolved)
+    {
+        static RgbColor C(int v) => new((byte)(v >> 16), (byte)(v >> 8), (byte)v);
+        return resolved switch
+        {
+            ThemeMode.Dark => (C(0x5C2323), C(0xFFFFFF), C(0x5A4A10), C(0xFFFFFF)),
+            ThemeMode.HighContrast => (C(0x400000), C(0xFFFFFF), C(0x404000), C(0xFFFFFF)),
+            ThemeMode.Monochrome => (C(0xD0D0D0), C(0x000000), C(0xEDEDED), C(0x000000)),
+            _ => (C(0xFFD9D9), C(0x000000), C(0xFFF0C8), C(0x000000)),
+        };
+    }
+
+    /// <summary>Premier candidat dont le contraste contre chaque support atteint <see cref="StateMinimum"/> (le dernier, <paramref name="last"/>, sert de repli).</summary>
+    private static RgbColor FirstVisible(IEnumerable<RgbColor> candidates, RgbColor[] supports, RgbColor last, Func<RgbColor, bool>? also = null) =>
+        candidates.FirstOrDefault(c => supports.All(s => Contrast.Ratio(c, s) >= StateMinimum) && (also?.Invoke(c) ?? true), last);
 
     /// <summary>Composition pure (réglages bornés, thème effectif). Contraste élevé : accent, police réduite et densité compacte ignorés (A6).</summary>
     public static InterfaceTokens Compose(AppearanceSettings settings, ThemeMode resolved)
@@ -62,6 +85,14 @@ public sealed record InterfaceTokens(
         var selection = customAccent ? accent : p.Highlight;
         var selectionText = customAccent ? onAccent : p.HighlightText;
         var focus = hc ? new RgbColor(0xFF, 0xFF, 0x00) : Contrast.Ratio(accent, p.Window) >= 3 ? accent : p.Text;
+        // fonds d'état (revue L6-b/c, M2) : ≥ 3:1 contre Surface, SurfaceAlt et Bg ; la palette A1 (Selection) n'est pas modifiée.
+        var supports = new[] { p.Surface, p.SurfaceAlt, p.Window };
+        var highlight = FirstVisible(new[] { selection, p.Highlight, accent }, supports, p.Text);
+        var highlightText = Contrast.BestTextOn(highlight);
+        var ladder = new[] { 0.15, 0.30, 0.45, 0.60, 0.75 }.Select(t => Blend(p.Window, highlight, t));
+        var hoverFill = FirstVisible(ladder, supports, highlight, c => Contrast.Ratio(p.Text, c) >= 4.5);
+        var hoverText = hoverFill == highlight ? highlightText : p.Text;
+        var (errBg, errText, warnBg, warnText) = Signals(resolved);
         var density = hc && i.Density == Density.Compact ? Density.Normal : i.Density;
         var (pad, row) = density switch { Density.Compact => (2.0, 20.0), Density.Comfortable => (6.0, 30.0), _ => (4.0, 24.0) };
         var size = hc ? Math.Max(i.FontSize, BaseFontSize) : i.FontSize;
@@ -73,6 +104,7 @@ public sealed record InterfaceTokens(
             focus, p.TextMuted, p.Surface, p.Text,
             i.FontFamily, size * scale, scale, BaseIconSize * scale,
             i.Icons switch { IconStyle.Thin => 1.0, IconStyle.Bold => 1.7, _ => 1.3 },
-            i.CornerRadius, pad * scale, row * scale, hc ? 2 : 1);
+            i.CornerRadius, pad * scale, row * scale, hc ? 2 : 1,
+            highlight, highlightText, hoverFill, hoverText, errBg, errText, warnBg, warnText);
     }
 }

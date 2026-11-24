@@ -6,6 +6,17 @@
 
     <BooleanToVisibilityConverter x:Key="Volt.BoolToVis" />
 
+    <!-- Focus clavier visible pour tous les contrôles focalisables (revue L6-b/c, m4) : contour de jeton Focus, épaisseur Volt.FocusThickness (2 px en contraste élevé). -->
+    <Style x:Key="Volt.FocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="1" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" StrokeDashArray="2 2" SnapsToDevicePixels="True" IsHitTestVisible="False" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ===== Boutons ===== -->
     <Style TargetType="Button">
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
@@ -24,11 +35,11 @@
                         <Rectangle x:Name="FocusRect" Margin="2" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" StrokeDashArray="2 2" IsHitTestVisible="False" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Selection}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" /></Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRect" Property="Visibility" Value="Visible" /></Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
@@ -38,6 +49,7 @@
     </Style>
 
     <Style TargetType="ToggleButton">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
@@ -49,10 +61,10 @@
                         <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Selection}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" /></Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
@@ -63,6 +75,7 @@
 
     <!-- ===== Listes déroulantes ===== -->
     <Style TargetType="ComboBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
@@ -76,8 +89,8 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -264,12 +277,12 @@
                         <Trigger Property="IsChecked" Value="True"><Setter TargetName="Check" Property="Visibility" Value="Visible" /></Trigger>
                         <Trigger Property="HasHeader" Value="False"><Setter TargetName="HeaderHost" Property="Visibility" Value="Collapsed" /></Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </Trigger>
                         <Trigger Property="IsSubmenuOpen" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
@@ -410,7 +423,7 @@
     </Style>
 
     <Style TargetType="StatusBarItem">
-        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
         <Setter Property="Padding" Value="3,1" />
         <Setter Property="Template">
             <Setter.Value>
@@ -431,7 +444,7 @@
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
         <Setter Property="CaretBrush" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="SelectionBrush" Value="{DynamicResource Volt.Selection}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Volt.Highlight}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="1" />
         <Setter Property="Template">
@@ -474,6 +487,7 @@
     </Style>
 
     <Style TargetType="ListBoxItem">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Padding" Value="4,1" />
         <Setter Property="Template">
@@ -483,15 +497,15 @@
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter Property="Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="False" /></MultiTrigger.Conditions>
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="True" /></MultiTrigger.Conditions>
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
@@ -501,6 +515,7 @@
     </Style>
 
     <Style TargetType="ListViewItem">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Padding" Value="2,1" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -511,15 +526,15 @@
                         <GridViewRowPresenter Content="{TemplateBinding Content}" Columns="{Binding Path=View.Columns, RelativeSource={RelativeSource AncestorType=ListView}}" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter Property="Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="False" /></MultiTrigger.Conditions>
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="True" /></MultiTrigger.Conditions>
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
@@ -548,6 +563,7 @@
     </Style>
 
     <Style TargetType="TreeViewItem">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Padding" Value="2,1" />
         <Setter Property="Template">
@@ -572,15 +588,15 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsExpanded" Value="False"><Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" /></Trigger>
                         <Trigger Property="HasItems" Value="False"><Setter TargetName="Expander" Property="Visibility" Value="Hidden" /></Trigger>
-                        <Trigger Property="IsMouseOver" SourceName="Bd" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                        <Trigger Property="IsMouseOver" SourceName="Bd" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter Property="Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="False" /></MultiTrigger.Conditions>
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="True" /></MultiTrigger.Conditions>
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
@@ -650,6 +666,7 @@
     </Style>
 
     <Style TargetType="TabItem">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
@@ -661,7 +678,7 @@
                         <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter Property="Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Bg}" />
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Accent}" />
@@ -674,6 +691,7 @@
     </Style>
 
     <Style TargetType="CheckBox">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
@@ -690,7 +708,7 @@
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True"><Setter TargetName="Mark" Property="Visibility" Value="Visible" /></Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Selection}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" /></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -790,8 +808,8 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{DynamicResource Volt.Selection}" />
-                <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                <Setter Property="Background" Value="{DynamicResource Volt.Highlight}" />
+                <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
             </Trigger>
         </Style.Triggers>
     </Style>

@@ -63,9 +63,9 @@ public sealed record InterfaceAppearance(ThemeMode Mode = ThemeMode.Light, RgbCo
     private static bool OnStep(double v, double min, double max, double step) =>
         double.IsFinite(v) && v >= min - 1e-9 && v <= max + 1e-9 && Math.Abs(((v - min) / step) - Math.Round((v - min) / step)) < 1e-6;
 
-    /// <summary>1 à 64 caractères, sans contrôle ni « / \ : » (le nom n'est jamais interprété comme chemin).</summary>
+    /// <summary>1 à 64 caractères, sans contrôle ni « / \ : # , % » (jamais interprété comme chemin, emplacement ou liste de familles).</summary>
     private static bool ValidFont(string? f) =>
-        f is { Length: >= 1 and <= 64 } && f.All(c => !char.IsControl(c) && c is not ('/' or '\\' or ':'));
+        f is { Length: >= 1 and <= 64 } && f.All(c => !char.IsControl(c) && c is not ('/' or '\\' or ':' or '#' or ',' or '%'));
 }
 
 public sealed record AppearanceSettings(InterfaceAppearance Interface, FolioAppearance Folio)

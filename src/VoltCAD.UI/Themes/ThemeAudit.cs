@@ -27,7 +27,7 @@ public static class ThemeAudit
     /// <summary>Couleurs de signalisation (erreur, avertissement, bandeaux) volontairement indépendantes du thème.</summary>
     public static readonly string[] SignalColors =
     {
-        "#B22222", "#FF8C00", "#DAA520", "#808080", "#FFF3CD", "#FFD9D9", "#FFE099", "#FFF0C8", "#FFC8C8",
+        "#B22222", "#FF8C00", "#DAA520", "#808080", "#FFF3CD",
     };
 
     public static IReadOnlyList<StaleBrush> FindStaleBrushes(DependencyObject root, InterfaceTokens tokens)

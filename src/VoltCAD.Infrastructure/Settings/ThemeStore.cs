@@ -85,23 +85,23 @@ public sealed class ThemeStore
     }
 
     private List<(ThemeFile Theme, string Path)> Stored() =>
-        ThemeFiles().Select(p => (Theme: ReadStored(p), Path: p)).Where(x => x.Theme != null).Select(x => (x.Theme!, x.Path)).ToList();
+        ThemeFiles().Select(p => (Theme: ReadStored(p), Path: p)).Where(x => x.Theme != null && BuiltInIndex(x.Theme.Name) < 0).Select(x => (x.Theme!, x.Path)).ToList();   // un fichier ne masque jamais un thème intégré
 
     /// <summary>Thèmes enregistrés valides, triés par nom ; les fichiers étrangers, corrompus ou trop gros sont ignorés.</summary>
-    public IReadOnlyList<ThemeFile> List() => Stored().Select(x => x.Theme).OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
+    public IReadOnlyList<ThemeFile> List() => Stored().Select(x => x.Theme).OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Name, StringComparer.Ordinal).ToList();
 
     /// <summary>Thème intégré ou enregistré de ce nom (casse ignorée), ou nul.</summary>
     public ThemeFile? Find(string name)
     {
         var b = BuiltInIndex(name);
         if (b >= 0) return BuiltIn[b];
-        return Stored().Select(x => x.Theme).FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.CurrentCultureIgnoreCase));
+        return Stored().Select(x => x.Theme).FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
     }
 
     private static int BuiltInIndex(string? name)
     {
         for (int i = 0; i < BuiltInNames.Length; i++)
-            if (string.Equals(name, BuiltInNames[i], StringComparison.CurrentCultureIgnoreCase) || string.Equals(name, BuiltInEnglish[i], StringComparison.OrdinalIgnoreCase)) return i;
+            if (string.Equals(name, BuiltInNames[i], StringComparison.OrdinalIgnoreCase) || string.Equals(name, BuiltInEnglish[i], StringComparison.OrdinalIgnoreCase)) return i;
         return -1;
     }
 
@@ -142,7 +142,7 @@ public sealed class ThemeStore
 
     private string UniqueName(string name)
     {
-        var taken = new HashSet<string>(Stored().Select(x => x.Theme.Name).Concat(BuiltInNames).Concat(BuiltInEnglish), StringComparer.CurrentCultureIgnoreCase);
+        var taken = new HashSet<string>(Stored().Select(x => x.Theme.Name).Concat(BuiltInNames).Concat(BuiltInEnglish), StringComparer.OrdinalIgnoreCase);
         if (!taken.Contains(name)) return name;
         for (int n = 2; n < 100_000; n++)
         {
@@ -222,7 +222,7 @@ public sealed class ThemeStore
     public bool Delete(string name)
     {
         if (BuiltInIndex(name) >= 0) throw new ThemeStoreException("builtin");
-        var hit = Stored().FirstOrDefault(x => string.Equals(x.Theme.Name, name, StringComparison.CurrentCultureIgnoreCase));
+        var hit = Stored().FirstOrDefault(x => string.Equals(x.Theme.Name, name, StringComparison.OrdinalIgnoreCase));
         if (hit.Theme == null) return false;
         try { File.Delete(hit.Path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new ThemeStoreException("io", ex.Message); }

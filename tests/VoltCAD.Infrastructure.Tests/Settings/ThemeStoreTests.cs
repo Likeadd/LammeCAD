@@ -33,6 +33,24 @@ public sealed class ThemeStoreTests : IDisposable
             _inner.Write(path, s => { s.WriteByte((byte)'{'); s.Flush(); throw new IOException("disque plein simulé"); }, overwrite);
     }
 
+    [Fact]
+    public void A_dropped_file_named_like_a_builtin_is_not_listed_and_comparisons_ignore_the_culture()
+    {
+        Directory.CreateDirectory(Dir);
+        File.WriteAllBytes(Path.Combine(Dir, "sombre-copie.vctheme"), ThemeFileCodec.Serialize(T("Sombre")));
+        File.WriteAllBytes(Path.Combine(Dir, "ok.vctheme"), ThemeFileCodec.Serialize(T("Insigne")));
+        var old = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("tr-TR");
+            var store = Store();
+            store.List().Select(t => t.Name).Should().Equal("Insigne");
+            store.Find("INSIGNE").Should().NotBeNull("l'égalité ne dépend pas de la culture (i turc)");
+            store.Find("insigne").Should().NotBeNull();
+        }
+        finally { System.Globalization.CultureInfo.CurrentCulture = old; }
+    }
+
     // ---------- nom de fichier dérivé ----------
 
     [Theory]

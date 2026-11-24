@@ -59,6 +59,30 @@ public static class FolioContrast
 {
     public const double RefusalBelow = 1.5;
 
+    /// <summary>
+    /// Modes où les réglages s'appliquent (A5 multi-mode, source unique pour la saisie et les thèmes) : « suivre l'interface » couvre
+    /// clair, sombre et noir et blanc plus le mode actif (contraste élevé compris) ; palette prédéfinie : le mode actif seul.
+    /// <paramref name="active"/> = <see cref="ThemeMode.System"/> (thème importé) : clair et sombre tiennent lieu de mode actif.
+    /// </summary>
+    public static IReadOnlyList<ThemeMode> ModesToCheck(AppearanceSettings settings, ThemeMode active)
+    {
+        var actives = active == ThemeMode.System ? new[] { ThemeMode.Light, ThemeMode.Dark } : new[] { active };
+        var all = (settings.Folio ?? new FolioAppearance()).Source == FolioSource.FollowInterface
+            ? actives.Concat(new[] { ThemeMode.Light, ThemeMode.Dark, ThemeMode.Monochrome })
+            : actives;
+        return all.Distinct().ToArray();
+    }
+
+    /// <summary>Refus A5 sur tous les modes de <see cref="ModesToCheck"/> ; la paire d'un mode autre que <paramref name="active"/> est suffixée du mode.</summary>
+    public static IReadOnlyList<ContrastIssue> RefusalsAcrossModes(AppearanceSettings settings, ThemeMode active, Func<ContrastIssue, bool>? touched = null)
+    {
+        var refusals = new List<ContrastIssue>();
+        foreach (var mode in ModesToCheck(settings, active))
+            foreach (var issue in Evaluate(AppearanceComposer.Folio(settings, mode)).Refusals.Where(i => touched?.Invoke(i) ?? true))
+                refusals.Add(mode == active ? issue : issue with { Pair = $"{issue.Pair} ({mode})" });
+        return refusals;
+    }
+
     public static ContrastReport Evaluate(FolioPalette p)
     {
         var refusals = new List<ContrastIssue>(); var warnings = new List<ContrastIssue>();

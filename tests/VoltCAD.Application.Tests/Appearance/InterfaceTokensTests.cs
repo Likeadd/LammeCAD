@@ -154,5 +154,41 @@ public class InterfaceTokensTests
         Contrast.Ratio(t.SelectionText, t.Selection).Should().BeGreaterOrEqualTo(4.5, "texte sélectionné");
         Contrast.Ratio(t.Focus, t.Bg).Should().BeGreaterOrEqualTo(3, "focus/fond");
         Contrast.Ratio(t.Disabled, t.Bg).Should().BeGreaterOrEqualTo(3, "désactivé/fond");
+        // M2 : fonds d'état visibles contre chaque support
+        foreach (var (name, fill) in new[] { ("surbrillance", t.Highlight), ("survol", t.HoverFill) })
+            foreach (var (sname, support) in new[] { ("surface", t.Surface), ("surfaceAlt", t.SurfaceAlt), ("fond", t.Bg) })
+                Contrast.Ratio(fill, support).Should().BeGreaterOrEqualTo(3, $"{name}/{sname}");
+        Contrast.Ratio(t.HighlightText, t.Highlight).Should().BeGreaterOrEqualTo(4.5, "texte de surbrillance");
+        Contrast.Ratio(t.HoverText, t.HoverFill).Should().BeGreaterOrEqualTo(4.5, "texte de survol");
+        // M3 : lignes d'erreur et d'avertissement lisibles
+        Contrast.Ratio(t.ErrorText, t.ErrorBg).Should().BeGreaterOrEqualTo(4.5, "erreur");
+        Contrast.Ratio(t.WarningText, t.WarningBg).Should().BeGreaterOrEqualTo(4.5, "avertissement");
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Light)] [InlineData(ThemeMode.Dark)] [InlineData(ThemeMode.Monochrome)] [InlineData(ThemeMode.HighContrast)]
+    public void M2_default_state_fills_are_visible_and_A1_selection_is_unchanged(ThemeMode m)
+    {
+        var t = AppearanceComposer.Tokens(AppearanceSettings.Default with { Interface = new InterfaceAppearance(m) }, m);
+        AssertReadable(t);
+        t.Selection.Should().Be(InterfacePalettes.For(m).Highlight);
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Light)] [InlineData(ThemeMode.Dark)]
+    public void M2_white_imported_accent_does_not_hide_highlights(ThemeMode m)
+    {
+        var t = AppearanceComposer.Tokens(With(i => i with { Accent = C("#FFFFFF") }, m), m);
+        AssertReadable(t);
+        Contrast.Ratio(t.Highlight, t.Surface).Should().BeGreaterOrEqualTo(3);
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Dark)] [InlineData(ThemeMode.HighContrast)]
+    public void M3_signal_rows_are_readable_in_dark_modes(ThemeMode m)
+    {
+        var t = AppearanceComposer.Tokens(AppearanceSettings.Default, m);
+        Contrast.Ratio(t.ErrorText, t.ErrorBg).Should().BeGreaterOrEqualTo(4.5);
+        Contrast.Ratio(t.ErrorBg, t.Bg).Should().NotBe(1.0);
     }
 }

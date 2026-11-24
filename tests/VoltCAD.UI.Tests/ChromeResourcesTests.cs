@@ -31,6 +31,8 @@ public class ChromeResourcesTests
                 ["Volt.Border"] = t.Border, ["Volt.Accent"] = t.Accent, ["Volt.OnAccent"] = t.OnAccent, ["Volt.Hover"] = t.Hover, ["Volt.Pressed"] = t.Pressed,
                 ["Volt.Selection"] = t.Selection, ["Volt.SelectionText"] = t.SelectionText, ["Volt.Focus"] = t.Focus, ["Volt.Disabled"] = t.Disabled,
                 ["Volt.TitleBar"] = t.TitleBar, ["Volt.TitleBarText"] = t.TitleBarText,
+                ["Volt.Highlight"] = t.Highlight, ["Volt.HighlightText"] = t.HighlightText, ["Volt.HoverFill"] = t.HoverFill, ["Volt.HoverText"] = t.HoverText,
+                ["Volt.ErrorBg"] = t.ErrorBg, ["Volt.ErrorText"] = t.ErrorText, ["Volt.WarningBg"] = t.WarningBg, ["Volt.WarningText"] = t.WarningText,
             };
             expected.Keys.Should().BeEquivalentTo(ChromeResources.BrushKeys);
             foreach (var (key, color) in expected)

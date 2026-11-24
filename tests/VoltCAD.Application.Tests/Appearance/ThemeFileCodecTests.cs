@@ -203,6 +203,17 @@ public class ThemeFileCodecTests
     }
 
     [Fact]
+    public void A5_is_multi_mode_whatever_mode_the_theme_selects()
+    {
+        // revue L6-b/c M1 : contraste élevé + encre/fils blancs invisibles en clair et en noir et blanc
+        Refused("""{"format":"voltcad-theme/1","name":"A","interface":{"mode":"HighContrast"},"folio":{"overrides":{"ink":"#FFFFFF","wire":"#FFFFFF"}}}""", "contrast");
+        // clair + encre/fils noirs invisibles en sombre
+        Refused("""{"format":"voltcad-theme/1","name":"A","interface":{"mode":"Light"},"folio":{"overrides":{"ink":"#000000","wire":"#000000"}}}""", "contrast");
+        // palette prédéfinie : une seule palette, pas de refus d'un autre mode
+        P("""{"format":"voltcad-theme/1","name":"A","interface":{"mode":"Light"},"folio":{"source":"Preset","presetId":"light","overrides":{"ink":"#000000"}}}""").Ok.Should().BeTrue();
+    }
+
+    [Fact]
     public void Contrast_between_1_5_and_the_threshold_is_accepted_with_a_warning()
     {
         var r = P("""{"format":"voltcad-theme/1","name":"A","folio":{"overrides":{"wire":"#B0B0B0"}}}""");
