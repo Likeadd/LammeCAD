@@ -21,6 +21,8 @@ public sealed partial class MainViewModel
     private void RegisterAppearanceCommands()
     {
         const string V = "Affichage";
+        // Ctrl+Maj+, : « OemComma » est le nom de touche produit par Gestures ; aucun autre raccourci du registre ne l'utilise.
+        Reg("appearance.open", "Apparence…", V, "F-17", "Ctrl+Shift+OemComma", _ => OpenAppearanceWindow());
         Reg("appearance.interface.set", "Thème de l'interface", V, "F-17", null, p => SetInterfaceTheme(p as string));
         Reg("appearance.folio.set", "Thème du folio", V, "F-17", null, p => SetFolioTheme(p as string));
         Reg("appearance.folio.color", "Couleur du folio", V, "F-17", null, p => SetFolioColor(p as string));
@@ -44,16 +46,50 @@ public sealed partial class MainViewModel
         }
         _appearance = validated;
         ApplyThemeChoice();
+        PersistAppearance();
+        PublishAppearance();
+    }
+
+    private void PersistAppearance()
+    {
         UiPrefs.Appearance = _appearance;
         try { UiPrefs.Save(_opt.UiSettingsDirectory); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.035") + ex.Message); }
+    }
+
+    private void PublishAppearance()
+    {
         OnPropertyChanged(nameof(Appearance));
         OnPropertyChanged(nameof(IsDark));
         OnPropertyChanged(nameof(IsHighContrast));
         OnPropertyChanged(nameof(ThemeSetting));
+        OnPropertyChanged(nameof(Tokens));
         ThemeChanged?.Invoke();
         foreach (var f in Folios) f.RaiseRedraw();
     }
+
+    /// <summary>
+    /// Aperçu en direct (fenêtre « Apparence ») : applique l'apparence à la fenêtre et aux folios SANS écrire <c>ui.json</c>.
+    /// Hors document (A4) : aucune transaction. <see cref="CommitAppearance"/> enregistre ; un nouvel appel avec l'instantané d'avant restaure exactement l'état.
+    /// </summary>
+    public void PreviewAppearance(AppearanceSettings settings)
+    {
+        var validated = settings.Validated();
+        if (validated == _appearance) return;
+        _appearance = validated;
+        ApplyThemeChoice();
+        PublishAppearance();
+    }
+
+    /// <summary>Applique puis enregistre l'apparence (OK de la fenêtre) ; <c>ui.json</c> n'est réécrit que si elle diffère de l'apparence enregistrée.</summary>
+    public void CommitAppearance(AppearanceSettings settings)
+    {
+        PreviewAppearance(settings);
+        if (_appearance != UiPrefs.Appearance) PersistAppearance();
+    }
+
+    /// <summary>Fenêtre « Apparence » (modale : l'aperçu en direct se fait sur la fenêtre principale).</summary>
+    private void OpenAppearanceWindow() => Ui.ShowAppearanceWindow(this);
 
     private void SetInterfaceMode(ThemeMode mode) =>
         ApplyAppearance(_appearance with { Interface = _appearance.Interface with { Mode = mode } });

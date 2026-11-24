@@ -10,6 +10,7 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 |---|---|---|
 | Accrochage à la grille | `view.snap.toggle` | `F9` |
 | Afficher la grille | `view.grid.toggle` | `F7` |
+| Apparence… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Règles graduées | `view.rulers.toggle` | `Ctrl+R` |
 | Thème : clair / sombre / contraste élevé / système | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Zoom arrière | `view.zoom.out` | `Ctrl+Subtract` |

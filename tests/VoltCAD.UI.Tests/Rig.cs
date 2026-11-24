@@ -77,6 +77,8 @@ public sealed class FakeUi : IUiServices
     public void ShowExplorerWindow(MainViewModel vm) => ExplorerWindows++;
     public void ShowCatalogWindow(MainViewModel vm) => CatalogWindows++;
     public void ShowGoToWindow(MainViewModel vm) => GoToWindows++;
+    public int AppearanceWindows { get; private set; }
+    public void ShowAppearanceWindow(MainViewModel vm) => AppearanceWindows++;
     /// <summary>Simule la saisie d'un formulaire (valeurs posées par libellé) ; nul = formulaire annulé.</summary>
     public Action<IReadOnlyList<FormField>>? FormEdit { get; set; }
     public bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate)

@@ -58,6 +58,8 @@ public interface IUiServices
     void ShowExplorerWindow(MainViewModel vm);
     void ShowCatalogWindow(MainViewModel vm);
     void ShowGoToWindow(MainViewModel vm);
+    /// <summary>Fenêtre « Apparence » (modale : aperçu en direct sur la fenêtre principale, Annuler restaure l'état d'avant).</summary>
+    void ShowAppearanceWindow(MainViewModel vm);
     /// <summary>Formulaire générique : à la validation, les champs sont recopiés puis <paramref name="validate"/> rend un message d'erreur (la fenêtre reste ouverte) ou nul.</summary>
     bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate);
     void UpdateJumpList(IEnumerable<string> recent);
@@ -137,6 +139,7 @@ public sealed class WpfUiServices : IUiServices
     public void ShowExplorerWindow(MainViewModel vm) => new ExplorerWindow(vm) { Owner = Owner }.Show();
     public void ShowCatalogWindow(MainViewModel vm) => new CatalogWindow(vm) { Owner = Owner }.Show();
     public void ShowGoToWindow(MainViewModel vm) => new GoToWindow(vm) { Owner = Owner }.ShowDialog();
+    public void ShowAppearanceWindow(MainViewModel vm) => new AppearanceWindow(new AppearanceViewModel(vm, AppearanceViewModel.InstalledFontNames())) { Owner = Owner }.ShowDialog();
 
     public bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate) => new FormWindow(title, fields, validate) { Owner = Owner }.ShowDialog() == true;
 
