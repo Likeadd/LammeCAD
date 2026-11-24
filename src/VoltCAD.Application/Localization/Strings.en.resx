@@ -1819,4 +1819,44 @@ Remove them?</value></data>
   <data name="appearance.rule.io" xml:space="preserve"><value>file unreadable or not writable</value></data>
   <data name="appearance.rule.limit" xml:space="preserve"><value>at most 200 saved themes: delete one</value></data>
   <data name="appearance.rule.builtin" xml:space="preserve"><value>built-in themes cannot be deleted</value></data>
+  <data name="cmd.appearance.open" xml:space="preserve"><value>Appearance…</value></data>
+  <data name="appearance.title" xml:space="preserve"><value>Appearance</value></data>
+  <data name="appearance.tab.interface" xml:space="preserve"><value>Interface</value></data>
+  <data name="appearance.tab.folio" xml:space="preserve"><value>Sheet</value></data>
+  <data name="appearance.tab.themes" xml:space="preserve"><value>Themes</value></data>
+  <data name="appearance.mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="appearance.density" xml:space="preserve"><value>Density</value></data>
+  <data name="appearance.density.compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="appearance.density.normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="appearance.density.comfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="appearance.icons" xml:space="preserve"><value>Icon style</value></data>
+  <data name="appearance.icons.thin" xml:space="preserve"><value>Thin</value></data>
+  <data name="appearance.icons.regular" xml:space="preserve"><value>Regular</value></data>
+  <data name="appearance.icons.bold" xml:space="preserve"><value>Bold</value></data>
+  <data name="appearance.font" xml:space="preserve"><value>Font</value></data>
+  <data name="appearance.font.system" xml:space="preserve"><value>System</value></data>
+  <data name="appearance.font.missing" xml:space="preserve"><value>Font not installed on this machine: {0} (system font used).</value></data>
+  <data name="appearance.size" xml:space="preserve"><value>Text size</value></data>
+  <data name="appearance.scale" xml:space="preserve"><value>Interface scale</value></data>
+  <data name="appearance.corners" xml:space="preserve"><value>Rounded corners</value></data>
+  <data name="appearance.accent" xml:space="preserve"><value>Accent colour</value></data>
+  <data name="appearance.accent.custom" xml:space="preserve"><value>Custom…</value></data>
+  <data name="appearance.accent.default" xml:space="preserve"><value>Default</value></data>
+  <data name="appearance.accent.refused" xml:space="preserve"><value>Accent refused: contrast {0:0.0}:1 with the background (minimum {1}:1).</value></data>
+  <data name="appearance.default" xml:space="preserve"><value>Default</value></data>
+  <data name="appearance.preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="appearance.contrast.ok" xml:space="preserve"><value>Contrast {0:0.0}:1</value></data>
+  <data name="appearance.contrast.text" xml:space="preserve"><value>Text / background</value></data>
+  <data name="appearance.contrast.accent" xml:space="preserve"><value>Accent / background</value></data>
+  <data name="appearance.folio.source" xml:space="preserve"><value>Sheet palette</value></data>
+  <data name="appearance.folio.roles" xml:space="preserve"><value>Colours</value></data>
+  <data name="appearance.themes.list" xml:space="preserve"><value>Available themes</value></data>
+  <data name="appearance.apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="appearance.reset.button" xml:space="preserve"><value>Reset</value></data>
+  <data name="appearance.ok.blocked" xml:space="preserve"><value>Cannot confirm: {0}</value></data>
+  <data name="appearance.sample.title" xml:space="preserve"><value>Interface sample</value></data>
+  <data name="appearance.sample.button" xml:space="preserve"><value>Button</value></data>
+  <data name="appearance.sample.check" xml:space="preserve"><value>Check box</value></data>
+  <data name="appearance.sample.text" xml:space="preserve"><value>Text box</value></data>
+  <data name="appearance.sample.item" xml:space="preserve"><value>Item {0}</value></data>
 </root>

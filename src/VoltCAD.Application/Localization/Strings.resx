@@ -1819,4 +1819,44 @@ Les retirer ?</value></data>
   <data name="appearance.rule.io" xml:space="preserve"><value>fichier illisible ou impossible à écrire</value></data>
   <data name="appearance.rule.limit" xml:space="preserve"><value>200 thèmes enregistrés au maximum : supprimez-en un</value></data>
   <data name="appearance.rule.builtin" xml:space="preserve"><value>les thèmes intégrés ne peuvent pas être supprimés</value></data>
+  <data name="cmd.appearance.open" xml:space="preserve"><value>Apparence…</value></data>
+  <data name="appearance.title" xml:space="preserve"><value>Apparence</value></data>
+  <data name="appearance.tab.interface" xml:space="preserve"><value>Interface</value></data>
+  <data name="appearance.tab.folio" xml:space="preserve"><value>Folio</value></data>
+  <data name="appearance.tab.themes" xml:space="preserve"><value>Thèmes</value></data>
+  <data name="appearance.mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="appearance.density" xml:space="preserve"><value>Densité</value></data>
+  <data name="appearance.density.compact" xml:space="preserve"><value>Compacte</value></data>
+  <data name="appearance.density.normal" xml:space="preserve"><value>Normale</value></data>
+  <data name="appearance.density.comfortable" xml:space="preserve"><value>Confortable</value></data>
+  <data name="appearance.icons" xml:space="preserve"><value>Style d'icônes</value></data>
+  <data name="appearance.icons.thin" xml:space="preserve"><value>Fin</value></data>
+  <data name="appearance.icons.regular" xml:space="preserve"><value>Normal</value></data>
+  <data name="appearance.icons.bold" xml:space="preserve"><value>Épais</value></data>
+  <data name="appearance.font" xml:space="preserve"><value>Police</value></data>
+  <data name="appearance.font.system" xml:space="preserve"><value>Système</value></data>
+  <data name="appearance.font.missing" xml:space="preserve"><value>Police absente de cette machine : {0} (police du système utilisée).</value></data>
+  <data name="appearance.size" xml:space="preserve"><value>Taille du texte</value></data>
+  <data name="appearance.scale" xml:space="preserve"><value>Échelle de l'interface</value></data>
+  <data name="appearance.corners" xml:space="preserve"><value>Coins arrondis</value></data>
+  <data name="appearance.accent" xml:space="preserve"><value>Couleur d'accent</value></data>
+  <data name="appearance.accent.custom" xml:space="preserve"><value>Personnalisé…</value></data>
+  <data name="appearance.accent.default" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="appearance.accent.refused" xml:space="preserve"><value>Accent refusé : contraste {0:0.0}:1 avec le fond (minimum {1}:1).</value></data>
+  <data name="appearance.default" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="appearance.preview" xml:space="preserve"><value>Aperçu</value></data>
+  <data name="appearance.contrast.ok" xml:space="preserve"><value>Contraste {0:0.0}:1</value></data>
+  <data name="appearance.contrast.text" xml:space="preserve"><value>Texte / fond</value></data>
+  <data name="appearance.contrast.accent" xml:space="preserve"><value>Accent / fond</value></data>
+  <data name="appearance.folio.source" xml:space="preserve"><value>Palette du folio</value></data>
+  <data name="appearance.folio.roles" xml:space="preserve"><value>Couleurs</value></data>
+  <data name="appearance.themes.list" xml:space="preserve"><value>Thèmes disponibles</value></data>
+  <data name="appearance.apply" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="appearance.reset.button" xml:space="preserve"><value>Réinitialiser</value></data>
+  <data name="appearance.ok.blocked" xml:space="preserve"><value>Validation impossible : {0}</value></data>
+  <data name="appearance.sample.title" xml:space="preserve"><value>Échantillon de l'interface</value></data>
+  <data name="appearance.sample.button" xml:space="preserve"><value>Bouton</value></data>
+  <data name="appearance.sample.check" xml:space="preserve"><value>Case à cocher</value></data>
+  <data name="appearance.sample.text" xml:space="preserve"><value>Zone de texte</value></data>
+  <data name="appearance.sample.item" xml:space="preserve"><value>Élément {0}</value></data>
 </root>
