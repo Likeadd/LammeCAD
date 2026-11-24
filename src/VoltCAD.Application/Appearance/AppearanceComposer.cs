@@ -131,7 +131,7 @@ public static class AppearanceJson
             var iface = i == null ? di : new InterfaceAppearance(
                 Enum(i.Value, "Mode", di.Mode), Color(i.Value, "Accent"), Str(i.Value, "FontFamily"),
                 Num(i.Value, "FontSize", di.FontSize), Enum(i.Value, "Density", di.Density), Num(i.Value, "Scale", di.Scale),
-                Num(i.Value, "CornerRadius", di.CornerRadius), Enum(i.Value, "Icons", di.Icons));
+                Num(i.Value, "CornerRadius", di.CornerRadius), Enum(i.Value, "Icons", di.Icons), Enum(i.Value, "WindowFrame", di.WindowFrame));
             var df = new FolioAppearance();
             var f = Obj(element, "Folio");
             var folio = f == null ? df : new FolioAppearance(Enum(f.Value, "Source", df.Source), Str(f.Value, "PresetId"), ReadOverrides(Obj(f.Value, "Overrides")));

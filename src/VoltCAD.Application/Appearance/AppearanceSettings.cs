@@ -2,8 +2,13 @@ namespace VoltCAD.Application.Appearance;
 
 public enum FolioSource { FollowInterface, Preset }
 public enum Density { Compact, Normal, Comfortable }
-/// <summary>Épaisseur de trait des icônes (1,0 / 1,3 / 1,7 px).</summary>
-public enum IconStyle { Thin, Regular, Bold }
+/// <summary>Style des icônes : épaisseur de trait (1,0 / 1,3 / 1,7) ; <c>Filled</c> = trait de 1,3 et aplat translucide des surfaces fermées.</summary>
+public enum IconStyle { Thin, Regular, Bold, Filled }
+/// <summary>
+/// Cadre de la fenêtre principale (ADR-0020, L6-e) : <c>Native</c> = cadre Windows (défaut, seul cadre vérifié à l'écran) ; <c>Custom</c> = barre de titre
+/// dessinée par l'application. Toujours natif en contraste élevé (choisi ou Windows). Hors fichier de thème : réglage de poste, pas d'apparence partageable.
+/// </summary>
+public enum WindowFrameMode { Native, Custom }
 /// <summary>Rôles de couleur du folio (ids de la commande <c>appearance.folio.color</c> en minuscules).</summary>
 public enum FolioRole { Background, Paper, Ink, Wire, Grid, Accent, Pin, Muted }
 
@@ -45,7 +50,8 @@ public sealed record FolioAppearance(FolioSource Source = FolioSource.FollowInte
 }
 
 public sealed record InterfaceAppearance(ThemeMode Mode = ThemeMode.Light, RgbColor? Accent = null, string? FontFamily = null,
-    double FontSize = 12, Density Density = Density.Normal, double Scale = 1.0, double CornerRadius = 0, IconStyle Icons = IconStyle.Regular)
+    double FontSize = 12, Density Density = Density.Normal, double Scale = 1.0, double CornerRadius = 0, IconStyle Icons = IconStyle.Regular,
+    WindowFrameMode WindowFrame = WindowFrameMode.Native)
 {
     public const double DefaultFontSize = 12, DefaultScale = 1.0, DefaultCornerRadius = 0;
 
@@ -58,7 +64,8 @@ public sealed record InterfaceAppearance(ThemeMode Mode = ThemeMode.Light, RgbCo
         Enum.IsDefined(Density) ? Density : Density.Normal,
         OnStep(Scale, 0.8, 2.0, 0.05) ? Scale : DefaultScale,
         double.IsFinite(CornerRadius) && CornerRadius is >= 0 and <= 8 ? CornerRadius : DefaultCornerRadius,
-        Enum.IsDefined(Icons) ? Icons : IconStyle.Regular);
+        Enum.IsDefined(Icons) ? Icons : IconStyle.Regular,
+        Enum.IsDefined(WindowFrame) ? WindowFrame : WindowFrameMode.Native);
 
     private static bool OnStep(double v, double min, double max, double step) =>
         double.IsFinite(v) && v >= min - 1e-9 && v <= max + 1e-9 && Math.Abs(((v - min) / step) - Math.Round((v - min) / step)) < 1e-6;

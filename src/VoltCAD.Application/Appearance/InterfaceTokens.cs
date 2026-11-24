@@ -11,9 +11,13 @@ public sealed record InterfaceTokens(
     RgbColor Focus, RgbColor Disabled, RgbColor TitleBar, RgbColor TitleBarText,
     string? FontFamily, double FontSize, double Scale, double IconSize, double IconStroke, double Radius, double Pad, double RowHeight, double FocusThickness,
     RgbColor Highlight, RgbColor HighlightText, RgbColor HoverFill, RgbColor HoverText,
-    RgbColor ErrorBg, RgbColor ErrorText, RgbColor WarningBg, RgbColor WarningText)
+    RgbColor ErrorBg, RgbColor ErrorText, RgbColor WarningBg, RgbColor WarningText,
+    bool CustomFrame = false, double TitleBarHeight = 32, double IconGrid = 16, bool IconFilled = false)
 {
-    public const double BaseFontSize = 12, BaseIconSize = 16;
+    public const double BaseFontSize = 12, BaseIconSize = 16, BaseTitleBarHeight = 32;
+
+    /// <summary>Grille d'icônes alignée sur les pixels : 16, 20 ou 24 selon l'échelle (la géométrie reste dessinée sur 16).</summary>
+    public static double IconGridFor(double scale) => BaseIconSize * scale < 18 ? 16 : BaseIconSize * scale < 22 ? 20 : 24;
 
     /// <summary>Accent par défaut de chaque mode ; le contraste élevé et le noir et blanc ignorent l'accent personnalisé (A6, D4).</summary>
     public static RgbColor DefaultAccent(ThemeMode resolved) => resolved switch
@@ -105,6 +109,7 @@ public sealed record InterfaceTokens(
             i.FontFamily, size * scale, scale, BaseIconSize * scale,
             i.Icons switch { IconStyle.Thin => 1.0, IconStyle.Bold => 1.7, _ => 1.3 },
             i.CornerRadius, pad * scale, row * scale, hc ? 2 : 1,
-            highlight, highlightText, hoverFill, hoverText, errBg, errText, warnBg, warnText);
+            highlight, highlightText, hoverFill, hoverText, errBg, errText, warnBg, warnText,
+            CustomFrame: i.WindowFrame == WindowFrameMode.Custom && !hc, TitleBarHeight: Math.Round(BaseTitleBarHeight * scale), IconGrid: IconGridFor(scale), IconFilled: i.Icons == IconStyle.Filled);
     }
 }
