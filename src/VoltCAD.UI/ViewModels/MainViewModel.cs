@@ -183,6 +183,21 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Vrai pour les thèmes à fond d'interface sombre (sombre, contraste élevé ; jamais le noir et blanc).</summary>
     public bool IsDark => InterfacePalettes.IsDark(_activeMode);
     public bool IsHighContrast => _activeMode == ThemeMode.HighContrast;
+    /// <summary>Jetons d'interface effectifs (réglages d'apparence × thème effectif), convertis en ressources <c>Volt.*</c> par la fenêtre.</summary>
+    public InterfaceTokens Tokens => AppearanceComposer.Tokens(_appearance, _activeMode);
+
+    /// <summary>Mode « système » : relit les réglages Windows (thème des applications, contraste élevé) et, si le thème effectif change, applique la bascule à chaud (H6).</summary>
+    public void RefreshSystemTheme()
+    {
+        if (_appearance.Interface.Mode != ThemeMode.System) return;
+        var before = _activeMode;
+        ApplyThemeChoice();
+        if (_activeMode == before) return;
+        OnPropertyChanged(nameof(IsDark));
+        OnPropertyChanged(nameof(IsHighContrast));
+        ThemeChanged?.Invoke();
+        foreach (var f in Folios) f.RaiseRedraw();
+    }
 
     private void ApplyThemeChoice()
     {

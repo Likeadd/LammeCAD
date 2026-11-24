@@ -19,6 +19,9 @@ public static class AppearanceComposer
         return ApplyOverrides(basePalette, f.Overrides);
     }
 
+    /// <summary>Jetons d'interface effectifs (fonction pure, A9) pour un thème effectif (jamais <see cref="ThemeMode.System"/>).</summary>
+    public static InterfaceTokens Tokens(AppearanceSettings settings, ThemeMode resolved) => InterfaceTokens.Compose(settings, resolved);
+
     public static FolioPalette ApplyOverrides(FolioPalette p, FolioOverrides? o) => o == null ? p : new FolioPalette(
         o.Background ?? p.Background, o.Paper ?? p.Paper, o.Ink ?? p.Ink, o.Wire ?? p.Wire,
         o.Grid ?? p.Grid, o.Accent ?? p.Accent, o.Pin ?? p.Pin, o.Muted ?? p.Muted);
