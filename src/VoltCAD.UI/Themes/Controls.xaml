@@ -1,47 +1,83 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Gabarits de contrôles pilotés par les pinceaux système du thème actif (Dark.xaml / Light.xaml / HighContrast.xaml, posés sur la fenêtre) :
-         boutons, listes déroulantes et en-têtes de colonnes ne gardent donc plus les couleurs claires du gabarit Windows. -->
+    <!-- Gabarits de l'interface VoltCAD (ADR-0020, spec 17 § 4). Fusionné UNE fois dans les ressources d'APPLICATION (ChromeResources) :
+         aucune couleur littérale ici, uniquement {DynamicResource Volt.*} (jetons remplacés à chaque bascule) ; aucun pinceau local posé par le code.
+         Les gabarits remplacent ceux du thème Windows (dont les pinceaux sont figés) pour menus, barres, listes, onglets, arbres, champs et barres de défilement. -->
 
+    <BooleanToVisibilityConverter x:Key="Volt.BoolToVis" />
+
+    <!-- ===== Boutons ===== -->
     <Style TargetType="Button">
-        <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" />
-        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
-                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
-                    </Border>
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}">
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </Border>
+                        <Rectangle x:Name="FocusRect" Margin="2" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" StrokeDashArray="2 2" IsHitTestVisible="False" Visibility="Collapsed" />
+                    </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" /></Trigger>
-                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Selection}" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRect" Property="Visibility" Value="Visible" /></Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
                         </Trigger>
-                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
+    <Style TargetType="ToggleButton">
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}" SnapsToDevicePixels="True">
+                        <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Selection}" /></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Listes déroulantes ===== -->
     <Style TargetType="ComboBoxItem">
-        <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}" />
-        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Padding" Value="4,2" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBoxItem">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter />
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" MinHeight="{DynamicResource Volt.RowHeight}">
+                        <ContentPresenter VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.HighlightTextBrushKey}}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -49,11 +85,13 @@
         </Setter>
     </Style>
 
-    <!-- Listes déroulantes : style explicite pour la barre d'outils (qui impose sa propre clé), implicite ailleurs. -->
+    <!-- Style explicite pour la barre d'outils (qui impose sa propre clé), implicite ailleurs. -->
     <Style x:Key="VoltCombo" TargetType="ComboBox">
-        <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" />
-        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="6,2,2,2" />
         <Setter Property="Template">
@@ -65,38 +103,58 @@
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                            BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}" BorderThickness="1">
+                                            BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=ComboBox}}" BorderThickness="1" CornerRadius="{DynamicResource Volt.Radius}">
                                         <Path Data="M0,0 L4,4 L8,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}" StrokeThickness="1.3"
                                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" />
                                     </Border>
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <ContentPresenter IsHitTestVisible="False" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}"
+                        <ContentPresenter x:Name="SelectionBox" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}"
                                           ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <!-- Liste éditable (IsEditable) : champ de saisie par-dessus la sélection -->
+                        <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Background="Transparent" BorderThickness="0" Margin="4,1,20,1" Padding="0"
+                                 VerticalContentAlignment="Center" IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
+                            <TextBox.Template>
+                                <ControlTemplate TargetType="TextBox">
+                                    <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                                </ControlTemplate>
+                            </TextBox.Template>
+                        </TextBox>
                         <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="False" Focusable="False" PopupAnimation="None">
-                            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
-                                    BorderBrush="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" BorderThickness="1">
+                            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="{DynamicResource Volt.Surface}"
+                                    BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1">
                                 <ScrollViewer><StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" /></ScrollViewer>
                             </Border>
                         </Popup>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SelectionBox" Property="Visibility" Value="Hidden" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
     <Style TargetType="ComboBox" BasedOn="{StaticResource VoltCombo}" />
+    <Style x:Key="{x:Static ToolBar.ComboBoxStyleKey}" TargetType="ComboBox" BasedOn="{StaticResource VoltCombo}" />
 
     <Style TargetType="GridViewColumnHeader">
-        <Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlLightBrushKey}}" />
-        <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}" />
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Padding" Value="6,2" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="GridViewColumnHeader">
                     <Grid SnapsToDevicePixels="True">
-                        <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}" BorderThickness="0,0,1,1">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,1,1">
                             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True" />
                         </Border>
                         <Thumb x:Name="PART_HeaderGripper" HorizontalAlignment="Right" Width="6" Margin="0,0,-3,0" Cursor="SizeWE" Background="Transparent">
@@ -106,5 +164,720 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- ===== Menus ===== -->
+    <Style TargetType="Menu">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Menu">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ItemsPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Séparateur implicite (en-têtes de colonnes, éléments non classés) : trait plein aux jetons ; les clés de menu, barre d'outils et barre d'état suivent. -->
+    <Style TargetType="Separator">
+        <Setter Property="Background" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border MinWidth="1" MinHeight="1" Background="{TemplateBinding Background}" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="Background" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Margin="26,3,2,3" Background="{TemplateBinding Background}" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="MenuItem">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" MinHeight="{DynamicResource Volt.RowHeight}" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition x:Name="IconColumn" Width="Auto" MinWidth="22" SharedSizeGroup="VoltMenuIcon" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition x:Name="GestureColumn" Width="Auto" SharedSizeGroup="VoltMenuGesture" />
+                                    <ColumnDefinition x:Name="ArrowColumn" Width="Auto" MinWidth="14" />
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter x:Name="Icon" ContentSource="Icon" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                <Path x:Name="Check" Data="M0,4 L3.5,8 L9,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" StrokeThickness="1.6" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" />
+                                <ContentPresenter x:Name="HeaderHost" Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" Margin="6,0" />
+                                <TextBlock x:Name="Gesture" Grid.Column="2" Text="{TemplateBinding InputGestureText}" VerticalAlignment="Center" Margin="20,0,6,0" Opacity="0.75" />
+                                <Path x:Name="Arrow" Grid.Column="3" Data="M0,0 L4,4 L0,8 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" />
+                            </Grid>
+                        </Border>
+                        <Popup x:Name="PART_Popup" AllowsTransparency="False" Focusable="False" Placement="Bottom" PopupAnimation="None"
+                               IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Border Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1">
+                                <Grid Grid.IsSharedSizeScope="True">
+                                    <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle" Grid.IsSharedSizeScope="True" />
+                                    </ScrollViewer>
+                                </Grid>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Role" Value="TopLevelHeader">
+                            <Setter TargetName="IconColumn" Property="MinWidth" Value="0" />
+                            <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ArrowColumn" Property="MinWidth" Value="0" />
+                        </Trigger>
+                        <Trigger Property="Role" Value="TopLevelItem">
+                            <Setter TargetName="IconColumn" Property="MinWidth" Value="0" />
+                            <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ArrowColumn" Property="MinWidth" Value="0" />
+                        </Trigger>
+                        <Trigger Property="Role" Value="SubmenuHeader">
+                            <Setter TargetName="PART_Popup" Property="Placement" Value="Right" />
+                            <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsCheckable" Value="True"><Setter TargetName="Check" Property="Visibility" Value="Collapsed" /></Trigger>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Check" Property="Visibility" Value="Visible" /></Trigger>
+                        <Trigger Property="HasHeader" Value="False"><Setter TargetName="HeaderHost" Property="Visibility" Value="Collapsed" /></Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                        </Trigger>
+                        <Trigger Property="IsSubmenuOpen" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ContextMenu">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="1">
+                        <Grid Grid.IsSharedSizeScope="True">
+                            <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" /></ScrollViewer>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ToolTip">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Barres d'outils et d'état ===== -->
+    <Style TargetType="ToolBarTray">
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
+    </Style>
+
+    <Style x:Key="{x:Static ToolBar.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="Background" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Width="1" Margin="3,2" Background="{TemplateBinding Background}" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static StatusBar.SeparatorStyleKey}" TargetType="Separator">
+        <Setter Property="Background" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Width="1" Margin="4,1" Background="{TemplateBinding Background}" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static ToolBar.ButtonStyleKey}" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}" />
+    <Style x:Key="{x:Static ToolBar.ToggleButtonStyleKey}" TargetType="ToggleButton" BasedOn="{StaticResource {x:Type ToggleButton}}" />
+
+    <Style TargetType="ToolBar">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolBar">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+                        <DockPanel>
+                            <Grid x:Name="OverflowGrid" DockPanel.Dock="Right" Visibility="{Binding HasOverflowItems, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Volt.BoolToVis}}">
+                                <ToggleButton x:Name="OverflowButton" ClickMode="Press" Focusable="False" Width="14" Padding="0" BorderThickness="0" Background="Transparent"
+                                              IsEnabled="{TemplateBinding HasOverflowItems}"
+                                              IsChecked="{Binding IsOverflowOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <Path Data="M0,0 L4,4 L8,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToolBar}}" StrokeThickness="1.3" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                </ToggleButton>
+                                <Popup x:Name="OverflowPopup" AllowsTransparency="False" Focusable="False" Placement="Bottom" PopupAnimation="None" StaysOpen="False"
+                                       IsOpen="{Binding IsOverflowOpen, RelativeSource={RelativeSource TemplatedParent}}" PlacementTarget="{Binding ElementName=OverflowButton}">
+                                    <Border Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1">
+                                        <ToolBarOverflowPanel x:Name="PART_ToolBarOverflowPanel" Margin="2" WrapWidth="200" Focusable="True" FocusVisualStyle="{x:Null}"
+                                                              KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                            <Thumb x:Name="ToolBarThumb" DockPanel.Dock="Left" Width="8" Cursor="SizeAll" Margin="0,1" Background="Transparent">
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb">
+                                        <Border Background="Transparent">
+                                            <Path Data="M2,2 H4 M2,6 H4 M2,10 H4 M2,14 H4" Stroke="{DynamicResource Volt.TextMuted}" StrokeThickness="2" VerticalAlignment="Center" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                            <ToolBarPanel x:Name="PART_ToolBarPanel" IsItemsHost="True" Margin="0,1,2,2" />
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ToolBarTray.IsLocked" Value="True"><Setter TargetName="ToolBarThumb" Property="Visibility" Value="Collapsed" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="StatusBar">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="StatusBar">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ItemsPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="StatusBarItem">
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Padding" Value="3,1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="StatusBarItem">
+                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Panneaux : champs, listes, arbres, onglets, cases, défilement ===== -->
+    <Style TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Volt.Selection}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}" SnapsToDevicePixels="True">
+                        <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ListBox">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+    </Style>
+
+    <Style TargetType="ListView">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+    </Style>
+
+    <Style TargetType="TreeView">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+    </Style>
+
+    <Style TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Padding" Value="4,1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="False" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="True" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="ListViewItem">
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Padding" Value="2,1" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <GridViewRowPresenter Content="{TemplateBinding Content}" Columns="{Binding Path=View.Columns, RelativeSource={RelativeSource AncestorType=ListView}}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="False" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="True" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Volt.Expander" TargetType="ToggleButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent" Width="16" Height="16">
+                        <Path x:Name="Arrow" Data="M0,0 L4,4 L0,8 Z" Fill="{DynamicResource Volt.TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Arrow" Property="Data" Value="M0,0 L8,0 L4,4 Z" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Arrow" Property="Fill" Value="{DynamicResource Volt.Text}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="TreeViewItem">
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Padding" Value="2,1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeViewItem">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition MinWidth="16" Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
+                        <ToggleButton x:Name="Expander" Style="{StaticResource Volt.Expander}" ClickMode="Press" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}" />
+                        <Border x:Name="Bd" Grid.Column="1" Background="Transparent" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter x:Name="PART_Header" ContentSource="Header" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <ItemsPresenter x:Name="ItemsHost" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="False"><Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" /></Trigger>
+                        <Trigger Property="HasItems" Value="False"><Setter TargetName="Expander" Property="Visibility" Value="Hidden" /></Trigger>
+                        <Trigger Property="IsMouseOver" SourceName="Bd" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="False" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsSelected" Value="True" /><Condition Property="Selector.IsSelectionActive" Value="True" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="TabControl">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid ClipToBounds="True" SnapsToDevicePixels="True" KeyboardNavigation.TabNavigation="Local">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="Column0" />
+                            <ColumnDefinition x:Name="Column1" Width="0" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition x:Name="Row0" Height="Auto" />
+                            <RowDefinition x:Name="Row1" Height="*" />
+                        </Grid.RowDefinitions>
+                        <TabPanel x:Name="HeaderPanel" Grid.Row="0" Grid.Column="0" Margin="2,2,2,0" IsItemsHost="True" Background="Transparent" Panel.ZIndex="1" KeyboardNavigation.TabIndex="1" />
+                        <Border x:Name="ContentPanel" Grid.Row="1" Grid.Column="0" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="TabStripPlacement" Value="Bottom">
+                            <Setter TargetName="HeaderPanel" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="Row0" Property="Height" Value="*" />
+                            <Setter TargetName="Row1" Property="Height" Value="Auto" />
+                            <Setter TargetName="HeaderPanel" Property="Margin" Value="2,0,2,2" />
+                        </Trigger>
+                        <Trigger Property="TabStripPlacement" Value="Left">
+                            <Setter TargetName="HeaderPanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="HeaderPanel" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="ContentPanel" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="Column0" Property="Width" Value="Auto" />
+                            <Setter TargetName="Column1" Property="Width" Value="*" />
+                            <Setter TargetName="Row0" Property="Height" Value="*" />
+                            <Setter TargetName="Row1" Property="Height" Value="0" />
+                            <Setter TargetName="HeaderPanel" Property="Margin" Value="2,2,0,2" />
+                        </Trigger>
+                        <Trigger Property="TabStripPlacement" Value="Right">
+                            <Setter TargetName="HeaderPanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="HeaderPanel" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="ContentPanel" Property="Grid.Column" Value="0" />
+                            <Setter TargetName="Column0" Property="Width" Value="*" />
+                            <Setter TargetName="Column1" Property="Width" Value="Auto" />
+                            <Setter TargetName="Row0" Property="Height" Value="*" />
+                            <Setter TargetName="Row1" Property="Height" Value="0" />
+                            <Setter TargetName="HeaderPanel" Property="Margin" Value="0,2,2,2" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Margin="0,0,1,0" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Bg}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <StackPanel Orientation="Horizontal" SnapsToDevicePixels="True" Background="Transparent">
+                        <Border x:Name="Box" Width="13" Height="13" VerticalAlignment="Center" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource Volt.Radius}">
+                            <Path x:Name="Mark" Data="M2,6 L5,9 L10,2" Stroke="{DynamicResource Volt.Text}" StrokeThickness="1.6" Visibility="Collapsed" />
+                        </Border>
+                        <ContentPresenter Margin="5,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Mark" Property="Visibility" Value="Visible" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Selection}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+    <!-- ===== Grilles de données, groupes ===== -->
+    <Style x:Key="{ComponentResourceKey TypeInTargetAssembly={x:Type DataGrid}, ResourceId=DataGridSelectAllButtonStyle}" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,1,1" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="DataGrid">
+        <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="RowBackground" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource Volt.Border}" />
+    </Style>
+
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridColumnHeader">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,1,1">
+                            <DockPanel>
+                                <Path x:Name="SortArrow" DockPanel.Dock="Right" Margin="4,0,2,0" VerticalAlignment="Center" Fill="{DynamicResource Volt.TextMuted}" Data="M0,4 L4,0 L8,4 Z" Visibility="Collapsed" />
+                                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                            </DockPanel>
+                        </Border>
+                        <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Width="6" Cursor="SizeWE" Background="Transparent">
+                            <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent" /></ControlTemplate></Thumb.Template>
+                        </Thumb>
+                        <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="6" Cursor="SizeWE" Background="Transparent">
+                            <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent" /></ControlTemplate></Thumb.Template>
+                        </Thumb>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="SortDirection" Value="Ascending"><Setter TargetName="SortArrow" Property="Visibility" Value="Visible" /></Trigger>
+                        <Trigger Property="SortDirection" Value="Descending">
+                            <Setter TargetName="SortArrow" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SortArrow" Property="Data" Value="M0,0 L8,0 L4,4 Z" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="DataGridRowHeader">
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridRowHeader">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,1,1" SnapsToDevicePixels="True">
+                        <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="DataGridCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Padding" Value="3,1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DataGridCell">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Volt.Selection}" />
+                <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style TargetType="GroupBox">
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="6,8,6,6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="GroupBox">
+                    <Grid SnapsToDevicePixels="True">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                        <Border Grid.Row="1" Margin="0,-7,0,0" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" />
+                        <Border Grid.Row="0" Background="{DynamicResource Volt.Bg}" HorizontalAlignment="Left" Margin="8,0,0,0" Padding="3,0">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                        </Border>
+                        <ContentPresenter Grid.Row="1" Margin="{TemplateBinding Padding}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Volt.ScrollRepeat" TargetType="RepeatButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Volt.ScrollThumb" TargetType="Thumb">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Thumb">
+                    <Border x:Name="Bd" Background="{DynamicResource Volt.Border}" Margin="2" CornerRadius="{DynamicResource Volt.Radius}" />
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Accent}" /></Trigger>
+                        <Trigger Property="IsDragging" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Accent}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <ControlTemplate x:Key="Volt.ScrollVertical" TargetType="ScrollBar">
+        <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Volt.ScrollRepeat}" Command="ScrollBar.PageUpCommand" /></Track.DecreaseRepeatButton>
+                <Track.Thumb><Thumb Style="{StaticResource Volt.ScrollThumb}" /></Track.Thumb>
+                <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Volt.ScrollRepeat}" Command="ScrollBar.PageDownCommand" /></Track.IncreaseRepeatButton>
+            </Track>
+        </Border>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Volt.ScrollHorizontal" TargetType="ScrollBar">
+        <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+            <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource Volt.ScrollRepeat}" Command="ScrollBar.PageLeftCommand" /></Track.DecreaseRepeatButton>
+                <Track.Thumb><Thumb Style="{StaticResource Volt.ScrollThumb}" /></Track.Thumb>
+                <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource Volt.ScrollRepeat}" Command="ScrollBar.PageRightCommand" /></Track.IncreaseRepeatButton>
+            </Track>
+        </Border>
+    </ControlTemplate>
+
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Width" Value="14" />
+        <Setter Property="MinWidth" Value="14" />
+        <Setter Property="Template" Value="{StaticResource Volt.ScrollVertical}" />
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+                <Setter Property="Width" Value="Auto" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="Height" Value="14" />
+                <Setter Property="MinHeight" Value="14" />
+                <Setter Property="Template" Value="{StaticResource Volt.ScrollHorizontal}" />
+            </Trigger>
+        </Style.Triggers>
     </Style>
 </ResourceDictionary>

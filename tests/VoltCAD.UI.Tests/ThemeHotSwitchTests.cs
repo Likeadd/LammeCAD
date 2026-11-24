@@ -1,0 +1,458 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using AvalonDock.Layout;
+using FluentAssertions;
+using VoltCAD.Application.Appearance;
+using VoltCAD.TestSupport;
+using VoltCAD.UI.ViewModels;
+using Xunit;
+
+namespace VoltCAD.UI.Tests;
+
+/// <summary>
+/// Non-régression de la bascule à chaud (spec 17 § 7, ADR-0020) : jetons <c>Volt.*</c> d'application lus par DynamicResource, aucune valeur locale.
+/// R1 propriétés (audit) sur toutes les transitions avec popups, panneaux flottants/masqués, fenêtres non modales ; R2 fenêtre créée dans un autre thème ;
+/// R3 bascule déclenchée par Windows ; R4 pixels (menu, barres, statut, Calques, popups, ComboBox) ; R5 50 bascules.
+/// </summary>
+[Collection("MainWindow")]
+public class ThemeHotSwitchTests
+{
+    private static readonly (ThemeMode Mode, string Id)[] Modes =
+    {
+        (ThemeMode.Light, "light"), (ThemeMode.Dark, "dark"), (ThemeMode.Monochrome, "mono"), (ThemeMode.HighContrast, "high-contrast"),
+    };
+
+    public static IEnumerable<object[]> Transitions() =>
+        from a in Modes from b in Modes where a.Mode != b.Mode select new object[] { a.Mode, b.Mode };
+
+    internal static T OnSta<T>(Func<T> f)
+    {
+        return StaHost.Run(f);
+    }
+
+    internal static void Flush()
+    {
+        for (int i = 0; i < 3; i++) Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    }
+
+    internal static MainWindow Show(MainViewModel vm, double width = 1366, double height = 768)
+    {
+        var win = new MainWindow(vm, null)
+        {
+            WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Width = width, Height = height,
+            ShowInTaskbar = false, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0,
+        };
+        win.Show();
+        Flush();
+        return win;
+    }
+
+    internal static string Summary(IEnumerable<StaleBrush> stale) =>
+        string.Join("\n", stale.GroupBy(s => s.ToString()).Select(g => $"{g.Key} x{g.Count()}").Take(25));
+
+    private static string IdOf(ThemeMode m) => Modes.First(x => x.Mode == m).Id;
+
+    internal static void SetMode(MainViewModel vm, ThemeMode mode)
+    {
+        vm.Registry.Execute("appearance.interface.set", IdOf(mode)).Should().BeTrue();
+        Flush();
+    }
+
+    private static MenuItem? FirstSubmenu(ItemsControl parent) => parent.Items.OfType<MenuItem>().FirstOrDefault(m => m.HasItems && m.IsEnabled);
+
+    /// <summary>Ouvre tout ce qui vit dans un HWND séparé ou être créé tardivement (H1, H2, H3) et renvoie les racines à auditer en plus de la fenêtre.</summary>
+    private static List<DependencyObject> OpenEverything(MainWindow win, MainViewModel vm, bool nonModal = true)
+    {
+        var roots = new List<DependencyObject> { win };
+        // sous-menu et sous-sous-menu
+        var file = win.MainMenu.Items.OfType<MenuItem>().First(m => m.HasItems);
+        file.IsSubmenuOpen = true;
+        Flush();
+        if (FirstSubmenu(file) is { } nested) { nested.IsSubmenuOpen = true; Flush(); }
+        // menu contextuel
+        var cm = new ContextMenu();
+        cm.Items.Add(new MenuItem { Header = "Menu contextuel" });
+        cm.Items.Add(new Separator());
+        cm.Items.Add(new MenuItem { Header = "Autre", IsCheckable = true, IsChecked = true });
+        win.ToolTray.ContextMenu = cm;
+        cm.PlacementTarget = win.ToolTray; cm.IsOpen = true;
+        Flush();
+        // infobulle
+        var button = win.MainToolBar.Items.OfType<Button>().First();
+        var tip = new ToolTip { Content = "Info-bulle", PlacementTarget = button };
+        button.ToolTip = tip; tip.IsOpen = true;
+        Flush();
+        // liste de langue
+        var combo = win.MainToolBar.Items.OfType<ComboBox>().Single();
+        combo.IsDropDownOpen = true;
+        Flush();
+        // débordement de la barre de dessin (fenêtre étroite)
+        win.Width = 600;
+        Flush();
+        win.DrawToolBar.UpdateLayout();
+        if (win.DrawToolBar.HasOverflowItems) { win.DrawToolBar.IsOverflowOpen = true; Flush(); }
+        win.Width = 1366;
+        Flush();
+        // panneaux AvalonDock : flottant (Calques) et masqué automatiquement (Historique)
+        win.LayersPane.IsActive = true;
+        Flush();
+        if (win.LayersPane.CanFloat) { win.LayersPane.Float(); Flush(); }
+        if (win.HistoryPane.CanAutoHide) { win.HistoryPane.ToggleAutoHide(); Flush(); }
+        foreach (Window w in System.Windows.Application.Current.Windows) if (!ReferenceEquals(w, win)) roots.Add(w);
+        return roots;
+    }
+
+    private static void CloseOthers(MainWindow win)
+    {
+        foreach (var w in System.Windows.Application.Current.Windows.OfType<Window>().Where(w => !ReferenceEquals(w, win)).ToList()) w.Close();
+    }
+
+    // ---------- R1 : propriétés, matrice de transitions ----------
+
+    [Theory, MemberData(nameof(Transitions))]
+    public void R1_no_stale_brush_after_a_hot_switch_including_popups_floating_panes_and_modeless_windows(ThemeMode from, ThemeMode to)
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        SetMode(vm, from);
+        OnSta(() =>
+        {
+            var win = Show(vm);
+            var modeless = new RevisionWindow(vm) { Owner = win, ShowInTaskbar = false, ShowActivated = false };
+            modeless.Show();
+            var import = new ImportWindow(vm, null) { Owner = win, ShowInTaskbar = false, ShowActivated = false };
+            import.Show();
+            Flush();
+            OpenEverything(win, vm);
+            SetMode(vm, to);
+            Flush();
+            vm.ActiveThemeMode.Should().Be(to);
+            var roots = OpenEverything(win, vm);
+            roots.Should().Contain(modeless).And.Contain(import);
+            var stale = ThemeAudit.FindStaleBrushes(roots, vm.Tokens);
+            stale.Should().BeEmpty(Summary(stale));
+            CloseOthers(win);
+            win.Close();
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void R1_no_stale_brush_in_a_freshly_built_window_for_every_mode()
+    {
+        using var rig = new Rig();
+        foreach (var (mode, _) in Modes)
+        {
+            var vm = rig.Vm();
+            SetMode(vm, mode);
+            OnSta(() =>
+            {
+                var win = Show(vm);
+                win.LayersPane.IsActive = true; win.PropsPane.IsActive = true; win.ResultsPane.IsActive = true;
+                Flush();
+                var stale = ThemeAudit.FindStaleBrushes(new DependencyObject[] { win }, vm.Tokens);
+                stale.Should().BeEmpty($"{mode} : " + Summary(stale));
+                win.Close();
+                return 0;
+            });
+        }
+    }
+
+    [Fact]
+    public void Audit_flags_a_local_brush_and_a_foreign_colour()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        OnSta(() =>
+        {
+            var win = Show(vm);
+            win.MainStatusBar.Background = Brushes.HotPink;
+            var stale = ThemeAudit.FindStaleBrushes(win, vm.Tokens);
+            stale.Should().Contain(s => s.Element.StartsWith("StatusBar") && s.Reason == "valeur locale");
+            win.MainStatusBar.ClearValue(Control.BackgroundProperty);
+            ThemeAudit.FindStaleBrushes(win, vm.Tokens).Should().BeEmpty();
+            win.Close();
+            return 0;
+        });
+    }
+
+    // ---------- R2 : fenêtre créée dans un autre thème (H5) ----------
+
+    [Theory]
+    [InlineData(ThemeMode.Dark, ThemeMode.Light)]
+    [InlineData(ThemeMode.HighContrast, ThemeMode.Monochrome)]
+    public void R2_window_created_in_one_theme_then_switched_has_no_stale_brush(ThemeMode created, ThemeMode then)
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        SetMode(vm, created);
+        OnSta(() =>
+        {
+            var win = Show(vm);
+            win.LayersPane.IsActive = true; Flush();
+            ThemeAudit.FindStaleBrushes(win, vm.Tokens).Should().BeEmpty("créée en " + created);
+            SetMode(vm, then);
+            var stale = ThemeAudit.FindStaleBrushes(win, vm.Tokens);
+            stale.Should().BeEmpty(Summary(stale));
+            ((SolidColorBrush)win.MainMenu.Background).Color.Should().Be(((SolidColorBrush)System.Windows.Application.Current.Resources["Volt.Surface"]).Color);
+            win.Close();
+            return 0;
+        });
+    }
+
+    // ---------- R3 : bascule déclenchée par Windows (H6) ----------
+
+    [Fact]
+    public void R3_system_mode_follows_windows_without_any_command_and_unsubscribes_on_close()
+    {
+        using var rig = new Rig();
+        var system = new SystemThemeInfo(false, false);
+        var vm = new MainViewModel(new MainViewModelOptions
+        {
+            SettingsDirectory = rig.Settings, UiSettingsDirectory = rig.UiDir, AutosaveDirectory = rig.Autosave, LibraryDirectory = Path.Combine(rig.Root, "lib"),
+            Ui = new FakeUi(), AutosaveTimer = false, LoadLibrary = false, LoadArticles = false, CrossRefDebounce = TimeSpan.Zero,
+            Clipboard = new FakeClipboard(), BlocksDirectory = Path.Combine(rig.Root, "blocks"), SystemTheme = () => system,
+        });
+        try
+        {
+            vm.Registry.Execute("appearance.interface.set", "system").Should().BeTrue();
+            var before = SystemThemeWatcher.SubscriberCount;
+            OnSta(() =>
+            {
+                var win = Show(vm);
+                win.ThemeWatcher.Should().NotBeNull("mode système : écoute de Windows");
+                SystemThemeWatcher.SubscriberCount.Should().Be(before + 1);
+                vm.ActiveThemeMode.Should().Be(ThemeMode.Light);
+                var light = ((SolidColorBrush)win.MainMenu.Background).Color;
+
+                system = new SystemThemeInfo(false, true);   // Windows passe en sombre
+                win.ThemeWatcher!.Notify();
+                Flush();
+                vm.ActiveThemeMode.Should().Be(ThemeMode.Dark);
+                ((SolidColorBrush)win.MainMenu.Background).Color.Should().NotBe(light);
+                ThemeAudit.FindStaleBrushes(win, vm.Tokens).Should().BeEmpty();
+
+                system = new SystemThemeInfo(true, true);    // contraste élevé
+                win.ThemeWatcher!.Notify();
+                Flush();
+                vm.ActiveThemeMode.Should().Be(ThemeMode.HighContrast);
+
+                vm.Registry.Execute("appearance.interface.set", "dark");   // un choix explicite arrête l'écoute
+                Flush();
+                win.ThemeWatcher.Should().BeNull();
+                SystemThemeWatcher.SubscriberCount.Should().Be(before);
+                vm.Registry.Execute("appearance.interface.set", "system");
+                Flush();
+                win.ThemeWatcher.Should().NotBeNull();
+                win.Close();
+                return 0;
+            });
+            SystemThemeWatcher.SubscriberCount.Should().Be(before, "désabonnement à la fermeture");
+        }
+        finally { vm.Shutdown(); }
+    }
+
+    // ---------- R5 : 50 bascules ----------
+
+    [Fact]
+    public void R5_fifty_switches_keep_dictionaries_subscribers_and_memory_stable()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        OnSta(() =>
+        {
+            var win = Show(vm);
+            var app = System.Windows.Application.Current;
+            var dictionaries = app.Resources.MergedDictionaries.Count;
+            var watchers = SystemThemeWatcher.SubscriberCount;
+            var applied = ChromeResources.ApplyCount;
+            long Memory() { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); return GC.GetTotalMemory(true); }
+            for (int i = 0; i < 10; i++) SetMode(vm, i % 2 == 0 ? ThemeMode.Light : ThemeMode.Monochrome);   // échauffement (gabarits, caches)
+            var baseline = Memory();
+            // 50 bascules sans changement de thème AvalonDock (clair <-> noir et blanc) : mémoire stable à +/- 10 %
+            for (int i = 0; i < 50; i++)
+            {
+                SetMode(vm, i % 2 == 0 ? ThemeMode.Monochrome : ThemeMode.Light);
+                app.Resources.MergedDictionaries.Count.Should().Be(dictionaries, $"bascule {i}");
+            }
+            Memory().Should().BeLessThan((long)(baseline * 1.10) + 1_000_000, "pas de fuite de pinceaux (+/- 10 %)");
+            // 50 bascules sur les quatre modes : dictionnaires et abonnés constants ; AvalonDock 4.72 conserve ~290 Ko par changement de son propre
+            // thème Vs2013 (mesuré hors de notre mécanisme : Dock.Theme seul), supprimé par le thème à jetons de L6-e : la croissance reste bornée par ce coût
+            baseline = Memory();
+            int dockChanges = 0; var previousDark = vm.IsDark;
+            for (int i = 0; i < 50; i++)
+            {
+                SetMode(vm, Modes[(i + 1) % 4].Mode);
+                if (vm.IsDark != previousDark) { dockChanges++; previousDark = vm.IsDark; }
+                app.Resources.MergedDictionaries.Count.Should().Be(dictionaries, $"bascule {i}");
+            }
+            ChromeResources.ApplyCount.Should().BeGreaterOrEqualTo(applied + 100);
+            SystemThemeWatcher.SubscriberCount.Should().Be(watchers);
+            Memory().Should().BeLessThan(baseline + (dockChanges * 450_000L) + 1_000_000, "croissance bornée au coût du thème AvalonDock");
+            var stale = ThemeAudit.FindStaleBrushes(win, vm.Tokens);
+            stale.Should().BeEmpty(Summary(stale));
+            win.Close();
+            return 0;
+        });
+    }
+
+    // ---------- échelle et police : aucun texte de menu tronqué ----------
+
+    [Fact]
+    public void Scale_2_and_font_18_never_truncate_menu_headers()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        OnSta(() =>
+        {
+            var win = Show(vm, 1920, 1080);
+            var scaled = AppearanceSettings.Default with { Interface = AppearanceSettings.Default.Interface with { Scale = 2.0, FontSize = 18 } };
+            ChromeResources.Apply(AppearanceComposer.Tokens(scaled, ThemeMode.Light));
+            Flush();
+            win.UpdateLayout();
+            foreach (var item in win.MainMenu.Items.OfType<MenuItem>())
+            {
+                var header = FindDescendant<ContentPresenter>(item, c => c.Name == "HeaderHost")!;
+                var text = new FormattedText(MenuBuilder.PlainName((string)item.Header), System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                    new Typeface(item.FontFamily, item.FontStyle, item.FontWeight, item.FontStretch), item.FontSize, Brushes.Black, 1.0);
+                item.FontSize.Should().BeApproximately(36, 1e-9);
+                header.ActualWidth.Should().BeGreaterOrEqualTo(text.WidthIncludingTrailingWhitespace - 2, $"menu {item.Header}");
+                header.ActualHeight.Should().BeGreaterOrEqualTo(text.Height - 1);
+            }
+            ChromeResources.Apply(vm.Tokens);
+            win.Close();
+            return 0;
+        });
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root, Func<T, bool> match) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var c = VisualTreeHelper.GetChild(root, i);
+            if (c is T t && match(t)) return t;
+            if (FindDescendant(c, match) is { } r) return r;
+        }
+        return null;
+    }
+
+    // ---------- R4 : pixels (isolés, sans fenêtre) ----------
+
+    private static double Luma(Color c) => (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255.0;
+
+    /// <summary>Luminance moyenne d'un élément rendu hors fenêtre (mesuré/arrangé, ce qui couvre aussi le contenu d'un popup : Popup.Child).</summary>
+    private static (double Luma, byte[] Pixels, int Width, int Height) RenderIsolated(FrameworkElement e, ResourceDictionary tokens, double w, double h)
+    {
+        var host = new Border { Width = w, Height = h, Child = e };
+        host.Resources.MergedDictionaries.Add(tokens);
+        host.Measure(new Size(w, h)); host.Arrange(new Rect(0, 0, w, h)); host.UpdateLayout();
+        var bmp = new RenderTargetBitmap((int)w, (int)h, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(host);
+        var px = new byte[(int)w * (int)h * 4];
+        bmp.CopyPixels(px, (int)w * 4, 0);
+        double sum = 0; int n = 0;
+        for (int y = 2; y < h - 2; y += 2) for (int x = 2; x < w - 2; x += 2) { int o = (y * (int)w + x) * 4; sum += Luma(Color.FromRgb(px[o + 2], px[o + 1], px[o])); n++; }
+        return (sum / n, px, (int)w, (int)h);
+    }
+
+    [ScreenTheory]
+    [InlineData(ThemeMode.Light)] [InlineData(ThemeMode.Dark)] [InlineData(ThemeMode.Monochrome)] [InlineData(ThemeMode.HighContrast)]
+    public void R4_isolated_chrome_controls_render_with_the_token_colours(ThemeMode mode)
+    {
+        var tokens = AppearanceComposer.Tokens(AppearanceSettings.Default, mode);
+        double Expected(RgbColor c) => Luma(Color.FromRgb(c.R, c.G, c.B));
+        var results = OnSta(() =>
+        {
+            var dict = ChromeResources.Build(tokens);
+            var controls = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Controls.xaml", UriKind.Absolute) };
+            var list = new List<(string Name, double Luma, double Expected)>();
+            ResourceDictionary Both() { var d = new ResourceDictionary(); d.MergedDictionaries.Add(dict); d.MergedDictionaries.Add(controls); return d; }
+            var menu = new Menu(); menu.Items.Add(new MenuItem { Header = "Fichier" });
+            var bar = new ToolBar(); bar.Items.Add(new Button { Content = "x" });
+            var status = new StatusBar(); status.Items.Add(new StatusBarItem { Content = "Prêt" });
+            var listView = new ListView(); listView.Items.Add("ligne");
+            var submenu = new MenuItem { Header = "Ouvrir", IsSubmenuOpen = false };
+            submenu.Items.Add(new MenuItem { Header = "Récent" });
+            var tab = new TabControl(); tab.Items.Add(new TabItem { Header = "Propriétés", Content = new TextBlock { Text = "x" } });
+            foreach (var (name, el, bg) in new (string, FrameworkElement, RgbColor)[]
+            {
+                ("menu", menu, tokens.Surface), ("toolbar", bar, tokens.Surface), ("status", status, tokens.Surface), ("calques", listView, tokens.Bg), ("onglets", tab, tokens.Bg),
+            })
+            {
+                var r = RenderIsolated(el, Both(), 220, 60);
+                list.Add((name, r.Luma, Expected(bg)));
+            }
+            return list;
+        });
+        foreach (var (name, luma, expected) in results)
+            luma.Should().BeApproximately(expected, expected < 0.5 ? 0.06 : 0.08, $"{name} en {mode}");
+    }
+
+    // ---------- R4 : pixels de la fenêtre complète et de chaque popup (session interactive) ----------
+
+    private static byte[] Render(FrameworkElement root, out int w, out int h)
+    {
+        var bmp = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        bmp.Render(root);
+        w = bmp.PixelWidth; h = bmp.PixelHeight;
+        var stride = w * 4;
+        var px = new byte[stride * h];
+        bmp.CopyPixels(px, stride, 0);
+        return px;
+    }
+
+    private static double AreaLuma(byte[] px, int w, int h, Rect r)
+    {
+        double sum = 0; int n = 0;
+        for (double y = r.Top + 2; y < r.Bottom - 2 && y < h; y += 3)
+            for (double x = r.Left + 2; x < r.Right - 2 && x < w; x += 3)
+            { int o = (int)y * w * 4 + (int)x * 4; sum += Luma(Color.FromRgb(px[o + 2], px[o + 1], px[o])); n++; }
+        n.Should().BeGreaterThan(0);
+        return sum / n;
+    }
+
+    [ScreenTheory]
+    [InlineData(ThemeMode.Light, ThemeMode.Dark)] [InlineData(ThemeMode.Dark, ThemeMode.Light)]
+    [InlineData(ThemeMode.Light, ThemeMode.HighContrast)] [InlineData(ThemeMode.Monochrome, ThemeMode.Dark)]
+    public void R4_after_a_hot_switch_menu_toolbars_status_layers_and_popups_render_the_new_tokens(ThemeMode from, ThemeMode to)
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        SetMode(vm, from);
+        OnSta(() =>
+        {
+            var win = Show(vm);
+            win.LayersPane.IsActive = true; Flush();
+            var root = (FrameworkElement)win.Content;
+            var file = win.MainMenu.Items.OfType<MenuItem>().First(m => m.HasItems);
+            file.IsSubmenuOpen = true;
+            Flush();
+            SetMode(vm, to);
+            root.UpdateLayout();
+            var px = Render(root, out var w, out var h);
+            var t = vm.Tokens;
+            foreach (var (name, el, bg) in new (string, FrameworkElement, RgbColor)[]
+            {
+                ("menu", win.MainMenu, t.Surface), ("toolbar", win.MainToolBar, t.Surface), ("dessin", win.DrawToolBar, t.Surface), ("statut", win.MainStatusBar, t.Surface), ("calques", win.LayersList, t.Bg),
+            })
+            {
+                var r = el.TransformToAncestor(root).TransformBounds(new Rect(0, 0, el.ActualWidth, el.ActualHeight));
+                var expected = Luma(Color.FromRgb(bg.R, bg.G, bg.B));
+                AreaLuma(px, w, h, r).Should().BeApproximately(expected, 0.1, $"{name} {from}->{to}");
+            }
+            // popup du menu : contenu du popup rendu hors HWND
+            var popup = FindDescendant<Popup>(file, p => p.Name == "PART_Popup")!;
+            popup.IsOpen.Should().BeTrue();
+            var child = (FrameworkElement)popup.Child;
+            child.Measure(new Size(400, 400)); child.Arrange(new Rect(child.DesiredSize));
+            var ppx = Render(child, out var pw, out var ph);
+            AreaLuma(ppx, pw, ph, new Rect(0, 0, pw, ph)).Should().BeApproximately(Luma(Color.FromRgb(t.Surface.R, t.Surface.G, t.Surface.B)), 0.12, "sous-menu");
+            win.Close();
+            return 0;
+        });
+    }
+}

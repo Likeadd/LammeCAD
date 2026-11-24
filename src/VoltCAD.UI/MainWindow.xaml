@@ -5,14 +5,9 @@
         xmlns:local="clr-namespace:VoltCAD.UI"
         xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels"
         Title="{Binding Title}" Width="1400" Height="860" AllowDrop="True" Drop="Window_Drop"
-        PreviewKeyDown="Window_PreviewKeyDown">
-    <Window.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Themes/Controls.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
-    </Window.Resources>
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Background="{DynamicResource Volt.Bg}" Foreground="{DynamicResource Volt.Text}"
+        FontFamily="{DynamicResource Volt.FontFamily}" FontSize="{DynamicResource Volt.FontSize}">
     <DockPanel>
         <Menu x:Name="MainMenu" DockPanel.Dock="Top" />
         <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top">
@@ -57,7 +52,7 @@
                             <ad:LayoutAnchorable x:Name="ExplorerPane" Title="{local:T mainwindowui.001}" ContentId="explorer" CanClose="False" CanHide="False">
                                 <TabControl x:Name="ExplorerTabs" TabStripPlacement="Left">
                                 <TabControl.Resources>
-                                    <Style TargetType="TabItem">
+                                    <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
                                         <Setter Property="HeaderTemplate">
                                             <Setter.Value>
                                                 <DataTemplate><TextBlock Text="{Binding}" Margin="0,4"><TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform></TextBlock></DataTemplate>

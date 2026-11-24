@@ -58,21 +58,17 @@ public class ThemeTests
 
     private static T OnSta<T>(Func<T> f)
     {
-        T? result = default; Exception? error = null;
-        var th = new Thread(() => { try { EnsurePackScheme(); result = f(); } catch (Exception ex) { error = ex; } });
-        th.SetApartmentState(ApartmentState.STA); th.Start(); th.Join();
-        if (error != null) throw new InvalidOperationException(error.Message, error);
-        return result!;
+        return StaHost.Run(f);
     }
 
     [Theory, MemberData(nameof(Modes))]
-    public void C1_Chrome_text_contrast_from_the_xaml_dictionaries(ThemeMode mode)
+    public void C1_Chrome_text_contrast_from_the_tokens(ThemeMode mode)
     {
         var ratios = OnSta(() =>
         {
-            var d = ThemeDictionaries.Load(mode);
+            var d = ChromeResources.Build(AppearanceComposer.Tokens(AppearanceSettings.Default, mode));
             SKColor C(ResourceKey k) => Sk(((SolidColorBrush)d[k]).Color);
-            foreach (var k in ThemeDictionaries.SystemKeys) d.Contains(k).Should().BeTrue();
+            foreach (var k in ChromeResources.SystemKeys) d.Contains(k).Should().BeTrue();
             return new[]
             {
                 Ratio(C(SystemColors.MenuTextBrushKey), C(SystemColors.MenuBrushKey)),
@@ -93,9 +89,9 @@ public class ThemeTests
         var (styles, ratios) = OnSta(() =>
         {
             var controls = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Controls.xaml", UriKind.Absolute) };
-            var d = ThemeDictionaries.Load(mode);
+            var d = ChromeResources.Build(AppearanceComposer.Tokens(AppearanceSettings.Default, mode));
             SKColor C(ResourceKey k) => Sk(((SolidColorBrush)d[k]).Color);
-            return (new[] { typeof(Button), typeof(ComboBoxItem), typeof(GridViewColumnHeader), typeof(ComboBox) }.Select(t => controls.Contains(t)).ToArray(),
+            return (new[] { typeof(Button), typeof(ComboBoxItem), typeof(GridViewColumnHeader), typeof(ComboBox), typeof(MenuItem), typeof(Menu), typeof(ToolBar), typeof(System.Windows.Controls.Primitives.StatusBar), typeof(TabItem), typeof(TreeViewItem), typeof(ListViewItem), typeof(TextBox), typeof(System.Windows.Controls.Primitives.ScrollBar) }.Select(t => controls.Contains(t)).ToArray(),
                 new[]
                 {
                     Ratio(C(SystemColors.ControlTextBrushKey), C(SystemColors.ControlLightBrushKey)),   // texte de bouton et d'en-tête de colonne

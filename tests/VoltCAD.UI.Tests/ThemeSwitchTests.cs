@@ -17,20 +17,7 @@ public class ThemeSwitchTests
 {
     private static T OnSta<T>(Func<T> f)
     {
-        T? result = default; Exception? error = null;
-        var th = new Thread(() =>
-        {
-            try
-            {
-                lock (ThemeTests.PackLock)
-                    if (System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-                result = f();
-            }
-            catch (Exception ex) { error = ex; }
-        });
-        th.SetApartmentState(ApartmentState.STA); th.Start(); th.Join();
-        if (error != null) throw new InvalidOperationException(error.Message, error);
-        return result!;
+        return StaHost.Run(f);
     }
 
     private static void Flush()
@@ -64,7 +51,9 @@ public class ThemeSwitchTests
 
     private static double Luma(Brush? b) => b is SolidColorBrush s ? Luma(s.Color) : -1;
 
-    private static double ExpectedChromeLuma(ThemeMode m) => Luma(((SolidColorBrush)ThemeDictionaries.Load(m)[System.Windows.SystemColors.MenuBrushKey]).Color);
+    private static Color AppColor(object key) => ((SolidColorBrush)System.Windows.Application.Current.Resources[key]).Color;
+
+    private static double ExpectedChromeLuma(ThemeMode m) => Luma(AppColor(System.Windows.SystemColors.MenuBrushKey));
 
     /// <summary>Luminance moyenne du rendu de la zone occupée par <paramref name="e"/> (échantillonnage en grille, hors bords).</summary>
     private static double RenderedLuma(FrameworkElement root, FrameworkElement e, Rect? area = null)
@@ -122,16 +111,17 @@ public class ThemeSwitchTests
                 Flush();
                 var expected = ExpectedChromeLuma(vm.ActiveThemeMode);
                 var combo = win.MainToolBar.Items.OfType<ComboBox>().Single();
-                foreach (var c in new Control[] { win.MainMenu, win.MainToolBar, win.DrawToolBar, win.MainStatusBar, combo })
+                foreach (var c in new Control[] { win.MainMenu, win.MainToolBar, win.DrawToolBar, win.MainStatusBar })
                     Luma(c.Background).Should().BeApproximately(expected, 0.01, $"{c.Name}/{c.GetType().Name} en {target}");
+                Luma(combo.Background).Should().BeApproximately(Luma(AppColor(System.Windows.SystemColors.ControlLightBrushKey)), 0.01, $"liste de langue en {target}");
                 foreach (var c in new Control[] { win.LayersList, win.FolioList })
-                    Luma(c.Background).Should().BeApproximately(Luma(((SolidColorBrush)ThemeDictionaries.Load(vm.ActiveThemeMode)[System.Windows.SystemColors.WindowBrushKey]).Color), 0.01, $"{c.Name} en {target}");
+                    Luma(c.Background).Should().BeApproximately(Luma(AppColor(System.Windows.SystemColors.WindowBrushKey)), 0.01, $"{c.Name} en {target}");
                 foreach (var pane in Descendants(win.Dock).OfType<AvalonDock.Controls.LayoutAnchorablePaneControl>())
                     (Luma(pane.Background) > 0.5).Should().Be(!vm.IsDark, $"panneau AvalonDock en {target}");
                 foreach (var m in win.MainMenu.Items.OfType<MenuItem>())
                     Luma(m.Background).Should().BeApproximately(expected, 0.01, $"menu {m.Header} en {target}");
                 foreach (var b in win.MainToolBar.Items.OfType<Button>().Concat(win.DrawToolBar.Items.OfType<Button>()))
-                    Luma(b.Foreground).Should().BeApproximately(Luma(((SolidColorBrush)ThemeDictionaries.Load(vm.ActiveThemeMode)[System.Windows.SystemColors.MenuTextBrushKey]).Color), 0.01, $"bouton {b.ToolTip} en {target}");
+                    Luma(b.Foreground).Should().BeApproximately(Luma(AppColor(b.IsEnabled ? System.Windows.SystemColors.MenuTextBrushKey : System.Windows.SystemColors.GrayTextBrushKey)), 0.01, $"bouton {b.ToolTip} en {target}");
             }
             win.Hide();
             return 0;

@@ -63,21 +63,3 @@ public static class AppThemes
         _ => throw new ArgumentOutOfRangeException(nameof(resolved), "thème système non résolu"),
     };
 }
-
-/// <summary>Dictionnaires de ressources de la coquille WPF (<c>Themes/*.xaml</c>) : un par thème effectif.</summary>
-public static class ThemeDictionaries
-{
-    /// <summary>Clés système surchargées par chaque dictionnaire (menus, barres, panneaux).</summary>
-    public static readonly ResourceKey[] SystemKeys =
-    {
-        SystemColors.MenuBrushKey, SystemColors.MenuBarBrushKey, SystemColors.MenuTextBrushKey, SystemColors.ControlBrushKey,
-        SystemColors.ControlTextBrushKey, SystemColors.WindowBrushKey, SystemColors.WindowTextBrushKey, SystemColors.HighlightBrushKey,
-        SystemColors.HighlightTextBrushKey, SystemColors.ControlLightBrushKey, SystemColors.GrayTextBrushKey,
-    };
-
-    public static ResourceDictionary Load(ThemeMode resolved)
-    {
-        var name = resolved switch { ThemeMode.Dark => "Dark", ThemeMode.HighContrast => "HighContrast", ThemeMode.Light => "Light", ThemeMode.Monochrome => "Monochrome", _ => throw new ArgumentOutOfRangeException(nameof(resolved)) };
-        return new ResourceDictionary { Source = new Uri($"pack://application:,,,/VoltCAD;component/Themes/{name}.xaml", UriKind.Absolute) };
-    }
-}

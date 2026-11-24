@@ -1,3 +1,4 @@
+using VoltCAD.Application.Appearance;
 using VoltCAD.Application.Localization;
 using System.ComponentModel;
 using System.Windows;
@@ -57,6 +58,7 @@ public partial class MainWindow : Window
     {
         _vm = vm;
         _startupFile = startupFile;
+        ChromeResources.Apply(vm.Tokens);   // jetons et gabarits d'application avant la construction (StaticResource BasedOn du XAML)
         InitializeComponent();
         DataContext = vm;
         vm.Owner = this;
@@ -184,51 +186,52 @@ public partial class MainWindow : Window
         foreach (var t in MenuBuilder.BuildFileToolbar(_vm)) MainToolBar.Items.Add(t);
         DrawToolBar.Items.Clear();
         foreach (var t in MenuBuilder.BuildDrawToolbar(_vm)) DrawToolBar.Items.Add(t);
-        ApplyChromeTheme();
     }
 
     // ---------- thème ----------
 
-    private void ApplyTheme()
-    {
-        var dict = ThemeDictionaries.Load(_vm.ActiveThemeMode);
-        Dock.Theme = _vm.IsDark ? new Vs2013DarkTheme() : new Vs2013LightTheme();
-        var bg = (Brush)dict[SystemColors.WindowBrushKey];
-        var fg = (Brush)dict[SystemColors.WindowTextBrushKey];
-        foreach (Control c in new Control[] { FolioList, LibTree, LibSearch, ResultsList, IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, FindingsList, StripTree, CableTree, PlcTree, ComponentTree, ExplorerTabs, ResultsTabs, ExplorerFilterBox, HistoryList, LayersList, PropsTabs }) { c.Background = bg; c.Foreground = fg; }
-        ExplorerRoot.Background = bg; LibraryRoot.Background = bg; PropsRoot.Background = bg; HistoryRoot.Background = bg; LayersRoot.Background = bg;
-        TextElement.SetForeground(HistoryRoot, fg); TextElement.SetForeground(PreviewRoot, fg);
-        PropsList.Foreground = fg;
-        TextElement.SetForeground(PropsRoot, fg);
-        TextElement.SetForeground(LibraryRoot, fg);
-        TextElement.SetForeground(ExplorerRoot, fg);
-        ApplyChromeTheme();
-    }
+    private SystemThemeWatcher? _themeWatcher;
+    private Vs2013DarkTheme? _darkDockTheme;
+    private Vs2013LightTheme? _lightDockTheme;
+
+    /// <summary>Écoute des changements Windows : présente seulement quand le thème choisi est « système » (tests).</summary>
+    internal SystemThemeWatcher? ThemeWatcher => _themeWatcher;
 
     /// <summary>
-    /// Menus, barre d'outils, barre d'état : couleurs système du thème (<c>Themes/*.xaml</c>) posées au niveau de la fenêtre
-    /// (fonds des popups, survols) et pinceaux explicites sur chaque élément construit. Non vérifié à l'écran.
+    /// Bascule à chaud (ADR-0020, spec 17 § 7) : les jetons <c>Volt.*</c> sont remplacés dans les ressources d'APPLICATION ; tout élément (menus, barres,
+    /// panneaux, popups, fenêtres non modales) les lit par <c>DynamicResource</c> : aucun pinceau n'est posé sur un élément. Reste le thème AvalonDock
+    /// (clair ou sombre, remplacé par un thème à jetons en L6-e) et l'écoute de Windows en mode « système ».
     /// </summary>
-    private void ApplyChromeTheme()
+    private void ApplyTheme()
     {
-        var dict = ThemeDictionaries.Load(_vm.ActiveThemeMode);
-        foreach (var key in ThemeDictionaries.SystemKeys) Resources[key] = dict[key];
-        Brush chromeBg = (Brush)dict[SystemColors.MenuBrushKey], chromeFg = (Brush)dict[SystemColors.MenuTextBrushKey];
-        void Paint(Control c) { c.Background = chromeBg; c.Foreground = chromeFg; }
-        void PaintItems(ItemsControl parent)
+        ChromeResources.Apply(_vm.Tokens);
+        var dark = _vm.IsDark;
+        var dockTheme = dark ? (Theme)(_darkDockTheme ??= new Vs2013DarkTheme()) : _lightDockTheme ??= new Vs2013LightTheme();
+        if (!ReferenceEquals(Dock.Theme, dockTheme)) Dock.Theme = dockTheme;
+        UpdateThemeWatcher();
+#if DEBUG
+        var tokens = _vm.Tokens;
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
         {
-            foreach (var item in parent.Items)
-                if (item is Control c)
-                {
-                    Paint(c);
-                    if (item is ItemsControl sub) PaintItems(sub);
-                }
-        }
-        Paint(MainMenu); PaintItems(MainMenu);
-        Paint(MainToolBar); PaintItems(MainToolBar);
-        Paint(DrawToolBar); PaintItems(DrawToolBar);
-        Paint(MainStatusBar);
-        ToolTray.Background = chromeBg;
+            foreach (var stale in ThemeAudit.FindStaleBrushes(this, tokens)) _vm.Log("[audit apparence] " + stale);
+        });
+#endif
+    }
+
+    private void UpdateThemeWatcher()
+    {
+        bool needed = _vm.ThemeSetting == ThemeMode.System;
+        if (needed && _themeWatcher == null) _themeWatcher = new SystemThemeWatcher(Dispatcher, _vm.RefreshSystemTheme);
+        else if (!needed && _themeWatcher != null) { _themeWatcher.Dispose(); _themeWatcher = null; }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        _themeWatcher?.Dispose();
+        _themeWatcher = null;
+        _vm.ThemeChanged -= ApplyTheme;
+        _vm.MenusChanged -= BuildMenus;
     }
 
     // ---------- événements ----------

@@ -1,0 +1,96 @@
+using System.Windows;
+using System.Windows.Media;
+using VoltCAD.Application.Appearance;
+
+namespace VoltCAD.UI;
+
+/// <summary>
+/// Jetons d'interface <c>Volt.*</c> (ADR-0020, spec 17 § 4) en ressources d'APPLICATION, lus par <c>DynamicResource</c> partout (menus, barres, listes,
+/// popups, fenêtres non modales, panneaux flottants). Aucune valeur locale de pinceau dans le chrome : une bascule remplace le dictionnaire de jetons
+/// en une seule opération (une seule invalidation des références dynamiques), le nombre de dictionnaires fusionnés reste constant.
+/// </summary>
+public static class ChromeResources
+{
+    private const string Marker = "Volt.TokensMarker";
+    private static readonly Uri ControlsUri = new("pack://application:,,,/VoltCAD;component/Themes/Controls.xaml", UriKind.Absolute);
+
+    /// <summary>Clés de pinceau gelé (<see cref="SolidColorBrush"/>) des jetons de couleur.</summary>
+    public static readonly string[] BrushKeys =
+    {
+        "Volt.Bg", "Volt.Surface", "Volt.SurfaceAlt", "Volt.Text", "Volt.TextMuted", "Volt.Border", "Volt.Accent", "Volt.OnAccent", "Volt.Hover",
+        "Volt.Pressed", "Volt.Selection", "Volt.SelectionText", "Volt.Focus", "Volt.Disabled", "Volt.TitleBar", "Volt.TitleBarText",
+    };
+
+    /// <summary>Clés de métriques (double, <see cref="CornerRadius"/>, <see cref="FontFamily"/>, <see cref="Thickness"/>).</summary>
+    public static readonly string[] MetricKeys =
+    {
+        "Volt.FontFamily", "Volt.FontSize", "Volt.Scale", "Volt.IconSize", "Volt.IconStroke", "Volt.Radius", "Volt.Pad", "Volt.PadThickness", "Volt.RowHeight", "Volt.FocusThickness",
+    };
+
+    public static readonly ResourceKey[] SystemKeys =
+    {
+        SystemColors.MenuBrushKey, SystemColors.MenuBarBrushKey, SystemColors.MenuTextBrushKey, SystemColors.ControlBrushKey,
+        SystemColors.ControlTextBrushKey, SystemColors.WindowBrushKey, SystemColors.WindowTextBrushKey, SystemColors.HighlightBrushKey,
+        SystemColors.HighlightTextBrushKey, SystemColors.ControlLightBrushKey, SystemColors.GrayTextBrushKey,
+    };
+
+    /// <summary>Jetons appliqués en dernier (nul avant la première application).</summary>
+    public static InterfaceTokens? Current { get; private set; }
+
+    /// <summary>Nombre de remplacements effectués (diagnostic des tests de fuite).</summary>
+    public static int ApplyCount { get; private set; }
+
+    private static SolidColorBrush Brush(RgbColor c)
+    {
+        var b = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
+        b.Freeze();
+        return b;
+    }
+
+    /// <summary>
+    /// Dictionnaire de jetons seul (sans le toucher dans l'application) : utile aux tests et aux fenêtres isolées.
+    /// Contient les jetons <c>Volt.*</c> et les 11 clés <c>SystemColors</c> dérivées.
+    /// </summary>
+    public static ResourceDictionary Build(InterfaceTokens t)
+    {
+        var d = new ResourceDictionary
+        {
+            [Marker] = true,
+            ["Volt.Bg"] = Brush(t.Bg), ["Volt.Surface"] = Brush(t.Surface), ["Volt.SurfaceAlt"] = Brush(t.SurfaceAlt), ["Volt.Text"] = Brush(t.Text),
+            ["Volt.TextMuted"] = Brush(t.TextMuted), ["Volt.Border"] = Brush(t.Border), ["Volt.Accent"] = Brush(t.Accent), ["Volt.OnAccent"] = Brush(t.OnAccent),
+            ["Volt.Hover"] = Brush(t.Hover), ["Volt.Pressed"] = Brush(t.Pressed), ["Volt.Selection"] = Brush(t.Selection), ["Volt.SelectionText"] = Brush(t.SelectionText),
+            ["Volt.Focus"] = Brush(t.Focus), ["Volt.Disabled"] = Brush(t.Disabled), ["Volt.TitleBar"] = Brush(t.TitleBar), ["Volt.TitleBarText"] = Brush(t.TitleBarText),
+            ["Volt.FontFamily"] = new FontFamily(t.FontFamily ?? SystemFonts.MessageFontFamily.Source),
+            ["Volt.FontSize"] = t.FontSize, ["Volt.Scale"] = t.Scale, ["Volt.IconSize"] = t.IconSize, ["Volt.IconStroke"] = t.IconStroke,
+            ["Volt.Radius"] = new CornerRadius(t.Radius), ["Volt.Pad"] = t.Pad, ["Volt.PadThickness"] = new Thickness(t.Pad), ["Volt.RowHeight"] = t.RowHeight,
+            ["Volt.FocusThickness"] = t.FocusThickness,
+        };
+        var sys = t.SystemColors();
+        d[SystemColors.MenuBrushKey] = Brush(sys["MenuBrushKey"]); d[SystemColors.MenuBarBrushKey] = Brush(sys["MenuBarBrushKey"]);
+        d[SystemColors.ControlBrushKey] = Brush(sys["ControlBrushKey"]); d[SystemColors.MenuTextBrushKey] = Brush(sys["MenuTextBrushKey"]);
+        d[SystemColors.ControlTextBrushKey] = Brush(sys["ControlTextBrushKey"]); d[SystemColors.WindowBrushKey] = Brush(sys["WindowBrushKey"]);
+        d[SystemColors.WindowTextBrushKey] = Brush(sys["WindowTextBrushKey"]); d[SystemColors.HighlightBrushKey] = Brush(sys["HighlightBrushKey"]);
+        d[SystemColors.HighlightTextBrushKey] = Brush(sys["HighlightTextBrushKey"]); d[SystemColors.ControlLightBrushKey] = Brush(sys["ControlLightBrushKey"]);
+        d[SystemColors.GrayTextBrushKey] = Brush(sys["GrayTextBrushKey"]);
+        return d;
+    }
+
+    /// <summary>
+    /// Installe dans <paramref name="appResources"/> les jetons (dictionnaire fusionné unique, remplacé à chaque appel) et, une seule fois,
+    /// les gabarits <c>Themes/Controls.xaml</c>. Un dictionnaire de jetons précédent est remplacé à son rang : le nombre de dictionnaires est constant.
+    /// </summary>
+    public static void Apply(ResourceDictionary appResources, InterfaceTokens tokens)
+    {
+        var merged = appResources.MergedDictionaries;
+        var fresh = Build(tokens);
+        var index = merged.ToList().FindIndex(d => d.Contains(Marker));
+        if (index >= 0) merged[index] = fresh;
+        else merged.Insert(0, fresh);
+        if (!merged.Any(d => d.Source == ControlsUri)) merged.Add(new ResourceDictionary { Source = ControlsUri });
+        Current = tokens;
+        ApplyCount++;
+    }
+
+    /// <summary>Applique les jetons aux ressources de l'application courante (création de l'application par l'appelant).</summary>
+    public static void Apply(InterfaceTokens tokens) => Apply(System.Windows.Application.Current.Resources, tokens);
+}

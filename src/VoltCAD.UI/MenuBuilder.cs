@@ -109,7 +109,14 @@ public static class MenuBuilder
 
     private static WpfPath IconPath(Geometry g)
     {
-        var p = new WpfPath { Data = g, Width = 16, Height = 16, StrokeThickness = 1.3, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, SnapsToDevicePixels = true };
+        var p = new WpfPath { Data = g, Width = 16, Height = 16, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, SnapsToDevicePixels = true };
+        // épaisseur et échelle des icônes : jetons d'application (Volt.IconStroke, Volt.Scale), jamais de valeur figée ; aucune LayoutTransform de fenêtre (le canevas n'est pas touché)
+        p.SetResourceReference(Shape.StrokeThicknessProperty, "Volt.IconStroke");
+        p.SetResourceReference(FrameworkElement.TagProperty, "Volt.Scale");
+        var scale = new ScaleTransform();
+        BindingOperations.SetBinding(scale, ScaleTransform.ScaleXProperty, new Binding("Tag") { Source = p, FallbackValue = 1.0 });
+        BindingOperations.SetBinding(scale, ScaleTransform.ScaleYProperty, new Binding("Tag") { Source = p, FallbackValue = 1.0 });
+        p.LayoutTransform = scale;
         p.SetBinding(Shape.StrokeProperty, new Binding("Foreground") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ButtonBase), 1) });
         var dim = new Style(typeof(WpfPath));
         dim.Triggers.Add(new DataTrigger

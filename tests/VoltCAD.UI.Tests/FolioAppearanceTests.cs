@@ -16,20 +16,7 @@ public class FolioAppearanceTests
 {
     private static T OnSta<T>(Func<T> f)
     {
-        T? result = default; Exception? error = null;
-        var th = new Thread(() =>
-        {
-            try
-            {
-                lock (ThemeTests.PackLock)
-                    if (System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-                result = f();
-            }
-            catch (Exception ex) { error = ex; }
-        });
-        th.SetApartmentState(ApartmentState.STA); th.Start(); th.Join();
-        if (error != null) throw new InvalidOperationException(error.Message, error);
-        return result!;
+        return StaHost.Run(f);
     }
 
     private static RgbColor Rgb(Color c) => new(c.R, c.G, c.B);
@@ -55,12 +42,12 @@ public class FolioAppearanceTests
 
     [Theory]
     [InlineData(ThemeMode.Light)] [InlineData(ThemeMode.Dark)] [InlineData(ThemeMode.HighContrast)] [InlineData(ThemeMode.Monochrome)]
-    public void A1_the_eleven_system_colors_of_each_xaml_dictionary_equal_the_interface_palette(ThemeMode m)
+    public void A1_the_eleven_system_colors_of_the_default_tokens_equal_the_interface_palette(ThemeMode m)
     {
         var p = InterfacePalettes.For(m);
         var found = OnSta(() =>
         {
-            var d = ThemeDictionaries.Load(m);
+            var d = ChromeResources.Build(AppearanceComposer.Tokens(AppearanceSettings.Default, m));
             RgbColor C(ResourceKey k) => Rgb(((SolidColorBrush)d[k]).Color);
             return new[]
             {

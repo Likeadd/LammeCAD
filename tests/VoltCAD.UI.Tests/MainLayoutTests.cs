@@ -58,20 +58,7 @@ public class MainLayoutTests
 {
     private static T OnSta<T>(Func<T> f)
     {
-        T? result = default; Exception? error = null;
-        var th = new Thread(() =>
-        {
-            try
-            {
-                lock (ThemeTests.PackLock)
-                    if (System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-                result = f();
-            }
-            catch (Exception ex) { error = ex; }
-        });
-        th.SetApartmentState(ApartmentState.STA); th.Start(); th.Join();
-        if (error != null) throw new InvalidOperationException(error.Message, error);
-        return result!;
+        return StaHost.Run(f);
     }
 
     private static void Flush()
