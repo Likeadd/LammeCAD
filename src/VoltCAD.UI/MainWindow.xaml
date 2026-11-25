@@ -4,12 +4,44 @@
         xmlns:ad="https://github.com/Dirkster99/AvalonDock"
         xmlns:local="clr-namespace:VoltCAD.UI"
         xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="{Binding Title}" Width="1400" Height="860" AllowDrop="True" Drop="Window_Drop"
         PreviewKeyDown="Window_PreviewKeyDown"
         Background="{DynamicResource Volt.Bg}" Foreground="{DynamicResource Volt.Text}"
         FontFamily="{DynamicResource Volt.FontFamily}" FontSize="{DynamicResource Volt.FontSize}">
+    <Border x:Name="FrameRoot" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0">
     <DockPanel>
-        <Menu x:Name="MainMenu" DockPanel.Dock="Top" />
+        <!-- Barre de titre dessinée (option « cadre VoltCAD », L6-e) : repliée tant que le cadre Windows est utilisé (défaut). Zone de glisser = tout ce qui n'est pas
+             IsHitTestVisibleInChrome (double clic, Aero Snap, menu système au clic droit : natifs, par WindowChrome). -->
+        <Border x:Name="TitleBar" DockPanel.Dock="Top" Visibility="Collapsed" Height="{DynamicResource Volt.TitleBarHeight}"
+                Background="{DynamicResource Volt.TitleBar}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Viewbox Width="16" Height="16" Margin="10,0,8,0" IsHitTestVisible="False">
+                    <Path Data="{DynamicResource Icon.app}" Fill="{DynamicResource Volt.Highlight}" Width="16" Height="16" />
+                </Viewbox>
+                <ContentControl x:Name="TitleMenuHost" Grid.Column="1" VerticalAlignment="Center" Focusable="False" IsTabStop="False" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+                <TextBlock x:Name="TitleText" Grid.Column="2" Style="{StaticResource Volt.TitleText}" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                           HorizontalAlignment="Center" Margin="12,0" IsHitTestVisible="False" />
+                <StackPanel Grid.Column="3" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button x:Name="MinimizeButton" Style="{StaticResource Volt.CaptionButton}" Click="Minimize_Click">
+                        <Path Data="{DynamicResource Icon.window.minimize}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="16" Height="16" SnapsToDevicePixels="True" />
+                    </Button>
+                    <Button x:Name="MaximizeButton" Style="{StaticResource Volt.CaptionButton}" Click="Maximize_Click">
+                        <Path x:Name="MaximizeGlyph" Data="{DynamicResource Icon.window.maximize}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="16" Height="16" SnapsToDevicePixels="True" />
+                    </Button>
+                    <Button x:Name="CloseButton" Style="{StaticResource Volt.CaptionClose}" Click="Close_Click">
+                        <Path Data="{DynamicResource Icon.window.close}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="16" Height="16" SnapsToDevicePixels="True" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
         <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top">
             <ToolBar x:Name="MainToolBar" Band="0" AutomationProperties.Name="{local:T mainwindowui.040}" />
             <ToolBar x:Name="DrawToolBar" Band="1" AutomationProperties.Name="{local:T mainwindowui.041}" />
@@ -308,4 +340,5 @@
             </ad:LayoutRoot>
         </ad:DockingManager>
     </DockPanel>
+    </Border>
 </Window>

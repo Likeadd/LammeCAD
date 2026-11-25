@@ -64,6 +64,7 @@ public partial class MainWindow : Window
         _startupFile = startupFile;
         ChromeResources.Apply(vm.Tokens);   // jetons et gabarits d'application avant la construction (StaticResource BasedOn du XAML)
         InitializeComponent();
+        InitFrame();
         DataContext = vm;
         vm.Owner = this;
         foreach (var root in new FrameworkElement[] { ExplorerTabs, LibraryRoot, PropsTabs, HistoryRoot, LayersRoot, PreviewRoot, ResultsTabs }) root.DataContext = vm;
@@ -207,6 +208,7 @@ public partial class MainWindow : Window
     private void ApplyTheme()
     {
         ChromeResources.Apply(_vm.Tokens);
+        ApplyFrame();
         UpdateThemeWatcher();
 #if DEBUG
         var tokens = _vm.Tokens;
@@ -229,6 +231,7 @@ public partial class MainWindow : Window
         base.OnClosed(e);
         _themeWatcher?.Dispose();
         _themeWatcher = null;
+        ReleaseFrame();
         _vm.ThemeChanged -= ApplyTheme;
         _vm.MenusChanged -= BuildMenus;
     }
