@@ -31,7 +31,7 @@
             <StatusBarItem><TextBlock Text="{Binding SelectionText}" /></StatusBarItem>
         </StatusBar>
 
-        <ad:DockingManager x:Name="Dock" DocumentsSource="{Binding Folios}" ActiveContentChanged="Dock_ActiveContentChanged">
+        <ad:DockingManager x:Name="Dock" Theme="{x:Static local:VoltDockTheme.Instance}" DocumentsSource="{Binding Folios}" ActiveContentChanged="Dock_ActiveContentChanged">
             <ad:DockingManager.LayoutItemTemplateSelector>
                 <local:DockTemplateSelector>
                     <local:DockTemplateSelector.FolioTemplate>

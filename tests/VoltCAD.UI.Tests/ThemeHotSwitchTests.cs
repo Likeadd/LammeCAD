@@ -280,19 +280,18 @@ public class ThemeHotSwitchTests
                 app.Resources.MergedDictionaries.Count.Should().Be(dictionaries, $"bascule {i}");
             }
             Memory().Should().BeLessThan((long)(baseline * 1.10) + 1_000_000, "pas de fuite de pinceaux (+/- 10 %)");
-            // 50 bascules sur les quatre modes : dictionnaires et abonnés constants ; AvalonDock 4.72 conserve ~290 Ko par changement de son propre
-            // thème Vs2013 (mesuré hors de notre mécanisme : Dock.Theme seul), supprimé par le thème à jetons de L6-e : la croissance reste bornée par ce coût
+            // 50 bascules sur les quatre modes : dictionnaires et abonnés constants ; le thème AvalonDock à jetons (L6-e) n'est affecté qu'une fois, donc plus aucune
+            // fuite de ~290 Ko par changement de Dock.Theme : écart STRICT de 10 % comme pour le reste de l'interface
             baseline = Memory();
-            int dockChanges = 0; var previousDark = vm.IsDark;
             for (int i = 0; i < 50; i++)
             {
                 SetMode(vm, Modes[(i + 1) % 4].Mode);
-                if (vm.IsDark != previousDark) { dockChanges++; previousDark = vm.IsDark; }
                 app.Resources.MergedDictionaries.Count.Should().Be(dictionaries, $"bascule {i}");
             }
             ChromeResources.ApplyCount.Should().BeGreaterOrEqualTo(applied + 100);
             SystemThemeWatcher.SubscriberCount.Should().Be(watchers);
-            Memory().Should().BeLessThan(baseline + (dockChanges * 450_000L) + 1_000_000, "croissance bornée au coût du thème AvalonDock");
+            Memory().Should().BeLessThan((long)(baseline * 1.10) + 1_000_000, "écart strict de 10 % avec le thème AvalonDock par jetons (plus de croissance par changement de thème)");
+            win.Dock.Theme.Should().BeSameAs(VoltDockTheme.Instance);
             var stale = ThemeAudit.FindStaleBrushes(win, vm.Tokens);
             stale.Should().BeEmpty(Summary(stale));
             win.Close();

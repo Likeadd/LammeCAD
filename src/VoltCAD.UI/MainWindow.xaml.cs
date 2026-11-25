@@ -10,7 +10,6 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using AvalonDock.Layout;
 using AvalonDock.Layout.Serialization;
-using AvalonDock.Themes;
 using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI;
@@ -25,8 +24,13 @@ public sealed class DockTemplateSelector : DataTemplateSelector
 
 public partial class MainWindow : Window
 {
-    static MainWindow() =>
+    static MainWindow()
+    {
         EventManager.RegisterClassHandler(typeof(AvalonDock.Controls.LayoutDocumentPaneControl), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => TabsToBottom((FrameworkElement)s)));
+        // les contrôles de panneaux dérivent de TabControl : le style implicite à jetons ne s'applique pas aux types dérivés, leur bordure par défaut (#ACACAC) est donc liée au jeton
+        foreach (var type in new[] { typeof(AvalonDock.Controls.LayoutAnchorablePaneControl), typeof(AvalonDock.Controls.LayoutDocumentPaneControl) })
+            EventManager.RegisterClassHandler(type, FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => ((Control)s).SetResourceReference(Control.BorderBrushProperty, "Volt.Border")));
+    }
 
     /// <summary>
     /// Onglets de folios sous le canevas : le gabarit du thème AvalonDock place la bande d'onglets en première ligne d'une grille à deux lignes ;
@@ -191,8 +195,6 @@ public partial class MainWindow : Window
     // ---------- thème ----------
 
     private SystemThemeWatcher? _themeWatcher;
-    private Vs2013DarkTheme? _darkDockTheme;
-    private Vs2013LightTheme? _lightDockTheme;
 
     /// <summary>Écoute des changements Windows : présente seulement quand le thème choisi est « système » (tests).</summary>
     internal SystemThemeWatcher? ThemeWatcher => _themeWatcher;
@@ -205,9 +207,6 @@ public partial class MainWindow : Window
     private void ApplyTheme()
     {
         ChromeResources.Apply(_vm.Tokens);
-        var dark = _vm.IsDark;
-        var dockTheme = dark ? (Theme)(_darkDockTheme ??= new Vs2013DarkTheme()) : _lightDockTheme ??= new Vs2013LightTheme();
-        if (!ReferenceEquals(Dock.Theme, dockTheme)) Dock.Theme = dockTheme;
         UpdateThemeWatcher();
 #if DEBUG
         var tokens = _vm.Tokens;

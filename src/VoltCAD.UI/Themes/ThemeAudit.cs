@@ -16,7 +16,7 @@ public sealed record StaleBrush(string Element, string Property, string Reason, 
 /// <summary>
 /// Audit de bascule (spec 17 § 4, A7), sans état : parcourt les arbres visuel et logique (popups ouverts et leur contenu inclus) et liste chaque
 /// <c>Background</c>/<c>Foreground</c>/<c>BorderBrush</c> en valeur LOCALE non-expression, ou dont la couleur n'appartient ni aux jetons courants
-/// ni à une liste blanche nommée : canevas Skia (<see cref="CanvasTypes"/>), éléments d'AvalonDock (thème propre, remplacé en L6-e),
+/// ni à une liste blanche nommée : canevas Skia (<see cref="CanvasTypes"/>) ; le chrome d'AvalonDock est audité comme le reste (thème à jetons, L6-e) ;
 /// couleurs de signalisation (<see cref="SignalColors"/>, avec leur texte noir). Utilisé par les tests et, en Debug, après chaque bascule.
 /// </summary>
 public static class ThemeAudit
@@ -69,30 +69,8 @@ public static class ThemeAudit
 
     private static bool IsCanvas(DependencyObject d) => CanvasTypes.Contains(d.GetType().Name);
 
-    /// <summary>Hôtes du contenu de VoltCAD dans AvalonDock : ce qui est dessous n'est pas du chrome AvalonDock.</summary>
-    private static readonly string[] DockContentHosts = { "LayoutAnchorableControl", "LayoutDocumentControl", "LayoutAnchorableItem", "LayoutDocumentItem" };
-
-    /// <summary>
-    /// Chrome d'AvalonDock (thème Vs2013 propre, remplacé par un thème à jetons en L6-e) : l'élément est d'un type AvalonDock ou sous un type AvalonDock
-    /// avant d'atteindre l'hôte d'un contenu VoltCAD (<see cref="DockContentHosts"/>).
-    /// </summary>
-    private static bool IsDockInternal(DependencyObject d)
-    {
-        static bool IsDockType(object? o) => o != null && o.GetType().Assembly.GetName().Name?.StartsWith("AvalonDock", StringComparison.Ordinal) == true;
-        for (var cur = d; cur != null;)
-        {
-            var templated = (cur as FrameworkElement)?.TemplatedParent;
-            // frontière du contenu : le présentateur de contenu d'un hôte AvalonDock porte le contenu VoltCAD (et rien d'AvalonDock en dessous)
-            if (cur is ContentPresenter && !ReferenceEquals(cur, d) && IsDockType(templated) && DockContentHosts.Contains(templated!.GetType().Name)) return false;
-            if (IsDockType(cur) || IsDockType(templated)) return true;
-            cur = templated ?? (cur is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(cur) : null) ?? LogicalTreeHelper.GetParent(cur);
-        }
-        return false;
-    }
-
     private static void Check(DependencyObject d, IReadOnlySet<RgbColor> allowed, List<StaleBrush> result)
     {
-        if (IsDockInternal(d)) return;
         foreach (var (name, prop) in PropertiesOf(d))
         {
             var source = DependencyPropertyHelper.GetValueSource(d, prop);
