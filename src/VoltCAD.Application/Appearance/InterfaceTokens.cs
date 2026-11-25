@@ -59,6 +59,9 @@ public sealed record InterfaceTokens(
     /// <summary>Contraste minimal d'un fond d'état (surbrillance, survol) contre ses supports (WCAG 1.4.11).</summary>
     public const double StateMinimum = 3;
 
+    /// <summary>Écart de contraste minimal entre le fond de survol et la surbrillance (sélection, appui).</summary>
+    public const double HoverDistinction = 1.3;
+
     /// <summary>Fonds et textes de signalisation (erreur, avertissement) par mode : paires choisies ensemble, texte ≥ 4,5:1 (revue L6-b/c, M3).</summary>
     public static (RgbColor ErrorBg, RgbColor ErrorText, RgbColor WarningBg, RgbColor WarningText) Signals(ThemeMode resolved)
     {
@@ -95,8 +98,12 @@ public sealed record InterfaceTokens(
         var highlight = FirstVisible(new[] { selection, p.Highlight, accent }, supports, p.Text);
         var highlightText = Contrast.BestTextOn(highlight);
         var ladder = new[] { 0.15, 0.30, 0.45, 0.60, 0.75 }.Select(t => Blend(p.Window, highlight, t));
-        var hoverFill = FirstVisible(ladder, supports, highlight, c => Contrast.Ratio(p.Text, c) >= 4.5);
-        var hoverText = hoverFill == highlight ? highlightText : p.Text;
+        // survol distinct de la sélection et de l'appui (revue L6-d/e, M4) : écart ≥ 1,3:1 contre Highlight, texte lisible (≥ 4,5:1) ; palier clair vers fond, puis palier vers la surbrillance.
+        var towardWindow = new[] { 0.15, 0.25, 0.35, 0.5, 0.65 }.Select(t => Blend(highlight, p.Window, t));
+        var towardText = new[] { 0.15, 0.25, 0.35, 0.5, 0.65 }.Select(t => Blend(highlight, p.Text, t));
+        var hoverFill = FirstVisible(towardWindow.Concat(towardText).Concat(ladder), supports, highlight,
+            c => Contrast.Ratio(c, highlight) >= HoverDistinction && Contrast.Ratio(Contrast.BestTextOn(c), c) >= 4.5);
+        var hoverText = hoverFill == highlight ? highlightText : Contrast.BestTextOn(hoverFill);
         var (errBg, errText, warnBg, warnText) = Signals(resolved);
         var density = hc && i.Density == Density.Compact ? Density.Normal : i.Density;
         var (pad, row) = density switch { Density.Compact => (2.0, 20.0), Density.Comfortable => (6.0, 30.0), _ => (4.0, 24.0) };

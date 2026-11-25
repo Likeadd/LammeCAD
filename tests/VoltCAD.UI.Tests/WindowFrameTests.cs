@@ -20,9 +20,9 @@ public class WindowFrameTests
 {
     private static readonly ThemeMode[] Cycle = { ThemeMode.Light, ThemeMode.Dark, ThemeMode.Monochrome, ThemeMode.HighContrast };
 
-    private static MainViewModel CustomVm(Rig rig, ThemeMode mode = ThemeMode.Light)
+    private static MainViewModel CustomVm(Rig rig, ThemeMode mode = ThemeMode.Light, double scale = 1.0)
     {
-        var settings = AppearanceSettings.Default with { Interface = AppearanceSettings.Default.Interface with { Mode = mode, WindowFrame = WindowFrameMode.Custom } };
+        var settings = AppearanceSettings.Default with { Interface = AppearanceSettings.Default.Interface with { Mode = mode, WindowFrame = WindowFrameMode.Custom, Scale = scale } };
         new UiSettings { Appearance = settings }.Save(rig.UiDir);
         return rig.Vm();
     }
@@ -37,7 +37,7 @@ public class WindowFrameTests
         var vm = rig.Vm();
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             win.CustomFrameActive.Should().BeFalse();
             WindowChrome.GetWindowChrome(win).Should().BeNull();
             win.TitleBar.Visibility.Should().Be(Visibility.Collapsed);
@@ -57,16 +57,14 @@ public class WindowFrameTests
         var vm = CustomVm(rig);
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             win.CustomFrameActive.Should().BeTrue();
             var chrome = WindowChrome.GetWindowChrome(win).Should().NotBeNull().And.Subject as WindowChrome;
             chrome!.CaptionHeight.Should().Be(32);
             chrome.GlassFrameThickness.Should().Be(new Thickness(0));
-            chrome.ResizeBorderThickness.Should().Be(SystemParameters.WindowResizeBorderThickness, "redimensionnement par les bords : épaisseur système");
+            chrome.ResizeBorderThickness.Should().Be(new Thickness(MainWindow.FrameOverflow(System.Windows.Media.VisualTreeHelper.GetDpi(win).PixelsPerDip)), "redimensionnement par les bords : épaisseur du cadre à ce DPI");
             chrome.UseAeroCaptionButtons.Should().BeFalse();
             win.TitleBar.Visibility.Should().Be(Visibility.Visible);
-            win.TitleMenuHost.Content.Should().BeSameAs(win.MainMenu);
-            win.MainMenu.Parent.Should().BeSameAs(win.TitleMenuHost);
             win.FrameRoot.BorderThickness.Should().Be(new Thickness(1), "contour de 1 px en fenêtre normale");
             WindowChrome.GetIsHitTestVisibleInChrome(win.MainMenu).Should().BeTrue("le menu reste cliquable dans la zone de glisser");
             foreach (var b in new[] { win.MinimizeButton, win.MaximizeButton, win.CloseButton }) WindowChrome.GetIsHitTestVisibleInChrome(b).Should().BeTrue("propriété héritée du conteneur des boutons");
@@ -86,7 +84,7 @@ public class WindowFrameTests
         var vm = rig.Vm();
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             WindowChrome.GetWindowChrome(win)!.CaptionHeight.Should().Be(48);
             win.TitleBar.ActualHeight.Should().Be(48);
             win.Close();
@@ -101,7 +99,7 @@ public class WindowFrameTests
         var vm = CustomVm(rig);
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             win.CustomFrameActive.Should().BeTrue();
             ThemeHotSwitchTests.SetMode(vm, ThemeMode.HighContrast);
             win.CustomFrameActive.Should().BeFalse("contraste élevé : cadre natif obligatoire");
@@ -113,7 +111,6 @@ public class WindowFrameTests
             ThemeHotSwitchTests.SetMode(vm, ThemeMode.Dark);
             win.CustomFrameActive.Should().BeTrue();
             WindowChrome.GetWindowChrome(win).Should().NotBeNull();
-            win.TitleMenuHost.Content.Should().BeSameAs(win.MainMenu);
             win.Close();
             return 0;
         });
@@ -147,7 +144,7 @@ public class WindowFrameTests
         var vm = CustomVm(rig);
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             var normalName = AutomationProperties.GetName(win.MaximizeButton);
             var normalGlyph = win.MaximizeGlyph.Data;
             normalName.Should().NotBeNullOrWhiteSpace();
@@ -156,9 +153,10 @@ public class WindowFrameTests
             win.WindowState.Should().Be(WindowState.Maximized);
             AutomationProperties.GetName(win.MaximizeButton).Should().NotBe(normalName).And.NotBeNullOrWhiteSpace();
             win.MaximizeGlyph.Data.ToString().Should().NotBe(normalGlyph.ToString(), "glyphe Restaurer");
-            win.FrameRoot.Margin.Should().Be(SystemParameters.WindowResizeBorderThickness, "pas de débordement hors écran en plein écran");
+            var overflow = MainWindow.FrameOverflow(System.Windows.Media.VisualTreeHelper.GetDpi(win).PixelsPerDip);
+            win.FrameRoot.Margin.Should().Be(new Thickness(overflow), "pas de débordement hors écran en plein écran");
             win.FrameRoot.BorderThickness.Should().Be(new Thickness(0));
-            WindowChrome.GetWindowChrome(win)!.CaptionHeight.Should().Be(32 + SystemParameters.WindowResizeBorderThickness.Top, "la barre reste entièrement glissable");
+            WindowChrome.GetWindowChrome(win)!.CaptionHeight.Should().Be(32 + overflow, "la barre reste entièrement glissable");
             win.ToggleMaximize();
             ThemeHotSwitchTests.Flush();
             win.WindowState.Should().Be(WindowState.Normal);
@@ -177,15 +175,15 @@ public class WindowFrameTests
         var vm = CustomVm(rig);
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             var names = new[] { win.MinimizeButton, win.MaximizeButton, win.CloseButton }.Select(AutomationProperties.GetName).ToList();
             names.Should().OnlyContain(n => !string.IsNullOrWhiteSpace(n));
             names.Distinct().Count().Should().Be(3);
-            AutomationProperties.GetName(win.TitleBar).Should().NotBeNullOrWhiteSpace();
+            foreach (var b in new[] { win.MinimizeButton, win.MaximizeButton, win.CloseButton }) b.ToolTip.Should().BeOfType<string>().Which.Should().NotBeNullOrWhiteSpace("infobulle comme le cadre natif");
             foreach (var b in new[] { win.MinimizeButton, win.MaximizeButton, win.CloseButton })
             {
                 b.IsTabStop.Should().BeFalse("Alt+Espace ouvre le menu système natif : Réduire, Agrandir, Fermer au clavier");
-                b.Focusable.Should().BeTrue();
+                b.Focusable.Should().BeFalse("comme les boutons de légende natifs");
             }
             win.Close();
             return 0;
@@ -199,7 +197,7 @@ public class WindowFrameTests
         var vm = CustomVm(rig);
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             win.MinimizeButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             win.WindowState.Should().Be(WindowState.Minimized);
             win.WindowState = WindowState.Normal;
@@ -211,6 +209,95 @@ public class WindowFrameTests
         });
     }
 
+    // ---------- géométrie en configuration de production (revue L6-d/L6-e : B1, M1, M3, M5) ----------
+
+    [Theory]
+    [InlineData(1366, 1.0)] [InlineData(1366, 1.5)] [InlineData(1366, 2.0)]
+    [InlineData(1400, 1.0)] [InlineData(1400, 1.5)] [InlineData(1400, 2.0)]
+    [InlineData(1920, 1.0)] [InlineData(1920, 2.0)]
+    public void B1_caption_buttons_stay_inside_the_window_and_a_drag_zone_remains(double width, double scale)
+    {
+        using var rig = new Rig();
+        var vm = CustomVm(rig, ThemeMode.Light, scale);
+        ThemeHotSwitchTests.OnSta(() =>
+        {
+            var win = ThemeHotSwitchTests.ShowProduction(vm, width);
+            win.CustomFrameActive.Should().BeTrue();
+            var close = win.CloseButton.TransformToAncestor(win).Transform(new Point(0, 0));
+            (close.X + win.CloseButton.ActualWidth).Should().BeLessOrEqualTo(win.ActualWidth, "Fermer entièrement dans la fenêtre");
+            var title = win.TitleText.TransformToAncestor(win).TransformBounds(new Rect(0, 0, win.TitleText.ActualWidth, win.TitleText.ActualHeight));
+            win.TitleText.ActualWidth.Should().BeGreaterThan(0, "zone de glisser");
+            title.Right.Should().BeLessOrEqualTo(close.X);
+            var menu = win.MainMenu.TransformToAncestor(win).TransformBounds(new Rect(0, 0, win.MainMenu.ActualWidth, win.MainMenu.ActualHeight));
+            menu.Right.Should().BeLessOrEqualTo(win.ActualWidth, "le menu ne déborde pas de la fenêtre");
+            win.Close();
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void B1_the_menu_returns_to_the_title_bar_when_the_window_is_wide_enough_and_leaves_it_when_narrowed()
+    {
+        using var rig = new Rig();
+        var vm = CustomVm(rig);
+        ThemeHotSwitchTests.OnSta(() =>
+        {
+            var win = ThemeHotSwitchTests.ShowProduction(vm, 2400);
+            win.MainMenu.Parent.Should().BeSameAs(win.TitleMenuHost, "fenêtre large : menu intégré à la barre de titre");
+            win.Width = 1366;
+            ThemeHotSwitchTests.Flush();
+            win.MainMenu.Parent.Should().BeOfType<DockPanel>("fenêtre étroite : menu replié sous la barre de titre");
+            win.Width = 2400;
+            ThemeHotSwitchTests.Flush();
+            win.MainMenu.Parent.Should().BeSameAs(win.TitleMenuHost);
+            win.Close();
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void M1_maximized_custom_frame_stays_inside_the_work_area_of_the_screen()
+    {
+        using var rig = new Rig();
+        var vm = CustomVm(rig);
+        ThemeHotSwitchTests.OnSta(() =>
+        {
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
+            win.ToggleMaximize();
+            ThemeHotSwitchTests.Flush();
+            win.WindowState.Should().Be(WindowState.Maximized);
+            var work = SystemParameters.WorkArea;
+            var m = win.FrameRoot.Margin;
+            (win.ActualWidth - m.Left - m.Right).Should().BeLessOrEqualTo(work.Width + 0.5, "contenu dans la zone de travail (largeur)");
+            (win.ActualHeight - m.Top - m.Bottom).Should().BeLessOrEqualTo(work.Height + 0.5, "contenu dans la zone de travail (hauteur)");
+            (win.ActualWidth - m.Left - m.Right).Should().BeGreaterOrEqualTo(work.Width - 0.5, "rien de rogné : la marge égale le débordement mesuré");
+            m.Left.Should().Be(MainWindow.FrameOverflow(System.Windows.Media.VisualTreeHelper.GetDpi(win).PixelsPerDip));
+            win.Close();
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void M1_overflow_is_size_frame_plus_padded_border_at_the_given_dpi()
+    {
+        MainWindow.FrameOverflow(1.0).Should().BeGreaterThan(SystemParameters.WindowResizeBorderThickness.Left - 0.01);
+        MainWindow.FrameOverflow(2.0).Should().BeGreaterThan(0).And.BeLessThan(MainWindow.FrameOverflow(1.0) * 2);
+    }
+
+    [Fact]
+    public void M3_caption_buttons_are_not_focusable()
+    {
+        using var rig = new Rig();
+        var vm = CustomVm(rig);
+        ThemeHotSwitchTests.OnSta(() =>
+        {
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
+            foreach (var b in new[] { win.MinimizeButton, win.MaximizeButton, win.CloseButton }) b.Focusable.Should().BeFalse();
+            win.Close();
+            return 0;
+        });
+    }
+
     [Fact]
     public void Title_shows_the_project_and_the_modified_state()
     {
@@ -218,7 +305,7 @@ public class WindowFrameTests
         ThemeHotSwitchTests.OnSta(() =>
         {
             var vm = CustomVm(rig);   // créé sur le fil de l'interface : les vues de collection (folios) y sont liées
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             win.TitleText.Text.Should().Be(vm.Title);
             vm.IsModified.Should().BeFalse();
             vm.Registry.Execute("folio.add").Should().BeTrue();
@@ -238,7 +325,7 @@ public class WindowFrameTests
         var vm = CustomVm(rig);
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             foreach (var a in Cycle)
                 foreach (var b in Cycle.Where(m => m != a))
                 {
@@ -260,7 +347,7 @@ public class WindowFrameTests
         var vm = CustomVm(rig);
         ThemeHotSwitchTests.OnSta(() =>
         {
-            var win = ThemeHotSwitchTests.Show(vm);
+            var win = ThemeHotSwitchTests.ShowProduction(vm);
             var app = System.Windows.Application.Current;
             var dictionaries = app.Resources.MergedDictionaries.Count;
             var dock = win.Dock.Resources.MergedDictionaries.Count;

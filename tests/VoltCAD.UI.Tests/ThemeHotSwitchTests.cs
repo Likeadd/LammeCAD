@@ -51,6 +51,19 @@ public class ThemeHotSwitchTests
         return win;
     }
 
+    /// <summary>Fenêtre dans la configuration de PRODUCTION (WindowStyle et ResizeMode par défaut), pour les tests de géométrie du cadre (revue L6-d/L6-e, M5).</summary>
+    internal static MainWindow ShowProduction(MainViewModel vm, double width = 1366, double height = 768)
+    {
+        var win = new MainWindow(vm, null)
+        {
+            Width = width, Height = height, ShowInTaskbar = false, ShowActivated = false,
+            WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0,
+        };
+        win.Show();
+        Flush();
+        return win;
+    }
+
     internal static string Summary(IEnumerable<StaleBrush> stale) =>
         string.Join("\n", stale.GroupBy(s => s.ToString()).Select(g => $"{g.Key} x{g.Count()}").Take(25));
 

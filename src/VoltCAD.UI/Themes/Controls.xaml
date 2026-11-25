@@ -986,6 +986,17 @@
                             <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Disabled}" />
                             <Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" />
                         </Trigger>
+                        <!-- désactivé et coché / indéterminé : fond Disabled, marque Surface (≥ 3:1), la case reste lisible comme cochée -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsEnabled" Value="False" /><Condition Property="IsChecked" Value="True" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Disabled}" />
+                            <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Volt.Surface}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsEnabled" Value="False" /><Condition Property="IsChecked" Value="{x:Null}" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Disabled}" />
+                            <Setter TargetName="Dash" Property="Fill" Value="{DynamicResource Volt.Surface}" />
+                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -1022,6 +1033,11 @@
                             <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Volt.Disabled}" />
                             <Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" />
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions><Condition Property="IsEnabled" Value="False" /><Condition Property="IsChecked" Value="True" /></MultiTrigger.Conditions>
+                            <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource Volt.Disabled}" />
+                            <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Volt.Surface}" />
+                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

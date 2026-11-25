@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using AvalonDock.Themes.VS2013.Themes;
 using AvalonDock.Themes.VS2013.Themes.Menu;
 using FluentAssertions;
@@ -272,6 +273,43 @@ public class ChromeStyleTests
             Contrast.Ratio(t.Text, t.Pressed).Should().BeGreaterOrEqualTo(4.5, $"{name} : texte sur le jeton d'appui");
             Contrast.Ratio(t.Text, t.Bg).Should().BeGreaterOrEqualTo(4.5, $"{name} : texte");
         }
+    }
+
+    [Fact]
+    public void M4_hover_is_distinguishable_from_pressed_and_selection_in_every_variant()
+    {
+        foreach (var (name, t) in Variants())
+            Contrast.Ratio(t.HoverFill, t.Highlight).Should().BeGreaterOrEqualTo(1.3, $"{name} : survol distinct de la sélection et de l'appui");
+    }
+
+    private static RgbColor Rgb(Brush? b) => b is SolidColorBrush { Color: var c } ? new RgbColor(c.R, c.G, c.B) : throw new InvalidOperationException("pinceau uni attendu");
+
+    [Fact]
+    public void M2_disabled_checked_checkbox_radio_and_indeterminate_marks_stay_readable_in_every_mode()
+    {
+        StaHost.Run(() =>
+        {
+            foreach (var mode in Modes)
+            {
+                ChromeResources.Apply(Tokens(mode));
+                foreach (var kind in new[] { "check", "indeterminate", "radio" })
+                {
+                    ToggleButton c = kind == "radio" ? new RadioButton { IsChecked = true, IsEnabled = false } : new CheckBox { IsThreeState = true, IsChecked = kind == "check" ? true : null, IsEnabled = false };
+                    var host = new Window { Content = c, Width = 200, Height = 100, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, Left = 0, Top = 0 };
+                    host.Show();
+                    c.ApplyTemplate();
+                    c.UpdateLayout();
+                    var (fillName, markName) = kind switch { "radio" => ("Ring", "Dot"), "indeterminate" => ("Box", "Dash"), _ => ("Box", "Mark") };
+                    var fillBrush = c.Template.FindName(fillName, c) switch { Border b => b.Background, Shape sh => sh.Fill, _ => null };
+                    var mark = (Shape)c.Template.FindName(markName, c);
+                    var markBrush = mark.Fill ?? mark.Stroke;
+                    mark.Visibility.Should().Be(Visibility.Visible, $"{mode} {kind}");
+                    Contrast.Ratio(Rgb(markBrush), Rgb(fillBrush)).Should().BeGreaterOrEqualTo(3, $"{mode} {kind} désactivé et coché : marque / fond");
+                    host.Close();
+                }
+            }
+            return 0;
+        });
     }
 
     // ---------- thème AvalonDock par jetons ----------

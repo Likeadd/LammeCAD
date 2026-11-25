@@ -6,7 +6,7 @@
 
     <Style x:Key="Volt.CaptionButton" TargetType="Button">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Focusable" Value="True" />
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Width" Value="46" />
         <Setter Property="Height" Value="{DynamicResource Volt.TitleBarHeight}" />
