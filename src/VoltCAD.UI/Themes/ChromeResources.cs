@@ -13,6 +13,8 @@ public static class ChromeResources
 {
     private const string Marker = "Volt.TokensMarker";
     private static readonly Uri ControlsUri = new("pack://application:,,,/VoltCAD;component/Themes/Controls.xaml", UriKind.Absolute);
+    private static readonly Uri IconsUri = new("pack://application:,,,/VoltCAD;component/Themes/Icons.xaml", UriKind.Absolute);
+    private static readonly Uri ChromeUri = new("pack://application:,,,/VoltCAD;component/Themes/WindowChrome.xaml", UriKind.Absolute);
 
     /// <summary>Clés de pinceau gelé (<see cref="SolidColorBrush"/>) des jetons de couleur.</summary>
     public static readonly string[] BrushKeys =
@@ -26,6 +28,7 @@ public static class ChromeResources
     public static readonly string[] MetricKeys =
     {
         "Volt.FontFamily", "Volt.FontSize", "Volt.Scale", "Volt.IconSize", "Volt.IconStroke", "Volt.Radius", "Volt.Pad", "Volt.PadThickness", "Volt.RowHeight", "Volt.FocusThickness",
+        "Volt.RadiusValue", "Volt.TitleBarHeight", "Volt.IconGrid", "Volt.IconFillOpacity",
     };
 
     public static readonly ResourceKey[] SystemKeys =
@@ -66,7 +69,8 @@ public static class ChromeResources
             ["Volt.FontFamily"] = new FontFamily(t.FontFamily ?? SystemFonts.MessageFontFamily.Source),
             ["Volt.FontSize"] = t.FontSize, ["Volt.Scale"] = t.Scale, ["Volt.IconSize"] = t.IconSize, ["Volt.IconStroke"] = t.IconStroke,
             ["Volt.Radius"] = new CornerRadius(t.Radius), ["Volt.Pad"] = t.Pad, ["Volt.PadThickness"] = new Thickness(t.Pad), ["Volt.RowHeight"] = t.RowHeight,
-            ["Volt.FocusThickness"] = t.FocusThickness,
+            ["Volt.FocusThickness"] = t.FocusThickness, ["Volt.RadiusValue"] = t.Radius, ["Volt.TitleBarHeight"] = t.TitleBarHeight,
+            ["Volt.IconGrid"] = t.IconGrid, ["Volt.IconFillOpacity"] = t.IconFilled ? 0.28 : 0.0,
         };
         var sys = t.SystemColors();
         d[SystemColors.MenuBrushKey] = Brush(sys["MenuBrushKey"]); d[SystemColors.MenuBarBrushKey] = Brush(sys["MenuBarBrushKey"]);
@@ -75,6 +79,7 @@ public static class ChromeResources
         d[SystemColors.WindowTextBrushKey] = Brush(sys["WindowTextBrushKey"]); d[SystemColors.HighlightBrushKey] = Brush(sys["HighlightBrushKey"]);
         d[SystemColors.HighlightTextBrushKey] = Brush(sys["HighlightTextBrushKey"]); d[SystemColors.ControlLightBrushKey] = Brush(sys["ControlLightBrushKey"]);
         d[SystemColors.GrayTextBrushKey] = Brush(sys["GrayTextBrushKey"]);
+        foreach (var (key, value) in VoltDockTheme.Brushes(t)) d[key] = value;   // pinceaux du thème AvalonDock (jetons, VoltDockTheme.cs)
         return d;
     }
 
@@ -90,6 +95,8 @@ public static class ChromeResources
         if (index >= 0) merged[index] = fresh;
         else merged.Insert(0, fresh);
         if (!merged.Any(d => d.Source == ControlsUri)) merged.Add(new ResourceDictionary { Source = ControlsUri });
+        if (!merged.Any(d => d.Source == ChromeUri)) merged.Add(new ResourceDictionary { Source = ChromeUri });
+        if (!merged.Any(d => d.Source == IconsUri)) merged.Add(new ResourceDictionary { Source = IconsUri });
         Current = tokens;
         ApplyCount++;
     }

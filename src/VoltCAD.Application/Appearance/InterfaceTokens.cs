@@ -88,7 +88,8 @@ public sealed record InterfaceTokens(
         var onAccent = Contrast.BestTextOn(accent);
         var selection = customAccent ? accent : p.Highlight;
         var selectionText = customAccent ? onAccent : p.HighlightText;
-        var focus = hc ? new RgbColor(0xFF, 0xFF, 0x00) : Contrast.Ratio(accent, p.Window) >= 3 ? accent : p.Text;
+        var focusSupports = new[] { p.Surface, p.SurfaceAlt, p.Window };   // le contour de focus se pose sur les trois fonds (revue L6-e : 3:1 contre chacun)
+        var focus = hc ? new RgbColor(0xFF, 0xFF, 0x00) : focusSupports.All(s => Contrast.Ratio(accent, s) >= 3) ? accent : p.Text;
         // fonds d'état (revue L6-b/c, M2) : ≥ 3:1 contre Surface, SurfaceAlt et Bg ; la palette A1 (Selection) n'est pas modifiée.
         var supports = new[] { p.Surface, p.SurfaceAlt, p.Window };
         var highlight = FirstVisible(new[] { selection, p.Highlight, accent }, supports, p.Text);
