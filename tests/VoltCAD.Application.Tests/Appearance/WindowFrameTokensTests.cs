@@ -87,6 +87,6 @@ public class WindowFrameTokensTests
     public void Defaults_of_the_existing_tokens_are_untouched()
     {
         var t = AppearanceComposer.Tokens(AppearanceSettings.Default, ThemeMode.Light);
-        (t.IconSize, t.IconStroke, t.Radius, t.RowHeight).Should().Be((16.0, 1.3, 0.0, 24.0));
+        (t.IconSize, t.IconStroke, t.Radius, t.RowHeight).Should().Be((16.0, 1.3, 4.0, 24.0));
     }
 }

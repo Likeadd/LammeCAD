@@ -53,7 +53,7 @@ public class AppearanceValidationTests
     [InlineData(9.5)] [InlineData(18.5)] [InlineData(12.25)] [InlineData(double.NaN)] [InlineData(double.PositiveInfinity)]
     public void Out_of_bounds_or_off_step_font_size_returns_to_default(double size)
     {
-        new InterfaceAppearance(FontSize: size).Validated().FontSize.Should().Be(12);
+        new InterfaceAppearance(FontSize: size).Validated().FontSize.Should().Be(13);
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public class AppearanceValidationTests
 
     [Theory]
     [InlineData(-1)] [InlineData(8.5)] [InlineData(double.NaN)]
-    public void Bad_corner_radius_returns_to_default(double r) => new InterfaceAppearance(CornerRadius: r).Validated().CornerRadius.Should().Be(0);
+    public void Bad_corner_radius_returns_to_default(double r) => new InterfaceAppearance(CornerRadius: r).Validated().CornerRadius.Should().Be(4);
 
     [Theory]
     [InlineData("A/B")] [InlineData("A\\B")] [InlineData("C:")] [InlineData("A\nB")] [InlineData("..\\..\\x")] [InlineData("")]
@@ -115,7 +115,7 @@ public class AppearanceValidationTests
     {
         AppearanceJson.TryRead(JsonDocument.Parse("{\"Interface\":{\"Mode\":\"Dark\",\"Zorg\":1}}").RootElement, out var s).Should().BeTrue();
         s.Interface.Mode.Should().Be(ThemeMode.Dark);
-        s.Interface.FontSize.Should().Be(12);
+        s.Interface.FontSize.Should().Be(13);
         s.Folio.Should().Be(new FolioAppearance());
     }
 

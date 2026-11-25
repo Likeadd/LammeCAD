@@ -50,10 +50,10 @@ public sealed record FolioAppearance(FolioSource Source = FolioSource.FollowInte
 }
 
 public sealed record InterfaceAppearance(ThemeMode Mode = ThemeMode.Light, RgbColor? Accent = null, string? FontFamily = null,
-    double FontSize = 12, Density Density = Density.Normal, double Scale = 1.0, double CornerRadius = 0, IconStyle Icons = IconStyle.Regular,
+    double FontSize = 13, Density Density = Density.Normal, double Scale = 1.0, double CornerRadius = 4, IconStyle Icons = IconStyle.Regular,
     WindowFrameMode WindowFrame = WindowFrameMode.Native)
 {
-    public const double DefaultFontSize = 12, DefaultScale = 1.0, DefaultCornerRadius = 0;
+    public const double DefaultFontSize = 13, DefaultScale = 1.0, DefaultCornerRadius = 4;
 
     /// <summary>Toute valeur hors bornes (ou hors pas) revient au défaut ; jamais d'exception.</summary>
     public InterfaceAppearance Validated() => new(

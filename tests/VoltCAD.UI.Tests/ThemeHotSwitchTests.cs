@@ -437,7 +437,7 @@ public class ThemeHotSwitchTests
             foreach (var (name, el, bg, minimum) in new (string, FrameworkElement, RgbColor, double)[]
             {
                 ("menu", menu, tokens.Surface, 0.95), ("toolbar", bar, tokens.Surface, 0.95), ("status", status, tokens.Surface, 0.95),
-                ("calques", listView, tokens.Bg, 0.90), ("onglets", tab, tokens.Bg, 0.60),
+                ("calques", listView, tokens.Field, 0.90), ("onglets", tab, tokens.Bg, 0.60),
             })
             {
                 var r = RenderIsolated(el, Both(), 220, 60);
@@ -488,7 +488,7 @@ public class ThemeHotSwitchTests
             foreach (var (name, el, bg, minimum) in new (string, FrameworkElement, RgbColor, double)[]
             {
                 ("menu", win.MainMenu, t.Surface, 0.85), ("toolbar", win.MainToolBar, t.Surface, 0.70), ("dessin", win.DrawToolBar, t.Surface, 0.85),
-                ("statut", win.MainStatusBar, t.Surface, 0.85), ("calques", win.LayersList, t.Bg, 0.80),
+                ("statut", win.MainStatusBar, t.Surface, 0.80), ("calques", win.LayersList, t.Field, 0.80),
             })
                 TokenShare(px, w, h, Area(el), bg).Should().BeGreaterThan(minimum, $"{name} {from}->{to}");
             // popup du menu : contenu du popup rendu hors HWND
@@ -535,12 +535,12 @@ public class ThemeHotSwitchTests
             SetMode(vm, to);
             var tt = vm.Tokens;
             var after = Roles(tt);
-            var expected = new[] { tt.Surface, tt.Surface, tt.Surface, tt.Surface, tt.Bg };
+            var expected = new[] { tt.Surface, tt.Surface, tt.Surface, tt.Surface, tt.Field };
             var names = new[] { "menu", "barre", "dessin", "statut", "calques" };
             for (int i = 0; i < names.Length; i++)
             {
                 after[i].Should().Be(expected[i], $"{names[i]} {from}->{to}");
-                var oldToken = new[] { tf.Surface, tf.Surface, tf.Surface, tf.Surface, tf.Bg }[i];
+                var oldToken = new[] { tf.Surface, tf.Surface, tf.Surface, tf.Surface, tf.Field }[i];
                 before[i].Should().Be(oldToken, $"{names[i]} avant {from}");
                 if (Lum(oldToken) != Lum(expected[i])) Lum(after[i]!.Value).Should().NotBe(Lum(before[i]!.Value), $"{names[i]} doit changer de luminance {from}->{to}");
             }

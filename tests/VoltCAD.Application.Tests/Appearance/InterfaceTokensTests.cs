@@ -15,11 +15,11 @@ public class InterfaceTokensTests
 
     private static RgbColor C(string s) => RgbColor.Parse(s);
 
-    // A1 : valeurs figées (littéraux) des 11 couleurs SystemColors des anciens Themes/{Light,Dark,HighContrast,Monochrome}.xaml.
+    // A1 : valeurs figées (littéraux) des 11 couleurs SystemColors ; clair et sombre au thème 2026 (spec 18 § 3, ADR-0021), contraste élevé et noir et blanc inchangés.
     public static IEnumerable<object[]> Frozen() => new[]
     {
-        new object[] { ThemeMode.Light, "#F0F0F0", "#000000", "#FFFFFF", "#0063B1", "#FFFFFF", "#E5E5E5", "#666666" },
-        new object[] { ThemeMode.Dark, "#2D2D30", "#F1F1F1", "#252526", "#3E3E42", "#FFFFFF", "#3E3E42", "#ADADAD" },
+        new object[] { ThemeMode.Light, "#FFFFFF", "#1B2430", "#FFFFFF", "#1764C0", "#FFFFFF", "#E9EDF2", "#566273" },
+        new object[] { ThemeMode.Dark, "#202733", "#EDF2F7", "#171B23", "#389BFA", "#000000", "#273140", "#A2AEBD" },
         new object[] { ThemeMode.HighContrast, "#000000", "#FFFFFF", "#000000", "#00FFFF", "#000000", "#1F1F1F", "#C0C0C0" },
         new object[] { ThemeMode.Monochrome, "#FFFFFF", "#000000", "#FFFFFF", "#000000", "#FFFFFF", "#F0F0F0", "#595959" },
     };
@@ -47,7 +47,7 @@ public class InterfaceTokensTests
     public void Default_metrics_match_the_current_chrome()
     {
         var t = AppearanceComposer.Tokens(AppearanceSettings.Default, ThemeMode.Light);
-        (t.FontSize, t.IconSize, t.IconStroke, t.Radius, t.Pad, t.RowHeight, t.FocusThickness, t.Scale).Should().Be((12.0, 16.0, 1.3, 0.0, 4.0, 24.0, 1.0, 1.0));
+        (t.FontSize, t.IconSize, t.IconStroke, t.Radius, t.Pad, t.RowHeight, t.FocusThickness, t.Scale).Should().Be((13.0, 16.0, 1.3, 4.0, 4.0, 24.0, 1.0, 1.0));
         t.FontFamily.Should().BeNull("police du système par défaut");
     }
 

@@ -26,7 +26,7 @@
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="Template">
@@ -72,7 +72,7 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="8,2" />
         <Setter Property="Template">
@@ -189,7 +189,7 @@
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="6,2,2,2" />
         <Setter Property="Template">
@@ -582,9 +582,9 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="CaretBrush" Value="{DynamicResource Volt.Text}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource Volt.Highlight}" />
         <Setter Property="SelectionTextBrush" Value="{DynamicResource Volt.HighlightText}" />
@@ -618,9 +618,9 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="CaretBrush" Value="{DynamicResource Volt.Text}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource Volt.Highlight}" />
         <Setter Property="SelectionTextBrush" Value="{DynamicResource Volt.HighlightText}" />
@@ -654,9 +654,9 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">
             <Setter.Value>
@@ -677,9 +677,9 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">
             <Setter.Value>
@@ -698,13 +698,50 @@
         </Setter>
     </Style>
 
+    <!-- Défilement des ListView à colonnes : gabarit du thème système sans ses filets blancs de coin ; le coin prend la couleur des champs. -->
+    <Style x:Key="{x:Static GridView.GridViewScrollViewerStyleKey}" TargetType="ScrollViewer">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <DockPanel Margin="{TemplateBinding Padding}">
+                            <ScrollViewer DockPanel.Dock="Top" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
+                                <GridViewHeaderRowPresenter Margin="2,0,2,0" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                                            AllowsColumnReorder="{Binding Path=TemplatedParent.View.AllowsColumnReorder, RelativeSource={RelativeSource TemplatedParent}}"
+                                                            ColumnHeaderContainerStyle="{Binding Path=TemplatedParent.View.ColumnHeaderContainerStyle, RelativeSource={RelativeSource TemplatedParent}}"
+                                                            ColumnHeaderContextMenu="{Binding Path=TemplatedParent.View.ColumnHeaderContextMenu, RelativeSource={RelativeSource TemplatedParent}}"
+                                                            ColumnHeaderTemplate="{Binding Path=TemplatedParent.View.ColumnHeaderTemplate, RelativeSource={RelativeSource TemplatedParent}}"
+                                                            ColumnHeaderTemplateSelector="{Binding Path=TemplatedParent.View.ColumnHeaderTemplateSelector, RelativeSource={RelativeSource TemplatedParent}}"
+                                                            ColumnHeaderToolTip="{Binding Path=TemplatedParent.View.ColumnHeaderToolTip, RelativeSource={RelativeSource TemplatedParent}}"
+                                                            Columns="{Binding Path=TemplatedParent.View.Columns, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </ScrollViewer>
+                            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}" KeyboardNavigation.DirectionalNavigation="Local" />
+                        </DockPanel>
+                        <ScrollBar x:Name="PART_HorizontalScrollBar" Cursor="Arrow" Grid.Column="0" Grid.Row="1" Orientation="Horizontal"
+                                   Maximum="{TemplateBinding ScrollableWidth}" Minimum="0" ViewportSize="{TemplateBinding ViewportWidth}"
+                                   Value="{Binding Path=HorizontalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
+                        <ScrollBar x:Name="PART_VerticalScrollBar" Cursor="Arrow" Grid.Column="1" Grid.Row="0" Orientation="Vertical"
+                                   Maximum="{TemplateBinding ScrollableHeight}" Minimum="0" ViewportSize="{TemplateBinding ViewportHeight}"
+                                   Value="{Binding Path=VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+                        <Rectangle Grid.Column="1" Grid.Row="1" Fill="{DynamicResource Volt.Field}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="TreeView">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Template">
             <Setter.Value>
@@ -957,8 +994,8 @@
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
@@ -1011,8 +1048,8 @@
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
@@ -1067,11 +1104,11 @@
     <Style TargetType="DataGrid">
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
-        <Setter Property="RowBackground" Value="{DynamicResource Volt.Bg}" />
-        <Setter Property="AlternatingRowBackground" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
+        <Setter Property="RowBackground" Value="{DynamicResource Volt.Field}" />
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource Volt.Field}" />
         <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Volt.Border}" />
         <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource Volt.Border}" />
         <Style.Triggers>
@@ -1148,7 +1185,7 @@
     </Style>
 
     <Style TargetType="DataGridRow">
-        <Setter Property="Background" Value="{DynamicResource Volt.Bg}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -1206,9 +1243,9 @@
                 <ControlTemplate TargetType="GroupBox">
                     <Grid SnapsToDevicePixels="True">
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                        <Border Grid.Row="1" Margin="0,-7,0,0" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Volt.Radius}" />
-                        <Border Grid.Row="0" Background="{DynamicResource Volt.Bg}" HorizontalAlignment="Left" Margin="8,0,0,0" Padding="3,0">
-                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" />
+                        <Border Grid.Row="1" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Volt.Radius}" />
+                        <Border Grid.Row="0" HorizontalAlignment="Left" Margin="1,0,0,4">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" TextElement.FontSize="{DynamicResource Volt.FontSection}" TextElement.FontWeight="SemiBold" />
                         </Border>
                         <ContentPresenter Grid.Row="1" Margin="{TemplateBinding Padding}" />
                     </Grid>

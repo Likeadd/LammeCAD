@@ -11,6 +11,9 @@ namespace VoltCAD.UI;
 /// </summary>
 public static class ChromeResources
 {
+    /// <summary>Famille par défaut (liste de repli) quand l'utilisateur n'en choisit pas ; la saisie utilisateur refuse toujours la virgule.</summary>
+    public const string DefaultFontFamily = "Segoe UI Variable Text, Segoe UI";
+
     private const string Marker = "Volt.TokensMarker";
     private static readonly Uri ControlsUri = new("pack://application:,,,/VoltCAD;component/Themes/Controls.xaml", UriKind.Absolute);
     private static readonly Uri IconsUri = new("pack://application:,,,/VoltCAD;component/Themes/Icons.xaml", UriKind.Absolute);
@@ -22,6 +25,7 @@ public static class ChromeResources
         "Volt.Bg", "Volt.Surface", "Volt.SurfaceAlt", "Volt.Text", "Volt.TextMuted", "Volt.Border", "Volt.Accent", "Volt.OnAccent", "Volt.Hover",
         "Volt.Pressed", "Volt.Selection", "Volt.SelectionText", "Volt.Focus", "Volt.Disabled", "Volt.TitleBar", "Volt.TitleBarText",
         "Volt.Highlight", "Volt.HighlightText", "Volt.HoverFill", "Volt.HoverText", "Volt.ErrorBg", "Volt.ErrorText", "Volt.WarningBg", "Volt.WarningText",
+        "Volt.Field", "Volt.BorderStrong", "Volt.Success", "Volt.Warning", "Volt.Error", "Volt.ErrorInk",
     };
 
     /// <summary>Clés de métriques (double, <see cref="CornerRadius"/>, <see cref="FontFamily"/>, <see cref="Thickness"/>).</summary>
@@ -29,6 +33,7 @@ public static class ChromeResources
     {
         "Volt.FontFamily", "Volt.FontSize", "Volt.Scale", "Volt.IconSize", "Volt.IconStroke", "Volt.Radius", "Volt.Pad", "Volt.PadThickness", "Volt.RowHeight", "Volt.FocusThickness",
         "Volt.RadiusValue", "Volt.TitleBarHeight", "Volt.IconGrid", "Volt.IconFillOpacity",
+        "Volt.FontTitle", "Volt.FontSection", "Volt.FontValue", "Volt.FontSecondary",
     };
 
     public static readonly ResourceKey[] SystemKeys =
@@ -66,8 +71,10 @@ public static class ChromeResources
             ["Volt.Focus"] = Brush(t.Focus), ["Volt.Disabled"] = Brush(t.Disabled), ["Volt.TitleBar"] = Brush(t.TitleBar), ["Volt.TitleBarText"] = Brush(t.TitleBarText),
             ["Volt.Highlight"] = Brush(t.Highlight), ["Volt.HighlightText"] = Brush(t.HighlightText), ["Volt.HoverFill"] = Brush(t.HoverFill), ["Volt.HoverText"] = Brush(t.HoverText),
             ["Volt.ErrorBg"] = Brush(t.ErrorBg), ["Volt.ErrorText"] = Brush(t.ErrorText), ["Volt.WarningBg"] = Brush(t.WarningBg), ["Volt.WarningText"] = Brush(t.WarningText),
-            ["Volt.FontFamily"] = new FontFamily(t.FontFamily ?? SystemFonts.MessageFontFamily.Source),
-            ["Volt.FontSize"] = t.FontSize, ["Volt.Scale"] = t.Scale, ["Volt.IconSize"] = t.IconSize, ["Volt.IconStroke"] = t.IconStroke,
+            ["Volt.Field"] = Brush(t.Field), ["Volt.BorderStrong"] = Brush(t.BorderStrong), ["Volt.Success"] = Brush(t.Success), ["Volt.Warning"] = Brush(t.Warning),
+            ["Volt.Error"] = Brush(t.Error), ["Volt.ErrorInk"] = Brush(t.ErrorInk),
+            ["Volt.FontFamily"] = new FontFamily(t.FontFamily ?? DefaultFontFamily),
+            ["Volt.FontSize"] = t.FontSize, ["Volt.FontTitle"] = t.FontTitle, ["Volt.FontSection"] = t.FontSection, ["Volt.FontValue"] = t.FontValue, ["Volt.FontSecondary"] = t.FontSecondary, ["Volt.Scale"] = t.Scale, ["Volt.IconSize"] = t.IconSize, ["Volt.IconStroke"] = t.IconStroke,
             ["Volt.Radius"] = new CornerRadius(t.Radius), ["Volt.Pad"] = t.Pad, ["Volt.PadThickness"] = new Thickness(t.Pad), ["Volt.RowHeight"] = t.RowHeight,
             ["Volt.FocusThickness"] = t.FocusThickness, ["Volt.RadiusValue"] = t.Radius, ["Volt.TitleBarHeight"] = t.TitleBarHeight,
             ["Volt.IconGrid"] = t.IconGrid, ["Volt.IconFillOpacity"] = t.IconFilled ? 0.28 : 0.0,

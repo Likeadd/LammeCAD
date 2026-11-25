@@ -87,7 +87,7 @@ public class AppearanceReviewFixTests
     {
         var s = Read(json);
         s.Interface.Accent.Should().BeNull();
-        s.Interface.Validated().FontSize.Should().Be(12);
+        s.Interface.Validated().FontSize.Should().Be(13);
         s.Interface.Scale.Should().Be(1.5);
         s.Interface.Density.Should().Be(Density.Comfortable);
     }

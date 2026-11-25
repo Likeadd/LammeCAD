@@ -302,10 +302,10 @@ public class AppearanceViewModelTests
         var (rig, _, vm, dlg) = Open();
         using (rig)
         {
-            dlg.FontSize = 99; vm.Appearance.Interface.FontSize.Should().Be(12); dlg.MessageIsError.Should().BeTrue();
+            dlg.FontSize = 99; vm.Appearance.Interface.FontSize.Should().Be(13); dlg.MessageIsError.Should().BeTrue();
             dlg.Scale = 0.1; vm.Appearance.Interface.Scale.Should().Be(1.0);
-            dlg.CornerRadius = -1; vm.Appearance.Interface.CornerRadius.Should().Be(0);
-            dlg.FontSize = double.NaN; vm.Appearance.Interface.FontSize.Should().Be(12);
+            dlg.CornerRadius = -1; vm.Appearance.Interface.CornerRadius.Should().Be(4);
+            dlg.FontSize = double.NaN; vm.Appearance.Interface.FontSize.Should().Be(13);
             dlg.FontSize = 12.3; vm.Appearance.Interface.FontSize.Should().Be(12.5);
             dlg.Scale = 1.22; vm.Appearance.Interface.Scale.Should().Be(1.2);
         }

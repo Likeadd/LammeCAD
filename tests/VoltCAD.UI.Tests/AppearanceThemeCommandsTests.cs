@@ -116,7 +116,7 @@ public class AppearanceThemeCommandsTests
         vm.Registry.Execute("appearance.theme.import", Write(rig, "a.vctheme", Atelier));
         int raised = 0; vm.ThemeChanged += () => raised++;
         vm.Registry.Execute("appearance.theme.apply", "atelier");
-        vm.Appearance.Interface.Should().Be(new InterfaceAppearance(ThemeMode.Dark, new RgbColor(0x2D, 0x7F, 0xF9), null, 12, Density.Normal, 1.25));
+        vm.Appearance.Interface.Should().Be(new InterfaceAppearance(ThemeMode.Dark, new RgbColor(0x2D, 0x7F, 0xF9), null, 13, Density.Normal, 1.25));
         vm.Appearance.Folio.Should().Be(new FolioAppearance(FolioSource.Preset, "mono-white-on-black"));
         raised.Should().Be(1);
     }

@@ -23,7 +23,7 @@ public class AppearanceComposerTests
     {
         var d = AppearanceSettings.Default;
         d.Interface.Mode.Should().Be(ThemeMode.Light);
-        d.Interface.CornerRadius.Should().Be(0);
+        d.Interface.CornerRadius.Should().Be(4);
         d.Folio.Should().Be(new FolioAppearance());
         d.Validated().Should().Be(d);
     }
