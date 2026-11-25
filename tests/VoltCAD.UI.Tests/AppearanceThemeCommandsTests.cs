@@ -93,6 +93,22 @@ public class AppearanceThemeCommandsTests
     }
 
     [Fact]
+    public void Apply_keeps_the_workstation_window_frame_through_the_command_and_the_dialog_model()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        vm.PreviewAppearance(vm.Appearance with { Interface = vm.Appearance.Interface with { WindowFrame = WindowFrameMode.Custom } });
+        vm.Registry.Execute("appearance.theme.apply", "Sombre").Should().BeTrue();
+        vm.Appearance.Interface.Mode.Should().Be(ThemeMode.Dark);
+        vm.Appearance.Interface.WindowFrame.Should().Be(WindowFrameMode.Custom);
+        var dlg = new VoltCAD.UI.ViewModels.AppearanceViewModel(vm, new[] { "Segoe UI" });
+        dlg.ApplyTheme("Clair").Should().BeTrue();
+        vm.Appearance.Interface.Mode.Should().Be(ThemeMode.Light);
+        vm.Appearance.Interface.WindowFrame.Should().Be(WindowFrameMode.Custom);
+        dlg.Cancel();
+    }
+
+    [Fact]
     public void Apply_a_saved_theme_gives_exactly_its_appearance_and_raises_the_theme_change()
     {
         using var rig = new Rig();

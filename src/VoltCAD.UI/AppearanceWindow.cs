@@ -93,8 +93,10 @@ public sealed class AppearanceWindow : Window
     private bool _syncing;
 
     private readonly ComboBox _mode = new(), _density = new(), _icons = new(), _font = new() { IsEditable = true }, _folioSource = new();
-    private readonly ComboBox _size = new(), _scale = new(), _corners = new();
-    private double[] _sizes = Array.Empty<double>(), _scales = Array.Empty<double>(), _cornerValues = Array.Empty<double>();
+    private readonly ComboBox _frame = new();
+    private readonly TextBlock _frameNote = new() { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 2, 0, 4) };
+    private readonly Slider _size = new(), _scale = new(), _corners = new();
+    private readonly TextBlock _sizeText = new(), _scaleText = new(), _cornersText = new();
     private readonly TextBlock _textContrast = new(), _accentContrast = new();
     private readonly TextBox _accentBox = new() { Width = 90, Visibility = Visibility.Collapsed };
     private readonly List<(FolioRole Role, Rectangle Swatch, TextBox Box, TextBlock Contrast)> _roleRows = new();
@@ -222,15 +224,26 @@ public sealed class AppearanceWindow : Window
         return grid;
     }
 
-    private static double[] Fill(ComboBox box, double min, double max, double step, Func<double, string> label)
+    private void ConfigureSlider(Slider slider, double min, double max, double step, Action<double> set)
     {
-        var values = new List<double>();
-        for (int k = 0; min + (k * step) <= max + 1e-9; k++) values.Add(Math.Round(min + (k * step), 4));
-        foreach (var v in values) box.Items.Add(label(v));
-        return values.ToArray();
+        slider.Minimum = min; slider.Maximum = max; slider.TickFrequency = step; slider.SmallChange = step; slider.LargeChange = step * 2;
+        slider.IsSnapToTickEnabled = true; slider.VerticalAlignment = VerticalAlignment.Center; slider.Margin = new Thickness(0, 3, 8, 3);
+        slider.ValueChanged += (_, e) => { if (!_syncing) set(e.NewValue); };
     }
 
-    private static int IndexOf(double[] values, double v) => Array.FindIndex(values, x => Math.Abs(x - v) < 1e-6);
+    private static Grid SliderRow(Slider slider, TextBlock value)
+    {
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(56) });
+        value.VerticalAlignment = VerticalAlignment.Center; value.TextAlignment = TextAlignment.Right;
+        Grid.SetColumn(value, 1);
+        grid.Children.Add(slider); grid.Children.Add(value);
+        return grid;
+    }
+
+    /// <summary>Le cadre personnalisé n'est proposé que hors contraste élevé (choisi ou Windows) : sinon le cadre natif est imposé.</summary>
+    internal static bool FrameSelectable(ThemeMode mode, bool windowsHighContrast) => mode != ThemeMode.HighContrast && !windowsHighContrast;
 
     private Rectangle Swatch(RgbColor color, double size = 18)
     {
@@ -274,16 +287,20 @@ public sealed class AppearanceWindow : Window
 
         _density.Items.Add(Text.Get("appearance.density.compact")); _density.Items.Add(Text.Get("appearance.density.normal")); _density.Items.Add(Text.Get("appearance.density.comfortable"));
         _density.SelectionChanged += (_, _) => { if (!_syncing && _density.SelectedIndex >= 0) _vm.Density = (Density)_density.SelectedIndex; };
-        _icons.Items.Add(Text.Get("appearance.icons.thin")); _icons.Items.Add(Text.Get("appearance.icons.regular")); _icons.Items.Add(Text.Get("appearance.icons.bold"));
+        _icons.Items.Add(Text.Get("appearance.icons.thin")); _icons.Items.Add(Text.Get("appearance.icons.regular")); _icons.Items.Add(Text.Get("appearance.icons.bold")); _icons.Items.Add(Text.Get("appearance.icons.filled"));
         _icons.SelectionChanged += (_, _) => { if (!_syncing && _icons.SelectedIndex >= 0) _vm.Icons = (IconStyle)_icons.SelectedIndex; };
 
-        // valeurs discrètes (pas du modèle) en listes déroulantes : thématisées comme les autres listes, utilisables au clavier
-        _sizes = Fill(_size, 10, 18, 0.5, v => v.ToString("0.#"));
-        _scales = Fill(_scale, 0.8, 2.0, 0.05, v => v.ToString("P0"));
-        _cornerValues = Fill(_corners, 0, 8, 1, v => v.ToString("0"));
-        _size.SelectionChanged += (_, _) => { if (!_syncing && _size.SelectedIndex >= 0) _vm.FontSize = _sizes[_size.SelectedIndex]; };
-        _scale.SelectionChanged += (_, _) => { if (!_syncing && _scale.SelectedIndex >= 0) _vm.Scale = _scales[_scale.SelectedIndex]; };
-        _corners.SelectionChanged += (_, _) => { if (!_syncing && _corners.SelectedIndex >= 0) _vm.CornerRadius = _cornerValues[_corners.SelectedIndex]; };
+        _frame.Items.Add(Text.Get("appearance.frame.native")); _frame.Items.Add(Text.Get("appearance.frame.custom"));
+        _frame.SelectionChanged += (_, _) => { if (!_syncing && _frame.SelectedIndex >= 0) _vm.WindowFrame = (WindowFrameMode)_frame.SelectedIndex; };
+        Named(_frame, Text.Get("appearance.frame"));
+        _frameNote.Text = Text.Get("appearance.frame.note");
+        var frame = new StackPanel { Children = { _frame, _frameNote } };
+
+        // valeurs discrètes (bornes et pas de la spec) en curseurs thématisés, utilisables au clavier, avec la valeur affichée
+        ConfigureSlider(_size, 10, 18, 0.5, v => _vm.FontSize = v);
+        ConfigureSlider(_scale, 0.8, 2.0, 0.05, v => _vm.Scale = v);
+        ConfigureSlider(_corners, 0, 8, 1, v => _vm.CornerRadius = v);
+        Named(_size, Text.Get("appearance.size")); Named(_scale, Text.Get("appearance.scale")); Named(_corners, Text.Get("appearance.corners"));
 
         var stack = new StackPanel();
         stack.Children.Add(Rows(new (string, UIElement)[]
@@ -291,11 +308,12 @@ public sealed class AppearanceWindow : Window
             (Text.Get("appearance.mode"), _mode),
             (Text.Get("appearance.accent"), accent),
             (Text.Get("appearance.font"), _font),
-            (Text.Get("appearance.size"), _size),
+            (Text.Get("appearance.size"), SliderRow(_size, _sizeText)),
             (Text.Get("appearance.density"), _density),
-            (Text.Get("appearance.scale"), _scale),
-            (Text.Get("appearance.corners"), _corners),
+            (Text.Get("appearance.scale"), SliderRow(_scale, _scaleText)),
+            (Text.Get("appearance.corners"), SliderRow(_corners, _cornersText)),
             (Text.Get("appearance.icons"), _icons),
+            (Text.Get("appearance.frame"), frame),
         }));
         _textContrast.Margin = new Thickness(0, 8, 0, 0); _accentContrast.Margin = new Thickness(0, 2, 0, 0);
         stack.Children.Add(_textContrast); stack.Children.Add(_accentContrast);
@@ -426,9 +444,13 @@ public sealed class AppearanceWindow : Window
             _mode.SelectedIndex = AppearanceViewModel.Modes.ToList().IndexOf(i.Mode);
             _density.SelectedIndex = (int)i.Density;
             _icons.SelectedIndex = (int)i.Icons;
-            _size.SelectedIndex = IndexOf(_sizes, i.FontSize);
-            _scale.SelectedIndex = IndexOf(_scales, i.Scale);
-            _corners.SelectedIndex = IndexOf(_cornerValues, i.CornerRadius);
+            _size.Value = i.FontSize; _sizeText.Text = i.FontSize.ToString("0.#");
+            _scale.Value = i.Scale; _scaleText.Text = $"{(int)Math.Round(i.Scale * 100)} %";
+            _corners.Value = i.CornerRadius; _cornersText.Text = i.CornerRadius.ToString("0");
+            bool selectable = FrameSelectable(i.Mode, SystemParameters.HighContrast);
+            _frame.IsEnabled = selectable;
+            _frame.SelectedIndex = selectable ? (int)i.WindowFrame : (int)WindowFrameMode.Native;
+            _frameNote.Visibility = selectable ? Visibility.Collapsed : Visibility.Visible;
             if (!_font.IsKeyboardFocusWithin) _font.Text = i.FontFamily ?? Text.Get("appearance.font.system");
             if (!_accentBox.IsKeyboardFocused) _accentBox.Text = _vm.AccentText ?? "";
             if (_vm.AccentText != null) _accentBox.Visibility = Visibility.Visible;

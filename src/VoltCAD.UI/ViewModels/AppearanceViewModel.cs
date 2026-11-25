@@ -103,6 +103,7 @@ public sealed class AppearanceViewModel : ObservableObject
     public ThemeMode Mode { get => Draft.Interface.Mode; set => EditInterface(Draft.Interface with { Mode = value }, value.ToString()); }
     public Density Density { get => Draft.Interface.Density; set => EditInterface(Draft.Interface with { Density = value }, value.ToString()); }
     public IconStyle Icons { get => Draft.Interface.Icons; set => EditInterface(Draft.Interface with { Icons = value }, value.ToString()); }
+    public WindowFrameMode WindowFrame { get => Draft.Interface.WindowFrame; set => EditInterface(Draft.Interface with { WindowFrame = value }, value.ToString()); }
     public double FontSize { get => Draft.Interface.FontSize; set => EditInterface(Draft.Interface with { FontSize = Snap(value, 0.5) }, Format(value)); }
     public double Scale { get => Draft.Interface.Scale; set => EditInterface(Draft.Interface with { Scale = Snap(value, 0.05) }, Format(value)); }
     public double CornerRadius { get => Draft.Interface.CornerRadius; set => EditInterface(Draft.Interface with { CornerRadius = value }, Format(value)); }
@@ -238,7 +239,7 @@ public sealed class AppearanceViewModel : ObservableObject
     {
         var theme = string.IsNullOrWhiteSpace(name) ? null : _main.Themes.Find(name.Trim());
         if (theme == null) { if (!_closed) Fail(Text.Format("appearance.theme.unknown", name ?? "")); return false; }
-        return Apply(theme.ToAppearance());
+        return Apply(theme.ToAppearance(Draft));
     }
 
     private bool Run(string id, string? arg)

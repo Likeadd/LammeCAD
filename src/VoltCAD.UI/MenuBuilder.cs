@@ -60,6 +60,7 @@ public static class MenuBuilder
             AutomationProperties.SetName(top, PlainName(title));
             foreach (var id in vm.MenuOrder.Where(i => reg.Find(i)?.Menu == name))
             {
+                if (AppearanceSubmenuIds.Contains(id)) { if (id == "appearance.open") top.Items.Add(MakeAppearanceMenu(vm, icons)); continue; }
                 if (vm.SeparatorBefore(id) && top.Items.Count > 0) top.Items.Add(new Separator());
                 top.Items.Add(MakeItem(vm, id, icons));
                 if (id == "file.open") top.Items.Add(MakeRecents(vm));
@@ -172,6 +173,27 @@ public static class MenuBuilder
         AutomationProperties.SetName(item, PlainName(title).Replace("…", ""));
         if (sc != null) AutomationProperties.SetAcceleratorKey(item, sc);
         return item;
+    }
+
+    private static readonly HashSet<string> AppearanceSubmenuIds = new() { "appearance.open", "appearance.theme.apply", "appearance.reset" };
+
+    /// <summary>Sous-menu « Apparence » : fenêtre, thèmes intégrés (<c>appearance.theme.apply</c> avec le nom en paramètre), réinitialisation.</summary>
+    private static MenuItem MakeAppearanceMenu(MainViewModel vm, ResourceDictionary icons)
+    {
+        var title = Text.Get("appearance.title");
+        var menu = new MenuItem { Header = title };
+        AutomationProperties.SetName(menu, PlainName(title));
+        menu.Items.Add(MakeItem(vm, "appearance.open", icons));
+        menu.Items.Add(new Separator());
+        foreach (var theme in vm.Themes.BuiltIn)
+        {
+            var item = new MenuItem { Header = theme.Name.Replace("_", "__"), Command = vm.Cmd["appearance.theme.apply"], CommandParameter = theme.Name };
+            AutomationProperties.SetName(item, theme.Name);
+            menu.Items.Add(item);
+        }
+        menu.Items.Add(new Separator());
+        menu.Items.Add(MakeItem(vm, "appearance.reset", icons));
+        return menu;
     }
 
     private static MenuItem MakeRecents(MainViewModel vm)

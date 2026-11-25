@@ -227,7 +227,7 @@ public sealed partial class MainViewModel
         if (arg == null) return;
         var theme = Themes.Find(arg.Trim());
         if (theme == null) { Fail("appearance.theme.unknown", arg.Trim()); return; }
-        ApplyAppearance(theme.ToAppearance());
+        ApplyAppearance(theme.ToAppearance(_appearance));
         Log(Text.Format("appearance.theme.applied", theme.Name));
     }
 

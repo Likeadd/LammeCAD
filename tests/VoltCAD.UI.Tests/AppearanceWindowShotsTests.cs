@@ -152,11 +152,11 @@ public class AppearanceWindowShotsTests
             Find<ComboBox>(s.Win, Text.Get("appearance.mode")).SelectedIndex = 1;      // Sombre
             s.Vm.Appearance.Interface.Mode.Should().Be(ThemeMode.Dark);
             ChromeResources.Current!.Mode.Should().Be(ThemeMode.Dark, "jetons rappliqués à chaud");
-            Find<ComboBox>(s.Win, Text.Get("appearance.scale")).SelectedIndex = 10;     // 80 % + 10 x 5 % = 130 %
+            Find<Slider>(s.Win, Text.Get("appearance.scale")).Value = 1.3;
             s.Vm.Appearance.Interface.Scale.Should().BeApproximately(1.3, 1e-9);
-            Find<ComboBox>(s.Win, Text.Get("appearance.size")).SelectedIndex = 8;       // 10 + 8 x 0,5 = 14
+            Find<Slider>(s.Win, Text.Get("appearance.size")).Value = 14;
             s.Vm.Appearance.Interface.FontSize.Should().Be(14);
-            Find<ComboBox>(s.Win, Text.Get("appearance.corners")).SelectedIndex = 4;
+            Find<Slider>(s.Win, Text.Get("appearance.corners")).Value = 4;
             s.Vm.Appearance.Interface.CornerRadius.Should().Be(4);
             Find<ComboBox>(s.Win, Text.Get("appearance.density")).SelectedIndex = 0;
             s.Vm.Appearance.Interface.Density.Should().Be(Density.Compact);
@@ -166,9 +166,77 @@ public class AppearanceWindowShotsTests
             s.Dlg.TrySetAccent("#C04000");
             Find<TextBox>(s.Win, Text.Get("appearance.accent.custom")).Text.Should().Be("#C04000");
             s.Dlg.Scale = 1.0;
-            Find<ComboBox>(s.Win, Text.Get("appearance.scale")).SelectedIndex.Should().Be(4, "100 %");
+            Find<Slider>(s.Win, Text.Get("appearance.scale")).Value.Should().BeApproximately(1.0, 1e-9);
             return 0;
         });
+    }
+
+    [Fact]
+    public void Sliders_use_spec_bounds_and_show_their_value()
+    {
+        OnSta(() =>
+        {
+            using var s = new Session();
+            var size = Find<Slider>(s.Win, Text.Get("appearance.size"));
+            (size.Minimum, size.Maximum, size.TickFrequency).Should().Be((10d, 18d, 0.5));
+            var scale = Find<Slider>(s.Win, Text.Get("appearance.scale"));
+            (scale.Minimum, scale.Maximum, scale.TickFrequency).Should().Be((0.8, 2.0, 0.05));
+            var corners = Find<Slider>(s.Win, Text.Get("appearance.corners"));
+            (corners.Minimum, corners.Maximum, corners.TickFrequency).Should().Be((0d, 8d, 1d));
+            s.Dlg.Scale = 1.5; s.Dlg.FontSize = 14.5; s.Dlg.CornerRadius = 3;
+            scale.Value.Should().BeApproximately(1.5, 1e-9);
+            Descendants(s.Win).OfType<TextBlock>().Select(t => t.Text).Should().Contain(new[] { "150 %", "14.5", "3" }.Select(x => x.Replace(".", System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator)));
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void Frame_choice_edits_the_draft_and_icon_list_offers_filled()
+    {
+        OnSta(() =>
+        {
+            using var s = new Session();
+            var frame = Find<ComboBox>(s.Win, Text.Get("appearance.frame"));
+            frame.Items.Cast<string>().Should().Equal(Text.Get("appearance.frame.native"), Text.Get("appearance.frame.custom"));
+            frame.SelectedIndex.Should().Be(0);
+            frame.SelectedIndex = 1;
+            s.Vm.Appearance.Interface.WindowFrame.Should().Be(WindowFrameMode.Custom);
+            s.Dlg.WindowFrame = WindowFrameMode.Native;
+            frame.SelectedIndex.Should().Be(0);
+            var icons = Find<ComboBox>(s.Win, Text.Get("appearance.icons"));
+            icons.Items.Cast<string>().Last().Should().Be(Text.Get("appearance.icons.filled"));
+            icons.SelectedIndex = 3;
+            s.Vm.Appearance.Interface.Icons.Should().Be(IconStyle.Filled);
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void View_menu_has_an_Appearance_submenu_with_open_builtin_themes_and_reset()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        OnSta(() =>
+        {
+            var view = MenuBuilder.BuildMenus(vm).Single(m => AutomationProperties.GetName(m) == "Affichage");
+            var sub = view.Items.OfType<MenuItem>().Single(m => AutomationProperties.GetName(m) == Text.Get("appearance.title"));
+            var commands = sub.Items.OfType<MenuItem>().ToList();
+            commands.First().Command.Should().BeSameAs(vm.Cmd["appearance.open"]);
+            commands.Last().Command.Should().BeSameAs(vm.Cmd["appearance.reset"]);
+            var themes = commands.Where(c => c.Command == vm.Cmd["appearance.theme.apply"]).ToList();
+            themes.Select(t => (string)t.CommandParameter).Should().Equal(vm.Themes.BuiltIn.Select(t => t.Name));
+            themes.Should().OnlyContain(t => !string.IsNullOrWhiteSpace(AutomationProperties.GetName(t)));
+            view.Items.OfType<MenuItem>().Where(m => m.Command == vm.Cmd["appearance.open"]).Should().BeEmpty("plus de doublon à plat");
+            return 0;
+        });
+    }
+
+    [Theory]
+    [InlineData(ThemeMode.Light, false, true)] [InlineData(ThemeMode.HighContrast, false, false)]
+    [InlineData(ThemeMode.Light, true, false)] [InlineData(ThemeMode.System, true, false)]
+    public void Frame_choice_is_locked_to_native_in_high_contrast(ThemeMode mode, bool windowsHighContrast, bool selectable)
+    {
+        AppearanceWindow.FrameSelectable(mode, windowsHighContrast).Should().Be(selectable);
     }
 
     [Fact]
