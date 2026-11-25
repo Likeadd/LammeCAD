@@ -52,6 +52,7 @@ public static class MenuBuilder
     {
         var reg = vm.Registry;
         var result = new List<MenuItem>();
+        var icons = LoadIcons();
         foreach (var name in MenuNames.Concat(reg.All.Select(d => d.Menu)).Distinct())
         {
             var title = reg.MenuTitle(name);
@@ -60,7 +61,7 @@ public static class MenuBuilder
             foreach (var id in vm.MenuOrder.Where(i => reg.Find(i)?.Menu == name))
             {
                 if (vm.SeparatorBefore(id) && top.Items.Count > 0) top.Items.Add(new Separator());
-                top.Items.Add(MakeItem(vm, id));
+                top.Items.Add(MakeItem(vm, id, icons));
                 if (id == "file.open") top.Items.Add(MakeRecents(vm));
             }
             if (top.Items.Count > 0) result.Add(top);
@@ -82,7 +83,7 @@ public static class MenuBuilder
     private static List<object> Build(MainViewModel vm, IEnumerable<string> ids)
     {
         var reg = vm.Registry;
-        var icons = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Icons.xaml", UriKind.Absolute) };
+        var icons = LoadIcons();
         var result = new List<object>();
         foreach (var id in ids)
         {
@@ -92,7 +93,7 @@ public static class MenuBuilder
             var title = reg.Title(id);
             var button = new Button
             {
-                Content = icons[IconKey(id)] is Geometry g ? IconPath(g) : title.Replace("…", ""),
+                Content = icons[IconKey(id)] is Geometry g ? IconVisual(icons, id, g, typeof(ButtonBase)) : title.Replace("…", ""),
                 Command = vm.Cmd[id], Padding = new Thickness(4), MinWidth = 26, MinHeight = 26,
                 ToolTip = sc == null ? title : $"{title} ({sc})",
             };
@@ -107,25 +108,39 @@ public static class MenuBuilder
     /// <summary>Clé de l'icône vectorielle d'une commande (<c>Themes/Icons.xaml</c>).</summary>
     public static string IconKey(string id) => "Icon." + id;
 
-    private static WpfPath IconPath(Geometry g)
+    /// <summary>Dictionnaire des icônes (<c>Themes/Icons.xaml</c>).</summary>
+    internal static ResourceDictionary LoadIcons() => new() { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Icons.xaml", UriKind.Absolute) };
+
+    /// <summary>
+    /// Icône d'une commande : grille de 16 dessinée dans un <see cref="Viewbox"/> de <c>Volt.IconGrid</c> (16, 20 ou 24 px selon l'échelle), trait de <c>Volt.IconStroke</c>,
+    /// surfaces fermées remplies à <c>Volt.IconFillOpacity</c> (0 en style « contour », positif en style « plein ») ; la couleur est le texte de l'hôte (<paramref name="host"/>).
+    /// </summary>
+    internal static FrameworkElement IconVisual(ResourceDictionary icons, string id, Geometry g, Type host)
     {
+        Binding Foreground() => new("Foreground") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, host, 1) };
+        var canvas = new Canvas { Width = 16, Height = 16, SnapsToDevicePixels = true };
+        if (icons[IconKey(id) + ".fill"] is Geometry fill)
+        {
+            var area = new WpfPath { Data = fill, StrokeThickness = 0, IsHitTestVisible = false };
+            area.SetBinding(Shape.FillProperty, Foreground());
+            area.SetResourceReference(UIElement.OpacityProperty, "Volt.IconFillOpacity");
+            canvas.Children.Add(area);
+        }
         var p = new WpfPath { Data = g, Width = 16, Height = 16, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, SnapsToDevicePixels = true };
-        // épaisseur et échelle des icônes : jetons d'application (Volt.IconStroke, Volt.Scale), jamais de valeur figée ; aucune LayoutTransform de fenêtre (le canevas n'est pas touché)
-        p.SetResourceReference(Shape.StrokeThicknessProperty, "Volt.IconStroke");
-        p.SetResourceReference(FrameworkElement.TagProperty, "Volt.Scale");
-        var scale = new ScaleTransform();
-        BindingOperations.SetBinding(scale, ScaleTransform.ScaleXProperty, new Binding("Tag") { Source = p, FallbackValue = 1.0 });
-        BindingOperations.SetBinding(scale, ScaleTransform.ScaleYProperty, new Binding("Tag") { Source = p, FallbackValue = 1.0 });
-        p.LayoutTransform = scale;
-        p.SetBinding(Shape.StrokeProperty, new Binding("Foreground") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ButtonBase), 1) });
-        var dim = new Style(typeof(WpfPath));
+        p.SetResourceReference(Shape.StrokeThicknessProperty, "Volt.IconStroke");   // épaisseur : jeton d'application, jamais de valeur figée
+        p.SetBinding(Shape.StrokeProperty, Foreground());
+        canvas.Children.Add(p);
+        var box = new Viewbox { Child = canvas, Stretch = Stretch.Uniform, SnapsToDevicePixels = true };
+        box.SetResourceReference(FrameworkElement.WidthProperty, "Volt.IconGrid");
+        box.SetResourceReference(FrameworkElement.HeightProperty, "Volt.IconGrid");
+        var dim = new Style(typeof(Viewbox));
         dim.Triggers.Add(new DataTrigger
         {
-            Binding = new Binding("IsEnabled") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ButtonBase), 1) }, Value = false,
-            Setters = { new Setter(UIElement.OpacityProperty, 0.35) },
+            Binding = new Binding("IsEnabled") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, host, 1) }, Value = false,
+            Setters = { new Setter(UIElement.OpacityProperty, 0.45) },
         });
-        p.Style = dim;
-        return p;
+        box.Style = dim;
+        return box;
     }
 
     /// <summary>Liste de langue (commande <c>env.language.set</c>) : le choix est enregistré, appliqué au prochain démarrage.</summary>
@@ -148,11 +163,12 @@ public static class MenuBuilder
         return combo;
     }
 
-    private static MenuItem MakeItem(MainViewModel vm, string id)
+    private static MenuItem MakeItem(MainViewModel vm, string id, ResourceDictionary icons)
     {
         var title = vm.Registry.Title(id);
         var sc = vm.Registry.ShortcutOf(id);
         var item = new MenuItem { Header = title, Command = vm.Cmd[id], InputGestureText = sc ?? "" };
+        if (icons[IconKey(id)] is Geometry g) item.Icon = IconVisual(icons, id, g, typeof(MenuItem));
         AutomationProperties.SetName(item, PlainName(title).Replace("…", ""));
         if (sc != null) AutomationProperties.SetAcceleratorKey(item, sc);
         return item;

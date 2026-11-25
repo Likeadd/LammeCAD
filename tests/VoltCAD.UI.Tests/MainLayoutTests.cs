@@ -56,6 +56,10 @@ public sealed class ScreenTheoryAttribute : TheoryAttribute
 [Collection("MainWindow")]
 public class MainLayoutTests
 {
+    /// <summary>Icône dessinée par nous : une grille de 16 (Viewbox) contenant au moins un tracé vectoriel.</summary>
+    private static bool HasVectorIcon(System.Windows.Controls.Button b) =>
+        b.Content is System.Windows.Controls.Viewbox { Child: System.Windows.Controls.Canvas canvas } && canvas.Children.OfType<System.Windows.Shapes.Path>().Any();
+
     private static T OnSta<T>(Func<T> f)
     {
         return StaHost.Run(f);
@@ -81,7 +85,7 @@ public class MainLayoutTests
             {
                 var buttons = bar.OfType<Button>().ToList();
                 buttons.Should().NotBeEmpty();
-                buttons.Should().OnlyContain(b => b.Content is System.Windows.Shapes.Path && b.ToolTip is string && b.Command != null);
+                buttons.Should().OnlyContain(b => HasVectorIcon(b) && b.ToolTip is string && b.Command != null);
                 bar.First().Should().NotBeOfType<Separator>();
                 bar.Last().Should().NotBeOfType<Separator>();
             }
