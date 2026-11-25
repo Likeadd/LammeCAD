@@ -193,6 +193,34 @@ public class ThemeHotSwitchTests
         });
     }
 
+    /// <summary>Les éléments d'arbre ne sont audités que s'ils sont réalisés : bibliothèque remplie et dépliée (gabarit TreeViewItem et son chevron).</summary>
+    [Fact]
+    public void R1_realized_tree_items_and_their_expanders_use_only_tokens()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        vm.Library.Categories.Add(new CategoryNode
+        {
+            Name = "Catégorie", IsExpanded = true,
+            Items = new System.Collections.ObjectModel.ObservableCollection<SymbolNode> { new() { Key = "k", Display = "Symbole" } },
+        });
+        OnSta(() =>
+        {
+            var win = Show(vm);
+            foreach (var (mode, _) in Modes)
+            {
+                SetMode(vm, mode);
+                var category = (TreeViewItem)win.LibTree.ItemContainerGenerator.ContainerFromIndex(0);
+                category.Should().NotBeNull();
+                FindDescendant<ToggleButton>(category, b => b.Name == "Expander")!.IsLoaded.Should().BeTrue("chevron réalisé, donc audité");
+                var stale = ThemeAudit.FindStaleBrushes(win, vm.Tokens);
+                stale.Should().BeEmpty($"{mode} : " + Summary(stale));
+            }
+            win.Close();
+            return 0;
+        });
+    }
+
     // ---------- R2 : fenêtre créée dans un autre thème (H5) ----------
 
     [Theory]
@@ -356,8 +384,26 @@ public class ThemeHotSwitchTests
 
     private static double Luma(Color c) => (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255.0;
 
-    /// <summary>Luminance moyenne d'un élément rendu hors fenêtre (mesuré/arrangé, ce qui couvre aussi le contenu d'un popup : Popup.Child).</summary>
-    private static (double Luma, byte[] Pixels, int Width, int Height) RenderIsolated(FrameworkElement e, ResourceDictionary tokens, double w, double h)
+    /// <summary>
+    /// Part des pixels d'une zone qui ont exactement la couleur du jeton de fond (± 1 par canal ; un pixel transparent ne compte pas).
+    /// Une moyenne de luminance est faussée par le texte, les icônes et les marges transparentes ; cette part ne l'est pas et s'effondre
+    /// dès qu'un contrôle, ou un morceau de contrôle, garde une autre couleur de fond.
+    /// </summary>
+    private static double TokenShare(byte[] px, int w, int h, Rect r, RgbColor t)
+    {
+        int hit = 0, n = 0;
+        for (int y = (int)r.Top; y < r.Bottom && y < h; y++)
+            for (int x = (int)r.Left; x < r.Right && x < w; x++)
+            {
+                int o = (y * w + x) * 4; n++;
+                if (px[o + 3] == 255 && Math.Abs(px[o + 2] - t.R) <= 1 && Math.Abs(px[o + 1] - t.G) <= 1 && Math.Abs(px[o] - t.B) <= 1) hit++;
+            }
+        n.Should().BeGreaterThan(0);
+        return (double)hit / n;
+    }
+
+    /// <summary>Pixels d'un élément rendu hors fenêtre (mesuré/arrangé).</summary>
+    private static (byte[] Pixels, int Width, int Height) RenderIsolated(FrameworkElement e, ResourceDictionary tokens, double w, double h)
     {
         var host = new Border { Width = w, Height = h, Child = e };
         host.Resources.MergedDictionaries.Add(tokens);
@@ -366,9 +412,7 @@ public class ThemeHotSwitchTests
         bmp.Render(host);
         var px = new byte[(int)w * (int)h * 4];
         bmp.CopyPixels(px, (int)w * 4, 0);
-        double sum = 0; int n = 0;
-        for (int y = 2; y < h - 2; y += 2) for (int x = 2; x < w - 2; x += 2) { int o = (y * (int)w + x) * 4; sum += Luma(Color.FromRgb(px[o + 2], px[o + 1], px[o])); n++; }
-        return (sum / n, px, (int)w, (int)h);
+        return (px, (int)w, (int)h);
     }
 
     [ScreenTheory]
@@ -376,12 +420,11 @@ public class ThemeHotSwitchTests
     public void R4_isolated_chrome_controls_render_with_the_token_colours(ThemeMode mode)
     {
         var tokens = AppearanceComposer.Tokens(AppearanceSettings.Default, mode);
-        double Expected(RgbColor c) => Luma(Color.FromRgb(c.R, c.G, c.B));
         var results = OnSta(() =>
         {
             var dict = ChromeResources.Build(tokens);
             var controls = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Controls.xaml", UriKind.Absolute) };
-            var list = new List<(string Name, double Luma, double Expected)>();
+            var list = new List<(string Name, double Share, double Minimum)>();
             ResourceDictionary Both() { var d = new ResourceDictionary(); d.MergedDictionaries.Add(dict); d.MergedDictionaries.Add(controls); return d; }
             var menu = new Menu(); menu.Items.Add(new MenuItem { Header = "Fichier" });
             var bar = new ToolBar(); bar.Items.Add(new Button { Content = "x" });
@@ -390,18 +433,20 @@ public class ThemeHotSwitchTests
             var submenu = new MenuItem { Header = "Ouvrir", IsSubmenuOpen = false };
             submenu.Items.Add(new MenuItem { Header = "Récent" });
             var tab = new TabControl(); tab.Items.Add(new TabItem { Header = "Propriétés", Content = new TextBlock { Text = "x" } });
-            foreach (var (name, el, bg) in new (string, FrameworkElement, RgbColor)[]
+            // seuils sous la part mesurée sur écran (menu, barres 0,97 à 0,99 ; liste 0,94 ; onglets 0,67 : bandeau d'onglets volontairement transparent)
+            foreach (var (name, el, bg, minimum) in new (string, FrameworkElement, RgbColor, double)[]
             {
-                ("menu", menu, tokens.Surface), ("toolbar", bar, tokens.Surface), ("status", status, tokens.Surface), ("calques", listView, tokens.Bg), ("onglets", tab, tokens.Bg),
+                ("menu", menu, tokens.Surface, 0.95), ("toolbar", bar, tokens.Surface, 0.95), ("status", status, tokens.Surface, 0.95),
+                ("calques", listView, tokens.Bg, 0.90), ("onglets", tab, tokens.Bg, 0.60),
             })
             {
                 var r = RenderIsolated(el, Both(), 220, 60);
-                list.Add((name, r.Luma, Expected(bg)));
+                list.Add((name, TokenShare(r.Pixels, r.Width, r.Height, new Rect(0, 0, r.Width, r.Height), bg), minimum));
             }
             return list;
         });
-        foreach (var (name, luma, expected) in results)
-            luma.Should().BeApproximately(expected, 0.02, $"{name} en {mode}");
+        foreach (var (name, share, minimum) in results)
+            share.Should().BeGreaterThan(minimum, $"{name} en {mode} : fond au jeton");
     }
 
     // ---------- R4 : pixels de la fenêtre complète et de chaque popup (session interactive) ----------
@@ -415,16 +460,6 @@ public class ThemeHotSwitchTests
         var px = new byte[stride * h];
         bmp.CopyPixels(px, stride, 0);
         return px;
-    }
-
-    private static double AreaLuma(byte[] px, int w, int h, Rect r)
-    {
-        double sum = 0; int n = 0;
-        for (double y = r.Top + 2; y < r.Bottom - 2 && y < h; y += 3)
-            for (double x = r.Left + 2; x < r.Right - 2 && x < w; x += 3)
-            { int o = (int)y * w * 4 + (int)x * 4; sum += Luma(Color.FromRgb(px[o + 2], px[o + 1], px[o])); n++; }
-        n.Should().BeGreaterThan(0);
-        return sum / n;
     }
 
     [ScreenTheory]
@@ -443,26 +478,32 @@ public class ThemeHotSwitchTests
             var file = win.MainMenu.Items.OfType<MenuItem>().First(m => m.HasItems);
             file.IsSubmenuOpen = true;
             Flush();
+            var old = vm.Tokens.Surface;
             SetMode(vm, to);
             root.UpdateLayout();
             var px = Render(root, out var w, out var h);
             var t = vm.Tokens;
-            foreach (var (name, el, bg) in new (string, FrameworkElement, RgbColor)[]
+            Rect Area(FrameworkElement el) => el.TransformToAncestor(root).TransformBounds(new Rect(0, 0, el.ActualWidth, el.ActualHeight));
+            // seuils sous la part mesurée sur écran (marge pour une entrée survolée par le pointeur réel) : menu 0,92 (texte, entrée ouverte) ; barre de fichiers 0,73 (liste de langue) ; dessin et statut 0,88 ; Calques 0,83
+            foreach (var (name, el, bg, minimum) in new (string, FrameworkElement, RgbColor, double)[]
             {
-                ("menu", win.MainMenu, t.Surface), ("toolbar", win.MainToolBar, t.Surface), ("dessin", win.DrawToolBar, t.Surface), ("statut", win.MainStatusBar, t.Surface), ("calques", win.LayersList, t.Bg),
+                ("menu", win.MainMenu, t.Surface, 0.85), ("toolbar", win.MainToolBar, t.Surface, 0.70), ("dessin", win.DrawToolBar, t.Surface, 0.85),
+                ("statut", win.MainStatusBar, t.Surface, 0.85), ("calques", win.LayersList, t.Bg, 0.80),
             })
-            {
-                var r = el.TransformToAncestor(root).TransformBounds(new Rect(0, 0, el.ActualWidth, el.ActualHeight));
-                var expected = Luma(Color.FromRgb(bg.R, bg.G, bg.B));
-                AreaLuma(px, w, h, r).Should().BeApproximately(expected, 0.02, $"{name} {from}->{to}");
-            }
+                TokenShare(px, w, h, Area(el), bg).Should().BeGreaterThan(minimum, $"{name} {from}->{to}");
             // popup du menu : contenu du popup rendu hors HWND
             var popup = FindDescendant<Popup>(file, p => p.Name == "PART_Popup")!;
-            popup.IsOpen.Should().BeTrue();
+            // pas d'exigence sur popup.IsOpen : Windows referme un menu dont la fenêtre n'est pas au premier plan ; le contenu, réalisé à l'ouverture, est rendu hors HWND
             var child = (FrameworkElement)popup.Child;
             child.Measure(new Size(400, 400)); child.Arrange(new Rect(child.DesiredSize));
             var ppx = Render(child, out var pw, out var ph);
-            AreaLuma(ppx, pw, ph, new Rect(0, 0, pw, ph)).Should().BeApproximately(Luma(Color.FromRgb(t.Surface.R, t.Surface.G, t.Surface.B)), 0.02, "sous-menu");
+            TokenShare(ppx, pw, ph, new Rect(0, 0, pw, ph), t.Surface).Should().BeGreaterThan(0.80, "sous-menu : 0,94 mesuré, 0,88 avec une entrée sous le pointeur");
+            TokenShare(ppx, pw, ph, new Rect(0, 0, pw, ph), t.Surface).Should().BeLessThan(0.99, "les entrées du sous-menu sont bien dessinées");
+            // témoin négatif : un menu resté dans l'ancien thème doit être détecté par le même critère
+            win.MainMenu.Background = new SolidColorBrush(Color.FromRgb(old.R, old.G, old.B));
+            root.UpdateLayout();
+            var stuck = Render(root, out var sw, out var sh);
+            TokenShare(stuck, sw, sh, Area(win.MainMenu), t.Surface).Should().BeLessThan(0.50, "un menu resté à l'ancienne couleur est rejeté");
             win.Close();
             return 0;
         });

@@ -123,7 +123,7 @@ public class ThemeSwitchTests
                 foreach (var b in win.MainToolBar.Items.OfType<Button>().Concat(win.DrawToolBar.Items.OfType<Button>()))
                     Luma(b.Foreground).Should().BeApproximately(Luma(AppColor(b.IsEnabled ? System.Windows.SystemColors.MenuTextBrushKey : System.Windows.SystemColors.GrayTextBrushKey)), 0.01, $"bouton {b.ToolTip} en {target}");
             }
-            win.Hide();
+            win.Close();
             return 0;
         });
     }
@@ -145,6 +145,12 @@ public class ThemeSwitchTests
             var root = (FrameworkElement)win.Content;
             root.UpdateLayout();
             win.LayersList.IsVisible.Should().BeTrue("panneau Calques affiché");
+            // le bandeau d'un panneau ACTIF porte volontairement la couleur d'accent (VoltDockTheme), de luminance moyenne ou vive en sombre et contraste élevé :
+            // le bandeau mesuré ici est celui d'un panneau inactif (fond de surface), le contenu Calques restant affiché
+            win.PropsPane.IsActive = true;
+            Flush();
+            root.UpdateLayout();
+            win.LayersPane.IsActive.Should().BeFalse();
             foreach (var z in Zones(win)) RenderedLuma(root, z).Should().BeGreaterThan(0.6, $"{z.Name} clair au départ");
             ToggleTo(vm, target);
             Flush();
@@ -158,7 +164,7 @@ public class ThemeSwitchTests
             foreach (var z in Zones(win)) RenderedLuma(root, z).Should().BeGreaterThan(0.6, $"{z.Name} doit redevenir clair");
             var (pane2, strip2) = LayersHeaderStrip(win);
             RenderedLuma(root, pane2, strip2).Should().BeGreaterThan(0.5, "bandeau du panneau Calques redevenu clair");
-            win.Hide();
+            win.Close();
             return 0;
         });
     }

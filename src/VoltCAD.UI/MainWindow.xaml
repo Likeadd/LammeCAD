@@ -107,7 +107,7 @@
                                 <TabItem Header="{local:T reportvms.046}">
                                     <TreeView x:Name="ComponentTree" ItemsSource="{Binding Components.Nodes}" MouseDoubleClick="ComponentTree_DoubleClick" ToolTip="{local:T mainwindowui.004}">
                                         <TreeView.ItemContainerStyle>
-                                            <Style TargetType="TreeViewItem">
+                                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                                                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                                             </Style>
                                         </TreeView.ItemContainerStyle>
@@ -120,19 +120,19 @@
                                 </TabItem>
                                 <TabItem Header="{local:T mainwindowui.005}">
                                     <TreeView x:Name="StripTree" ItemsSource="{Binding Trees.Strips}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.006}">
-                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
+                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
                                         <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
                                     </TreeView>
                                 </TabItem>
                                 <TabItem Header="{local:T importwindow.035}">
                                     <TreeView x:Name="CableTree" ItemsSource="{Binding Trees.Cables}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.007}">
-                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
+                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
                                         <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
                                     </TreeView>
                                 </TabItem>
                                 <TabItem Header="{local:T mainwindowui.008}">
                                     <TreeView x:Name="PlcTree" ItemsSource="{Binding Trees.Plcs}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.006}">
-                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
+                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
                                         <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
                                     </TreeView>
                                 </TabItem>
@@ -157,7 +157,7 @@
                                     <ListView x:Name="LayersList" ItemsSource="{Binding Layers.Rows}" SelectedItem="{Binding Layers.Selected, Mode=TwoWay}" MouseDoubleClick="LayersList_DoubleClick">
                                         <ListView.View>
                                             <GridView>
-                                                <GridViewColumn Header="{local:T p14.l4e.col.current}" DisplayMemberBinding="{Binding Marker}" Width="36" />
+                                                <GridViewColumn Header="{local:T p14.l4e.col.current}" DisplayMemberBinding="{Binding Marker}" Width="44" />
                                                 <GridViewColumn Header="{local:T p14.l4e.col.name}" DisplayMemberBinding="{Binding Name}" Width="110" />
                                                 <GridViewColumn Header="{local:T p14.l4e.col.visible}" Width="56">
                                                     <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsVisible, Mode=TwoWay}" /></DataTemplate></GridViewColumn.CellTemplate>
@@ -311,7 +311,7 @@
                                     <TextBlock DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" />
                                     <TreeView x:Name="LibTree" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged">
                                         <TreeView.ItemContainerStyle>
-                                            <Style TargetType="TreeViewItem">
+                                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                                                 <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                                             </Style>
                                         </TreeView.ItemContainerStyle>

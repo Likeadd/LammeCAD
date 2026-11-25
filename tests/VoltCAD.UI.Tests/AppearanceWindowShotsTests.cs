@@ -490,7 +490,7 @@ public class AppearanceWindowShotsTests
     private static string Root()
     {
         var dir = AppContext.BaseDirectory;
-        while (dir != null && !File.Exists(Path.Combine(dir, "VoltCAD.sln"))) dir = Path.GetDirectoryName(dir);
+        while (dir != null && !File.Exists(Path.Combine(dir, "VoltCAD.slnx"))) dir = Path.GetDirectoryName(dir);
         return dir ?? throw new InvalidOperationException("racine du dépôt introuvable");
     }
 
@@ -506,7 +506,9 @@ public class AppearanceWindowShotsTests
             using var s = new Session(mode);
             SelectTab(s.Win, tab);
             s.Win.UpdateLayout();
-            var bmp = new RenderTargetBitmap((int)s.Win.ActualWidth, (int)s.Win.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            // taille de la zone cliente : la taille de la fenêtre inclut le cadre Windows, que le rendu WPF ne dessine pas (bandes transparentes)
+            var client = (FrameworkElement)VisualTreeHelper.GetChild(s.Win, 0);
+            var bmp = new RenderTargetBitmap((int)client.ActualWidth, (int)client.ActualHeight, 96, 96, PixelFormats.Pbgra32);
             bmp.Render(s.Win);
             var px = new byte[bmp.PixelWidth * bmp.PixelHeight * 4];
             bmp.CopyPixels(px, bmp.PixelWidth * 4, 0);

@@ -173,7 +173,7 @@ public class MainLayoutTests
             var win = Show(vm, 1366, 768);
             var sw = new StringWriter();
             new XmlLayoutSerializer(win.Dock).Serialize(sw);
-            win.Hide();
+            win.Close();
             return sw.ToString();
         });
         foreach (var id in new[] { "explorer", "history", "properties", "library", "preview" }) xml.Should().Contain($"ContentId=\"{id}\"");
@@ -192,7 +192,7 @@ public class MainLayoutTests
         {
             var win = Show(vm, 1366, 768);
             var r = (win.ExplorerTabs.TabStripPlacement, win.ToolTray.ToolBars.Count, win.MainToolBar.Items.Count, win.DrawToolBar.Items.Count);
-            win.Hide();
+            win.Close();
             return r;
         });
         placement.Should().Be(Dock.Left);
@@ -213,7 +213,7 @@ public class MainLayoutTests
             DependencyObject? d = pane.Template.FindName("HeaderPanel", pane) as DependencyObject;
             while (d != null && VisualTreeHelper.GetParent(d) is { } p && p is not Grid { RowDefinitions.Count: 2 }) d = p;
             var r = (Grid.GetRow((UIElement)d!), Grid.GetRow(Descendants(pane).OfType<ContentPresenter>().First(c => c.Name == "PART_SelectedContentHost")));
-            win.Hide();
+            win.Close();
             return r;
         });
         tabsRow.Should().Be(1);
@@ -244,7 +244,7 @@ public class MainLayoutTests
     public void U4_Offscreen_screenshots_of_the_main_window(int w, int h, ThemeMode mode, string themeName)
     {
         using var rig = new Rig();
-        var vm = rig.Vm();
+        var vm = rig.Vm(new FakeUi { YesNoCancel = false });   // projet modifié : la fermeture de la fenêtre abandonne les changements
         var vlib = Path.Combine(rig.Root, "shots.vlib");
         LibraryBuilder.Build(Path.Combine(RealSymbols.Root(), "assets"), vlib);
         var catalog = new SqliteSymbolCatalog(vlib);
@@ -275,7 +275,7 @@ public class MainLayoutTests
             enc.Frames.Add(BitmapFrame.Create(bmp));
             using var ms = new MemoryStream();
             enc.Save(ms);
-            win.Hide();
+            win.Close();
             return ms.ToArray();
         });
         Directory.CreateDirectory(ShotDirectory());
