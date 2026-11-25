@@ -1,0 +1,15 @@
+<UserControl x:Class="VoltCAD.UI.Panels.HistoryPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VoltCAD.UI">
+    <DockPanel x:Name="HistoryRoot">
+        <ListView x:Name="HistoryList" ItemsSource="{Binding History.Rows}" MouseDoubleClick="HistoryList_DoubleClick" ToolTip="{local:T mainwindowui.037}">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="{local:T mainwindowui.035}" DisplayMemberBinding="{Binding Number}" Width="44" />
+                    <GridViewColumn Header="{local:T mainwindowui.036}" DisplayMemberBinding="{Binding Action}" Width="190" />
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</UserControl>

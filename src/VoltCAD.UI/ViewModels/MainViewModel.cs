@@ -120,6 +120,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterLayerCommands();
         RegisterDxfImportCommands();
         RegisterAppearanceCommands();
+        RegisterRedesignCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };

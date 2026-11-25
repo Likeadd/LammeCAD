@@ -1,0 +1,28 @@
+<UserControl x:Class="VoltCAD.UI.Panels.InspectorPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VoltCAD.UI">
+    <TabControl x:Name="PropsTabs">
+        <TabItem Header="{local:T mainwindowui.039}">
+            <DockPanel x:Name="PropsRoot">
+                <TextBlock DockPanel.Dock="Top" Margin="4" FontWeight="Bold" Text="{Binding Properties.Header}" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="PropsList" ItemsSource="{Binding Properties.Rows}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,1">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="105" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding ReadOnly}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </TabItem>
+    </TabControl>
+</UserControl>

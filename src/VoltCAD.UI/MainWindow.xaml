@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ad="https://github.com/Dirkster99/AvalonDock"
         xmlns:local="clr-namespace:VoltCAD.UI"
-        xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels"
+        xmlns:panels="clr-namespace:VoltCAD.UI.Panels"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="{Binding Title}" Width="1400" Height="860" AllowDrop="True" Drop="Window_Drop"
         PreviewKeyDown="Window_PreviewKeyDown"
@@ -41,33 +41,14 @@
                 </StackPanel>
             </Grid>
         </Border>
-        <Menu x:Name="MainMenu" DockPanel.Dock="Top" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
-        <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top">
-            <ToolBar x:Name="MainToolBar" Band="0" AutomationProperties.Name="{local:T mainwindowui.040}" />
-            <ToolBar x:Name="DrawToolBar" Band="1" AutomationProperties.Name="{local:T mainwindowui.041}" />
-        </ToolBarTray>
-        <Border x:Name="CalcBanner" DockPanel.Dock="Top" Background="#FFF3CD" BorderBrush="Goldenrod" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding CalcBannerVisibility}">
-            <TextBlock Text="{Binding CalcBannerText}" Foreground="Black" FontWeight="SemiBold" TextWrapping="Wrap" />
-        </Border>
-        <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom">
-            <StatusBarItem><TextBlock x:Name="StatusPath" Text="{Binding ProjectPathText, StringFormat={local:T mainwindowui.042}}" MaxWidth="420" TextTrimming="CharacterEllipsis" /></StatusBarItem>
-            <Separator />
-            <StatusBarItem><TextBlock Text="{Binding ActiveFolio.ToolName, StringFormat={local:T mainwindowui.028}}" MinWidth="130" /></StatusBarItem>
-            <Separator />
-            <StatusBarItem><TextBlock Text="{Binding ActiveFolio.SnapText}" /></StatusBarItem>
-            <Separator />
-            <StatusBarItem><TextBlock Text="{Binding SnapStatusText}" /></StatusBarItem>
-            <Separator />
-            <StatusBarItem><TextBlock Text="{Binding ActiveFolio.CursorText}" MinWidth="170" /></StatusBarItem>
-            <Separator />
-            <StatusBarItem><TextBlock Text="{Binding SelectionText}" /></StatusBarItem>
-        </StatusBar>
+        <panels:TopBarPanel x:Name="TopBar" DockPanel.Dock="Top" />
+        <panels:StatusPanel x:Name="Status" DockPanel.Dock="Bottom" />
 
         <ad:DockingManager x:Name="Dock" Theme="{x:Static local:VoltDockTheme.Instance}" DocumentsSource="{Binding Folios}" ActiveContentChanged="Dock_ActiveContentChanged">
             <ad:DockingManager.LayoutItemTemplateSelector>
                 <local:DockTemplateSelector>
                     <local:DockTemplateSelector.FolioTemplate>
-                        <DataTemplate><local:FolioCanvas /></DataTemplate>
+                        <DataTemplate><panels:FolioHost /></DataTemplate>
                     </local:DockTemplateSelector.FolioTemplate>
                 </local:DockTemplateSelector>
             </ad:DockingManager.LayoutItemTemplateSelector>
@@ -82,95 +63,15 @@
                     <ad:LayoutAnchorablePaneGroup DockWidth="280" Orientation="Vertical">
                         <ad:LayoutAnchorablePane>
                             <ad:LayoutAnchorable x:Name="ExplorerPane" Title="{local:T mainwindowui.001}" ContentId="explorer" CanClose="False" CanHide="False">
-                                <TabControl x:Name="ExplorerTabs" TabStripPlacement="Left">
-                                <TabControl.Resources>
-                                    <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
-                                        <Setter Property="HeaderTemplate">
-                                            <Setter.Value>
-                                                <DataTemplate><TextBlock Text="{Binding}" Margin="0,4"><TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform></TextBlock></DataTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </TabControl.Resources>
-                                <TabItem Header="{local:T outputwindows.002}">
-                                <DockPanel x:Name="ExplorerRoot">
-                                    <WrapPanel DockPanel.Dock="Top">
-                                        <Button Content="{local:T plcwizardwindow.010}" Command="{Binding Cmd[folio.add]}" Margin="2" Padding="6,1" />
-                                        <Button Content="{local:T mainwindowui.002}" Command="{Binding Cmd[folio.rename]}" Margin="2" Padding="6,1" />
-                                        <Button Content="{local:T reportwindows.026}" Command="{Binding Cmd[folio.delete]}" Margin="2" Padding="6,1" />
-                                        <Button Content="{local:T mainwindowui.003}" Command="{Binding Cmd[folio.renumber]}" Margin="2" Padding="6,1" />
-                                    </WrapPanel>
-                                    <TextBox x:Name="ExplorerFilterBox" DockPanel.Dock="Top" Margin="2" Text="{Binding ExplorerFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T mainwindowui.031}" AutomationProperties.Name="{local:T mainwindowui.043}" />
-                                    <ListBox x:Name="FolioList" ItemsSource="{Binding FolioListView}" SelectedItem="{Binding ActiveFolio, Mode=TwoWay}" DisplayMemberPath="Title" />
-                                </DockPanel>
-                                </TabItem>
-                                <TabItem Header="{local:T reportvms.046}">
-                                    <TreeView x:Name="ComponentTree" ItemsSource="{Binding Components.Nodes}" MouseDoubleClick="ComponentTree_DoubleClick" ToolTip="{local:T mainwindowui.004}">
-                                        <TreeView.ItemContainerStyle>
-                                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
-                                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                                            </Style>
-                                        </TreeView.ItemContainerStyle>
-                                        <TreeView.ItemTemplate>
-                                            <HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}">
-                                                <TextBlock Text="{Binding Text}" />
-                                            </HierarchicalDataTemplate>
-                                        </TreeView.ItemTemplate>
-                                    </TreeView>
-                                </TabItem>
-                                <TabItem Header="{local:T mainwindowui.005}">
-                                    <TreeView x:Name="StripTree" ItemsSource="{Binding Trees.Strips}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.006}">
-                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
-                                        <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
-                                    </TreeView>
-                                </TabItem>
-                                <TabItem Header="{local:T importwindow.035}">
-                                    <TreeView x:Name="CableTree" ItemsSource="{Binding Trees.Cables}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.007}">
-                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
-                                        <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
-                                    </TreeView>
-                                </TabItem>
-                                <TabItem Header="{local:T mainwindowui.008}">
-                                    <TreeView x:Name="PlcTree" ItemsSource="{Binding Trees.Plcs}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.006}">
-                                        <TreeView.ItemContainerStyle><Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}"><Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" /></Style></TreeView.ItemContainerStyle>
-                                        <TreeView.ItemTemplate><HierarchicalDataTemplate DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}"><TextBlock Text="{Binding Text}" /></HierarchicalDataTemplate></TreeView.ItemTemplate>
-                                    </TreeView>
-                                </TabItem>
-                                </TabControl>
+                                <panels:ExplorerPanel x:Name="Explorer" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane DockHeight="0.6*">
                             <ad:LayoutAnchorable x:Name="HistoryPane" Title="{local:T mainwindowui.029}" ContentId="history" CanClose="False" CanHide="False">
-                                <DockPanel x:Name="HistoryRoot">
-                                    <ListView x:Name="HistoryList" ItemsSource="{Binding History.Rows}" MouseDoubleClick="HistoryList_DoubleClick" ToolTip="{local:T mainwindowui.037}">
-                                        <ListView.View>
-                                            <GridView>
-                                                <GridViewColumn Header="{local:T mainwindowui.035}" DisplayMemberBinding="{Binding Number}" Width="44" />
-                                                <GridViewColumn Header="{local:T mainwindowui.036}" DisplayMemberBinding="{Binding Action}" Width="190" />
-                                            </GridView>
-                                        </ListView.View>
-                                    </ListView>
-                                </DockPanel>
+                                <panels:HistoryPanel x:Name="History" />
                             </ad:LayoutAnchorable>
                             <ad:LayoutAnchorable x:Name="LayersPane" Title="{local:T p14.l4e.pane}" ContentId="layers" CanClose="False" CanHide="True">
-                                <DockPanel x:Name="LayersRoot">
-                                    <ListView x:Name="LayersList" ItemsSource="{Binding Layers.Rows}" SelectedItem="{Binding Layers.Selected, Mode=TwoWay}" MouseDoubleClick="LayersList_DoubleClick">
-                                        <ListView.View>
-                                            <GridView>
-                                                <GridViewColumn Header="{local:T p14.l4e.col.current}" DisplayMemberBinding="{Binding Marker}" Width="44" />
-                                                <GridViewColumn Header="{local:T p14.l4e.col.name}" DisplayMemberBinding="{Binding Name}" Width="110" />
-                                                <GridViewColumn Header="{local:T p14.l4e.col.visible}" Width="56">
-                                                    <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsVisible, Mode=TwoWay}" /></DataTemplate></GridViewColumn.CellTemplate>
-                                                </GridViewColumn>
-                                                <GridViewColumn Header="{local:T p14.l4e.col.locked}" Width="70">
-                                                    <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsLocked, Mode=TwoWay}" /></DataTemplate></GridViewColumn.CellTemplate>
-                                                </GridViewColumn>
-                                                <GridViewColumn Header="{local:T p14.l4e.col.color}" DisplayMemberBinding="{Binding ColorText}" Width="70" />
-                                                <GridViewColumn Header="{local:T p14.l4e.col.count}" DisplayMemberBinding="{Binding Count}" Width="56" />
-                                            </GridView>
-                                        </ListView.View>
-                                    </ListView>
-                                </DockPanel>
+                                <panels:LayersPanel x:Name="Layers" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutAnchorablePaneGroup>
@@ -180,159 +81,24 @@
                         </ad:LayoutDocumentPaneGroup>
                         <ad:LayoutAnchorablePane DockHeight="150">
                             <ad:LayoutAnchorable x:Name="ResultsPane" Title="{local:T mainwindowui.011}" ContentId="results" CanClose="False" CanHide="False">
-                                <TabControl x:Name="ResultsTabs" TabStripPlacement="Bottom">
-                                    <TabItem Header="{Binding IssueSummary}">
-                                        <ListView x:Name="IssuesList" ItemsSource="{Binding Issues}" MouseDoubleClick="IssuesList_DoubleClick" ToolTip="{local:T mainwindowui.012}">
-                                            <ListView.View>
-                                                <GridView>
-                                                    <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding KindText}" Width="190" />
-                                                    <GridViewColumn Header="{local:T layoutwindow.002}" DisplayMemberBinding="{Binding Subject}" Width="200" />
-                                                    <GridViewColumn Header="{local:T revisionwindow.006}" DisplayMemberBinding="{Binding FolioText}" Width="130" />
-                                                    <GridViewColumn Header="{local:T layoutwindow.001}" DisplayMemberBinding="{Binding Detail}" Width="260" />
-                                                </GridView>
-                                            </ListView.View>
-                                        </ListView>
-                                    </TabItem>
-                                    <TabItem Header="{Binding TagIssueSummary}">
-                                        <ListView x:Name="TagIssuesList" ItemsSource="{Binding TagIssues}" MouseDoubleClick="TagIssuesList_DoubleClick" ToolTip="{local:T mainwindowui.004}">
-                                            <ListView.View>
-                                                <GridView>
-                                                    <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding KindText}" Width="190" />
-                                                    <GridViewColumn Header="{local:T layoutwindow.002}" DisplayMemberBinding="{Binding Subject}" Width="200" />
-                                                    <GridViewColumn Header="{local:T revisionwindow.006}" DisplayMemberBinding="{Binding FolioText}" Width="130" />
-                                                    <GridViewColumn Header="{local:T layoutwindow.001}" DisplayMemberBinding="{Binding Detail}" Width="260" />
-                                                </GridView>
-                                            </ListView.View>
-                                        </ListView>
-                                    </TabItem>
-                                    <TabItem Header="{Binding ElectricalIssueSummary}">
-                                        <ListView x:Name="ElectricalIssuesList" ItemsSource="{Binding ElectricalIssues}" MouseDoubleClick="ElectricalIssuesList_DoubleClick" ToolTip="{local:T mainwindowui.012}">
-                                            <ListView.View>
-                                                <GridView>
-                                                    <GridViewColumn Header="{local:T mainwindowui.013}" DisplayMemberBinding="{Binding Origin}" Width="80" />
-                                                    <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding KindText}" Width="190" />
-                                                    <GridViewColumn Header="{local:T layoutwindow.002}" DisplayMemberBinding="{Binding Subject}" Width="160" />
-                                                    <GridViewColumn Header="{local:T layoutwindow.001}" DisplayMemberBinding="{Binding Detail}" Width="320" />
-                                                </GridView>
-                                            </ListView.View>
-                                        </ListView>
-                                    </TabItem>
-                                    <TabItem Header="{Binding ConnectionSummary}">
-                                        <ListView x:Name="ConnectionList" ItemsSource="{Binding ConnectionRows}">
-                                            <ListView.View>
-                                                <GridView>
-                                                    <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding Kind}" Width="70" />
-                                                    <GridViewColumn Header="{local:T mainwindowui.014}" DisplayMemberBinding="{Binding List}" Width="90" />
-                                                    <GridViewColumn Header="{local:T mainwindowui.015}" DisplayMemberBinding="{Binding Level}" Width="40" />
-                                                    <GridViewColumn Header="{local:T mainwindowui.016}" DisplayMemberBinding="{Binding Side}" Width="40" />
-                                                    <GridViewColumn Header="{local:T x.from}" DisplayMemberBinding="{Binding From}" Width="110" />
-                                                    <GridViewColumn Header="{local:T mainwindowui.017}" DisplayMemberBinding="{Binding To}" Width="110" />
-                                                    <GridViewColumn Header="{local:T electricalvms.002}" DisplayMemberBinding="{Binding Wire}" Width="60" />
-                                                    <GridViewColumn Header="{local:T mainwindowui.018}" DisplayMemberBinding="{Binding Potential}" Width="80" />
-                                                    <GridViewColumn Header="{local:T mvm-electrical.027}" DisplayMemberBinding="{Binding Cable}" Width="60" />
-                                                    <GridViewColumn Header="{local:T powervms.036}" DisplayMemberBinding="{Binding Core}" Width="40" />
-                                                    <GridViewColumn Header="{local:T mainwindowui.019}" DisplayMemberBinding="{Binding Color}" Width="60" />
-                                                    <GridViewColumn Header="{local:T powervms.037}" DisplayMemberBinding="{Binding Section}" Width="60" />
-                                                </GridView>
-                                            </ListView.View>
-                                        </ListView>
-                                    </TabItem>
-                                    <TabItem Header="{local:T reportwindows.006}">
-                                        <DockPanel x:Name="CheckRoot">
-                                            <WrapPanel DockPanel.Dock="Top">
-                                                <Button Content="{local:T reportwindows.017}" Command="{Binding Cmd[check.project]}" Margin="2" Padding="6,1" />
-                                                <Button Content="{local:T mainwindowui.020}" Command="{Binding Cmd[check.duplicate.tags]}" Margin="2" Padding="6,1" />
-                                                <Button Content="{local:T mvm-exchange.013}" Command="{Binding Cmd[check.export]}" Margin="2" Padding="6,1" />
-                                                <Button Content="{local:T mainwindowui.021}" Command="{Binding Cmd[check.settings]}" Margin="2" Padding="6,1" />
-                                                <TextBlock Text="{local:T revisionwindow.008}" VerticalAlignment="Center" Margin="8,0,2,0" />
-                                                <TextBox Width="160" Margin="2" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" />
-                                                <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold" />
-                                            </WrapPanel>
-                                            <TextBlock DockPanel.Dock="Top" Text="{Binding StaleText}" Foreground="Firebrick" Margin="6,0" />
-                                            <TextBlock DockPanel.Dock="Top" Text="{Binding Banner}" Foreground="DarkOrange" FontWeight="SemiBold" TextWrapping="Wrap" Margin="6,2" />
-                                            <TextBlock DockPanel.Dock="Bottom" Text="{Binding SkippedText}" TextWrapping="Wrap" Margin="6,2" />
-                                            <ListView x:Name="FindingsList" ItemsSource="{Binding Rows}" MouseDoubleClick="FindingsList_DoubleClick" ToolTip="{local:T mainwindowui.012}">
-                                                <ListView.GroupStyle>
-                                                    <GroupStyle>
-                                                        <GroupStyle.HeaderTemplate>
-                                                            <DataTemplate><TextBlock FontWeight="Bold" Margin="2" Text="{Binding Name}" /></DataTemplate>
-                                                        </GroupStyle.HeaderTemplate>
-                                                    </GroupStyle>
-                                                </ListView.GroupStyle>
-                                                <ListView.View>
-                                                    <GridView>
-                                                        <GridViewColumn Header="{local:T mainwindowui.022}" DisplayMemberBinding="{Binding SeverityText}" Width="100" />
-                                                        <GridViewColumn Header="{local:T mainwindowui.023}" DisplayMemberBinding="{Binding Module}" Width="80" />
-                                                        <GridViewColumn Header="{local:T mainwindowui.024}" DisplayMemberBinding="{Binding RuleId}" Width="190" />
-                                                        <GridViewColumn Header="{local:T reportwindows.011}" DisplayMemberBinding="{Binding Subject}" Width="130" />
-                                                        <GridViewColumn Header="{local:T revisionwindow.006}" DisplayMemberBinding="{Binding FolioText}" Width="70" />
-                                                        <GridViewColumn Header="{local:T mainwindowui.025}" DisplayMemberBinding="{Binding Message}" Width="240" />
-                                                        <GridViewColumn Header="{local:T layoutwindow.001}" DisplayMemberBinding="{Binding Detail}" Width="260" />
-                                                    </GridView>
-                                                </ListView.View>
-                                            </ListView>
-                                        </DockPanel>
-                                    </TabItem>
-                                    <TabItem Header="{local:T mainwindowui.026}">
-                                        <ListBox x:Name="ResultsList" ItemsSource="{Binding Results}" />
-                                    </TabItem>
-                                </TabControl>
+                                <panels:DiagnosticsPanel x:Name="Diagnostics" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutPanel>
                     <ad:LayoutAnchorablePaneGroup DockWidth="290" Orientation="Vertical">
                     <ad:LayoutAnchorablePane DockHeight="*">
                         <ad:LayoutAnchorable x:Name="PropsPane" Title="{local:T mainwindowui.027}" ContentId="properties" CanClose="False" CanHide="False">
-                            <TabControl x:Name="PropsTabs"><TabItem Header="{local:T mainwindowui.039}"><DockPanel x:Name="PropsRoot">
-                                <TextBlock DockPanel.Dock="Top" Margin="4" FontWeight="Bold" Text="{Binding Properties.Header}" />
-                                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <ItemsControl x:Name="PropsList" ItemsSource="{Binding Properties.Rows}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Margin="4,1">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="105" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                                    <TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding ReadOnly}" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </ScrollViewer>
-                            </DockPanel></TabItem></TabControl>
+                            <panels:InspectorPanel x:Name="Inspector" />
                         </ad:LayoutAnchorable>
                     </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane DockHeight="*">
                             <ad:LayoutAnchorable x:Name="LibraryPane" Title="{local:T mainwindowui.009}" ContentId="library" CanClose="False" CanHide="False">
-                                <DockPanel x:Name="LibraryRoot">
-                                    <TextBox x:Name="LibSearch" DockPanel.Dock="Top" Margin="2" Text="{Binding Library.SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T mainwindowui.010}" />
-                                    <TextBlock DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" />
-                                    <TreeView x:Name="LibTree" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged">
-                                        <TreeView.ItemContainerStyle>
-                                            <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
-                                                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
-                                            </Style>
-                                        </TreeView.ItemContainerStyle>
-                                        <TreeView.Resources>
-                                            <HierarchicalDataTemplate DataType="{x:Type vm:CategoryNode}" ItemsSource="{Binding Items}">
-                                                <TextBlock Text="{Binding Name}" />
-                                            </HierarchicalDataTemplate>
-                                            <DataTemplate DataType="{x:Type vm:SymbolNode}">
-                                                <TextBlock Text="{Binding Display}" />
-                                            </DataTemplate>
-                                        </TreeView.Resources>
-                                    </TreeView>
-                                </DockPanel>
+                                <panels:LibraryPanel x:Name="Library" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane DockHeight="0.9*">
                             <ad:LayoutAnchorable x:Name="PreviewPane" Title="{local:T mainwindowui.030}" ContentId="preview" CanClose="False" CanHide="False">
-                                <Grid x:Name="PreviewRoot">
-                                    <local:SymbolPreviewCanvas x:Name="Preview" />
-                                    <TextBlock x:Name="PreviewEmpty" Text="{local:T mainwindowui.038}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8" />
-                                </Grid>
+                                <panels:PreviewPanel x:Name="PreviewHost" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutAnchorablePaneGroup>

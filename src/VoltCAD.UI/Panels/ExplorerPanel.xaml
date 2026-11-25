@@ -1,0 +1,51 @@
+<UserControl x:Class="VoltCAD.UI.Panels.ExplorerPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VoltCAD.UI"
+             xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels">
+    <TabControl x:Name="ExplorerTabs" TabStripPlacement="Left">
+        <TabControl.Resources>
+            <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                <Setter Property="HeaderTemplate">
+                    <Setter.Value>
+                        <DataTemplate><TextBlock Text="{Binding}" Margin="0,4"><TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform></TextBlock></DataTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="NodeContainer" TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            </Style>
+            <HierarchicalDataTemplate x:Key="NodeTemplate" DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}">
+                <TextBlock Text="{Binding Text}" />
+            </HierarchicalDataTemplate>
+        </TabControl.Resources>
+        <TabItem Header="{local:T outputwindows.002}">
+            <DockPanel x:Name="ExplorerRoot">
+                <WrapPanel DockPanel.Dock="Top">
+                    <Button Content="{local:T plcwizardwindow.010}" Command="{Binding Cmd[folio.add]}" Margin="2" Padding="6,1" />
+                    <Button Content="{local:T mainwindowui.002}" Command="{Binding Cmd[folio.rename]}" Margin="2" Padding="6,1" />
+                    <Button Content="{local:T reportwindows.026}" Command="{Binding Cmd[folio.delete]}" Margin="2" Padding="6,1" />
+                    <Button Content="{local:T mainwindowui.003}" Command="{Binding Cmd[folio.renumber]}" Margin="2" Padding="6,1" />
+                </WrapPanel>
+                <TextBox x:Name="ExplorerFilterBox" DockPanel.Dock="Top" Margin="2" Text="{Binding ExplorerFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T mainwindowui.031}" AutomationProperties.Name="{local:T mainwindowui.043}" />
+                <ListBox x:Name="FolioList" ItemsSource="{Binding FolioListView}" SelectedItem="{Binding ActiveFolio, Mode=TwoWay}" DisplayMemberPath="Title" />
+            </DockPanel>
+        </TabItem>
+        <TabItem Header="{local:T reportvms.046}">
+            <TreeView x:Name="ComponentTree" ItemsSource="{Binding Components.Nodes}" MouseDoubleClick="ComponentTree_DoubleClick" ToolTip="{local:T mainwindowui.004}"
+                      ItemContainerStyle="{StaticResource NodeContainer}" ItemTemplate="{StaticResource NodeTemplate}" />
+        </TabItem>
+        <TabItem Header="{local:T mainwindowui.005}">
+            <TreeView x:Name="StripTree" ItemsSource="{Binding Trees.Strips}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.006}"
+                      ItemContainerStyle="{StaticResource NodeContainer}" ItemTemplate="{StaticResource NodeTemplate}" />
+        </TabItem>
+        <TabItem Header="{local:T importwindow.035}">
+            <TreeView x:Name="CableTree" ItemsSource="{Binding Trees.Cables}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.007}"
+                      ItemContainerStyle="{StaticResource NodeContainer}" ItemTemplate="{StaticResource NodeTemplate}" />
+        </TabItem>
+        <TabItem Header="{local:T mainwindowui.008}">
+            <TreeView x:Name="PlcTree" ItemsSource="{Binding Trees.Plcs}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.006}"
+                      ItemContainerStyle="{StaticResource NodeContainer}" ItemTemplate="{StaticResource NodeTemplate}" />
+        </TabItem>
+    </TabControl>
+</UserControl>

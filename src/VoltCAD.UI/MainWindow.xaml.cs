@@ -3,6 +3,7 @@ using VoltCAD.Application.Localization;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Data;
 using System.Windows.Documents;
@@ -58,6 +59,37 @@ public partial class MainWindow : Window
     private readonly MainViewModel _vm;
     private readonly string? _startupFile;
 
+    // contrôles des panneaux lus par les tests (chemin d'accès stable malgré le découpage en panneaux, spec 18 § 2)
+    internal Menu MainMenu => TopBar.MainMenu;
+    internal ToolBarTray ToolTray => TopBar.ToolTray;
+    internal ToolBar MainToolBar => TopBar.MainToolBar;
+    internal ToolBar DrawToolBar => TopBar.DrawToolBar;
+    internal Border CalcBanner => TopBar.CalcBanner;
+    internal StatusBar MainStatusBar => Status.MainStatusBar;
+    internal TextBlock StatusPath => Status.StatusPath;
+    internal TabControl ExplorerTabs => Explorer.ExplorerTabs;
+    internal ListBox FolioList => Explorer.FolioList;
+    internal TextBox ExplorerFilterBox => Explorer.ExplorerFilterBox;
+    internal TreeView ComponentTree => Explorer.ComponentTree;
+    internal TreeView StripTree => Explorer.StripTree;
+    internal TreeView CableTree => Explorer.CableTree;
+    internal TreeView PlcTree => Explorer.PlcTree;
+    internal ListView HistoryList => History.HistoryList;
+    internal ListView LayersList => Layers.LayersList;
+    internal TabControl ResultsTabs => Diagnostics.ResultsTabs;
+    internal ListView IssuesList => Diagnostics.IssuesList;
+    internal ListView TagIssuesList => Diagnostics.TagIssuesList;
+    internal ListView ElectricalIssuesList => Diagnostics.ElectricalIssuesList;
+    internal ListView ConnectionList => Diagnostics.ConnectionList;
+    internal ListView FindingsList => Diagnostics.FindingsList;
+    internal ListBox ResultsList => Diagnostics.ResultsList;
+    internal TabControl PropsTabs => Inspector.PropsTabs;
+    internal ItemsControl PropsList => Inspector.PropsList;
+    internal TextBox LibSearch => Library.LibSearch;
+    internal TreeView LibTree => Library.LibTree;
+    internal SymbolPreviewCanvas Preview => PreviewHost.Preview;
+    internal TextBlock PreviewEmpty => PreviewHost.PreviewEmpty;
+
     public MainWindow(MainViewModel vm, string? startupFile)
     {
         _vm = vm;
@@ -67,18 +99,8 @@ public partial class MainWindow : Window
         InitFrame();
         DataContext = vm;
         vm.Owner = this;
-        foreach (var root in new FrameworkElement[] { ExplorerTabs, LibraryRoot, PropsTabs, HistoryRoot, LayersRoot, PreviewRoot, ResultsTabs }) root.DataContext = vm;
-        CheckRoot.DataContext = vm.CheckPanel;
-        if (CollectionViewSource.GetDefaultView(vm.CheckPanel.Rows) is { } checkView)
-        {
-            // regroupement par gravité puis module (les constats arrivent déjà triés dans cet ordre)
-            checkView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(FindingRow.SeverityText)));
-            checkView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(FindingRow.Module)));
-        }
-        vm.Results.CollectionChanged += (_, _) =>
-        {
-            if (ResultsList.Items.Count > 0) ResultsList.ScrollIntoView(ResultsList.Items[^1]);
-        };
+        // les panneaux ancrés ne sont pas dans l'arbre logique de la fenêtre : le ViewModel leur est transmis par DataContext
+        foreach (var panel in new FrameworkElement[] { Explorer, Library, Inspector, History, Layers, PreviewHost, Diagnostics }) panel.DataContext = vm;
         if (CollectionViewSource.GetDefaultView(vm.Folios) is ListCollectionView view)
         {
             view.SortDescriptions.Add(new SortDescription(nameof(FolioViewModel.Number), ListSortDirection.Ascending));
@@ -86,17 +108,14 @@ public partial class MainWindow : Window
             view.LiveSortingProperties.Add(nameof(FolioViewModel.Number));
         }
 
-        Preview.Bind(vm);
-        vm.Library.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LibraryViewModel.SelectedKey)) PreviewEmpty.Visibility = Preview.HasSymbol ? Visibility.Collapsed : Visibility.Visible; };
-        foreach (var tb in new[] { MainToolBar, DrawToolBar }) tb.Loaded += (s, _) => HideEmptyOverflow((ToolBar)s);
+        foreach (var tb in new[] { TopBar.MainToolBar, TopBar.DrawToolBar }) tb.Loaded += (s, _) => HideEmptyOverflow((ToolBar)s);
         vm.MenusChanged += BuildMenus;
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;
         vm.LayersPanelToggleRequested += () => LayersPane.IsVisible = !LayersPane.IsVisible;
-        vm.ResultsTabRequested += i => ResultsTabs.SelectedIndex = i;
-        vm.ShowLibraryRequested += () => { LibraryPane.IsActive = true; LibSearch.Focus(); };
+        vm.ResultsTabRequested += i => Diagnostics.ResultsTabs.SelectedIndex = i;
+        vm.ShowLibraryRequested += () => { LibraryPane.IsActive = true; Library.LibSearch.Focus(); };
         vm.ActivateRequested += f => Dispatcher.BeginInvoke(() => Dock.ActiveContent = f);
-        PreviewEmpty.Visibility = Preview.HasSymbol ? Visibility.Collapsed : Visibility.Visible;
         BuildMenus();
         ApplyTheme();
         // Démarrage différé : la fenêtre s'affiche d'abord, la bibliothèque se charge en arrière-plan.
@@ -241,59 +260,6 @@ public partial class MainWindow : Window
     private void Dock_ActiveContentChanged(object? sender, EventArgs e)
     {
         if (Dock.ActiveContent is FolioViewModel f) _vm.ActiveFolio = f;
-    }
-
-    private void IssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (IssuesList.SelectedItem is IssueRow row && !_vm.NavigateTo(row)) _vm.Log(Text.Get("mainwindowxaml.005"));
-    }
-
-    private void FindingsList_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (FindingsList.SelectedItem is FindingRow row && !_vm.NavigateToFinding(row)) _vm.Log(Text.Get("mainwindowxaml.004"));
-    }
-
-    private void TagIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (TagIssuesList.SelectedItem is TagIssueRow row && !_vm.NavigateTo(row)) _vm.Log(Text.Get("mainwindowxaml.003"));
-    }
-
-    private void ElectricalIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (ElectricalIssuesList.SelectedItem is ElectricalIssueRow row && !_vm.NavigateTo(row)) _vm.Log(Text.Get("mainwindowxaml.002"));
-    }
-
-    private void LogicalTree_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (((TreeView)sender).SelectedItem is ComponentNode node && !_vm.Trees.Navigate(node)) _vm.Log(Text.Get("mainwindowxaml.001"));
-    }
-
-    private void LogicalTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
-    {
-        if (e.NewValue is ComponentNode node) _vm.SelectLogical(node.Id);
-    }
-
-    private void ComponentTree_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (ComponentTree.SelectedItem is ComponentNode node) _vm.Components.Navigate(node);
-    }
-
-    private void LibTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e) =>
-        _vm.Library.SelectedKey = (e.NewValue as SymbolNode)?.Key;
-
-    private void LayersList_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (LayersList.SelectedItem is LayerRow row) _vm.Registry.Execute("layer.current", new LayerCurrentArgs(row.Name));
-    }
-
-    private void HistoryList_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (HistoryList.SelectedItem is HistoryRow row) _vm.History.UndoTo(row.Number);
-    }
-
-    private void LibTree_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (LibTree.SelectedItem is SymbolNode n) _vm.Registry.Execute("symbol.insert", n.Key);
     }
 
     private void Window_Drop(object sender, DragEventArgs e)

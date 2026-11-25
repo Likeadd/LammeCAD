@@ -110,7 +110,16 @@ public static class MenuBuilder
     public static string IconKey(string id) => "Icon." + id;
 
     /// <summary>Dictionnaire des icônes (<c>Themes/Icons.xaml</c>).</summary>
-    internal static ResourceDictionary LoadIcons() => new() { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Icons.xaml", UriKind.Absolute) };
+    internal static ResourceDictionary LoadIcons()
+    {
+        var icons = new ResourceDictionary { Source = new Uri("pack://application:,,,/VoltCAD;component/Themes/Icons.xaml", UriKind.Absolute) };
+        foreach (var domain in IconDomains)
+            icons.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"pack://application:,,,/VoltCAD;component/Themes/Icons.{domain}.xaml", UriKind.Absolute) });
+        return icons;
+    }
+
+    /// <summary>Dictionnaires d'icônes de domaine (spec 18 § 2), fusionnés au dictionnaire principal.</summary>
+    internal static readonly string[] IconDomains = { "Shell", "Explorer", "Inspector", "Canvas", "Exchange", "Layouts" };
 
     /// <summary>
     /// Icône d'une commande : grille de 16 dessinée dans un <see cref="Viewbox"/> de <c>Volt.IconGrid</c> (16, 20 ou 24 px selon l'échelle), trait de <c>Volt.IconStroke</c>,

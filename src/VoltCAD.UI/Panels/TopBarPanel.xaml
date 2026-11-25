@@ -1,0 +1,17 @@
+<UserControl x:Class="VoltCAD.UI.Panels.TopBarPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VoltCAD.UI"
+             xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+    <!-- Menu, barres d'outils et bandeau de calcul. Le menu peut être déplacé dans la barre de titre dessinée par le cadre. -->
+    <DockPanel x:Name="Stack" LastChildFill="False">
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+        <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top">
+            <ToolBar x:Name="MainToolBar" Band="0" AutomationProperties.Name="{local:T mainwindowui.040}" />
+            <ToolBar x:Name="DrawToolBar" Band="1" AutomationProperties.Name="{local:T mainwindowui.041}" />
+        </ToolBarTray>
+        <Border x:Name="CalcBanner" DockPanel.Dock="Top" Background="{DynamicResource Volt.WarningBg}" BorderBrush="{DynamicResource Volt.WarningText}" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding CalcBannerVisibility}">
+            <TextBlock Text="{Binding CalcBannerText}" Foreground="{DynamicResource Volt.WarningText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </Border>
+    </DockPanel>
+</UserControl>

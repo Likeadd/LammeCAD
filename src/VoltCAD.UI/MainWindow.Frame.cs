@@ -71,7 +71,6 @@ public partial class MainWindow
     {
         var tokens = _vm.Tokens;
         bool custom = UseCustomFrame(tokens, SystemParameters.HighContrast);
-        var dock = (DockPanel)FrameRoot.Child;
         if (custom)
         {
             var chrome = WindowChrome.GetWindowChrome(this);
@@ -96,7 +95,7 @@ public partial class MainWindow
             if (TitleMenuHost.Content == MainMenu)
             {
                 TitleMenuHost.Content = null;
-                dock.Children.Insert(dock.Children.IndexOf(TitleBar) + 1, MainMenu);
+                TopBar.RestoreMenu();
             }
             TitleBar.Visibility = Visibility.Collapsed;
             _customFrame = false;
@@ -125,16 +124,15 @@ public partial class MainWindow
         if (_menuNaturalWidth <= 0 || TitleBar.ActualWidth <= 0) return;
         bool inBar = TitleMenuHost.Content == MainMenu;
         bool fits = _menuNaturalWidth + TitleBarReserved <= TitleBar.ActualWidth;
-        var dock = (DockPanel)FrameRoot.Child;
         if (fits && !inBar)
         {
-            dock.Children.Remove(MainMenu);
+            (MainMenu.Parent as Panel)?.Children.Remove(MainMenu);
             TitleMenuHost.Content = MainMenu;
         }
         else if (!fits && inBar)
         {
             TitleMenuHost.Content = null;
-            dock.Children.Insert(dock.Children.IndexOf(TitleBar) + 1, MainMenu);
+            TopBar.RestoreMenu();
         }
     }
 

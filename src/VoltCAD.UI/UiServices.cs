@@ -64,6 +64,10 @@ public interface IUiServices
     bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate);
     void UpdateJumpList(IEnumerable<string> recent);
     void RegisterFileAssociation(string exePath);
+    /// <summary>Assistant d'import (L7-g) ; sans effet tant qu'aucune implémentation ne le fournit.</summary>
+    void ShowImportAssistant(MainViewModel vm) { }
+    /// <summary>Recherche globale Ctrl+K (L7-c) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
+    void ShowGlobalSearch(MainViewModel vm) { }
 }
 
 /// <summary>Implémentation WPF.</summary>
@@ -147,4 +151,6 @@ public sealed class WpfUiServices : IUiServices
 
     public void UpdateJumpList(IEnumerable<string> recent) => WindowsIntegration.UpdateJumpList(recent);
     public void RegisterFileAssociation(string exePath) => WindowsIntegration.RegisterFileAssociation(exePath);
+    public void ShowImportAssistant(MainViewModel vm) => UiFactories.ImportAssistant?.Invoke(vm, Owner);
+    public void ShowGlobalSearch(MainViewModel vm) => UiFactories.GlobalSearch?.Invoke(vm, Owner);
 }
