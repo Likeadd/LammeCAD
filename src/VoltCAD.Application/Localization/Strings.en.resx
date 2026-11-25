@@ -1109,6 +1109,9 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="prop.Kind" xml:space="preserve"><value>Kind</value></data>
   <data name="prop.Width" xml:space="preserve"><value>Width</value></data>
   <data name="prop.Height" xml:space="preserve"><value>Height</value></data>
+  <data name="prop.GridSpacing" xml:space="preserve"><value>Grid spacing</value></data>
+  <data name="prop.Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="prop.Rows" xml:space="preserve"><value>Rows</value></data>
   <data name="prop.Revision" xml:space="preserve"><value>Revision</value></data>
   <data name="enum.FolioKind.Multiwire" xml:space="preserve"><value>Multiwire</value></data>
   <data name="enum.FolioKind.SingleLine" xml:space="preserve"><value>Single line</value></data>

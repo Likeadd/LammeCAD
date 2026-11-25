@@ -1109,6 +1109,9 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="prop.Kind" xml:space="preserve"><value>Type</value></data>
   <data name="prop.Width" xml:space="preserve"><value>Largeur</value></data>
   <data name="prop.Height" xml:space="preserve"><value>Hauteur</value></data>
+  <data name="prop.GridSpacing" xml:space="preserve"><value>Pas de grille</value></data>
+  <data name="prop.Columns" xml:space="preserve"><value>Colonnes</value></data>
+  <data name="prop.Rows" xml:space="preserve"><value>Lignes</value></data>
   <data name="prop.Revision" xml:space="preserve"><value>Révision</value></data>
   <data name="enum.FolioKind.Multiwire" xml:space="preserve"><value>Multifilaire</value></data>
   <data name="enum.FolioKind.SingleLine" xml:space="preserve"><value>Unifilaire</value></data>

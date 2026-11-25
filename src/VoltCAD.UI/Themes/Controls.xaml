@@ -546,7 +546,7 @@
     </Style>
 
     <Style TargetType="StatusBarItem">
-        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Padding" Value="3,1" />
         <Setter Property="Template">
             <Setter.Value>
@@ -1161,7 +1161,8 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <!-- suit le texte de la ligne : lignes d'erreur et d'avertissement lisibles (revue L6-b/c, M3) -->
+        <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}" />
         <Setter Property="Padding" Value="3,1" />
         <Setter Property="Template">
             <Setter.Value>
