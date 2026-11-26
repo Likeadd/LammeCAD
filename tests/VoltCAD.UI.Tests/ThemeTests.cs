@@ -197,7 +197,7 @@ public class ThemeTests
         };
         var commandItems = OnSta(() =>
         {
-            var menus = MenuBuilder.BuildMenus(vm);
+            var menus = MenuBuilder.BuildMenuList(vm);
             menus.Should().NotBeEmpty();
             var all = menus.SelectMany(Flatten).ToList();
             all.Should().OnlyContain(m => !string.IsNullOrWhiteSpace(AutomationProperties.GetName(m)));

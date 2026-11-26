@@ -117,7 +117,7 @@ public class IconSetTests
         StaHost.Run(() =>
         {
             ChromeResources.Apply(Tokens(i => i));
-            var items = MenuBuilder.BuildMenus(vm).SelectMany(m => m.Items.OfType<MenuItem>()).ToList();
+            var items = MenuBuilder.BuildMenuList(vm).SelectMany(m => m.Items.OfType<MenuItem>()).ToList();
             var withIcon = items.Where(i => i.Icon is Viewbox).ToList();
             withIcon.Should().NotBeEmpty("Fichier, Édition, Affichage… ont des commandes à icône");
             var ids = MenuBuilder.ToolbarIds.ToHashSet();

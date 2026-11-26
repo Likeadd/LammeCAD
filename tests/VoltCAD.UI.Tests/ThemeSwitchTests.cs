@@ -75,7 +75,7 @@ public class ThemeSwitchTests
         return sum / n;
     }
 
-    private static FrameworkElement[] Zones(MainWindow w) => new FrameworkElement[] { w.MainMenu, w.MainToolBar, w.DrawToolBar, w.MainStatusBar, w.LayersList };
+    private static FrameworkElement[] Zones(MainWindow w) => new FrameworkElement[] { w.MainMenu, w.MainToolBar, w.MainStatusBar, w.LayersList };
 
     /// <summary>Bandeau (titre / onglets) du panneau AvalonDock qui héberge LayersList : rectangle du panneau hors contenu (thème AvalonDock).</summary>
     private static (FrameworkElement Pane, Rect Area) LayersHeaderStrip(MainWindow w)
@@ -110,17 +110,15 @@ public class ThemeSwitchTests
                 ToggleTo(vm, target);
                 Flush();
                 var expected = ExpectedChromeLuma(vm.ActiveThemeMode);
-                var combo = win.MainToolBar.Items.OfType<ComboBox>().Single();
-                foreach (var c in new Control[] { win.MainMenu, win.MainToolBar, win.DrawToolBar, win.MainStatusBar })
+                foreach (var c in new Control[] { win.MainMenu, win.MainToolBar, win.MainStatusBar })
                     Luma(c.Background).Should().BeApproximately(expected, 0.01, $"{c.Name}/{c.GetType().Name} en {target}");
-                Luma(combo.Background).Should().BeApproximately(Luma(AppColor(System.Windows.SystemColors.ControlLightBrushKey)), 0.01, $"liste de langue en {target}");
                 foreach (var c in new Control[] { win.LayersList, win.FolioList })
                     Luma(c.Background).Should().BeApproximately(Luma(AppColor(System.Windows.SystemColors.WindowBrushKey)), 0.01, $"{c.Name} en {target}");
                 foreach (var pane in Descendants(win.Dock).OfType<AvalonDock.Controls.LayoutAnchorablePaneControl>())
                     (Luma(pane.Background) > 0.5).Should().Be(!vm.IsDark, $"panneau AvalonDock en {target}");
                 foreach (var m in win.MainMenu.Items.OfType<MenuItem>())
                     Luma(m.Background).Should().BeApproximately(expected, 0.01, $"menu {m.Header} en {target}");
-                foreach (var b in win.MainToolBar.Items.OfType<Button>().Concat(win.DrawToolBar.Items.OfType<Button>()))
+                foreach (var b in win.MainToolBar.Items.OfType<Button>().Concat(win.TopBar.CommandButtons))
                     Luma(b.Foreground).Should().BeApproximately(Luma(AppColor(b.IsEnabled ? System.Windows.SystemColors.MenuTextBrushKey : System.Windows.SystemColors.GrayTextBrushKey)), 0.01, $"bouton {b.ToolTip} en {target}");
             }
             win.Close();

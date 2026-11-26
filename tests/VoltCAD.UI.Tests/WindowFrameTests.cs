@@ -12,7 +12,7 @@ namespace VoltCAD.UI.Tests;
 
 /// <summary>
 /// Cadre de fenêtre (spec 17 § L6-e, ADR-0020) sans écran : le cadre natif reste le défaut ; le cadre personnalisé (opt-in) pose <see cref="WindowChrome"/>,
-/// affiche la barre de titre et y déplace le menu ; contraste élevé = cadre natif ; plein écran sans débordement ; boutons nommés pour l'accessibilité.
+/// affiche la barre de titre (les menus restent dans la barre supérieure, bouton « Menus ») ; contraste élevé = cadre natif ; plein écran sans débordement ; boutons nommés pour l'accessibilité.
 /// Les pixels (barre de titre, bords, ombre) ne sont PAS vérifiés : aucun écran utilisable dans cette session.
 /// </summary>
 [Collection("MainWindow")]
@@ -31,7 +31,7 @@ public class WindowFrameTests
         AppearanceComposer.Tokens(AppearanceSettings.Default with { Interface = AppearanceSettings.Default.Interface with { Mode = m, WindowFrame = frame, Scale = scale } }, m);
 
     [Fact]
-    public void Native_frame_is_the_default_no_chrome_no_title_bar_and_the_menu_stays_in_the_layout()
+    public void Native_frame_is_the_default_no_chrome_no_title_bar_and_the_menu_stays_in_the_top_bar()
     {
         using var rig = new Rig();
         var vm = rig.Vm();
@@ -41,7 +41,7 @@ public class WindowFrameTests
             win.CustomFrameActive.Should().BeFalse();
             WindowChrome.GetWindowChrome(win).Should().BeNull();
             win.TitleBar.Visibility.Should().Be(Visibility.Collapsed);
-            win.MainMenu.Parent.Should().BeOfType<DockPanel>();
+            win.MainMenu.Parent.Should().BeSameAs(win.TopBar.Row1);
             win.TitleMenuHost.Content.Should().BeNull();
             win.FrameRoot.Margin.Should().Be(new Thickness(0));
             win.FrameRoot.BorderThickness.Should().Be(new Thickness(0));
@@ -51,7 +51,7 @@ public class WindowFrameTests
     }
 
     [Fact]
-    public void Custom_frame_installs_the_chrome_shows_the_title_bar_and_moves_the_menu_into_it()
+    public void Custom_frame_installs_the_chrome_shows_the_title_bar_and_keeps_the_menu_below_it()
     {
         using var rig = new Rig();
         var vm = CustomVm(rig);
@@ -66,7 +66,8 @@ public class WindowFrameTests
             chrome.UseAeroCaptionButtons.Should().BeFalse();
             win.TitleBar.Visibility.Should().Be(Visibility.Visible);
             win.FrameRoot.BorderThickness.Should().Be(new Thickness(1), "contour de 1 px en fenêtre normale");
-            WindowChrome.GetIsHitTestVisibleInChrome(win.MainMenu).Should().BeTrue("le menu reste cliquable dans la zone de glisser");
+            win.MainMenu.Parent.Should().BeSameAs(win.TopBar.Row1);
+            win.MainMenu.TransformToAncestor(win).Transform(new Point(0, 0)).Y.Should().BeGreaterOrEqualTo(win.TitleBar.ActualHeight, "sous la zone de légende, donc cliquable");
             foreach (var b in new[] { win.MinimizeButton, win.MaximizeButton, win.CloseButton }) WindowChrome.GetIsHitTestVisibleInChrome(b).Should().BeTrue("propriété héritée du conteneur des boutons");
             WindowChrome.GetIsHitTestVisibleInChrome((UIElement)win.CloseButton.Parent).Should().BeTrue("boutons cliquables dans la zone de légende");
             win.TitleText.Text.Should().Be(win.Title);
@@ -105,8 +106,7 @@ public class WindowFrameTests
             win.CustomFrameActive.Should().BeFalse("contraste élevé : cadre natif obligatoire");
             WindowChrome.GetWindowChrome(win).Should().BeNull();
             win.TitleBar.Visibility.Should().Be(Visibility.Collapsed);
-            win.MainMenu.Parent.Should().BeOfType<DockPanel>("le menu revient dans la mise en page, avant la barre d'outils");
-            ((DockPanel)win.MainMenu.Parent).Children.IndexOf(win.MainMenu).Should().Be(((DockPanel)win.MainMenu.Parent).Children.IndexOf(win.TitleBar) + 1);
+            win.MainMenu.Parent.Should().BeSameAs(win.TopBar.Row1);
             win.FrameRoot.BorderThickness.Should().Be(new Thickness(0));
             ThemeHotSwitchTests.SetMode(vm, ThemeMode.Dark);
             win.CustomFrameActive.Should().BeTrue();
@@ -236,20 +236,22 @@ public class WindowFrameTests
     }
 
     [Fact]
-    public void B1_the_menu_returns_to_the_title_bar_when_the_window_is_wide_enough_and_leaves_it_when_narrowed()
+    public void B1_the_menus_button_stays_in_the_top_bar_whatever_the_window_width()
     {
         using var rig = new Rig();
         var vm = CustomVm(rig);
         ThemeHotSwitchTests.OnSta(() =>
         {
             var win = ThemeHotSwitchTests.ShowProduction(vm, 2400);
-            win.MainMenu.Parent.Should().BeSameAs(win.TitleMenuHost, "fenêtre large : menu intégré à la barre de titre");
-            win.Width = 1366;
-            ThemeHotSwitchTests.Flush();
-            win.MainMenu.Parent.Should().BeOfType<DockPanel>("fenêtre étroite : menu replié sous la barre de titre");
-            win.Width = 2400;
-            ThemeHotSwitchTests.Flush();
-            win.MainMenu.Parent.Should().BeSameAs(win.TitleMenuHost);
+            foreach (var width in new double[] { 2400, 1366, 2400 })
+            {
+                win.Width = width;
+                ThemeHotSwitchTests.Flush();
+                win.MainMenu.Parent.Should().BeSameAs(win.TopBar.Row1);
+                win.TitleMenuHost.Content.Should().BeNull();
+                var r = win.MainMenu.TransformToAncestor(win).TransformBounds(new Rect(0, 0, win.MainMenu.ActualWidth, win.MainMenu.ActualHeight));
+                r.Right.Should().BeLessOrEqualTo(win.ActualWidth);
+            }
             win.Close();
             return 0;
         });

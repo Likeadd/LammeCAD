@@ -218,7 +218,7 @@ public class AppearanceWindowShotsTests
         var vm = rig.Vm();
         OnSta(() =>
         {
-            var view = MenuBuilder.BuildMenus(vm).Single(m => AutomationProperties.GetName(m) == "Affichage");
+            var view = MenuBuilder.BuildMenuList(vm).Single(m => AutomationProperties.GetName(m) == "Affichage");
             var sub = view.Items.OfType<MenuItem>().Single(m => AutomationProperties.GetName(m) == Text.Get("appearance.title"));
             var commands = sub.Items.OfType<MenuItem>().ToList();
             commands.First().Command.Should().BeSameAs(vm.Cmd["appearance.open"]);

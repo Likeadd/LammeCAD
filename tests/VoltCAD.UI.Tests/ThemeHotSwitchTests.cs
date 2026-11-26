@@ -91,24 +91,20 @@ public class ThemeHotSwitchTests
         cm.Items.Add(new MenuItem { Header = "Menu contextuel" });
         cm.Items.Add(new Separator());
         cm.Items.Add(new MenuItem { Header = "Autre", IsCheckable = true, IsChecked = true });
-        win.ToolTray.ContextMenu = cm;
-        cm.PlacementTarget = win.ToolTray; cm.IsOpen = true;
+        win.TopBar.ContextMenu = cm;
+        cm.PlacementTarget = win.TopBar; cm.IsOpen = true;
         Flush();
         // infobulle
         var button = win.MainToolBar.Items.OfType<Button>().First();
         var tip = new ToolTip { Content = "Info-bulle", PlacementTarget = button };
         button.ToolTip = tip; tip.IsOpen = true;
         Flush();
-        // liste de langue
-        var combo = win.MainToolBar.Items.OfType<ComboBox>().Single();
-        combo.IsDropDownOpen = true;
+        // paramètres (apparence, raccourcis, langue) puis « Plus » de la rangée des domaines
+        ((MenuItem)win.TopBar.SettingsMenu.Items[0]).IsSubmenuOpen = true;
         Flush();
-        // débordement de la barre de dessin (fenêtre étroite)
-        win.Width = 600;
+        vm.ActiveDomain = "project";
         Flush();
-        win.DrawToolBar.UpdateLayout();
-        if (win.DrawToolBar.HasOverflowItems) { win.DrawToolBar.IsOverflowOpen = true; Flush(); }
-        win.Width = 1366;
+        win.TopBar.More.IsSubmenuOpen = true;
         Flush();
         // panneaux AvalonDock : flottant (Calques) et masqué automatiquement (Historique)
         win.LayersPane.IsActive = true;
@@ -354,9 +350,14 @@ public class ThemeHotSwitchTests
             ChromeResources.Apply(AppearanceComposer.Tokens(scaled, ThemeMode.Light));
             Flush();
             win.UpdateLayout();
-            foreach (var item in win.MainMenu.Items.OfType<MenuItem>())
+            var menus = (MenuItem)win.MainMenu.Items[0];
+            menus.IsSubmenuOpen = true;
+            Flush();
+            foreach (var item in new[] { menus }.Concat(menus.Items.OfType<MenuItem>()))
             {
-                var header = FindDescendant<ContentPresenter>(item, c => c.Name == "HeaderHost")!;
+                if (!item.IsLoaded) { item.ApplyTemplate(); item.Measure(new Size(2000, 2000)); item.Arrange(new Rect(item.DesiredSize)); item.UpdateLayout(); }   // sous-menu non affiché par Windows
+                var header = FindDescendant<ContentPresenter>(item, c => Equals(c.Content, item.Header))!;
+                header.Should().NotBeNull($"en-tête du menu {item.Header}");
                 var text = new FormattedText(MenuBuilder.PlainName((string)item.Header), System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
                     new Typeface(item.FontFamily, item.FontStyle, item.FontWeight, item.FontStretch), item.FontSize, Brushes.Black, 1.0);
                 item.FontSize.Should().BeApproximately(36, 1e-9);
@@ -487,7 +488,7 @@ public class ThemeHotSwitchTests
             // seuils sous la part mesurée sur écran (marge pour une entrée survolée par le pointeur réel) : menu 0,92 (texte, entrée ouverte) ; barre de fichiers 0,73 (liste de langue) ; dessin et statut 0,88 ; Calques 0,83
             foreach (var (name, el, bg, minimum) in new (string, FrameworkElement, RgbColor, double)[]
             {
-                ("menu", win.MainMenu, t.Surface, 0.85), ("toolbar", win.MainToolBar, t.Surface, 0.70), ("dessin", win.DrawToolBar, t.Surface, 0.85),
+                ("menu", win.MainMenu, t.Surface, 0.85), ("toolbar", win.MainToolBar, t.Surface, 0.70),
                 ("statut", win.MainStatusBar, t.Surface, 0.80), ("calques", win.LayersList, t.Field, 0.80),
             })
                 TokenShare(px, w, h, Area(el), bg).Should().BeGreaterThan(minimum, $"{name} {from}->{to}");
@@ -528,19 +529,19 @@ public class ThemeHotSwitchTests
             var win = Show(vm);
             RgbColor?[] Roles(InterfaceTokens t) => new[]
             {
-                Effective(win.MainMenu.Background), Effective(win.MainToolBar.Background), Effective(win.DrawToolBar.Background),
+                Effective(win.MainMenu.Background), Effective(win.MainToolBar.Background),
                 Effective(win.MainStatusBar.Background), Effective(win.LayersList.Background),
             };
             var before = Roles(vm.Tokens); var tf = vm.Tokens;
             SetMode(vm, to);
             var tt = vm.Tokens;
             var after = Roles(tt);
-            var expected = new[] { tt.Surface, tt.Surface, tt.Surface, tt.Surface, tt.Field };
-            var names = new[] { "menu", "barre", "dessin", "statut", "calques" };
+            var expected = new[] { tt.Surface, tt.Surface, tt.Surface, tt.Field };
+            var names = new[] { "menu", "barre", "statut", "calques" };
             for (int i = 0; i < names.Length; i++)
             {
                 after[i].Should().Be(expected[i], $"{names[i]} {from}->{to}");
-                var oldToken = new[] { tf.Surface, tf.Surface, tf.Surface, tf.Surface, tf.Field }[i];
+                var oldToken = new[] { tf.Surface, tf.Surface, tf.Surface, tf.Field }[i];
                 before[i].Should().Be(oldToken, $"{names[i]} avant {from}");
                 if (Lum(oldToken) != Lum(expected[i])) Lum(after[i]!.Value).Should().NotBe(Lum(before[i]!.Value), $"{names[i]} doit changer de luminance {from}->{to}");
             }

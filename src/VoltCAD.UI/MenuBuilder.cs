@@ -16,14 +16,13 @@ public static class MenuBuilder
 {
     private static readonly string[] MenuNames = { "Fichier", "Édition", "Affichage", "Insertion", "Composants", "Borniers/Connecteurs", "Fils/Câbles", "Automates", "Implantation", "Rapports", "Catalogue d'articles", "Vérification", "Révisions", "Outils", "Fenêtre", "Aide" };
 
-    /// <summary>Barre 1 : fichier, édition, annuler/rétablir, zoom, impression, thème (la liste de langue s'ajoute après).</summary>
+    /// <summary>Première rangée : enregistrer, annuler, rétablir, puis les accès rapides (spec 18 § 4).</summary>
     public static readonly string[] FileToolbarIds =
     {
-        "file.new", "file.open", "file.save", "file.print", "-", "edit.undo", "edit.redo", "-",
-        "view.zoom.in", "view.zoom.out", "view.zoom.fit", "-", "view.theme.toggle",
+        "file.save", "edit.undo", "edit.redo", "-", "file.open", "file.print", "view.zoom.fit",
     };
 
-    /// <summary>Barre 2 : outils de dessin et d'insertion.</summary>
+    /// <summary>Outils de dessin et d'insertion (barre repliée depuis la navigation par domaine, qui montre les mêmes commandes).</summary>
     public static readonly string[] DrawToolbarIds =
     {
         "draw.select", "symbol.insert", "draw.wire", "terminal.add", "-",
@@ -32,7 +31,7 @@ public static class MenuBuilder
 
     public static IEnumerable<string> ToolbarIds => FileToolbarIds.Concat(DrawToolbarIds).Where(i => i != "-");
 
-    /// <summary>Langues proposées par la liste de la barre 1 (code = paramètre de <c>env.language.set</c>) ; noms dans leur propre langue.</summary>
+    /// <summary>Langues proposées par le menu « Paramètres » (code = paramètre de <c>env.language.set</c>) ; noms dans leur propre langue.</summary>
     public static readonly (string Code, string Name)[] LanguageChoices = { ("fr", "Français"), ("en", "English") };
 
     /// <summary>Libellé sans marque de mnémonique (« _Fichier » → « Fichier », « __ » → « _ »).</summary>
@@ -48,7 +47,18 @@ public static class MenuBuilder
         return sb.ToString();
     }
 
+    /// <summary>Contenu de la barre de menus : l'unique bouton « Menus », dont les sous-menus sont tous les menus (<see cref="BuildMenuList"/>).</summary>
     public static IReadOnlyList<MenuItem> BuildMenus(MainViewModel vm)
+    {
+        var title = Text.Get("shell.menus");
+        var root = new MenuItem { Header = title, ToolTip = Text.Get("shell.menus.tip") };
+        AutomationProperties.SetName(root, title);
+        foreach (var menu in BuildMenuList(vm)) root.Items.Add(menu);
+        return new[] { root };
+    }
+
+    /// <summary>Un élément par menu du registre, dans l'ordre des menus.</summary>
+    public static IReadOnlyList<MenuItem> BuildMenuList(MainViewModel vm)
     {
         var reg = vm.Registry;
         var result = new List<MenuItem>();
@@ -72,12 +82,7 @@ public static class MenuBuilder
 
     public static IReadOnlyList<object> BuildToolbar(MainViewModel vm) => BuildFileToolbar(vm).Concat(BuildDrawToolbar(vm)).ToList();
 
-    public static IReadOnlyList<object> BuildFileToolbar(MainViewModel vm)
-    {
-        var result = Build(vm, FileToolbarIds);
-        if (vm.Registry.Find("env.language.set") != null) { result.Add(new Separator()); result.Add(BuildLanguageSelector(vm)); }
-        return result;
-    }
+    public static IReadOnlyList<object> BuildFileToolbar(MainViewModel vm) => Build(vm, FileToolbarIds);
 
     public static IReadOnlyList<object> BuildDrawToolbar(MainViewModel vm) => Build(vm, DrawToolbarIds);
 
@@ -153,27 +158,56 @@ public static class MenuBuilder
         return box;
     }
 
-    /// <summary>Liste de langue (commande <c>env.language.set</c>) : le choix est enregistré, appliqué au prochain démarrage.</summary>
-    public static ComboBox BuildLanguageSelector(MainViewModel vm)
+    /// <summary>Menu « Paramètres » : apparence, raccourcis, langue (le choix de langue est appliqué au prochain démarrage).</summary>
+    public static MenuItem BuildSettingsMenu(MainViewModel vm)
     {
-        var combo = new ComboBox { MinWidth = 86, ToolTip = Text.Get("mainwindowui.032") };
-        combo.SetResourceReference(FrameworkElement.StyleProperty, "VoltCombo");   // style thématisé (Themes/Controls.xaml), résolu une fois la liste dans la fenêtre
-        AutomationProperties.SetName(combo, Text.Get("mainwindowui.032"));
-        var current = Text.Current.TwoLetterISOLanguageName;   // langue appliquée (le choix enregistré ne prend effet qu'au redémarrage)
-        foreach (var (code, name) in LanguageChoices)
+        var icons = LoadIcons();
+        var title = Text.Get("shell.settings");
+        var root = new MenuItem { Header = IconOrText(icons, "shell.settings", title), ToolTip = title };
+        AutomationProperties.SetName(root, title);
+        foreach (var id in new[] { "appearance.open", "env.shortcuts.config" })
+            if (vm.Registry.Find(id) != null) root.Items.Add(MakeItem(vm, id, icons));
+        if (vm.Registry.Find("env.language.set") != null)
         {
-            var item = new ComboBoxItem { Content = name, Tag = code };
-            combo.Items.Add(item);
-            if (code == current) combo.SelectedItem = item;
+            var languageTitle = Text.Get("mainwindowui.032");
+            var language = new MenuItem { Header = languageTitle };
+            AutomationProperties.SetName(language, languageTitle);
+            var current = Text.Current.TwoLetterISOLanguageName;   // langue appliquée (le choix enregistré ne prend effet qu'au redémarrage)
+            foreach (var (code, name) in LanguageChoices)
+            {
+                var item = new MenuItem { Header = name, Command = vm.Cmd["env.language.set"], CommandParameter = code, IsChecked = code == current };
+                AutomationProperties.SetName(item, name);
+                language.Items.Add(item);
+            }
+            root.Items.Add(language);
         }
-        combo.SelectionChanged += (_, e) =>
-        {
-            if (e.AddedItems.Count == 1 && e.RemovedItems.Count == 1 && e.AddedItems[0] is ComboBoxItem { Tag: string code }) vm.Registry.Execute("env.language.set", code);
-        };
-        return combo;
+        return root;
     }
 
-    private static MenuItem MakeItem(MainViewModel vm, string id, ResourceDictionary icons)
+    /// <summary>Bouton d'une commande pour la rangée des domaines : icône si elle existe, sinon libellé ; infobulle avec raccourci.</summary>
+    internal static Button BuildCommandButton(MainViewModel vm, ResourceDictionary icons, string id)
+    {
+        var sc = vm.Registry.ShortcutOf(id);
+        var title = vm.Registry.Title(id);
+        var plain = PlainName(title).Replace("…", "");
+        var button = new Button
+        {
+            Content = icons[IconKey(id)] is Geometry g ? IconVisual(icons, id, g, typeof(ButtonBase)) : new TextBlock { Text = plain },
+            Command = vm.Cmd[id], Padding = new Thickness(4, 2, 4, 2), MinWidth = 26, MinHeight = 26, Margin = new Thickness(1),
+            VerticalAlignment = VerticalAlignment.Center, ToolTip = sc == null ? title : $"{title} ({sc})", Tag = id,
+        };
+        button.SetResourceReference(FrameworkElement.StyleProperty, ToolBar.ButtonStyleKey);
+        ToolTipService.SetShowOnDisabled(button, true);
+        AutomationProperties.SetName(button, plain);
+        if (sc != null) AutomationProperties.SetAcceleratorKey(button, sc);
+        return button;
+    }
+
+    /// <summary>Pictogramme du domaine Shell dans un hôte de menu, sinon texte.</summary>
+    private static object IconOrText(ResourceDictionary icons, string id, string text) =>
+        icons[IconKey(id)] is Geometry g ? IconVisual(icons, id, g, typeof(MenuItem)) : text;
+
+    internal static MenuItem MakeItem(MainViewModel vm, string id, ResourceDictionary icons)
     {
         var title = vm.Registry.Title(id);
         var sc = vm.Registry.ShortcutOf(id);

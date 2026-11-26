@@ -4,4 +4,39 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.tools.search" xml:space="preserve"><value>Search…</value></data>
+  <data name="nav.components" xml:space="preserve"><value>Components</value></data>
+  <data name="nav.layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="nav.plc" xml:space="preserve"><value>PLC</value></data>
+  <data name="nav.project" xml:space="preserve"><value>Project</value></data>
+  <data name="nav.reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="nav.schematic" xml:space="preserve"><value>Schematic</value></data>
+  <data name="nav.terminals" xml:space="preserve"><value>Terminals</value></data>
+  <data name="nav.verification" xml:space="preserve"><value>Checks</value></data>
+  <data name="nav.wires" xml:space="preserve"><value>Wires &amp; cables</value></data>
+  <data name="search.hint" xml:space="preserve"><value>Prefixes: &gt; commands, # sheets, @ components, : symbols. Enter: open, Esc: close.</value></data>
+  <data name="search.kind.check" xml:space="preserve"><value>Check</value></data>
+  <data name="search.kind.command" xml:space="preserve"><value>Command</value></data>
+  <data name="search.kind.component" xml:space="preserve"><value>Component</value></data>
+  <data name="search.kind.folio" xml:space="preserve"><value>Sheet</value></data>
+  <data name="search.kind.symbol" xml:space="preserve"><value>Symbol</value></data>
+  <data name="search.kind.tool" xml:space="preserve"><value>Tool</value></data>
+  <data name="search.name" xml:space="preserve"><value>Global search</value></data>
+  <data name="search.results" xml:space="preserve"><value>Search results</value></data>
+  <data name="search.unavailable" xml:space="preserve"><value>unavailable</value></data>
+  <data name="shell.domains" xml:space="preserve"><value>Domains and commands</value></data>
+  <data name="shell.menus" xml:space="preserve"><value>Menus</value></data>
+  <data name="shell.menus.tip" xml:space="preserve"><value>All menus (Alt, F10)</value></data>
+  <data name="shell.more" xml:space="preserve"><value>More</value></data>
+  <data name="shell.search.field" xml:space="preserve"><value>Search…</value></data>
+  <data name="shell.settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="shell.status.cursor" xml:space="preserve"><value>X {0}  Y {1} mm</value></data>
+  <data name="shell.status.grid.off" xml:space="preserve"><value>Grid: hidden</value></data>
+  <data name="shell.status.grid.on" xml:space="preserve"><value>Grid: shown</value></data>
+  <data name="shell.status.gridstep" xml:space="preserve"><value>Step {0}</value></data>
+  <data name="shell.status.layer" xml:space="preserve"><value>Layer: {0}</value></data>
+  <data name="shell.status.scale" xml:space="preserve"><value>Scale {0}</value></data>
+  <data name="shell.status.snap.off" xml:space="preserve"><value>Snap: off</value></data>
+  <data name="shell.status.snap.on" xml:space="preserve"><value>Snap: on</value></data>
+  <data name="shell.status.zoom" xml:space="preserve"><value>Zoom {0}</value></data>
 </root>

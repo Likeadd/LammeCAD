@@ -27,6 +27,35 @@ public class CommandRegistryTests
     }
 
     [Fact]
+    public void A_user_override_wins_over_a_default_shortcut_then_the_lowest_id()
+    {
+        var r = new CommandRegistry();
+        r.Register(new CommandDef("tools.search", "Rechercher", "Outils", "F-17", "Ctrl+K"), _ => { });
+        r.Register(new CommandDef("zz.other", "Autre", "Outils", "F-17"), _ => { });
+        r.Register(new CommandDef("b.two", "Deux", "Outils", "F-17", "Ctrl+J"), _ => { });
+        r.Register(new CommandDef("a.one", "Un", "Outils", "F-17", "Ctrl+J"), _ => { });
+        r.CommandFor("Ctrl+J").Should().Be("a.one", "défauts en conflit : ordre d'identifiant");
+        r.CommandFor("Ctrl+K").Should().Be("tools.search");
+        r.SetShortcut("zz.other", "Ctrl+K").Should().Be("tools.search");
+        r.CommandFor("Ctrl+K").Should().Be("zz.other", "la surcharge utilisateur l'emporte sur le défaut");
+    }
+
+    [Fact]
+    public void Executed_is_raised_after_a_command_ran_and_not_when_it_is_refused()
+    {
+        var r = new CommandRegistry();
+        var log = new List<string>();
+        bool allowed = false;
+        r.Register(new CommandDef("a.b", "AB", "M", "F"), _ => log.Add("run"), _ => allowed);
+        r.Executed += id => log.Add("executed " + id);
+        r.Execute("a.b");
+        log.Should().BeEmpty();
+        allowed = true;
+        r.Execute("a.b");
+        log.Should().Equal("run", "executed a.b");
+    }
+
+    [Fact]
     public void Register_find_execute_and_can_execute()
     {
         var r = new CommandRegistry();

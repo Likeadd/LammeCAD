@@ -2,13 +2,44 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:VoltCAD.UI"
-             xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
-    <!-- Menu, barres d'outils et bandeau de calcul. Le menu peut être déplacé dans la barre de titre dessinée par le cadre. -->
+             xmlns:panels="clr-namespace:VoltCAD.UI.Panels"
+             FontFamily="{DynamicResource Volt.FontFamily}" FontSize="{DynamicResource Volt.FontSize}">
+    <!-- Barre supérieure en deux rangées (marque, projet, accès rapides, recherche, paramètres, menus ; puis domaines et leurs commandes) et bandeau de calcul. -->
     <DockPanel x:Name="Stack" LastChildFill="False">
-        <Menu x:Name="MainMenu" DockPanel.Dock="Top" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
-        <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top">
-            <ToolBar x:Name="MainToolBar" Band="0" AutomationProperties.Name="{local:T mainwindowui.040}" />
-            <ToolBar x:Name="DrawToolBar" Band="1" AutomationProperties.Name="{local:T mainwindowui.041}" />
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1">
+            <Grid x:Name="Row1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" MaxWidth="340" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="Brand" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,10,0">
+                    <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}" Margin="0,0,6,0">
+                        <Path Data="{DynamicResource Icon.app}" Fill="{DynamicResource Volt.Highlight}" Width="16" Height="16" />
+                    </Viewbox>
+                    <TextBlock Text="VoltCAD" Foreground="{DynamicResource Volt.Text}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock x:Name="ProjectName" Grid.Column="1" Text="{Binding ProjectDisplayName, Mode=OneWay}" ToolTip="{Binding ProjectPathText, Mode=OneWay}"
+                           Foreground="{DynamicResource Volt.Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                <ToolBar x:Name="MainToolBar" Grid.Column="2" ToolBarTray.IsLocked="True" BorderThickness="0" VerticalAlignment="Center"
+                         AutomationProperties.Name="{local:T mainwindowui.040}" />
+                <Button x:Name="SearchButton" Grid.Column="3" Margin="8,2" VerticalAlignment="Center" HorizontalContentAlignment="Left"
+                        Background="{DynamicResource Volt.Field}" BorderBrush="{DynamicResource Volt.BorderStrong}" BorderThickness="1">
+                    <TextBlock x:Name="SearchText" Foreground="{DynamicResource Volt.TextMuted}" TextTrimming="CharacterEllipsis" />
+                </Button>
+                <Menu x:Name="SettingsMenu" Grid.Column="4" IsMainMenu="False" VerticalAlignment="Center" />
+                <Menu x:Name="MainMenu" Grid.Column="5" IsMainMenu="False" VerticalAlignment="Center" Margin="0,0,4,0" />
+            </Grid>
+        </Border>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1" Padding="4,1">
+            <panels:OverflowRow x:Name="DomainRow" AutomationProperties.Name="{local:T shell.domains}" />
+        </Border>
+        <!-- Barre des outils de dessin repliée : ses commandes sont montrées par le domaine « Schématique ». -->
+        <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top" Visibility="Collapsed">
+            <ToolBar x:Name="DrawToolBar" AutomationProperties.Name="{local:T mainwindowui.041}" />
         </ToolBarTray>
         <Border x:Name="CalcBanner" DockPanel.Dock="Top" Background="{DynamicResource Volt.WarningBg}" BorderBrush="{DynamicResource Volt.WarningText}" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding CalcBannerVisibility}">
             <TextBlock Text="{Binding CalcBannerText}" Foreground="{DynamicResource Volt.WarningText}" FontWeight="SemiBold" TextWrapping="Wrap" />

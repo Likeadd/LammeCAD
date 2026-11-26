@@ -94,23 +94,6 @@ public class MainLayoutTests
     }
 
     [Fact]
-    public void Language_list_of_the_first_toolbar_runs_env_language_set()
-    {
-        using var rig = new Rig();
-        var vm = rig.Vm();
-        OnSta(() =>
-        {
-            var combo = MenuBuilder.BuildFileToolbar(vm).OfType<ComboBox>().Single();
-            combo.Items.Count.Should().Be(2);
-            combo.SelectedItem.Should().NotBeNull();
-            var other = combo.Items.Cast<ComboBoxItem>().First(i => !ReferenceEquals(i, combo.SelectedItem));
-            combo.SelectedItem = other;
-            return 0;
-        });
-        vm.UiPrefs.Language.Should().NotBeNullOrEmpty();
-    }
-
-    [Fact]
     public void History_lists_undo_steps_and_double_click_goes_back_to_a_step()
     {
         using var rig = new Rig();
@@ -184,21 +167,21 @@ public class MainLayoutTests
     }
 
     [Fact]
-    public void Explorer_tabs_sit_on_the_left_and_two_toolbars_are_present()
+    public void Explorer_tabs_sit_on_the_left_and_the_top_bar_shows_the_quick_actions()
     {
         using var rig = new Rig();
         var vm = rig.Vm();
-        var (placement, bands, files, draws) = OnSta(() =>
+        var (placement, quick, trayVisible, domains) = OnSta(() =>
         {
             var win = Show(vm, 1366, 768);
-            var r = (win.ExplorerTabs.TabStripPlacement, win.ToolTray.ToolBars.Count, win.MainToolBar.Items.Count, win.DrawToolBar.Items.Count);
+            var r = (win.ExplorerTabs.TabStripPlacement, win.MainToolBar.Items.OfType<Button>().Count(), win.ToolTray.IsVisible, win.TopBar.DomainButtons.Count);
             win.Close();
             return r;
         });
         placement.Should().Be(Dock.Left);
-        bands.Should().Be(2);
-        files.Should().BeGreaterThan(8);
-        draws.Should().BeGreaterThan(8);
+        quick.Should().Be(6, "enregistrer, annuler, rétablir, ouvrir, imprimer, zoom ajusté");
+        trayVisible.Should().BeFalse();
+        domains.Should().Be(9);
     }
 
     [Fact]

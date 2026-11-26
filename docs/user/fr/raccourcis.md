@@ -61,6 +61,7 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Palette de commandes… | `tools.command-palette` | `Ctrl+Shift+P` |
+| Rechercher… | `tools.search` | `Ctrl+K` |
 
 ## Édition
 

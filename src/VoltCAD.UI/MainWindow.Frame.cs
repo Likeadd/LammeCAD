@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Shell;
 using VoltCAD.Application.Appearance;
 using VoltCAD.Application.Localization;
@@ -10,19 +11,16 @@ namespace VoltCAD.UI;
 
 /// <summary>
 /// Cadre de la fenêtre principale (ADR-0020, spec 17 § L6-e). Deux cadres : <b>natif</b> (défaut, seul vérifié à l'écran) et <b>personnalisé</b> (opt-in :
-/// <see cref="WindowChrome"/> + barre de titre dessinée contenant l'icône, le menu, le titre du projet avec son état modifié et les boutons Réduire / Agrandir-Restaurer / Fermer).
+/// <see cref="WindowChrome"/> + barre de titre dessinée contenant l'icône, le titre du projet avec son état modifié et les boutons Réduire / Agrandir-Restaurer / Fermer).
 /// Le cadre natif est obligatoire sous contraste élevé (choisi ou Windows). Glisser, double clic, Aero Snap, redimensionnement par les bords, menu système (clic droit, Alt+Espace)
-/// restent ceux de Windows : la barre de titre n'est que la zone de légende de <see cref="WindowChrome"/>, hors éléments <c>IsHitTestVisibleInChrome</c> (menu, boutons).
+/// restent ceux de Windows : la barre de titre n'est que la zone de légende de <see cref="WindowChrome"/>, hors éléments <c>IsHitTestVisibleInChrome</c> (boutons). Les menus sont le bouton « Menus » de la barre supérieure
+/// (spec 18 § 4), ouvert au clavier par Alt seul ou F10.
 /// </summary>
 public partial class MainWindow
 {
-    private bool _customFrame, _closed;
-    private double _menuNaturalWidth;
+    private bool _customFrame, _closed, _altAlone;
 
-    /// <summary>Place réservée dans la barre de titre hors menu : icône (34), zone de glisser minimale (140) et trois boutons (3 × 46).</summary>
-    private const double TitleBarReserved = 34 + 140 + 3 * 46;
-
-    /// <summary>Cadre personnalisé actif (<see cref="WindowChrome"/> posé, barre de titre visible, menu dans la barre).</summary>
+    /// <summary>Cadre personnalisé actif (<see cref="WindowChrome"/> posé, barre de titre visible).</summary>
     internal bool CustomFrameActive => _customFrame;
 
     /// <summary>Décision pure : cadre personnalisé voulu par les jetons (réglage, jamais en contraste élevé choisi) et Windows hors contraste élevé.</summary>
@@ -53,7 +51,10 @@ public partial class MainWindow
         MinimizeButton.ToolTip = Text.Get("appearance.title.minimize");
         CloseButton.ToolTip = Text.Get("appearance.title.close");
         StateChanged += (_, _) => UpdateFrameState();
-        TitleBar.SizeChanged += (_, _) => PlaceMenu();
+        PreviewKeyDown += (_, e) => MenuKeyDown(e);
+        PreviewKeyUp += (_, e) => MenuKeyUp(e);
+        PreviewMouseDown += (_, _) => _altAlone = false;
+        Deactivated += (_, _) => _altAlone = false;
         Closed += (_, _) => _closed = true;
         SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
         UpdateFrameState();
@@ -92,16 +93,10 @@ public partial class MainWindow
         else if (_customFrame)
         {
             WindowChrome.SetWindowChrome(this, null);
-            if (TitleMenuHost.Content == MainMenu)
-            {
-                TitleMenuHost.Content = null;
-                TopBar.RestoreMenu();
-            }
             TitleBar.Visibility = Visibility.Collapsed;
             _customFrame = false;
         }
         UpdateFrameState();
-        Dispatcher.BeginInvoke(PlaceMenu, System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private double Dpi => System.Windows.Media.VisualTreeHelper.GetDpi(this).PixelsPerDip;
@@ -112,28 +107,27 @@ public partial class MainWindow
         UpdateFrameState();
     }
 
-    /// <summary>
-    /// Menu intégré à la barre de titre seulement s'il tient avec l'icône, une zone de glisser minimale et les trois boutons ; sinon il reste sous la barre de titre
-    /// (où il revient à la ligne, comme dans le cadre natif) : boutons et zone de glisser toujours visibles (revue L6-d/e, B1).
-    /// </summary>
-    private void PlaceMenu()
+    // ---------- touches de menu ----------
+
+    /// <summary>F10 sans modificateur ouvre les menus (un raccourci du registre sur F10 a déjà marqué l'événement et l'emporte).</summary>
+    internal static bool IsMenuKey(Key key, Key systemKey, ModifierKeys modifiers) => key == Key.System && systemKey == Key.F10 && modifiers == ModifierKeys.None;
+
+    private void MenuKeyDown(KeyEventArgs e)
     {
-        if (!_customFrame || _closed) return;
-        double natural = MainMenu.Items.OfType<UIElement>().Sum(i => i.DesiredSize.Width);
-        if (natural > 0) _menuNaturalWidth = natural + 12;
-        if (_menuNaturalWidth <= 0 || TitleBar.ActualWidth <= 0) return;
-        bool inBar = TitleMenuHost.Content == MainMenu;
-        bool fits = _menuNaturalWidth + TitleBarReserved <= TitleBar.ActualWidth;
-        if (fits && !inBar)
-        {
-            (MainMenu.Parent as Panel)?.Children.Remove(MainMenu);
-            TitleMenuHost.Content = MainMenu;
-        }
-        else if (!fits && inBar)
-        {
-            TitleMenuHost.Content = null;
-            TopBar.RestoreMenu();
-        }
+        // Alt seul : aucune autre touche entre l'appui et le relâchement (Alt+Espace, Alt+Entrée), ni Ctrl (AltGr)
+        _altAlone = e.Key == Key.System && e.SystemKey is Key.LeftAlt or Key.RightAlt && Keyboard.Modifiers == ModifierKeys.Alt;
+        if (!IsMenuKey(e.Key, e.SystemKey, Keyboard.Modifiers)) return;
+        TopBar.OpenMenus();
+        e.Handled = true;
+    }
+
+    private void MenuKeyUp(KeyEventArgs e)
+    {
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (!_altAlone || key is not (Key.LeftAlt or Key.RightAlt)) return;
+        _altAlone = false;
+        TopBar.OpenMenus();
+        e.Handled = true;
     }
 
     private void UpdateFrameState()

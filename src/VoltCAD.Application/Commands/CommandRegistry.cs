@@ -23,6 +23,9 @@ public sealed class CommandRegistry
 
     public event EventHandler? Changed;
 
+    /// <summary>Après l'exécution d'une commande (identifiant) : rafraîchissement des états de vue non notifiés (barre d'état).</summary>
+    public event Action<string>? Executed;
+
     public IReadOnlyList<CommandDef> All => _cmds.Values.Select(e => e.Def).OrderBy(d => d.Menu, StringComparer.Ordinal).ThenBy(d => d.Title, StringComparer.CurrentCulture).ToList();
 
     public void Register(CommandDef def, Action<object?> run, Func<object?, bool>? canExecute = null)
@@ -51,6 +54,7 @@ public sealed class CommandRegistry
     {
         if (!_cmds.TryGetValue(id, out var e) || !(e.Can?.Invoke(parameter) ?? true)) return false;
         e.Run(parameter);
+        Executed?.Invoke(id);
         return true;
     }
 
@@ -72,11 +76,15 @@ public sealed class CommandRegistry
 
     public void ResetShortcuts() { _overrides.Clear(); Changed?.Invoke(this, EventArgs.Empty); }
 
-    /// <summary>Commande liée à un raccourci (comparaison insensible à la casse et à l'ordre des modificateurs).</summary>
+    /// <summary>
+    /// Commande liée à un raccourci (comparaison insensible à la casse et à l'ordre des modificateurs) : une surcharge de l'utilisateur l'emporte
+    /// sur un raccourci par défaut ; à égalité, ordre des identifiants.
+    /// </summary>
     public string? CommandFor(string shortcut)
     {
         var n = Normalize(shortcut);
-        return n == null ? null : _cmds.Keys.FirstOrDefault(k => Normalize(ShortcutOf(k)) == n);
+        return n == null ? null : _cmds.Keys.Where(k => Normalize(ShortcutOf(k)) == n)
+            .OrderBy(k => _overrides.ContainsKey(k) ? 0 : 1).ThenBy(k => k, StringComparer.Ordinal).FirstOrDefault();
     }
 
     public static string? Normalize(string? s)
