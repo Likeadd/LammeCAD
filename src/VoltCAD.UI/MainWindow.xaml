@@ -18,17 +18,15 @@
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <Viewbox Width="16" Height="16" Margin="10,0,8,0" IsHitTestVisible="False">
                     <Path Data="{DynamicResource Icon.app}" Fill="{DynamicResource Volt.Highlight}" Width="16" Height="16" />
                 </Viewbox>
-                <ContentControl x:Name="TitleMenuHost" Grid.Column="1" VerticalAlignment="Center" Focusable="False" IsTabStop="False" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
-                <TextBlock x:Name="TitleText" Grid.Column="2" Style="{StaticResource Volt.TitleText}" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                <TextBlock x:Name="TitleText" Grid.Column="1" Style="{StaticResource Volt.TitleText}" Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
                            HorizontalAlignment="Center" Margin="12,0" IsHitTestVisible="False" />
-                <StackPanel Grid.Column="3" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <StackPanel Grid.Column="2" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button x:Name="MinimizeButton" Style="{StaticResource Volt.CaptionButton}" Click="Minimize_Click">
                         <Path Data="{DynamicResource Icon.window.minimize}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.2" Width="16" Height="16" SnapsToDevicePixels="True" />
                     </Button>
@@ -44,7 +42,7 @@
         <panels:TopBarPanel x:Name="TopBar" DockPanel.Dock="Top" />
         <panels:StatusPanel x:Name="Status" DockPanel.Dock="Bottom" />
 
-        <ad:DockingManager x:Name="Dock" Theme="{x:Static local:VoltDockTheme.Instance}" DocumentsSource="{Binding Folios}" ActiveContentChanged="Dock_ActiveContentChanged">
+        <ad:DockingManager x:Name="Dock" Theme="{x:Static local:VoltDockTheme.Instance}" DocumentsSource="{Binding OpenFolios}" ActiveContentChanged="Dock_ActiveContentChanged" DocumentClosed="Dock_DocumentClosed">
             <ad:DockingManager.LayoutItemTemplateSelector>
                 <local:DockTemplateSelector>
                     <local:DockTemplateSelector.FolioTemplate>
@@ -55,7 +53,8 @@
             <ad:DockingManager.LayoutItemContainerStyle>
                 <Style TargetType="{x:Type ad:LayoutItem}">
                     <Setter Property="Title" Value="{Binding Model.Title}" />
-                    <Setter Property="CanClose" Value="False" />
+                    <!-- seuls les folios ont CanCloseTab : les panneaux restent non fermables -->
+                    <Setter Property="CanClose" Value="{Binding Model.CanCloseTab, FallbackValue=False}" />
                 </Style>
             </ad:DockingManager.LayoutItemContainerStyle>
             <ad:LayoutRoot>

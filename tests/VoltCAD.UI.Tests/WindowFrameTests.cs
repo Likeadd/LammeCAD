@@ -42,7 +42,6 @@ public class WindowFrameTests
             WindowChrome.GetWindowChrome(win).Should().BeNull();
             win.TitleBar.Visibility.Should().Be(Visibility.Collapsed);
             win.MainMenu.Parent.Should().BeSameAs(win.TopBar.Row1);
-            win.TitleMenuHost.Content.Should().BeNull();
             win.FrameRoot.Margin.Should().Be(new Thickness(0));
             win.FrameRoot.BorderThickness.Should().Be(new Thickness(0));
             win.Close();
@@ -248,7 +247,6 @@ public class WindowFrameTests
                 win.Width = width;
                 ThemeHotSwitchTests.Flush();
                 win.MainMenu.Parent.Should().BeSameAs(win.TopBar.Row1);
-                win.TitleMenuHost.Content.Should().BeNull();
                 var r = win.MainMenu.TransformToAncestor(win).TransformBounds(new Rect(0, 0, win.MainMenu.ActualWidth, win.MainMenu.ActualHeight));
                 r.Right.Should().BeLessOrEqualTo(win.ActualWidth);
             }

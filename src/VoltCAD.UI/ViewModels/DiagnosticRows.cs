@@ -42,10 +42,10 @@ public sealed record TagIssueRow(TagIssueKind Kind, string KindText, string Subj
     }
 }
 
-/// <summary>Ligne du tableau « Raccordement » (liste de bornier, de câble ou de composant).</summary>
-public sealed record ConnectionTableRow(string Kind, string List, int Level, string Side, string From, string To, string Wire, string Potential, string Cable, string Core, string Color, string Section)
+/// <summary>Ligne du tableau « Raccordement » (liste de bornier, de câble ou de composant) ; <c>Item</c> = borne, âme ou symbole d'origine.</summary>
+public sealed record ConnectionTableRow(string Kind, string List, int Level, string Side, string From, string To, string Wire, string Potential, string Cable, string Core, string Color, string Section, EntityId Item)
 {
     public static ConnectionTableRow Of(string kind, string list, ConnectionRow r) =>
         new(kind, list, r.Level, r.Side, r.From, r.To, r.WireNumber, r.Potential, r.Cable, r.Core, r.Color,
-            r.Section > 0 ? r.Section.ToString("0.###", CultureInfo.GetCultureInfo("fr-FR")) : "");
+            r.Section > 0 ? r.Section.ToString("0.###", CultureInfo.GetCultureInfo("fr-FR")) : "", r.Item);
 }

@@ -1,7 +1,12 @@
 <UserControl x:Class="VoltCAD.UI.Panels.FolioHost"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:VoltCAD.UI">
-    <!-- Hôte du canevas d'un folio : le contenu d'un onglet de document. Le DataContext (le FolioViewModel) est hérité du modèle AvalonDock. -->
-    <local:FolioCanvas x:Name="Canvas" />
+             xmlns:local="clr-namespace:VoltCAD.UI"
+             xmlns:panels="clr-namespace:VoltCAD.UI.Panels">
+    <!-- Hôte d'un onglet de document : le canevas du folio et, superposée, la barre contextuelle (elle ne change jamais la taille du canevas).
+         Le DataContext (le FolioViewModel) est hérité du modèle AvalonDock. -->
+    <Grid>
+        <local:FolioCanvas x:Name="Canvas" />
+        <panels:ContextToolbar x:Name="Toolbar" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="28,28,8,0" />
+    </Grid>
 </UserControl>

@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using VoltCAD.Application.Localization;
 using System.Windows.Input;
 using SkiaSharp.Views.Desktop;
+using VoltCAD.Application.Commands;
 using SkiaSharp.Views.WPF;
 using VoltCAD.UI.ViewModels;
 
@@ -21,6 +22,7 @@ public sealed class FolioCanvas : SKElement
     {
         Focusable = true;
         ClipToBounds = true;
+        AllowDrop = true;
         Cursor = Cursors.Cross;
         DataContextChanged += (_, e) => Bind(e.NewValue as FolioViewModel);
         Loaded += (_, _) => Bind(DataContext as FolioViewModel);
@@ -47,12 +49,47 @@ public sealed class FolioCanvas : SKElement
 
     internal static string AutomationName(string folioName, int selected) => Text.Format("a11y.canvas", folioName, selected);
 
+    // ---------- glisser-déposer d'un symbole (spec 18 § 7) ----------
+
+    /// <summary>Survol d'un glisser : nul si les données ne sont pas un symbole (le dépôt reste à la fenêtre), sinon l'effet accepté.</summary>
+    internal DragDropEffects? SymbolOver(IDataObject data, System.Windows.Point position, ModifierKeys modifiers)
+    {
+        if (!data.GetDataPresent(DragFormats.SymbolKey)) return null;
+        if (_vm == null) return DragDropEffects.None;
+        if (!_vm.IsDraggingSymbol && !_vm.BeginSymbolDrag(data.GetData(DragFormats.SymbolKey) as string)) return DragDropEffects.None;
+        _vm.DragSymbol(_vm.Camera.ViewToWorld(position.X * _scale, position.Y * _scale), modifiers);
+        return DragDropEffects.Copy;
+    }
+
+    internal void SymbolLeave() => _vm?.CancelSymbolDrag();
+
+    private void HandleDrag(DragEventArgs e)
+    {
+        if (SymbolOver(e.Data, e.GetPosition(this), Keyboard.Modifiers) is not { } effects) return;
+        e.Effects = effects;
+        e.Handled = true;
+    }
+
+    protected override void OnDragEnter(DragEventArgs e) { base.OnDragEnter(e); HandleDrag(e); }
+    protected override void OnDragOver(DragEventArgs e) { base.OnDragOver(e); HandleDrag(e); }
+    protected override void OnDragLeave(DragEventArgs e) { base.OnDragLeave(e); SymbolLeave(); }
+
+    protected override void OnDrop(DragEventArgs e)
+    {
+        base.OnDrop(e);
+        HandleDrag(e);
+        if (!e.Handled || e.Effects == DragDropEffects.None || _vm == null) return;
+        var p = e.GetPosition(this);
+        _vm.Owner.ActiveFolio = _vm;
+        if (_vm.DropSymbol(_vm.Camera.ViewToWorld(p.X * _scale, p.Y * _scale), Keyboard.Modifiers)) Focus();
+    }
+
     protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)
     {
         base.OnPaintSurface(e);
         if (_vm == null) { e.Surface.Canvas.Clear(SkiaSharp.SKColors.Gray); return; }
         _scale = ActualWidth > 0 ? e.Info.Width / ActualWidth : 1;
-        _vm.Render(e.Surface.Canvas, e.Info.Width, e.Info.Height);
+        _vm.Render(e.Surface.Canvas, e.Info.Width, e.Info.Height, _vm.Owner.CanvasTheme(_vm.Owner.Options.Theme));
     }
 
     private (double X, double Y) Px(MouseEventArgs e)

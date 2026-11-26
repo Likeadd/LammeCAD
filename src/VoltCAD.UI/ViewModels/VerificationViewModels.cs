@@ -48,6 +48,9 @@ public sealed class VerificationPanelViewModel : ObservableObject
 
     public string Summary { get => _summary; private set => SetProperty(ref _summary, value); }
 
+    /// <summary>Nombre de constats du dernier rapport, hors filtre texte (pastille de l'onglet).</summary>
+    public int Total => _all.Count;
+
     /// <summary>Avertissements requis par les constats présents (calculs et implantation indicatifs), un par ligne.</summary>
     public string Banner { get => _banner; private set { if (SetProperty(ref _banner, value)) OnPropertyChanged(nameof(HasBanner)); } }
     public bool HasBanner => _banner.Length > 0;
@@ -73,6 +76,7 @@ public sealed class VerificationPanelViewModel : ObservableObject
             Banner = "";
             SkippedText = "";
             IsStale = true;
+            OnPropertyChanged(nameof(Total));
             ApplyFilter();
             return;
         }
@@ -85,6 +89,7 @@ public sealed class VerificationPanelViewModel : ObservableObject
             : Text.Get("verificationvms.001") + string.Join(" ; ", report.Skipped.GroupBy(x => x.Reason).OrderBy(g => g.Key, StringComparer.Ordinal)
                 .Select(g => $"{g.Key} ({string.Join(", ", g.Select(x => x.RuleId))})"));
         IsStale = svc.IsStale;
+        OnPropertyChanged(nameof(Total));
         ApplyFilter();
     }
 

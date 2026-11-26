@@ -1,8 +1,8 @@
 using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
-using VoltCAD.Application.Localization;
 using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI.Panels;
@@ -15,10 +15,18 @@ public partial class DiagnosticsPanel : UserControl
     public DiagnosticsPanel()
     {
         InitializeComponent();
+        foreach (var list in Lists)
+        {
+            // clic ou Entrée sur une ligne : navigation vers l'objet
+            list.PreviewMouseUp += Row_MouseUp;
+            list.PreviewKeyDown += Row_KeyDown;
+        }
         DataContextChanged += (_, e) => Bind(e.NewValue as MainViewModel);
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
+
+    private ListView[] Lists => new[] { IssuesList, TagIssuesList, ElectricalIssuesList, ConnectionList, FindingsList };
 
     private void Bind(MainViewModel? vm)
     {
@@ -37,23 +45,21 @@ public partial class DiagnosticsPanel : UserControl
         };
     }
 
-    private void IssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
+    private static ListViewItem? RowOf(ListView list, object source) =>
+        source is DependencyObject d ? ItemsControl.ContainerFromElement(list, d) as ListViewItem : null;
+
+    /// <summary>Vrai si l'élément appartient à une ligne d'une liste de diagnostic (Entrée y navigue, la fenêtre ne l'intercepte pas).</summary>
+    internal bool IsRowSource(object source) => Lists.Any(l => RowOf(l, source) != null);
+
+    private void Row_MouseUp(object sender, MouseButtonEventArgs e)
     {
-        if (Vm is { } vm && IssuesList.SelectedItem is IssueRow row && !vm.NavigateTo(row)) vm.Log(Text.Get("mainwindowxaml.005"));
+        if (e.ChangedButton == MouseButton.Left && RowOf((ListView)sender, e.OriginalSource) is { } item) Vm?.NavigateToDiagnostic(item.Content);
     }
 
-    private void FindingsList_DoubleClick(object sender, MouseButtonEventArgs e)
+    private void Row_KeyDown(object sender, KeyEventArgs e)
     {
-        if (Vm is { } vm && FindingsList.SelectedItem is FindingRow row && !vm.NavigateToFinding(row)) vm.Log(Text.Get("mainwindowxaml.004"));
-    }
-
-    private void TagIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (Vm is { } vm && TagIssuesList.SelectedItem is TagIssueRow row && !vm.NavigateTo(row)) vm.Log(Text.Get("mainwindowxaml.003"));
-    }
-
-    private void ElectricalIssuesList_DoubleClick(object sender, MouseButtonEventArgs e)
-    {
-        if (Vm is { } vm && ElectricalIssuesList.SelectedItem is ElectricalIssueRow row && !vm.NavigateTo(row)) vm.Log(Text.Get("mainwindowxaml.002"));
+        if (e.Key != Key.Enter || RowOf((ListView)sender, e.OriginalSource) is not { } item) return;
+        Vm?.NavigateToDiagnostic(item.Content);
+        e.Handled = true;
     }
 }

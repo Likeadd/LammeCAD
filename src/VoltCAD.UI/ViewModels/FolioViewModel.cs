@@ -52,6 +52,15 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     public Selection Selection { get; }
     public ToolContext Context { get; }
     public Tool Tool { get; private set; }
+    public MainViewModel Owner => _owner;
+
+    /// <summary>Changement d'outil courant (barre contextuelle).</summary>
+    public event Action? ToolChanged;
+
+    /// <summary>Le dernier onglet ouvert n'est pas fermable.</summary>
+    public bool CanCloseTab => _owner.OpenFolios.Count > 1;
+
+    internal void RaiseCanCloseTab() => OnPropertyChanged(nameof(CanCloseTab));
     public double ViewWidth { get; private set; }
     public double ViewHeight { get; private set; }
 
@@ -101,7 +110,47 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Tool = tool;
         ToolName = tool.Name;
         SnapText = Text.Get("folioviewmodel.003");
+        ToolChanged?.Invoke();
         RaiseRedraw();
+    }
+
+    // ---------- glisser-déposer d'un symbole ----------
+
+    private Tool? _dragTool;
+
+    /// <summary>Entrée d'un glisser sur le canevas : outil d'insertion existant. Faux : clé inconnue ou document en cours d'écriture.</summary>
+    public bool BeginSymbolDrag(string? key)
+    {
+        if (key == null || _owner.Catalog.Find(key) == null || _owner.Doc.InTransaction) return false;
+        SetTool(new InsertSymbolTool(Context, key));
+        _dragTool = Tool;
+        return true;
+    }
+
+    public bool IsDraggingSymbol => _dragTool != null && ReferenceEquals(Tool, _dragTool);
+
+    /// <summary>Survol : même accrochage que l'outil d'insertion.</summary>
+    public void DragSymbol(Point2 w, ModifierKeys m)
+    {
+        if (IsDraggingSymbol) PointerMove(w, m);
+    }
+
+    /// <summary>Dépôt : un clic de l'outil (une seule étape d'annulation), puis retour à la sélection.</summary>
+    public bool DropSymbol(Point2 w, ModifierKeys m)
+    {
+        if (!IsDraggingSymbol) return false;
+        PointerDown(w, m);
+        PointerUp(w, m);
+        CancelSymbolDrag();
+        return true;
+    }
+
+    /// <summary>Sortie du canevas : outil du glisser annulé.</summary>
+    public void CancelSymbolDrag()
+    {
+        bool dragging = IsDraggingSymbol;
+        _dragTool = null;
+        if (dragging) _owner.ReturnToSelect(this);
     }
 
     /// <summary>Échap / clic droit : annule l'action en cours puis revient à l'outil de sélection.</summary>
@@ -203,12 +252,21 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         _needsFit = false;
     }
 
-    public void Render(SKCanvas canvas, int w, int h)
+    /// <remarks><c>display</c> : palette d'affichage à l'écran (fond autour du papier) ; nulle : palette de folio telle quelle (images, exports).</remarks>
+    public void Render(SKCanvas canvas, int w, int h, Theme? display = null)
     {
         ViewWidth = w; ViewHeight = h;
         if (_focus != null && w > 0 && h > 0) ApplyFocus();
         if (_needsFit && w > 0 && h > 0) { _needsFit = false; ZoomExtents(); }
         var opt = _owner.Options;
+        var palette = opt.Theme;
+        opt.Theme = display ?? palette;   // palette rétablie après le dessin
+        try { Paint(canvas, w, h, opt); }
+        finally { opt.Theme = palette; }
+    }
+
+    private void Paint(SKCanvas canvas, int w, int h, RenderOptions opt)
+    {
         LastFrameWasPreview = false;
         if (w <= 0 || h <= 0) { _renderer.Render(canvas, w, h, FolioId, Camera, opt, Selection, Tool); return; }   // vue vide : pas de règles
         if (_zoomPreview && _content != null && RasterCache.PreviewTransform(FolioId, w, h, Camera, opt) is { } m)

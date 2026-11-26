@@ -61,9 +61,7 @@ public partial class MainWindow : Window
 
     // contrôles des panneaux lus par les tests (chemin d'accès stable malgré le découpage en panneaux, spec 18 § 2)
     internal Menu MainMenu => TopBar.MainMenu;
-    internal ToolBarTray ToolTray => TopBar.ToolTray;
     internal ToolBar MainToolBar => TopBar.MainToolBar;
-    internal ToolBar DrawToolBar => TopBar.DrawToolBar;
     internal Border CalcBanner => TopBar.CalcBanner;
     internal StatusBar MainStatusBar => Status.MainStatusBar;
     internal TextBlock StatusPath => Status.StatusPath;
@@ -108,7 +106,7 @@ public partial class MainWindow : Window
             view.LiveSortingProperties.Add(nameof(FolioViewModel.Number));
         }
 
-        foreach (var tb in new[] { TopBar.MainToolBar, TopBar.DrawToolBar }) tb.Loaded += (s, _) => HideEmptyOverflow((ToolBar)s);
+        TopBar.MainToolBar.Loaded += (s, _) => HideEmptyOverflow((ToolBar)s);
         vm.MenusChanged += BuildMenus;
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;
@@ -183,12 +181,12 @@ public partial class MainWindow : Window
         serializer.Deserialize(sr);
     }
 
-    /// <summary>Garantit un onglet par folio après un changement de disposition.</summary>
+    /// <summary>Garantit un document par onglet ouvert après un changement de disposition (un onglet fermé n'est pas rouvert).</summary>
     private void ReattachFolios()
     {
         var layout = Dock.Layout;
         var present = layout.Descendents().OfType<LayoutDocument>().Select(d => d.Content).ToHashSet();
-        var missing = _vm.Folios.Where(f => !present.Contains(f)).ToList();
+        var missing = _vm.OpenFolios.Where(f => !present.Contains(f)).ToList();
         if (missing.Count == 0) return;
         var pane = layout.Descendents().OfType<LayoutDocumentPane>().FirstOrDefault();
         if (pane == null)
@@ -208,8 +206,6 @@ public partial class MainWindow : Window
         foreach (var m in MenuBuilder.BuildMenus(_vm)) MainMenu.Items.Add(m);
         MainToolBar.Items.Clear();
         foreach (var t in MenuBuilder.BuildFileToolbar(_vm)) MainToolBar.Items.Add(t);
-        DrawToolBar.Items.Clear();
-        foreach (var t in MenuBuilder.BuildDrawToolbar(_vm)) DrawToolBar.Items.Add(t);
     }
 
     // ---------- thème ----------
@@ -259,7 +255,13 @@ public partial class MainWindow : Window
 
     private void Dock_ActiveContentChanged(object? sender, EventArgs e)
     {
-        if (Dock.ActiveContent is FolioViewModel f) _vm.ActiveFolio = f;
+        // un document en cours de fermeture peut encore être annoncé actif : seul un onglet ouvert est activé
+        if (Dock.ActiveContent is FolioViewModel f && _vm.OpenFolios.Contains(f)) _vm.ActiveFolio = f;
+    }
+
+    private void Dock_DocumentClosed(object? sender, AvalonDock.DocumentClosedEventArgs e)
+    {
+        if (e.Document.Content is FolioViewModel f) _vm.CloseFolioTab(f);
     }
 
     private void Window_Drop(object sender, DragEventArgs e)
@@ -273,6 +275,7 @@ public partial class MainWindow : Window
     {
         var g = Gestures.From(e);
         if (g == null) return;
+        if (g is "Enter" or "Return" && Diagnostics.IsRowSource(e.OriginalSource)) return;   // Entrée sur une ligne du diagnostic : navigation, pas touche d'outil
         bool typing = Keyboard.FocusedElement is TextBox;
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         if (typing && !(ctrl && g.Split('+')[^1] is not ("A" or "C" or "V" or "X" or "Y" or "Z"))) return;

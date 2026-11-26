@@ -4,4 +4,16 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ctx.name" xml:space="preserve"><value>Canvas context toolbar</value></data>
+  <data name="ctx.more" xml:space="preserve"><value>More</value></data>
+  <data name="ctx.snap.grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="ctx.snap.grid.tip" xml:space="preserve"><value>Snap to grid</value></data>
+  <data name="ctx.snap.objects" xml:space="preserve"><value>Objects</value></data>
+  <data name="ctx.snap.objects.tip" xml:space="preserve"><value>Snap to objects</value></data>
+  <data name="diag.tab.issues" xml:space="preserve"><value>Issues</value></data>
+  <data name="diag.tab.tags" xml:space="preserve"><value>Tagging</value></data>
+  <data name="diag.tab.wiring" xml:space="preserve"><value>Wiring</value></data>
+  <data name="diag.tab.connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="diag.tip.navigate" xml:space="preserve"><value>Click or Enter: go to the object</value></data>
+  <data name="diag.connection.missing" xml:space="preserve"><value>The object of this row no longer exists or is not drawn.</value></data>
 </root>

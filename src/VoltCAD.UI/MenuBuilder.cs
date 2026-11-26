@@ -22,7 +22,7 @@ public static class MenuBuilder
         "file.save", "edit.undo", "edit.redo", "-", "file.open", "file.print", "view.zoom.fit",
     };
 
-    /// <summary>Outils de dessin et d'insertion (barre repliée depuis la navigation par domaine, qui montre les mêmes commandes).</summary>
+    /// <summary>Outils de dessin et d'insertion (montrés par le domaine « Schématique » ; liste conservée pour le contrôle du jeu d'icônes).</summary>
     public static readonly string[] DrawToolbarIds =
     {
         "draw.select", "symbol.insert", "draw.wire", "terminal.add", "-",

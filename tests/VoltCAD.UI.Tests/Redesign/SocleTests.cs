@@ -67,7 +67,7 @@ public class SocleTests
                 var ids = win.Dock.Layout.Descendents().OfType<AvalonDock.Layout.LayoutAnchorable>().Select(a => a.ContentId).OrderBy(x => x).ToArray();
                 var contexts = new FrameworkElement[] { win.Explorer, win.Library, win.Inspector, win.History, win.Layers, win.PreviewHost, win.Diagnostics, win.TopBar, win.Status }
                     .All(p => ReferenceEquals(p.DataContext, vm));
-                var reach = win.MainMenu != null && win.MainToolBar != null && win.DrawToolBar != null && win.MainStatusBar != null && win.LayersList != null && win.FolioList != null
+                var reach = win.MainMenu != null && win.MainToolBar != null && win.MainStatusBar != null && win.LayersList != null && win.FolioList != null
                     && win.ResultsTabs.Items.Count == 6 && win.LibSearch != null && win.Preview != null && win.PropsList != null;
                 return (ids, contexts, reach);
             }

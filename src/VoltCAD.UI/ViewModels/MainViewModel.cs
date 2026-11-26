@@ -218,6 +218,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (_active != null) _active.Selection.Changed -= OnSelectionChanged;
             _active = value;
             if (_active != null) _active.Selection.Changed += OnSelectionChanged;
+            if (_active != null) OpenFolioTab(_active);
             OnPropertyChanged();
             OnPropertyChanged(nameof(SelectionText));
             if (Power != null) NotifyCalcBanner();
@@ -231,7 +232,13 @@ public sealed partial class MainViewModel : ObservableObject
     public IReadOnlyList<string> MenuOrder => _order;
     public bool SeparatorBefore(string id) => _sepBefore.Contains(id);
 
-    public void Log(string message) => Results.Add($"{DateTime.Now:HH:mm:ss}  {message}");
+    public const int MaxJournalLines = 2000;
+
+    public void Log(string message)
+    {
+        Results.Add($"{DateTime.Now:HH:mm:ss}  {message}");
+        while (Results.Count > MaxJournalLines) Results.RemoveAt(0);
+    }
 
     private void SaveSettings()
     {
@@ -252,9 +259,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void SetDocument(ProjectDocument doc, string? path, ProjectFileLock? lk, bool recovered, RevisionLog? revisions = null)
     {
+        ClearFolioTabs();   // avant la désactivation : le docking peut réactiver un onglet encore ouvert pendant les retraits
+        ActiveFolio = null;
         foreach (var f in Folios) f.Dispose();
         Folios.Clear();
-        ActiveFolio = null;
         if (Doc != null) Doc.Changed -= OnDocChanged;
         Index?.Dispose();
         if (Potentials != null) { Potentials.Updated -= OnPotentialsUpdated; Potentials.Dispose(); }
@@ -262,7 +270,7 @@ public sealed partial class MainViewModel : ObservableObject
         _lock?.Dispose();
         Doc = doc; _path = path; _lock = lk; _recovered = recovered;
         Index = new SceneIndex(doc, Catalog);
-        Snapper = new Snapper(doc, Index);
+        Snapper = new Snapper(doc, Index) { ObjectSnapEnabled = _objectSnap };
         Potentials = new PotentialService(doc, Catalog);
         Potentials.Updated += OnPotentialsUpdated;
         Tagging = new TaggingService(doc, Catalog, Potentials);
@@ -341,15 +349,21 @@ public sealed partial class MainViewModel : ObservableObject
     private void SyncFolios()
     {
         var wanted = Doc.Folios.ToList();
-        foreach (var vm in Folios.Where(v => wanted.All(f => f.Id != v.FolioId)).ToList()) { Folios.Remove(vm); vm.Dispose(); }
+        bool initial = OpenFolios.Count == 0;
+        foreach (var vm in Folios.Where(v => wanted.All(f => f.Id != v.FolioId)).ToList()) { DropFolioTab(vm); _tabRecency.Remove(vm); Folios.Remove(vm); vm.Dispose(); }
         FolioViewModel? added = null;
         foreach (var f in wanted)
         {
             var vm = Folios.FirstOrDefault(v => v.FolioId == f.Id);
             if (vm != null) vm.Refresh(f);
-            else { added = new FolioViewModel(this, f); Folios.Add(added); }
+            else
+            {
+                added = new FolioViewModel(this, f);
+                Folios.Add(added);
+                if (!initial || OpenFolios.Count < MaxFolioTabs) OpenFolioTab(added);   // nouveau folio = ouvert ; au chargement : les 30 premiers
+            }
         }
-        if (_active == null || !Folios.Contains(_active)) ActiveFolio = Folios.FirstOrDefault();
+        if (initial || _active == null || !Folios.Contains(_active)) ActiveFolio = Folios.FirstOrDefault();
         else if (added != null) ActiveFolio = added;
     }
 

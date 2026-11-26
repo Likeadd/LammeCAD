@@ -37,10 +37,6 @@
         <Border DockPanel.Dock="Top" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1" Padding="4,1">
             <panels:OverflowRow x:Name="DomainRow" AutomationProperties.Name="{local:T shell.domains}" />
         </Border>
-        <!-- Barre des outils de dessin repliée : ses commandes sont montrées par le domaine « Schématique ». -->
-        <ToolBarTray x:Name="ToolTray" DockPanel.Dock="Top" Visibility="Collapsed">
-            <ToolBar x:Name="DrawToolBar" AutomationProperties.Name="{local:T mainwindowui.041}" />
-        </ToolBarTray>
         <Border x:Name="CalcBanner" DockPanel.Dock="Top" Background="{DynamicResource Volt.WarningBg}" BorderBrush="{DynamicResource Volt.WarningText}" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding CalcBannerVisibility}">
             <TextBlock Text="{Binding CalcBannerText}" Foreground="{DynamicResource Volt.WarningText}" FontWeight="SemiBold" TextWrapping="Wrap" />
         </Border>

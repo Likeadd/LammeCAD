@@ -171,16 +171,15 @@ public class MainLayoutTests
     {
         using var rig = new Rig();
         var vm = rig.Vm();
-        var (placement, quick, trayVisible, domains) = OnSta(() =>
+        var (placement, quick, domains) = OnSta(() =>
         {
             var win = Show(vm, 1366, 768);
-            var r = (win.ExplorerTabs.TabStripPlacement, win.MainToolBar.Items.OfType<Button>().Count(), win.ToolTray.IsVisible, win.TopBar.DomainButtons.Count);
+            var r = (win.ExplorerTabs.TabStripPlacement, win.MainToolBar.Items.OfType<Button>().Count(), win.TopBar.DomainButtons.Count);
             win.Close();
             return r;
         });
         placement.Should().Be(Dock.Left);
         quick.Should().Be(6, "enregistrer, annuler, rétablir, ouvrir, imprimer, zoom ajusté");
-        trayVisible.Should().BeFalse();
         domains.Should().Be(9);
     }
 
