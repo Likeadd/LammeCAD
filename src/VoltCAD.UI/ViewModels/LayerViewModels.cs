@@ -8,7 +8,7 @@ namespace VoltCAD.UI.ViewModels;
 public sealed class LayerRow : ObservableObject
 {
     private readonly LayersViewModel _owner;
-    private bool _visible, _locked;
+    private bool _visible, _locked, _modified;
 
     internal LayerRow(LayersViewModel owner, LayerState s, bool isCurrent)
     {
@@ -23,6 +23,14 @@ public sealed class LayerRow : ObservableObject
     public uint? Color { get; }
     public string ColorText => Color is { } c ? $"#{c & 0xFFFFFFu:X6}" : "";
     public string Marker => IsCurrent ? "►" : "";
+
+    /// <summary>Définition modifiée depuis le dernier enregistrement (posé par l'explorateur).</summary>
+    public bool IsModified
+    {
+        get => _modified;
+        internal set { if (SetProperty(ref _modified, value)) OnPropertyChanged(nameof(ModifiedMarker)); }
+    }
+    public string ModifiedMarker => IsModified ? "●" : "";
 
     public bool IsVisible
     {

@@ -3,49 +3,219 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:VoltCAD.UI"
              xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels">
-    <TabControl x:Name="ExplorerTabs" TabStripPlacement="Left">
-        <TabControl.Resources>
-            <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
-                <Setter Property="HeaderTemplate">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/VoltCAD;component/Themes/Icons.Explorer.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BoolToVis" />
+            <ItemsPanelTemplate x:Key="VirtualPanel"><VirtualizingStackPanel /></ItemsPanelTemplate>
+
+            <!-- Pastille « modifié » : la présence de la forme porte l'état (pas la couleur), qui suit le texte, y compris sur la sélection. -->
+            <DataTemplate x:Key="NodeContent">
+                <StackPanel Orientation="Horizontal" ToolTipService.ShowDuration="20000">
+                    <TextBlock Text="{Binding Text}" />
+                    <TextBlock Text="●" Margin="5,0,0,0" FontSize="{DynamicResource Volt.FontSecondary}" VerticalAlignment="Center" ToolTip="{local:T explorer.modified}"
+                               Visibility="{Binding IsModified, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </DataTemplate>
+            <HierarchicalDataTemplate x:Key="NodeTemplate" DataType="{x:Type vm:ExplorerNode}" ItemsSource="{Binding Children}">
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource NodeContent}" />
+            </HierarchicalDataTemplate>
+
+            <Style x:Key="NodeContainer" TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
+                <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}" />
+                <Setter Property="ItemsPanel" Value="{StaticResource VirtualPanel}" />
+            </Style>
+
+            <!-- Gabarit propre : le défilement par éléments est indispensable à la virtualisation. -->
+            <Style x:Key="ExplorerTree" TargetType="TreeView" BasedOn="{StaticResource {x:Type TreeView}}">
+                <Setter Property="ItemContainerStyle" Value="{StaticResource NodeContainer}" />
+                <Setter Property="ItemTemplate" Value="{StaticResource NodeTemplate}" />
+                <Setter Property="ItemsPanel" Value="{StaticResource VirtualPanel}" />
+                <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+                <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Template">
                     <Setter.Value>
-                        <DataTemplate><TextBlock Text="{Binding}" Margin="0,4"><TextBlock.LayoutTransform><RotateTransform Angle="-90" /></TextBlock.LayoutTransform></TextBlock></DataTemplate>
+                        <ControlTemplate TargetType="TreeView">
+                            <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                                <ScrollViewer Focusable="False" CanContentScroll="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="{TemplateBinding Padding}"><ItemsPresenter /></ScrollViewer>
+                            </Border>
+                        </ControlTemplate>
                     </Setter.Value>
                 </Setter>
             </Style>
-            <Style x:Key="NodeContainer" TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
-                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+
+            <Style x:Key="ExplorerList" TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                <Setter Property="ItemTemplate" Value="{StaticResource NodeContent}" />
+                <Setter Property="ItemsPanel" Value="{StaticResource VirtualPanel}" />
+                <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+                <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="ItemContainerStyle">
+                    <Setter.Value>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}" />
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBox">
+                            <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                                <ScrollViewer Focusable="False" CanContentScroll="True" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="{TemplateBinding Padding}"><ItemsPresenter /></ScrollViewer>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
-            <HierarchicalDataTemplate x:Key="NodeTemplate" DataType="{x:Type vm:ComponentNode}" ItemsSource="{Binding Children}">
-                <TextBlock Text="{Binding Text}" />
-            </HierarchicalDataTemplate>
-        </TabControl.Resources>
-        <TabItem Header="{local:T outputwindows.002}">
-            <DockPanel x:Name="ExplorerRoot">
-                <WrapPanel DockPanel.Dock="Top">
-                    <Button Content="{local:T plcwizardwindow.010}" Command="{Binding Cmd[folio.add]}" Margin="2" Padding="6,1" />
-                    <Button Content="{local:T mainwindowui.002}" Command="{Binding Cmd[folio.rename]}" Margin="2" Padding="6,1" />
-                    <Button Content="{local:T reportwindows.026}" Command="{Binding Cmd[folio.delete]}" Margin="2" Padding="6,1" />
-                    <Button Content="{local:T mainwindowui.003}" Command="{Binding Cmd[folio.renumber]}" Margin="2" Padding="6,1" />
-                </WrapPanel>
-                <TextBox x:Name="ExplorerFilterBox" DockPanel.Dock="Top" Margin="2" Text="{Binding ExplorerFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T mainwindowui.031}" AutomationProperties.Name="{local:T mainwindowui.043}" />
-                <ListBox x:Name="FolioList" ItemsSource="{Binding FolioListView}" SelectedItem="{Binding ActiveFolio, Mode=TwoWay}" DisplayMemberPath="Title" />
-            </DockPanel>
-        </TabItem>
-        <TabItem Header="{local:T reportvms.046}">
-            <TreeView x:Name="ComponentTree" ItemsSource="{Binding Components.Nodes}" MouseDoubleClick="ComponentTree_DoubleClick" ToolTip="{local:T mainwindowui.004}"
-                      ItemContainerStyle="{StaticResource NodeContainer}" ItemTemplate="{StaticResource NodeTemplate}" />
-        </TabItem>
-        <TabItem Header="{local:T mainwindowui.005}">
-            <TreeView x:Name="StripTree" ItemsSource="{Binding Trees.Strips}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.006}"
-                      ItemContainerStyle="{StaticResource NodeContainer}" ItemTemplate="{StaticResource NodeTemplate}" />
-        </TabItem>
-        <TabItem Header="{local:T importwindow.035}">
-            <TreeView x:Name="CableTree" ItemsSource="{Binding Trees.Cables}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.007}"
-                      ItemContainerStyle="{StaticResource NodeContainer}" ItemTemplate="{StaticResource NodeTemplate}" />
-        </TabItem>
-        <TabItem Header="{local:T mainwindowui.008}">
-            <TreeView x:Name="PlcTree" ItemsSource="{Binding Trees.Plcs}" MouseDoubleClick="LogicalTree_DoubleClick" SelectedItemChanged="LogicalTree_SelectedItemChanged" ToolTip="{local:T mainwindowui.006}"
-                      ItemContainerStyle="{StaticResource NodeContainer}" ItemTemplate="{StaticResource NodeTemplate}" />
-        </TabItem>
-    </TabControl>
+
+            <Style x:Key="ViewTab" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+                <Setter Property="Padding" Value="7,6" />
+            </Style>
+            <Style x:Key="TabIcon" TargetType="Path">
+                <Setter Property="Width" Value="16" />
+                <Setter Property="Height" Value="16" />
+                <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" />
+                <Setter Property="StrokeThickness" Value="{DynamicResource Volt.IconStroke}" />
+                <Setter Property="StrokeLineJoin" Value="Round" />
+                <Setter Property="StrokeStartLineCap" Value="Round" />
+                <Setter Property="StrokeEndLineCap" Value="Round" />
+            </Style>
+            <Style x:Key="ButtonIcon" TargetType="Path" BasedOn="{StaticResource TabIcon}">
+                <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Button}}" Value="False">
+                        <Setter Property="Opacity" Value="0.45" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="ViewTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="{DynamicResource Volt.FontSection}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Margin" Value="6,4,6,4" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="EmptyHint" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Volt.TextMuted}" />
+                <Setter Property="Margin" Value="8,4" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <DockPanel x:Name="ExplorerRoot" Background="{DynamicResource Volt.Surface}">
+        <WrapPanel DockPanel.Dock="Top" Margin="2,2,2,0">
+            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[folio.add]}" ToolTip="{local:T plcwizardwindow.010}" AutomationProperties.Name="{local:T plcwizardwindow.010}">
+                <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="{StaticResource Icon.explorer.add}" /></Viewbox>
+            </Button>
+            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[folio.rename]}" ToolTip="{local:T mainwindowui.002}" AutomationProperties.Name="{local:T mainwindowui.002}">
+                <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="{StaticResource Icon.explorer.rename}" /></Viewbox>
+            </Button>
+            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[folio.delete]}" ToolTip="{local:T reportwindows.026}" AutomationProperties.Name="{local:T reportwindows.026}">
+                <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="{StaticResource Icon.explorer.delete}" /></Viewbox>
+            </Button>
+            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[folio.renumber]}" ToolTip="{local:T mainwindowui.003}" AutomationProperties.Name="{local:T mainwindowui.003}">
+                <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="{StaticResource Icon.explorer.renumber}" /></Viewbox>
+            </Button>
+            <Rectangle Width="1" Margin="4,4" Fill="{DynamicResource Volt.Border}" />
+            <Button x:Name="ExpandAllButton" Style="{StaticResource Volt.ToolButton}" Click="ExpandAll_Click" ToolTip="{local:T explorer.expandall}" AutomationProperties.Name="{local:T explorer.expandall}">
+                <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="{StaticResource Icon.explorer.expand}" /></Viewbox>
+            </Button>
+            <Button x:Name="CollapseAllButton" Style="{StaticResource Volt.ToolButton}" Click="CollapseAll_Click" ToolTip="{local:T explorer.collapseall}" AutomationProperties.Name="{local:T explorer.collapseall}">
+                <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="{StaticResource Icon.explorer.collapse}" /></Viewbox>
+            </Button>
+        </WrapPanel>
+        <Grid DockPanel.Dock="Top" Margin="4,2,4,4">
+            <TextBox x:Name="ExplorerFilterBox" Text="{Binding ExplorerFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T explorer.search}" AutomationProperties.Name="{local:T explorer.search}" />
+            <TextBlock Text="{local:T explorer.search.hint}" Foreground="{DynamicResource Volt.TextMuted}" Margin="6,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Text.Length, ElementName=ExplorerFilterBox}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+
+        <TabControl x:Name="ExplorerTabs" TabStripPlacement="Left" BorderThickness="0,1,0,0">
+            <TabItem Style="{StaticResource ViewTab}" ToolTip="{local:T explorer.view.project}" AutomationProperties.Name="{local:T explorer.view.project}">
+                <TabItem.Header><Path Style="{StaticResource TabIcon}" Data="{StaticResource Icon.explorer.view.project}" /></TabItem.Header>
+                <DockPanel Background="{DynamicResource Volt.Field}">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Project.Header}" />
+                    <Grid>
+                        <TreeView x:Name="ProjectTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Project.Roots}" />
+                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Project.EmptyText}" Visibility="{Binding ProjectExplorer.Project.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Style="{StaticResource ViewTab}" ToolTip="{local:T explorer.view.folios}" AutomationProperties.Name="{local:T explorer.view.folios}">
+                <TabItem.Header><Path Style="{StaticResource TabIcon}" Data="{StaticResource Icon.explorer.view.folios}" /></TabItem.Header>
+                <DockPanel Background="{DynamicResource Volt.Field}">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Folios.Header}" />
+                    <Grid>
+                        <ListBox x:Name="FolioList" Style="{StaticResource ExplorerList}" ItemsSource="{Binding ProjectExplorer.Folios.Roots}" SelectedItem="{Binding ProjectExplorer.SelectedFolioNode, Mode=TwoWay}" />
+                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Folios.EmptyText}" Visibility="{Binding ProjectExplorer.Folios.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Style="{StaticResource ViewTab}" ToolTip="{local:T explorer.view.components}" AutomationProperties.Name="{local:T explorer.view.components}">
+                <TabItem.Header><Path Style="{StaticResource TabIcon}" Data="{StaticResource Icon.explorer.view.components}" /></TabItem.Header>
+                <DockPanel Background="{DynamicResource Volt.Field}">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Components.Header}" />
+                    <Grid>
+                        <TreeView x:Name="ComponentTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Components.Roots}" ToolTip="{local:T mainwindowui.004}" />
+                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Components.EmptyText}" Visibility="{Binding ProjectExplorer.Components.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Style="{StaticResource ViewTab}" ToolTip="{local:T explorer.view.terminals}" AutomationProperties.Name="{local:T explorer.view.terminals}">
+                <TabItem.Header><Path Style="{StaticResource TabIcon}" Data="{StaticResource Icon.explorer.view.terminals}" /></TabItem.Header>
+                <DockPanel Background="{DynamicResource Volt.Field}">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Terminals.Header}" />
+                    <Grid>
+                        <TreeView x:Name="StripTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Terminals.Roots}" ToolTip="{local:T mainwindowui.006}" />
+                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Terminals.EmptyText}" Visibility="{Binding ProjectExplorer.Terminals.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Style="{StaticResource ViewTab}" ToolTip="{local:T explorer.view.cables}" AutomationProperties.Name="{local:T explorer.view.cables}">
+                <TabItem.Header><Path Style="{StaticResource TabIcon}" Data="{StaticResource Icon.explorer.view.cables}" /></TabItem.Header>
+                <DockPanel Background="{DynamicResource Volt.Field}">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Cables.Header}" />
+                    <Grid>
+                        <TreeView x:Name="CableTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Cables.Roots}" ToolTip="{local:T mainwindowui.007}" />
+                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Cables.EmptyText}" Visibility="{Binding ProjectExplorer.Cables.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Style="{StaticResource ViewTab}" ToolTip="{local:T explorer.view.plcs}" AutomationProperties.Name="{local:T explorer.view.plcs}">
+                <TabItem.Header><Path Style="{StaticResource TabIcon}" Data="{StaticResource Icon.explorer.view.plcs}" /></TabItem.Header>
+                <DockPanel Background="{DynamicResource Volt.Field}">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Plcs.Header}" />
+                    <Grid>
+                        <TreeView x:Name="PlcTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Plcs.Roots}" ToolTip="{local:T mainwindowui.006}" />
+                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Plcs.EmptyText}" Visibility="{Binding ProjectExplorer.Plcs.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Style="{StaticResource ViewTab}" ToolTip="{local:T explorer.view.layers}" AutomationProperties.Name="{local:T explorer.view.layers}">
+                <TabItem.Header><Path Style="{StaticResource TabIcon}" Data="{StaticResource Icon.explorer.view.layers}" /></TabItem.Header>
+                <DockPanel Background="{DynamicResource Volt.Field}">
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Layers.Header}" />
+                    <Grid>
+                        <TreeView x:Name="LayerTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Layers.Roots}" />
+                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Layers.EmptyText}" Visibility="{Binding ProjectExplorer.Layers.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </UserControl>

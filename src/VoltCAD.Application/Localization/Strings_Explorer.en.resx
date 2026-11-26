@@ -4,4 +4,45 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="explorer.view.project" xml:space="preserve"><value>Project</value></data>
+  <data name="explorer.view.folios" xml:space="preserve"><value>Sheets</value></data>
+  <data name="explorer.view.components" xml:space="preserve"><value>Components</value></data>
+  <data name="explorer.view.terminals" xml:space="preserve"><value>Terminals</value></data>
+  <data name="explorer.view.cables" xml:space="preserve"><value>Cables</value></data>
+  <data name="explorer.view.plcs" xml:space="preserve"><value>PLCs</value></data>
+  <data name="explorer.view.layers" xml:space="preserve"><value>Layers</value></data>
+  <data name="explorer.kind.Multiwire" xml:space="preserve"><value>Multiwire</value></data>
+  <data name="explorer.kind.SingleLine" xml:space="preserve"><value>Single-line</value></data>
+  <data name="explorer.kind.Synoptic" xml:space="preserve"><value>Synoptic</value></data>
+  <data name="explorer.kind.Terminal" xml:space="preserve"><value>Terminal strips</value></data>
+  <data name="explorer.kind.Plc" xml:space="preserve"><value>PLC</value></data>
+  <data name="explorer.kind.Layout" xml:space="preserve"><value>Panel layout</value></data>
+  <data name="explorer.kind.Fluid" xml:space="preserve"><value>Fluid</value></data>
+  <data name="explorer.kind.Cover" xml:space="preserve"><value>Cover pages</value></data>
+  <data name="explorer.kind.Bom" xml:space="preserve"><value>Bills of materials</value></data>
+  <data name="explorer.kind.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="explorer.count" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="explorer.layer" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="explorer.layer.hidden" xml:space="preserve"><value>hidden</value></data>
+  <data name="explorer.layer.locked" xml:space="preserve"><value>locked</value></data>
+  <data name="explorer.layer.current" xml:space="preserve"><value>current</value></data>
+  <data name="explorer.search" xml:space="preserve"><value>Search the explorer</value></data>
+  <data name="explorer.search.hint" xml:space="preserve"><value>Search…</value></data>
+  <data name="explorer.expandall" xml:space="preserve"><value>Expand all</value></data>
+  <data name="explorer.collapseall" xml:space="preserve"><value>Collapse all</value></data>
+  <data name="explorer.empty" xml:space="preserve"><value>No items</value></data>
+  <data name="explorer.nomatch" xml:space="preserve"><value>No match</value></data>
+  <data name="explorer.modified" xml:space="preserve"><value>Modified since the last save</value></data>
+  <data name="explorer.modified.suffix" xml:space="preserve"><value>, modified</value></data>
+  <data name="explorer.key.rename" xml:space="preserve"><value>F2</value></data>
+  <data name="explorer.key.delete" xml:space="preserve"><value>Del</value></data>
+  <data name="explorer.tx.move" xml:space="preserve"><value>Move sheet</value></data>
+  <data name="explorer.move.readonly" xml:space="preserve"><value>Move refused: the project is read-only.</value></data>
+  <data name="explorer.move.transaction" xml:space="preserve"><value>Move refused: another change is in progress.</value></data>
+  <data name="explorer.move.unknown" xml:space="preserve"><value>Move refused: the sheet no longer exists.</value></data>
+  <data name="explorer.move.index" xml:space="preserve"><value>Move refused: position out of range.</value></data>
+  <data name="history.col.state" xml:space="preserve"><value>State</value></data>
+  <data name="history.unsaved" xml:space="preserve"><value>Unsaved</value></data>
+  <data name="history.saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="layers.col.modified" xml:space="preserve"><value>Mod.</value></data>
 </root>
