@@ -1,4 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!-- Icônes du domaine « Exchange » (grille de 16, dessinées pour VoltCAD) : clés Icon.* ajoutées par le lot propriétaire. -->
+    <Geometry x:Key="Icon.file.import.assistant">M2.5,2.5 H9.5 L13.5,6.5 V13.5 H2.5 Z M9.5,2.5 V6.5 H13.5 M8,6 V11.5 M5.5,9 L8,11.5 L10.5,9</Geometry>
+    <Geometry x:Key="Icon.file.export.xml">M5,4.5 L1.5,8 L5,11.5 M11,4.5 L14.5,8 L11,11.5 M9.5,3 L6.5,13</Geometry>
 </ResourceDictionary>

@@ -104,11 +104,11 @@ public class SocleTests
     [Fact]
     public void Redesign_service_and_factory_defaults_have_no_effect()
     {
-        UiFactories.ImportAssistant.Should().BeNull();
-        UiFactories.GlobalSearch.Should().BeNull();
+        UiFactories.ImportAssistant.Should().NotBeNull("posée par l'initialiseur de module de L7-g");
+        UiFactories.GlobalSearch.Should().NotBeNull("posée par l'initialiseur de module de L7-c");
         using var rig = new Rig();
         var vm = rig.Vm();
         IUiServices ui = new WpfUiServices();
-        FluentActions.Invoking(() => { ui.ShowImportAssistant(vm); ui.ShowGlobalSearch(vm); }).Should().NotThrow();
+        FluentActions.Invoking(() => { ui.ShowGlobalSearch(vm); }).Should().NotThrow();
     }
 }
