@@ -1,26 +1,60 @@
 <UserControl x:Class="VoltCAD.UI.Panels.InspectorPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:VoltCAD.UI">
+             xmlns:local="clr-namespace:VoltCAD.UI"
+             xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels">
+    <UserControl.Resources>
+        <DataTemplate x:Key="RowTemplate" DataType="{x:Type vm:PropertyRow}">
+            <Grid Margin="4,1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="105" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <TextBox x:Name="Field" Grid.Column="1" Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding ReadOnly}"
+                         AutomationProperties.Name="{Binding Name}" Validation.ErrorTemplate="{x:Null}"
+                         LostFocus="Field_LostFocus" PreviewKeyDown="Field_KeyDown" />
+                <!-- motif ou erreur sous le champ ; l'erreur est un texte préfixé d'un signe, pas seulement une couleur -->
+                <StackPanel Grid.Row="1" Grid.Column="1">
+                    <TextBlock x:Name="ReasonText" Text="{Binding Reason}" TextWrapping="Wrap" Foreground="{DynamicResource Volt.TextMuted}"
+                               FontSize="{DynamicResource Volt.FontSecondary}" Visibility="Collapsed" />
+                    <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{DynamicResource Volt.ErrorInk}" FontSize="{DynamicResource Volt.FontSecondary}"
+                               Visibility="Collapsed">
+                        <Run Text="⚠" /> <Run Text="{Binding Error, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding ReadOnly}" Value="True">
+                    <Setter TargetName="ReasonText" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasErrors}" Value="True">
+                    <Setter TargetName="ErrorText" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource Volt.Error}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="SectionTemplate" DataType="{x:Type vm:InspectorSection}">
+            <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}">
+                <Expander.Header>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="{DynamicResource Volt.FontSection}" />
+                </Expander.Header>
+                <ItemsControl ItemsSource="{Binding VisibleRows}" ItemTemplate="{StaticResource RowTemplate}" Focusable="False" />
+            </Expander>
+        </DataTemplate>
+    </UserControl.Resources>
     <TabControl x:Name="PropsTabs">
         <TabItem Header="{local:T mainwindowui.039}">
             <DockPanel x:Name="PropsRoot">
-                <TextBlock DockPanel.Dock="Top" Margin="4" FontWeight="Bold" Text="{Binding Properties.Header}" />
+                <TextBlock DockPanel.Dock="Top" Margin="4" FontWeight="SemiBold" FontSize="{DynamicResource Volt.FontTitle}" Text="{Binding Properties.Header}" TextWrapping="Wrap" />
+                <TextBox x:Name="PropsSearch" DockPanel.Dock="Top" Margin="2" Text="{Binding Properties.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="{local:T inspector.search}" AutomationProperties.Name="{local:T inspector.search}" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl x:Name="PropsList" ItemsSource="{Binding Properties.Rows}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Margin="4,1">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="105" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                    <TextBox Grid.Column="1" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" IsReadOnly="{Binding ReadOnly}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <ItemsControl x:Name="PropsList" ItemsSource="{Binding Properties.Sections}" ItemTemplate="{StaticResource SectionTemplate}" Focusable="False" />
                 </ScrollViewer>
             </DockPanel>
         </TabItem>

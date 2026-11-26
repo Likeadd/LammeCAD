@@ -4,4 +4,42 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="inspector.section.general" xml:space="preserve"><value>General</value></data>
+  <data name="inspector.section.tagging" xml:space="preserve"><value>Tagging</value></data>
+  <data name="inspector.section.electrical" xml:space="preserve"><value>Electrical</value></data>
+  <data name="inspector.section.material" xml:space="preserve"><value>Part reference</value></data>
+  <data name="inspector.section.connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="inspector.section.attributes" xml:space="preserve"><value>Attributes</value></data>
+  <data name="inspector.section.position" xml:space="preserve"><value>Position and dimensions</value></data>
+  <data name="inspector.search" xml:space="preserve"><value>Search properties</value></data>
+  <data name="inspector.ro.computed" xml:space="preserve"><value>Computed</value></data>
+  <data name="inspector.ro.na" xml:space="preserve"><value>Not editable here</value></data>
+  <data name="inspector.ro.locked" xml:space="preserve"><value>Layer locked</value></data>
+  <data name="inspector.ro.multi" xml:space="preserve"><value>Not applicable to several objects</value></data>
+  <data name="inspector.mixed" xml:space="preserve"><value>(mixed)</value></data>
+  <data name="inspector.err.format" xml:space="preserve"><value>Invalid value</value></data>
+  <data name="inspector.component.article" xml:space="preserve"><value>Part reference (component)</value></data>
+  <data name="inspector.component.suffix" xml:space="preserve"><value>(component)</value></data>
+  <data name="inspector.role" xml:space="preserve"><value>Role</value></data>
+  <data name="inspector.pin" xml:space="preserve"><value>Pin {0}</value></data>
+  <data name="inspector.pin.open" xml:space="preserve"><value>not connected</value></data>
+  <data name="inspector.pin.connected" xml:space="preserve"><value>connected</value></data>
+  <data name="inspector.pin.potential" xml:space="preserve"><value>potential {0}</value></data>
+  <data name="inspector.potential" xml:space="preserve"><value>Potential</value></data>
+  <data name="inspector.potential.unnamed" xml:space="preserve"><value>unnamed</value></data>
+  <data name="inspector.connections" xml:space="preserve"><value>Terminations</value></data>
+  <data name="inspector.length" xml:space="preserve"><value>Length</value></data>
+  <data name="inspector.dimensions" xml:space="preserve"><value>Dimensions</value></data>
+  <data name="inspector.from" xml:space="preserve"><value>From</value></data>
+  <data name="inspector.to" xml:space="preserve"><value>To</value></data>
+  <data name="inspector.mate" xml:space="preserve"><value>Mating connector</value></data>
+  <data name="inspector.missing" xml:space="preserve"><value>not found</value></data>
+  <data name="library.favorites" xml:space="preserve"><value>Favorites</value></data>
+  <data name="library.recent" xml:space="preserve"><value>Recently inserted</value></data>
+  <data name="library.insert" xml:space="preserve"><value>Insert</value></data>
+  <data name="library.favorite.add" xml:space="preserve"><value>Add to favorites</value></data>
+  <data name="library.favorite.remove" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="library.pins.none" xml:space="preserve"><value>No pin</value></data>
+  <data name="library.pins.list" xml:space="preserve"><value>{0} pin(s): {1}</value></data>
+  <data name="library.err.save" xml:space="preserve"><value>Library preferences not saved: </value></data>
 </root>

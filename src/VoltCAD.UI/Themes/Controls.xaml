@@ -652,6 +652,7 @@
     <!-- ===== Listes, arbres ===== -->
     <Style TargetType="ListBox">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
@@ -662,7 +663,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListBox">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}" SnapsToDevicePixels="True">
-                        <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}"><ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" /></ScrollViewer>
+                        <ScrollViewer Focusable="False" CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}" Padding="{TemplateBinding Padding}"><ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" /></ScrollViewer>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" /></Trigger>
@@ -675,6 +676,7 @@
 
     <Style TargetType="ListView">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
@@ -685,7 +687,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListView">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}" SnapsToDevicePixels="True">
-                        <ScrollViewer Style="{DynamicResource {x:Static GridView.GridViewScrollViewerStyleKey}}" Padding="{TemplateBinding Padding}">
+                        <ScrollViewer Style="{DynamicResource {x:Static GridView.GridViewScrollViewerStyleKey}}" CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}" Padding="{TemplateBinding Padding}">
                             <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                         </ScrollViewer>
                     </Border>
@@ -735,8 +737,16 @@
         </Setter>
     </Style>
 
+    <!-- Virtualisation : défilement par éléments et panneau virtualisant à chaque niveau (sans quoi tous les conteneurs sont réalisés). -->
     <Style TargetType="TreeView">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
@@ -747,7 +757,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TreeView">
                     <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}" SnapsToDevicePixels="True">
-                        <ScrollViewer Focusable="False" CanContentScroll="False" Padding="{TemplateBinding Padding}"><ItemsPresenter /></ScrollViewer>
+                        <ScrollViewer Focusable="False" CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}" Padding="{TemplateBinding Padding}"><ItemsPresenter /></ScrollViewer>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" /></Trigger>
@@ -842,6 +852,11 @@
 
     <Style TargetType="TreeViewItem">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Padding" Value="2,1" />
         <Setter Property="Template">

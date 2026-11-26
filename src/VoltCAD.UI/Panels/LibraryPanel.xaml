@@ -4,20 +4,53 @@
              xmlns:local="clr-namespace:VoltCAD.UI"
              xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels">
     <DockPanel x:Name="LibraryRoot">
-        <TextBox x:Name="LibSearch" DockPanel.Dock="Top" Margin="2" Text="{Binding Library.SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{local:T mainwindowui.010}" />
-        <TextBlock DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" />
-        <TreeView x:Name="LibTree" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged">
+        <TextBox x:Name="LibSearch" DockPanel.Dock="Top" Margin="2" Text="{Binding Library.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 ToolTip="{local:T mainwindowui.010}" AutomationProperties.Name="{local:T mainwindowui.010}" />
+        <TextBlock DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" Foreground="{DynamicResource Volt.TextMuted}"
+                   FontSize="{DynamicResource Volt.FontSecondary}" />
+        <TreeView x:Name="LibTree" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged"
+                  PreviewMouseLeftButtonDown="LibTree_MouseDown" PreviewMouseMove="LibTree_MouseMove" PreviewKeyDown="LibTree_KeyDown"
+                  PreviewMouseRightButtonDown="LibTree_RightButtonDown" BorderThickness="0" VirtualizingPanel.IsVirtualizing="True"
+                  VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+            <TreeView.ItemsPanel>
+                <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+            </TreeView.ItemsPanel>
+            <TreeView.ContextMenu>
+                <ContextMenu Opened="Menu_Opened">
+                    <MenuItem x:Name="InsertItem" Header="{local:T library.insert}" Click="Insert_Click" />
+                    <MenuItem x:Name="FavoriteItem" Header="{local:T library.favorite.add}" Click="Favorite_Click" />
+                </ContextMenu>
+            </TreeView.ContextMenu>
             <TreeView.ItemContainerStyle>
                 <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
                     <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+                    <Setter Property="ItemsPanel">
+                        <Setter.Value>
+                            <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                        </Setter.Value>
+                    </Setter>
                 </Style>
             </TreeView.ItemContainerStyle>
             <TreeView.Resources>
-                <HierarchicalDataTemplate DataType="{x:Type vm:CategoryNode}" ItemsSource="{Binding Items}">
+                <HierarchicalDataTemplate DataType="{x:Type vm:CategoryNode}" ItemsSource="{Binding Children}">
                     <TextBlock Text="{Binding Name}" />
                 </HierarchicalDataTemplate>
                 <DataTemplate DataType="{x:Type vm:SymbolNode}">
-                    <TextBlock Text="{Binding Display}" />
+                    <StackPanel Orientation="Horizontal" ToolTip="{Binding Display}">
+                        <Border BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1" Margin="0,1,6,1">
+                            <Image Source="{Binding Thumbnail}" Width="40" Height="40" Stretch="Uniform" />
+                        </Border>
+                        <TextBlock x:Name="Star" Text="★" Margin="0,0,4,0" VerticalAlignment="Center" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" />
+                            <TextBlock Text="{Binding Key}" FontSize="{DynamicResource Volt.FontSecondary}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsFavorite}" Value="False">
+                            <Setter TargetName="Star" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </TreeView.Resources>
         </TreeView>

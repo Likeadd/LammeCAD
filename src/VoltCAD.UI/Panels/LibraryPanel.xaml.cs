@@ -1,24 +1,97 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using VoltCAD.Application.Commands;
+using VoltCAD.Application.Localization;
 using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI.Panels;
 
-/// <summary>Bibliothèque de symboles : recherche, arbre, insertion par double clic. Reçoit le ViewModel par <c>DataContext</c>.</summary>
+/// <summary>
+/// Bibliothèque de symboles : recherche, arbre à vignettes virtualisées, insertion (double clic, Entrée, glisser), favoris.
+/// Reçoit le ViewModel par <c>DataContext</c>.
+/// </summary>
 public partial class LibraryPanel : UserControl
 {
-    public LibraryPanel() => InitializeComponent();
+    private Point _pressAt;
+    private SymbolNode? _pressed;
+
+    public LibraryPanel()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => { if (Vm is { } vm) vm.ThumbnailDpi = VisualTreeHelper.GetDpi(this).DpiScaleX; };
+    }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
+
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        if (Vm is { } vm) vm.ThumbnailDpi = newDpi.DpiScaleX;
+    }
+
+    /// <summary>Données glissées vers le canevas : la clé du symbole au format interne.</summary>
+    internal static DataObject DragData(string key) => new(DragFormats.SymbolKey, key);
 
     private void LibTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {
         if (Vm is { } vm) vm.Library.SelectedKey = (e.NewValue as SymbolNode)?.Key;
     }
 
-    private void LibTree_DoubleClick(object sender, MouseButtonEventArgs e)
+    private void Insert(SymbolNode? n)
     {
-        if (LibTree.SelectedItem is SymbolNode n) Vm?.Registry.Execute("symbol.insert", n.Key);
+        if (n != null) Vm?.Registry.Execute("symbol.insert", n.Key);
+    }
+
+    private void LibTree_DoubleClick(object sender, MouseButtonEventArgs e) => Insert(LibTree.SelectedItem as SymbolNode);
+
+    private void LibTree_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || LibTree.SelectedItem is not SymbolNode n) return;
+        Insert(n);
+        e.Handled = true;
+    }
+
+    private static TreeViewItem? ItemAt(object source)
+    {
+        var d = source as DependencyObject;
+        while (d != null && d is not TreeViewItem) d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+        return d as TreeViewItem;
+    }
+
+    private void LibTree_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _pressAt = e.GetPosition(this);
+        _pressed = ItemAt(e.OriginalSource)?.DataContext as SymbolNode;
+    }
+
+    private void LibTree_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_pressed == null || e.LeftButton != MouseButtonState.Pressed) return;
+        var delta = e.GetPosition(this) - _pressAt;
+        if (Math.Abs(delta.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(delta.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        var key = _pressed.Key;
+        _pressed = null;
+        DragDrop.DoDragDrop(LibTree, DragData(key), DragDropEffects.Copy);
+    }
+
+    private void LibTree_RightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (ItemAt(e.OriginalSource) is { } item) item.IsSelected = true;
+    }
+
+    private void Menu_Opened(object sender, RoutedEventArgs e)
+    {
+        var n = LibTree.SelectedItem as SymbolNode;
+        InsertItem.IsEnabled = FavoriteItem.IsEnabled = n != null;
+        FavoriteItem.Header = Text.Get(n is { IsFavorite: true } ? "library.favorite.remove" : "library.favorite.add");
+    }
+
+    private void Insert_Click(object sender, RoutedEventArgs e) => Insert(LibTree.SelectedItem as SymbolNode);
+
+    private void Favorite_Click(object sender, RoutedEventArgs e)
+    {
+        if (LibTree.SelectedItem is SymbolNode n) Vm?.Library.ToggleFavorite(n.Key);
     }
 }

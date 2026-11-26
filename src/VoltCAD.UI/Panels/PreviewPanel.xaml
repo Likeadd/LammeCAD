@@ -3,7 +3,27 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:VoltCAD.UI">
     <Grid x:Name="PreviewRoot">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" MinHeight="48" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <local:SymbolPreviewCanvas x:Name="Preview" />
         <TextBlock x:Name="PreviewEmpty" Text="{local:T mainwindowui.038}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="8" />
+
+        <!-- Fiche du symbole -->
+        <ScrollViewer x:Name="Card" Grid.Row="1" MaxHeight="110" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+            <StackPanel Margin="6,4" DataContext="{Binding Library.Details}">
+                <DockPanel>
+                    <Button x:Name="FavoriteButton" DockPanel.Dock="Right" Click="Favorite_Click" Padding="6,0" VerticalAlignment="Top" />
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{DynamicResource Volt.FontSection}" TextWrapping="Wrap" />
+                </DockPanel>
+                <TextBlock Text="{Binding Key}" Foreground="{DynamicResource Volt.TextMuted}" TextWrapping="Wrap" />
+                <TextBlock TextWrapping="Wrap">
+                    <Run Text="{Binding Standard, Mode=OneWay}" /> <Run Text="·" /> <Run Text="{Binding Category, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock Text="{Binding Pins}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Dimensions}" />
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </UserControl>
