@@ -245,6 +245,29 @@ public class ImportAssistantTests
     }
 
     [Fact]
+    public void Export_xml_asks_before_writing_a_file_whose_read_back_loses_data()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi { YesNo = false };
+        var vm = rig.Vm(ui);
+        vm.Registry.Execute("folio.add");
+        var folio = vm.Doc.All<Folio>().First().Id;
+        using (var tx = vm.Doc.Begin("absent"))
+        {
+            tx.Add(new SymbolInstance { Id = EntityId.New(), FolioId = folio, SymbolKey = "bibliotheque.absente", Position = new VoltCAD.Domain.Geometry.Point2(50, 50) });
+            tx.Commit();
+        }
+        var path = Path.Combine(rig.Root, "e.xml");
+        int asked = ui.Questions;
+        vm.Registry.Execute("file.export.xml", path);
+        ui.Questions.Should().Be(asked + 1, "la perte est annoncée avant l'écriture");
+        File.Exists(path).Should().BeFalse("refus : rien n'est écrit");
+        ui.YesNo = true;
+        vm.Registry.Execute("file.export.xml", path);
+        File.Exists(path).Should().BeTrue();
+    }
+
+    [Fact]
     public void Window_is_modeless_themed_and_its_close_button_closes_it()
     {
         using var rig = new Rig();

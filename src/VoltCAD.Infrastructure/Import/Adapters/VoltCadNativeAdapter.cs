@@ -28,7 +28,10 @@ public sealed class VoltCadNativeAdapter : IProjectAdapter
             cancel.ThrowIfCancellationRequested();
             var content = file.Document.Entities.OrderBy(e => e.Id.Value).ToValueList();
             var items = content.Select(e => new ConversionItem(ItemOutcome.Imported, e.GetType().Name, e.Id.ToString(), ""))
-                .Concat(file.Revisions.Entries.Select(r => new ConversionItem(ItemOutcome.Missing, "revision", r.Info.Id.ToString("N"), $"révision « {r.Info.Name} » non reprise dans le nouveau projet")));
+                .Concat(file.Revisions.Entries.Select(r => new ConversionItem(ItemOutcome.Missing, "revision", r.Info.Id.ToString("N"), $"révision « {r.Info.Name} » non reprise dans le nouveau projet")))
+                // avertissements de lecture (table des révisions illisible, révision corrompue) : pertes à reconnaître, jamais silencieuses
+                .Concat(file.Warnings.Select((w, i) => new ConversionItem(ItemOutcome.Missing, "warning", (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    w.Replace(source.Path, source.FileName, StringComparison.OrdinalIgnoreCase))));
             return Result<AdapterPreview, ConversionReport>.Ok(AdapterPreview.ForNewProject(
                 ConversionReport.Of(Id, "VoltCAD", file.SchemaVersion.ToString(System.Globalization.CultureInfo.InvariantCulture), items), content));
         }

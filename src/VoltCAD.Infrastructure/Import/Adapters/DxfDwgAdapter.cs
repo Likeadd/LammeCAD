@@ -72,10 +72,8 @@ public sealed class DxfDwgAdapter : IProjectAdapter
         }
         foreach (var b in p.Model.Blocks.Keys.Order(StringComparer.OrdinalIgnoreCase)) yield return new ConversionItem(ItemOutcome.Converted, "block", b, "bloc décomposé en géométrie");
         foreach (var w in p.Plan.Warnings) yield return new ConversionItem(ItemOutcome.Converted, "notice", p.FileName, w);
+        // une ligne par nature ignorée, avec son nombre : un DXF de centaines de milliers d'entités inconnues ne gonfle pas le rapport
         foreach (var (kind, count) in p.Plan.IgnoredCounts)
-        {
-            var item = new ConversionItem(ItemOutcome.Unrecognized, kind, "", "entité non prise en charge");
-            for (int i = int.Parse(count, CultureInfo.InvariantCulture); i > 0; i--) yield return item;
-        }
+            yield return new ConversionItem(ItemOutcome.Unrecognized, kind, "× " + count, $"{count} entité(s) non prise(s) en charge");
     }
 }

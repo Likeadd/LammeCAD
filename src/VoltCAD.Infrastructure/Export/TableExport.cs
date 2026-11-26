@@ -32,14 +32,11 @@ public static class TableExport
     public static IReadOnlyList<ExportSheet> FromReport(ConnectionReport report) =>
         report.Strips.Concat(report.Cables).Concat(report.Components).Select(FromConnectionList).ToList();
 
-    /// <summary>Neutralise l'injection de formule : une cellule commençant par <c>= + - @</c> (ou tabulation/retour) est préfixée par <c>'</c>.</summary>
-    public static string Sanitize(string? text)
-    {
-        if (string.IsNullOrEmpty(text)) return "";
-        // « '=x » littéral est aussi préfixé : l'import retire exactement une apostrophe devant un déclencheur.
-        var probe = text[0] == '\'' && text.Length > 1 ? text[1] : text[0];
-        return probe is '=' or '+' or '-' or '@' or '\t' or '\r' ? "'" + text : text;
-    }
+    /// <summary>
+    /// Neutralise l'injection de formule : règle commune <see cref="VoltCAD.Domain.Reports.SpreadsheetText.Neutralize(string?)"/> (premier caractère non blanc
+    /// <c>= + - @</c> ou forme pleine chasse, tabulation ou retour initial, apostrophe initiale) ; l'import la défait exactement (<c>SpreadsheetText.Restore</c>).
+    /// </summary>
+    public static string Sanitize(string? text) => VoltCAD.Domain.Reports.SpreadsheetText.Neutralize(text);
 
     public static string ToCsv(ExportSheet sheet)
     {

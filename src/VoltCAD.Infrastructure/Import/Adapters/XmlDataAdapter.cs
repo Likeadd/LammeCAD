@@ -54,7 +54,7 @@ public sealed class XmlDataAdapter : IProjectAdapter
             var reader = new Reader(xml, cancel);
             var project = reader.Read();
             cancel.ThrowIfCancellationRequested();
-            var plan = ExchangePlanner.Plan(project, symbols, seed);
+            var plan = ExchangePlanner.Plan(project, symbols, seed, cancel);
             if (!plan.IsOk) return Result<ExchangePlan, ConversionReport>.Fail(plan.Error!.With("xml", FormatName, Version, reader.Extras));
             ProjectDocument.ValidateWhole(plan.Value!.Entities);
             return Result<ExchangePlan, ConversionReport>.Ok(plan.Value with { Report = plan.Value.Report.With("xml", FormatName, Version, reader.Extras) });

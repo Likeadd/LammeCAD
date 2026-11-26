@@ -6,7 +6,13 @@ namespace VoltCAD.Domain.Exchange.Neutral;
 /// <summary>Bornes du modèle neutre (spec 18 § 8) : dépassement = refus intégral.</summary>
 public static class ExchangeLimits
 {
-    public const int MaxFolios = 10_000, MaxItems = 500_000, MaxText = 4096, MaxId = 64, MaxDensity = 200, MaxNeighbours = 3_000_000;
+    public const int MaxFolios = 10_000, MaxItems = 500_000, MaxText = 4096, MaxId = 64, MaxDensity = 200;
+    /// <summary>
+    /// Admission du calcul de potentiels, mesurée sur l'index du moteur : entrées par case (<see cref="MaxDensity"/>), candidats lus par les requêtes
+    /// ponctuelles (<see cref="MaxNeighbours"/>, « trop dense ») ; cases d'index par folio (<see cref="MaxFolioCells"/>, mémoire) et au total
+    /// (<see cref="MaxCells"/>, temps), « trop étendu ».
+    /// </summary>
+    public const int MaxNeighbours = 12_000_000, MaxFolioCells = 1_500_000, MaxCells = 8_000_000;
     public const double MaxCoordinate = 1e6;
 
     /// <summary>Identifiant source admis : <c>[A-Za-z0-9_.-]{1,64}</c>.</summary>

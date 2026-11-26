@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Layers;
@@ -14,11 +15,12 @@ namespace VoltCAD.Domain.Exchange.Neutral;
 /// </summary>
 public static class ExchangePlanner
 {
-    public static Result<ExchangePlan, ConversionReport> Plan(ExchangeProject p, ISymbolCatalog symbols, Guid seed)
+    /// <exception cref="OperationCanceledException"><paramref name="cancel"/> annulé (vérifié entre les étapes et pendant le contrôle d'admission).</exception>
+    public static Result<ExchangePlan, ConversionReport> Plan(ExchangeProject p, ISymbolCatalog symbols, Guid seed, CancellationToken cancel = default)
     {
         ArgumentNullException.ThrowIfNull(p);
         ArgumentNullException.ThrowIfNull(symbols);
-        return new Builder(p, symbols, seed).Run();
+        return new Builder(p, symbols, seed, cancel).Run();
     }
 
     private sealed class Builder
@@ -33,10 +35,12 @@ public static class ExchangePlanner
         private readonly Dictionary<string, ExPlacement> _placements = new(StringComparer.Ordinal);
         private readonly HashSet<string> _duplicates = new(StringComparer.Ordinal);
         private readonly Dictionary<string, string?> _layers = new(StringComparer.Ordinal);
-        private readonly Dictionary<(string Folio, int Layer, long A, long B), int> _density = new();
+        /// <summary>Fils et symboles créés, avec l'indice de leur ligne de rapport (contrôle d'admission).</summary>
+        private readonly List<(int Item, FolioEntity Entity)> _drawn = new();
+        private readonly CancellationToken _cancel;
         private bool _error;
 
-        public Builder(ExchangeProject p, ISymbolCatalog symbols, Guid seed) { _p = p; _symbols = symbols; _seed = new EntityId(seed); }
+        public Builder(ExchangeProject p, ISymbolCatalog symbols, Guid seed, CancellationToken cancel) { _p = p; _symbols = symbols; _seed = new EntityId(seed); _cancel = cancel; }
 
         public Result<ExchangePlan, ConversionReport> Run()
         {
@@ -54,10 +58,14 @@ public static class ExchangePlanner
             Declare("connection", _p.Connections.Select(x => x.Id));
             foreach (var x in _p.Placements) _placements.TryAdd(x.Id, x);
 
+            _cancel.ThrowIfCancellationRequested();
             Drawing();
-            CheckWork();
+            _cancel.ThrowIfCancellationRequested();
+            Admission();
+            _cancel.ThrowIfCancellationRequested();
             Terminals();
             Plcs();
+            _cancel.ThrowIfCancellationRequested();
             Connections();
 
             // refus intégral : rien n'est repris, chaque élément sain est « manquant »
@@ -94,7 +102,7 @@ public static class ExchangePlanner
                     () => new Component { Id = Id(c.Id), Tag = c.Tag, FunctionCode = c.FunctionCode, ArticleRef = c.ArticleRef, Attributes = c.Attributes });
             foreach (var s in _p.Placements) Placement(s);
             foreach (var w in _p.Wires)
-                Item("wire", w.Id, true, Ref(w.Folio, "folio") ?? Points(w.Points) ?? Text(w.WireType) ?? Text(w.Number) ?? Text(w.Color) ?? Text(w.Layer) ?? Crowd(w.Folio, w.Points),
+                Item("wire", w.Id, true, Ref(w.Folio, "folio") ?? Points(w.Points) ?? Text(w.WireType) ?? Text(w.Number) ?? Text(w.Color) ?? Text(w.Layer),
                     () => new Wire
                     {
                         Id = Id(w.Id), FolioId = Id(w.Folio), Points = w.Points, WireType = w.WireType, Number = w.Number, NumberLocked = w.NumberLocked, Color = w.Color,
@@ -105,7 +113,7 @@ public static class ExchangePlanner
         private void Placement(ExPlacement s)
         {
             var error = IdError(s.Id) ?? Ref(s.Folio, "folio") ?? (s.Component == null ? null : Ref(s.Component, "component")) ?? Number(s.Position.X) ?? Number(s.Position.Y)
-                ?? Enum(s.Rotation) ?? (s.Symbol.Length == 0 ? "clé de symbole vide" : null) ?? Text(s.Symbol) ?? Text(s.Tag) ?? Text(s.Layer) ?? Map(s.Attributes) ?? Crowd(s.Folio, s.Position, s.Position);
+                ?? Enum(s.Rotation) ?? (s.Symbol.Length == 0 ? "clé de symbole vide" : null) ?? Text(s.Symbol) ?? Text(s.Tag) ?? Text(s.Layer) ?? Map(s.Attributes);
             if (error == null && _symbols.Find(s.Symbol) == null)
             {
                 _items.Add(new ConversionItem(ItemOutcome.Missing, "placement", s.Id, $"symbole « {Cut(s.Symbol)} » absent du catalogue : non placé"));
@@ -198,7 +206,7 @@ public static class ExchangePlanner
                 var error = IdError(c.Id) ?? Ref(c.From, "placement") ?? Ref(c.To, "placement") ?? Text(c.FromPin) ?? Text(c.ToPin);
                 if (error != null) { Item("connection", c.Id, false, error, null); continue; }
                 // un projet déjà refusé n'est pas calculé : sa géométrie peut être invalide
-                if (_error) { _items.Add(new ConversionItem(ItemOutcome.Missing, "connection", c.Id, "")); continue; }
+                if (_error) { _items.Add(new ConversionItem(ItemOutcome.Missing, "connection", c.Id, "non repris : projet refusé en entier")); continue; }
                 var lost = PinError(c.From, c.FromPin) ?? PinError(c.To, c.ToPin);
                 if (lost == null)
                 {
@@ -221,7 +229,12 @@ public static class ExchangePlanner
                 _items.Add(new ConversionItem(ItemOutcome.Error, kind, Cut(id), error));
                 return;
             }
-            if (make != null) _entities.Add(make());
+            if (make != null)
+            {
+                var e = make();
+                _entities.Add(e);
+                if (e is Wire or SymbolInstance) _drawn.Add((_items.Count, (FolioEntity)e));
+            }
             _items.Add(new ConversionItem(note == null ? ItemOutcome.Imported : ItemOutcome.Converted, kind, id, note ?? ""));
         }
 
@@ -278,51 +291,115 @@ public static class ExchangePlanner
             return Wire.IsOrthogonal(pts) ? null : "fil de moins de 2 points ou non orthogonal";
         }
 
-        private string? Crowd(string folio, ValueList<Point2> pts)
-        {
-            string? error = null;
-            for (int i = 1; i < pts.Count && error == null; i++) error = Crowd(folio, pts[i - 1], pts[i]);
-            return error;
-        }
+        // ---------- admission : coût du calcul de potentiels ----------
 
         /// <summary>
-        /// Densité bornée (anti-« milliard de coïncidences ») : le calcul des potentiels est quadratique dans une case, un contenu hostile empilé au même point
-        /// ou sur la même ligne le rendrait interminable. Segment court : cases couvertes ; segment long : bande parallèle.
+        /// Coût borné du calcul de potentiels (anti-« milliard de coïncidences »), mesuré sur l'index EXACT du moteur (<see cref="SpatialCells"/> : tolérance,
+        /// cases de bord, niveaux des segments longs, broches à leur position réelle). Trois bornes, deux causes distinctes :
+        /// « trop étendu » — cases d'index par folio et au total, décomptées arithmétiquement AVANT toute allocation ;
+        /// « trop dense » — entrées par case, puis travail des requêtes ponctuelles (extrémités de fil et broches : candidats lus).
         /// </summary>
-        private string? Crowd(string folio, Point2 a, Point2 b)
+        private void Admission()
         {
-            const double size = 10;
-            long x0 = (long)Math.Floor(Math.Min(a.X, b.X) / size), x1 = (long)Math.Floor(Math.Max(a.X, b.X) / size);
-            long y0 = (long)Math.Floor(Math.Min(a.Y, b.Y) / size), y1 = (long)Math.Floor(Math.Max(a.Y, b.Y) / size);
-            bool full = false;
-            if (x1 - x0 + (y1 - y0) >= 32) full = x1 - x0 >= y1 - y0 ? Put((folio, 1, y0, 0)) : Put((folio, 2, x0, 0));
-            else
-                for (long x = x0; x <= x1; x++)
-                    for (long y = y0; y <= y1; y++) full |= Put((folio, 0, x, y));
-            return full ? $"plus de {ExchangeLimits.MaxDensity} objets dans une même zone de 10 mm" : null;
-
-            bool Put((string, int, long, long) key)
+            if (_error) return;
+            double tol = new PotentialOptions().Tolerance, size = SpatialCells.SizeOf(tol);
+            long total = 0, step = 0;
+            var perFolio = new Dictionary<EntityId, long>();
+            foreach (var (item, e) in _drawn)
             {
-                _density[key] = _density.TryGetValue(key, out var n) ? ++n : n = 1;
-                return n > ExchangeLimits.MaxDensity;
+                foreach (var (a, b, _) in Boxes(e))
+                {
+                    if ((++step & 1023) == 0) _cancel.ThrowIfCancellationRequested();
+                    long n = SpatialCells.Locate(a, b, size, tol).Count;
+                    long folio = perFolio[e.FolioId] = perFolio.GetValueOrDefault(e.FolioId) + n;
+                    total += n;
+                    if (folio > ExchangeLimits.MaxFolioCells)
+                    {
+                        Fail(item, $"dessin trop étendu : plus de {ExchangeLimits.MaxFolioCells} cases d'index des potentiels sur un folio (fils trop longs ou trop découpés)");
+                        return;
+                    }
+                    if (total > ExchangeLimits.MaxCells)
+                    {
+                        Fail(0, $"dessin trop étendu : plus de {ExchangeLimits.MaxCells} cases d'index des potentiels au total");
+                        return;
+                    }
+                }
+            }
+
+            long work = 0;
+            // capacité connue (décompte ci-dessus) : aucune réallocation ; un seul grand index réutilisé pour les grands folios (pas de déchets de plusieurs
+            // dizaines de Mio par folio) ; clé compacte (coordonnées admises par le moteur ≤ 1e9 mm : |case| ≤ 1e8 < 2^28)
+            const int big = 1 << 16;
+            Dictionary<long, int>? shared = null;
+            foreach (var folio in _drawn.GroupBy(d => d.Entity.FolioId))
+            {
+                int expected = (int)perFolio[folio.Key];
+                var cells = expected > big ? shared ??= new Dictionary<long, int>((int)perFolio.Values.Max()) : new Dictionary<long, int>(expected);
+                cells.Clear();
+                long layers = 0;
+                foreach (var (item, e) in folio)
+                {
+                    foreach (var (a, b, _) in Boxes(e))
+                    {
+                        var s = SpatialCells.Locate(a, b, size, tol);
+                        layers |= 1L << s.Layer;
+                        for (long v = s.V0; v <= s.V1; v++)
+                        {
+                            for (long u = s.U0; u <= s.U1; u++)
+                            {
+                                if ((++step & 4095) == 0) _cancel.ThrowIfCancellationRequested();
+                                ref int count = ref CollectionsMarshal.GetValueRefOrAddDefault(cells, Pack(s.Layer, v, u), out _);
+                                if (++count <= ExchangeLimits.MaxDensity) continue;
+                                Fail(item, $"dessin trop dense : plus de {ExchangeLimits.MaxDensity} éléments (broches, extrémités, segments) dans une même case de {size:0.##} mm");
+                                return;
+                            }
+                        }
+                    }
+                }
+                foreach (var (_, e) in folio)
+                {
+                    foreach (var (a, _, query) in Boxes(e))
+                    {
+                        if (!query) continue;
+                        for (int layer = 0; layer < 64; layer++)
+                            if ((layers & (1L << layer)) != 0 && SpatialCells.KeyAt(layer, a, size) is var k) work += cells.GetValueOrDefault(Pack(k.Layer, k.Across, k.Along));
+                    }
+                }
+                if (work > ExchangeLimits.MaxNeighbours)
+                {
+                    Fail(0, "dessin trop dense : trop d'éléments superposés pour un calcul de potentiels borné");
+                    return;
+                }
+            }
+
+            static long Pack(int layer, long v, long u) => ((long)layer << 58) | ((v & 0x1FFF_FFFF) << 29) | (u & 0x1FFF_FFFF);
+
+            void Fail(int item, string message)
+            {
+                _error = true;
+                _items[item] = _items[item] with { Outcome = ItemOutcome.Error, Message = message };
             }
         }
 
-        /// <summary>Travail total du calcul de potentiels (voisins de chaque extrémité de fil et de chaque symbole) borné : un contenu partout à la densité maximale est refusé.</summary>
-        private void CheckWork()
+        /// <summary>Inscriptions du moteur pour une entité : extrémités et segments d'un fil, broches d'un symbole (requête = point interrogé par le moteur).</summary>
+        private IEnumerable<(Point2 A, Point2 B, bool Query)> Boxes(FolioEntity e)
         {
-            if (_error) return;
-            long work = 0;
-            foreach (var s in _p.Placements) work += At(s.Folio, s.Position);
-            foreach (var w in _p.Wires) work += At(w.Folio, w.Points[0]) + At(w.Folio, w.Points[^1]);
-            if (work <= ExchangeLimits.MaxNeighbours) return;
-            _error = true;
-            _items[0] = _items[0] with { Outcome = ItemOutcome.Error, Message = "dessin trop dense : trop d'objets superposés pour un calcul de potentiels borné" };
-
-            int At(string folio, Point2 p)
+            if (e is Wire w)
             {
-                long x = (long)Math.Floor(p.X / 10), y = (long)Math.Floor(p.Y / 10);
-                return _density.GetValueOrDefault((folio, 0, x, y)) + _density.GetValueOrDefault((folio, 1, y, 0)) + _density.GetValueOrDefault((folio, 2, x, 0));
+                var pts = w.Points;
+                yield return (pts[0], pts[0], true);
+                yield return (pts[^1], pts[^1], true);
+                for (int k = 1; k < pts.Count; k++) yield return (pts[k - 1], pts[k], false);
+                yield break;
+            }
+            if (e is not SymbolInstance s || _symbols.Find(s.SymbolKey) is not { } def) yield break;
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var cp in def.ConnectionPoints)
+            {
+                // mêmes broches que le moteur : identifiant non vide et unique, position finie
+                if (string.IsNullOrEmpty(cp.Id) || !seen.Add(cp.Id) || !double.IsFinite(cp.Position.X) || !double.IsFinite(cp.Position.Y)) continue;
+                var pos = s.Transform.Apply(cp.Position);
+                yield return (pos, pos, true);
             }
         }
 

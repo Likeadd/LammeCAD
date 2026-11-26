@@ -457,19 +457,14 @@ public sealed class PotentialEngine
     /// le coût ne dépend que du nombre d'éléments, jamais de l'étendue du dessin (ADR-0004 § 3). Chaque élément est inscrit
     /// dans toutes les cellules de sa boîte gonflée de la tolérance, dans <b>une seule</b> couche ; une requête ponctuelle lit
     /// une cellule par couche occupée, donc rend chaque élément au plus une fois.
-    /// Couche 0 : cellules carrées (points, segments couvrant ≤ <see cref="MaxAlong"/> cellules). Segment plus long (fil
+    /// Couche 0 : cellules carrées (points, segments couvrant ≤ <see cref="SpatialCells.MaxAlong"/> cellules). Segment plus long (fil
     /// quasi orthogonal, donc fin) : couche orientée de niveau k, cellule fine en travers et de côté size·16^k le long de son
     /// axe, k minimal tel que le segment couvre ≤ MaxAlong cellules → ≤ 2·MaxAlong inscriptions par segment quelle que soit
     /// sa longueur (≤ 7 niveaux pour ±1e9 mm). Têtes de liste en dictionnaire, entrées en liste chaînée plate.
     /// </summary>
     private sealed class SpatialHash
     {
-        private const int MaxAlong = 32;
-        private const int LevelShift = 4; // facteur 16 entre niveaux (puissance de 2 : calcul exact)
-
-        private readonly record struct Key(int Layer, long Across, long Along);
-
-        private readonly Dictionary<Key, int> _head = new();
+        private readonly Dictionary<SpatialCells.Key, int> _head = new();
         private readonly List<(Feature F, int Next)> _entries = new();
         private readonly double _size, _tol;
         private long _layers; // bit (2·niveau + vertical) : couches occupées
@@ -477,32 +472,20 @@ public sealed class PotentialEngine
         public SpatialHash(double tol)
         {
             _tol = tol;
-            _size = Math.Max(10, 4 * tol);
+            _size = SpatialCells.SizeOf(tol);
         }
 
         public void AddPoint(Point2 p, Feature f) => AddBox(p, p, f);
 
         public void AddBox(Point2 a, Point2 b, Feature f)
         {
-            double x0 = Math.Min(a.X, b.X) - _tol, x1 = Math.Max(a.X, b.X) + _tol;
-            double y0 = Math.Min(a.Y, b.Y) - _tol, y1 = Math.Max(a.Y, b.Y) + _tol;
-            bool vertical = y1 - y0 > x1 - x0;
-            var (u0, u1, v0, v1) = vertical ? (y0, y1, x0, x1) : (x0, x1, y0, y1);
-            int level = 0;
-            double along = _size;
-            while (Cell(u1, along) - Cell(u0, along) >= MaxAlong)
+            var s = SpatialCells.Locate(a, b, _size, _tol);
+            _layers |= 1L << s.Layer;
+            for (long v = s.V0; v <= s.V1; v++)
             {
-                level++;
-                along = Math.ScaleB(along, LevelShift);
-            }
-            if (level == 0) (vertical, u0, u1, v0, v1) = (false, x0, x1, y0, y1); // couche 0 isotrope : clé (ligne Y, colonne X)
-            int layer = (2 * level) + (vertical ? 1 : 0);
-            _layers |= 1L << layer;
-            for (long v = Cell(v0, _size), ve = Cell(v1, _size); v <= ve; v++)
-            {
-                for (long u = Cell(u0, along), ue = Cell(u1, along); u <= ue; u++)
+                for (long u = s.U0; u <= s.U1; u++)
                 {
-                    var k = new Key(layer, v, u);
+                    var k = new SpatialCells.Key(s.Layer, v, u);
                     _entries.Add((f, _head.TryGetValue(k, out var h) ? h : -1));
                     _head[k] = _entries.Count - 1;
                 }
@@ -515,14 +498,56 @@ public sealed class PotentialEngine
             for (int layer = 0; layer < 64; layer++)
             {
                 if ((_layers & (1L << layer)) == 0) continue;
-                double along = Math.ScaleB(_size, LevelShift * (layer / 2));
-                var k = (layer & 1) == 1 ? new Key(layer, Cell(p.X, _size), Cell(p.Y, along)) : new Key(layer, Cell(p.Y, _size), Cell(p.X, along));
-                if (!_head.TryGetValue(k, out var i)) continue;
+                if (!_head.TryGetValue(SpatialCells.KeyAt(layer, p, _size), out var i)) continue;
                 for (; i >= 0; i = _entries[i].Next) yield return _entries[i].F;
             }
         }
-
-        // coordonnées bornées (±1e9 mm) et size ≥ 10 : quotient loin de long.MaxValue, aucune conversion saturée
-        private static long Cell(double v, double size) => (long)Math.Floor(v / size);
     }
+}
+
+/// <summary>
+/// Géométrie des cellules du hachage spatial du moteur (voir <c>PotentialEngine.SpatialHash</c>), partagée avec les contrôles
+/// d'admission (<see cref="Exchange.Neutral.ExchangePlanner"/>) pour qu'ils mesurent exactement l'index et le travail du moteur.
+/// </summary>
+internal static class SpatialCells
+{
+    public const int MaxAlong = 32;
+    public const int LevelShift = 4; // facteur 16 entre niveaux (puissance de 2 : calcul exact)
+
+    internal readonly record struct Key(int Layer, long Across, long Along);
+
+    /// <summary>Cellules couvertes : couche, plage en travers [V0, V1] et le long [U0, U1].</summary>
+    internal readonly record struct Span(int Layer, long V0, long V1, long U0, long U1)
+    {
+        public long Count => (V1 - V0 + 1) * (U1 - U0 + 1);
+    }
+
+    public static double SizeOf(double tol) => Math.Max(10, 4 * tol);
+
+    public static Span Locate(Point2 a, Point2 b, double size, double tol)
+    {
+        double x0 = Math.Min(a.X, b.X) - tol, x1 = Math.Max(a.X, b.X) + tol;
+        double y0 = Math.Min(a.Y, b.Y) - tol, y1 = Math.Max(a.Y, b.Y) + tol;
+        bool vertical = y1 - y0 > x1 - x0;
+        var (u0, u1, v0, v1) = vertical ? (y0, y1, x0, x1) : (x0, x1, y0, y1);
+        int level = 0;
+        double along = size;
+        while (Cell(u1, along) - Cell(u0, along) >= MaxAlong)
+        {
+            level++;
+            along = Math.ScaleB(along, LevelShift);
+        }
+        if (level == 0) (vertical, u0, u1, v0, v1) = (false, x0, x1, y0, y1); // couche 0 isotrope : clé (ligne Y, colonne X)
+        return new Span((2 * level) + (vertical ? 1 : 0), Cell(v0, size), Cell(v1, size), Cell(u0, along), Cell(u1, along));
+    }
+
+    /// <summary>Cellule lue par une requête ponctuelle dans une couche.</summary>
+    public static Key KeyAt(int layer, Point2 p, double size)
+    {
+        double along = Math.ScaleB(size, LevelShift * (layer / 2));
+        return (layer & 1) == 1 ? new Key(layer, Cell(p.X, size), Cell(p.Y, along)) : new Key(layer, Cell(p.Y, size), Cell(p.X, along));
+    }
+
+    // coordonnées bornées (±1e9 mm) et size ≥ 10 : quotient loin de long.MaxValue, aucune conversion saturée
+    private static long Cell(double v, double size) => (long)Math.Floor(v / size);
 }

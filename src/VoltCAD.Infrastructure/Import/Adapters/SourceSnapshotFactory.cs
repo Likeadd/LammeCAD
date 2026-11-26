@@ -7,6 +7,8 @@ namespace VoltCAD.Infrastructure.Import.Adapters;
 /// <summary>
 /// Copie privée d'une source (spec 18 § 8) : un seul flux <c>Open/Read/FileShare.Read</c>, SHA-256 pendant la copie, taille contrôlée avant et pendant ;
 /// point d'analyse (lien), flux alternatif et chemin de périphérique refusés avant toute ouverture. La source n'est jamais écrite.
+/// La copie reste ouverte en lecture partagée seule (ni écriture, ni suppression, ni renommage par un tiers) pendant toute la vie de l'instantané,
+/// et son contenu est re-haché une fois ce verrou pris : l'aperçu porte exactement sur le contenu haché.
 /// </summary>
 public sealed class SourceSnapshotFactory : ISourceSnapshotFactory
 {
@@ -18,6 +20,7 @@ public sealed class SourceSnapshotFactory : ISourceSnapshotFactory
     public Result<SourceSnapshot, string> Take(string path, long maxBytes, CancellationToken cancel)
     {
         string? dir = null;
+        FileStream? guard = null;
         try
         {
             if (Check(path, out var full) is { } refused) return Fail(refused);
@@ -39,15 +42,22 @@ public sealed class SourceSnapshotFactory : ISourceSnapshotFactory
                 if (total > maxBytes) return Fail(TooBig(maxBytes));
                 if (total != length) return Fail("fichier modifié pendant la lecture : refusé");
             }
-            var owned = dir;
-            dir = null;
-            return Result<SourceSnapshot, string>.Ok(new SourceSnapshot(full, copy, name, total, sha, () => Delete(owned)));
+            guard = new FileStream(copy, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var (again, check) = Hash(guard, null, total, cancel);
+            if (again != total || check != sha) return Fail("copie privée modifiée avant l'aperçu : refusé");
+            var (owned, held) = (dir, guard);
+            (dir, guard) = (null, null);
+            return Result<SourceSnapshot, string>.Ok(new SourceSnapshot(full, copy, name, total, sha, () => { held.Dispose(); Delete(owned); }));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
             return Fail("lecture impossible : " + ex.Message);
         }
-        finally { if (dir != null) Delete(dir); }
+        finally
+        {
+            guard?.Dispose();
+            if (dir != null) Delete(dir);
+        }
 
         static Result<SourceSnapshot, string> Fail(string m) => Result<SourceSnapshot, string>.Fail(m);
     }
@@ -69,6 +79,7 @@ public sealed class SourceSnapshotFactory : ISourceSnapshotFactory
     /// <summary>Motif de refus d'un chemin (métadonnées seulement, aucun flux ouvert).</summary>
     private static string? Check(string path, out string full)
     {
+        if (path.StartsWith(@"\??\", StringComparison.Ordinal)) { full = path; return "chemin de périphérique refusé"; }
         full = Path.GetFullPath(path);
         var root = Path.GetPathRoot(full) ?? "";
         if (full.StartsWith(@"\\.\", StringComparison.Ordinal) || full.StartsWith(@"\\?\", StringComparison.Ordinal)) return "chemin de périphérique refusé";
@@ -83,7 +94,7 @@ public sealed class SourceSnapshotFactory : ISourceSnapshotFactory
         return null;
     }
 
-    private static (long Total, string Sha) Hash(FileStream src, FileStream? dst, long max, CancellationToken cancel)
+    internal static (long Total, string Sha) Hash(FileStream src, FileStream? dst, long max, CancellationToken cancel)
     {
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = new byte[128 * 1024];

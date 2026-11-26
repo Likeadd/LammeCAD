@@ -197,7 +197,8 @@ public class ProjectAdaptersTests
         p.IsOk.Should().BeTrue();
         var r = p.Value!.Report;
         r.Items.Count(i => i.Kind == "shape" && i.Outcome == ItemOutcome.Imported).Should().Be(2);
-        r.Count(ItemOutcome.Unrecognized).Should().Be(2);
+        r.Items.Should().ContainSingle(i => i.Outcome == ItemOutcome.Unrecognized, "une ligne par nature ignorée")
+            .Which.Should().Match<ConversionItem>(i => i.Kind == "SPLINE" && i.SourceId == "× 2");
         r.Lost.Should().ContainSingle();
         r.HasLosses.Should().BeTrue();
 
@@ -259,6 +260,50 @@ public class ProjectAdaptersTests
     }
 
     [Fact]
+    public void An_unreadable_revision_table_is_a_reported_loss_that_needs_the_acknowledgement()
+    {
+        using var e = new Env();
+        var path = e.Dir.File("a.vcad");
+        var source = Samples.FullDocument();
+        var log = new RevisionLog();
+        new RevisionService(source, log, new SystemClock(), () => "auteur").Create("R1", "");
+        ProjectStore.Save(source, log, path);
+        using (var c = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "DROP TABLE revisions; CREATE TABLE revisions(payload BLOB); INSERT INTO revisions VALUES (x'00');";
+            cmd.ExecuteNonQuery();
+        }
+        var p = e.Preview(path);
+        p.IsOk.Should().BeTrue(p.IsOk ? "" : p.Error!.Items[0].Message);
+        p.Value!.Report.Items.Should().Contain(i => i.Outcome == ItemOutcome.Missing && i.Message.Contains("révisions illisible"));
+        p.Value.Report.HasLosses.Should().BeTrue();
+        e.Svc.Validate().IsOk.Should().BeTrue();
+        e.Svc.Create(default).IsOk.Should().BeFalse("perte non reconnue");
+        e.Svc.Acknowledged = true;
+        e.Svc.Create(default).IsOk.Should().BeTrue();
+    }
+
+    /// <summary>Source qui annule le jeton à sa première lecture : annulation déterministe pendant le hachage de la copie.</summary>
+    private sealed class CancelOnRead(string path, CancellationTokenSource cts) : FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
+    {
+        public override int Read(byte[] buffer, int offset, int count) { cts.Cancel(); return base.Read(buffer, offset, count); }
+    }
+
+    [Fact]
+    public void A_cancellation_during_the_hashing_stops_it()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("a.bin");
+        File.WriteAllBytes(path, new byte[1024 * 1024]);
+        using var cts = new CancellationTokenSource();
+        using var src = new CancelOnRead(path, cts);
+        FluentActions.Invoking(() => SourceSnapshotFactory.Hash(src, null, long.MaxValue, cts.Token)).Should().Throw<OperationCanceledException>();
+        src.Position.Should().BeLessThan(src.Length, "le hachage s'arrête au premier bloc");
+    }
+
+    [Fact]
     public void A_wal_project_leaves_no_side_file_and_a_project_being_written_is_refused()
     {
         using var e = new Env();
@@ -308,6 +353,7 @@ public class ProjectAdaptersTests
         f.Take(path + ":flux.xml", 1000, default).IsOk.Should().BeFalse();
         f.Take(dir.Path, 1000, default).IsOk.Should().BeFalse();
         f.Take(@"\\.\NUL", 1000, default).IsOk.Should().BeFalse();
+        f.Take(@"\??\" + path, 1000, default).IsOk.Should().BeFalse();
         f.Take(dir.File("absent.xml"), 1000, default).IsOk.Should().BeFalse();
         f.Take("", 1000, default).IsOk.Should().BeFalse();
         f.Take("a\0b", 1000, default).IsOk.Should().BeFalse();
@@ -323,6 +369,10 @@ public class ProjectAdaptersTests
         ok.IsOk.Should().BeTrue();
         ok.Value!.Sha256.Should().Be(Convert.ToHexString(SHA256.HashData(new byte[100])));
         ok.Value.Path.Should().NotBe(path);
+        // la copie privée est verrouillée en lecture partagée seule : ni réécriture ni suppression par un tiers avant l'aperçu
+        FluentActions.Invoking(() => new FileStream(ok.Value.Path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite).Dispose()).Should().Throw<IOException>();
+        FluentActions.Invoking(() => File.Delete(ok.Value.Path)).Should().Throw<IOException>();
+        using (var read = new FileStream(ok.Value.Path, FileMode.Open, FileAccess.Read, FileShare.Read)) read.Length.Should().Be(100);
         f.IsUnchanged(ok.Value).Should().BeTrue();
         File.WriteAllBytes(path, new byte[101]);
         f.IsUnchanged(ok.Value).Should().BeFalse();

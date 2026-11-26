@@ -30,6 +30,15 @@
   <data name="exchange.xml.extension" xml:space="preserve"><value>XML export requires the .xml extension.</value></data>
   <data name="exchange.xml.busy" xml:space="preserve"><value>Export is not possible during a running operation.</value></data>
   <data name="exchange.xml.done" xml:space="preserve"><value>Exchange XML: {0} elements written to {1}</value></data>
+  <data name="exchange.xml.confirm" xml:space="preserve"><value>Reading the file back would not restore everything:
+
+{0}
+
+Write the file anyway?</value></data>
+  <data name="exchange.xml.cancelled" xml:space="preserve"><value>XML export cancelled: nothing was written.</value></data>
+  <data name="exchange.xml.notes" xml:space="preserve"><value>Exchange XML: {0} elements written to {1}. Not covered by the format:
+
+{2}</value></data>
   <data name="exchange.w.title" xml:space="preserve"><value>Import assistant</value></data>
   <data name="exchange.w.hint" xml:space="preserve"><value>Choose a .dxf, .xlsx, .csv, .vcad or .xml file. The source is never modified.</value></data>
   <data name="exchange.w.file" xml:space="preserve"><value>File</value></data>

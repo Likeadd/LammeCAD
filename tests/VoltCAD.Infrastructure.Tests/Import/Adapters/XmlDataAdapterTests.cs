@@ -68,6 +68,27 @@ public class XmlDataAdapterTests
 
     private const string F = "<folio id=\"f\"/>";
 
+    /// <summary>Un seul fil de 499 000 points en créneaux de <paramref name="step"/> mm dans ±990 000 mm (programme d'essai du relecteur).</summary>
+    private static string Crenels(int step, bool connection)
+    {
+        var sb = new StringBuilder(F);
+        if (connection)
+            sb.Append("<placement id=\"a\" folio=\"f\" symbol=\"pe\" x=\"-999990\" y=\"-999990\"/><placement id=\"b\" folio=\"f\" symbol=\"pe\" x=\"-999990\" y=\"-999980\"/>")
+              .Append("<connection id=\"c\" from=\"a\" fromPin=\"1\" to=\"b\" toPin=\"1\"/>");
+        sb.Append("<wire id=\"w\" folio=\"f\">");
+        int x = -990_000, y = -990_000, n = 0;
+        bool up = true;
+        void P() { sb.Append("<point x=\"").Append(x).Append("\" y=\"").Append(y).Append("\"/>"); n++; }
+        P();
+        while (n < 499_000)
+        {
+            x += step; P();
+            y += up ? step : -step; up = !up; P();
+            if (x > 990_000) { y += 700; P(); x = -990_000; P(); up = true; }
+        }
+        return sb.Append("</wire>").ToString();
+    }
+
     public static IEnumerable<object[]> Hostile()
     {
         string W(string points, string attrs = "") => $"{F}<wire id=\"w\" folio=\"f\" {attrs}>{points}</wire>";
@@ -95,6 +116,9 @@ public class XmlDataAdapterTests
             ["espace de noms inconnu"] = "<voltcad-exchange xmlns=\"urn:autre\" version=\"1\"><info/></voltcad-exchange>",
             ["sans espace de noms"] = "<voltcad-exchange version=\"1\"><info/></voltcad-exchange>",
             ["racine multiple"] = Xml("") + Xml(""),
+            // revue L7-g B1 : un fil de 499 000 points en créneaux couvre des dizaines de millions de cases d'index (310 mm : relevé du relecteur ; 300 mm : pire cas du moteur)
+            ["créneaux de 310 mm"] = Xml(Crenels(310, false)),
+            ["créneaux de 300 mm avec calcul de potentiels"] = Xml(Crenels(300, true)),
             ["tronqué"] = Xml(F)[..^10],
             ["vide"] = "",
             ["blancs"] = "   ",
@@ -205,6 +229,58 @@ public class XmlDataAdapterTests
             sw.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(5));
             (peak - before).Should().BeLessThan(300L * 1024 * 1024);
         }
+    }
+
+    [Fact]
+    public void A_large_realistic_project_and_long_separate_wires_on_one_row_are_accepted_within_the_bounds()
+    {
+        // 2 500 folios : 10 barres de 400 mm, 40 descentes et 40 symboles par folio (≈ 478 000 éléments, mesure du relecteur)
+        var sb = new StringBuilder();
+        for (int f = 0; f < 2500; f++)
+        {
+            sb.Append("<folio id=\"f").Append(f).Append("\"/>");
+            for (int q = 0; q < 10; q++) sb.Append($"<wire id=\"r{f}_{q}\" folio=\"f{f}\"><point x=\"10\" y=\"{10 + q * 5}\"/><point x=\"410\" y=\"{10 + q * 5}\"/></wire>");
+            for (int d = 0; d < 40; d++)
+            {
+                int x = 20 + d * 10, y0 = 10 + (d % 10) * 5;
+                sb.Append($"<wire id=\"d{f}_{d}\" folio=\"f{f}\"><point x=\"{x}\" y=\"{y0}\"/><point x=\"{x}\" y=\"150\"/></wire>");
+                sb.Append($"<placement id=\"p{f}_{d}\" folio=\"f{f}\" symbol=\"pe\" x=\"{x}\" y=\"150\"/>");
+            }
+        }
+        var real = Xml(sb.ToString());
+        sb.Clear().Append(F);
+        for (int i = 0; i < 201; i++) sb.Append($"<wire id=\"w{i}\" folio=\"f\"><point x=\"{i * 1000}\" y=\"5\"/><point x=\"{i * 1000 + 400}\" y=\"5\"/></wire>");
+        var row = Xml(sb.ToString());
+        foreach (var xml in new[] { real, row })
+        {
+            var bytes = Encoding.UTF8.GetBytes(xml);
+            GC.Collect();
+            long before = GC.GetTotalMemory(true), peak = before;
+            using var sampler = new Timer(_ => { var m = GC.GetTotalMemory(false); if (m > peak) peak = m; }, null, 0, 20);
+            var sw = Stopwatch.StartNew();
+            var r = Plan(bytes);
+            r.IsOk.Should().BeTrue(r.IsOk ? "" : r.Error!.Items.First(i => i.Outcome == ItemOutcome.Error).Message);
+            sw.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(5));
+            (peak - before).Should().BeLessThan(300L * 1024 * 1024);
+        }
+    }
+
+    /// <summary>Flux qui annule le jeton une fois <paramref name="after"/> octets lus : annulation déterministe pendant la lecture.</summary>
+    private sealed class CancellingStream(byte[] bytes, CancellationTokenSource cts, long after) : MemoryStream(bytes)
+    {
+        public override int Read(byte[] buffer, int offset, int count) { Check(); return base.Read(buffer, offset, count); }
+        public override int Read(Span<byte> buffer) { Check(); return base.Read(buffer); }
+        private void Check() { if (Position >= after) cts.Cancel(); }
+    }
+
+    [Fact]
+    public void A_cancellation_during_the_reading_stops_it()
+    {
+        var bytes = Encoding.UTF8.GetBytes(Xml(F + string.Concat(Enumerable.Range(0, 50_000).Select(i => $"<component id=\"k{i}\"/>"))));
+        using var cts = new CancellationTokenSource();
+        using var s = new CancellingStream(bytes, cts, bytes.Length / 4);
+        FluentActions.Invoking(() => XmlDataAdapter.Plan(s, Catalog(), Seed, "x.xml", cts.Token)).Should().Throw<OperationCanceledException>();
+        s.Position.Should().BeLessThan(bytes.Length, "la lecture s'arrête avant la fin");
     }
 
     [Fact]
@@ -372,6 +448,19 @@ public class XmlDataAdapterTests
         }, Catalog());
         result.Notes.Should().ContainSingle().Which.Should().Contain("× 1");
         Plan(bytes).Value!.Entities.OfType<Terminal>().Single().Levels[0].Symbol.Should().BeNull();
+    }
+
+    [Fact]
+    public void Export_reports_what_its_own_read_back_loses()
+    {
+        // symbole dont la bibliothèque n'est pas chargée : la relecture le marque manquant, ses connexions sont perdues
+        var all = Fixture().Entities.ToList();
+        var folio = all.OfType<Folio>().First().Id;
+        all.Add(new SymbolInstance { Id = Id(95), FolioId = folio, SymbolKey = "bibliotheque.absente", Position = new Point2(500, 500) });
+        var (_, result) = XmlExchangeWriter.Encode(all, Catalog());
+        result.HasLosses.Should().BeTrue();
+        result.Notes.Should().Contain(n => n.Contains("manquant"));
+        XmlExchangeWriter.Encode(Fixture().Entities.ToList(), Catalog()).Result.HasLosses.Should().BeFalse();
     }
 
     [Fact]

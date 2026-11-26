@@ -22,10 +22,19 @@ public sealed partial class MainViewModel
         {
             if (!path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)) throw new IOException(Text.Get("exchange.xml.extension"));
             if (Doc.InTransaction) throw new InvalidOperationException(Text.Get("exchange.xml.busy"));
-            // remplacement admis seulement après la question du sélecteur de fichier
-            var r = XmlExchangeWriter.Write(Doc.Entities.ToList(), Catalog, new AtomicFileWriter(), path, overwrite: given == null);
+            // le fichier est relu par l'import AVANT d'être écrit : une perte à la relecture est annoncée et confirmée, une note hors périmètre est rapportée
+            var (bytes, r) = XmlExchangeWriter.Encode(Doc.Entities.ToList(), Catalog);
             foreach (var n in r.Notes) Log(n);
+            var summary = string.Join(Environment.NewLine, r.Notes.Take(12)) + (r.Notes.Count > 12 ? Environment.NewLine + "…" : "");
+            if (r.HasLosses && !Ui.AskYesNo(Text.Format("exchange.xml.confirm", summary), warning: true))
+            {
+                Log(Text.Get("exchange.xml.cancelled"));
+                return;
+            }
+            // remplacement admis seulement après la question du sélecteur de fichier
+            new AtomicFileWriter().Write(path, s => s.Write(bytes), given == null);
             Log(Text.Format("exchange.xml.done", r.Elements, path));
+            if (!r.HasLosses && r.Notes.Count > 0) Ui.Info(Text.Format("exchange.xml.notes", r.Elements, path, summary));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or InvalidOperationException or ArgumentException or NotSupportedException)
         {

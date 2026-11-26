@@ -30,6 +30,15 @@
   <data name="exchange.xml.extension" xml:space="preserve"><value>L'export XML exige l'extension .xml.</value></data>
   <data name="exchange.xml.busy" xml:space="preserve"><value>Export impossible pendant une opération en cours.</value></data>
   <data name="exchange.xml.done" xml:space="preserve"><value>XML d'échange : {0} éléments écrits dans {1}</value></data>
+  <data name="exchange.xml.confirm" xml:space="preserve"><value>Le fichier relu par l'import ne reprendrait pas tout :
+
+{0}
+
+Écrire le fichier quand même ?</value></data>
+  <data name="exchange.xml.cancelled" xml:space="preserve"><value>Export XML annulé : rien n'a été écrit.</value></data>
+  <data name="exchange.xml.notes" xml:space="preserve"><value>XML d'échange : {0} éléments écrits dans {1}. Non repris par le format :
+
+{2}</value></data>
   <data name="exchange.w.title" xml:space="preserve"><value>Assistant d'import</value></data>
   <data name="exchange.w.hint" xml:space="preserve"><value>Choisissez un fichier .dxf, .xlsx, .csv, .vcad ou .xml. La source n'est jamais modifiée.</value></data>
   <data name="exchange.w.file" xml:space="preserve"><value>Fichier</value></data>

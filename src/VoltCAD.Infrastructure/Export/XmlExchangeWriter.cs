@@ -12,8 +12,11 @@ using VoltCAD.Infrastructure.Import.Adapters;
 
 namespace VoltCAD.Infrastructure.Export;
 
-/// <summary>Résultat d'un export XML : <see cref="Notes"/> = ce qui n'est pas dans le périmètre du format (types et nombres).</summary>
-public sealed record XmlExportResult(int Elements, IReadOnlyList<string> Notes);
+/// <summary>
+/// Résultat d'un export XML : <see cref="Notes"/> = ce qui n'est pas dans le périmètre du format (types et nombres) et ce que la relecture du fichier
+/// par l'import ne reprendrait pas tel quel ; <see cref="HasLosses"/> : la relecture perd des éléments ou des relations (à annoncer avant d'écrire).
+/// </summary>
+public sealed record XmlExportResult(int Elements, IReadOnlyList<string> Notes, bool HasLosses = false);
 
 /// <summary>
 /// Écriture du XML d'échange version 1 : déterministe (ordre par identifiant), atomique, relu avant écriture — un fichier que VoltCAD refuserait n'est jamais écrit.
@@ -50,7 +53,22 @@ public static class XmlExchangeWriter
         ms.Position = 0;
         var check = XmlDataAdapter.Plan(ms, symbols, new Guid(1, 0, 0, new byte[8]), "export", CancellationToken.None);
         if (!check.IsOk) throw new InvalidDataException("export impossible : projet hors des limites du format : " + check.Error!.Items.First(i => i.Outcome == ItemOutcome.Error).Message);
-        return (ms.ToArray(), result);
+        return (ms.ToArray(), ReadBack(result, check.Value!.Report));
+    }
+
+    /// <summary>Ce que la relecture du fichier par l'import ne reprend pas tel quel : ajouté aux notes, avec un exemple par issue.</summary>
+    private static XmlExportResult ReadBack(XmlExportResult result, ConversionReport report)
+    {
+        var notes = result.Notes.ToList();
+        foreach (var outcome in new[] { ItemOutcome.Missing, ItemOutcome.Converted, ItemOutcome.Unrecognized })
+        {
+            var items = report.Items.Where(i => i.Outcome == outcome).ToList();
+            if (items.Count == 0) continue;
+            var word = outcome switch { ItemOutcome.Missing => "manquant(s)", ItemOutcome.Converted => "converti(s)", _ => "non reconnu(s)" };
+            notes.Add($"relecture : {items.Count} élément(s) {word} à l'import, par exemple {items[0].Kind} « {items[0].SourceId} » : {items[0].Message}");
+        }
+        if (report.Lost.Count > 0) notes.Add($"relecture : {report.Lost.Count} relation(s) perdue(s) à l'import, par exemple {report.Lost[0].Kind} « {report.Lost[0].SourceId} » : {report.Lost[0].Message}");
+        return result with { Notes = notes, HasLosses = report.HasLosses };
     }
 
     private sealed class Body

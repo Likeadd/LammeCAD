@@ -97,6 +97,8 @@ public sealed class ExportImportTests
     [InlineData("-1", "'-1")]
     [InlineData("@x", "'@x")]
     [InlineData("'=x", "''=x")]
+    [InlineData("＝1", "'＝1")]
+    [InlineData(" =1", "' =1")]
     [InlineData("abc", "abc")]
     [InlineData("", "")]
     public void Sanitize_prefixes_formula_starters(string input, string expected) => TableExport.Sanitize(input).Should().Be(expected);

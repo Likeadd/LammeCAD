@@ -189,6 +189,137 @@ public class ExchangePlannerTests
             && (!r.IsOk || r.Value!.Entities.Select(e => e.Id).Distinct().Count() == r.Value.Entities.Count);
     }
 
+    // ---------- admission : index et travail du moteur de potentiels (revue L7-g B1, M3) ----------
+
+    private static string Errors(ConversionReport r) => string.Join(" ; ", r.Items.Where(i => i.Outcome == ItemOutcome.Error).Select(i => i.Message));
+
+    private static ExchangeProject OnFolio(IEnumerable<ExPlacement>? placements = null, IEnumerable<ExWire>? wires = null) => Empty() with
+    {
+        Folios = ValueList.Of(Folio("f")),
+        Placements = (placements ?? Array.Empty<ExPlacement>()).ToValueList(),
+        Wires = (wires ?? Array.Empty<ExWire>()).ToValueList(),
+    };
+
+    /// <summary>Fil en créneaux : segments de <paramref name="step"/> mm alternativement horizontaux et verticaux, rangées de 1 m dans ±1e6.</summary>
+    private static ExWire Crenel(string id, int segments, double step, string folio = "f")
+    {
+        var pts = new List<Point2> { new(-990_000, -990_000) };
+        for (int i = 0; i < segments; i++)
+        {
+            var p = pts[^1];
+            if (p.X > 980_000)
+            {
+                pts.Add(new Point2(p.X, p.Y + 1000));
+                pts.Add(new Point2(-990_000, p.Y + 1000));
+                continue;
+            }
+            pts.Add(i % 2 == 0 ? new Point2(p.X + step, p.Y) : new Point2(p.X, p.Y + (i % 4 == 1 ? step : -step)));
+        }
+        return Wire(id, pts.ToArray()) with { Folio = folio };
+    }
+
+    [Fact]
+    public void Long_separate_wires_on_the_same_row_are_not_refused()
+    {
+        var wires = Enumerable.Range(0, 201).Select(i => Wire("w" + i, new Point2(i * 1000, 5), new Point2((i * 1000) + 400, 5)));
+        Ok(OnFolio(wires: wires));
+    }
+
+    [Theory]
+    [InlineData(200, true)]
+    [InlineData(201, false)]
+    public void At_most_two_hundred_index_entries_share_a_cell(int n, bool accepted)
+    {
+        var p = OnFolio(Enumerable.Range(0, n).Select(i => Place("p" + i, 0, 0)));
+        if (accepted) Ok(p);
+        else Errors(Refused(p)).Should().Contain("trop dense");
+    }
+
+    [Fact]
+    public void An_object_on_a_cell_border_counts_in_every_cell_it_touches()
+    {
+        // 100 symboles en x = 5 (case 0) et 101 en x = 10 : à la tolérance près, ceux-ci touchent les cases 0 et 1 → 201 dans la case 0
+        var p = OnFolio(Enumerable.Range(0, 100).Select(i => Place("a" + i, 5, 50)).Concat(Enumerable.Range(0, 101).Select(i => Place("b" + i, 10, 50))));
+        Errors(Refused(p)).Should().Contain("trop dense");
+    }
+
+    [Fact]
+    public void Pins_are_counted_where_they_land_not_at_the_insertion_point()
+    {
+        // 201 symboles insérés dans 201 cases distinctes, dont les broches tombent toutes en (0, 0)
+        var defs = Enumerable.Range(0, 201).Select(i => new SymbolDefinition
+        {
+            Key = "s" + i, Role = SymbolRole.Generic, ConnectionPoints = ValueList.Of(new ConnectionPoint { Id = "1", Position = new Point2(20 * i, 0) }),
+        });
+        var p = OnFolio(Enumerable.Range(0, 201).Select(i => Place("p" + i, -20 * i, 0, "s" + i)));
+        var r = ExchangePlanner.Plan(p, new InMemorySymbolCatalog(defs), Seed);
+        r.IsOk.Should().BeFalse();
+        Errors(r.Error!).Should().Contain("trop dense");
+    }
+
+    [Fact]
+    public void Too_many_index_cells_on_a_folio_are_refused_as_too_large_before_allocation()
+    {
+        // créneaux de 300 mm : jusqu'à 64 cases par segment ; le refus intervient sur le décompte, sans index construit
+        var r = ExchangePlanner.Plan(OnFolio(wires: new[] { Crenel("w", 40_000, 300) }), Catalog(), Seed);
+        r.IsOk.Should().BeFalse();
+        var errors = Errors(r.Error!);
+        errors.Should().Contain("trop étendu").And.NotContain("trop dense");
+    }
+
+    [Fact]
+    public void Too_many_index_cells_over_all_folios_are_refused_as_too_large()
+    {
+        int folios = (ExchangeLimits.MaxCells / ExchangeLimits.MaxFolioCells) + 1;
+        var p = Empty() with
+        {
+            Folios = Enumerable.Range(0, folios).Select(i => Folio("f" + i)).ToValueList(),
+            Wires = Enumerable.Range(0, folios).Select(i => Crenel("w" + i, ExchangeLimits.MaxFolioCells / 64 - 100, 300, "f" + i)).ToValueList(),
+        };
+        Errors(Refused(p)).Should().Contain("trop étendu");
+    }
+
+    [Fact]
+    public void Too_much_potential_work_is_refused_as_too_dense()
+    {
+        // 66 fils courts par case (3 entrées chacun : segment et deux extrémités = 198 ≤ 200) : chaque extrémité voit 198 candidats
+        int n = (ExchangeLimits.MaxNeighbours / (2 * 198)) + 66;
+        var wires = Enumerable.Range(0, n).Select(i => Wire("w" + i, new Point2(5 + (i / 66 * 10), 1), new Point2(5 + (i / 66 * 10), 2)));
+        Errors(Refused(OnFolio(wires: wires))).Should().Contain("trop dense");
+    }
+
+    [Fact]
+    public void A_cancelled_plan_throws()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var act = () => ExchangePlanner.Plan(Sample(), Catalog(), Seed, cts.Token);
+        act.Should().Throw<OperationCanceledException>();
+    }
+
+    /// <summary>Catalogue qui annule le jeton à son n-ième appel : annulation déterministe en cours de planification.</summary>
+    private sealed class CancellingCatalog(ISymbolCatalog inner, CancellationTokenSource cts, int after) : ISymbolCatalog
+    {
+        private int _calls;
+        public IEnumerable<SymbolDefinition> All => inner.All;
+        public SymbolDefinition? Find(string key)
+        {
+            if (++_calls == after) cts.Cancel();
+            return inner.Find(key);
+        }
+    }
+
+    [Fact]
+    public void A_plan_cancelled_during_the_admission_control_throws()
+    {
+        using var cts = new CancellationTokenSource();
+        var p = OnFolio(Enumerable.Range(0, 1000).Select(i => Place("p" + i, i * 20, 0)));
+        // 1 000 appels pendant les placements, puis la mesure des broches : annulé au début de celle-ci
+        var act = () => ExchangePlanner.Plan(p, new CancellingCatalog(Catalog(), cts, 1005), Seed, cts.Token);
+        act.Should().Throw<OperationCanceledException>();
+        ExchangePlanner.Plan(p, Catalog(), Seed).IsOk.Should().BeTrue();
+    }
+
     [Fact]
     public void Domain_does_not_use_system_xml()
     {
