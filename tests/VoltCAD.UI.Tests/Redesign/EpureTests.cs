@@ -97,9 +97,11 @@ public class EpureTests
         vm.Chrome.OpenSpaceId.Should().Be("check", "un autre espace remplace le premier");
         vm.Chrome.Close();
         vm.Chrome.Toggle("symbols");
+        vm.Chrome.Flush();   // l'écriture du rail est regroupée
         var again = rig.Vm(interfaceMode: "epure");
         again.Chrome.OpenSpaceId.Should().Be("symbols", "mémorisé dans ui.json");
         again.Chrome.Close();
+        again.Chrome.Flush();
         rig.Vm(interfaceMode: "epure").Chrome.OpenSpaceId.Should().BeNull();
     }
 

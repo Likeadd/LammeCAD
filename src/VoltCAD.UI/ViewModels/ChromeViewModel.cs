@@ -181,6 +181,31 @@ public sealed class ChromeViewModel : ObservableObject
 
     // ---------- rail et panneau volant ----------
 
+    private readonly object _saveLock = new();
+    private bool _savePending;
+
+    /// <summary>Écriture de <c>ui.json</c> regroupée (250 ms) : une rafale de clics sur le rail n'écrit qu'une fois, hors du fil de l'interface.</summary>
+    private void ScheduleSave()
+    {
+        lock (_saveLock)
+        {
+            if (_savePending) return;
+            _savePending = true;
+        }
+        Task.Delay(250).ContinueWith(_ => Flush());
+    }
+
+    /// <summary>Écrit tout de suite une écriture différée (fermeture de la fenêtre, tests).</summary>
+    public void Flush()
+    {
+        lock (_saveLock)
+        {
+            if (!_savePending) return;
+            _savePending = false;
+            _main.SaveUiPrefs();
+        }
+    }
+
     public IReadOnlyList<RailSpace> Spaces => RailCatalog.Spaces;
 
     /// <summary>Espace ouvert (mémorisé d'une session à l'autre), nul = panneau volant fermé.</summary>
@@ -216,7 +241,7 @@ public sealed class ChromeViewModel : ObservableObject
         OnPropertyChanged(nameof(OpenSpace));
         OnPropertyChanged(nameof(IsFlyoutOpen));
         _main.UiPrefs.RailSpace = id;
-        _main.SaveUiPrefs();
+        ScheduleSave();
     }
 
     /// <summary>Tuiles d'un espace : seules les commandes qui existent dans le registre (aucun bouton mort).</summary>

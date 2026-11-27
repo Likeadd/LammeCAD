@@ -28,10 +28,7 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Border CornerRadius="12" Background="{DynamicResource Volt.Surface}" Padding="12,10,12,10" Focusable="False">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.28" Color="Black" />
-        </Border.Effect>
+    <Border CornerRadius="12" Background="{DynamicResource Volt.Surface}" Effect="{DynamicResource Volt.Shadow}" Padding="12,10,12,10" Focusable="False">
         <StackPanel>
             <Grid>
                 <Grid.ColumnDefinitions>

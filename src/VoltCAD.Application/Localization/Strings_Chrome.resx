@@ -83,4 +83,5 @@
   <data name="chrome.overlay.objects.off" xml:space="preserve"><value>Objets : inactif</value></data>
   <data name="chrome.card.field.Tag" xml:space="preserve"><value>Repère</value></data>
   <data name="chrome.library.hint" xml:space="preserve"><value>Rechercher un symbole…</value></data>
+  <data name="chrome.layout.previous" xml:space="preserve"><value>Disposition précédente</value></data>
 </root>

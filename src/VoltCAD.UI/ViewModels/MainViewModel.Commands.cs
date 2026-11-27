@@ -339,6 +339,7 @@ public sealed partial class MainViewModel
     /// <summary>Fermeture propre confirmée : retire la copie de récupération, libère le verrou, enregistre les préférences.</summary>
     public void Shutdown()
     {
+        Chrome.Flush();
         _autosaveTimer?.Stop();
         _autosave.Discard(_path);
         _autosave.Dispose();

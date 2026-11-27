@@ -211,7 +211,14 @@ public partial class MainWindow : Window
     // ---------- habillage épuré (spec 19) ----------
 
     /// <summary>Habillage de la fenêtre aligné sur <see cref="ChromeViewModel"/> : rail et panneau volant en épuré, barre d'état et rangées classiques sinon.</summary>
-    private void OnChromeChanged(object? sender, PropertyChangedEventArgs e) => ApplyChrome();
+    private static readonly System.Windows.Media.SolidColorBrush NoBorder = Frozen();
+    private static System.Windows.Media.SolidColorBrush Frozen() { var b = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Transparent); b.Freeze(); return b; }
+
+    private void OnChromeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // seules les propriétés qui changent l'habillage de la fenêtre déclenchent un parcours des volets (pas le dock, la carte ni l'espace mémorisé)
+        if (e.PropertyName is nameof(ChromeViewModel.IsEpure) or nameof(ChromeViewModel.IsFlyoutOpen) or nameof(ChromeViewModel.ShowStatusBar) or nameof(ChromeViewModel.Mode)) ApplyChrome();
+    }
 
     internal void ApplyChrome()
     {
@@ -222,6 +229,8 @@ public partial class MainWindow : Window
         Status.Visibility = epure && !chrome.ShowStatusBar ? Visibility.Collapsed : Visibility.Visible;   // épuré : informations en surimpression, barre à la demande
         DockFrame.Margin = epure ? new Thickness(0, 0, 8, 8) : new Thickness(0);
         FolioTabs.Visibility = epure ? Visibility.Visible : Visibility.Collapsed;
+        // épuré : aucun filet autour de la zone CAO (le gabarit AvalonDock dessine PanelBorderBrush)
+        if (epure) DockFrame.Resources[AvalonDock.Themes.VS2013.Themes.ResourceKeys.PanelBorderBrush] = NoBorder; else DockFrame.Resources.Remove(AvalonDock.Themes.VS2013.Themes.ResourceKeys.PanelBorderBrush);
         ClipDockFrame();
         foreach (var pane in Descendants(Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>()) SetTabs(pane, !epure, epure);
     }
@@ -416,11 +425,27 @@ public partial class MainWindow : Window
             _vm.Open(path);
     }
 
+    private static bool IsWithin(DependencyObject? d, DependencyObject root)
+    {
+        for (; d != null; d = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+            if (ReferenceEquals(d, root)) return true;
+        return false;
+    }
+
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         var g = Gestures.From(e);
         if (g == null) return;
-        if (g is "Enter" or "Return" && Diagnostics.IsRowSource(e.OriginalSource)) return;   // Entrée sur une ligne du diagnostic : navigation, pas touche d'outil
+        // Échap dans le panneau volant : il se ferme (priorité sur l'outil et la sélection du folio, que HandleToolKey consommerait)
+        if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && _vm.Chrome.IsFlyoutOpen && IsWithin(e.OriginalSource as DependencyObject, Flyout)
+            && e.OriginalSource is not TextBox { Text.Length: > 0 })
+        {
+            _vm.Chrome.Close();
+            Descendants(Dock).OfType<Panels.FolioHost>().FirstOrDefault()?.FocusCanvas();
+            e.Handled = true;
+            return;
+        }
+        if (g is "Enter" or "Return" && (Diagnostics.IsRowSource(e.OriginalSource) || Flyout.DiagnosticsPanelInstance?.IsRowSource(e.OriginalSource) == true)) return;   // Entrée sur une ligne du diagnostic : navigation, pas touche d'outil
         bool typing = Keyboard.FocusedElement is TextBox;
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         if (typing && !(ctrl && g.Split('+')[^1] is not ("A" or "C" or "V" or "X" or "Y" or "Z"))) return;

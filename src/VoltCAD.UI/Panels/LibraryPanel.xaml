@@ -39,7 +39,7 @@
             </TreeView.ItemContainerStyle>
             <TreeView.Resources>
                 <HierarchicalDataTemplate DataType="{x:Type vm:CategoryNode}" ItemsSource="{Binding Children}">
-                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 </HierarchicalDataTemplate>
                 <DataTemplate DataType="{x:Type vm:SymbolNode}">
                     <StackPanel Orientation="Horizontal" ToolTip="{Binding Display}">

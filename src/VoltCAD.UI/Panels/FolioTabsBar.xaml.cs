@@ -69,11 +69,11 @@ public partial class FolioTabsBar : UserControl
             _watched.Add(folio);
             bool active = ReferenceEquals(vm.ActiveFolio, folio);
             bool closable = active && vm.OpenFolios.Count > 1;
-            var tab = new ToggleButton { Content = folio.Title, IsChecked = active, Padding = new Thickness(12, 4, closable ? 30 : 12, 4), Margin = new Thickness(0, 0, 4, 0), Focusable = true };
+            var tab = new ToggleButton { Content = folio.Title, IsChecked = active, Padding = new Thickness(12, 4, closable ? 30 : 12, 4), Margin = new Thickness(0, 0, 4, 0), Focusable = false };
             tab.Style = (Style)Resources["FolioTab"];
             AutomationProperties.SetName(tab, folio.Title);
             var captured = folio;
-            tab.Click += (_, _) => { vm.ActiveFolio = captured; };
+            tab.Click += (_, _) => { vm.ActiveFolio = captured; tab.IsChecked = true; };   // re-clic sur l'onglet actif : sans effet
             tab.MouseDown += (_, e) => { if (e.ChangedButton == MouseButton.Middle) { vm.CloseFolioTab(captured); e.Handled = true; } };
             var grid = new Grid();
             grid.Children.Add(tab);

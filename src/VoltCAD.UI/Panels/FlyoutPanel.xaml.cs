@@ -95,7 +95,7 @@ public partial class FlyoutPanel : UserControl
         var full = vm.Registry.Title(id);
         var button = new Button
         {
-            Command = vm.Cmd[id], Tag = title, ToolTip = sc == null ? full : $"{full} ({sc})",
+            Command = vm.Cmd[id], Tag = title, Focusable = false, ToolTip = sc == null ? full : $"{full} ({sc})",
             Content = icons[MenuBuilder.IconKey(id)] is Geometry g ? MenuBuilder.IconVisual(icons, id, g, typeof(ButtonBase)) : new TextBlock { Text = title[..1] },
         };
         button.Style = (Style)Resources["TileButton"];

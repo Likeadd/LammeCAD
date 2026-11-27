@@ -54,6 +54,10 @@ public sealed class UiSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? RailSpace { get; set; }
 
+    /// <summary>Nom de l'espace qui conserve la disposition de l'utilisateur avant l'interface épurée ; « Classique » la restaure.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ClassicLayout { get; set; }
+
     /// <summary>Commandes du dock d'outils flottant, dans l'ordre ; nul = outils par défaut. Les identifiants inconnus sont ignorés à la lecture.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? DockTools { get; set; }
@@ -166,12 +170,41 @@ public sealed class UiSettings
         {
             var path = FilePath(directory);
             if (!File.Exists(path) || new FileInfo(path).Length > MaxFileBytes) return new UiSettings();
-            return JsonSerializer.Deserialize<UiSettings>(File.ReadAllText(path), Json) ?? new UiSettings();
+            return Parse(File.ReadAllText(path));
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException or ArgumentException)
         {
             return new UiSettings();
         }
+    }
+
+    /// <summary>
+    /// Lecture tolérante : un champ de mauvais type (ou illisible) est ignoré SEUL, les autres réglages (thème, langue, apparence, interface) sont conservés ;
+    /// un fichier qui n'est pas un objet JSON valide donne les valeurs par défaut.
+    /// </summary>
+    internal static UiSettings Parse(string text)
+    {
+        try { return JsonSerializer.Deserialize<UiSettings>(text, Json) ?? new UiSettings(); }
+        catch (JsonException) { }
+        var result = new UiSettings();
+        using var doc = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 4096 });
+        if (doc.RootElement.ValueKind != JsonValueKind.Object) return result;
+        foreach (var member in doc.RootElement.EnumerateObject())
+        {
+            try
+            {
+                var one = JsonSerializer.Deserialize<UiSettings>("{" + JsonSerializer.Serialize(member.Name) + ":" + member.Value.GetRawText() + "}", Json);
+                foreach (var p in typeof(UiSettings).GetProperties())
+                {
+                    var jsonName = p.GetCustomAttributes(typeof(JsonPropertyNameAttribute), true).OfType<JsonPropertyNameAttribute>().FirstOrDefault()?.Name ?? p.Name;
+                    if (jsonName != member.Name || p.SetMethod == null || one == null) continue;
+                    if (p.GetCustomAttributes(typeof(JsonIgnoreAttribute), true).OfType<JsonIgnoreAttribute>().Any(a => a.Condition == JsonIgnoreCondition.Always)) continue;
+                    p.SetValue(result, p.GetValue(one));
+                }
+            }
+            catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException) { /* ce champ seul est ignoré */ }
+        }
+        return result;
     }
 
     /// <summary>Écriture atomique : fichier temporaire unique puis remplacement.</summary>

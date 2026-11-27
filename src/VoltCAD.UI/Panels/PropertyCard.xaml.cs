@@ -22,6 +22,7 @@ public partial class PropertyCard : UserControl
 {
     private FolioViewModel? _folio;
     private bool _queued;
+    private readonly List<Action> _cleanup = new();   // désabonnements des lignes de l'inspecteur (elles survivent à la carte)
 
     public PropertyCard()
     {
@@ -59,6 +60,8 @@ public partial class PropertyCard : UserControl
             _folio.Owner.PropertyChanged -= OnOwnerChanged;
             _folio.Owner.Properties.PropertyChanged -= OnPropertiesChanged;
             _folio.Owner.Properties.Rows.CollectionChanged -= OnRowsChanged;
+            foreach (var undo in _cleanup) undo();
+            _cleanup.Clear();
         }
         _folio = folio;
         if (_folio == null) return;
@@ -110,6 +113,8 @@ public partial class PropertyCard : UserControl
         AutomationProperties.SetName(AllProperties, (string)AllProperties.Content);
         if (!rows.SequenceEqual(ShownRows))
         {
+            foreach (var undo in _cleanup) undo();
+            _cleanup.Clear();
             ShownRows = rows;
             Fields.Items.Clear();
             foreach (var row in rows) Fields.Items.Add(Field(row));
@@ -147,7 +152,13 @@ public partial class PropertyCard : UserControl
             var check = new CheckBox { Content = text, IsChecked = row.Text == "true", IsEnabled = !row.ReadOnly, Focusable = false };
             AutomationProperties.SetName(check, text);
             check.Click += (_, _) => row.Text = check.IsChecked == true ? "true" : "false";
-            row.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PropertyRow.Text)) check.IsChecked = row.Text == "true"; };
+            PropertyChangedEventHandler onCheck = (_, e) =>
+            {
+                if (e.PropertyName == nameof(PropertyRow.Text)) check.IsChecked = row.Text == "true";
+                else if (e.PropertyName == nameof(PropertyRow.ReadOnly)) check.IsEnabled = !row.ReadOnly;
+            };
+            row.PropertyChanged += onCheck;
+            _cleanup.Add(() => row.PropertyChanged -= onCheck);
             panel.Children.Add(check);
             return panel;
         }
@@ -170,7 +181,13 @@ public partial class PropertyCard : UserControl
             error.Visibility = row.HasErrors ? Visibility.Visible : Visibility.Collapsed;
             error.Text = "⚠ " + row.Error;
         }
-        row.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(PropertyRow.Error) or nameof(PropertyRow.HasErrors)) SyncError(); };
+        PropertyChangedEventHandler onRow = (_, e) =>
+        {
+            if (e.PropertyName is nameof(PropertyRow.Error) or nameof(PropertyRow.HasErrors)) SyncError();
+            else if (e.PropertyName == nameof(PropertyRow.ReadOnly)) box.IsReadOnly = row.ReadOnly;   // la cible devient (non) modifiable : le champ suit
+        };
+        row.PropertyChanged += onRow;
+        _cleanup.Add(() => row.PropertyChanged -= onRow);
         SyncError();
         panel.Children.Add(label);
         panel.Children.Add(box);

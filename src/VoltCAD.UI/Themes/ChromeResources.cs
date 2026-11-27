@@ -49,6 +49,16 @@ public static class ChromeResources
     /// <summary>Nombre de remplacements effectués (diagnostic des tests de fuite).</summary>
     public static int ApplyCount { get; private set; }
 
+    /// <summary>Ombre douce des éléments flottants (dock, carte, mini-barre) ; supprimée en contraste élevé, où seuls les contours comptent.</summary>
+    private static System.Windows.Media.Effects.DropShadowEffect Shadow(InterfaceTokens t)
+    {
+        var e = t.Mode == VoltCAD.Application.Appearance.ThemeMode.HighContrast
+            ? new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 0, ShadowDepth = 0, Opacity = 0 }
+            : new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 18, ShadowDepth = 3, Opacity = 0.28, Color = Colors.Black };
+        e.Freeze();
+        return e;
+    }
+
     private static SolidColorBrush Brush(RgbColor c)
     {
         var b = new SolidColorBrush(Color.FromRgb(c.R, c.G, c.B));
@@ -77,6 +87,7 @@ public static class ChromeResources
             ["Volt.FontSize"] = t.FontSize, ["Volt.FontTitle"] = t.FontTitle, ["Volt.FontSection"] = t.FontSection, ["Volt.FontValue"] = t.FontValue, ["Volt.FontSecondary"] = t.FontSecondary, ["Volt.Scale"] = t.Scale, ["Volt.IconSize"] = t.IconSize, ["Volt.IconStroke"] = t.IconStroke,
             ["Volt.Radius"] = new CornerRadius(t.Radius), ["Volt.Pad"] = t.Pad, ["Volt.PadThickness"] = new Thickness(t.Pad), ["Volt.RowHeight"] = t.RowHeight,
             ["Volt.FocusThickness"] = t.FocusThickness, ["Volt.RadiusValue"] = t.Radius, ["Volt.TitleBarHeight"] = t.TitleBarHeight,
+            ["Volt.Shadow"] = Shadow(t),
             ["Volt.IconGrid"] = t.IconGrid, ["Volt.IconFillOpacity"] = t.IconFilled ? 0.28 : 0.0,
         };
         var sys = t.SystemColors();

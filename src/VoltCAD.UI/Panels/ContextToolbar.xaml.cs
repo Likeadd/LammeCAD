@@ -55,7 +55,7 @@ public partial class ContextToolbar : UserControl
             Frame.BorderThickness = new Thickness(value ? 0 : 1);
             Frame.CornerRadius = new CornerRadius(value ? 8 : 4);
             Frame.Padding = value ? new Thickness(5, 3, 5, 3) : new Thickness(3, 1, 3, 1);
-            Frame.Effect = value ? new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 2, Opacity = 0.28, Color = System.Windows.Media.Colors.Black } : null;
+            if (value) Frame.SetResourceReference(UIElement.EffectProperty, "Volt.Shadow"); else Frame.ClearValue(UIElement.EffectProperty);
             Rebuild();
         }
     }

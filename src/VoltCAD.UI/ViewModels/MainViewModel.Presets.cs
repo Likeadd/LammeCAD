@@ -1,4 +1,5 @@
 using VoltCAD.Application.Localization;
+using VoltCAD.Application.Navigation;
 using VoltCAD.UI.Workspaces;
 
 namespace VoltCAD.UI.ViewModels;
@@ -28,12 +29,12 @@ public sealed partial class MainViewModel
         // Affichage › Interface (spec 19) : habillage et éléments flottants
         const string V = "Affichage";
         Reg("view.interface.set", "Interface…", V, "F-20", null, p => SetInterface(p as string), sep: true);
-        Reg("view.dock.toggle", "Dock d'outils", V, "F-20", null, _ => Chrome.ShowDock = !Chrome.ShowDock);
-        Reg("view.card.toggle", "Carte de propriétés", V, "F-20", null, _ => Chrome.ShowCard = !Chrome.ShowCard);
-        Reg("view.minibar.toggle", "Mini-barre contextuelle", V, "F-20", null, _ => Chrome.ShowMiniBar = !Chrome.ShowMiniBar);
-        Reg("view.statusbar.toggle", "Barre d'état", V, "F-20", null, _ => Chrome.ShowStatusBar = !Chrome.ShowStatusBar);
-        Reg("view.rail.labels.toggle", "Libellés du rail", V, "F-20", null, _ => Chrome.ShowRailLabels = !Chrome.ShowRailLabels);
-        Reg("view.dock.reset", "Réinitialiser le dock d'outils", V, "F-20", null, _ => Chrome.ResetDockTools());
+        Reg("view.dock.toggle", "Dock d'outils", V, "F-20", null, _ => Chrome.ShowDock = !Chrome.ShowDock, _ => Chrome.IsEpure);
+        Reg("view.card.toggle", "Carte de propriétés", V, "F-20", null, _ => Chrome.ShowCard = !Chrome.ShowCard, _ => Chrome.IsEpure);
+        Reg("view.minibar.toggle", "Mini-barre contextuelle", V, "F-20", null, _ => Chrome.ShowMiniBar = !Chrome.ShowMiniBar, _ => Chrome.IsEpure);
+        Reg("view.statusbar.toggle", "Barre d'état", V, "F-20", null, _ => Chrome.ShowStatusBar = !Chrome.ShowStatusBar, _ => Chrome.IsEpure);
+        Reg("view.rail.labels.toggle", "Libellés du rail", V, "F-20", null, _ => Chrome.ShowRailLabels = !Chrome.ShowRailLabels, _ => Chrome.IsEpure);
+        Reg("view.dock.reset", "Réinitialiser le dock d'outils", V, "F-20", null, _ => Chrome.ResetDockTools(), _ => Chrome.IsEpure);
     }
 
     /// <summary>Affiche un panneau ancrable (le montre s'il est masqué, sans jamais le masquer) ; posé par la fenêtre principale.</summary>
@@ -63,6 +64,7 @@ public sealed partial class MainViewModel
             if (ChooseIndex(Text.Get("chrome.rail.name"), Text.Get("chrome.rail.name"), titles) is not { } i) return;
             id = spaces[i].Id;
         }
+        if (RailCatalog.Find(id) == null) { Log(Text.Format("layouts.preset.unknown", id)); return; }   // identifiant inconnu : rien ne change, l'habillage non plus
         if (!Chrome.IsEpure) ApplyPreset("epure");
         Chrome.Toggle(id);
     }
@@ -75,6 +77,8 @@ public sealed partial class MainViewModel
     {
         if (Chrome.IsFirstRun && ApplyLayout != null)
         {
+            KeepPreviousLayout();
+            SetLastWorkspace(null);
             if (ApplyLayout(LayoutPresets.Xml("epure")) is { } error) Log(Text.Format("p14.ws.apply.fail", error));
             Chrome.SetMode(InterfaceMode.Epure);
             return;
@@ -94,6 +98,34 @@ public sealed partial class MainViewModel
         TogglePanel(id);
     }
 
+    /// <summary>
+    /// Premier lancement depuis P17 : la dernière disposition de l'utilisateur est conservée sous un nom libre (« Disposition précédente ») et mémorisée ;
+    /// le préréglage « Classique » la restaure à la place de la disposition par défaut.
+    /// </summary>
+    private void KeepPreviousLayout()
+    {
+        var last = Workspaces.LoadLast();
+        if (!last.IsOk) return;
+        var baseName = Text.Get("chrome.layout.previous");
+        var existing = Workspaces.List();
+        var name = baseName;
+        for (int i = 2; existing.Contains(name, StringComparer.OrdinalIgnoreCase); i++) name = $"{baseName} ({i})";
+        try
+        {
+            Workspaces.Save(name, last.Value!);
+            UiPrefs.ClassicLayout = name;
+            SaveUiPrefs();
+        }
+        catch (Exception ex) when (Io(ex) || ex is ArgumentException) { Log(Text.Format("p14.ws.apply.fail", ex.Message)); }
+    }
+
+    /// <summary>Disposition d'un préréglage ; « Classique » = celle de l'utilisateur avant l'interface épurée si elle a été conservée.</summary>
+    private string PresetXml(string id)
+    {
+        if (id == "classic" && UiPrefs.ClassicLayout is { } name && Workspaces.Load(name) is { IsOk: true } kept) return kept.Value!;
+        return LayoutPresets.Xml(id);
+    }
+
     /// <summary>Applique un préréglage (<paramref name="id"/> nul : choix dans la liste) : disposition, vues, puis sa commande existante.</summary>
     private void ApplyPreset(string? id)
     {
@@ -105,7 +137,7 @@ public sealed partial class MainViewModel
             id = LayoutPresets.All[i].Id;
         }
         if (LayoutPresets.Find(id) is not { } preset) { Log(Text.Format("layouts.preset.unknown", id)); return; }
-        if (ApplyLayout(LayoutPresets.Xml(preset.Id)) is { } error) { Ui.Warn(Text.Format("p14.ws.apply.fail", error)); return; }
+        if (ApplyLayout(PresetXml(preset.Id)) is { } error) { Ui.Warn(Text.Format("p14.ws.apply.fail", error)); return; }
         Chrome.SetMode(preset.Interface);
         SetLastWorkspace(null);
         PresetApplied?.Invoke(preset);

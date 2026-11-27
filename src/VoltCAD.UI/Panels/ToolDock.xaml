@@ -43,10 +43,7 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Border CornerRadius="14" Background="{DynamicResource Volt.Surface}" Padding="6,5">
-        <Border.Effect>
-            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.28" Color="Black" />
-        </Border.Effect>
+    <Border CornerRadius="14" Background="{DynamicResource Volt.Surface}" Effect="{DynamicResource Volt.Shadow}" Padding="6,5">
         <StackPanel x:Name="Row" Orientation="Horizontal">
             <Button x:Name="AddButton" Width="34" Height="44" Margin="4,0,0,0" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" ToolTip="{local:T chrome.dock.add}"
                     AutomationProperties.Name="{local:T chrome.dock.add}" Focusable="False">

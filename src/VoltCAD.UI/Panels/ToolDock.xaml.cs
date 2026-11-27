@@ -84,6 +84,7 @@ public partial class ToolDock : UserControl
                 ContextMenu = ToolMenu(vm, id),
             };
             button.Style = (Style)Resources["DockButton"];
+            button.Click += (_, _) => Dispatcher.BeginInvoke(SyncActive);   // commande refusée ou en échec : l'état « actif » est relu
             ToolTipService.SetShowOnDisabled(button, true);
             AutomationProperties.SetName(button, plain);
             if (sc != null) AutomationProperties.SetAcceleratorKey(button, sc);

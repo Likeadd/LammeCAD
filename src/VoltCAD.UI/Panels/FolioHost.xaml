@@ -14,6 +14,7 @@
             <Setter Property="Padding" Value="0" />
             <Setter Property="Margin" Value="10,0,0,0" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -55,6 +56,9 @@
             <Button x:Name="OverlayObjects" Style="{StaticResource OverlayLink}" ToolTip="{local:T ctx.snap.objects.tip}">
                 <TextBlock x:Name="OverlayObjectsText" />
             </Button>
+            <TextBlock Text="{Binding Owner.StatusBarState.ToolText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Owner.StatusBarState.LayerText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Owner.StatusBarState.SelectionText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
         </StackPanel>
         </Grid>
     </Grid>

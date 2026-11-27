@@ -537,12 +537,13 @@ public class EpureFloatingTests
             win.Close();
             return ms.ToArray();
         });
-        Directory.CreateDirectory(ShotDirectory());
-        File.WriteAllBytes(Path.Combine(ShotDirectory(), $"epure-{w}x{h}-{name}.png"), png);
         using var decoded = SkiaSharp.SKBitmap.Decode(png);
         (decoded.Width, decoded.Height).Should().Be((w, h));
         var colors = new HashSet<SkiaSharp.SKColor>();
         for (int y = 0; y < h; y += 7) for (int x = 0; x < w; x += 7) colors.Add(decoded.GetPixel(x, y));
         colors.Count.Should().BeGreaterThan(8, "le rendu n'est pas un aplat");
+        // l'image n'est écrite qu'une fois le rendu vérifié : un rendu uniforme (session déconnectée) n'écrase jamais une bonne capture
+        Directory.CreateDirectory(ShotDirectory());
+        File.WriteAllBytes(Path.Combine(ShotDirectory(), $"epure-{w}x{h}-{name}.png"), png);
     }
 }

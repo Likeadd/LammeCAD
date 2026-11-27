@@ -134,7 +134,7 @@ public sealed class Rig : IDisposable
     public string Autosave => Path.Combine(Root, "autosave");
     public string Project(string name = "p.vcad") => Path.Combine(Root, name);
 
-    /// <summary>Habillage de départ : « auto » = « classic » (les tests P17 visent les panneaux ancrés ; la variable d'environnement <c>VOLTCAD_TEST_INTERFACE=epure</c> les rejoue en épuré) ; « epure » ; nul = premier lancement (aucun réglage enregistré).</summary>
+    /// <summary>Habillage de départ : « auto » = « classic » (les tests P17 visent les panneaux ancrés, la barre d'état et les onglets AvalonDock) ; la variable d'environnement <c>VOLTCAD_TEST_INTERFACE=epure</c> ne REJOUE PAS ces tests en épuré : une soixantaine échouent faute de ces éléments, seuls les scénarios de bout en bout y passent ; les vues du panneau volant ont leurs propres tests (<c>EpureReviewTests</c>) ; « epure » ; nul = premier lancement (aucun réglage enregistré).</summary>
     public MainViewModel Vm(FakeUi? ui = null, FakeClipboard? clipboard = null, TimeSpan? crossRefDebounce = null, string? interfaceMode = "auto")
     {
         if (interfaceMode == "auto") interfaceMode = Environment.GetEnvironmentVariable("VOLTCAD_TEST_INTERFACE") is "epure" ? "epure" : "classic";
