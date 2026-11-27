@@ -61,7 +61,7 @@ public sealed class LayersViewModel : ObservableObject
 
     public void Rebuild()
     {
-        var table = LayerTable.Build(_main.Doc.Entities);
+        var table = _main.CurrentLayers;
         var fresh = table.All.Select(s => (s, cur: string.Equals(s.Name, table.Current, StringComparison.OrdinalIgnoreCase))).ToList();
         bool same = fresh.Count == Rows.Count;
         for (int i = 0; same && i < fresh.Count; i++)

@@ -84,7 +84,7 @@ public sealed partial class MainViewModel
         : p is EntityId cid && Doc.Get<Circuit>(cid) is { } c ? c.BoardId
         : Power.SelectedBoard is { } s && Doc.Get<Board>(s) != null ? s
         : Power.SelectedCircuit is { } sc && Doc.Get<Circuit>(sc) is { } c2 ? c2.BoardId
-        : OnlyOrNull(Doc.All<Board>().Select(x => x.Id));
+        : OnlyOrNull(Doc.Indexed<Board>().Select(x => x.Id));
 
     private EntityId? CircuitFor(object? p) => p is EntityId id && Doc.Get<Circuit>(id) != null ? id
         : p is EditCircuitArgs a && Doc.Get<Circuit>(a.Circuit.Id) != null ? a.Circuit.Id

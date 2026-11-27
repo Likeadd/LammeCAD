@@ -82,7 +82,7 @@ public sealed class PrintService
     }
 
     /// <summary>Cartouches personnalisés embarqués dans le projet.</summary>
-    public IReadOnlyList<TitleBlockDefinition> Definitions => _doc.All<TitleBlockDefinition>().OrderBy(d => d.Template.Id, StringComparer.Ordinal).ToList();
+    public IReadOnlyList<TitleBlockDefinition> Definitions => _doc.Indexed<TitleBlockDefinition>().OrderBy(d => d.Template.Id, StringComparer.Ordinal).ToList();
 
     /// <summary>Octets de l'export (<c>voltcad.titleblock</c> v1) d'un cartouche intégré ou du projet ; inconnu → <see cref="ArgumentException"/>.</summary>
     public byte[] ExportTitleBlock(string id) =>

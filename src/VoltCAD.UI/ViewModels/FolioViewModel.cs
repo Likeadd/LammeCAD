@@ -98,6 +98,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Context.Invalidated -= Repaint;
         _owner.Doc.Changed -= OnDocChanged;
         Tool.Cancel();
+        DropHeldTool();
         _content = null;
         RasterCache.Dispose();
     }
@@ -107,6 +108,12 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     public void SetTool(Tool tool)
     {
         Tool.Cancel();
+        DropHeldTool();
+        Show(tool);
+    }
+
+    private void Show(Tool tool)
+    {
         Tool = tool;
         ToolName = tool.Name;
         SnapText = Text.Get("folioviewmodel.003");
@@ -117,12 +124,23 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     // ---------- glisser-déposer d'un symbole ----------
 
     private Tool? _dragTool;
+    /// <summary>Outil mis de côté, intact, pendant le survol d'un glisser.</summary>
+    private Tool? _heldTool;
+
+    private void DropHeldTool()
+    {
+        _heldTool?.Cancel();
+        _heldTool = null;
+    }
 
     /// <summary>Entrée d'un glisser sur le canevas : outil d'insertion existant. Faux : clé inconnue ou document en cours d'écriture.</summary>
     public bool BeginSymbolDrag(string? key)
     {
         if (key == null || _owner.Catalog.Find(key) == null || _owner.Doc.InTransaction) return false;
-        SetTool(new InsertSymbolTool(Context, key));
+        var tool = new InsertSymbolTool(Context, key);
+        if (IsDraggingSymbol) Tool.Cancel();
+        else _heldTool = Tool;
+        Show(tool);
         _dragTool = Tool;
         return true;
     }
@@ -141,16 +159,20 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         if (!IsDraggingSymbol) return false;
         PointerDown(w, m);
         PointerUp(w, m);
-        CancelSymbolDrag();
+        _dragTool = null;
+        _owner.ReturnToSelect(this);
         return true;
     }
 
-    /// <summary>Sortie du canevas : outil du glisser annulé.</summary>
+    /// <summary>Sortie du canevas : outil du glisser annulé, outil précédent repris dans l'état où il était.</summary>
     public void CancelSymbolDrag()
     {
         bool dragging = IsDraggingSymbol;
         _dragTool = null;
-        if (dragging) _owner.ReturnToSelect(this);
+        if (!dragging || _heldTool is not { } held) return;
+        _heldTool = null;
+        Tool.Cancel();
+        Show(held);
     }
 
     /// <summary>Échap / clic droit : annule l'action en cours puis revient à l'outil de sélection.</summary>

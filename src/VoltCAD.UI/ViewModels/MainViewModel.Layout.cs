@@ -99,7 +99,7 @@ public sealed partial class MainViewModel
         if (ActiveFolio != null)
             foreach (var sel in ActiveFolio.Selection.Ids)
                 if (EnclosureFor(sel) is { } e) return e;
-        return Doc.All<Enclosure>().Count() == 1 ? Doc.All<Enclosure>().Single().Id : null;
+        return Doc.Indexed<Enclosure>().Count() == 1 ? Doc.Indexed<Enclosure>().Single().Id : null;
     }
 
     /// <summary>Armoire et face de la vue visée par une cote : élément ou vue sélectionnés, sinon première vue du folio actif.</summary>
@@ -305,7 +305,7 @@ public sealed partial class MainViewModel
         if (report.Issues.Count > 300) Log(Text.Format("mvm-layout.005", report.Issues.Count - 300));
         Log(Text.Format("mvm-layout.004", report.Issues.Count));
         LayoutPanel.Refresh();
-        ResultsTabRequested?.Invoke(4);
+        ResultsTabRequested?.Invoke(JournalTab);
     });
 
     /// <summary>PNG du plan : folio actif s'il porte des vues d'armoire, sinon le premier folio d'implantation qui en porte ; nul s'il n'y en a pas.</summary>

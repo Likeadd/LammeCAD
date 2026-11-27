@@ -44,7 +44,7 @@ public sealed class CableService
         _doc = doc; _catalog = catalog; _potentials = potentials;
     }
 
-    public IEnumerable<Cable> Cables => _doc.All<Cable>().OrderBy(c => c.Tag, StringComparer.Ordinal).ThenBy(c => c.Id.Value);
+    public IEnumerable<Cable> Cables => _doc.Indexed<Cable>().OrderBy(c => c.Tag, StringComparer.Ordinal).ThenBy(c => c.Id.Value);
 
     public IReadOnlyList<CableCore> CoresOf(EntityId cable) =>
         _doc.All<CableCore>().Where(k => k.CableId == cable).OrderBy(k => k.Index).ThenBy(k => k.Id.Value).ToList();

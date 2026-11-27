@@ -12,6 +12,9 @@ public partial class DiagnosticsPanel : UserControl
 {
     private MainViewModel? _bound;
 
+    /// <summary>Touches de modification au moment du clic (remplaçable par les tests).</summary>
+    internal Func<ModifierKeys> Modifiers { get; set; } = () => Keyboard.Modifiers;
+
     public DiagnosticsPanel()
     {
         InitializeComponent();
@@ -53,7 +56,8 @@ public partial class DiagnosticsPanel : UserControl
 
     private void Row_MouseUp(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left && RowOf((ListView)sender, e.OriginalSource) is { } item) Vm?.NavigateToDiagnostic(item.Content);
+        // Ctrl / Maj + clic : multisélection dans la liste, sans quitter le folio
+        if (e.ChangedButton == MouseButton.Left && (Modifiers() & (ModifierKeys.Control | ModifierKeys.Shift)) == 0 && RowOf((ListView)sender, e.OriginalSource) is { } item) Vm?.NavigateToDiagnostic(item.Content);
     }
 
     private void Row_KeyDown(object sender, KeyEventArgs e)

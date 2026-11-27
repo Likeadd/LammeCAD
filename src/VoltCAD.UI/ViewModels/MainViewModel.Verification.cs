@@ -80,7 +80,7 @@ public sealed partial class MainViewModel
         var report = CheckSvc.Run(filter);
         CheckPanel.Refresh();
         Log(Text.Format("mvm-verification.018", report.Count(Severity.Error), report.Count(Severity.Warning), report.Count(Severity.Info)));
-        ResultsTabRequested?.Invoke(5);
+        ResultsTabRequested?.Invoke(VerificationTab);
     }
 
     private void ExportCheck(string? path)

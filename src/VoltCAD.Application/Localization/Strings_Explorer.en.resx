@@ -43,6 +43,6 @@
   <data name="explorer.move.index" xml:space="preserve"><value>Move refused: position out of range.</value></data>
   <data name="history.col.state" xml:space="preserve"><value>State</value></data>
   <data name="history.unsaved" xml:space="preserve"><value>Unsaved</value></data>
-  <data name="history.saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="history.saved" xml:space="preserve"><value>In last save</value></data>
   <data name="layers.col.modified" xml:space="preserve"><value>Mod.</value></data>
 </root>

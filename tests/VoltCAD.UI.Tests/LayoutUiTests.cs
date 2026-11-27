@@ -158,7 +158,7 @@ public class LayoutUiTests
         vm.Registry.Execute("layout.check").Should().BeTrue();
         vm.Results.Should().Contain(l => l.Contains(LayoutReport.Disclaimer));
         vm.Results.Should().Contain(l => l.Contains("Implantation :") && l.Contains("anomalie(s)"));
-        tab.Should().Be(4);
+        tab.Should().Be(5, "les anomalies sont écrites dans le journal");
 
         // 6. export Excel puis PDF avec plan
         var xlsx = rig.Project("implantation.xlsx");

@@ -43,6 +43,23 @@ public sealed partial class MainViewModel
 
     private LayerService LayerSvc => new(Doc);
 
+    private (ProjectDocument Doc, int Revision, LayerTable Table)? _layerTable;
+
+    /// <summary>
+    /// Table des calques de l'état courant (barre d'état, panneau des calques, explorateur), construite une fois par révision du document ;
+    /// jamais mémorisée pendant une transaction, dont les écritures ne changent pas encore la révision.
+    /// </summary>
+    internal LayerTable CurrentLayers
+    {
+        get
+        {
+            if (!Doc.InTransaction && _layerTable is { } kept && ReferenceEquals(kept.Doc, Doc) && kept.Revision == Doc.Revision) return kept.Table;
+            var table = LayerTable.Build(Doc.Entities);
+            if (!Doc.InTransaction) _layerTable = (Doc, Doc.Revision, table);
+            return table;
+        }
+    }
+
     private void RegisterLayerCommands()
     {
         const string V = "Affichage", M = "F-17";
@@ -156,7 +173,7 @@ public sealed partial class MainViewModel
         if (e.Kind != ChangeKind.Commit) return;
         var added = e.Effective.Changes.Where(c => c.Before == null && c.After is FolioEntity).Select(c => (FolioEntity)c.After!).ToList();
         if (added.Count == 0) return;
-        var table = LayerTable.Build(Doc.Entities);
+        var table = CurrentLayers;
         if (!table.HasEffect) return;
         foreach (var g in added.Where(x => !table.IsPickable(x)).GroupBy(x => table.Get(x.Layer).Name, StringComparer.OrdinalIgnoreCase))
             Log(Text.Format("p14.l4e.warn.created", g.Count(), g.Key));

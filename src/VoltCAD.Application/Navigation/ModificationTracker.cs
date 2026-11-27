@@ -15,7 +15,7 @@ public sealed class ModificationTracker
     private readonly HashSet<EntityId> _changed = new();
     private readonly Dictionary<EntityId, HashSet<EntityId>> _deletedByFolio = new();
     private readonly Dictionary<EntityId, HashSet<EntityId>> _touchedByFolio = new();
-    private readonly Dictionary<EntityId, (EntityId Folio, bool Deleted)> _attribution = new();
+    private readonly Dictionary<EntityId, (EntityId Folio, bool Deleted, EntityId? Left)> _attribution = new();
 
     /// <summary>Nouvelle base (chargement, nouveau document, enregistrement) : plus aucune marque.</summary>
     public void Reset(IEnumerable<Entity> current)
@@ -37,6 +37,7 @@ public sealed class ModificationTracker
             if (_attribution.Remove(id, out var old))
             {
                 Remove(_touchedByFolio, old.Folio, id);
+                if (old.Left is { } previous) Remove(_touchedByFolio, previous, id);
                 if (old.Deleted) Remove(_deletedByFolio, old.Folio, id);
             }
             var saved = _base.GetValueOrDefault(id);
@@ -46,8 +47,11 @@ public sealed class ModificationTracker
             bool deleted = change.After == null;
             // une suppression se rattache au folio de la base : c'est lui qui a perdu quelque chose
             var folio = deleted && saved is FolioEntity b ? b.FolioId : drawn.FolioId;
-            _attribution[id] = (folio, deleted);
+            // entité recréée sur un autre folio : le folio de la base a lui aussi perdu quelque chose
+            EntityId? left = saved is FolioEntity origin && origin.FolioId != folio ? origin.FolioId : null;
+            _attribution[id] = (folio, deleted, left);
             Add(_touchedByFolio, folio, id);
+            if (left is { } departure) Add(_touchedByFolio, departure, id);
             if (deleted) Add(_deletedByFolio, folio, id);
         }
     }

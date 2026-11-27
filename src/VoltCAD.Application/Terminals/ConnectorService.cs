@@ -31,7 +31,7 @@ public sealed class ConnectorService
     }
 
     public IEnumerable<TerminalStrip> Connectors =>
-        _doc.All<TerminalStrip>().Where(s => s.Kind == TerminalStripKind.Connector).OrderBy(s => s.Tag, StringComparer.Ordinal).ThenBy(s => s.Id.Value);
+        _doc.Indexed<TerminalStrip>().Where(s => s.Kind == TerminalStripKind.Connector).OrderBy(s => s.Tag, StringComparer.Ordinal).ThenBy(s => s.Id.Value);
 
     private static string CheckText(string? text, string what, bool allowEmpty = false)
     {

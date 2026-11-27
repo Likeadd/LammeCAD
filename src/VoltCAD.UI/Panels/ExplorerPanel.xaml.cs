@@ -39,6 +39,7 @@ public partial class ExplorerPanel : UserControl
             view.PreviewMouseLeftButtonDown += Drag_ButtonDown;
             view.PreviewMouseMove += Drag_Move;
         }
+        IsVisibleChanged += (_, _) => Vm?.ProjectExplorer.SetShown(IsVisible);
         AllowDrop = true;
         DragEnter += Drag_Over;
         DragOver += Drag_Over;
@@ -95,14 +96,10 @@ public partial class ExplorerPanel : UserControl
         if (e.ChangedButton == MouseButton.Left && NodeAt(e.OriginalSource) is { } node) Vm?.ProjectExplorer.Activate(node);
     }
 
+    /// <summary>Le clic droit n'ouvre que le menu : ni focus ni sélection (ils activeraient un folio ou un objet).</summary>
     private void View_RightButtonDown(object sender, MouseButtonEventArgs e)
     {
-        for (var d = e.OriginalSource as DependencyObject; d != null; d = ParentOf(d))
-        {
-            if (d is not (TreeViewItem or ListBoxItem)) continue;
-            ((FrameworkElement)d).Focus();
-            return;
-        }
+        if (NodeAt(e.OriginalSource) != null) e.Handled = true;
     }
 
     private void View_ContextMenuOpening(object sender, ContextMenuEventArgs e)

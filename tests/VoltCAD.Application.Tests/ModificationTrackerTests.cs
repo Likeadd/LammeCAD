@@ -184,3 +184,72 @@ public class ModificationTrackerTests
         }
     }
 }
+
+/// <summary>Revue L7-c à f, m2 : une entité recréée sur un autre folio marque aussi le folio de départ.</summary>
+public class ModificationTrackerMoveTests
+{
+    [Fact]
+    public void Moving_an_entity_to_another_folio_marks_both_folios()
+    {
+        var doc = ProjectDocument.CreateNew("T");
+        var first = doc.Folios.First().Id;
+        var second = EntityId.New();
+        var line = new GraphicShape { Id = EntityId.New(), FolioId = first, Kind = ShapeKind.Line, Points = ValueList.Of(new Point2(0, 0), new Point2(10, 0)) };
+        using (var tx = doc.Begin("base")) { tx.Add(new Folio { Id = second, Name = "F2", Number = 2 }); tx.Add(line); tx.Commit(); }
+        var tracker = new ModificationTracker();
+        tracker.Reset(doc.Entities);
+        doc.Changed += (_, e) => tracker.Apply(e.Effective);
+
+        using (var tx = doc.Begin("déplacement")) { tx.Remove(line.Id); tx.Add(line with { FolioId = second }); tx.Commit(); }
+        tracker.IsFolioContentModified(second).Should().BeTrue("arrivée");
+        tracker.IsFolioContentModified(first).Should().BeTrue("départ");
+
+        doc.Undo();
+        tracker.IsFolioContentModified(first).Should().BeFalse("annulation exacte");
+        tracker.IsFolioContentModified(second).Should().BeFalse();
+    }
+}
+
+/// <summary>Lectures par type mémorisées : toujours identiques à <see cref="ProjectDocument.All{T}"/>.</summary>
+public class IndexedReadTests
+{
+    [Fact]
+    public void Indexed_follows_every_write_rollback_undo_and_load()
+    {
+        var doc = ProjectDocument.CreateNew("T");
+        void Same()
+        {
+            doc.Indexed<Folio>().Should().Equal(doc.All<Folio>());
+            doc.Indexed<FolioEntity>().Should().Equal(doc.All<FolioEntity>());
+        }
+        Same();
+        var deferred = doc.Indexed<Folio>();
+        var second = new Folio { Id = EntityId.New(), Name = "F2", Number = 2 };
+        using (var tx = doc.Begin("ajout"))
+        {
+            tx.Add(second);
+            deferred.Should().HaveCount(2, "évaluation différée, visible dans la transaction");
+            Same();
+        }
+        Same();
+        doc.Indexed<Folio>().Should().HaveCount(1, "annulation de la transaction");
+        using (var tx = doc.Begin("ajout")) { tx.Add(second); tx.Commit(); }
+        Same();
+        using (var tx = doc.Begin("renommage")) { tx.Update(second with { Name = "autre" }); tx.Commit(); }
+        doc.Indexed<Folio>().Should().Contain(f => f.Name == "autre");
+        doc.Undo();
+        Same();
+        doc.Undo();
+        doc.Indexed<Folio>().Should().HaveCount(1);
+        foreach (var f in doc.Indexed<Folio>())
+        {
+            using var tx = doc.Begin("pendant l'énumération");
+            tx.Add(new GraphicShape { Id = EntityId.New(), FolioId = f.Id, Kind = ShapeKind.Line, Points = ValueList.Of(new Point2(0, 0), new Point2(1, 0)) });
+            tx.Commit();
+        }
+        Same();
+        doc.Load(new Entity[] { new ProjectInfo { Id = EntityId.New(), Name = "N" } });
+        doc.Indexed<Folio>().Should().BeEmpty();
+        Same();
+    }
+}

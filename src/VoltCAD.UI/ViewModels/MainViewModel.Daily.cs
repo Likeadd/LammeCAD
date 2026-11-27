@@ -208,7 +208,7 @@ public sealed partial class MainViewModel
                 : Text.Format("p12.l2.length.reason." + r.Reason.ToString().ToLowerInvariant(), r.Detail)));
         }
         Log(Text.Format("p12.l2.length.done", report.Computed, report.Rows.Count));
-        ResultsTabRequested?.Invoke(4);
+        ResultsTabRequested?.Invoke(JournalTab);
     }
 
     // ---------- câble ----------

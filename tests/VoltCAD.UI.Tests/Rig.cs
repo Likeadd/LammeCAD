@@ -134,12 +134,12 @@ public sealed class Rig : IDisposable
     public string Autosave => Path.Combine(Root, "autosave");
     public string Project(string name = "p.vcad") => Path.Combine(Root, name);
 
-    public MainViewModel Vm(FakeUi? ui = null, FakeClipboard? clipboard = null)
+    public MainViewModel Vm(FakeUi? ui = null, FakeClipboard? clipboard = null, TimeSpan? crossRefDebounce = null)
     {
         var vm = new MainViewModel(new MainViewModelOptions
         {
             SettingsDirectory = Settings, UiSettingsDirectory = UiDir, AutosaveDirectory = Autosave, LibraryDirectory = Path.Combine(Root, "lib"),
-            Ui = ui ?? new FakeUi(), AutosaveTimer = false, LoadLibrary = false, LoadArticles = false, ArticleAssetsDirectory = Path.Combine(Root, "assets-articles"), CrossRefDebounce = TimeSpan.Zero,
+            Ui = ui ?? new FakeUi(), AutosaveTimer = false, LoadLibrary = false, LoadArticles = false, ArticleAssetsDirectory = Path.Combine(Root, "assets-articles"), CrossRefDebounce = crossRefDebounce ?? TimeSpan.Zero,
             Clipboard = clipboard ?? new FakeClipboard(), BlocksDirectory = Path.Combine(Root, "blocks"),
         });
         _vms.Add(vm);

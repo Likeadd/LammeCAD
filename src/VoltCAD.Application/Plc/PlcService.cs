@@ -24,7 +24,7 @@ public sealed class PlcService
 
     public PlcTemplateLibrary Library { get; }
 
-    public IEnumerable<PlcDevice> Plcs => _doc.All<PlcDevice>().OrderBy(p => p.Tag, StringComparer.Ordinal).ThenBy(p => p.Id.Value);
+    public IEnumerable<PlcDevice> Plcs => _doc.Indexed<PlcDevice>().OrderBy(p => p.Tag, StringComparer.Ordinal).ThenBy(p => p.Id.Value);
 
     public IReadOnlyList<IoModule> ModulesOf(EntityId plc) =>
         _doc.All<IoModule>().Where(m => m.PlcId == plc).OrderBy(m => m.Rack).ThenBy(m => m.Slot).ThenBy(m => m.Id.Value).ToList();

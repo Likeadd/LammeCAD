@@ -25,7 +25,7 @@ public sealed class TerminalService
         _doc = doc; _catalog = catalog; _potentials = potentials;
     }
 
-    public IEnumerable<TerminalStrip> Strips => _doc.All<TerminalStrip>().OrderBy(s => s.Tag, StringComparer.Ordinal).ThenBy(s => s.Id.Value);
+    public IEnumerable<TerminalStrip> Strips => _doc.Indexed<TerminalStrip>().OrderBy(s => s.Tag, StringComparer.Ordinal).ThenBy(s => s.Id.Value);
 
     public TerminalStrip CreateStrip(string tag, TerminalStripKind kind = TerminalStripKind.TerminalBlock, string firstNumber = "1", string location = "", string description = "")
     {

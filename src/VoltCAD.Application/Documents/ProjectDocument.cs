@@ -18,6 +18,8 @@ public sealed class ProjectDocument
     private readonly List<ChangeSet> _undo = new();
     private readonly List<ChangeSet> _redo = new();
     private readonly IReadOnlyList<ChangeSet> _undoView;
+    /// <summary>Entités par type demandé à <see cref="Indexed{T}"/> ; une écriture retire les types qu'elle touche.</summary>
+    private readonly Dictionary<Type, Array> _byType = new();
     private Guid _savedTop = Guid.Empty;
     /// <summary>Identifiant de l'état atteint quand la pile d'annulation est vide (≠ vide après éviction par <see cref="UndoLimit"/>).</summary>
     private Guid _baseId = Guid.Empty;
@@ -65,7 +67,25 @@ public sealed class ProjectDocument
     public bool Contains(EntityId id) => _store.ContainsKey(id);
     public IEnumerable<T> All<T>() where T : Entity => _store.Values.OfType<T>();
     public ProjectInfo? Info => All<ProjectInfo>().FirstOrDefault();
-    public IEnumerable<Folio> Folios => All<Folio>().OrderBy(f => f.Number).ThenBy(f => f.Name, StringComparer.Ordinal);
+    public IEnumerable<Folio> Folios => Indexed<Folio>().OrderBy(f => f.Number).ThenBy(f => f.Name, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Mêmes éléments et même ordre que <see cref="All{T}"/>, mémorisés jusqu'à la prochaine écriture d'une entité de ce type (y compris
+    /// dans une transaction, à son annulation et au chargement). Pour les lectures répétées, notamment l'état des commandes.
+    /// L'évaluation reste différée, comme celle de <see cref="All{T}"/>.
+    /// </summary>
+    public IEnumerable<T> Indexed<T>() where T : Entity
+    {
+        if (!_byType.TryGetValue(typeof(T), out var found)) _byType[typeof(T)] = found = _store.Values.OfType<T>().ToArray();
+        foreach (var e in (T[])found) yield return e;
+    }
+
+    private void Forget(Entity? written)
+    {
+        if (written == null) return;
+        foreach (var type in _byType.Keys)
+            if (type.IsInstanceOfType(written)) _byType.Remove(type);
+    }
 
     public IEnumerable<FolioEntity> EntitiesOf(EntityId folioId) =>
         _byFolio.TryGetValue(folioId, out var set) ? set.Select(id => (FolioEntity)_store[id]) : Enumerable.Empty<FolioEntity>();
@@ -103,7 +123,7 @@ public sealed class ProjectDocument
         if (_notifying) throw new InvalidOperationException("chargement interdit pendant une notification Changed");
         var list = entities.ToList();
         ValidateWhole(list);
-        _store.Clear(); _byFolio.Clear(); _byComponent.Clear(); _undo.Clear(); _redo.Clear();
+        _store.Clear(); _byFolio.Clear(); _byComponent.Clear(); _byType.Clear(); _undo.Clear(); _redo.Clear();
         foreach (var e in list) SetRaw(e.Id, e);
         _savedTop = _baseId = Guid.Empty;
         Revision++;
@@ -273,8 +293,10 @@ public sealed class ProjectDocument
     /// <summary>Écrit (ou supprime si <paramref name="e"/> est nul) sans validation ; maintient les index par folio et par composant.</summary>
     internal void SetRaw(EntityId id, Entity? e)
     {
+        Forget(e);
         if (_store.TryGetValue(id, out var old))
         {
+            Forget(old);
             if (old is FolioEntity of) Unindex(_byFolio, of.FolioId, id);
             if (old is SymbolInstance { ComponentId: { } oc }) Unindex(_byComponent, oc, id);
         }

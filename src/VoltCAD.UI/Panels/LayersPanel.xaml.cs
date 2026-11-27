@@ -17,7 +17,12 @@ public partial class LayersPanel : UserControl
         InitializeComponent();
         LayersList.ContextMenu = new ContextMenu();
         LayersList.ContextMenuOpening += List_ContextMenuOpening;
+        // le clic droit n'ouvre que le menu : la ligne n'est désignée qu'au choix d'une entrée
+        LayersList.PreviewMouseRightButtonDown += (_, e) => { if (RowAt(e.OriginalSource) != null) e.Handled = true; };
     }
+
+    private LayerRow? RowAt(object source) =>
+        source is DependencyObject d && ItemsControl.ContainerFromElement(LayersList, d) is ListViewItem { DataContext: LayerRow row } ? row : null;
 
     private static void RowKey(KeyEventArgs e)
     {
@@ -39,7 +44,7 @@ public partial class LayersPanel : UserControl
 
     private void List_ContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
-        if (DataContext is not MainViewModel vm || LayersList.SelectedItem is not LayerRow row || vm.ProjectExplorer.LayerNode(row.Name) is not { } node)
+        if (DataContext is not MainViewModel vm || RowAt(e.OriginalSource) is not { } row || vm.ProjectExplorer.LayerNode(row.Name) is not { } node)
         {
             e.Handled = true;
             return;

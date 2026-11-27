@@ -49,6 +49,9 @@ public sealed partial class MainViewModel
     /// <summary>Demande l'affichage d'un onglet du panneau Résultats (0 Anomalies, 1 Repérage, 2 Câblage, 3 Raccordement, 4 Journal).</summary>
     public event Action<int>? ResultsTabRequested;
 
+    /// <summary>Index des onglets du diagnostic visés par plusieurs commandes (ordre de <c>DiagnosticsPanel.xaml</c>).</summary>
+    private const int VerificationTab = 4, JournalTab = 5;
+
     /// <summary>Ajoute les modèles <c>voltcad-plc/1</c> livrés (assets/plc) ; les fichiers refusés sont signalés dans le journal.</summary>
     private void LoadPlcTemplates()
     {
@@ -122,18 +125,18 @@ public sealed partial class MainViewModel
 
     private EntityId? StripFor(object? p) => p is EntityId id && Doc.Get<TerminalStrip>(id) != null ? id
         : (SelectedLogical is { } s ? Doc.Get(s) switch { TerminalStrip x => x.Id, Terminal t => t.StripId, _ => (EntityId?)null } : null)
-          ?? OnlyOrNull(Doc.All<TerminalStrip>().Select(x => x.Id));
+          ?? OnlyOrNull(Doc.Indexed<TerminalStrip>().Select(x => x.Id));
 
     private EntityId? CableFor(object? p) => p is EntityId id && Doc.Get<Cable>(id) != null ? id
         : (SelectedLogical is { } s ? Doc.Get(s) switch { Cable x => x.Id, CableCore k => k.CableId, _ => (EntityId?)null } : null)
-          ?? OnlyOrNull(Doc.All<Cable>().Select(x => x.Id));
+          ?? OnlyOrNull(Doc.Indexed<Cable>().Select(x => x.Id));
 
     private EntityId? PlcFor(object? p) => p is EntityId id && Doc.Get<PlcDevice>(id) != null ? id
         : (SelectedLogical is { } s ? Doc.Get(s) switch
         {
             PlcDevice x => x.Id, IoModule m => m.PlcId,
             IoPoint pt => Doc.Get<IoModule>(pt.ModuleId)?.PlcId, _ => (EntityId?)null,
-        } : null) ?? OnlyOrNull(Doc.All<PlcDevice>().Select(x => x.Id));
+        } : null) ?? OnlyOrNull(Doc.Indexed<PlcDevice>().Select(x => x.Id));
 
     private static EntityId? OnlyOrNull(IEnumerable<EntityId> ids)
     {

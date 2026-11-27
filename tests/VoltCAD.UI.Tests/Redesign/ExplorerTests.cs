@@ -260,15 +260,16 @@ public class ExplorerTests
     }
 
     [Fact]
-    public void The_context_menu_prepares_the_node_and_lists_its_commands_with_their_state()
+    public void The_context_menu_lists_the_node_commands_with_their_state_without_activating_it()
     {
         var (rig, vm, _) = Sample();
         using (rig)
         {
             var x = vm.ProjectExplorer;
             var node = FolioNode(vm, FolioId(vm, 1));
+            var active = vm.ActiveFolio;
             var menu = x.Menu(node);
-            vm.ActiveFolio!.FolioId.Should().Be(node.Entity!.Value);
+            vm.ActiveFolio.Should().BeSameAs(active);
             menu.Select(m => m.CommandId).Should().Equal(ExplorerActions.For(ExplorerKind.Folio));
             menu.Single(m => m.CommandId == "folio.rename").Gesture.Should().Be(Text.Get("explorer.key.rename"));
             menu.Single(m => m.CommandId == "folio.delete").Enabled.Should().BeTrue();

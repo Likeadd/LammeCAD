@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using VoltCAD.Application.Localization;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
-using VoltCAD.Domain.Layers;
 
 namespace VoltCAD.UI.ViewModels;
 
@@ -52,7 +51,7 @@ public sealed class StatusViewModel : ObservableObject
 
     public string GridText => Text.Get(_main.Options.ShowGrid ? "shell.status.grid.on" : "shell.status.grid.off");
     public string SnapText => Text.Get(_main.Snapper.GridEnabled ? "shell.status.snap.on" : "shell.status.snap.off");
-    public string LayerText => Text.Format("shell.status.layer", LayerTable.Build(_main.Doc.Entities).Current);
+    public string LayerText => Text.Format("shell.status.layer", _main.CurrentLayers.Current);
     public string ToolText => Text.Format("mainwindowui.028", _folio?.ToolName ?? None);
     public string SelectionText => _main.SelectionText;
 

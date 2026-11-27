@@ -160,6 +160,7 @@ public sealed class ExplorerBranch : ObservableObject
 /// <summary>
 /// Explorateur de projet (spec 18 § 5) : sept vues reconstruites par différence depuis le document, indicateurs de modification, recherche commune,
 /// actions par commandes existantes, réordonnancement des folios. Hors document : aucune écriture propre (tout passe par une commande ou un service).
+/// Panneau masqué : la reconstruction est différée jusqu'à son affichage ou jusqu'à la première lecture d'une vue.
 /// </summary>
 public sealed class ProjectExplorerViewModel : ObservableObject
 {
@@ -172,13 +173,24 @@ public sealed class ProjectExplorerViewModel : ObservableObject
     private Dictionary<string, bool>? _expansionBeforeSearch;
     private string _query = "";
 
+    /// <summary>Les composants suivent les renvois croisés (différés) ; les autres vues suivent le document.</summary>
+    [Flags]
+    private enum Part { None = 0, Views = 1, Components = 2, All = Views | Components }
+
+    private readonly IReadOnlyList<ExplorerBranch> _branches;
+    private Part _stale;
+    private bool _shown = true;
+
     public ProjectExplorerViewModel(MainViewModel main)
     {
         _main = main;
-        Branches = Enum.GetValues<ExplorerView>().Select(v => new ExplorerBranch(v)).ToList();
+        _branches = Enum.GetValues<ExplorerView>().Select(v => new ExplorerBranch(v)).ToList();
     }
 
-    public IReadOnlyList<ExplorerBranch> Branches { get; }
+    public IReadOnlyList<ExplorerBranch> Branches
+    {
+        get { Flush(); return _branches; }
+    }
     public ExplorerBranch Project => Branches[(int)ExplorerView.Project];
     public ExplorerBranch Folios => Branches[(int)ExplorerView.Folios];
     public ExplorerBranch Components => Branches[(int)ExplorerView.Components];
@@ -225,48 +237,97 @@ public sealed class ProjectExplorerViewModel : ObservableObject
         // abonnés après le modèle principal : arbres et renvois sont déjà reconstruits quand ces gestionnaires s'exécutent
         doc.Changed += OnDocChanged;
         _refs.Updated += OnRefsUpdated;
-        foreach (var b in Branches) b.Cache.Clear();
+        foreach (var b in _branches) b.Cache.Clear();
         _expansionBeforeSearch = null;
         Rebuild();
     }
 
     private void OnDocChanged(object? sender, DocumentChangedEventArgs e)
     {
-        if (e.Kind == ChangeKind.Load) _tracker.Reset(_doc!.Entities);
+        bool load = e.Kind == ChangeKind.Load;
+        if (load) _tracker.Reset(_doc!.Entities);
         else _tracker.Apply(e.Effective);
-        Rebuild();
+        // renvois en retard : leur recalcul reconstruira les composants ; à jour : seules leurs marques peuvent avoir changé
+        bool components = load || (!_refs!.IsStale && e.Effective.Changes.Any(c => (c.After ?? c.Before) is VoltCAD.Domain.Entities.Component or SymbolInstance));
+        Invalidate(components ? Part.All : Part.Views);
     }
 
-    private void OnRefsUpdated(object? sender, EventArgs e) => Rebuild();
+    private void OnRefsUpdated(object? sender, EventArgs e) => Invalidate(Part.Components);
+
+    /// <summary>Visibilité du panneau (signalée par la vue).</summary>
+    internal void SetShown(bool shown)
+    {
+        _shown = shown;
+        if (shown) Flush();
+    }
+
+    private void Invalidate(Part parts)
+    {
+        _stale |= parts;
+        if (_shown) Flush();
+        else MarkLayerRows();   // le panneau des calques peut être visible quand l'explorateur ne l'est pas
+    }
+
+    private void Flush()
+    {
+        if (_stale == Part.None || _doc == null) return;
+        var parts = _stale;
+        _stale = Part.None;
+        Build(parts);
+    }
+
+    private void MarkLayerRows()
+    {
+        if (_doc == null) return;
+        var table = _main.CurrentLayers;
+        foreach (var row in _main.Layers.Rows)
+            row.IsModified = table.Get(row.Name).Definition is { } d && _tracker.IsModified(d);
+    }
 
     // ---------- construction ----------
 
-    public void Rebuild()
+    /// <summary>Nombre de constructions de la vue des composants et des autres vues (tests de performance).</summary>
+    internal int ComponentBuilds, ViewBuilds;
+
+    public void Rebuild() => Invalidate(Part.All);
+
+    private void Build(Part parts)
     {
-        var doc = _doc;
-        if (doc == null) return;
+        if (parts.HasFlag(Part.Components))
+        {
+            ComponentBuilds++;
+            var components = _main.Components.Nodes.Select(DeviceSpec).ToList();
+            Apply(_branches[(int)ExplorerView.Components], components, components.Count);
+        }
+        if (parts.HasFlag(Part.Views)) BuildViews();
+        ApplySearch(expand: false, parts);
+        SyncSelection();
+    }
+
+    private void BuildViews()
+    {
+        var doc = _doc!;
+        ViewBuilds++;
         var titles = _main.Folios.ToDictionary(f => f.FolioId, f => f.Title);
         var folios = doc.Folios.Select(f => (f, Spec: new Spec(f.Id.ToString(), ExplorerKind.Folio,
             titles.TryGetValue(f.Id, out var t) ? t : $"{f.Number} - {f.Name}", _tracker.IsFolioContentModified(f.Id), f.Id))).ToList();
 
-        Apply(Project, folios.GroupBy(x => x.f.Kind).OrderBy(g => g.Key).Select(g =>
+        Apply(_branches[(int)ExplorerView.Project], folios.GroupBy(x => x.f.Kind).OrderBy(g => g.Key).Select(g =>
         {
             var children = g.Select(x => x.Spec).ToList();
             return new Spec("group:" + g.Key, ExplorerKind.FolioGroup, Text.Format("explorer.count", Text.Get("explorer.kind." + g.Key), children.Count),
                 children.Any(c => c.Modified), null, Children: children);
         }).ToList(), folios.Count);
-        Apply(Folios, folios.Select(x => x.Spec).ToList(), folios.Count);
+        Apply(_branches[(int)ExplorerView.Folios], folios.Select(x => x.Spec).ToList(), folios.Count);
 
-        var components = _main.Components.Nodes.Select(DeviceSpec).ToList();
-        Apply(Components, components, components.Count);
         var strips = _main.Trees.Strips.Select(n => LogicalSpec(n, 0, ExplorerKind.Strip, ExplorerKind.Terminal)).ToList();
-        Apply(Terminals, strips, strips.Count);
+        Apply(_branches[(int)ExplorerView.Terminals], strips, strips.Count);
         var cables = _main.Trees.Cables.Select(n => LogicalSpec(n, 0, ExplorerKind.Cable, ExplorerKind.Core)).ToList();
-        Apply(Cables, cables, cables.Count);
+        Apply(_branches[(int)ExplorerView.Cables], cables, cables.Count);
         var plcs = _main.Trees.Plcs.Select(n => LogicalSpec(n, 0, ExplorerKind.Plc, ExplorerKind.Module, ExplorerKind.IoPoint)).ToList();
-        Apply(Plcs, plcs, plcs.Count);
+        Apply(_branches[(int)ExplorerView.Plcs], plcs, plcs.Count);
 
-        var table = LayerTable.Build(doc.Entities);
+        var table = _main.CurrentLayers;
         var layers = table.All.Select(s =>
         {
             var flags = new List<string>();
@@ -276,13 +337,8 @@ public sealed class ProjectExplorerViewModel : ObservableObject
             string text = Text.Format("explorer.layer", s.Name, s.Count) + (flags.Count == 0 ? "" : " — " + string.Join(", ", flags));
             return new Spec("layer:" + s.Name.ToUpperInvariant(), ExplorerKind.Layer, text, s.Definition is { } d && _tracker.IsModified(d), s.Definition, Name: s.Name);
         }).ToList();
-        Apply(Layers, layers, layers.Count);
-
-        foreach (var row in _main.Layers.Rows)
-            row.IsModified = table.Get(row.Name).Definition is { } d && _tracker.IsModified(d);
-
-        ApplySearch(expand: false);
-        SyncSelection();
+        Apply(_branches[(int)ExplorerView.Layers], layers, layers.Count);
+        MarkLayerRows();
     }
 
     private Spec DeviceSpec(ComponentNode node)
@@ -326,6 +382,7 @@ public sealed class ProjectExplorerViewModel : ObservableObject
     {
         var query = (text ?? "").Trim();
         if (query == _query) return;
+        Flush();
         if (_query.Length == 0)
             _expansionBeforeSearch = AllNodes().ToDictionary(x => x.Key, x => x.Node.IsExpanded);
         _query = query;
@@ -339,7 +396,7 @@ public sealed class ProjectExplorerViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedFolioNode));
     }
 
-    private void ApplySearch(bool expand)
+    private void ApplySearch(bool expand, Part parts = Part.All)
     {
         var compare = Text.Current.CompareInfo;
         bool filtering = _query.Length > 0;
@@ -367,8 +424,9 @@ public sealed class ProjectExplorerViewModel : ObservableObject
             return kept;
         }
 
-        foreach (var branch in Branches)
+        foreach (var branch in _branches)
         {
+            if (!parts.HasFlag(branch.View == ExplorerView.Components ? Part.Components : Part.Views)) continue;
             if (filtering) branch.Roots.Sync(Filter(branch.All));
             else
             {
@@ -380,7 +438,7 @@ public sealed class ProjectExplorerViewModel : ObservableObject
     }
 
     private IEnumerable<(string Key, ExplorerNode Node)> AllNodes() =>
-        Branches.SelectMany(b => b.Cache.Select(p => (b.View + "/" + p.Key, p.Value)));
+        _branches.SelectMany(b => b.Cache.Select(p => (b.View + "/" + p.Key, p.Value)));
 
     // ---------- développement ----------
 
@@ -398,8 +456,9 @@ public sealed class ProjectExplorerViewModel : ObservableObject
 
     private void SyncSelection()
     {
+        if (_stale.HasFlag(Part.Views)) return;   // différé : la reconstruction rappellera cette méthode
         var active = _main.ActiveFolio?.FolioId;
-        foreach (var n in Project.Cache.Values.Concat(Folios.Cache.Values))
+        foreach (var n in _branches[(int)ExplorerView.Project].Cache.Values.Concat(_branches[(int)ExplorerView.Folios].Cache.Values))
         {
             if (n.Kind != ExplorerKind.Folio) continue;
             // une sélection d'une autre nature dans l'arbre n'est pas déplacée ; seul le repère du folio actif suit
@@ -469,15 +528,35 @@ public sealed class ProjectExplorerViewModel : ObservableObject
         _ => null,
     };
 
+    /// <summary>Symbole dessiné visé par un nœud Device/Symbol, s'il existe encore.</summary>
+    private FolioEntity? Drawn(ExplorerNode node) =>
+        node.Target is { } id && _main.Doc.Get<FolioEntity>(id) is { } e && _main.Folios.Any(f => f.FolioId == e.FolioId) ? e : null;
+
+    /// <summary>État d'une entrée tel qu'il sera une fois le nœud mis en contexte, sans rien modifier.</summary>
+    private bool Enabled(ExplorerNode node, string commandId, object? parameter)
+    {
+        // le clic sélectionnera le seul objet visé : suppression possible, commandes de composant pour un symbole seulement
+        if (node.Kind is ExplorerKind.Device or ExplorerKind.Symbol) return commandId == "edit.delete" || Drawn(node) is SymbolInstance;
+        // objet logique : son identifiant désigne la cible des commandes (une âme désigne son câble)
+        var target = node.Kind switch
+        {
+            ExplorerKind.Strip or ExplorerKind.Terminal or ExplorerKind.Cable or ExplorerKind.Plc or ExplorerKind.Module or ExplorerKind.IoPoint => node.Entity,
+            ExplorerKind.Core => node.Entity is { } core ? _main.Doc.Get<CableCore>(core)?.CableId : null,
+            _ => null,
+        };
+        return _main.Registry.CanExecute(commandId, parameter ?? target);
+    }
+
+    /// <summary>Entrées du menu contextuel. Ouvrir le menu ne change ni le folio actif ni aucune sélection : le nœud n'est mis en contexte qu'au clic (<see cref="Run"/>).</summary>
     public IReadOnlyList<ExplorerMenuItem> Menu(ExplorerNode node)
     {
-        if (node.Actions.Count == 0 || !Prepare(node)) return Array.Empty<ExplorerMenuItem>();
+        if (node.Actions.Count == 0 || (node.Kind is ExplorerKind.Device or ExplorerKind.Symbol && Drawn(node) == null)) return Array.Empty<ExplorerMenuItem>();
         return node.Actions.Where(id => _main.Registry.Find(id) != null).Select(id =>
         {
             var parameter = Parameter(node, id);
             string gesture = id == ExplorerActions.Rename(node.Kind) ? Text.Get("explorer.key.rename")
                 : id == ExplorerActions.Delete(node.Kind) ? Text.Get("explorer.key.delete") : "";
-            return new ExplorerMenuItem(id, _main.Registry.Title(id), gesture, _main.Registry.CanExecute(id, parameter), parameter);
+            return new ExplorerMenuItem(id, _main.Registry.Title(id), gesture, Enabled(node, id, parameter), parameter);
         }).ToList();
     }
 

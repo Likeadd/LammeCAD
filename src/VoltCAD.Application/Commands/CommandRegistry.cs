@@ -49,10 +49,15 @@ public sealed class CommandRegistry
     public bool CanExecute(string id, object? parameter = null) =>
         _cmds.TryGetValue(id, out var e) && (e.Can?.Invoke(parameter) ?? true);
 
+    /// <summary>Avant l'évaluation d'une commande connue (identifiant) : validation d'une saisie en attente, qui peut changer son exécutabilité.</summary>
+    public event Action<string>? Executing;
+
     /// <summary>Exécute la commande ; retourne faux si elle est inconnue ou non exécutable dans le contexte courant.</summary>
     public bool Execute(string id, object? parameter = null)
     {
-        if (!_cmds.TryGetValue(id, out var e) || !(e.Can?.Invoke(parameter) ?? true)) return false;
+        if (!_cmds.TryGetValue(id, out var e)) return false;
+        Executing?.Invoke(id);
+        if (!(e.Can?.Invoke(parameter) ?? true)) return false;
         e.Run(parameter);
         Executed?.Invoke(id);
         return true;

@@ -211,6 +211,14 @@ public sealed class PropertiesViewModel : ObservableObject
         return f.Selection.Count == 0 ? "F:" + f.FolioId : "S:" + string.Join(",", f.Selection.Ids.Select(i => i.ToString()).Order(StringComparer.Ordinal));
     }
 
+    /// <summary>Applique la saisie en attente sans changer de cible (avant enregistrement, annulation, rétablissement).</summary>
+    internal void CommitDraft()
+    {
+        if (!Rows.Any(r => r.HasPending)) return;
+        CommitPending();
+        Refresh();
+    }
+
     /// <summary>
     /// La cible change pendant une saisie : elle est appliquée à l'objet d'origine (les délégués le désignent par identifiant), jamais à la nouvelle.
     /// Sans folio actif (document en cours de remplacement) la saisie est abandonnée.

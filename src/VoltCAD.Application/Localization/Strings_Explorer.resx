@@ -43,6 +43,6 @@
   <data name="explorer.move.index" xml:space="preserve"><value>Déplacement refusé : position hors du projet.</value></data>
   <data name="history.col.state" xml:space="preserve"><value>État</value></data>
   <data name="history.unsaved" xml:space="preserve"><value>Non enregistré</value></data>
-  <data name="history.saved" xml:space="preserve"><value>Enregistré</value></data>
+  <data name="history.saved" xml:space="preserve"><value>Incluse à l'enregistrement</value></data>
   <data name="layers.col.modified" xml:space="preserve"><value>Mod.</value></data>
 </root>

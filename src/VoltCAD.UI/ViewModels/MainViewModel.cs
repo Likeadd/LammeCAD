@@ -89,6 +89,8 @@ public sealed partial class MainViewModel : ObservableObject
         Cmd = new CommandSet(Registry);
         Library = new LibraryViewModel();
         Properties = new PropertiesViewModel(this);
+        // Ctrl+S et Ctrl+Z restent actifs depuis un champ de l'inspecteur : la saisie est appliquée avant
+        Registry.Executing += id => { if (id is "file.save" or "file.save.as" or "edit.undo" or "edit.redo") Properties.CommitDraft(); };
         History = new HistoryViewModel(this);
         FolioListView = (ListCollectionView)new CollectionViewSource { Source = Folios }.View;
         FolioListView.SortDescriptions.Add(new SortDescription(nameof(FolioViewModel.Number), ListSortDirection.Ascending));

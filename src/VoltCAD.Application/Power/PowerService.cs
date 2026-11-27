@@ -30,7 +30,7 @@ public sealed class PowerService
 
     public PowerService(ProjectDocument doc) => _doc = doc;
 
-    public IReadOnlyList<Board> Boards => _doc.All<Board>().OrderBy(b => b.Tag, Natural).ThenBy(b => b.Id.Value).ToList();
+    public IReadOnlyList<Board> Boards => _doc.Indexed<Board>().OrderBy(b => b.Tag, Natural).ThenBy(b => b.Id.Value).ToList();
 
     public IReadOnlyList<Circuit> CircuitsOf(EntityId board) => _doc.All<Circuit>().Where(c => c.BoardId == board)
         .OrderBy(c => c.Order).ThenBy(c => c.Tag, Natural).ThenBy(c => c.Id.Value).ToList();
