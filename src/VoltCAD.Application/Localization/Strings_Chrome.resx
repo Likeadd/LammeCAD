@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="chrome.space.project" xml:space="preserve"><value>Projet</value></data>
+  <data name="chrome.space.symbols" xml:space="preserve"><value>Symboles</value></data>
+  <data name="chrome.space.terminals" xml:space="preserve"><value>Bornes</value></data>
+  <data name="chrome.space.cables" xml:space="preserve"><value>Câbles</value></data>
+  <data name="chrome.space.plcs" xml:space="preserve"><value>Automates</value></data>
+  <data name="chrome.space.layout" xml:space="preserve"><value>Implantation</value></data>
+  <data name="chrome.space.reports" xml:space="preserve"><value>Rapports</value></data>
+  <data name="chrome.space.check" xml:space="preserve"><value>Contrôle</value></data>
+  <data name="chrome.space.project.title" xml:space="preserve"><value>Projet</value></data>
+  <data name="chrome.space.symbols.title" xml:space="preserve"><value>Bibliothèque de symboles</value></data>
+  <data name="chrome.space.terminals.title" xml:space="preserve"><value>Bornes et borniers</value></data>
+  <data name="chrome.space.cables.title" xml:space="preserve"><value>Câbles</value></data>
+  <data name="chrome.space.plcs.title" xml:space="preserve"><value>Automates</value></data>
+  <data name="chrome.space.layout.title" xml:space="preserve"><value>Implantation en armoire</value></data>
+  <data name="chrome.space.reports.title" xml:space="preserve"><value>Rapports</value></data>
+  <data name="chrome.space.check.title" xml:space="preserve"><value>Contrôle et vérification</value></data>
+  <data name="chrome.rail.name" xml:space="preserve"><value>Espaces de travail</value></data>
+  <data name="chrome.flyout.name" xml:space="preserve"><value>Panneau de l'espace de travail</value></data>
+  <data name="chrome.flyout.close" xml:space="preserve"><value>Fermer le panneau</value></data>
+  <data name="chrome.flyout.tiles" xml:space="preserve"><value>Outils de l'espace</value></data>
+  <data name="chrome.menu.main" xml:space="preserve"><value>Menu principal</value></data>
+  <data name="chrome.project.rename" xml:space="preserve"><value>Renommer le folio actif</value></data>
+  <data name="chrome.project.none" xml:space="preserve"><value>Aucun folio</value></data>
+  <data name="chrome.state.saved" xml:space="preserve"><value>Enregistré</value></data>
+  <data name="chrome.state.modified" xml:space="preserve"><value>Modifié, non enregistré</value></data>
+  <data name="chrome.appearance" xml:space="preserve"><value>Apparence</value></data>
+  <data name="chrome.tile.folio.add" xml:space="preserve"><value>Nouveau folio</value></data>
+  <data name="chrome.tile.view.layers.panel" xml:space="preserve"><value>Calques</value></data>
+  <data name="chrome.tile.titleblock.settings" xml:space="preserve"><value>Cartouche</value></data>
+  <data name="chrome.tile.file.import.assistant" xml:space="preserve"><value>Importer</value></data>
+  <data name="chrome.tile.terminal.strip.new" xml:space="preserve"><value>Nouveau bornier</value></data>
+  <data name="chrome.tile.terminal.strip.generate" xml:space="preserve"><value>Générer</value></data>
+  <data name="chrome.tile.report.connections" xml:space="preserve"><value>Liste des bornes</value></data>
+  <data name="chrome.tile.cable.new" xml:space="preserve"><value>Nouveau câble</value></data>
+  <data name="chrome.tile.cable.wire.assign" xml:space="preserve"><value>Affecter</value></data>
+  <data name="chrome.tile.cable.list.report" xml:space="preserve"><value>Liste des câbles</value></data>
+  <data name="chrome.tile.plc.module.add" xml:space="preserve"><value>Carte E/S</value></data>
+  <data name="chrome.tile.plc.address.auto" xml:space="preserve"><value>Adressage</value></data>
+  <data name="chrome.tile.plc.io.list.report" xml:space="preserve"><value>Table E/S</value></data>
+  <data name="chrome.tile.layout.panel.place" xml:space="preserve"><value>Armoire</value></data>
+  <data name="chrome.tile.layout.component.place" xml:space="preserve"><value>Appareil</value></data>
+  <data name="chrome.tile.layout.rail.add" xml:space="preserve"><value>Rail DIN</value></data>
+  <data name="chrome.tile.layout.duct.add" xml:space="preserve"><value>Goulotte</value></data>
+  <data name="chrome.tile.layout.dimension.add" xml:space="preserve"><value>Cote</value></data>
+  <data name="chrome.tile.layout.check" xml:space="preserve"><value>Contrôler</value></data>
+  <data name="chrome.tile.report.bom" xml:space="preserve"><value>Nomenclature</value></data>
+  <data name="chrome.tile.report.run" xml:space="preserve"><value>Rapports</value></data>
+  <data name="chrome.tile.report.insert" xml:space="preserve"><value>Insérer</value></data>
+  <data name="chrome.tile.file.export.pdf" xml:space="preserve"><value>Export PDF</value></data>
+  <data name="chrome.tile.check.project" xml:space="preserve"><value>Vérifier</value></data>
+  <data name="chrome.tile.check.duplicate.tags" xml:space="preserve"><value>Repères en double</value></data>
+  <data name="chrome.overlay.name" xml:space="preserve"><value>Position, zoom et grille</value></data>
+  <data name="cmd.window.space.toggle" xml:space="preserve"><value>Espace de travail…</value></data>
+  <data name="layouts.preset.epure" xml:space="preserve"><value>Épuré</value></data>
+  <data name="layouts.preset.classic" xml:space="preserve"><value>Classique</value></data>
+</root>

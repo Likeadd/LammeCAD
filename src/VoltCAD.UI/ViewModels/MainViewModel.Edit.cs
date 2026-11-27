@@ -172,7 +172,7 @@ public sealed partial class MainViewModel
 
     // ---------- vue ----------
 
-    private void SaveUiPrefs()
+    internal void SaveUiPrefs()
     {
         try { UiPrefs.Save(_opt.UiSettingsDirectory); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.035") + ex.Message); }

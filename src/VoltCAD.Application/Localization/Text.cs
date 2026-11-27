@@ -18,7 +18,7 @@ public static class Text
     /// <summary>Dictionnaires de domaine (spec 18 § 2) : un par lot de la refonte UI, en plus de <c>Strings</c> ; le souligné évite toute lecture comme une culture.</summary>
     public static readonly IReadOnlyList<string> Dictionaries = new[]
     {
-        "Strings", "Strings_Theme", "Strings_Shell", "Strings_Explorer", "Strings_Inspector", "Strings_Canvas", "Strings_Exchange", "Strings_Layouts",
+        "Strings", "Strings_Theme", "Strings_Shell", "Strings_Explorer", "Strings_Inspector", "Strings_Canvas", "Strings_Exchange", "Strings_Layouts", "Strings_Chrome",
     };
 
     private static readonly ResourceManager[] Managers = Dictionaries.Select(n => new ResourceManager("VoltCAD.Application.Localization." + n, typeof(Text).Assembly)).ToArray();

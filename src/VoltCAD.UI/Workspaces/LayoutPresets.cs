@@ -9,7 +9,8 @@ namespace VoltCAD.UI.Workspaces;
 /// <param name="ExplorerView">Vue de l'explorateur à montrer, nulle = inchangée.</param>
 /// <param name="DiagnosticsTab">Onglet du diagnostic à montrer, nul = inchangé.</param>
 /// <param name="Command">Commande existante exécutée après la disposition, nulle = aucune.</param>
-public sealed record LayoutPreset(string Id, ExplorerView? ExplorerView = null, int? DiagnosticsTab = null, string? Command = null)
+/// <param name="Interface">Habillage appliqué avec la disposition : « Épuré » (rail, panneau volant, éléments flottants) ou « Classique » (panneaux ancrés, deux rangées, barre d'état).</param>
+public sealed record LayoutPreset(string Id, ExplorerView? ExplorerView = null, int? DiagnosticsTab = null, string? Command = null, InterfaceMode Interface = InterfaceMode.Classic)
 {
     public string TitleKey => "layouts.preset." + Id;
 }
@@ -23,6 +24,8 @@ public static class LayoutPresets
 
     public static readonly IReadOnlyList<LayoutPreset> All = new LayoutPreset[]
     {
+        new("epure", Interface: InterfaceMode.Epure),
+        new("classic"),
         new("schematic"),
         new("layout", ViewModels.ExplorerView.Components, Command: "window.layout"),
         new("verification", DiagnosticsTab: VerificationTab),
@@ -37,7 +40,7 @@ public static class LayoutPresets
     public static string Xml(string id)
     {
         if (Find(id) == null) throw new ArgumentException(id, nameof(id));
-        using var stream = typeof(LayoutPresets).Assembly.GetManifestResourceStream($"VoltCAD.UI.Workspaces.Presets.{id}.xml")
+        using var stream = typeof(LayoutPresets).Assembly.GetManifestResourceStream($"VoltCAD.UI.Workspaces.Presets.{(id == "classic" ? "schematic" : id)}.xml")   // « Classique » = la disposition P17 par défaut
             ?? throw new InvalidOperationException("préréglage absent de l'assemblage : " + id);
         using var reader = new StreamReader(stream);
         var xml = reader.ReadToEnd();

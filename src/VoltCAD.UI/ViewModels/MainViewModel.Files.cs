@@ -292,7 +292,8 @@ public sealed partial class MainViewModel
     private void ResetWorkspace()
     {
         if (ApplyLayout == null || DefaultLayout == null) { Ui.Warn(Text.Get("p14.ws.unavailable")); return; }
-        if (ApplyLayout(DefaultLayout) is { } error) { Ui.Warn(Text.Format("p14.ws.apply.fail", error)); return; }
+        // habillage épuré : la disposition par défaut est celle du préréglage « Épuré » (panneaux hors écran, ouverts par le rail)
+        if (ApplyLayout(Chrome.IsEpure ? LayoutPresets.Xml("epure") : DefaultLayout) is { } error) { Ui.Warn(Text.Format("p14.ws.apply.fail", error)); return; }
         SetLastWorkspace(null);
         Log(Text.Get("p14.ws.reset"));
     }

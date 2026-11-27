@@ -44,6 +44,16 @@ public sealed class UiSettings
     /// <summary>Nom du dernier espace de travail chargé ou enregistré (spec 15 § 6) ; nul = disposition par défaut. Jamais dans le document.</summary>
     public string? Workspace { get; set; }
 
+    // ---------- interface épurée (P18, spec 19) ----------
+
+    /// <summary>Habillage : <c>epure</c> ou <c>classic</c> ; nul = premier lancement depuis P17 (devient « épuré » sans toucher aux dispositions enregistrées). Toute autre valeur est ignorée.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Interface { get; set; }
+
+    /// <summary>Espace de travail ouvert dans le panneau volant (identifiant du rail) ; nul = panneau fermé.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RailSpace { get; set; }
+
     // ---------- apparence (P16/L6-a) ----------
 
     private AppearanceSettings? _appearance;

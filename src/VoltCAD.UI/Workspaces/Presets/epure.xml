@@ -1,0 +1,23 @@
+<LayoutRoot>
+  <RootPanel Orientation="Horizontal">
+    <LayoutPanel Orientation="Vertical">
+      <LayoutDocumentPaneGroup>
+        <LayoutDocumentPane />
+      </LayoutDocumentPaneGroup>
+    </LayoutPanel>
+  </RootPanel>
+  <TopSide />
+  <RightSide />
+  <LeftSide />
+  <BottomSide />
+  <FloatingWindows />
+  <Hidden>
+    <LayoutAnchorable ContentId="explorer" />
+    <LayoutAnchorable ContentId="history" />
+    <LayoutAnchorable ContentId="layers" />
+    <LayoutAnchorable ContentId="results" />
+    <LayoutAnchorable ContentId="properties" />
+    <LayoutAnchorable ContentId="library" />
+    <LayoutAnchorable ContentId="preview" />
+  </Hidden>
+</LayoutRoot>

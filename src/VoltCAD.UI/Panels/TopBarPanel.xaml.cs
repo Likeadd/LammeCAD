@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Shapes;
 using VoltCAD.Application.Localization;
 using VoltCAD.Application.Navigation;
@@ -21,6 +22,7 @@ public partial class TopBarPanel : UserControl
     private readonly Menu _more = new() { IsMainMenu = false, VerticalAlignment = VerticalAlignment.Center };
     private readonly MenuItem _moreRoot = new();
     private bool _moreQueued;
+    private FolioViewModel? _watchedFolio;
 
     public TopBarPanel()
     {
@@ -29,6 +31,9 @@ public partial class TopBarPanel : UserControl
         AutomationProperties.SetName(_moreRoot, Text.Get("shell.more"));
         _more.Items.Add(_moreRoot);
         DomainRow.OverflowChanged += QueueMore;
+        EpureProject.Click += (_, _) => _vm?.Registry.Execute("folio.rename");
+        EpureProject.ToolTip = Text.Get("chrome.project.rename");
+        AutomationProperties.SetName(EpureProject, Text.Get("chrome.project.rename"));
         DataContextChanged += (_, e) => Bind(e.NewValue as MainViewModel);
         Loaded += (_, _) => Bind(DataContext as MainViewModel);
         Unloaded += (_, _) => Bind(null);
@@ -46,7 +51,8 @@ public partial class TopBarPanel : UserControl
     /// <summary>Ouvre le bouton « Menus » (Alt, F10).</summary>
     internal void OpenMenus()
     {
-        if (MainMenu.Items.Count == 0 || MainMenu.Items[0] is not MenuItem root) return;
+        var menu = EpureBar.Visibility == Visibility.Visible ? EpureMenu : MainMenu;
+        if (menu.Items.Count == 0 || menu.Items[0] is not MenuItem root) return;
         root.Focus();
         root.IsSubmenuOpen = true;
         Dispatcher.BeginInvoke(() => root.Items.OfType<MenuItem>().FirstOrDefault()?.Focus(), System.Windows.Threading.DispatcherPriority.Input);
@@ -59,17 +65,62 @@ public partial class TopBarPanel : UserControl
         {
             _vm.MenusChanged -= Rebuild;
             _vm.PropertyChanged -= OnVmChanged;
+            _vm.Chrome.PropertyChanged -= OnChromeChanged;
+            WatchFolio(null);
         }
         _vm = vm;
         if (_vm == null) return;
         _vm.MenusChanged += Rebuild;
         _vm.PropertyChanged += OnVmChanged;
+        _vm.Chrome.PropertyChanged += OnChromeChanged;
         Rebuild();
     }
 
     private void OnVmChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.ActiveDomain)) BuildDomainRow();
+        else if (e.PropertyName is nameof(MainViewModel.Title) or nameof(MainViewModel.ProjectDisplayName) or nameof(MainViewModel.ActiveFolio)) UpdateProject();
+    }
+
+    private void OnChromeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ChromeViewModel.IsEpure)) ApplyMode();
+    }
+
+    /// <summary>Habillage épuré : une seule rangée de 44 px ; classique : les deux rangées (domaines).</summary>
+    private void ApplyMode()
+    {
+        bool epure = _vm?.Chrome.IsEpure ?? false;
+        EpureBar.Visibility = epure ? Visibility.Visible : Visibility.Collapsed;
+        ClassicRow1.Visibility = ClassicRow2.Visibility = epure ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void WatchFolio(FolioViewModel? folio)
+    {
+        if (ReferenceEquals(_watchedFolio, folio)) return;
+        if (_watchedFolio != null) _watchedFolio.PropertyChanged -= OnFolioChanged;
+        _watchedFolio = folio;
+        if (_watchedFolio != null) _watchedFolio.PropertyChanged += OnFolioChanged;
+    }
+
+    private void OnFolioChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FolioViewModel.Title)) UpdateProject();
+    }
+
+    /// <summary>Projet / folio actif et pastille d'enregistrement (vert = enregistré, orange = modifié ; l'état est aussi dit par l'infobulle et le nom d'automatisation).</summary>
+    private void UpdateProject()
+    {
+        if (_vm == null) return;
+        WatchFolio(_vm.ActiveFolio);
+        var name = _vm.ProjectDisplayName.TrimEnd('*', ' ');
+        EpureProjectName.Text = name;
+        EpureFolioName.Text = "  /  " + (_vm.ActiveFolio?.Title ?? Text.Get("chrome.project.none"));
+        var state = Text.Get(_vm.IsModified ? "chrome.state.modified" : "chrome.state.saved");
+        EpureState.SetResourceReference(Shape.FillProperty, _vm.IsModified ? "Volt.Warning" : "Volt.Success");
+        EpureState.ToolTip = state;
+        EpureProject.ToolTip = _vm.ProjectPathText is { Length: > 0 } path ? $"{Text.Get("chrome.project.rename")} — {path}" : Text.Get("chrome.project.rename");
+        AutomationProperties.SetHelpText(EpureProject, state);
     }
 
     private void Rebuild()
@@ -81,7 +132,36 @@ public partial class TopBarPanel : UserControl
         AutomationProperties.SetName(SearchButton, Text.Get("search.name"));
         SettingsMenu.Items.Clear();
         SettingsMenu.Items.Add(MenuBuilder.BuildSettingsMenu(_vm));
+        BuildEpure();
+        ApplyMode();
+        UpdateProject();
         BuildDomainRow();
+    }
+
+    /// <summary>Contenu de la barre épurée : recherche (palette Ctrl+K), annuler / rétablir, apparence (⚙), menu « ≡ » (menus complets).</summary>
+    private void BuildEpure()
+    {
+        var vm = _vm!;
+        var icons = MenuBuilder.LoadIcons();
+        var shortcut = vm.Registry.ShortcutOf("tools.search");
+        EpureSearchText.Text = Text.Get("shell.search.field");
+        EpureSearchKey.Text = shortcut == null ? "" : shortcut.Replace("+", " ");
+        EpureSearch.Command = vm.Cmd["tools.search"];
+        AutomationProperties.SetName(EpureSearch, Text.Get("search.name"));
+        EpureQuick.Children.Clear();
+        foreach (var id in new[] { "edit.undo", "edit.redo" })
+            if (vm.Registry.Find(id) != null) EpureQuick.Children.Add(MenuBuilder.BuildCommandButton(vm, icons, id));
+        EpureSettings.Items.Clear();
+        var settings = MenuBuilder.BuildSettingsMenu(vm);
+        settings.ToolTip = Text.Get("chrome.appearance");
+        EpureSettings.Items.Add(settings);
+        EpureMenu.Items.Clear();
+        var root = MenuBuilder.BuildMenus(vm)[0];
+        var title = Text.Get("chrome.menu.main");
+        root.Header = icons[MenuBuilder.IconKey("shell.menu")] is Geometry g ? MenuBuilder.IconVisual(icons, "shell.menu", g, typeof(MenuItem)) : "≡";
+        root.ToolTip = title;
+        AutomationProperties.SetName(root, title);
+        EpureMenu.Items.Add(root);
     }
 
     private void BuildDomainRow()

@@ -134,11 +134,12 @@ public sealed class Rig : IDisposable
     public string Autosave => Path.Combine(Root, "autosave");
     public string Project(string name = "p.vcad") => Path.Combine(Root, name);
 
-    public MainViewModel Vm(FakeUi? ui = null, FakeClipboard? clipboard = null, TimeSpan? crossRefDebounce = null)
+    /// <summary>Habillage de départ : « classic » par défaut (les tests P17 visent les panneaux ancrés) ; « epure » ; nul = premier lancement (aucun réglage enregistré).</summary>
+    public MainViewModel Vm(FakeUi? ui = null, FakeClipboard? clipboard = null, TimeSpan? crossRefDebounce = null, string? interfaceMode = "classic")
     {
         var vm = new MainViewModel(new MainViewModelOptions
         {
-            SettingsDirectory = Settings, UiSettingsDirectory = UiDir, AutosaveDirectory = Autosave, LibraryDirectory = Path.Combine(Root, "lib"),
+            SettingsDirectory = Settings, UiSettingsDirectory = UiDir, InterfaceMode = interfaceMode, AutosaveDirectory = Autosave, LibraryDirectory = Path.Combine(Root, "lib"),
             Ui = ui ?? new FakeUi(), AutosaveTimer = false, LoadLibrary = false, LoadArticles = false, ArticleAssetsDirectory = Path.Combine(Root, "assets-articles"), CrossRefDebounce = crossRefDebounce ?? TimeSpan.Zero,
             Clipboard = clipboard ?? new FakeClipboard(), BlocksDirectory = Path.Combine(Root, "blocks"),
         });

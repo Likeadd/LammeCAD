@@ -6,7 +6,50 @@
              FontFamily="{DynamicResource Volt.FontFamily}" FontSize="{DynamicResource Volt.FontSize}">
     <!-- Barre supérieure en deux rangées (marque, projet, accès rapides, recherche, paramètres, menus ; puis domaines et leurs commandes) et bandeau de calcul. -->
     <DockPanel x:Name="Stack" LastChildFill="False">
-        <Border DockPanel.Dock="Top" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1">
+        <!-- Barre « Épuré » (spec 19 § 1) : une seule rangée de 44 px, sans bordure (séparation par la couleur de fond). Remplace les deux rangées classiques. -->
+        <Border x:Name="EpureBar" DockPanel.Dock="Top" Height="44" Background="{DynamicResource Volt.Bg}" Visibility="Collapsed">
+            <Grid Margin="10,0,8,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Viewbox Width="22" Height="22" Margin="0,0,10,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <Path Data="{DynamicResource Icon.app}" Fill="{DynamicResource Volt.Highlight}" Width="16" Height="16" />
+                </Viewbox>
+                <Button x:Name="EpureProject" Grid.Column="1" MaxWidth="360" VerticalAlignment="Center" HorizontalContentAlignment="Stretch" Padding="8,4"
+                        Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="EpureProjectText" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource Volt.Text}">
+                            <Run x:Name="EpureProjectName" FontWeight="SemiBold" /><Run x:Name="EpureFolioName" Foreground="{DynamicResource Volt.TextMuted}" />
+                        </TextBlock>
+                        <Ellipse x:Name="EpureState" Grid.Column="1" Width="8" Height="8" Margin="8,0,0,0" VerticalAlignment="Center" Fill="{DynamicResource Volt.Success}" />
+                    </Grid>
+                </Button>
+                <Button x:Name="EpureSearch" Grid.Column="2" Margin="12,0" MaxWidth="460" MinWidth="120" Height="30" VerticalAlignment="Center" HorizontalContentAlignment="Stretch"
+                        Background="{DynamicResource Volt.Field}" BorderBrush="{DynamicResource Volt.Field}" BorderThickness="1" Padding="10,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="EpureSearchText" Foreground="{DynamicResource Volt.TextMuted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <TextBlock x:Name="EpureSearchKey" Grid.Column="1" Foreground="{DynamicResource Volt.TextMuted}" FontSize="{DynamicResource Volt.FontSecondary}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </Grid>
+                </Button>
+                <StackPanel x:Name="EpureQuick" Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" />
+                <Menu x:Name="EpureSettings" Grid.Column="4" IsMainMenu="False" VerticalAlignment="Center" />
+                <Menu x:Name="EpureMenu" Grid.Column="5" IsMainMenu="False" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+        <Border x:Name="ClassicRow1" DockPanel.Dock="Top" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1">
             <Grid x:Name="Row1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -34,7 +77,7 @@
                 <Menu x:Name="MainMenu" Grid.Column="5" IsMainMenu="False" VerticalAlignment="Center" Margin="0,0,4,0" />
             </Grid>
         </Border>
-        <Border DockPanel.Dock="Top" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1" Padding="4,1">
+        <Border x:Name="ClassicRow2" DockPanel.Dock="Top" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1" Padding="4,1">
             <panels:OverflowRow x:Name="DomainRow" AutomationProperties.Name="{local:T shell.domains}" />
         </Border>
         <Border x:Name="CalcBanner" DockPanel.Dock="Top" Background="{DynamicResource Volt.WarningBg}" BorderBrush="{DynamicResource Volt.WarningText}" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding CalcBannerVisibility}">

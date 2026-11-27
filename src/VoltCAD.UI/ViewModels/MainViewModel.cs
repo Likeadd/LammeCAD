@@ -35,6 +35,8 @@ public sealed record MainViewModelOptions
 {
     public string? SettingsDirectory { get; init; }
     public string? UiSettingsDirectory { get; init; }
+    /// <summary>Habillage (<c>epure</c> ou <c>classic</c>) quand <c>ui.json</c> n'en enregistre aucun, sans rien écrire (tests) ; nul = premier lancement : « épuré ».</summary>
+    public string? InterfaceMode { get; init; }
     public string? AutosaveDirectory { get; init; }
     public string? LibraryDirectory { get; init; }
     /// <summary>Dossier des modèles de projet (nul : %APPDATA%\VoltCAD\templates).</summary>
@@ -87,6 +89,7 @@ public sealed partial class MainViewModel : ObservableObject
         _appearance = UiPrefs.Appearance;
         ApplyThemeChoice();
         Cmd = new CommandSet(Registry);
+        Chrome = new ChromeViewModel(this);
         Library = new LibraryViewModel();
         Properties = new PropertiesViewModel(this);
         // Ctrl+S et Ctrl+Z restent actifs depuis un champ de l'inspecteur : la saisie est appliquée avant
@@ -142,6 +145,12 @@ public sealed partial class MainViewModel : ObservableObject
     public CommandSet Cmd { get; }
     public AppSettings Settings { get; }
     public UiSettings UiPrefs { get; }
+
+    /// <summary>Habillage « épuré » : rail, panneau volant, éléments flottants (spec 19).</summary>
+    public ChromeViewModel Chrome { get; }
+
+    /// <summary>Habillage imposé par les options à défaut de choix enregistré.</summary>
+    internal string? InitialInterface => _opt.InterfaceMode;
     public SwitchableCatalog Catalog { get; } = new();
     public RenderOptions Options { get; } = new();
     public LibraryViewModel Library { get; }

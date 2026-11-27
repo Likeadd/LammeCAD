@@ -42,6 +42,16 @@
         <panels:TopBarPanel x:Name="TopBar" DockPanel.Dock="Top" />
         <panels:StatusPanel x:Name="Status" DockPanel.Dock="Bottom" />
 
+        <!-- Corps : rail et panneau volant (habillage Épuré, spec 19) puis la zone d'ancrage ; le panneau volant pousse le canevas, il ne le recouvre pas. -->
+        <Grid x:Name="Body">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <panels:RailPanel x:Name="Rail" Grid.Column="0" Visibility="Collapsed" />
+        <panels:FlyoutPanel x:Name="Flyout" Grid.Column="1" Margin="0,0,8,8" Visibility="Collapsed" />
+        <Border x:Name="DockFrame" Grid.Column="2" Background="{DynamicResource Volt.Bg}">
         <ad:DockingManager x:Name="Dock" Theme="{x:Static local:VoltDockTheme.Instance}" DocumentsSource="{Binding OpenFolios}" ActiveContentChanged="Dock_ActiveContentChanged" DocumentClosed="Dock_DocumentClosed">
             <ad:DockingManager.LayoutItemTemplateSelector>
                 <local:DockTemplateSelector>
@@ -104,6 +114,8 @@
                 </ad:LayoutPanel>
             </ad:LayoutRoot>
         </ad:DockingManager>
+        </Border>
+        </Grid>
     </DockPanel>
     </Border>
 </Window>

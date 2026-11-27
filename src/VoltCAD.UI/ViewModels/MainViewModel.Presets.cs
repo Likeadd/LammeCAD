@@ -24,6 +24,42 @@ public sealed partial class MainViewModel
         Panel("properties", "Panneau Inspecteur");
         Panel("library", "Panneau Bibliothèque");
         Panel("preview", "Panneau Aperçu");
+        Reg("window.space.toggle", "Espace de travail…", W, "F-20", null, p => ToggleSpace(p as string));
+    }
+
+    /// <summary>Ouvre (ou referme, au re-clic) l'espace de travail du rail ; sans paramètre, laisse choisir dans la liste. Habillage classique : passe d'abord à « Épuré ».</summary>
+    private void ToggleSpace(string? id)
+    {
+        if (id == null)
+        {
+            var spaces = Chrome.Spaces;
+            var titles = spaces.Select(s => Text.Get(s.TitleKey)).ToList();
+            if (ChooseIndex(Text.Get("chrome.rail.name"), Text.Get("chrome.rail.name"), titles) is not { } i) return;
+            id = spaces[i].Id;
+        }
+        if (!Chrome.IsEpure) ApplyPreset("epure");
+        Chrome.Toggle(id);
+    }
+
+    /// <summary>
+    /// Disposition au premier affichage de la fenêtre : premier lancement depuis P17 = « Épuré » (les dispositions enregistrées ne sont pas touchées),
+    /// sinon la dernière disposition.
+    /// </summary>
+    public void StartLayout()
+    {
+        if (Chrome.IsFirstRun && ApplyLayout != null)
+        {
+            if (ApplyLayout(LayoutPresets.Xml("epure")) is { } error) Log(Text.Format("p14.ws.apply.fail", error));
+            Chrome.SetMode(InterfaceMode.Epure);
+            return;
+        }
+        // aucune dernière disposition (réglages neufs ou supprimés) : en épuré, la disposition du préréglage « Épuré », jamais les panneaux ancrés par défaut du XAML
+        if (ApplyLayout != null && Chrome.IsEpure && !Workspaces.LoadLast().IsOk)
+        {
+            if (ApplyLayout(LayoutPresets.Xml("epure")) is { } error) Log(Text.Format("p14.ws.apply.fail", error));
+            return;
+        }
+        RestoreLastLayout();
     }
 
     private void ToggleLayoutPanel(string id)
@@ -44,6 +80,7 @@ public sealed partial class MainViewModel
         }
         if (LayoutPresets.Find(id) is not { } preset) { Log(Text.Format("layouts.preset.unknown", id)); return; }
         if (ApplyLayout(LayoutPresets.Xml(preset.Id)) is { } error) { Ui.Warn(Text.Format("p14.ws.apply.fail", error)); return; }
+        Chrome.SetMode(preset.Interface);
         SetLastWorkspace(null);
         PresetApplied?.Invoke(preset);
         Log(Text.Format("layouts.preset.applied", Text.Get(preset.TitleKey)));

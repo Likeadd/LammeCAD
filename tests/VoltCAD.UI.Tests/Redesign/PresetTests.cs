@@ -36,9 +36,9 @@ public class PresetTests
         win.Dock.Layout.Descendents().OfType<LayoutAnchorable>().Where(a => a.ContentId == id).ToArray();
 
     [Fact]
-    public void Preset_catalog_has_four_embedded_valid_layouts_with_translated_titles()
+    public void Preset_catalog_has_six_embedded_valid_layouts_with_translated_titles()
     {
-        LayoutPresets.All.Select(p => p.Id).Should().Equal("schematic", "layout", "verification", "wiring");
+        LayoutPresets.All.Select(p => p.Id).Should().Equal("epure", "classic", "schematic", "layout", "verification", "wiring");
         LayoutPresets.PanelIds.Should().BeEquivalentTo(Panels);
         foreach (var preset in LayoutPresets.All)
         {
@@ -56,7 +56,7 @@ public class PresetTests
     {
         using var rig = new Rig();
         var store = new WorkspaceStore(Path.Combine(rig.Root, "workspaces"));
-        foreach (var name in new[] { "schematic", "Layout", "VERIFICATION", "wiring" })
+        foreach (var name in new[] { "schematic", "Layout", "VERIFICATION", "wiring", "Epure", "CLASSIC" })
             FluentActions.Invoking(() => store.Save(name, LayoutPresets.Xml("schematic"))).Should().Throw<ArgumentException>(name);
         store.List().Should().BeEmpty();
         store.Save("Mon câblage", LayoutPresets.Xml("wiring"));

@@ -28,27 +28,35 @@ public partial class MainWindow : Window
 {
     static MainWindow()
     {
-        EventManager.RegisterClassHandler(typeof(AvalonDock.Controls.LayoutDocumentPaneControl), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => TabsToBottom((FrameworkElement)s)));
+        EventManager.RegisterClassHandler(typeof(AvalonDock.Controls.LayoutDocumentPaneControl), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => SetTabs((FrameworkElement)s, PaneTabsBottom((FrameworkElement)s))));
         // les contrôles de panneaux dérivent de TabControl : le style implicite à jetons ne s'applique pas aux types dérivés, leur bordure par défaut (#ACACAC) est donc liée au jeton
         foreach (var type in new[] { typeof(AvalonDock.Controls.LayoutAnchorablePaneControl), typeof(AvalonDock.Controls.LayoutDocumentPaneControl) })
             EventManager.RegisterClassHandler(type, FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => ((Control)s).SetResourceReference(Control.BorderBrushProperty, "Volt.Border")));
     }
 
     /// <summary>
-    /// Onglets de folios sous le canevas : le gabarit du thème AvalonDock place la bande d'onglets en première ligne d'une grille à deux lignes ;
-    /// on échange les deux lignes une fois le gabarit appliqué (aucun gabarit de remplacement, le thème reste maître du reste).
+    /// Onglets de folios : le gabarit du thème AvalonDock place la bande d'onglets en première ligne d'une grille à deux lignes ; on échange les deux lignes
+    /// une fois le gabarit appliqué (aucun gabarit de remplacement, le thème reste maître du reste). Sous le canevas en habillage classique, discrets en haut
+    /// en habillage épuré (spec 19).
     /// </summary>
-    internal static void TabsToBottom(FrameworkElement pane)
+    internal static void TabsToBottom(FrameworkElement pane) => SetTabs(pane, true);
+
+    internal static void SetTabs(FrameworkElement pane, bool bottom)
     {
-        if (pane.Tag is "tabs-bottom" || pane is not Control c || c.Template?.FindName("HeaderPanel", c) is not FrameworkElement header) return;
+        var wanted = bottom ? "tabs-bottom" : "tabs-top";
+        if (pane.Tag is string current && current == wanted) return;
+        if (pane is not Control c || c.Template?.FindName("HeaderPanel", c) is not FrameworkElement header) return;
         DependencyObject? child = header;
         while (child != null && VisualTreeHelper.GetParent(child) is { } parent && parent is not Grid { RowDefinitions.Count: 2 }) child = parent;
         if (child == null || VisualTreeHelper.GetParent(child) is not Grid grid || grid.RowDefinitions.Count != 2) return;
-        grid.RowDefinitions[0].Height = new GridLength(1, GridUnitType.Star);
-        grid.RowDefinitions[1].Height = GridLength.Auto;
-        foreach (UIElement e in grid.Children) Grid.SetRow(e, ReferenceEquals(e, child) ? 1 : 0);
-        pane.Tag = "tabs-bottom";
+        grid.RowDefinitions[0].Height = bottom ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        grid.RowDefinitions[1].Height = bottom ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+        foreach (UIElement e in grid.Children) Grid.SetRow(e, ReferenceEquals(e, child) == bottom ? 1 : 0);
+        pane.Tag = wanted;
     }
+
+    /// <summary>Habillage courant de la fenêtre qui contient le volet (classique si le volet n'est dans aucune fenêtre principale).</summary>
+    private static bool PaneTabsBottom(FrameworkElement pane) => Window.GetWindow(pane) is not MainWindow { _vm.Chrome.IsEpure: true };
 
     /// <summary>Chevron de débordement d'une barre d'outils : visible seulement si des boutons débordent.</summary>
     internal static void HideEmptyOverflow(ToolBar bar)
@@ -115,12 +123,15 @@ public partial class MainWindow : Window
         vm.LayersPanelToggleRequested += () => TogglePanel("layers");
         vm.TogglePanel = TogglePanel;
         vm.PresetApplied += ShowPresetViews;
-        vm.ResultsTabRequested += i => { ShowPanel("results"); Diagnostics.ResultsTabs.SelectedIndex = i; };
-        vm.ShowLibraryRequested += () => { ShowPanel("library"); if (Panel("library") is { } library) library.IsActive = true; Library.LibSearch.Focus(); };
+        vm.ResultsTabRequested += ShowResults;
+        vm.ShowLibraryRequested += () => { ShowLibrary(); };
         // une demande dépassée est ignorée : sinon deux changements rapprochés (Ctrl+PageDown répété) s'échangent sans fin folio actif et onglet actif
         vm.ActivateRequested += f => Dispatcher.BeginInvoke(() => { if (ReferenceEquals(vm.ActiveFolio, f)) Dock.ActiveContent = f; });
+        vm.Chrome.PropertyChanged += OnChromeChanged;
+        DockFrame.SizeChanged += (_, _) => ClipDockFrame();
         BuildMenus();
         ApplyTheme();
+        ApplyChrome();
         // Démarrage différé : la fenêtre s'affiche d'abord, la bibliothèque se charge en arrière-plan.
         Loaded += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => vm.Startup(_startupFile));
         // espaces de travail : la disposition par défaut est capturée AVANT toute restauration de la dernière disposition
@@ -130,7 +141,7 @@ public partial class MainWindow : Window
         Loaded += (_, _) =>
         {
             vm.DefaultLayout ??= CaptureLayout();
-            vm.RestoreLastLayout();
+            vm.StartLayout();
         };
     }
 
@@ -189,6 +200,64 @@ public partial class MainWindow : Window
             "explorer" or "history" or "layers" => AnchorableShowStrategy.Left,
             _ => AnchorableShowStrategy.Right,
         });
+    }
+
+    // ---------- habillage épuré (spec 19) ----------
+
+    /// <summary>Habillage de la fenêtre aligné sur <see cref="ChromeViewModel"/> : rail et panneau volant en épuré, barre d'état et rangées classiques sinon.</summary>
+    private void OnChromeChanged(object? sender, PropertyChangedEventArgs e) => ApplyChrome();
+
+    internal void ApplyChrome()
+    {
+        var chrome = _vm.Chrome;
+        bool epure = chrome.IsEpure;
+        Rail.Visibility = epure ? Visibility.Visible : Visibility.Collapsed;
+        Flyout.Visibility = chrome.IsFlyoutOpen ? Visibility.Visible : Visibility.Collapsed;
+        Status.Visibility = epure ? Visibility.Collapsed : Visibility.Visible;
+        DockFrame.Margin = epure ? new Thickness(0, 0, 8, 8) : new Thickness(0);
+        ClipDockFrame();
+        foreach (var pane in Descendants(Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>()) SetTabs(pane, !epure);
+    }
+
+    /// <summary>Coins arrondis de 12 px de la zone de dessin en habillage épuré.</summary>
+    private void ClipDockFrame() =>
+        DockFrame.Clip = _vm.Chrome.IsEpure && DockFrame.ActualWidth > 0 ? new RectangleGeometry(new Rect(0, 0, DockFrame.ActualWidth, DockFrame.ActualHeight), 12, 12) : null;
+
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject d)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++)
+        {
+            var c = VisualTreeHelper.GetChild(d, i);
+            yield return c;
+            foreach (var x in Descendants(c)) yield return x;
+        }
+    }
+
+    /// <summary>Bibliothèque demandée (raccourci, glisser) : espace « Symboles » du panneau volant en épuré, panneau ancré sinon.</summary>
+    private void ShowLibrary()
+    {
+        if (_vm.Chrome.IsEpure && !IsPanelShown("library"))
+        {
+            _vm.Chrome.Open("symbols");
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, () => Flyout.LibraryPanelInstance?.LibSearch.Focus());
+            return;
+        }
+        ShowPanel("library");
+        if (Panel("library") is { } library) library.IsActive = true;
+        Library.LibSearch.Focus();
+    }
+
+    /// <summary>Onglet du diagnostic demandé : espace « Contrôle » du panneau volant en épuré, panneau ancré sinon.</summary>
+    private void ShowResults(int tab)
+    {
+        if (_vm.Chrome.IsEpure && !IsPanelShown("results"))
+        {
+            _vm.Chrome.Open("check");
+            if (Flyout.DiagnosticsPanelInstance is { } d) d.ResultsTabs.SelectedIndex = tab;
+            return;
+        }
+        ShowPanel("results");
+        Diagnostics.ResultsTabs.SelectedIndex = tab;
     }
 
     private void ShowPresetViews(LayoutPreset preset)
@@ -315,6 +384,7 @@ public partial class MainWindow : Window
         _vm.ThemeChanged -= ApplyTheme;
         _vm.MenusChanged -= BuildMenus;
         _vm.PresetApplied -= ShowPresetViews;
+        _vm.Chrome.PropertyChanged -= OnChromeChanged;
         _vm.TogglePanel = null;
     }
 
