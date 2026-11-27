@@ -162,6 +162,7 @@ public class PresetTests
         {
             win.ApplyLayout(win.CaptureLayout()).Should().BeNull();
             ThemeHotSwitchTests.Flush();
+            Anchorables(win, "layers").Single().IsSelected = true;   // au premier plan : la commande masque
             bool layers = win.IsPanelShown("layers");
             Run(vm, "view.layers.panel");
             win.IsPanelShown("layers").Should().Be(!layers, "le panneau des calques réagit encore");

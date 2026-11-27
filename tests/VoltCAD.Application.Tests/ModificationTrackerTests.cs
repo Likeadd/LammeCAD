@@ -253,3 +253,122 @@ public class IndexedReadTests
         Same();
     }
 }
+
+/// <summary>Chaque chemin d'écriture invalide les lectures mémorisées (revue L7-h) : le cache est chaud avant chaque écriture.</summary>
+public class IndexedInvalidationTests
+{
+    private readonly ProjectDocument _doc = ProjectDocument.CreateNew("T");
+
+    private void Same(string step)
+    {
+        _doc.Indexed<Entity>().Should().Equal(_doc.All<Entity>(), step);
+        _doc.Indexed<Folio>().Should().Equal(_doc.All<Folio>(), step);
+        _doc.Indexed<FolioEntity>().Should().Equal(_doc.All<FolioEntity>(), step);
+        _doc.Indexed<GraphicShape>().Should().Equal(_doc.All<GraphicShape>(), step);
+        _doc.Indexed<Cable>().Should().Equal(_doc.All<Cable>(), step);
+    }
+
+    private void Commit(Action<Transaction> a)
+    {
+        using var tx = _doc.Begin("t");
+        a(tx);
+        tx.Commit();
+    }
+
+    private GraphicShape Line() => new()
+    {
+        Id = EntityId.New(), FolioId = _doc.Folios.First().Id, Kind = ShapeKind.Line, Points = ValueList.Of(new Point2(0, 0), new Point2(1, 0)),
+    };
+
+    private static Cable NewCable(string tag) => new() { Id = EntityId.New(), Tag = tag, CoreCount = 2 };
+
+    [Fact]
+    public void Add_update_remove_with_undo_and_redo()
+    {
+        var cable = NewCable("W1");
+        Same("initial");
+        Commit(t => t.Add(cable));
+        Same("ajout");
+        Commit(t => t.Update(cable with { Tag = "W2" }));
+        Same("mise à jour");
+        Commit(t => t.Remove(cable.Id));
+        Same("suppression");
+        for (int i = 0; i < 3; i++) { _doc.Undo(); Same("annulation " + i); }
+        _doc.Indexed<Cable>().Should().BeEmpty();
+        for (int i = 0; i < 3; i++) { _doc.Redo(); Same("rétablissement " + i); }
+    }
+
+    [Fact]
+    public void Nested_rollback_and_cascade_rollback()
+    {
+        var cable = NewCable("W1");
+        Commit(t => { t.Add(cable); t.Add(Line()); });
+        using (var outer = _doc.Begin("externe"))
+        {
+            outer.Update(cable with { Tag = "externe" });
+            Same("externe");
+            using (var inner = _doc.Begin("interne"))
+            {
+                inner.Update(cable with { Tag = "interne" });
+                inner.Add(Line());
+                Same("interne");
+            }
+            Same("interne annulée");
+            _doc.Indexed<Cable>().Single().Tag.Should().Be("externe");
+            outer.RemoveCascade(_doc.Folios.First().Id);
+            Same("cascade");
+        }
+        Same("tout annulé");
+        _doc.Indexed<Cable>().Single().Tag.Should().Be("W1");
+        _doc.Indexed<GraphicShape>().Should().ContainSingle();
+
+        // la parente annule une enfant encore ouverte
+        var parent = _doc.Begin("parente");
+        var child = _doc.Begin("enfant");
+        child.Remove(cable.Id);
+        Same("enfant ouverte");
+        parent.Rollback();
+        Same("parente annulée");
+        _doc.Indexed<Cable>().Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Replace_content_including_a_type_change_under_the_same_id_then_rollback_undo_redo()
+    {
+        var cable = NewCable("W1");
+        Commit(t => t.Add(cable));
+        var shape = Line() with { Id = cable.Id };
+        var target = _doc.Entities.Where(e => e.Id != cable.Id).Append(shape).ToList();
+        Same("initial");
+        using (var tx = _doc.Begin("remplacement"))
+        {
+            tx.ReplaceContent(target);
+            Same("remplacé");
+        }
+        Same("remplacement annulé");
+        Commit(t => t.ReplaceContent(target));
+        Same("remplacement validé");
+        _doc.Indexed<Cable>().Should().BeEmpty();
+        _doc.Undo();
+        Same("annulation");
+        _doc.Indexed<Cable>().Should().ContainSingle();
+        _doc.Redo();
+        Same("rétablissement");
+        _doc.Indexed<GraphicShape>().Should().ContainSingle();
+    }
+
+    [Fact]
+    public void A_refused_load_keeps_and_an_accepted_load_replaces_the_reads()
+    {
+        Commit(t => t.Add(NewCable("W1")));
+        Same("initial");
+        var twice = NewCable("X");
+        FluentActions.Invoking(() => _doc.Load(new Entity[] { twice, twice })).Should().Throw<InvalidDataException>();
+        Same("chargement refusé");
+        _doc.Indexed<Cable>().Single().Tag.Should().Be("W1");
+        _doc.Load(new Entity[] { NewCable("W9") });
+        Same("chargement accepté");
+        _doc.Indexed<Cable>().Single().Tag.Should().Be("W9");
+        _doc.Indexed<Folio>().Should().BeEmpty();
+    }
+}

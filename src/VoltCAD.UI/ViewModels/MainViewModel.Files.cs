@@ -243,6 +243,7 @@ public sealed partial class MainViewModel
         if (name == null) return;
         name = name.Trim();
         if (WorkspaceStore.CheckName(name) is { } bad) { Ui.Warn(bad); return; }
+        if (LayoutPresets.IsReservedName(name)) { Ui.Warn(Text.Get("layouts.name.preset")); return; }
         if (Workspaces.List().Contains(name, StringComparer.OrdinalIgnoreCase) && !Ui.AskYesNo(Text.Format("p14.ws.overwrite", name), warning: true)) return;
         try
         {
@@ -263,6 +264,8 @@ public sealed partial class MainViewModel
         if (ApplyLayout(r.Value!) is { } error) { Ui.Warn(Text.Format("p14.ws.apply.fail", error)); return; }
         SetLastWorkspace(name);
         Log(Text.Format("p14.ws.loaded", name));
+        // fichier antérieur aux préréglages (ou déposé à la main) : chargeable, mais signalé
+        if (LayoutPresets.IsReservedName(name)) Ui.Warn(Text.Format("layouts.name.legacy", name));
     }
 
     private void DeleteWorkspace(string? name)

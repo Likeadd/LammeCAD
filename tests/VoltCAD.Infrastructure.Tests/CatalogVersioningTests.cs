@@ -448,3 +448,26 @@ public class CatalogVersioningTests
         cat.Find("C").Should().BeNull();
     }
 }
+
+/// <summary>Revue L7-h (m1) : sans <see cref="SqliteFile.SkipDiskSync"/>, une connexion reste en <c>synchronous=FULL</c>.</summary>
+public class DiskSyncGuardTests
+{
+    private static long Synchronous(string path)
+    {
+        using var c = SqliteFile.Connect(path, SqliteOpenMode.ReadWriteCreate);
+        return (long)SqliteFile.Scalar(c, "PRAGMA synchronous")!;
+    }
+
+    [Fact]
+    public async Task Connections_keep_full_synchronous_unless_the_test_flag_is_set()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("s.db");
+        Synchronous(path).Should().Be(2);
+        SqliteFile.SkipDiskSync.Value = true;
+        try { Synchronous(path).Should().Be(0); }
+        finally { SqliteFile.SkipDiskSync.Value = false; }
+        Synchronous(path).Should().Be(2);
+        (await Task.Run(() => Synchronous(path))).Should().Be(2);
+    }
+}

@@ -414,6 +414,8 @@ public class EndToEndTests
         foreach (var id in new[] { "explorer", "history", "layers", "results", "properties", "library", "preview" })
         {
             bool was = Visible(s.Win, id);
+            // un onglet à l'arrière-plan serait activé, pas masqué : il est d'abord mis au premier plan
+            if (was) s.Win.Dock.Layout.Descendents().OfType<LayoutAnchorable>().Single(a => a.ContentId == id).IsSelected = true;
             s.Run("window.panel." + id);
             Visible(s.Win, id).Should().Be(!was, id + " : première bascule");
             s.Run("window.panel." + id);

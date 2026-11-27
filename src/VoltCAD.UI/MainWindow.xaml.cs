@@ -161,8 +161,11 @@ public partial class MainWindow : Window
 
     internal void TogglePanel(string id)
     {
-        if (IsPanelShown(id)) Panel(id)!.Hide();
-        else ShowPanel(id);
+        if (!IsPanelShown(id)) { ShowPanel(id); return; }
+        var panel = Panel(id)!;
+        // onglet à l'arrière-plan d'un volet partagé : l'utilisateur veut le voir, pas le masquer
+        if (panel is { IsSelected: false, Parent: LayoutAnchorablePane { ChildrenCount: > 1 } }) panel.IsSelected = panel.IsActive = true;
+        else panel.Hide();
     }
 
     /// <summary>Montre un panneau : masqué, replié sur un bord ou absent de la disposition chargée.</summary>
@@ -217,6 +220,7 @@ public partial class MainWindow : Window
         {
             try { Deserialize(previous, known); }
             catch (Exception) { /* disposition précédente non rétablie : rien de plus à tenter */ }
+            ReattachFolios();
             return ex.Message;
         }
         ReattachFolios();
@@ -226,16 +230,17 @@ public partial class MainWindow : Window
     private void Deserialize(string xml, Dictionary<string, object> known)
     {
         var serializer = new XmlLayoutSerializer(Dock);
+        var served = new HashSet<string>();   // un contrôle ne peut être affiché que par un seul panneau
         serializer.LayoutSerializationCallback += (_, e) =>
         {
-            if (e.Model is LayoutAnchorable a && !string.IsNullOrEmpty(a.ContentId) && known.TryGetValue(a.ContentId, out var content))
+            if (e.Model is LayoutAnchorable a && !string.IsNullOrEmpty(a.ContentId) && known.TryGetValue(a.ContentId, out var content) && served.Add(a.ContentId))
             {
                 e.Content = content;
                 a.Title = _panelTitles.GetValueOrDefault(a.ContentId, a.Title);
                 a.CanClose = false;
                 a.CanHide = true;   // une disposition antérieure les marquait non masquables
             }
-            else e.Cancel = true;   // document ou panneau inconnu : jamais restauré
+            else e.Cancel = true;   // document, panneau inconnu ou en double : jamais restauré
         };
         using var sr = new StringReader(xml);
         serializer.Deserialize(sr);

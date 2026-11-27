@@ -20,4 +20,5 @@
   <data name="layouts.preset.applied" xml:space="preserve"><value>Disposition appliquée : {0}</value></data>
   <data name="layouts.preset.unknown" xml:space="preserve"><value>Disposition inconnue : {0}</value></data>
   <data name="layouts.name.preset" xml:space="preserve"><value>Ce nom est réservé à une disposition intégrée.</value></data>
+  <data name="layouts.name.legacy" xml:space="preserve"><value>« {0} » est désormais réservé à une disposition intégrée : cette disposition reste chargeable mais ne peut plus être réenregistrée sous ce nom.</value></data>
 </root>

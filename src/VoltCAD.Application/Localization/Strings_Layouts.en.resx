@@ -20,4 +20,5 @@
   <data name="layouts.preset.applied" xml:space="preserve"><value>Layout applied: {0}</value></data>
   <data name="layouts.preset.unknown" xml:space="preserve"><value>Unknown layout: {0}</value></data>
   <data name="layouts.name.preset" xml:space="preserve"><value>This name is reserved for a built-in layout.</value></data>
+  <data name="layouts.name.legacy" xml:space="preserve"><value>"{0}" is now reserved for a built-in layout: this layout can still be loaded but can no longer be saved under this name.</value></data>
 </root>
