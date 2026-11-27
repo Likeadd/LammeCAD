@@ -165,6 +165,18 @@ public static class MenuBuilder
         return box;
     }
 
+    /// <summary>Géométrie de l'icône d'une clé (<c>tools.search</c>, <c>dock.add</c>…) des dictionnaires de domaine, nulle si absente.</summary>
+    internal static Geometry? IconGeometry(string id) => LoadIcons()[IconKey(id)] as Geometry;
+
+    /// <summary>Icône à une taille et un trait donnés en pixels (interface épurée : 20 px, trait de 1,8) ; remplace les références aux jetons d'échelle de l'icône.</summary>
+    internal static FrameworkElement IconSized(FrameworkElement icon, double px, double strokePx)
+    {
+        icon.Width = px;
+        icon.Height = px;
+        if (icon is Viewbox { Child: Canvas canvas } && canvas.Children.OfType<WpfPath>().LastOrDefault() is { } stroke) stroke.StrokeThickness = strokePx * 16 / px;
+        return icon;
+    }
+
     /// <summary>Menu « Paramètres » : apparence, raccourcis, langue (le choix de langue est appliqué au prochain démarrage).</summary>
     public static MenuItem BuildSettingsMenu(MainViewModel vm)
     {

@@ -28,7 +28,7 @@ public partial class MainWindow : Window
 {
     static MainWindow()
     {
-        EventManager.RegisterClassHandler(typeof(AvalonDock.Controls.LayoutDocumentPaneControl), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => SetTabs((FrameworkElement)s, PaneTabsBottom((FrameworkElement)s))));
+        EventManager.RegisterClassHandler(typeof(AvalonDock.Controls.LayoutDocumentPaneControl), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => SetTabs((FrameworkElement)s, PaneTabsBottom((FrameworkElement)s), PaneTabsHidden((FrameworkElement)s))));
         // les contrôles de panneaux dérivent de TabControl : le style implicite à jetons ne s'applique pas aux types dérivés, leur bordure par défaut (#ACACAC) est donc liée au jeton
         foreach (var type in new[] { typeof(AvalonDock.Controls.LayoutAnchorablePaneControl), typeof(AvalonDock.Controls.LayoutDocumentPaneControl) })
             EventManager.RegisterClassHandler(type, FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => ((Control)s).SetResourceReference(Control.BorderBrushProperty, "Volt.Border")));
@@ -41,9 +41,9 @@ public partial class MainWindow : Window
     /// </summary>
     internal static void TabsToBottom(FrameworkElement pane) => SetTabs(pane, true);
 
-    internal static void SetTabs(FrameworkElement pane, bool bottom)
+    internal static void SetTabs(FrameworkElement pane, bool bottom, bool hidden = false)
     {
-        var wanted = bottom ? "tabs-bottom" : "tabs-top";
+        var wanted = hidden ? "tabs-custom" : bottom ? "tabs-bottom" : "tabs-top";
         if (pane.Tag is string current && current == wanted) return;
         if (pane is not Control c || c.Template?.FindName("HeaderPanel", c) is not FrameworkElement header) return;
         DependencyObject? child = header;
@@ -52,11 +52,16 @@ public partial class MainWindow : Window
         grid.RowDefinitions[0].Height = bottom ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
         grid.RowDefinitions[1].Height = bottom ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
         foreach (UIElement e in grid.Children) Grid.SetRow(e, ReferenceEquals(e, child) == bottom ? 1 : 0);
+        if (child is UIElement headerHost) headerHost.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;   // épuré : bande remplacée par FolioTabsBar
+        // épuré : zone CAO sans cadre
+        if (hidden) ((Control)pane).BorderThickness = new Thickness(0); else ((Control)pane).ClearValue(Control.BorderThicknessProperty);
         pane.Tag = wanted;
     }
 
     /// <summary>Habillage courant de la fenêtre qui contient le volet (classique si le volet n'est dans aucune fenêtre principale).</summary>
     private static bool PaneTabsBottom(FrameworkElement pane) => Window.GetWindow(pane) is not MainWindow { _vm.Chrome.IsEpure: true };
+
+    private static bool PaneTabsHidden(FrameworkElement pane) => Window.GetWindow(pane) is MainWindow { _vm.Chrome.IsEpure: true };
 
     /// <summary>Chevron de débordement d'une barre d'outils : visible seulement si des boutons débordent.</summary>
     internal static void HideEmptyOverflow(ToolBar bar)
@@ -216,8 +221,9 @@ public partial class MainWindow : Window
         Flyout.Visibility = chrome.IsFlyoutOpen ? Visibility.Visible : Visibility.Collapsed;
         Status.Visibility = epure && !chrome.ShowStatusBar ? Visibility.Collapsed : Visibility.Visible;   // épuré : informations en surimpression, barre à la demande
         DockFrame.Margin = epure ? new Thickness(0, 0, 8, 8) : new Thickness(0);
+        FolioTabs.Visibility = epure ? Visibility.Visible : Visibility.Collapsed;
         ClipDockFrame();
-        foreach (var pane in Descendants(Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>()) SetTabs(pane, !epure);
+        foreach (var pane in Descendants(Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>()) SetTabs(pane, !epure, epure);
     }
 
     /// <summary>Coins arrondis de 12 px de la zone de dessin en habillage épuré.</summary>

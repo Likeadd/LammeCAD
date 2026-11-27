@@ -21,9 +21,37 @@ public partial class LibraryPanel : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => { if (Vm is { } vm) vm.ThumbnailDpi = VisualTreeHelper.GetDpi(this).DpiScaleX; };
+        SearchIcon.Data = MenuBuilder.IconGeometry("tools.search");
+        LibSearch.TextChanged += (_, _) => SearchHint.Visibility = LibSearch.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
+
+    private bool _airy;
+
+    /// <summary>Présentation du panneau volant (spec 19) : champ sans bordure, arbre aéré (lignes de 28 px), jamais de barre de défilement horizontale, pied sur une ligne.</summary>
+    internal bool Airy
+    {
+        get => _airy;
+        set
+        {
+            if (_airy == value) return;
+            _airy = value;
+            if (!value) return;
+            LibSearch.BorderThickness = new Thickness(0);
+            LibSearch.Height = 30;
+            LibSearch.VerticalContentAlignment = VerticalAlignment.Center;
+            LibSearch.SetResourceReference(Control.BackgroundProperty, "Volt.Field");
+            LibSearch.SetResourceReference(Control.BorderBrushProperty, "Volt.Field");
+            ScrollViewer.SetHorizontalScrollBarVisibility(LibTree, ScrollBarVisibility.Disabled);
+            var style = new Style(typeof(TreeViewItem), (Style)LibTree.ItemContainerStyle);
+            style.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 28.0));
+            style.Setters.Add(new Setter(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center));
+            LibTree.ItemContainerStyle = style;
+            LibStatus.TextWrapping = TextWrapping.NoWrap;
+            LibStatus.TextTrimming = TextTrimming.CharacterEllipsis;
+        }
+    }
 
     protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
     {

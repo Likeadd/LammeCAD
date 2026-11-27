@@ -19,6 +19,9 @@ public static class ContextToolbarCatalog
         ["draw.line"] = Drawing, ["draw.rect"] = Drawing, ["draw.circle"] = Drawing, ["draw.arc"] = Drawing, ["draw.polyline"] = Drawing, ["draw.text"] = Drawing,
     };
 
+    /// <summary>Mini-barre flottante de l'habillage épuré (spec 19 § 5) : seulement les actions de l'outil ou de la sélection, sans les commandes de vue, de grille et d'accrochage (celles-ci vivent dans la surimpression bas-gauche).</summary>
+    public static IReadOnlyList<string> ForFloating(string toolId) => For(toolId).Where(id => !Common.Contains(id)).ToArray();
+
     /// <summary>Commandes de la barre pour l'outil donné ; outil inconnu : retour à la sélection et commandes communes.</summary>
     public static IReadOnlyList<string> For(string toolId) =>
         (ByTool.TryGetValue(toolId, out var own) ? own : new[] { "draw.select" }).Concat(Common).ToArray();

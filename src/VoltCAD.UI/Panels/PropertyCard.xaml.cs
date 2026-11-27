@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 using VoltCAD.Application.Localization;
+using VoltCAD.Domain.Entities;
 using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI.Panels;
@@ -26,6 +27,7 @@ public partial class PropertyCard : UserControl
     {
         InitializeComponent();
         Visibility = Visibility.Collapsed;
+        PinIcon.Data = MenuBuilder.IconGeometry("card.pin");
         PinButton.Click += (_, _) => { if (_folio != null) _folio.Owner.Chrome.CardPinned = PinButton.IsChecked == true; };
         AllProperties.Click += (_, _) => _folio?.Owner.ShowPanel?.Invoke("properties");
         DataContextChanged += (_, e) => Bind(e.NewValue as FolioViewModel);
@@ -34,7 +36,7 @@ public partial class PropertyCard : UserControl
     }
 
     /// <summary>Champs affichés (zones de saisie), dans l'ordre.</summary>
-    internal IReadOnlyList<TextBox> FieldBoxes => Fields.Items.OfType<Grid>().Select(g => g.Children.OfType<TextBox>().First()).ToList();
+    internal IReadOnlyList<TextBox> FieldBoxes => Fields.Items.OfType<StackPanel>().SelectMany(g => g.Children.OfType<TextBox>()).ToList();
 
     /// <summary>Lignes de l'inspecteur affichées.</summary>
     internal IReadOnlyList<PropertyRow> ShownRows { get; private set; } = Array.Empty<PropertyRow>();
@@ -103,7 +105,7 @@ public partial class PropertyCard : UserControl
             return;
         }
         var rows = PropertyCardRows.Pick(vm.Properties.Rows);
-        CardHeader.Text = string.IsNullOrWhiteSpace(vm.Properties.Header) ? Text.Get("chrome.card.name") : vm.Properties.Header;
+        CardHeader.Text = TitleOf(_folio);
         AllProperties.Content = Text.Format("chrome.card.all", vm.Properties.Rows.Count);
         AutomationProperties.SetName(AllProperties, (string)AllProperties.Content);
         if (!rows.SequenceEqual(ShownRows))
@@ -115,26 +117,53 @@ public partial class PropertyCard : UserControl
         Visibility = Visibility.Visible;
     }
 
-    private Grid Field(PropertyRow row)
+    /// <summary>Libellé en français : clé <c>chrome.card.field.&lt;nom&gt;</c> si elle existe (ex. « Tag » → « Repère »), sinon le libellé de l'inspecteur.</summary>
+    internal static string LabelOf(PropertyRow row) =>
+        Text.Has("chrome.card.field." + row.Name, Text.Current) ? Text.Get("chrome.card.field." + row.Name) : row.Name;
+
+    /// <summary>Booléen de l'inspecteur (affiché « true » / « false ») : case à cocher, jamais le texte brut.</summary>
+    internal static bool IsBoolean(PropertyRow row) => row.Text is "true" or "false";
+
+    /// <summary>Titre lisible : « -K1 · Contacteur – bobine » pour un symbole, sinon l'intitulé de l'inspecteur.</summary>
+    internal static string TitleOf(FolioViewModel folio)
     {
-        var grid = new Grid { Margin = new Thickness(0, 2, 0, 2) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        var label = new TextBlock { Text = row.Name, ToolTip = row.Name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var vm = folio.Owner;
+        if (folio.Selection.Count == 1 && vm.Doc.Get(folio.Selection.Ids.First()) is SymbolInstance s)
+        {
+            var name = vm.Catalog.Find(s.SymbolKey)?.Name;
+            var tag = string.IsNullOrWhiteSpace(s.Tag) ? "" : (s.Tag.StartsWith('-') ? s.Tag : "-" + s.Tag);
+            var title = string.Join(" · ", new[] { tag, name ?? "" }.Where(x => x.Length > 0));
+            if (title.Length > 0) return title;
+        }
+        return string.IsNullOrWhiteSpace(vm.Properties.Header) ? Text.Get("chrome.card.name") : vm.Properties.Header;
+    }
+
+    private StackPanel Field(PropertyRow row)
+    {
+        var panel = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
+        var text = LabelOf(row);
+        if (IsBoolean(row))
+        {
+            var check = new CheckBox { Content = text, IsChecked = row.Text == "true", IsEnabled = !row.ReadOnly, Focusable = false };
+            AutomationProperties.SetName(check, text);
+            check.Click += (_, _) => row.Text = check.IsChecked == true ? "true" : "false";
+            row.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(PropertyRow.Text)) check.IsChecked = row.Text == "true"; };
+            panel.Children.Add(check);
+            return panel;
+        }
+        var label = new TextBlock { Text = text, ToolTip = text, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(2, 0, 0, 3), FontSize = 11 };
         label.SetResourceReference(TextBlock.ForegroundProperty, "Volt.TextMuted");
-        var box = new TextBox { DataContext = row, IsReadOnly = row.ReadOnly };
+        var box = new TextBox { DataContext = row, IsReadOnly = row.ReadOnly, Style = (Style)Resources["CardField"] };
         box.SetBinding(TextBox.TextProperty, new Binding(nameof(PropertyRow.Draft)) { UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged });
         System.Windows.Controls.Validation.SetErrorTemplate(box, null);
-        AutomationProperties.SetName(box, row.Name);
+        AutomationProperties.SetName(box, text);
         box.LostFocus += (_, _) => row.Commit();
         box.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter) { row.Commit(); FocusCanvas(); e.Handled = true; }
             else if (e.Key == Key.Escape) { if (row.HasPending || row.HasErrors) row.Revert(); FocusCanvas(); e.Handled = true; }
         };
-        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, FontSize = 11 };
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, FontSize = 11, Margin = new Thickness(2, 2, 0, 0) };
         error.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorInk");
         void SyncError()
         {
@@ -143,13 +172,10 @@ public partial class PropertyCard : UserControl
         }
         row.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(PropertyRow.Error) or nameof(PropertyRow.HasErrors)) SyncError(); };
         SyncError();
-        Grid.SetColumn(box, 1);
-        Grid.SetRow(error, 1);
-        Grid.SetColumn(error, 1);
-        grid.Children.Add(label);
-        grid.Children.Add(box);
-        grid.Children.Add(error);
-        return grid;
+        panel.Children.Add(label);
+        panel.Children.Add(box);
+        panel.Children.Add(error);
+        return panel;
     }
 
     private void FocusCanvas()

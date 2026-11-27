@@ -379,8 +379,8 @@ public class EpureFloatingTests
             ThemeHotSwitchTests.Flush();
             card.Visibility.Should().Be(Visibility.Visible);
             card.ShownRows.Count.Should().BeInRange(3, 5);
-            card.FieldBoxes.Should().HaveCount(card.ShownRows.Count);
-            card.HeaderText.Should().Be(vm.Properties.Header);
+            card.FieldBoxes.Count.Should().BeLessOrEqualTo(card.ShownRows.Count, "les booléens sont des cases à cocher");
+            card.HeaderText.Should().StartWith("-K1").And.NotContain("iec.coil");
             card.ShownRows.Select(r => r.SectionId).Should().OnlyContain(id => id != InspectorSectionIds.Position && id != InspectorSectionIds.Attributes);
             card.LinkText.Should().Contain(vm.Properties.Rows.Count.ToString()).And.Contain("›");
             card.Focusable.Should().BeFalse("la carte ne prend jamais le focus du canevas");
@@ -389,7 +389,7 @@ public class EpureFloatingTests
 
             // saisie : mêmes règles et même transaction que l'inspecteur
             var tagRow = card.ShownRows.First(r => !r.ReadOnly && r.Text == "K1");
-            var box = card.FieldBoxes[card.ShownRows.ToList().IndexOf(tagRow)];
+            var box = card.FieldBoxes.First(b => ReferenceEquals(b.DataContext, tagRow));
             box.Text = "K9";
             box.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
             ThemeHotSwitchTests.Flush();

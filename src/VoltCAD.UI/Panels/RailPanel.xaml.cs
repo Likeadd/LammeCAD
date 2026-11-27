@@ -61,7 +61,7 @@ public partial class RailPanel : UserControl
             var button = new ToggleButton
             {
                 Tag = label, ToolTip = title, Content = icons[MenuBuilder.IconKey("rail." + space.Id)] is Geometry g
-                    ? MenuBuilder.IconVisual(icons, "rail." + space.Id, g, typeof(ButtonBase)) : new TextBlock { Text = label },
+                    ? MenuBuilder.IconSized(MenuBuilder.IconVisual(icons, "rail." + space.Id, g, typeof(ButtonBase)), 20, 1.8) : new TextBlock { Text = label },
                 IsChecked = vm.Chrome.OpenSpaceId == space.Id,
             };
             button.Style = (Style)Resources["RailButton"];

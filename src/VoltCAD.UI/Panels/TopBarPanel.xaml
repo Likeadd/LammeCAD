@@ -5,6 +5,30 @@
              xmlns:panels="clr-namespace:VoltCAD.UI.Panels"
              FontFamily="{DynamicResource Volt.FontFamily}" FontSize="{DynamicResource Volt.FontSize}">
     <!-- Barre supérieure en deux rangées (marque, projet, accès rapides, recherche, paramètres, menus ; puis domaines et leurs commandes) et bandeau de calcul. -->
+    <UserControl.Resources>
+        <!-- bouton d'icône de la barre épurée : sans fond ni cadre au repos, désactivé = icône atténuée seule -->
+        <Style x:Key="EpureIconButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
     <DockPanel x:Name="Stack" LastChildFill="False">
         <!-- Barre « Épuré » (spec 19 § 1) : une seule rangée de 44 px, sans bordure (séparation par la couleur de fond). Remplace les deux rangées classiques. -->
         <Border x:Name="EpureBar" DockPanel.Dock="Top" Height="44" Background="{DynamicResource Volt.Bg}" Visibility="Collapsed">
@@ -37,11 +61,13 @@
                         Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Surface}" BorderThickness="1" Padding="10,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="EpureSearchText" Foreground="{DynamicResource Volt.TextMuted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <TextBlock x:Name="EpureSearchKey" Grid.Column="1" Foreground="{DynamicResource Volt.TextMuted}" FontSize="{DynamicResource Volt.FontSecondary}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <Path x:Name="EpureSearchIcon" Stroke="{DynamicResource Volt.TextMuted}" StrokeThickness="1.4" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="EpureSearchText" Grid.Column="1" Foreground="{DynamicResource Volt.TextMuted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <TextBlock x:Name="EpureSearchKey" Grid.Column="2" Foreground="{DynamicResource Volt.TextMuted}" FontSize="{DynamicResource Volt.FontSecondary}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </Grid>
                 </Button>
                 <StackPanel x:Name="EpureQuick" Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" />

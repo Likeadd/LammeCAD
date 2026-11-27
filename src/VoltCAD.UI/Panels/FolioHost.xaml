@@ -52,6 +52,9 @@
             <Button x:Name="OverlaySnap" Style="{StaticResource OverlayLink}" Command="{Binding Owner.Cmd[view.snap.toggle]}" ToolTip="{Binding SnapText}">
                 <TextBlock Text="{Binding Owner.StatusBarState.SnapText, Mode=OneWay}" />
             </Button>
+            <Button x:Name="OverlayObjects" Style="{StaticResource OverlayLink}" ToolTip="{local:T ctx.snap.objects.tip}">
+                <TextBlock x:Name="OverlayObjectsText" />
+            </Button>
         </StackPanel>
         </Grid>
     </Grid>

@@ -111,7 +111,7 @@ public partial class FlyoutPanel : UserControl
         RailLists.Terminals => Explorer(ExplorerView.Terminals),
         RailLists.Cables => Explorer(ExplorerView.Cables),
         RailLists.Plcs => Explorer(ExplorerView.Plcs),
-        RailLists.Library => _library ??= new LibraryPanel { DataContext = _vm },
+        RailLists.Library => _library ??= new LibraryPanel { DataContext = _vm, Airy = true },
         RailLists.Diagnostics => _diagnostics ??= new DiagnosticsPanel { DataContext = _vm },
         _ => null,
     };

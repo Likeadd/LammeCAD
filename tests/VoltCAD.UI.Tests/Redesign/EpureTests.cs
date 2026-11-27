@@ -182,7 +182,7 @@ public class EpureTests
                 b.Right.Should().BeLessOrEqualTo(bar.ActualWidth + 0.5, child.GetType().Name);
             }
             var tabs = Descendants(win.Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>().First();
-            tabs.Tag.Should().Be("tabs-top", "onglets de folios discrets en haut");
+            tabs.Tag.Should().Be("tabs-custom", "bande AvalonDock remplacée par les onglets discrets");
         });
     }
 
@@ -302,7 +302,7 @@ public class EpureTests
             win.Rail.Visibility.Should().Be(Visibility.Visible);
             win.Status.Visibility.Should().Be(Visibility.Collapsed);
             Panels.Where(win.IsPanelShown).Should().BeEmpty();
-            Descendants(win.Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>().First().Tag.Should().Be("tabs-top");
+            Descendants(win.Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>().First().Tag.Should().Be("tabs-custom");
 
             Run(vm, "window.workspace.preset", "wiring");   // un préréglage P17 impose ses panneaux ancrés : habillage classique
             vm.Chrome.IsClassic.Should().BeTrue();

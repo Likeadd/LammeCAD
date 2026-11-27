@@ -10,8 +10,8 @@
             <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
-            <Setter Property="Width" Value="46" />
-            <Setter Property="Height" Value="46" />
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="44" />
             <Setter Property="Margin" Value="2,0" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -48,9 +48,9 @@
             <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.28" Color="Black" />
         </Border.Effect>
         <StackPanel x:Name="Row" Orientation="Horizontal">
-            <Button x:Name="AddButton" Width="34" Height="46" Margin="4,0,0,0" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" ToolTip="{local:T chrome.dock.add}"
+            <Button x:Name="AddButton" Width="34" Height="44" Margin="4,0,0,0" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" ToolTip="{local:T chrome.dock.add}"
                     AutomationProperties.Name="{local:T chrome.dock.add}" Focusable="False">
-                <Path Data="{DynamicResource Icon.dock.add}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Width="14" Height="14" />
+                <Path x:Name="AddIcon" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Width="14" Height="14" />
             </Button>
         </StackPanel>
     </Border>

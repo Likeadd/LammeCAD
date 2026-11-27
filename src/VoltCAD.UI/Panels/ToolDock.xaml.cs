@@ -23,6 +23,7 @@ public partial class ToolDock : UserControl
     public ToolDock()
     {
         InitializeComponent();
+        AddIcon.Data = MenuBuilder.IconGeometry("dock.add");
         AddButton.Click += (_, _) => OpenAddMenu();
         DataContextChanged += (_, e) => Bind(e.NewValue as FolioViewModel);
         Loaded += (_, _) => Bind(DataContext as FolioViewModel);
@@ -79,7 +80,7 @@ public partial class ToolDock : UserControl
             var button = new ToggleButton
             {
                 Command = vm.Cmd[id], Tag = sc ?? "", Focusable = false, ToolTip = sc == null ? plain : $"{plain} ({sc})",
-                Content = icons[MenuBuilder.IconKey(id)] is Geometry g ? MenuBuilder.IconVisual(icons, id, g, typeof(ButtonBase)) : new TextBlock { Text = plain, FontSize = 9 },
+                Content = icons[MenuBuilder.IconKey(id)] is Geometry g ? MenuBuilder.IconSized(MenuBuilder.IconVisual(icons, id, g, typeof(ButtonBase)), 20, 1.8) : new TextBlock { Text = plain, FontSize = 9 },
                 ContextMenu = ToolMenu(vm, id),
             };
             button.Style = (Style)Resources["DockButton"];

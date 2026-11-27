@@ -42,6 +42,24 @@ public partial class ContextToolbar : UserControl
         Unloaded += (_, _) => Bind(null);
     }
 
+    private bool _floating;
+
+    /// <summary>Mini-barre flottante (habillage épuré) : actions de l'outil ou de la sélection seulement, sans bordure, coins de 8 px, ombre douce.</summary>
+    internal bool Floating
+    {
+        get => _floating;
+        set
+        {
+            if (_floating == value) return;
+            _floating = value;
+            Frame.BorderThickness = new Thickness(value ? 0 : 1);
+            Frame.CornerRadius = new CornerRadius(value ? 8 : 4);
+            Frame.Padding = value ? new Thickness(5, 3, 5, 3) : new Thickness(3, 1, 3, 1);
+            Frame.Effect = value ? new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 2, Opacity = 0.28, Color = System.Windows.Media.Colors.Black } : null;
+            Rebuild();
+        }
+    }
+
     internal CheckBox GridSnapBox { get; }
     internal CheckBox ObjectSnapBox { get; }
 
@@ -77,7 +95,7 @@ public partial class ContextToolbar : UserControl
         if (_folio == null) return;
         var vm = _folio.Owner;
         _icons ??= MenuBuilder.LoadIcons();
-        CommandIds = ContextToolbarCatalog.For(_folio.Tool.Id);
+        CommandIds = _floating ? ContextToolbarCatalog.ForFloating(_folio.Tool.Id) : ContextToolbarCatalog.For(_folio.Tool.Id);
         Row.Children.Clear();
         foreach (var id in CommandIds)
         {

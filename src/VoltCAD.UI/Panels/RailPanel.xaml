@@ -29,8 +29,8 @@
                                 <Setter Property="Foreground" Value="{DynamicResource Volt.HoverText}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Selection}" />
-                                <Setter Property="Foreground" Value="{DynamicResource Volt.SelectionText}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Surface}" />
+                                <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" />

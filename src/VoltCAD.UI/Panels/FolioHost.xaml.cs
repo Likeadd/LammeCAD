@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using VoltCAD.Application.Localization;
 using VoltCAD.Application.Navigation;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.UI.ViewModels;
@@ -32,6 +33,7 @@ public partial class FolioHost : UserControl
         Canvas.AddHandler(MouseDownEvent, new MouseButtonEventHandler(OnCanvasDown), handledEventsToo: true);
         Canvas.AddHandler(MouseMoveEvent, new MouseEventHandler(OnCanvasMove), handledEventsToo: true);
         Canvas.AddHandler(MouseUpEvent, new MouseButtonEventHandler((_, _) => EndPress()), handledEventsToo: true);
+        OverlayObjects.Click += (_, _) => { if (_folio != null) { _folio.Owner.ObjectSnapEnabled = !_folio.Owner.ObjectSnapEnabled; UpdateFloating(); } };
         Canvas.LostMouseCapture += (_, _) => EndPress();
         Canvas.SizeChanged += (_, _) => Queue(force: true);
         // la surimpression « position » vit même quand la barre d'état est masquée : le pointeur est relu ici
@@ -125,8 +127,10 @@ public partial class FolioHost : UserControl
     private void UpdateFloating()
     {
         if (_folio == null) return;
-        var chrome = _folio.Owner.Chrome;
+        var folio = _folio;
+        var chrome = folio.Owner.Chrome;
         ToolDock.Visibility = chrome.IsEpure && chrome.ShowDock ? Visibility.Visible : Visibility.Collapsed;
+        OverlayObjectsText.Text = Text.Get(folio.Owner.ObjectSnapEnabled ? "chrome.overlay.objects.on" : "chrome.overlay.objects.off");
         UpdateMiniBar(chrome);
     }
 
@@ -135,11 +139,13 @@ public partial class FolioHost : UserControl
         var folio = _folio!;
         if (!chrome.IsEpure)
         {
+            Toolbar.Floating = false;
             Toolbar.Visibility = Visibility.Visible;
             Toolbar.Margin = new Thickness(28, 28, 8, 0);
             _signature = default;
             return;
         }
+        Toolbar.Floating = true;
         bool busy = _dragging || folio.IsZoomPreview;
         var cam = folio.Camera;
         var sig = (folio.Selection.Count, cam.Zoom, cam.Origin.X, cam.Origin.Y, Canvas.ActualWidth, Canvas.ActualHeight, folio.Owner.Doc.Revision, folio.Tool.Id, busy);
@@ -153,6 +159,7 @@ public partial class FolioHost : UserControl
             return;
         }
         Toolbar.MaxWidth = Math.Max(120, Canvas.ActualWidth - 16);
+        if (Toolbar.CommandIds.Count == 0) { Toolbar.Visibility = Visibility.Collapsed; return; }
         Toolbar.Visibility = Visibility.Visible;
         if (folio.Selection.Count == 0)
         {

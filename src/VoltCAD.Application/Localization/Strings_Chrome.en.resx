@@ -77,4 +77,10 @@
   <data name="cmd.view.statusbar.toggle" xml:space="preserve"><value>Status bar</value></data>
   <data name="cmd.view.rail.labels.toggle" xml:space="preserve"><value>Rail labels</value></data>
   <data name="cmd.view.dock.reset" xml:space="preserve"><value>Reset the tool dock</value></data>
+  <data name="chrome.search.prompt" xml:space="preserve"><value>What do you want to do?</value></data>
+  <data name="chrome.tabs.close" xml:space="preserve"><value>Close the tab</value></data>
+  <data name="chrome.overlay.objects.on" xml:space="preserve"><value>Objects: on</value></data>
+  <data name="chrome.overlay.objects.off" xml:space="preserve"><value>Objects: off</value></data>
+  <data name="chrome.card.field.Tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="chrome.library.hint" xml:space="preserve"><value>Search a symbol…</value></data>
 </root>

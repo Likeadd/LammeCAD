@@ -31,6 +31,7 @@ public partial class TopBarPanel : UserControl
         AutomationProperties.SetName(_moreRoot, Text.Get("shell.more"));
         _more.Items.Add(_moreRoot);
         DomainRow.OverflowChanged += QueueMore;
+        EpureSearchIcon.Data = MenuBuilder.IconGeometry("tools.search");
         EpureProject.Click += (_, _) => _vm?.Registry.Execute("folio.rename");
         EpureProject.ToolTip = Text.Get("chrome.project.rename");
         AutomationProperties.SetName(EpureProject, Text.Get("chrome.project.rename"));
@@ -144,13 +145,19 @@ public partial class TopBarPanel : UserControl
         var vm = _vm!;
         var icons = MenuBuilder.LoadIcons();
         var shortcut = vm.Registry.ShortcutOf("tools.search");
-        EpureSearchText.Text = Text.Get("shell.search.field");
+        EpureSearchText.Text = Text.Get("chrome.search.prompt");
         EpureSearchKey.Text = shortcut == null ? "" : shortcut.Replace("+", " ");
         EpureSearch.Command = vm.Cmd["tools.search"];
         AutomationProperties.SetName(EpureSearch, Text.Get("search.name"));
         EpureQuick.Children.Clear();
         foreach (var id in new[] { "edit.undo", "edit.redo" })
-            if (vm.Registry.Find(id) != null) EpureQuick.Children.Add(MenuBuilder.BuildCommandButton(vm, icons, id));
+            if (vm.Registry.Find(id) != null)
+            {
+                var button = MenuBuilder.BuildCommandButton(vm, icons, id);
+                button.Style = (Style)Resources["EpureIconButton"];
+                if (button.Content is FrameworkElement icon) MenuBuilder.IconSized(icon, 20, 1.8);
+                EpureQuick.Children.Add(button);
+            }
         EpureSettings.Items.Clear();
         var settings = MenuBuilder.BuildSettingsMenu(vm);
         settings.ToolTip = Text.Get("chrome.appearance");

@@ -4,9 +4,15 @@
              xmlns:local="clr-namespace:VoltCAD.UI"
              xmlns:vm="clr-namespace:VoltCAD.UI.ViewModels">
     <DockPanel x:Name="LibraryRoot">
-        <TextBox x:Name="LibSearch" DockPanel.Dock="Top" Margin="2" Text="{Binding Library.SearchText, UpdateSourceTrigger=PropertyChanged}"
-                 ToolTip="{local:T mainwindowui.010}" AutomationProperties.Name="{local:T mainwindowui.010}" />
-        <TextBlock DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" Foreground="{DynamicResource Volt.TextMuted}"
+        <Grid DockPanel.Dock="Top" Margin="2">
+            <TextBox x:Name="LibSearch" Padding="28,3,6,3" Text="{Binding Library.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     ToolTip="{local:T mainwindowui.010}" AutomationProperties.Name="{local:T mainwindowui.010}" />
+            <Path x:Name="SearchIcon" Stroke="{DynamicResource Volt.TextMuted}" StrokeThickness="1.4" Width="16" Height="16"
+                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="9,0,0,0" IsHitTestVisible="False" />
+            <TextBlock x:Name="SearchHint" Text="{local:T chrome.library.hint}" Foreground="{DynamicResource Volt.TextMuted}" Margin="30,0,6,0" VerticalAlignment="Center"
+                       IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
+        </Grid>
+        <TextBlock x:Name="LibStatus" DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" Foreground="{DynamicResource Volt.TextMuted}"
                    FontSize="{DynamicResource Volt.FontSecondary}" />
         <TreeView x:Name="LibTree" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged"
                   PreviewMouseLeftButtonDown="LibTree_MouseDown" PreviewMouseMove="LibTree_MouseMove" PreviewKeyDown="LibTree_KeyDown"
@@ -33,7 +39,7 @@
             </TreeView.ItemContainerStyle>
             <TreeView.Resources>
                 <HierarchicalDataTemplate DataType="{x:Type vm:CategoryNode}" ItemsSource="{Binding Children}">
-                    <TextBlock Text="{Binding Name}" />
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                 </HierarchicalDataTemplate>
                 <DataTemplate DataType="{x:Type vm:SymbolNode}">
                     <StackPanel Orientation="Horizontal" ToolTip="{Binding Display}">
@@ -42,8 +48,8 @@
                         </Border>
                         <TextBlock x:Name="Star" Text="★" Margin="0,0,4,0" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Name}" />
-                            <TextBlock Text="{Binding Key}" FontSize="{DynamicResource Volt.FontSecondary}" />
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Key}" FontSize="{DynamicResource Volt.FontSecondary}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </StackPanel>
                     <DataTemplate.Triggers>
