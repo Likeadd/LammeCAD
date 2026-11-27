@@ -6,6 +6,7 @@ using VoltCAD.Application.Exchange;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Articles;
 using VoltCAD.Infrastructure.Articles;
+using VoltCAD.Infrastructure.Persistence;
 using Xunit;
 
 namespace VoltCAD.Infrastructure.Tests;
@@ -161,6 +162,14 @@ public class CatalogVersioningTests
 
     [Property(MaxTest = 40, QuietOnSuccess = true)]
     public Property B3_rollback_to_any_retained_version_restores_the_recorded_state(int seed)
+    {
+        // ~1 500 écritures : la durabilité disque (vérifiée ailleurs) n'est pas l'objet de cette propriété et coûtait 7 min
+        SqliteFile.SkipDiskSync.Value = true;
+        try { return RollbackRestores(seed); }
+        finally { SqliteFile.SkipDiskSync.Value = false; }
+    }
+
+    private static Property RollbackRestores(int seed)
     {
         using var dir = new TempDir();
         var rnd = new System.Random(seed);

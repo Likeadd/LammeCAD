@@ -57,6 +57,8 @@ public static class Gestures
         string name = k is >= Key.D0 and <= Key.D9 ? ((int)k - (int)Key.D0).ToString()
             : k is >= Key.NumPad0 and <= Key.NumPad9 ? "Num" + ((int)k - (int)Key.NumPad0)
             : k == Key.Return ? "Enter"                   // Key.Return ≡ Key.Enter : nom stable (« Alt+Enter », propriétés du composant)
+            : k == Key.PageDown ? "PageDown"              // ToString() rend « Next » / « Prior » : noms du registre
+            : k == Key.PageUp ? "PageUp"
             : k.ToString();
         var m = Keyboard.Modifiers;
         var parts = new List<string>();

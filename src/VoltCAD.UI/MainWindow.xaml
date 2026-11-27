@@ -61,12 +61,12 @@
                 <ad:LayoutPanel Orientation="Horizontal">
                     <ad:LayoutAnchorablePaneGroup DockWidth="280" Orientation="Vertical">
                         <ad:LayoutAnchorablePane>
-                            <ad:LayoutAnchorable x:Name="ExplorerPane" Title="{local:T mainwindowui.001}" ContentId="explorer" CanClose="False" CanHide="False">
+                            <ad:LayoutAnchorable x:Name="ExplorerPane" Title="{local:T mainwindowui.001}" ContentId="explorer" CanClose="False" CanHide="True">
                                 <panels:ExplorerPanel x:Name="Explorer" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane DockHeight="0.6*">
-                            <ad:LayoutAnchorable x:Name="HistoryPane" Title="{local:T mainwindowui.029}" ContentId="history" CanClose="False" CanHide="False">
+                            <ad:LayoutAnchorable x:Name="HistoryPane" Title="{local:T mainwindowui.029}" ContentId="history" CanClose="False" CanHide="True">
                                 <panels:HistoryPanel x:Name="History" />
                             </ad:LayoutAnchorable>
                             <ad:LayoutAnchorable x:Name="LayersPane" Title="{local:T p14.l4e.pane}" ContentId="layers" CanClose="False" CanHide="True">
@@ -79,24 +79,24 @@
                             <ad:LayoutDocumentPane />
                         </ad:LayoutDocumentPaneGroup>
                         <ad:LayoutAnchorablePane DockHeight="150">
-                            <ad:LayoutAnchorable x:Name="ResultsPane" Title="{local:T mainwindowui.011}" ContentId="results" CanClose="False" CanHide="False">
+                            <ad:LayoutAnchorable x:Name="ResultsPane" Title="{local:T mainwindowui.011}" ContentId="results" CanClose="False" CanHide="True">
                                 <panels:DiagnosticsPanel x:Name="Diagnostics" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                     </ad:LayoutPanel>
                     <ad:LayoutAnchorablePaneGroup DockWidth="290" Orientation="Vertical">
                     <ad:LayoutAnchorablePane DockHeight="*">
-                        <ad:LayoutAnchorable x:Name="PropsPane" Title="{local:T mainwindowui.027}" ContentId="properties" CanClose="False" CanHide="False">
+                        <ad:LayoutAnchorable x:Name="PropsPane" Title="{local:T mainwindowui.027}" ContentId="properties" CanClose="False" CanHide="True">
                             <panels:InspectorPanel x:Name="Inspector" />
                         </ad:LayoutAnchorable>
                     </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane DockHeight="*">
-                            <ad:LayoutAnchorable x:Name="LibraryPane" Title="{local:T mainwindowui.009}" ContentId="library" CanClose="False" CanHide="False">
+                            <ad:LayoutAnchorable x:Name="LibraryPane" Title="{local:T mainwindowui.009}" ContentId="library" CanClose="False" CanHide="True">
                                 <panels:LibraryPanel x:Name="Library" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>
                         <ad:LayoutAnchorablePane DockHeight="0.9*">
-                            <ad:LayoutAnchorable x:Name="PreviewPane" Title="{local:T mainwindowui.030}" ContentId="preview" CanClose="False" CanHide="False">
+                            <ad:LayoutAnchorable x:Name="PreviewPane" Title="{local:T mainwindowui.030}" ContentId="preview" CanClose="False" CanHide="True">
                                 <panels:PreviewPanel x:Name="PreviewHost" />
                             </ad:LayoutAnchorable>
                         </ad:LayoutAnchorablePane>

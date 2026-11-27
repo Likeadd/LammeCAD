@@ -37,5 +37,5 @@ public sealed partial class MainViewModel
     public StatusViewModel StatusBarState => _statusVm ??= new StatusViewModel(this);
 
     /// <summary>Navigation vers un constat ou une règle depuis la recherche : onglet « Vérification » du diagnostic.</summary>
-    internal void ShowVerificationResults() => ResultsTabRequested?.Invoke(5);
+    internal void ShowVerificationResults() => ResultsTabRequested?.Invoke(4);   // 4 = « Vérification », 5 = Journal
 }

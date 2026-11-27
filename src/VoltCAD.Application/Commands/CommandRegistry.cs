@@ -94,7 +94,9 @@ public sealed class CommandRegistry
         if (parts.Length == 0) return null;
         var key = parts[^1];
         var mods = parts[..^1].Select(m => m.ToLowerInvariant()).Distinct().OrderBy(m => m, StringComparer.Ordinal);
-        return string.Join('+', mods.Append(key.ToLowerInvariant()));
+        // profils enregistrés sous les autres noms des touches de page (Key.Next, Key.Prior)
+        var name = key.ToLowerInvariant() switch { "next" => "pagedown", "prior" => "pageup", var k => k };
+        return string.Join('+', mods.Append(name));
     }
 
     /// <summary>Export JSON des surcharges (profil de raccourcis partageable).</summary>

@@ -1,0 +1,38 @@
+<LayoutRoot>
+  <RootPanel Orientation="Horizontal">
+    <LayoutAnchorablePaneGroup Orientation="Vertical" DockWidth="280">
+      <LayoutAnchorablePane Id="left">
+        <LayoutAnchorable ContentId="explorer" />
+      </LayoutAnchorablePane>
+    </LayoutAnchorablePaneGroup>
+    <LayoutPanel Orientation="Vertical">
+      <LayoutDocumentPaneGroup>
+        <LayoutDocumentPane />
+      </LayoutDocumentPaneGroup>
+    </LayoutPanel>
+    <LayoutAnchorablePaneGroup Orientation="Vertical" DockWidth="290">
+      <LayoutAnchorablePane Id="inspector" DockHeight="*">
+        <LayoutAnchorable ContentId="properties" />
+      </LayoutAnchorablePane>
+      <LayoutAnchorablePane Id="library" DockHeight="*">
+        <LayoutAnchorable ContentId="library" />
+      </LayoutAnchorablePane>
+      <LayoutAnchorablePane Id="preview" DockHeight="0.9*">
+        <LayoutAnchorable ContentId="preview" />
+      </LayoutAnchorablePane>
+    </LayoutAnchorablePaneGroup>
+  </RootPanel>
+  <TopSide />
+  <RightSide />
+  <LeftSide />
+  <BottomSide>
+    <LayoutAnchorGroup>
+      <LayoutAnchorable ContentId="results" AutoHideHeight="200" />
+    </LayoutAnchorGroup>
+  </BottomSide>
+  <FloatingWindows />
+  <Hidden>
+    <LayoutAnchorable ContentId="history" PreviousContainerId="left" PreviousContainerIndex="1" />
+    <LayoutAnchorable ContentId="layers" PreviousContainerId="left" PreviousContainerIndex="1" />
+  </Hidden>
+</LayoutRoot>

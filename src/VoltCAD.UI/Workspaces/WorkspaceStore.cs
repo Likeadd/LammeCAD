@@ -10,7 +10,7 @@ namespace VoltCAD.UI.Workspaces;
 /// Espaces de travail nommés : dispositions AvalonDock sérialisées (<c>&lt;nom&gt;.layout.xml</c>) dans <c>%APPDATA%\VoltCAD\workspaces</c>.
 /// Les fichiers sont une entrée non fiable : taille bornée avant lecture, DTD interdite, résolveur nul, racine attendue.
 /// Écriture atomique (temporaire unique dans le même dossier puis remplacement). Le dernier espace est dans <c>last.layout.xml</c>
-/// (nom <c>last</c> réservé : jamais listé ni utilisable par l'utilisateur).
+/// (nom <c>last</c> réservé : jamais listé ni utilisable par l'utilisateur). Les identifiants des préréglages intégrés ne sont jamais enregistrés (spec 18 § 9).
 /// </summary>
 public sealed class WorkspaceStore
 {
@@ -72,6 +72,7 @@ public sealed class WorkspaceStore
     public void Save(string name, string layoutXml, Action<string>? onTempWritten = null)
     {
         if (CheckName(name) is { } bad) throw new ArgumentException(bad, nameof(name));
+        if (LayoutPresets.IsReservedName(name)) throw new ArgumentException(Text.Get("layouts.name.preset"), nameof(name));
         Write(PathOf(name), layoutXml, onTempWritten);
     }
 

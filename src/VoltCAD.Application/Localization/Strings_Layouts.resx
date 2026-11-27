@@ -4,4 +4,20 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.window.workspace.preset" xml:space="preserve"><value>Disposition de travail…</value></data>
+  <data name="cmd.window.panel.explorer" xml:space="preserve"><value>Panneau Explorateur</value></data>
+  <data name="cmd.window.panel.history" xml:space="preserve"><value>Panneau Historique</value></data>
+  <data name="cmd.window.panel.layers" xml:space="preserve"><value>Panneau Calques</value></data>
+  <data name="cmd.window.panel.results" xml:space="preserve"><value>Panneau Diagnostic</value></data>
+  <data name="cmd.window.panel.properties" xml:space="preserve"><value>Panneau Inspecteur</value></data>
+  <data name="cmd.window.panel.library" xml:space="preserve"><value>Panneau Bibliothèque</value></data>
+  <data name="cmd.window.panel.preview" xml:space="preserve"><value>Panneau Aperçu</value></data>
+  <data name="layouts.preset.schematic" xml:space="preserve"><value>Édition schématique</value></data>
+  <data name="layouts.preset.layout" xml:space="preserve"><value>Implantation armoire</value></data>
+  <data name="layouts.preset.verification" xml:space="preserve"><value>Vérification</value></data>
+  <data name="layouts.preset.wiring" xml:space="preserve"><value>Câblage</value></data>
+  <data name="layouts.preset.pick" xml:space="preserve"><value>Disposition de travail</value></data>
+  <data name="layouts.preset.applied" xml:space="preserve"><value>Disposition appliquée : {0}</value></data>
+  <data name="layouts.preset.unknown" xml:space="preserve"><value>Disposition inconnue : {0}</value></data>
+  <data name="layouts.name.preset" xml:space="preserve"><value>Ce nom est réservé à une disposition intégrée.</value></data>
 </root>

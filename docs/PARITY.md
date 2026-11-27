@@ -28,6 +28,8 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Aperçu avant impression | `file.print.preview` | F-14 | fait | `OutputUiTests.Acceptance_export_lists_edit_file_preview_skip_invalid_apply_undo_page_setup_pdf_dxf_and_print_preview` (fenêtre WPF non affichée en test) |
 | Imprimer | `file.print` | F-14 | partiel | `OutputUiTests.Paginator_gives_the_right_page_count_sizes_and_a_non_blank_render_without_a_printer` : impression vectorielle non exercée sur une imprimante réelle |
 | Mise en page d'impression | `file.page.setup` | F-14 | fait | `PrintLayoutTests.G7_fit_on_a4_landscape_gives_scale_and_centered_offset` ; `PrintServiceTests.Each_settings_change_is_one_undo_step_and_an_identical_value_writes_nothing` |
+| Assistant d'import | `file.import.assistant` | F-14 | fait | spec 18 § 8 ; fichier, format, aperçu, rapport, validation ; `ImportAssistantTests` ; fenêtre non vue à l'écran |
+| Exporter en XML d'échange | `file.export.xml` | F-14 | fait | `voltcad-exchange` 1 (`docs/formats/voltcad-exchange-1.md`) ; `ImportAssistantTests` ; `XmlDataAdapterTests` |
 | Réglages du cartouche (2 modèles intégrés + cartouches du projet) | `titleblock.settings` | F-14 | fait | `FolioDrawingTests.Extended_title_block_adds_a_row_with_drawn_by_and_folio_n_of_N` ; images de référence inchangées |
 | Propriétés du projet | `file.project.properties` | F-01 | partiel | une seule fenêtre (champs préfixés « Général » / « Réglages par défaut ») et non deux onglets ; `ProjectCommandsUiTests.Properties_apply_is_one_named_undo_step_and_undo_is_exact` ; `ProjectPropertiesServiceTests.Valid_change_is_one_named_undo_step_and_undo_restores_state` |
 | Nouveau projet depuis un modèle | `file.new.template` | F-01 | partiel | fenêtre WPF non exercée à l'écran ; modèles intégrés `iec-a3` et `ansi-b` (formats À VALIDER) ; `ProjectCommandsUiTests.A1_save_as_template_then_create_from_it_replaces_the_document_cleanly` ; `ProjectTemplateStoreTests.A1_save_then_instantiate_gives_same_entities_except_project_id_and_name` |
@@ -220,6 +222,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 | Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
 |---|---|---|---|---|
+| Recherche globale | `tools.search` | F-17 | partiel | Ctrl+K ; non vu à l'écran ; `GlobalSearchTests`, `ShellTests`, `EndToEndTests` |
 | Vérifier le projet | `check.project` | F-15 | fait | VerificationRevisionUiTests.Acceptance_check_navigate_fix_revision_modify_compare_restore_undo_save_reopen |
 | Repérage automatique | `tag.auto` | F-05 | fait | `TaggingUiTests.Acceptance_P4_two_folios_coil_and_three_contacts_tag_crossrefs_wire_numbers_undo_redo`, `TaggingUiTests.Tag_auto_with_renumber_replaces_existing_tags_in_one_undoable_step` |
 | Renuméroter par feuille | `tag.renumber.sheet` | F-05 | à faire | hors v1 |
@@ -286,7 +289,14 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Fermer toutes les fenêtres | `window.close.all` | F-17 | à faire | hors v1 |
 | Basculer vers une feuille | `window.switch.sheet` | F-17 | à faire | hors v1 |
 | Ouvrir la palette de commandes | `tools.command-palette` (`window.palette.open`) | F-17 | fait | Ctrl+Maj+P ; `ThemeAndShortcutTests.Command_palette_search_finds_commands_by_title_id_and_menu_and_runs_the_chosen_one` |
-| Afficher / masquer un panneau | `window.panel.toggle` | F-17 | à faire | hors v1 |
+| Disposition de travail (4 préréglages) | `window.workspace.preset` | F-20 | partiel | Édition schématique, Implantation armoire, Vérification, Câblage ; noms réservés ; rendu non vu à l'écran ; `PresetTests` |
+| Afficher / masquer le panneau Explorateur | `window.panel.explorer` | F-17 | fait | `PresetTests.Preset_shows_its_panels_and_views_keeps_folios_and_leaves_the_document_alone` ; `EndToEndTests` |
+| Afficher / masquer le panneau Historique | `window.panel.history` | F-17 | fait | `PresetTests.Preset_shows_its_panels_and_views_keeps_folios_and_leaves_the_document_alone` ; `EndToEndTests` |
+| Afficher / masquer le panneau Calques | `window.panel.layers` | F-17 | fait | `PresetTests.Preset_shows_its_panels_and_views_keeps_folios_and_leaves_the_document_alone` ; `EndToEndTests` |
+| Afficher / masquer le panneau Diagnostic | `window.panel.results` | F-17 | fait | `PresetTests.Preset_shows_its_panels_and_views_keeps_folios_and_leaves_the_document_alone` ; `EndToEndTests` |
+| Afficher / masquer le panneau Inspecteur | `window.panel.properties` | F-17 | fait | `PresetTests.Preset_shows_its_panels_and_views_keeps_folios_and_leaves_the_document_alone` ; `EndToEndTests` |
+| Afficher / masquer le panneau Bibliothèque | `window.panel.library` | F-17 | fait | `PresetTests.Preset_shows_its_panels_and_views_keeps_folios_and_leaves_the_document_alone` ; `EndToEndTests` |
+| Afficher / masquer le panneau Aperçu | `window.panel.preview` | F-17 | fait | `PresetTests.Preset_shows_its_panels_and_views_keeps_folios_and_leaves_the_document_alone` ; `EndToEndTests` |
 
 ## Aide
 

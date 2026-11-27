@@ -196,6 +196,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
             using (var dst = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = tmp, Pooling = false }.ToString()))
             {
                 dst.Open();
+                SqliteFile.ApplyDurability(dst);
                 src.BackupDatabase(dst);
             }
             File.Move(tmp, full + ".bak", overwrite: true);

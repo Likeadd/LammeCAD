@@ -4,4 +4,20 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.window.workspace.preset" xml:space="preserve"><value>Work layout…</value></data>
+  <data name="cmd.window.panel.explorer" xml:space="preserve"><value>Explorer panel</value></data>
+  <data name="cmd.window.panel.history" xml:space="preserve"><value>History panel</value></data>
+  <data name="cmd.window.panel.layers" xml:space="preserve"><value>Layers panel</value></data>
+  <data name="cmd.window.panel.results" xml:space="preserve"><value>Diagnostics panel</value></data>
+  <data name="cmd.window.panel.properties" xml:space="preserve"><value>Inspector panel</value></data>
+  <data name="cmd.window.panel.library" xml:space="preserve"><value>Library panel</value></data>
+  <data name="cmd.window.panel.preview" xml:space="preserve"><value>Preview panel</value></data>
+  <data name="layouts.preset.schematic" xml:space="preserve"><value>Schematic editing</value></data>
+  <data name="layouts.preset.layout" xml:space="preserve"><value>Enclosure layout</value></data>
+  <data name="layouts.preset.verification" xml:space="preserve"><value>Verification</value></data>
+  <data name="layouts.preset.wiring" xml:space="preserve"><value>Wiring</value></data>
+  <data name="layouts.preset.pick" xml:space="preserve"><value>Work layout</value></data>
+  <data name="layouts.preset.applied" xml:space="preserve"><value>Layout applied: {0}</value></data>
+  <data name="layouts.preset.unknown" xml:space="preserve"><value>Unknown layout: {0}</value></data>
+  <data name="layouts.name.preset" xml:space="preserve"><value>This name is reserved for a built-in layout.</value></data>
 </root>

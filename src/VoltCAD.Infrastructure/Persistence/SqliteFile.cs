@@ -26,6 +26,17 @@ internal static class SqliteFile
 {
     public const long MaxFileBytes = 2L * 1024 * 1024 * 1024;
 
+    /// <summary>
+    /// Tests seulement (<c>InternalsVisibleTo</c>) : pas de synchronisation disque pour les connexions du flux asynchrone courant, quand un test
+    /// vérifie un contenu et non la durabilité (des milliers d'écritures). Jamais posé en production.
+    /// </summary>
+    internal static readonly AsyncLocal<bool> SkipDiskSync = new();
+
+    internal static void ApplyDurability(SqliteConnection c)
+    {
+        if (SkipDiskSync.Value) Exec(c, "PRAGMA synchronous=OFF");
+    }
+
     public static SqliteConnection Connect(string path, SqliteOpenMode mode)
     {
         var cs = new SqliteConnectionStringBuilder { DataSource = path, Mode = mode, Pooling = false }.ToString();
@@ -33,6 +44,7 @@ internal static class SqliteFile
         c.Open();
         // Fichier non fiable : les vues/déclencheurs du fichier ne peuvent appeler que des fonctions sans effet de bord.
         Exec(c, "PRAGMA trusted_schema=OFF");
+        ApplyDurability(c);
         return c;
     }
 

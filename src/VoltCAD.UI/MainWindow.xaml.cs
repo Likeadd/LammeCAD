@@ -12,6 +12,7 @@ using System.Windows.Threading;
 using AvalonDock.Layout;
 using AvalonDock.Layout.Serialization;
 using VoltCAD.UI.ViewModels;
+using VoltCAD.UI.Workspaces;
 
 namespace VoltCAD.UI;
 
@@ -110,10 +111,14 @@ public partial class MainWindow : Window
         vm.MenusChanged += BuildMenus;
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;
-        vm.LayersPanelToggleRequested += () => LayersPane.IsVisible = !LayersPane.IsVisible;
-        vm.ResultsTabRequested += i => Diagnostics.ResultsTabs.SelectedIndex = i;
-        vm.ShowLibraryRequested += () => { LibraryPane.IsActive = true; Library.LibSearch.Focus(); };
-        vm.ActivateRequested += f => Dispatcher.BeginInvoke(() => Dock.ActiveContent = f);
+        // les panneaux sont retrouvés par ContentId : après le chargement d'une disposition, les éléments nommés du XAML ne sont plus dans l'arbre
+        vm.LayersPanelToggleRequested += () => TogglePanel("layers");
+        vm.TogglePanel = TogglePanel;
+        vm.PresetApplied += ShowPresetViews;
+        vm.ResultsTabRequested += i => { ShowPanel("results"); Diagnostics.ResultsTabs.SelectedIndex = i; };
+        vm.ShowLibraryRequested += () => { ShowPanel("library"); if (Panel("library") is { } library) library.IsActive = true; Library.LibSearch.Focus(); };
+        // une demande dépassée est ignorée : sinon deux changements rapprochés (Ctrl+PageDown répété) s'échangent sans fin folio actif et onglet actif
+        vm.ActivateRequested += f => Dispatcher.BeginInvoke(() => { if (ReferenceEquals(vm.ActiveFolio, f)) Dock.ActiveContent = f; });
         BuildMenus();
         ApplyTheme();
         // Démarrage différé : la fenêtre s'affiche d'abord, la bibliothèque se charge en arrière-plan.
@@ -134,10 +139,59 @@ public partial class MainWindow : Window
     /// <summary>Contenu des panneaux ancrés par <c>ContentId</c>, mémorisé à la construction : un espace qui omet un panneau ne le fait pas disparaître définitivement.</summary>
     private readonly Dictionary<string, object> _panelContents = new();
 
+    /// <summary>Titres des panneaux dans la langue courante (ceux d'une disposition enregistrée peuvent venir d'une autre langue ou être absents).</summary>
+    private readonly Dictionary<string, string> _panelTitles = new();
+
     private void RememberPanels()
     {
         foreach (var a in Dock.Layout.Descendents().OfType<LayoutAnchorable>())
-            if (!string.IsNullOrEmpty(a.ContentId) && a.Content != null) _panelContents[a.ContentId] = a.Content;
+        {
+            if (string.IsNullOrEmpty(a.ContentId) || a.Content == null) continue;
+            _panelContents[a.ContentId] = a.Content;
+            _panelTitles.TryAdd(a.ContentId, a.Title);
+        }
+    }
+
+    // ---------- panneaux (spec 18 § 9) ----------
+
+    private LayoutAnchorable? Panel(string id) => Dock.Layout.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(a => a.ContentId == id);
+
+    /// <summary>Panneau montré : présent, ni masqué ni replié sur un bord.</summary>
+    internal bool IsPanelShown(string id) => Panel(id) is { IsHidden: false, IsAutoHidden: false };
+
+    internal void TogglePanel(string id)
+    {
+        if (IsPanelShown(id)) Panel(id)!.Hide();
+        else ShowPanel(id);
+    }
+
+    /// <summary>Montre un panneau : masqué, replié sur un bord ou absent de la disposition chargée.</summary>
+    internal void ShowPanel(string id)
+    {
+        RememberPanels();
+        if (!_panelContents.TryGetValue(id, out var content)) return;
+        var panel = Panel(id);
+        if (panel is { IsAutoHidden: true }) panel.ToggleAutoHide();
+        else if (panel is { IsHidden: true })
+        {
+            panel.Show();
+            if (panel.IsHidden) { Dock.Layout.Hidden.Remove(panel); Insert(panel); }   // aucun emplacement mémorisé
+        }
+        else if (panel == null) Insert(panel = new LayoutAnchorable { ContentId = id, Title = _panelTitles.GetValueOrDefault(id, id), Content = content, CanClose = false, CanHide = true });
+        panel.IsSelected = true;
+
+        void Insert(LayoutAnchorable a) => a.AddToLayout(Dock, id switch
+        {
+            "results" => AnchorableShowStrategy.Bottom,
+            "explorer" or "history" or "layers" => AnchorableShowStrategy.Left,
+            _ => AnchorableShowStrategy.Right,
+        });
+    }
+
+    private void ShowPresetViews(LayoutPreset preset)
+    {
+        if (preset.ExplorerView is { } view) Explorer.ExplorerTabs.SelectedIndex = (int)view;
+        if (preset.DiagnosticsTab is { } tab) Diagnostics.ResultsTabs.SelectedIndex = tab;
     }
 
     /// <summary>Disposition courante sérialisée par AvalonDock.</summary>
@@ -174,7 +228,13 @@ public partial class MainWindow : Window
         var serializer = new XmlLayoutSerializer(Dock);
         serializer.LayoutSerializationCallback += (_, e) =>
         {
-            if (e.Model is LayoutAnchorable a && !string.IsNullOrEmpty(a.ContentId) && known.TryGetValue(a.ContentId, out var content)) e.Content = content;
+            if (e.Model is LayoutAnchorable a && !string.IsNullOrEmpty(a.ContentId) && known.TryGetValue(a.ContentId, out var content))
+            {
+                e.Content = content;
+                a.Title = _panelTitles.GetValueOrDefault(a.ContentId, a.Title);
+                a.CanClose = false;
+                a.CanHide = true;   // une disposition antérieure les marquait non masquables
+            }
             else e.Cancel = true;   // document ou panneau inconnu : jamais restauré
         };
         using var sr = new StringReader(xml);
@@ -249,6 +309,8 @@ public partial class MainWindow : Window
         ReleaseFrame();
         _vm.ThemeChanged -= ApplyTheme;
         _vm.MenusChanged -= BuildMenus;
+        _vm.PresetApplied -= ShowPresetViews;
+        _vm.TogglePanel = null;
     }
 
     // ---------- événements ----------
