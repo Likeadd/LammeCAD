@@ -8,8 +8,8 @@
   <data name="chrome.space.symbols" xml:space="preserve"><value>Symboles</value></data>
   <data name="chrome.space.terminals" xml:space="preserve"><value>Bornes</value></data>
   <data name="chrome.space.cables" xml:space="preserve"><value>Câbles</value></data>
-  <data name="chrome.space.plcs" xml:space="preserve"><value>Automates</value></data>
-  <data name="chrome.space.layout" xml:space="preserve"><value>Implantation</value></data>
+  <data name="chrome.space.plcs" xml:space="preserve"><value>Autom.</value></data>
+  <data name="chrome.space.layout" xml:space="preserve"><value>Implant.</value></data>
   <data name="chrome.space.reports" xml:space="preserve"><value>Rapports</value></data>
   <data name="chrome.space.check" xml:space="preserve"><value>Contrôle</value></data>
   <data name="chrome.space.project.title" xml:space="preserve"><value>Projet</value></data>
@@ -59,4 +59,22 @@
   <data name="cmd.window.space.toggle" xml:space="preserve"><value>Espace de travail…</value></data>
   <data name="layouts.preset.epure" xml:space="preserve"><value>Épuré</value></data>
   <data name="layouts.preset.classic" xml:space="preserve"><value>Classique</value></data>
+  <data name="chrome.dock.name" xml:space="preserve"><value>Dock d'outils</value></data>
+  <data name="chrome.dock.add" xml:space="preserve"><value>Personnaliser le dock d'outils</value></data>
+  <data name="chrome.dock.moveleft" xml:space="preserve"><value>Déplacer à gauche</value></data>
+  <data name="chrome.dock.moveright" xml:space="preserve"><value>Déplacer à droite</value></data>
+  <data name="chrome.dock.remove" xml:space="preserve"><value>Retirer du dock</value></data>
+  <data name="chrome.dock.reset" xml:space="preserve"><value>Réinitialiser le dock</value></data>
+  <data name="chrome.card.name" xml:space="preserve"><value>Propriétés</value></data>
+  <data name="chrome.card.pin" xml:space="preserve"><value>Épingler la carte (reste ouverte sans sélection)</value></data>
+  <data name="chrome.card.all" xml:space="preserve"><value>Toutes les propriétés ({0}) ›</value></data>
+  <data name="chrome.interface.pick" xml:space="preserve"><value>Interface</value></data>
+  <data name="chrome.interface.menu" xml:space="preserve"><value>Interface</value></data>
+  <data name="cmd.view.interface.set" xml:space="preserve"><value>Interface…</value></data>
+  <data name="cmd.view.dock.toggle" xml:space="preserve"><value>Dock d'outils</value></data>
+  <data name="cmd.view.card.toggle" xml:space="preserve"><value>Carte de propriétés</value></data>
+  <data name="cmd.view.minibar.toggle" xml:space="preserve"><value>Mini-barre contextuelle</value></data>
+  <data name="cmd.view.statusbar.toggle" xml:space="preserve"><value>Barre d'état</value></data>
+  <data name="cmd.view.rail.labels.toggle" xml:space="preserve"><value>Libellés du rail</value></data>
+  <data name="cmd.view.dock.reset" xml:space="preserve"><value>Réinitialiser le dock d'outils</value></data>
 </root>

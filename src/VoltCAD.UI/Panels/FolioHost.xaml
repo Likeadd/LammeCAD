@@ -32,7 +32,15 @@
     <Grid>
         <local:FolioCanvas x:Name="Canvas" />
         <panels:ContextToolbar x:Name="Toolbar" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="28,28,8,0" />
-        <StackPanel x:Name="StatusOverlay" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="14,0,0,10"
+        <panels:PropertyCard x:Name="Card" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0" />
+        <!-- bas du canevas : surimpression à gauche, dock d'outils au centre de la place restante (jamais l'un sur l'autre) -->
+        <Grid x:Name="BottomRow" VerticalAlignment="Bottom" Margin="14,0,14,12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <panels:ToolDock x:Name="ToolDock" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Visibility="Collapsed" />
+        <StackPanel x:Name="StatusOverlay" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,4"
                     Visibility="{Binding Owner.Chrome.IsEpure, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
                     TextElement.Foreground="{DynamicResource Volt.TextMuted}" TextElement.FontSize="{DynamicResource Volt.FontSecondary}"
                     AutomationProperties.Name="{local:T chrome.overlay.name}">
@@ -45,5 +53,6 @@
                 <TextBlock Text="{Binding Owner.StatusBarState.SnapText, Mode=OneWay}" />
             </Button>
         </StackPanel>
+        </Grid>
     </Grid>
 </UserControl>

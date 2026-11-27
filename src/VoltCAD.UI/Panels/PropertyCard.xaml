@@ -1,0 +1,29 @@
+<UserControl x:Class="VoltCAD.UI.Panels.PropertyCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VoltCAD.UI"
+             Width="284" FontFamily="{DynamicResource Volt.FontFamily}" FontSize="{DynamicResource Volt.FontSize}" Foreground="{DynamicResource Volt.Text}"
+             Focusable="False" AutomationProperties.Name="{local:T chrome.card.name}">
+    <!-- Carte de propriétés flottante (spec 19 § 6) : en-tête (repère + type), champs essentiels de l'inspecteur existant, lien vers l'inspecteur complet. -->
+    <Border CornerRadius="12" Background="{DynamicResource Volt.Surface}" Padding="12,10,12,10" Focusable="False">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.28" Color="Black" />
+        </Border.Effect>
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="CardHeader" FontWeight="SemiBold" FontSize="{DynamicResource Volt.FontTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <ToggleButton x:Name="PinButton" Grid.Column="1" Width="26" Height="26" Focusable="False" Style="{DynamicResource {x:Static ToolBar.ToggleButtonStyleKey}}"
+                              ToolTip="{local:T chrome.card.pin}" AutomationProperties.Name="{local:T chrome.card.pin}">
+                    <Path Data="{DynamicResource Icon.card.pin}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" StrokeThickness="1.3" Width="14" Height="14" />
+                </ToggleButton>
+            </Grid>
+            <ItemsControl x:Name="Fields" Margin="0,8,0,4" Focusable="False" />
+            <Button x:Name="AllProperties" Focusable="False" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"
+                    Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Foreground="{DynamicResource Volt.Highlight}" />
+        </StackPanel>
+    </Border>
+</UserControl>

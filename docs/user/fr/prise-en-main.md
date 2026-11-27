@@ -33,3 +33,13 @@ Les commandes sont regroupées par menus, dont « Rapports », « Catalogue d'ar
 - **Disposition de travail** (`window.workspace.preset`, menu Fenêtre) : « Édition schématique », « Implantation armoire » (ouvre la fenêtre d'implantation), « Vérification » et « Câblage ». Les folios ouverts et le projet ne changent pas.
 - **Dispositions personnelles** : `window.workspace.save`, `window.workspace.load`, `window.workspace.delete` ; `window.workspace.reset` rétablit la disposition par défaut. Les noms `schematic`, `layout`, `verification` et `wiring` sont réservés.
 - **Afficher ou masquer un panneau** : `window.panel.explorer`, `window.panel.history`, `window.panel.layers`, `window.panel.results`, `window.panel.properties`, `window.panel.library`, `window.panel.preview` (menu Fenêtre).
+
+## Interface épurée (rail et dock)
+
+Au premier lancement, VoltCAD s'ouvre en interface **épurée** ; vos dispositions enregistrées ne sont pas modifiées. Le choix se fait dans Affichage › Interface (`view.interface.set`) : « Épuré » ou « Classique » (panneaux ancrés, deux rangées de domaines, barre d'état). Les dispositions « Édition schématique », « Implantation armoire », « Vérification » et « Câblage » reposent sur des panneaux ancrés et passent en habillage classique.
+
+- **Barre supérieure** : projet et folio actifs (un clic renomme le folio, `folio.rename`), pastille d'enregistrement (verte : enregistré ; orange : modifié), recherche `tools.search` (Ctrl+K), annuler / rétablir, apparence, menu « ≡ » qui contient tous les menus.
+- **Rail** (`window.space.toggle`) : Projet, Symboles, Bornes, Câbles, Automates, Implantation, Rapports, Contrôle. Un clic ouvre le panneau volant de l'espace, un second clic ou Échap le ferme. Les tuiles lancent des commandes existantes du registre.
+- **Dock d'outils** : sélection, symbole, fil, câble, texte, repérage ; l'outil actif est surligné. Le bouton « + » ajoute ou retire toute commande du registre qui a une icône, un clic droit sur un bouton le déplace ou le retire ; `view.dock.reset` rétablit les outils par défaut.
+- **Mini-barre contextuelle** près de la sélection, **carte de propriétés** en haut à droite (« Toutes les propriétés » ouvre l'inspecteur complet), **position, zoom et grille** en bas à gauche.
+- **Options** (menu Affichage › Interface) : `view.dock.toggle`, `view.card.toggle`, `view.minibar.toggle`, `view.statusbar.toggle`, `view.rail.labels.toggle`. Tout reste accessible par Ctrl+K et par le menu « ≡ ».

@@ -54,6 +54,21 @@ public sealed class UiSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? RailSpace { get; set; }
 
+    /// <summary>Commandes du dock d'outils flottant, dans l'ordre ; nul = outils par défaut. Les identifiants inconnus sont ignorés à la lecture.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? DockTools { get; set; }
+
+    /// <summary>Éléments flottants de l'interface épurée (nuls = valeurs par défaut : tout affiché sauf la barre d'état classique, masquée en épuré).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowDock { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowCard { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowMiniBar { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowStatusBar { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowRailLabels { get; set; }
+
+    /// <summary>Carte de propriétés épinglée : elle reste ouverte sans sélection.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? CardPinned { get; set; }
+
     // ---------- apparence (P16/L6-a) ----------
 
     private AppearanceSettings? _appearance;

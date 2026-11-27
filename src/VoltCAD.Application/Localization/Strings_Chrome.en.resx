@@ -59,4 +59,22 @@
   <data name="cmd.window.space.toggle" xml:space="preserve"><value>Workspace…</value></data>
   <data name="layouts.preset.epure" xml:space="preserve"><value>Clean</value></data>
   <data name="layouts.preset.classic" xml:space="preserve"><value>Classic</value></data>
+  <data name="chrome.dock.name" xml:space="preserve"><value>Tool dock</value></data>
+  <data name="chrome.dock.add" xml:space="preserve"><value>Customize the tool dock</value></data>
+  <data name="chrome.dock.moveleft" xml:space="preserve"><value>Move left</value></data>
+  <data name="chrome.dock.moveright" xml:space="preserve"><value>Move right</value></data>
+  <data name="chrome.dock.remove" xml:space="preserve"><value>Remove from dock</value></data>
+  <data name="chrome.dock.reset" xml:space="preserve"><value>Reset the dock</value></data>
+  <data name="chrome.card.name" xml:space="preserve"><value>Properties</value></data>
+  <data name="chrome.card.pin" xml:space="preserve"><value>Pin the card (stays open without a selection)</value></data>
+  <data name="chrome.card.all" xml:space="preserve"><value>All properties ({0}) ›</value></data>
+  <data name="chrome.interface.pick" xml:space="preserve"><value>Interface</value></data>
+  <data name="chrome.interface.menu" xml:space="preserve"><value>Interface</value></data>
+  <data name="cmd.view.interface.set" xml:space="preserve"><value>Interface…</value></data>
+  <data name="cmd.view.dock.toggle" xml:space="preserve"><value>Tool dock</value></data>
+  <data name="cmd.view.card.toggle" xml:space="preserve"><value>Properties card</value></data>
+  <data name="cmd.view.minibar.toggle" xml:space="preserve"><value>Contextual mini-bar</value></data>
+  <data name="cmd.view.statusbar.toggle" xml:space="preserve"><value>Status bar</value></data>
+  <data name="cmd.view.rail.labels.toggle" xml:space="preserve"><value>Rail labels</value></data>
+  <data name="cmd.view.dock.reset" xml:space="preserve"><value>Reset the tool dock</value></data>
 </root>

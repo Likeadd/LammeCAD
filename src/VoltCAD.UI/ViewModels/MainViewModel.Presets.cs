@@ -25,6 +25,32 @@ public sealed partial class MainViewModel
         Panel("library", "Panneau Bibliothèque");
         Panel("preview", "Panneau Aperçu");
         Reg("window.space.toggle", "Espace de travail…", W, "F-20", null, p => ToggleSpace(p as string));
+        // Affichage › Interface (spec 19) : habillage et éléments flottants
+        const string V = "Affichage";
+        Reg("view.interface.set", "Interface…", V, "F-20", null, p => SetInterface(p as string), sep: true);
+        Reg("view.dock.toggle", "Dock d'outils", V, "F-20", null, _ => Chrome.ShowDock = !Chrome.ShowDock);
+        Reg("view.card.toggle", "Carte de propriétés", V, "F-20", null, _ => Chrome.ShowCard = !Chrome.ShowCard);
+        Reg("view.minibar.toggle", "Mini-barre contextuelle", V, "F-20", null, _ => Chrome.ShowMiniBar = !Chrome.ShowMiniBar);
+        Reg("view.statusbar.toggle", "Barre d'état", V, "F-20", null, _ => Chrome.ShowStatusBar = !Chrome.ShowStatusBar);
+        Reg("view.rail.labels.toggle", "Libellés du rail", V, "F-20", null, _ => Chrome.ShowRailLabels = !Chrome.ShowRailLabels);
+        Reg("view.dock.reset", "Réinitialiser le dock d'outils", V, "F-20", null, _ => Chrome.ResetDockTools());
+    }
+
+    /// <summary>Affiche un panneau ancrable (le montre s'il est masqué, sans jamais le masquer) ; posé par la fenêtre principale.</summary>
+    public Action<string>? ShowPanel { get; set; }
+
+    /// <summary>Choisit l'habillage : « epure » ou « classic » (sans paramètre, laisse choisir dans la liste).</summary>
+    private void SetInterface(string? id)
+    {
+        if (id == null)
+        {
+            var ids = new[] { "epure", "classic" };
+            var titles = ids.Select(i => Text.Get("layouts.preset." + i)).ToList();
+            if (ChooseIndex(Text.Get("chrome.interface.pick"), Text.Get("chrome.interface.pick"), titles) is not { } i) return;
+            id = ids[i];
+        }
+        if (id is not ("epure" or "classic")) { Log(Text.Format("layouts.preset.unknown", id)); return; }
+        ApplyPreset(id);
     }
 
     /// <summary>Ouvre (ou referme, au re-clic) l'espace de travail du rail ; sans paramètre, laisse choisir dans la liste. Habillage classique : passe d'abord à « Épuré ».</summary>

@@ -122,6 +122,7 @@ public partial class MainWindow : Window
         // les panneaux sont retrouvés par ContentId : après le chargement d'une disposition, les éléments nommés du XAML ne sont plus dans l'arbre
         vm.LayersPanelToggleRequested += () => TogglePanel("layers");
         vm.TogglePanel = TogglePanel;
+        vm.ShowPanel = ShowPanel;
         vm.PresetApplied += ShowPresetViews;
         vm.ResultsTabRequested += ShowResults;
         vm.ShowLibraryRequested += () => { ShowLibrary(); };
@@ -213,7 +214,7 @@ public partial class MainWindow : Window
         bool epure = chrome.IsEpure;
         Rail.Visibility = epure ? Visibility.Visible : Visibility.Collapsed;
         Flyout.Visibility = chrome.IsFlyoutOpen ? Visibility.Visible : Visibility.Collapsed;
-        Status.Visibility = epure ? Visibility.Collapsed : Visibility.Visible;
+        Status.Visibility = epure && !chrome.ShowStatusBar ? Visibility.Collapsed : Visibility.Visible;   // épuré : informations en surimpression, barre à la demande
         DockFrame.Margin = epure ? new Thickness(0, 0, 8, 8) : new Thickness(0);
         ClipDockFrame();
         foreach (var pane in Descendants(Dock).OfType<AvalonDock.Controls.LayoutDocumentPaneControl>()) SetTabs(pane, !epure);
@@ -386,6 +387,7 @@ public partial class MainWindow : Window
         _vm.PresetApplied -= ShowPresetViews;
         _vm.Chrome.PropertyChanged -= OnChromeChanged;
         _vm.TogglePanel = null;
+        _vm.ShowPanel = null;
     }
 
     // ---------- événements ----------

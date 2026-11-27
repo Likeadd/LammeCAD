@@ -44,6 +44,7 @@ public partial class RailPanel : UserControl
     private void OnChromeChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ChromeViewModel.OpenSpaceId)) Sync();
+        else if (e.PropertyName == nameof(ChromeViewModel.ShowRailLabels)) ApplyLabels();
     }
 
     private void Build()
@@ -74,6 +75,14 @@ public partial class RailPanel : UserControl
             _buttons.Add(button);
             Buttons.Children.Add(button);
         }
+        ApplyLabels();
+    }
+
+    /// <summary>Libellés courts sous les icônes (option Affichage › Interface) : le nom reste dans l'infobulle et le nom d'automatisation.</summary>
+    private void ApplyLabels()
+    {
+        if (_vm == null) return;
+        for (int i = 0; i < _buttons.Count; i++) _buttons[i].Tag = _vm.Chrome.ShowRailLabels ? Text.Get(_vm.Chrome.Spaces[i].LabelKey) : "";
     }
 
     private void Sync()

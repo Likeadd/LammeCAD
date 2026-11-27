@@ -1,21 +1,188 @@
+using System.ComponentModel;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
+using VoltCAD.Application.Navigation;
+using VoltCAD.Domain.Geometry;
 using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI.Panels;
 
-/// <summary>Contenu d'un onglet de document : héberge le canevas du folio affiché et ses surimpressions.</summary>
+/// <summary>
+/// Contenu d'un onglet de document : le canevas du folio et ses surimpressions. En habillage classique, la barre contextuelle reste en haut à gauche ; en habillage
+/// épuré (spec 19) elle devient une mini-barre flottante au-dessus de la sélection (masquée sans sélection, pendant un glisser et pendant un zoom), accompagnée
+/// de la carte de propriétés, du dock d'outils et de la surimpression d'état. Aucune surimpression ne change la taille du canevas.
+/// </summary>
 public partial class FolioHost : UserControl
 {
+    /// <summary>Mouvement du pointeur, en pixels, à partir duquel un appui devient un glisser.</summary>
+    private const double DragThreshold = 4;
+
+    private FolioViewModel? _folio;
+    private bool _queued, _pressed, _dragging;
+    private Point _pressAt;
+    private (int Selected, double Zoom, double Ox, double Oy, double W, double H, int Revision, string Tool, bool Busy) _signature;
+
     public FolioHost()
     {
         InitializeComponent();
+        // gestionnaires « même si traité » : le canevas marque ses événements de souris comme traités
+        Canvas.AddHandler(MouseDownEvent, new MouseButtonEventHandler(OnCanvasDown), handledEventsToo: true);
+        Canvas.AddHandler(MouseMoveEvent, new MouseEventHandler(OnCanvasMove), handledEventsToo: true);
+        Canvas.AddHandler(MouseUpEvent, new MouseButtonEventHandler((_, _) => EndPress()), handledEventsToo: true);
+        Canvas.LostMouseCapture += (_, _) => EndPress();
+        Canvas.SizeChanged += (_, _) => Queue(force: true);
         // la surimpression « position » vit même quand la barre d'état est masquée : le pointeur est relu ici
         Canvas.MouseMove += (_, e) =>
         {
             if (DataContext is FolioViewModel f && f.Owner.Chrome.IsEpure)
                 f.Owner.StatusBarState.SetCursor(f, StatusPanel.WorldAt(f, e.GetPosition(Canvas), VisualTreeHelper.GetDpi(Canvas).PixelsPerDip));
         };
+        DataContextChanged += (_, e) => Bind(e.NewValue as FolioViewModel);
+        Loaded += (_, _) => Bind(DataContext as FolioViewModel);
+        Unloaded += (_, _) => Bind(null);
+    }
+
+    /// <summary>Rend le focus au canevas (fin de saisie dans la carte de propriétés).</summary>
+    internal void FocusCanvas() => Canvas.Focus();
+
+    /// <summary>Un glisser (appui puis déplacement) est en cours sur le canevas.</summary>
+    internal bool IsDragging => _dragging;
+
+    /// <summary>Barre contextuelle (classique : haut gauche ; épuré : mini-barre flottante).</summary>
+    internal ContextToolbar MiniBar => Toolbar;
+
+    internal PropertyCard PropertyCardView => Card;
+    internal ToolDock Dock => ToolDock;
+
+    private void Bind(FolioViewModel? folio)
+    {
+        if (ReferenceEquals(_folio, folio)) return;
+        if (_folio != null)
+        {
+            _folio.Redraw -= OnRedraw;
+            _folio.ToolChanged -= OnToolChanged;
+            _folio.Selection.Changed -= OnSelectionChanged;
+            _folio.Owner.Chrome.PropertyChanged -= OnChromeChanged;
+        }
+        _folio = folio;
+        if (_folio == null) return;
+        _folio.Redraw += OnRedraw;
+        _folio.ToolChanged += OnToolChanged;
+        _folio.Selection.Changed += OnSelectionChanged;
+        _folio.Owner.Chrome.PropertyChanged += OnChromeChanged;
+        UpdateFloating();
+    }
+
+    private void OnRedraw() => Queue(force: false);
+    private void OnToolChanged() => Queue(force: true);
+    private void OnSelectionChanged(object? sender, EventArgs e) => Queue(force: true);
+
+    private void OnChromeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ChromeViewModel.IsEpure) or nameof(ChromeViewModel.ShowDock) or nameof(ChromeViewModel.ShowMiniBar)) Queue(force: true);
+    }
+
+    // ---------- glisser ----------
+
+    private void OnCanvasDown(object sender, MouseButtonEventArgs e)
+    {
+        _pressed = true;
+        _dragging = false;
+        _pressAt = e.GetPosition(Canvas);
+    }
+
+    private void OnCanvasMove(object sender, MouseEventArgs e)
+    {
+        if (!_pressed || _dragging) return;
+        if (e.LeftButton != MouseButtonState.Pressed && e.MiddleButton != MouseButtonState.Pressed && e.RightButton != MouseButtonState.Pressed) { EndPress(); return; }
+        var p = e.GetPosition(Canvas);
+        if (Math.Abs(p.X - _pressAt.X) < DragThreshold && Math.Abs(p.Y - _pressAt.Y) < DragThreshold) return;
+        _dragging = true;
+        UpdateFloating();
+    }
+
+    private void EndPress()
+    {
+        bool was = _dragging;
+        _pressed = _dragging = false;
+        if (was) Queue(force: true);
+    }
+
+    // ---------- éléments flottants ----------
+
+    /// <summary>Une seule mise à jour par rafale de notifications ; sans changement de la sélection, de la caméra, du document ou de l'outil, rien n'est recalculé.</summary>
+    private void Queue(bool force)
+    {
+        if (force) _signature = default;
+        if (_queued) return;
+        _queued = true;
+        Dispatcher.BeginInvoke(() => { _queued = false; UpdateFloating(); }, DispatcherPriority.Render);
+    }
+
+    private void UpdateFloating()
+    {
+        if (_folio == null) return;
+        var chrome = _folio.Owner.Chrome;
+        ToolDock.Visibility = chrome.IsEpure && chrome.ShowDock ? Visibility.Visible : Visibility.Collapsed;
+        UpdateMiniBar(chrome);
+    }
+
+    private void UpdateMiniBar(ChromeViewModel chrome)
+    {
+        var folio = _folio!;
+        if (!chrome.IsEpure)
+        {
+            Toolbar.Visibility = Visibility.Visible;
+            Toolbar.Margin = new Thickness(28, 28, 8, 0);
+            _signature = default;
+            return;
+        }
+        bool busy = _dragging || folio.IsZoomPreview;
+        var cam = folio.Camera;
+        var sig = (folio.Selection.Count, cam.Zoom, cam.Origin.X, cam.Origin.Y, Canvas.ActualWidth, Canvas.ActualHeight, folio.Owner.Doc.Revision, folio.Tool.Id, busy);
+        if (sig.Equals(_signature)) return;
+        _signature = sig;
+
+        bool select = folio.Tool.Id == "select";
+        if (!chrome.ShowMiniBar || busy || (select && folio.Selection.Count == 0))
+        {
+            Toolbar.Visibility = Visibility.Collapsed;
+            return;
+        }
+        Toolbar.MaxWidth = Math.Max(120, Canvas.ActualWidth - 16);
+        Toolbar.Visibility = Visibility.Visible;
+        if (folio.Selection.Count == 0)
+        {
+            // outil de dessin sans sélection : ses options (accrochage…) restent atteignables à l'emplacement habituel
+            Toolbar.Margin = new Thickness(28, 28, 8, 0);
+            return;
+        }
+        if (SelectionOnScreen() is not { } sel) { Toolbar.Visibility = Visibility.Collapsed; return; }
+        Toolbar.Margin = new Thickness(0);   // DesiredSize inclut la marge : mesurer sans elle
+        Toolbar.Measure(new Size(Toolbar.MaxWidth, double.PositiveInfinity));
+        var (x, y) = FloatingPlacement.AboveSelection(sel.X, sel.Y, sel.Width, sel.Height, Toolbar.DesiredSize.Width, Toolbar.DesiredSize.Height,
+            Canvas.ActualWidth, Canvas.ActualHeight);
+        Toolbar.Margin = new Thickness(x, y, 0, 0);
+    }
+
+    /// <summary>Rectangle écran (pixels indépendants de l'appareil, repère du canevas) qui enveloppe la sélection ; nul si aucune entité n'a de boîte.</summary>
+    internal Rect? SelectionOnScreen()
+    {
+        var folio = _folio!;
+        Rect2? union = null;
+        foreach (var id in folio.Selection.Ids)
+        {
+            var b = folio.Owner.Index.BoundsOf(id);
+            if (b.IsEmpty) continue;
+            union = union is { } u ? Rect2.FromPoints(new Point2(Math.Min(u.X, b.X), Math.Min(u.Y, b.Y)), new Point2(Math.Max(u.Right, b.Right), Math.Max(u.Bottom, b.Bottom))) : b;
+        }
+        if (union is not { } r) return null;
+        double scale = VisualTreeHelper.GetDpi(Canvas).PixelsPerDip;
+        var (x1, y1) = folio.Camera.WorldToView(new Point2(r.X, r.Y));
+        var (x2, y2) = folio.Camera.WorldToView(new Point2(r.Right, r.Bottom));
+        return new Rect(new Point(Math.Min(x1, x2) / scale, Math.Min(y1, y2) / scale), new Point(Math.Max(x1, x2) / scale, Math.Max(y1, y2) / scale));
     }
 }

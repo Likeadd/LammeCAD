@@ -71,6 +71,13 @@ public static class MenuBuilder
             foreach (var id in vm.MenuOrder.Where(i => reg.Find(i)?.Menu == name))
             {
                 if (AppearanceSubmenuIds.Contains(id)) { if (id == "appearance.open") top.Items.Add(MakeAppearanceMenu(vm, icons)); continue; }
+                if (InterfaceSubmenuIds.Contains(id))
+                {
+                    if (id != "view.interface.set") continue;
+                    if (top.Items.Count > 0) top.Items.Add(new Separator());
+                    top.Items.Add(MakeInterfaceMenu(vm));
+                    continue;
+                }
                 if (vm.SeparatorBefore(id) && top.Items.Count > 0) top.Items.Add(new Separator());
                 top.Items.Add(MakeItem(vm, id, icons));
                 if (id == "file.open") top.Items.Add(MakeRecents(vm));
@@ -216,6 +223,51 @@ public static class MenuBuilder
         AutomationProperties.SetName(item, PlainName(title).Replace("…", ""));
         if (sc != null) AutomationProperties.SetAcceleratorKey(item, sc);
         return item;
+    }
+
+    private static readonly HashSet<string> InterfaceSubmenuIds = new()
+    {
+        "view.interface.set", "view.dock.toggle", "view.card.toggle", "view.minibar.toggle", "view.statusbar.toggle", "view.rail.labels.toggle", "view.dock.reset",
+    };
+
+    /// <summary>
+    /// Sous-menu « Interface » d'Affichage (spec 19) : habillage Épuré / Classique (<c>view.interface.set</c>), puis les éléments à afficher (dock, carte de propriétés,
+    /// mini-barre, barre d'état, libellés du rail) et la réinitialisation du dock. Les coches sont relues à chaque ouverture.
+    /// </summary>
+    internal static MenuItem MakeInterfaceMenu(MainViewModel vm)
+    {
+        var title = Text.Get("chrome.interface.menu");
+        var menu = new MenuItem { Header = title };
+        AutomationProperties.SetName(menu, title);
+        var sync = new List<Action>();
+        MenuItem Radio(string mode, Func<bool> on)
+        {
+            var name = Text.Get("layouts.preset." + mode);
+            var item = new MenuItem { Header = name, Command = vm.Cmd["view.interface.set"], CommandParameter = mode, IsCheckable = false };
+            AutomationProperties.SetName(item, name);
+            sync.Add(() => item.IsChecked = on());
+            return item;
+        }
+        menu.Items.Add(Radio("epure", () => vm.Chrome.IsEpure));
+        menu.Items.Add(Radio("classic", () => vm.Chrome.IsClassic));
+        menu.Items.Add(new Separator());
+        foreach (var (id, on) in new (string, Func<bool>)[]
+        {
+            ("view.dock.toggle", () => vm.Chrome.ShowDock), ("view.card.toggle", () => vm.Chrome.ShowCard), ("view.minibar.toggle", () => vm.Chrome.ShowMiniBar),
+            ("view.statusbar.toggle", () => vm.Chrome.ShowStatusBar), ("view.rail.labels.toggle", () => vm.Chrome.ShowRailLabels),
+        })
+        {
+            var item = new MenuItem { Header = vm.Registry.Title(id), Command = vm.Cmd[id], IsCheckable = false };
+            AutomationProperties.SetName(item, PlainName(vm.Registry.Title(id)));
+            sync.Add(() => item.IsChecked = on());
+            menu.Items.Add(item);
+        }
+        menu.Items.Add(new Separator());
+        menu.Items.Add(MakeItem(vm, "view.dock.reset", LoadIcons()));
+        void Refresh() { foreach (var s in sync) s(); }
+        menu.SubmenuOpened += (_, _) => Refresh();
+        Refresh();
+        return menu;
     }
 
     private static readonly HashSet<string> AppearanceSubmenuIds = new() { "appearance.open", "appearance.theme.apply", "appearance.reset" };
