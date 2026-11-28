@@ -170,7 +170,8 @@ public class ThemeTests
         using var bmp = new SKBitmap(640, 400);
         using (var canvas = new SKCanvas(bmp)) f.Render(canvas, 640, 400);
         using var data = SKImage.FromBitmap(bmp).Encode(SKEncodedImageFormat.Png, 100);
-        var dir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "references"));
+        // depuis la racine du dépôt : le dossier de sortie dépend de --artifacts-path
+        var dir = Path.Combine(VoltCAD.TestSupport.RealSymbols.Root(), "tests", "VoltCAD.UI.Tests", "references");
         var path = Path.Combine(dir, name);
         if (Environment.GetEnvironmentVariable("VOLTCAD_UPDATE_REFERENCES") == "1") { Directory.CreateDirectory(dir); File.WriteAllBytes(path, data.ToArray()); }
         File.Exists(path).Should().BeTrue("référence " + name);
