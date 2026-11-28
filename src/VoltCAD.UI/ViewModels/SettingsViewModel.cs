@@ -60,7 +60,7 @@ public sealed class SettingDef
                 return raw.Length <= 256 && !raw.Any(char.IsControl) ? raw : null;
             case SettingKind.Path:
                 if (raw.Length == 0) return "";
-                return raw.Length <= 260 && !raw.Any(char.IsControl) && raw.IndexOfAny(Path.GetInvalidPathChars()) < 0 && Path.IsPathRooted(raw) ? raw : null;
+                return raw.Length <= 260 && !raw.Any(char.IsControl) && raw.IndexOfAny(Path.GetInvalidPathChars()) < 0 && LocalPaths.IsLocalAbsolute(raw) ? raw : null;
             default:
                 return null;
         }
@@ -312,6 +312,10 @@ public sealed class SettingsViewModel : ObservableObject
         using (doc)
         {
             if (doc.RootElement.ValueKind != JsonValueKind.Object) return new SettingsImportResult(0, Array.Empty<string>(), Array.Empty<string>(), null, Text.Get("set.import.bad"));
+            // en-tête facultatif, mais s'il est présent : celui d'un export de paramètres VoltCAD, version 1
+            if ((doc.RootElement.TryGetProperty("format", out var format) && (format.ValueKind != JsonValueKind.String || format.GetString() != Format))
+                || (doc.RootElement.TryGetProperty("version", out var version) && (version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var v) || v != 1)))
+                return new SettingsImportResult(0, Array.Empty<string>(), Array.Empty<string>(), null, Text.Get("set.import.bad"));
             int applied = 0;
             var ignored = new List<string>(); var invalid = new List<string>();
             if (doc.RootElement.TryGetProperty("settings", out var settings) && settings.ValueKind == JsonValueKind.Object)

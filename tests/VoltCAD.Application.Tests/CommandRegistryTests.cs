@@ -22,8 +22,10 @@ public class CommandRegistryTests
         r.SetShortcut("draw.wire", "Ctrl+Shift+W");
         r.ShortcutOf("draw.wire").Should().Be("Ctrl+Shift+W");
         r.CommandFor("shift+ctrl+w").Should().Be("draw.wire");
-        r.ImportShortcutProfile("{\"edit.undo\":\"Alt+Z\"}");
-        r.ShortcutOf("edit.undo").Should().Be("Alt+Z");
+        r.ImportShortcutProfile("{\"draw.wire\":\"alt+z\"}");
+        r.ShortcutOf("draw.wire").Should().Be("Alt+Z");
+        r.ImportProfile("{\"edit.undo\":\"Alt+Y\"}").Protected.Should().Equal("edit.undo");
+        r.ShortcutOf("edit.undo").Should().Be("Ctrl+Z", "raccourci universel protégé");
     }
 
     [Fact]
@@ -125,11 +127,17 @@ public class CommandRegistryTests
         a.SetShortcut("draw.wire", null);
         var json = a.ExportShortcutProfile();
         var b = Make();
-        b.ImportShortcutProfile(json).Should().BeEmpty();
-        b.ShortcutOf("file.save").Should().Be("Ctrl+Alt+S");
+        var rb = b.ImportProfile(json);
+        rb.Unknown.Should().BeEmpty();
+        rb.Protected.Should().Equal(new[] { "file.save" }, "Ctrl+S est un raccourci universel protégé : un import ne le retire pas");
+        b.ShortcutOf("file.save").Should().Be("Ctrl+S");
         b.ShortcutOf("draw.wire").Should().BeNull();
         b.ShortcutOf("edit.undo").Should().Be("Ctrl+Z");
-        b.ExportShortcutProfile().Should().Be(json);
+        var d = Make();
+        d.SetShortcut("draw.wire", "Ctrl+Alt+W");
+        var wire = d.ExportShortcutProfile();
+        b.ImportShortcutProfile(wire).Should().BeEmpty();
+        b.ShortcutOf("draw.wire").Should().Be("Ctrl+Alt+W");
 
         var c = new CommandRegistry();
         c.Register(new CommandDef("file.save", "S", "F", "F"), _ => { });

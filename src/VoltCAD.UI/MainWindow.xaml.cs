@@ -437,8 +437,15 @@ public partial class MainWindow : Window
         var g = Gestures.From(e);
         if (g == null) return;
         // Échap dans le panneau volant : il se ferme (priorité sur l'outil et la sélection du folio, que HandleToolKey consommerait)
+        // Échap dans un champ de recherche non vide du panneau volant : le texte est effacé ; un second Échap ferme le panneau
         if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && _vm.Chrome.IsFlyoutOpen && IsWithin(e.OriginalSource as DependencyObject, Flyout)
-            && e.OriginalSource is not TextBox { Text.Length: > 0 })
+            && e.OriginalSource is TextBox { Text.Length: > 0, IsReadOnly: false } search)
+        {
+            search.Text = "";
+            e.Handled = true;
+            return;
+        }
+        if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && _vm.Chrome.IsFlyoutOpen && IsWithin(e.OriginalSource as DependencyObject, Flyout))
         {
             _vm.Chrome.Close();
             Descendants(Dock).OfType<Panels.FolioHost>().FirstOrDefault()?.FocusCanvas();

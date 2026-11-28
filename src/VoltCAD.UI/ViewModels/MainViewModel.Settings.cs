@@ -26,6 +26,23 @@ public static class PrefKeys
     };
 }
 
+/// <summary>Chemins admis pour un dossier choisi dans les paramètres (entrée non fiable à l'import).</summary>
+public static class LocalPaths
+{
+    /// <summary>
+    /// Vrai pour un chemin absolu sur un lecteur local (<c>C:\dossier</c>) : refuse les chemins réseau UNC (<c>\\hôte\partage</c>, <c>//hôte</c>), les
+    /// périphériques et chemins longs (<c>\\.\</c>, <c>\\?\</c>), les chemins relatifs au lecteur (<c>C:dossier</c>) ou à la racine (<c>\dossier</c>) et les flux
+    /// secondaires (<c>:</c> après le lecteur). Purement textuel : aucun accès disque ni réseau.
+    /// </summary>
+    public static bool IsLocalAbsolute(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || path.Length < 3) return false;
+        if (!char.IsAsciiLetter(path[0]) || path[1] != ':' || path[2] is not ('\\' or '/')) return false;
+        if (path.IndexOf(':', 2) >= 0) return false;
+        return Path.IsPathFullyQualified(path);
+    }
+}
+
 /// <summary>Application des paramètres utilisateur (P19/c) : options de rendu, outils de dessin, réglages par défaut des nouveaux projets, dossier par défaut.</summary>
 public sealed partial class MainViewModel
 {
@@ -100,7 +117,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Dossier existant (chemin absolu) ou nul : un dossier disparu n'empêche jamais d'ouvrir ou d'enregistrer.</summary>
     private static string? ValidDirectory(string? path) =>
-        !string.IsNullOrWhiteSpace(path) && Path.IsPathRooted(path) && Directory.Exists(path) ? path : null;
+        path != null && LocalPaths.IsLocalAbsolute(path) && Directory.Exists(path) ? path : null;   // jamais de sonde sur un chemin refusé (réseau, périphérique)
 
     internal void ApplyDefaultDirectory() => Ui.SetDefaultDirectory(ValidDirectory(UiPrefs.PrefText(PrefKeys.DefaultDir, "")));
 

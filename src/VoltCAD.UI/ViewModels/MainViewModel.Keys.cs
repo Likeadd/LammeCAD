@@ -26,11 +26,14 @@ public sealed partial class MainViewModel
     private string? _lastRepeatable;
     private bool _ortho;
 
-    /// <summary>Préfixes de commandes jamais répétées par « Répéter la dernière commande » (navigation, fichiers, réglages, suppression).</summary>
-    private static readonly string[] NotRepeatable =
-    {
-        "file.", "help.", "window.", "tools.", "env.", "appearance.", "settings.", "view.", "edit.undo", "edit.redo", "edit.repeat", "edit.delete", "edit.select", "draw.select",
-    };
+    /// <summary>
+    /// Liste blanche de « Répéter la dernière commande » (revue P19 I6) : outils de dessin et d'insertion, symboles récents, duplication — des commandes non
+    /// destructives et annulables. Jamais une suppression, le catalogue, le repérage global, un fichier ou un réglage.
+    /// </summary>
+    internal static bool IsRepeatable(string id) =>
+        (id.StartsWith("draw.", StringComparison.Ordinal) && id != "draw.select")
+        || id is "symbol.insert" or "symbol.last" or "edit.duplicate"
+        || id.StartsWith("symbol.recent.", StringComparison.Ordinal);
 
     /// <summary>Dernière commande répétable exécutée (nulle au démarrage).</summary>
     public string? LastRepeatableCommand => _lastRepeatable;
@@ -66,7 +69,7 @@ public sealed partial class MainViewModel
 
     private void NoteExecuted(string id)
     {
-        if (NotRepeatable.Any(p => id.StartsWith(p, StringComparison.Ordinal))) return;
+        if (!IsRepeatable(id)) return;
         _lastRepeatable = id;
     }
 

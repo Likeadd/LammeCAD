@@ -48,4 +48,21 @@ public class ArticleDatabaseSearchTests
         ArticleCopies.Next(cat, src).Reference.Should().Be("LC1D09BL-COPIE2");
         ArticleValidator.Error(ArticleCopies.Next(cat, new Article { Reference = new string('A', ArticleValidator.MaxReference) })).Should().BeNull("la référence est tronquée pour rester valide");
     }
+
+    /// <summary>Revue P19 M7 : la troncature ne coupe jamais une paire de substitution et ne laisse pas d'espace avant le suffixe.</summary>
+    [Fact]
+    public void Truncated_copy_reference_keeps_surrogate_pairs_whole_and_trims_spaces()
+    {
+        var cat = new InMemoryArticleCatalog();
+        var cut = ArticleValidator.MaxReference - ArticleCopies.Suffix.Length;   // index de coupe
+        var emoji = new Article { Reference = new string('A', cut - 1) + "\U0001F600" + "BB" };
+        ArticleValidator.Error(emoji).Should().BeNull();
+        var c1 = ArticleCopies.Next(cat, emoji);
+        ArticleValidator.Error(c1).Should().BeNull();
+        c1.Reference.Should().Be(new string('A', cut - 1) + ArticleCopies.Suffix);
+        var spaced = new Article { Reference = new string('A', cut - 1) + " BBBBB" };
+        var c2 = ArticleCopies.Next(cat, spaced);
+        ArticleValidator.Error(c2).Should().BeNull();
+        c2.Reference.Should().Be(new string('A', cut - 1) + ArticleCopies.Suffix);
+    }
 }

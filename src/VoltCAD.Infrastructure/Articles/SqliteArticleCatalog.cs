@@ -48,6 +48,30 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
     /// <summary>Version du schéma du fichier lu (1 si absente) ; égale à <see cref="CurrentSchema"/> après la première écriture.</summary>
     public int FileSchema { get; private set; } = CurrentSchema;
 
+    /// <summary>
+    /// Motif de la lecture seule (nul : écriture permise). Posé à l'ouverture si la méta « schema » est illisible, ou par une écriture qui découvre dans sa
+    /// transaction une méta illisible ou plus récente (autre instance, version future) : toute écriture suivante est refusée (<see cref="ProjectCorruptedException"/>).
+    /// </summary>
+    public string? ReadOnlyReason { get; private set; }
+
+    /// <summary>
+    /// Version du schéma d'une méta « schema » : absente = 1 (fichier historique) ; sinon un TEXTE de 1 à 9 chiffres décimaux ASCII, sans signe ni espace, ≥ 1.
+    /// Toute autre valeur (nombre décimal, signe, espace, BLOB, dépassement…) rend 0 et décrit le problème : elle n'est jamais prise pour un fichier historique.
+    /// </summary>
+    internal static int ParseSchema(object? raw, out string? problem)
+    {
+        problem = null;
+        if (raw == null || raw is DBNull) return 1;
+        if (raw is not string text) { problem = "valeur non textuelle"; return 0; }
+        if (text.Length is 0 or > 9 || !text.All(char.IsAsciiDigit)) { problem = $"« {(text.Length > 20 ? text[..20] + "…" : text)} »"; return 0; }
+        var v = int.Parse(text, NumberStyles.None, CultureInfo.InvariantCulture);
+        if (v < 1) { problem = $"« {text} »"; return 0; }
+        return v;
+    }
+
+    private static string Newer(string path, int schema) =>
+        $"{path} a été créé par une version plus récente de VoltCAD (schéma {schema}, pris en charge : {CurrentSchema})";
+
     public IReadOnlyList<CatalogVersion> Versions => _versions.AsReadOnly();
     public bool HistoryUsable => _historyError.Length == 0;
 
@@ -99,9 +123,10 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
                 || SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='format'") as string != FormatName)
                 throw new ProjectCorruptedException($"{path} n'est pas une base d'articles VoltCAD");
             var currency = SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='currency'") as string ?? "";
-            var schema = SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='schema'") is string sv && int.TryParse(sv, NumberStyles.None, CultureInfo.InvariantCulture, out var sn) ? sn : 1;
+            var schema = ParseSchema(SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='schema'"), out var schemaProblem);
             if (schema > CurrentSchema)
-                throw new ProjectCorruptedException($"{path} a été créé par une version plus récente de VoltCAD (schéma {schema}, pris en charge : {CurrentSchema})");
+                throw new ProjectCorruptedException(Newer(path, schema));
+            string? readOnly = schemaProblem == null ? null : $"{path} : version du schéma illisible ({schemaProblem}) ; base ouverte en lecture seule, aucune écriture";
             var list = new List<Article>();
             using (var cmd = c.CreateCommand())
             {
@@ -128,7 +153,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
             var errors = ArticleLibrary.Validate(currency, list);
             if (errors.Count > 0) throw new LibraryValidationException(errors);
             var (versions, historyError) = ReadHistory(c);
-            return new SqliteArticleCatalog(path, currency, list, clock, versions, historyError) { FileSchema = schema };
+            return new SqliteArticleCatalog(path, currency, list, clock, versions, historyError) { FileSchema = schema, ReadOnlyReason = readOnly };
         }
         catch (Exception ex) when (ProjectStore.IsCorruption(ex) && ex is not (LibraryValidationException or ProjectCorruptedException))
         {
@@ -147,8 +172,8 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         return _d.TryGetValue(stored.Key, out var current) ? current : stored;
     }
 
-    /// <summary>Vrai si le fichier est en lecture seule (attribut) ou absent.</summary>
-    public bool IsReadOnly => !File.Exists(Path) || new FileInfo(Path).IsReadOnly;
+    /// <summary>Vrai si le fichier est en lecture seule (attribut), absent, ou si une méta de schéma illisible ou plus récente interdit l'écriture (<see cref="ReadOnlyReason"/>).</summary>
+    public bool IsReadOnly => ReadOnlyReason != null || !File.Exists(Path) || new FileInfo(Path).IsReadOnly;
 
     /// <summary>Surcharge historique de <see cref="UpsertMany(IReadOnlyList{Article}, IReadOnlyList{Article?}, CatalogVersionInfo, string)"/> : version <see cref="CatalogChangeKind.ImportTable"/>.</summary>
     public void UpsertMany(IReadOnlyList<Article> articles, IReadOnlyList<Article?> before) =>
@@ -169,7 +194,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         foreach (var a in articles)
             if (ArticleValidator.Error(a) is { } e) throw new ArgumentException($"article invalide ({a?.Reference}) : {e}");
         if (articles.Select(a => a.Key).Distinct(StringComparer.Ordinal).Count() != articles.Count) throw new ArgumentException("référence en double", nameof(articles));
-        if (IsReadOnly) throw new InvalidOperationException("la base d'articles est en lecture seule");
+        if (IsReadOnly) throw new InvalidOperationException(ReadOnlyReason ?? "la base d'articles est en lecture seule");
         if (currency.Length > 0 && Currency.Length > 0 && currency != Currency)
             throw new LibraryValidationException([$"devise du fichier ({currency}) différente de celle de la base ({Currency})"]);
         if (articles.Count == 0) return;
@@ -188,7 +213,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         ArgumentNullException.ThrowIfNull(plan);
         if (plan.IsRefused) throw new InvalidOperationException(plan.Refusals[0]);
         if (!HistoryUsable) throw new InvalidOperationException("l'historique du catalogue est illisible : retour arrière impossible");
-        if (IsReadOnly) throw new InvalidOperationException("la base d'articles est en lecture seule");
+        if (IsReadOnly) throw new InvalidOperationException(ReadOnlyReason ?? "la base d'articles est en lecture seule");
         if (plan.Expected.Count != plan.Upserts.Count + plan.Deletes.Count) throw new ArgumentException("états attendus incohérents avec le plan", nameof(plan));
         if (plan.Upserts.Count + plan.Deletes.Count == 0) return;
         foreach (var a in plan.Upserts)
@@ -262,10 +287,17 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         var applied = new List<(string Key, Article? Before, Article? After)>();
         var observed = new List<(string Key, Article? Current)>();
         CatalogVersion? version = null;
-        using (var c = SqliteFile.Connect(Path, SqliteOpenMode.ReadWrite))
+        if (ReadOnlyReason != null) throw new ProjectCorruptedException(ReadOnlyReason);
+        int fileSchema = 0;
+        try
         {
+            using var c = SqliteFile.Connect(Path, SqliteOpenMode.ReadWrite);
             InTransaction(c, () =>
             {
+                // la méta est relue sous le verrou d'écriture : une autre instance ou une version future a pu monter le schéma depuis l'ouverture
+                fileSchema = ParseSchema(SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='schema'"), out var problem);
+                if (problem != null) throw new SchemaRefusal($"{Path} : version du schéma illisible ({problem}) ; base passée en lecture seule, rien n'a été écrit");
+                if (fileSchema > CurrentSchema) throw new SchemaRefusal(Newer(Path, fileSchema) + " ; base passée en lecture seule, rien n'a été écrit");
                 for (int i = 0; i < changes.Count; i++)
                 {
                     var (key, after) = changes[i];
@@ -276,7 +308,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
                 }
                 if (applied.Count == 0) return;
                 if (newCurrency != null) SetMeta(c, "currency", newCurrency);
-                if (FileSchema < CurrentSchema) SetMeta(c, "schema", CurrentSchema.ToString(CultureInfo.InvariantCulture));
+                if (fileSchema < CurrentSchema) SetMeta(c, "schema", CurrentSchema.ToString(CultureInfo.InvariantCulture));   // montée seulement, jamais de rétrogradation
                 EnsureHistoryTables(c);
                 int added = applied.Count(x => x.Before == null), removed = applied.Count(x => x.After == null);
                 int obsoleted = applied.Count(x => x.Before is { Obsolete: false } && x.After is { Obsolete: true });
@@ -297,19 +329,27 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
                 SqliteFile.Exec(c, "DELETE FROM catalog_history WHERE version NOT IN (SELECT id FROM catalog_versions)");
             });
         }
+        catch (SchemaRefusal ex)
+        {
+            ReadOnlyReason = ex.Message;
+            throw new ProjectCorruptedException(ex.Message);
+        }
         foreach (var (key, _, after) in applied)
             if (after != null) _d[key] = after; else _d.Remove(key);
         // le fichier fait foi : une clé déjà dans l'état voulu (autre instance) est recalée en mémoire
         foreach (var (key, current) in observed)
             if (current != null) _d[key] = current; else _d.Remove(key);
         if (newCurrency != null && applied.Count > 0) Currency = newCurrency;
-        if (applied.Count > 0) FileSchema = Math.Max(FileSchema, CurrentSchema);
+        if (applied.Count > 0) FileSchema = Math.Max(fileSchema, CurrentSchema);
         if (version != null)
         {
             _versions.Add(version);
             if (_versions.Count > CatalogRollback.MaxVersions) _versions.RemoveRange(0, _versions.Count - CatalogRollback.MaxVersions);
         }
     }
+
+    /// <summary>Refus d'écriture levé dans la transaction (annulée) quand la méta « schema » relue est illisible ou plus récente.</summary>
+    private sealed class SchemaRefusal(string message) : Exception(message);
 
     private static void InTransaction(SqliteConnection c, Action body)
     {

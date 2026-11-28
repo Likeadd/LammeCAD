@@ -29,6 +29,10 @@
   <data name="keys.replaced" xml:space="preserve"><value>« {0} » passe à « {1} » ; « {2} » n'a plus de raccourci.</value></data>
   <data name="keys.reset" xml:space="preserve"><value>Raccourci d'origine rétabli : {0}.</value></data>
   <data name="keys.resetall" xml:space="preserve"><value>Tous les raccourcis d'origine sont rétablis.</value></data>
+  <data name="keys.protected" xml:space="preserve"><value>« {0} » : le raccourci universel ({1}) d'une commande d'édition change. Confirmer ?</value></data>
+  <data name="keys.imported.refused" xml:space="preserve"><value>Refusé(s) : {0}.</value></data>
+  <data name="keys.imported.conflicts" xml:space="preserve"><value>En conflit : {0}.</value></data>
+  <data name="tag.auto.confirm" xml:space="preserve"><value>« Repérer tout le projet » va modifier {0} repère(s) existant(s). Continuer ?</value></data>
   <data name="keys.imported" xml:space="preserve"><value>Import : {0} appliqué(s), {1} ignoré(s), {2} en conflit.</value></data>
   <data name="keys.import.bad" xml:space="preserve"><value>Profil de raccourcis illisible : rien n'a été changé.</value></data>
   <data name="keys.search" xml:space="preserve"><value>Rechercher une commande ou un raccourci</value></data>

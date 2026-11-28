@@ -63,6 +63,29 @@ public static class ShortcutRules
         return key.Length == 1 || key == "Space" || key.StartsWith("Oem", StringComparison.Ordinal) || key.StartsWith("Num", StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Raccourcis universels protégés et leur commande d'origine (revue P19 I4) : un import ne peut ni les donner à une autre commande ni les retirer à la leur ;
+    /// l'éditeur ne le fait qu'après confirmation explicite.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> Protected = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["Ctrl+C"] = "edit.copy", ["Ctrl+V"] = "edit.paste", ["Ctrl+X"] = "edit.cut", ["Ctrl+Z"] = "edit.undo", ["Ctrl+Y"] = "edit.redo",
+        ["Ctrl+S"] = "file.save", ["Ctrl+A"] = "edit.select.all", ["Escape"] = "draw.select", ["Alt+F4"] = "file.exit",
+    };
+
+    /// <summary>
+    /// Vrai si donner <paramref name="canonical"/> (nul ou vide : retrait) à <paramref name="commandId"/> touche un raccourci protégé : il appartient à une autre
+    /// commande, ou la commande perdrait le raccourci protégé qu'elle porte actuellement (<paramref name="current"/>, forme canonique ou nul).
+    /// </summary>
+    public static bool TouchesProtected(string commandId, string? canonical, string? current)
+    {
+        if (!string.IsNullOrEmpty(canonical) && Protected.TryGetValue(canonical, out var owner) && owner != commandId) return true;
+        return current != null && current != canonical && Protected.TryGetValue(current, out var mine) && mine == commandId;
+    }
+
+    /// <summary>Touches d'outil (rotation, miroir pendant la pose) et la commande qui les porte par défaut : affecter la touche ailleurs est un conflit avec cette commande.</summary>
+    public static readonly IReadOnlyDictionary<string, string> ToolKeys = new Dictionary<string, string>(StringComparer.Ordinal) { ["R"] = "edit.rotate", ["M"] = "edit.mirror" };
+
     /// <summary>Motif d'un refus de touche réservée, ou nul : Alt+F4 (système) ; Échap (annule l'outil, réservé à l'outil de sélection).</summary>
     public static string? ReservedReason(string canonical, string commandId) => canonical switch
     {

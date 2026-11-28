@@ -191,6 +191,7 @@ public sealed partial class MainViewModel
         SaveSettings();
         ArticleCatalogChanged();
         Log(Text.Format("mvm-reports.032", catalog.Path, catalog.Count) + (IsDemoCatalog ? " " + ReportTexts.DemoNotice : ""));
+        if (catalog.ReadOnlyReason is { } why) Report(why);   // méta de schéma illisible : consultation seule, refus explicite
     }
 
     /// <summary>À appeler après toute modification du catalogue : l'explorateur et les panneaux sont reconstruits.</summary>
@@ -224,7 +225,16 @@ public sealed partial class MainViewModel
         if (File.Exists(vlib)) { SetArticleCatalog(SqliteArticleCatalog.Open(vlib)); return; }
         if (!Directory.Exists(ArticleStartDirectory)) throw new InvalidOperationException(Text.Format("p19.db.starter.missing", ArticleStartDirectory));
         Directory.CreateDirectory(ArticleDataDirectory);
-        SetArticleCatalog(ArticleLibrary.BuildFromFolder(ArticleStartDirectory, vlib));
+        // construite à côté puis déplacée sans écrasement : deux premiers lancements simultanés n'écrasent jamais la base de l'autre
+        var building = vlib + "." + Guid.NewGuid().ToString("N") + ".building";
+        try
+        {
+            ArticleLibrary.BuildFromFolder(ArticleStartDirectory, building);
+            try { File.Move(building, vlib, overwrite: false); }
+            catch (IOException) when (File.Exists(vlib)) { /* l'autre instance l'a construite la première : sa base est gardée */ }
+        }
+        finally { if (File.Exists(building)) File.Delete(building); }
+        SetArticleCatalog(SqliteArticleCatalog.Open(vlib));
         Log(Text.Format("p19.db.starter.built", ArticleCatalog!.Count));
     }
 

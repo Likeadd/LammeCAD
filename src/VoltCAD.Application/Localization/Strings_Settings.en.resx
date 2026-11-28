@@ -29,6 +29,10 @@
   <data name="keys.replaced" xml:space="preserve"><value>"{0}" now belongs to "{1}"; "{2}" has no shortcut any more.</value></data>
   <data name="keys.reset" xml:space="preserve"><value>Default shortcut restored: {0}.</value></data>
   <data name="keys.resetall" xml:space="preserve"><value>All default shortcuts are restored.</value></data>
+  <data name="keys.protected" xml:space="preserve"><value>"{0}": a universal editing shortcut ({1}) changes. Confirm?</value></data>
+  <data name="keys.imported.refused" xml:space="preserve"><value>Refused: {0}.</value></data>
+  <data name="keys.imported.conflicts" xml:space="preserve"><value>In conflict: {0}.</value></data>
+  <data name="tag.auto.confirm" xml:space="preserve"><value>"Tag the whole project" will change {0} existing tag(s). Continue?</value></data>
   <data name="keys.imported" xml:space="preserve"><value>Import: {0} applied, {1} ignored, {2} in conflict.</value></data>
   <data name="keys.import.bad" xml:space="preserve"><value>Unreadable shortcut profile: nothing was changed.</value></data>
   <data name="keys.search" xml:space="preserve"><value>Search for a command or a shortcut</value></data>

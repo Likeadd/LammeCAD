@@ -22,8 +22,11 @@ public sealed class ShortcutRow : ObservableObject
     public string Display => _shortcut.Length == 0 ? Text.Get("keys.none") : _shortcut;
 }
 
-/// <summary>Conflit en attente de décision : le raccourci demandé appartient déjà à une autre commande.</summary>
-public sealed record PendingConflict(string CommandId, string Shortcut, string OtherId);
+/// <summary>
+/// Décision en attente : le raccourci demandé appartient déjà à une autre commande (<paramref name="OtherId"/>), ou le changement touche un raccourci universel
+/// protégé (<paramref name="Protected"/> : Ctrl+C, Ctrl+V…, confirmation explicite). <paramref name="Shortcut"/> vide = retrait.
+/// </summary>
+public sealed record PendingConflict(string CommandId, string Shortcut, string? OtherId, bool Protected = false);
 
 /// <summary>
 /// Éditeur de raccourcis (P19/c) : liste recherchable de toutes les commandes, capture d'une touche, détection de conflit (remplacer ou annuler), rétablissement d'un
@@ -95,6 +98,10 @@ public sealed class ShortcutEditorViewModel : ObservableObject
                 Pending = new PendingConflict(id, check.Canonical!, check.Conflict!);
                 Status = Text.Format("keys.conflict", check.Canonical, TitleOf(check.Conflict!));
                 return false;
+            case ShortcutCheckStatus.Protected:
+                Pending = new PendingConflict(id, check.Canonical ?? "", check.Conflict, Protected: true);
+                Status = Text.Format("keys.protected", TitleOf(id), check.Canonical ?? Text.Get("keys.none"));
+                return false;
             case ShortcutCheckStatus.Reserved:
                 Status = Text.Format("keys.reserved", check.Canonical);
                 return false;
@@ -112,10 +119,11 @@ public sealed class ShortcutEditorViewModel : ObservableObject
     {
         if (_pending is not { } p) return false;
         Pending = null;
-        var check = _registry.Assign(p.CommandId, p.Shortcut, replaceConflict: true);
+        var check = _registry.Assign(p.CommandId, p.Shortcut.Length == 0 ? null : p.Shortcut, replaceConflict: true, confirmProtected: p.Protected);
         Refresh();
         if (check.Status != ShortcutCheckStatus.Ok) { Status = Text.Get("keys.invalid"); return false; }
-        Status = Text.Format("keys.replaced", p.Shortcut, TitleOf(p.CommandId), TitleOf(p.OtherId));
+        Status = p.OtherId != null ? Text.Format("keys.replaced", p.Shortcut, TitleOf(p.CommandId), TitleOf(p.OtherId))
+            : p.Shortcut.Length == 0 ? Text.Format("keys.cleared", TitleOf(p.CommandId)) : Text.Format("keys.assigned", TitleOf(p.CommandId), p.Shortcut);
         return true;
     }
 
@@ -143,6 +151,16 @@ public sealed class ShortcutEditorViewModel : ObservableObject
 
     public string Export() => _registry.ExportShortcutProfile();
 
+    /// <summary>Bilan d'import : nombres, puis les commandes refusées et celles en conflit (dix au plus par liste).</summary>
+    public static string ImportSummary(ShortcutImportResult r)
+    {
+        var text = Text.Format("keys.imported", r.Applied.Count, r.Refused.Count, r.Conflicts.Count);
+        static string List(IReadOnlyList<string> ids) => string.Join(", ", ids.Take(10)) + (ids.Count > 10 ? "…" : "");
+        if (r.Refused.Count > 0) text += " " + Text.Format("keys.imported.refused", List(r.Refused));
+        if (r.Conflicts.Count > 0) text += " " + Text.Format("keys.imported.conflicts", List(r.Conflicts));
+        return text;
+    }
+
     /// <summary>Import d'un profil JSON (entrée non fiable) ; le bilan est dans <see cref="Status"/>. Faux si le texte n'est pas un profil.</summary>
     public bool Import(string? json)
     {
@@ -151,7 +169,7 @@ public sealed class ShortcutEditorViewModel : ObservableObject
         {
             var r = _registry.ImportProfile(json ?? "");
             Refresh();
-            Status = Text.Format("keys.imported", r.Applied.Count, r.Unknown.Count + r.Invalid.Count, r.Conflicts.Count);
+            Status = ImportSummary(r);
             return true;
         }
         catch (JsonException)

@@ -475,7 +475,7 @@ public class SettingsWindowTests
                 .Select(r => (new TextRange(r.Cells[0].ContentStart, r.Cells[0].ContentEnd).Text.Trim(), new TextRange(r.Cells[1].ContentStart, r.Cells[1].ContentEnd).Text.Trim())).ToList();
             Rows(doc).Should().Contain(("Fil", "W")).And.Contain(("Enregistrer", "Ctrl+S"));
             vm.Registry.Assign("draw.wire", "Q");
-            vm.Registry.Assign("file.save", "");
+            vm.Registry.Assign("file.save", "", confirmProtected: true);   // raccourci universel : retrait confirmé
             var after = Rows(ShortcutSheetWindow.BuildDocument(vm, forPrint: true));
             after.Should().Contain(("Fil", "Q"), "le raccourci EFFECTIF").And.NotContain(r => r.Title == "Enregistrer", "raccourci retiré : la commande n'est plus listée");
 

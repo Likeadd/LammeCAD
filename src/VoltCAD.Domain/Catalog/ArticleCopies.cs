@@ -17,7 +17,9 @@ public static class ArticleCopies
         for (int n = 1; n < 10_000; n++)
         {
             var tail = Suffix + (n == 1 ? "" : n.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            var reference = (baseRef.Length + tail.Length > ArticleValidator.MaxReference ? baseRef[..(ArticleValidator.MaxReference - tail.Length)] : baseRef) + tail;
+            var head = baseRef.Length + tail.Length > ArticleValidator.MaxReference ? baseRef[..(ArticleValidator.MaxReference - tail.Length)] : baseRef;
+            if (head.Length > 0 && char.IsHighSurrogate(head[^1])) head = head[..^1];   // jamais une paire de substitution coupée
+            var reference = head.TrimEnd() + tail;
             if (catalog.Find(reference) != null) continue;
             return source with { Reference = reference, Updated = null, Replacement = "", Obsolete = false };
         }

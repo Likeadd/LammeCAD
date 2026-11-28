@@ -38,9 +38,31 @@ public class ArticleDatabaseTests
         cat.Find("GV2L07")!.Manufacturer.Should().BeEmpty("le fabricant n'est pas dans le texte d'origine : il reste vide");
         cat.Find("2476450000")!.Designation.Should().BeEmpty();
         var text = File.ReadAllText(Path.Combine(StartFolder(), "materiel-utilisateur.json"));
-        foreach (var forbidden in new[] { "GENDREAU", "A1088", "FRITTAGE", "SECHAGE", "FOLIO" }) text.ToUpperInvariant().Should().NotContain(forbidden);
+        text.ToUpperInvariant().Should().NotContain("FOLIO");
+        // nom du client et codes / intitulés du projet d'origine : jamais en clair dans le dépôt, comparés par condensat SHA-256 de chaque mot normalisé
+        var tokens = Tokens(text).Select(Sha256).ToHashSet(StringComparer.Ordinal);
+        tokens.Intersect(ForbiddenDigests).Should().BeEmpty("aucune donnée du projet d'origine dans la base de départ");
+        Tokens("Société X — projet ÀBC-12").Should().Equal("SOCIETE", "X", "PROJET", "ABC", "12");
         SqliteArticleCatalog.Open(dir.File("articles.vlib")).Count.Should().Be(41, "écrit puis relu après integrity_check");
     }
+
+    /// <summary>SHA-256 (hexadécimal minuscule) des mots interdits, en majuscules sans accents.</summary>
+    private static readonly string[] ForbiddenDigests =
+    {
+        "63fc783ff7bd28bbe177296b43015627bb3da6b75b2982880f1d6e080ed204b2",
+        "9a781c1d8770727f0dd65c8de87fdc29b245fae22db25b3ca726613d9345b9cc",
+        "65bbcb0820c7502dceca4c66fcf71f80d26831c4c80676759c9798212ab5fce6",
+        "f5ef97b724affc985a7a383c9bdfe17ac9a9170d139df4e32d5459e27fea6095",
+    };
+
+    /// <summary>Mots du texte : majuscules, accents retirés, coupés sur tout caractère non alphanumérique.</summary>
+    private static IEnumerable<string> Tokens(string text)
+    {
+        var plain = new string(text.Normalize(NormalizationForm.FormD).Where(ch => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(ch) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
+        return plain.ToUpperInvariant().Split(plain.Where(ch => !char.IsLetterOrDigit(ch)).Distinct().ToArray(), StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    private static string Sha256(string token) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 
     [Fact]
     public void Legacy_file_without_schema_opens_then_migrates_on_first_write_keeping_every_article()
@@ -75,6 +97,121 @@ public class ArticleDatabaseTests
         var bad = dir.File("bad.vlib");
         File.WriteAllBytes(bad, Encoding.UTF8.GetBytes("pas une base SQLite, juste du texte ".PadRight(4096, 'x')));
         FluentActions.Invoking(() => SqliteArticleCatalog.Open(bad)).Should().Throw<ProjectCorruptedException>();
+    }
+
+    private static void SetSchema(string path, string sqlValue)
+    {
+        using var c = SqliteFile.Connect(path, SqliteOpenMode.ReadWrite);
+        SqliteFile.Exec(c, "INSERT OR REPLACE INTO meta(key, value) VALUES('schema', " + sqlValue + ")");
+    }
+
+    private static object? Schema(string path)
+    {
+        using var c = SqliteFile.Connect(path, SqliteOpenMode.ReadOnly);
+        return SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='schema'");
+    }
+
+    private static string[] Refs(string path)
+    {
+        using var c = SqliteFile.Connect(path, SqliteOpenMode.ReadOnly);
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT key FROM articles ORDER BY key";
+        using var r = cmd.ExecuteReader();
+        var list = new List<string>();
+        while (r.Read()) list.Add(r.GetString(0));
+        return list.ToArray();
+    }
+
+    /// <summary>Revue P19 I1 : une instance ouverte sur un fichier historique ne rétrograde jamais un schéma monté entre-temps par une version plus récente.</summary>
+    [Fact]
+    public void A_write_after_a_newer_version_raised_the_schema_is_refused_and_never_downgrades_it()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("legacy.vlib");
+        SqliteArticleCatalog.Create(path, "", [new Article { Reference = "A-1" }]);
+        using (var c = SqliteFile.Connect(path, SqliteOpenMode.ReadWrite)) SqliteFile.Exec(c, "DELETE FROM meta WHERE key='schema'");
+        var a = SqliteArticleCatalog.Open(path);
+        a.FileSchema.Should().Be(1);
+
+        SetSchema(path, "'3'");   // version future, depuis une autre connexion
+        FluentActions.Invoking(() => a.Upsert(new Article { Reference = "B-1" })).Should().Throw<ProjectCorruptedException>().WithMessage("*plus récente*");
+        Schema(path).Should().Be("3", "jamais de rétrogradation");
+        Refs(path).Should().Equal("A-1");
+        a.Find("B-1").Should().BeNull("la mémoire n'est pas modifiée");
+        a.IsReadOnly.Should().BeTrue();
+        a.ReadOnlyReason.Should().Contain("plus récente");
+        FluentActions.Invoking(() => a.Remove("A-1")).Should().Throw<Exception>();
+        Refs(path).Should().Equal("A-1");
+
+        // variante : ouverte au schéma courant, le fichier passe ensuite au schéma 3
+        var p2 = dir.File("current.vlib");
+        SqliteArticleCatalog.Create(p2, "", [new Article { Reference = "A-1" }]);
+        var b = SqliteArticleCatalog.Open(p2);
+        SetSchema(p2, "'3'");
+        FluentActions.Invoking(() => b.Upsert(new Article { Reference = "B-1" })).Should().Throw<ProjectCorruptedException>();
+        Schema(p2).Should().Be("3");
+        Refs(p2).Should().Equal("A-1");
+    }
+
+    /// <summary>Revue P19 I1 : deux instances sur le même fichier : la montée de schéma de l'une n'est jamais défaite par l'autre, les deux écritures sont gardées.</summary>
+    [Fact]
+    public void Two_instances_on_a_legacy_file_both_write_and_the_schema_only_goes_up()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("shared.vlib");
+        SqliteArticleCatalog.Create(path, "", [new Article { Reference = "A-1" }]);
+        using (var c = SqliteFile.Connect(path, SqliteOpenMode.ReadWrite)) SqliteFile.Exec(c, "DELETE FROM meta WHERE key='schema'");
+        var first = SqliteArticleCatalog.Open(path);
+        var second = SqliteArticleCatalog.Open(path);
+        first.Upsert(new Article { Reference = "B-1" });
+        Schema(path).Should().Be(SqliteArticleCatalog.CurrentSchema.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        second.FileSchema.Should().Be(1, "ouverte avant la migration");
+        second.Upsert(new Article { Reference = "C-1" });
+        Schema(path).Should().Be(SqliteArticleCatalog.CurrentSchema.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Refs(path).Should().Equal("A-1", "B-1", "C-1");
+        SqliteArticleCatalog.Open(path).Count.Should().Be(3);
+    }
+
+    /// <summary>Revue P19 I2 : une méta « schema » présente mais illisible n'est jamais prise pour un fichier historique ni écrasée.</summary>
+    [Theory]
+    [InlineData("'3.0'")]
+    [InlineData("' 3'")]
+    [InlineData("'99999999999'")]
+    [InlineData("'-5'")]
+    [InlineData("'abc'")]
+    [InlineData("x'33'")]
+    [InlineData("''")]
+    [InlineData("'0'")]
+    [InlineData("'+3'")]
+    public void An_unreadable_schema_opens_read_only_and_is_never_overwritten(string sqlValue)
+    {
+        using var dir = new TempDir();
+        var path = dir.File("odd.vlib");
+        SqliteArticleCatalog.Create(path, "", [new Article { Reference = "A-1" }]);
+        SetSchema(path, sqlValue);
+        var before = Schema(path);
+        var cat = SqliteArticleCatalog.Open(path);
+        cat.Count.Should().Be(1, "les articles restent consultables");
+        cat.IsReadOnly.Should().BeTrue();
+        cat.ReadOnlyReason.Should().Contain("illisible");
+        FluentActions.Invoking(() => cat.Upsert(new Article { Reference = "B-1" })).Should().Throw<ProjectCorruptedException>().WithMessage("*lecture seule*");
+        Schema(path).Should().BeEquivalentTo(before, "la méta n'est jamais écrasée");
+        Refs(path).Should().Equal("A-1");
+    }
+
+    /// <summary>Une méta devenue illisible après l'ouverture est aussi refusée dans la transaction.</summary>
+    [Fact]
+    public void A_schema_made_unreadable_after_opening_is_refused_inside_the_transaction()
+    {
+        using var dir = new TempDir();
+        var path = dir.File("late.vlib");
+        SqliteArticleCatalog.Create(path, "", [new Article { Reference = "A-1" }]);
+        var cat = SqliteArticleCatalog.Open(path);
+        SetSchema(path, "'2.0'");
+        FluentActions.Invoking(() => cat.Upsert(new Article { Reference = "B-1" })).Should().Throw<ProjectCorruptedException>().WithMessage("*illisible*");
+        Schema(path).Should().Be("2.0");
+        Refs(path).Should().Equal("A-1");
+        cat.IsReadOnly.Should().BeTrue();
     }
 
     private static (SqliteArticleCatalog Cat, ImportService Svc) Rig(TempDir dir, params Article[] seed)

@@ -453,6 +453,6 @@ public sealed class SettingsWindow : Window
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Say(ex.Message, true); return; }
         var r = Model.Import(text);
         Rebuild();
-        Say(r.Error ?? Text.Format("set.import.done", r.Applied, r.Ignored.Count + r.Invalid.Count), r.Error != null);
+        Say(r.Error ?? Text.Format("set.import.done", r.Applied, r.Ignored.Count + r.Invalid.Count) + (r.Shortcuts is { } sc ? " " + ShortcutEditorViewModel.ImportSummary(sc) : ""), r.Error != null);
     }
 }

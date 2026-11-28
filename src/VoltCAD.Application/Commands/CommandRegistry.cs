@@ -92,15 +92,24 @@ public sealed class CommandRegistry
             .OrderBy(k => _overrides.ContainsKey(k) ? 0 : 1).ThenBy(k => k, StringComparer.Ordinal).FirstOrDefault();
     }
 
+    /// <summary>Raccourci effectif de la commande sous forme canonique (nul si aucun ou illisible).</summary>
+    private string? CanonicalOf(string id) => ShortcutRules.TryParse(ShortcutOf(id), out var c) ? c : null;
+
     public static string? Normalize(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return null;
         var parts = s.Split('+', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0) return null;
         var key = parts[^1];
-        var mods = parts[..^1].Select(m => m.ToLowerInvariant()).Distinct().OrderBy(m => m, StringComparer.Ordinal);
-        // profils enregistrés sous les autres noms des touches de page (Key.Next, Key.Prior)
-        var name = key.ToLowerInvariant() switch { "next" => "pagedown", "prior" => "pageup", var k => k };
+        var mods = parts[..^1].Select(m => m.ToLowerInvariant() switch { "control" => "ctrl", var x => x }).Distinct().OrderBy(m => m, StringComparer.Ordinal);
+        // autres noms d'une même touche WPF (Key.Next, Key.Prior, Key.Return, Key.Oem1 = OemSemicolon…) et alias admis par ShortcutRules
+        var name = key.ToLowerInvariant() switch
+        {
+            "next" => "pagedown", "prior" => "pageup", "return" => "enter", "esc" => "escape", "del" => "delete", "backspace" => "back",
+            "oem1" => "oemsemicolon", "oem2" => "oemquestion", "oem3" => "oemtilde", "oem4" => "oemopenbrackets", "oem5" => "oempipe",
+            "oem6" => "oemclosebrackets", "oem7" => "oemquotes", "oem102" => "oembackslash",
+            var k => k,
+        };
         return string.Join('+', mods.Append(name));
     }
 
@@ -116,37 +125,57 @@ public sealed class CommandRegistry
 
     /// <summary>
     /// Import tolérant d'un profil (JSON « identifiant : raccourci », chaîne vide = retire le raccourci). Entrée non fiable : taille et profondeur bornées,
-    /// valeurs non textuelles, raccourcis mal formés ou réservés et commandes inconnues ignorés (jamais d'exception hors JSON illisible), un raccourci en conflit
-    /// avec une commande non importée ou avec une entrée précédente du profil n'est pas appliqué. <see cref="JsonException"/> si le texte n'est pas un objet JSON.
+    /// commandes inconnues, valeurs non textuelles, raccourcis mal formés, réservés ou protégés (<see cref="ShortcutRules.Protected"/>) refusés, jamais d'exception
+    /// hors JSON illisible (<see cref="JsonException"/>). Une entrée refusée ne libère jamais le raccourci actuel de sa commande ; un raccourci déjà tenu par une
+    /// commande non modifiée (ou refusée) ou par une entrée précédente du profil est un conflit, non appliqué (point fixe : un conflit garde son raccourci actuel).
     /// </summary>
     public ShortcutImportResult ImportProfile(string json)
     {
         if (json == null || json.Length > MaxProfileChars) throw new JsonException("profil de raccourcis trop volumineux");
         using var doc = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 8 });
         if (doc.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException("profil de raccourcis : objet JSON attendu");
-        var applied = new List<string>(); var unknown = new List<string>(); var invalid = new List<string>(); var conflicts = new List<string>();
+        var unknown = new List<string>(); var invalid = new List<string>(); var protectedIds = new List<string>(); var conflicts = new List<string>();
         var entries = doc.RootElement.EnumerateObject().GroupBy(p => p.Name, StringComparer.Ordinal).Select(g => g.Last()).OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
-        var imported = entries.Where(p => _cmds.ContainsKey(p.Name)).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
-        var taken = new Dictionary<string, string>(StringComparer.Ordinal);   // raccourci normalisé → commande, hors commandes importées
-        foreach (var k in _cmds.Keys.Where(k => !imported.Contains(k)))
-            if (Normalize(ShortcutOf(k)) is { } n) taken.TryAdd(n, k);
-        var changes = new List<(string Id, string Value)>();
+        // 1. validation de chaque entrée, sans rien changer
+        var candidates = new List<(string Id, string Value)>();
         foreach (var p in entries)
         {
             if (!_cmds.ContainsKey(p.Name)) { unknown.Add(p.Name.Length > 64 ? p.Name[..64] : p.Name); continue; }
             if (p.Value.ValueKind != JsonValueKind.String) { invalid.Add(p.Name); continue; }
             var text = p.Value.GetString() ?? "";
-            if (text.Trim().Length == 0) { changes.Add((p.Name, "")); applied.Add(p.Name); continue; }
-            if (!ShortcutRules.TryParse(text, out var canon) || ShortcutRules.ReservedReason(canon, p.Name) != null) { invalid.Add(p.Name); continue; }
-            var norm = Normalize(canon)!;
-            if (taken.ContainsKey(norm)) { conflicts.Add(p.Name); continue; }
-            taken[norm] = p.Name;
-            changes.Add((p.Name, canon));
-            applied.Add(p.Name);
+            string canon = "";
+            if (text.Trim().Length > 0 && (!ShortcutRules.TryParse(text, out canon) || ShortcutRules.ReservedReason(canon, p.Name) != null)) { invalid.Add(p.Name); continue; }
+            if (ShortcutRules.TouchesProtected(p.Name, canon, CanonicalOf(p.Name))) { protectedIds.Add(p.Name); continue; }
+            candidates.Add((p.Name, canon));
         }
-        foreach (var (id, value) in changes) _overrides[id] = value;
+        // 2. conflits : les commandes hors candidats gardent leur raccourci actuel ; un candidat en conflit le garde aussi, d'où un nouveau passage
+        List<(string Id, string Value)> accepted;
+        while (true)
+        {
+            var ids = candidates.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+            var taken = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var k in _cmds.Keys.Where(k => !ids.Contains(k)))
+                if (Normalize(ShortcutOf(k)) is { } n) taken.TryAdd(n, k);
+            foreach (var (key, owner) in ShortcutRules.ToolKeys)
+                if (!ids.Contains(owner) && _cmds.ContainsKey(owner)) taken.TryAdd(Normalize(key)!, owner);
+            accepted = new List<(string, string)>();
+            var refused = new List<(string Id, string Value)>();
+            foreach (var c in candidates)
+            {
+                if (c.Value.Length == 0) { accepted.Add(c); continue; }
+                var norm = Normalize(c.Value)!;
+                if (taken.ContainsKey(norm)) { refused.Add(c); continue; }
+                taken[norm] = c.Id;
+                accepted.Add(c);
+            }
+            if (refused.Count == 0) break;
+            conflicts.AddRange(refused.Select(r => r.Id));
+            candidates = candidates.Except(refused).ToList();
+        }
+        foreach (var (id, value) in accepted) _overrides[id] = value;
         Changed?.Invoke(this, EventArgs.Empty);
-        return new ShortcutImportResult(applied, unknown, invalid, conflicts);
+        conflicts.Sort(StringComparer.Ordinal);
+        return new ShortcutImportResult(accepted.Select(a => a.Id).ToList(), unknown, invalid, conflicts) { Protected = protectedIds };
     }
 
     /// <summary>
@@ -177,23 +206,33 @@ public sealed class CommandRegistry
     public ShortcutCheck CheckShortcut(string id, string? shortcut)
     {
         if (!_cmds.ContainsKey(id)) throw new KeyNotFoundException(id);
-        if (string.IsNullOrWhiteSpace(shortcut)) return new ShortcutCheck(ShortcutCheckStatus.Ok, null, null);
-        if (!ShortcutRules.TryParse(shortcut, out var canon)) return new ShortcutCheck(ShortcutCheckStatus.Invalid, null, null);
-        if (ShortcutRules.ReservedReason(canon, id) != null) return new ShortcutCheck(ShortcutCheckStatus.Reserved, null, canon);
+        string? canon = null;
+        if (!string.IsNullOrWhiteSpace(shortcut))
+        {
+            if (!ShortcutRules.TryParse(shortcut, out var c)) return new ShortcutCheck(ShortcutCheckStatus.Invalid, null, null);
+            if (ShortcutRules.ReservedReason(c, id) != null) return new ShortcutCheck(ShortcutCheckStatus.Reserved, null, c);
+            canon = c;
+        }
         var norm = Normalize(canon);
-        var conflict = _cmds.Keys.Where(k => k != id && Normalize(ShortcutOf(k)) == norm).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault();
+        var conflict = norm == null ? null : _cmds.Keys.Where(k => k != id && Normalize(ShortcutOf(k)) == norm).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault();
+        // touche d'outil (R, M) : sans titulaire dans le registre, elle reste celle de la rotation / du miroir pendant la pose
+        if (conflict == null && canon != null && ShortcutRules.ToolKeys.TryGetValue(canon, out var toolOwner) && toolOwner != id && _cmds.ContainsKey(toolOwner)) conflict = toolOwner;
+        if (ShortcutRules.TouchesProtected(id, canon, CanonicalOf(id))) return new ShortcutCheck(ShortcutCheckStatus.Protected, conflict, canon);
         return new ShortcutCheck(conflict == null ? ShortcutCheckStatus.Ok : ShortcutCheckStatus.Conflict, conflict, canon);
     }
 
     /// <summary>
     /// Affecte un raccourci après contrôle. En cas de conflit : refusé, sauf <paramref name="replaceConflict"/> (la commande en conflit perd son raccourci).
+    /// Raccourci protégé touché (<see cref="ShortcutCheckStatus.Protected"/>) : refusé, sauf confirmation explicite <paramref name="confirmProtected"/> (qui vaut aussi
+    /// remplacement de la commande en conflit).
     /// Un raccourci égal à celui d'origine supprime la redéfinition.
     /// </summary>
-    public ShortcutCheck Assign(string id, string? shortcut, bool replaceConflict = false)
+    public ShortcutCheck Assign(string id, string? shortcut, bool replaceConflict = false, bool confirmProtected = false)
     {
         var check = CheckShortcut(id, shortcut);
         if (check.Status is ShortcutCheckStatus.Invalid or ShortcutCheckStatus.Reserved) return check;
-        if (check.Status == ShortcutCheckStatus.Conflict && !replaceConflict) return check;
+        if (check.Status == ShortcutCheckStatus.Protected && !confirmProtected) return check;
+        if (check.Conflict != null && !replaceConflict && !confirmProtected) return check with { Status = ShortcutCheckStatus.Conflict };
         if (check.Conflict != null) _overrides[check.Conflict] = "";
         if (check.Canonical == null) _overrides[id] = "";
         else if (Normalize(check.Canonical) == Normalize(DefaultShortcutOf(id))) _overrides.Remove(id);
@@ -220,10 +259,16 @@ public sealed class CommandRegistry
     }
 }
 
-public enum ShortcutCheckStatus { Ok, Invalid, Reserved, Conflict }
+public enum ShortcutCheckStatus { Ok, Invalid, Reserved, Conflict, Protected }
 
 /// <summary>Résultat d'un contrôle de raccourci : état, commande en conflit, forme canonique du raccourci (nulle pour un retrait).</summary>
 public sealed record ShortcutCheck(ShortcutCheckStatus Status, string? Conflict, string? Canonical);
 
-/// <summary>Bilan d'un import de profil : identifiants appliqués, inconnus, mal formés ou réservés, et refusés pour conflit.</summary>
-public sealed record ShortcutImportResult(IReadOnlyList<string> Applied, IReadOnlyList<string> Unknown, IReadOnlyList<string> Invalid, IReadOnlyList<string> Conflicts);
+/// <summary>Bilan d'un import de profil : identifiants appliqués, inconnus, mal formés ou réservés, refusés pour conflit, refusés car ils touchent un raccourci protégé.</summary>
+public sealed record ShortcutImportResult(IReadOnlyList<string> Applied, IReadOnlyList<string> Unknown, IReadOnlyList<string> Invalid, IReadOnlyList<string> Conflicts)
+{
+    public IReadOnlyList<string> Protected { get; init; } = Array.Empty<string>();
+
+    /// <summary>Entrées refusées hors conflit : inconnues, mal formées ou réservées, protégées.</summary>
+    public IReadOnlyList<string> Refused => Unknown.Concat(Invalid).Concat(Protected).ToList();
+}

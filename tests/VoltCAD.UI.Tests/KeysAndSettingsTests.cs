@@ -171,6 +171,11 @@ public class QuickKeysTests
     {
         using var rig = new Rig();
         var (vm, _, ran) = Make(rig);
+        // revue P19 I5 : une commande répétable existe (W puis Échap sur le canevas) : Entrée dans la liste ne la relance pas
+        vm.HandleKey("W", KeyFocus.Canvas).Should().BeTrue();
+        vm.HandleKey("Escape", KeyFocus.Canvas).Should().BeTrue();
+        vm.LastRepeatableCommand.Should().Be("draw.wire");
+        ran.Clear();
         vm.HandleKey(key, KeyFocus.ItemList).Should().BeFalse();
         ran.Should().BeEmpty();
         vm.ActiveFolio!.Tool.Should().BeOfType<SelectTool>();
@@ -1007,7 +1012,7 @@ public class SettingsModelTests
         var model = new SettingsViewModel(vm);
         var json = """
         {
-          "format": "n-importe-quoi",
+          "format": "voltcad-settings",
           "settings": {
             "draw.grid.step": 1e999,
             "draw.text.height": "grand",

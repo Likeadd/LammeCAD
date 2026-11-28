@@ -21,7 +21,7 @@ public sealed partial class MainViewModel
     private void RegisterTaggingCommands()
     {
         const string C = "Composants", W = "Fils/Câbles";
-        Reg("tag.auto", "Repérer tout le projet", C, "F-05", "N", p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true))));
+        Reg("tag.auto", "Repérer tout le projet", C, "F-05", "N", p => RunTagging(() => { if (p != null || ConfirmRetag()) ReportTags(Tagging.AutoTag(p is true)); }));
         Reg("tag.auto.selection", "Repérer la sélection", C, "F-05", null, p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true, SelectedSymbols()))), HasSymbolSelection);
         Reg("tag.clear", "Effacer les repères de la sélection", C, "F-05", null,
             _ => RunTagging(() => Log(Text.Format("mvm-tagging.012", Tagging.ClearTags(SelectedSymbols())))), HasSymbolSelection);
@@ -32,6 +32,15 @@ public sealed partial class MainViewModel
         Reg("tag.settings", "Réglages de repérage…", C, "F-05", null, _ => EditTagSettings(), null, sep: true);
         Reg("wire.number.auto", "Numéroter les fils automatiquement", W, "F-04", null,
             p => RunTagging(() => Log(Tagging.AutoNumberWires(p is true) is var n and > 0 ? Text.Format("mvm-tagging.011", n) : Text.Get("mvm-tagging.010"))));
+    }
+
+    /// <summary>Au-delà de ce nombre de repères existants modifiés, « Repérer tout le projet » lancé sans paramètre (touche N, menu) demande confirmation.</summary>
+    public const int RetagConfirmThreshold = 10;
+
+    private bool ConfirmRetag()
+    {
+        int n = Tagging.PlanTags(false).Changes.Count(c => c.OldTag.Length > 0);
+        return n <= RetagConfirmThreshold || Ui.AskYesNo(Text.Format("tag.auto.confirm", n), warning: true);
     }
 
     private bool HasSymbolSelection(object? _) => ActiveFolio != null && SelectedSymbols().Count > 0;
