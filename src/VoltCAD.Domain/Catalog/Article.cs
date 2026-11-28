@@ -185,3 +185,18 @@ public static class ArticleRefText
         : CatalogText.Key(r).Length == 0 ? "clé vide (caractères invisibles ou marques seules)"
         : null;
 }
+
+/// <summary>
+/// Clés conventionnelles de <see cref="Article.Characteristics"/> (champs libres) : provenance et statut de validation d'un article.
+/// Les caractéristiques techniques réutilisent les clés du catalogue de démonstration (« Tension bobine », « In », « Pôles », « Contacts »…).
+/// </summary>
+public static class ArticleKeys
+{
+    /// <summary>Provenance de l'article (ex. « nomenclature utilisateur »).</summary>
+    public const string Source = "Source";
+    /// <summary>Statut de validation (ex. « À VALIDER »).</summary>
+    public const string Status = "Statut";
+    public const string ToValidate = "À VALIDER";
+    /// <summary>Famille de caractéristiques déduites de la désignation (non vérifiées).</summary>
+    public const string Deduced = "Caractéristiques déduites";
+}

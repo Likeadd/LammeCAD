@@ -42,6 +42,7 @@
                 </ToggleButton>
             </Grid>
             <ItemsControl x:Name="Fields" Margin="0,8,0,4" Focusable="False" />
+            <TextBlock x:Name="ArticleInfo" TextWrapping="Wrap" FontSize="11" Margin="2,0,0,4" Visibility="Collapsed" />
             <Button x:Name="AllProperties" Focusable="False" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"
                     Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Foreground="{DynamicResource Volt.Highlight}" />
         </StackPanel>

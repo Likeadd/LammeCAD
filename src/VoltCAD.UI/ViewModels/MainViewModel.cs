@@ -48,6 +48,8 @@ public sealed record MainViewModelOptions
     public bool LoadArticles { get; init; } = true;
     /// <summary>Dossier des JSON de la base de démonstration (nul : assets/articles à côté de l'exe).</summary>
     public string? ArticleAssetsDirectory { get; init; }
+    /// <summary>Dossier des JSON de la base de départ (matériel de l'utilisateur ; nul : assets/articles-start à côté de l'exe).</summary>
+    public string? ArticleStartDirectory { get; init; }
     /// <summary>Anti-rebond du recalcul des renvois croisés (nul : 150 ms ; zéro : synchrone, pour les tests).</summary>
     public TimeSpan? CrossRefDebounce { get; init; }
     /// <summary>Dossier des extensions déclaratives (nul : %LOCALAPPDATA%\VoltCAD\plugins).</summary>

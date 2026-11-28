@@ -1871,4 +1871,15 @@ Les retirer ?</value></data>
   <data name="appearance.frame.native" xml:space="preserve"><value>Cadre Windows</value></data>
   <data name="appearance.frame.custom" xml:space="preserve"><value>Cadre VoltCAD (barre de titre dessinée)</value></data>
   <data name="appearance.frame.note" xml:space="preserve"><value>Le cadre Windows est toujours utilisé en contraste élevé.</value></data>
+  <data name="cmd.catalog.duplicate" xml:space="preserve"><value>Dupliquer l'article</value></data>
+  <data name="cmd.catalog.starter" xml:space="preserve"><value>Charger la base d'articles de départ (matériel de l'utilisateur)</value></data>
+  <data name="p19.db.duplicate" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="p19.db.duplicated" xml:space="preserve"><value>Article {0} dupliqué en {1}.</value></data>
+  <data name="p19.db.starter.built" xml:space="preserve"><value>Base d'articles de départ chargée : {0} articles. Caractéristiques et familles À VALIDER.</value></data>
+  <data name="p19.db.starter.missing" xml:space="preserve"><value>Données de départ introuvables : {0}</value></data>
+  <data name="p19.db.all" xml:space="preserve"><value>(tous)</value></data>
+  <data name="p19.card.article.ok" xml:space="preserve"><value>Référence : {0}</value></data>
+  <data name="p19.card.article.unknown" xml:space="preserve"><value>Référence {0} absente de la base d'articles</value></data>
+  <data name="p19.card.article.nocatalog" xml:space="preserve"><value>Aucune base d'articles ouverte</value></data>
+  <data name="p19.card.article.none" xml:space="preserve"><value>Aucune référence affectée</value></data>
 </root>

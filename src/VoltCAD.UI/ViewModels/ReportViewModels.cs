@@ -299,11 +299,15 @@ public sealed class CatalogViewModel : ObservableObject
 
     public CatalogViewModel(MainViewModel main) { _main = main; }
 
-    public string Text { get => _text; set => SetProperty(ref _text, value); }
-    public string Family { get => _family; set => SetProperty(ref _family, value); }
-    public string Manufacturer { get => _manufacturer; set => SetProperty(ref _manufacturer, value); }
-    public string Supplier { get => _supplier; set => SetProperty(ref _supplier, value); }
-    public bool IncludeObsolete { get => _includeObsolete; set => SetProperty(ref _includeObsolete, value); }
+    // Recherche instantanée : chaque frappe ou changement de filtre relance la recherche (balayage mémoire, pas de bouton).
+    public string Text { get => _text; set { if (SetProperty(ref _text, value ?? "")) Search(); } }
+    public string Family { get => _family; set { if (SetProperty(ref _family, value ?? "")) Search(); } }
+    public string Manufacturer { get => _manufacturer; set { if (SetProperty(ref _manufacturer, value ?? "")) Search(); } }
+    public string Supplier { get => _supplier; set { if (SetProperty(ref _supplier, value ?? "")) Search(); } }
+    public bool IncludeObsolete { get => _includeObsolete; set { if (SetProperty(ref _includeObsolete, value)) Search(); } }
+    /// <summary>Familles et fabricants présents dans la base (valeur vide en tête : tous), pour les filtres.</summary>
+    public ObservableCollection<string> Families { get; } = new();
+    public ObservableCollection<string> Manufacturers { get; } = new();
     public ObservableCollection<ArticleRow> Articles { get; } = new();
     public ArticleRow? Selected { get; set; }
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
@@ -321,7 +325,20 @@ public sealed class CatalogViewModel : ObservableObject
     public void Refresh()
     {
         OnPropertyChanged(nameof(Notice));
+        FillFilters(Families, a => a.Family, _family);
+        FillFilters(Manufacturers, a => a.Manufacturer, _manufacturer);
         Search();
+    }
+
+    private void FillFilters(ObservableCollection<string> target, Func<Article, string> pick, string current)
+    {
+        var values = (_main.ArticleCatalog?.All ?? Enumerable.Empty<Article>()).Select(pick).Select(v => v.Trim()).Where(v => v.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (current.Length > 0 && !values.Contains(current, StringComparer.OrdinalIgnoreCase)) values.Add(current);
+        values.Insert(0, "");
+        if (target.SequenceEqual(values)) return;
+        target.Clear();
+        foreach (var v in values) target.Add(v);
     }
 
     public void Search()

@@ -22,6 +22,11 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
     public const string FormatName = "voltcad-articles-library";
     /// <summary>Taille maximale du JSON d'une ligne (entrée non fiable).</summary>
     public const int MaxRowBytes = 1024 * 1024;
+    /// <summary>
+    /// Version du schéma écrite par cette version : 1 = fichier sans méta « schema » (historique), 2 = méta présente. Migration : à la première
+    /// écriture effective, le fichier passe à la version courante dans la même transaction, sans toucher aux articles ; un fichier plus récent est refusé.
+    /// </summary>
+    public const int CurrentSchema = 2;
 
     private const int MaxLabel = 500, MaxSource = 260, MaxProfile = 64;
 
@@ -39,6 +44,9 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         _versions = versions ?? [];
         _historyError = historyError;
     }
+
+    /// <summary>Version du schéma du fichier lu (1 si absente) ; égale à <see cref="CurrentSchema"/> après la première écriture.</summary>
+    public int FileSchema { get; private set; } = CurrentSchema;
 
     public IReadOnlyList<CatalogVersion> Versions => _versions.AsReadOnly();
     public bool HistoryUsable => _historyError.Length == 0;
@@ -68,6 +76,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
             foreach (var a in list) Insert(c, a);
             SetMeta(c, "format", FormatName);
             SetMeta(c, "currency", currency);
+            SetMeta(c, "schema", CurrentSchema.ToString(CultureInfo.InvariantCulture));
             SetMeta(c, "count", list.Count.ToString(CultureInfo.InvariantCulture));
             EnsureHistoryTables(c);
             var now = (clock ?? TimeProvider.System).GetUtcNow();
@@ -90,6 +99,9 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
                 || SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='format'") as string != FormatName)
                 throw new ProjectCorruptedException($"{path} n'est pas une base d'articles VoltCAD");
             var currency = SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='currency'") as string ?? "";
+            var schema = SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='schema'") is string sv && int.TryParse(sv, NumberStyles.None, CultureInfo.InvariantCulture, out var sn) ? sn : 1;
+            if (schema > CurrentSchema)
+                throw new ProjectCorruptedException($"{path} a été créé par une version plus récente de VoltCAD (schéma {schema}, pris en charge : {CurrentSchema})");
             var list = new List<Article>();
             using (var cmd = c.CreateCommand())
             {
@@ -116,7 +128,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
             var errors = ArticleLibrary.Validate(currency, list);
             if (errors.Count > 0) throw new LibraryValidationException(errors);
             var (versions, historyError) = ReadHistory(c);
-            return new SqliteArticleCatalog(path, currency, list, clock, versions, historyError);
+            return new SqliteArticleCatalog(path, currency, list, clock, versions, historyError) { FileSchema = schema };
         }
         catch (Exception ex) when (ProjectStore.IsCorruption(ex) && ex is not (LibraryValidationException or ProjectCorruptedException))
         {
@@ -264,6 +276,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
                 }
                 if (applied.Count == 0) return;
                 if (newCurrency != null) SetMeta(c, "currency", newCurrency);
+                if (FileSchema < CurrentSchema) SetMeta(c, "schema", CurrentSchema.ToString(CultureInfo.InvariantCulture));
                 EnsureHistoryTables(c);
                 int added = applied.Count(x => x.Before == null), removed = applied.Count(x => x.After == null);
                 int obsoleted = applied.Count(x => x.Before is { Obsolete: false } && x.After is { Obsolete: true });
@@ -290,6 +303,7 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
         foreach (var (key, current) in observed)
             if (current != null) _d[key] = current; else _d.Remove(key);
         if (newCurrency != null && applied.Count > 0) Currency = newCurrency;
+        if (applied.Count > 0) FileSchema = Math.Max(FileSchema, CurrentSchema);
         if (version != null)
         {
             _versions.Add(version);

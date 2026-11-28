@@ -22,6 +22,7 @@ public sealed record CreateCatalogArgs(string Path, string Currency = "");
 public sealed partial class MainViewModel
 {
     public const string DemoCatalogFile = "articles-demo.vlib";
+    public const string StarterCatalogFile = "articles.vlib";
     private static string ReportExportFilter => Text.Get("x.filter.ReportExportFilter");
     private static string CatalogFilter => Text.Get("x.filter.CatalogFilter");
     private static string ArticlesJsonFilter => Text.Get("x.filter.ArticlesJsonFilter");
@@ -42,6 +43,7 @@ public sealed partial class MainViewModel
 
     private string ArticleDataDirectory => _opt.LibraryDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoltCAD");
     private string ArticleAssetsDirectory => _opt.ArticleAssetsDirectory ?? Path.Combine(AppContext.BaseDirectory, "assets", "articles");
+    private string ArticleStartDirectory => _opt.ArticleStartDirectory ?? Path.Combine(AppContext.BaseDirectory, "assets", "articles-start");
 
     private void CreateReportServices()
     {
@@ -70,9 +72,11 @@ public sealed partial class MainViewModel
         Reg("catalog.open", "Ouvrir une base d'articles…", C, "F-09", null, p => Guard(() => OpenCatalog(p as string)), sep: true);
         Reg("catalog.create", "Nouvelle base d'articles…", C, "F-09", null, p => Guard(() => CreateCatalog(p as CreateCatalogArgs)));
         Reg("catalog.demo", "Construire la base de démonstration (données fictives)", C, "F-09", null, _ => Guard(() => BuildDemoCatalog(askFirst: false)));
+        Reg("catalog.starter", "Charger la base d'articles de départ (matériel de l'utilisateur)", C, "F-09", null, _ => Guard(BuildStarterCatalog));
         Reg("catalog.new", "Nouvel article…", C, "F-09", null, p => Guard(() => EditArticle(p, creating: true)), _ => ArticleCatalog != null, sep: true);
         Reg("catalog.edit", "Modifier l'article…", C, "F-09", null, p => Guard(() => EditArticle(p, creating: false)), _ => ArticleCatalog != null);
         Reg("catalog.delete", "Supprimer l'article", C, "F-09", null, p => Guard(() => DeleteArticle(p as string)), _ => ArticleCatalog != null);
+        Reg("catalog.duplicate", "Dupliquer l'article", C, "F-09", null, p => Guard(() => DuplicateArticle(p as string)), _ => ArticleCatalog != null);
         Reg("catalog.import", "Importer des articles (JSON)…", C, "F-09", null, p => Guard(() => ImportArticles(p as string)), _ => ArticleCatalog != null, sep: true);
         Reg("catalog.export", "Exporter les articles (JSON)…", C, "F-09", null, p => Guard(() => ExportArticles(p as string)), _ => ArticleCatalog != null);
         Reg("catalog.check", "Vérifier les articles du projet", C, "F-09", null, _ => Guard(CheckArticles), null, sep: true);
@@ -207,10 +211,22 @@ public sealed partial class MainViewModel
         if (path.Length > 0 && File.Exists(path)) { SetArticleCatalog(SqliteArticleCatalog.Open(path)); return; }
         var demo = Path.Combine(ArticleDataDirectory, DemoCatalogFile);
         if (File.Exists(demo)) { SetArticleCatalog(SqliteArticleCatalog.Open(demo)); return; }
+        if (File.Exists(Path.Combine(ArticleDataDirectory, StarterCatalogFile)) || Directory.Exists(ArticleStartDirectory)) { BuildStarterCatalog(); return; }
         if (Settings.ArticleDemoDeclined || !Directory.Exists(ArticleAssetsDirectory)) return;
         if (Ui.AskYesNo(Text.Get("mvm-reports.031") + Environment.NewLine + ReportTexts.DemoNotice)) BuildDemoCatalog(askFirst: false);
         else { Settings.ArticleDemoDeclined = true; SaveSettings(); }
     });
+
+    /// <summary>Ouvre la base de départ (<c>articles.vlib</c>) ; elle est construite une fois depuis assets/articles-start, jamais écrasée ensuite.</summary>
+    private void BuildStarterCatalog()
+    {
+        var vlib = Path.Combine(ArticleDataDirectory, StarterCatalogFile);
+        if (File.Exists(vlib)) { SetArticleCatalog(SqliteArticleCatalog.Open(vlib)); return; }
+        if (!Directory.Exists(ArticleStartDirectory)) throw new InvalidOperationException(Text.Format("p19.db.starter.missing", ArticleStartDirectory));
+        Directory.CreateDirectory(ArticleDataDirectory);
+        SetArticleCatalog(ArticleLibrary.BuildFromFolder(ArticleStartDirectory, vlib));
+        Log(Text.Format("p19.db.starter.built", ArticleCatalog!.Count));
+    }
 
     private void BuildDemoCatalog(bool askFirst)
     {
@@ -270,6 +286,18 @@ public sealed partial class MainViewModel
         cat.Remove(reference);
         ArticleCatalogChanged();
         Log(Text.Format("mvm-reports.020", reference));
+    }
+
+    /// <summary>Duplique l'article (sélection du catalogue ou référence donnée) sous une référence libre ; retourne la nouvelle référence.</summary>
+    internal string DuplicateArticle(string? reference)
+    {
+        var cat = RequireCatalog();
+        reference ??= CatalogPanel.Selected?.Reference ?? throw new InvalidOperationException(Text.Get("mvm-reports.023"));
+        var source = cat.Find(reference) ?? throw new InvalidOperationException(Text.Format("mvm-reports.022", reference));
+        var copy = cat.Upsert(ArticleCopies.Next(cat, source));
+        ArticleCatalogChanged();
+        Log(Text.Format("p19.db.duplicated", source.Reference, copy.Reference));
+        return copy.Reference;
     }
 
     private void ImportArticles(string? path)

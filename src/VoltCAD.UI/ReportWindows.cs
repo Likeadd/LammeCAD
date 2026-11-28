@@ -222,9 +222,9 @@ public sealed class CatalogWindow : Window
         tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.032"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Text), 200));
         tools.Children.Add(new TextBlock { Text = Text.Get("plcwizardwindow.012"), VerticalAlignment = VerticalAlignment.Center });
-        tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Family), 110));
+        tools.Children.Add(Filter(nameof(CatalogViewModel.Family), nameof(CatalogViewModel.Families)));
         tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.031"), VerticalAlignment = VerticalAlignment.Center });
-        tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Manufacturer), 110));
+        tools.Children.Add(Filter(nameof(CatalogViewModel.Manufacturer), nameof(CatalogViewModel.Manufacturers)));
         tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.030"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Supplier), 110));
         var obsolete = new CheckBox { Content = Text.Get("reportwindows.029"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
@@ -233,7 +233,7 @@ public sealed class CatalogWindow : Window
         tools.Children.Add(GridKit.Btn(Text.Get("reportwindows.028"), () => vm.Guard(p.Search)));
 
         var actions = new WrapPanel { Margin = new Thickness(4) };
-        foreach (var (id, text) in new[] { ("catalog.new", Text.Get("reportwindows.027")), ("catalog.edit", Text.Get("importwindow.007")), ("catalog.delete", Text.Get("reportwindows.026")), ("catalog.import", Text.Get("dialogs.015")), ("catalog.export", Text.Get("dialogs.014")) })
+        foreach (var (id, text) in new[] { ("catalog.new", Text.Get("reportwindows.027")), ("catalog.edit", Text.Get("importwindow.007")), ("catalog.duplicate", Text.Get("p19.db.duplicate")), ("catalog.delete", Text.Get("reportwindows.026")), ("catalog.import", Text.Get("dialogs.015")), ("catalog.export", Text.Get("dialogs.014")) })
             actions.Children.Add(GridKit.Btn(text, () => { }, vm.Cmd[id]));
         actions.Children.Add(GridKit.Btn(Text.Get("reportwindows.025"), () => vm.Registry.Execute("component.article.assign", p.Selected?.Reference)));
 
@@ -287,6 +287,15 @@ public sealed class CatalogWindow : Window
         Loaded += (_, _) => vm.Guard(p.Refresh);
     }
 
+
+    /// <summary>Filtre par liste déroulante (valeur vide = tous) : la recherche se relance au changement.</summary>
+    private static ComboBox Filter(string selectedPath, string itemsPath)
+    {
+        var c = new ComboBox { Width = 140, Margin = new Thickness(2) };
+        c.SetBinding(ItemsControl.ItemsSourceProperty, new Binding(itemsPath));
+        c.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedItemProperty, new Binding(selectedPath) { Mode = BindingMode.TwoWay });
+        return c;
+    }
 
     private static DockPanel Tab(UIElement buttons, string statusPath, UIElement body)
     {

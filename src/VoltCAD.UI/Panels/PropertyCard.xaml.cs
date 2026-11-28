@@ -119,7 +119,18 @@ public partial class PropertyCard : UserControl
             Fields.Items.Clear();
             foreach (var row in rows) Fields.Items.Add(Field(row));
         }
+        ShowArticle(vm);
         Visibility = Visibility.Visible;
+    }
+
+    /// <summary>Indicateur de la référence affectée à l'élément sélectionné (un seul) : article trouvé (fabricant, référence, désignation) ou absent de la base.</summary>
+    private void ShowArticle(MainViewModel vm)
+    {
+        if (_folio!.Selection.Count != 1 || vm.Doc.Get(_folio.Selection.Ids.First()) is not { } entity || !VoltCAD.Domain.Articles.ProjectArticleRefs.CanHold(entity)) { ArticleInfo.Visibility = Visibility.Collapsed; return; }
+        var info = ArticleIndicator.Describe(VoltCAD.Domain.Articles.ProjectArticleRefs.Read(entity), vm.ArticleCatalog);
+        ArticleInfo.Text = info.Message;
+        ArticleInfo.SetResourceReference(TextBlock.ForegroundProperty, info.State is ArticleIndicatorState.Unknown ? "Volt.ErrorInk" : "Volt.TextMuted");
+        ArticleInfo.Visibility = Visibility.Visible;
     }
 
     /// <summary>Libellé en français : clé <c>chrome.card.field.&lt;nom&gt;</c> si elle existe (ex. « Tag » → « Repère »), sinon le libellé de l'inspecteur.</summary>
