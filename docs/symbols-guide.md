@@ -49,6 +49,14 @@ Un point s'écrit `[x, y]`.
 ### Qualité attendue
 Dessin reconnaissable d'un électricien, proportions sobres, pas de décor. Chaque variante (NO/NF, 1P/2P/3P/4P) est un symbole distinct. Pas de doublon fonctionnel dans une même norme. Un symbole inconnu ou incertain : ne pas l'inventer, le lister dans le compte rendu.
 
+### Conventions de dessin IEC (P19/a)
+Appliquées aux appareils de coupure et à la commande ; formes recréées par VoltCAD, conformité graphique **À VALIDER par un électricien/BE avant usage réel**.
+- Pôle : conducteur fixe de la broche haute à `y = -5`, pivot en `(x, 5)`, lame inclinée vers la gauche ; liaison mécanique entre pôles et vers un actionneur = trait mixte formé de segments `line` (1,5 mm, intervalle 1 mm), les primitives n'ayant pas de style de trait.
+- Qualificatifs au contact fixe `(x, -5)` : croix = disjoncteur ; barre perpendiculaire = sectionneur ; petit cercle = interrupteur (coupure en charge) ; barre + cercle = interrupteur-sectionneur ; demi-cercle = contacteur ; rectangle porté par la lame + barre = sectionneur-fusible ; fusible = rectangle traversé par le conducteur ; disjoncteur moteur = croix + déclencheurs thermique (créneau) et magnétique (`I>`) à gauche.
+- Commande : poussoir = crochet ouvert vers le contact ; coup de poing = dôme (arc de 180°) ; bobine temporisée = case latérale à croix (retard à l'appel) ou pleine (retard à la chute) ; contact temporisé = « parachute » relié à la lame par deux traits, ouverture tournée vers le sens du mouvement retardé.
+- Textes posés par le rendu (`DrawPlacement`, écran et papier) : repère 3,5 mm à gauche, centré sur le symbole ; numéros de bornes 2,5 mm à droite du conducteur ; tableau des contacts sous les bobines (borne, pictogramme NO/NF, borne, `/folio.colonne`).
+- Les broches (id, position, libellé) d'un symbole existant ne changent jamais : les projets `.vcad` restent raccordés (test `SymbolFolioRenderTests.Retouched_symbols_keep_their_keys_pin_ids_and_pin_positions`).
+
 ## Familles et sources
 Référence publique consultée par famille. Forme recréée par VoltCAD ; conformité graphique **À VALIDER par un électricien/BE avant usage réel**. Aucun numéro normatif n'est cité sans vérification.
 

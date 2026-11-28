@@ -155,9 +155,10 @@ public static class FolioDrawingBuilder
                     break;
             }
         }
+        var local = def.Bounds();
         foreach (var pin in def.ConnectionPoints)
             if (pin.Label.Length > 0 && DrawPlacement.OneLine(pin.Label) is { Length: > 0 } label)
-                items.Add(new DrawText(layer, DrawPlacement.MutedColor, 0, DashStyle.Solid, tr.Apply(new Point2(pin.Position.X + 0.8, pin.Position.Y - 0.8)), label,
+                items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, tr.Apply(DrawPlacement.PinLabelAnchor(local, pin.Position, label, i.Mirror)), label,
                     DrawPlacement.PinLabelHeight, deg, TextAnchor.BottomLeft, false));
 
         var b = EntityGeometry.SymbolBounds(i, symbols);
@@ -169,15 +170,19 @@ public static class FolioDrawingBuilder
 
     private static void CrossRef(List<DrawItem> items, SymbolInstance i, SymbolRole role, CrossReferences xr, Rect2 b)
     {
-        DrawItem T(string text, Point2 p) => new DrawText(DrawPlacement.LayerXref, DrawPlacement.MutedColor, 0, DashStyle.Solid, p, DrawPlacement.OneLine(text), DrawPlacement.SmallHeight, 0, TextAnchor.BottomLeft, false);
+        DrawItem T(string text, Point2 p, bool right = false) => new DrawText(DrawPlacement.LayerXref, DrawPlacement.MutedColor, 0, DashStyle.Solid, p, DrawPlacement.OneLine(text),
+            DrawPlacement.SmallHeight, 0, right ? TextAnchor.BottomRight : TextAnchor.BottomLeft, false);
         switch (role)
         {
             case SymbolRole.Coil:
                 if (xr.ForSymbol(i.Id) is not { } e || e.Coil != i.Id) return;
-                foreach (var (text, pos) in DrawPlacement.CoilXrefs(e, b)) items.Add(T(text, pos));
+                var table = DrawPlacement.CoilXrefs(e, b);
+                foreach (var (a, z) in table.Lines)
+                    items.Add(new DrawLine(DrawPlacement.LayerXref, DrawPlacement.MutedColor, DrawPlacement.XrefGlyphWidth, DashStyle.Solid, a, z));
+                foreach (var cell in table.Texts) items.Add(T(cell.Text, cell.Position, cell.AlignRight));
                 break;
             case SymbolRole.ContactNo or SymbolRole.ContactNc or SymbolRole.ContactCo or SymbolRole.PowerContact:
-                if (xr.ForSymbol(i.Id) is { } coil) items.Add(T(CrossRefText.Location(coil.Location), DrawPlacement.SideXrefPosition(b)));
+                if (xr.ForSymbol(i.Id) is { } coil) items.Add(T(CrossRefText.Location(coil.Location), DrawPlacement.ContactXrefPosition(b), true));
                 break;
             case SymbolRole.OffPageIn or SymbolRole.OffPageOut:
                 var ends = xr.OppositeEnds(i.Id);

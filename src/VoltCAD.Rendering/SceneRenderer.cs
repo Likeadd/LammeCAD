@@ -20,7 +20,8 @@ namespace VoltCAD.Rendering;
 public sealed record Theme(SKColor Background, SKColor Paper, SKColor Ink, SKColor Wire, SKColor Grid, SKColor Accent, SKColor Pin, SKColor Muted)
 {
     public static Theme Light { get; } = new(new SKColor(0xE6, 0xE6, 0xE6), SKColors.White, SKColors.Black, new SKColor(0x1F, 0x2F, 0xBF), new SKColor(0x9A, 0xA6, 0xB2), new SKColor(0x00, 0x78, 0xD7), new SKColor(0xE6, 0x1E, 0x1E), new SKColor(0x66, 0x66, 0x66));
-    public static Theme Dark { get; } = new(new SKColor(0x1A, 0x1A, 0x1A), new SKColor(0x0B, 0x0B, 0x0B), new SKColor(0x3C, 0xC8, 0xFF), new SKColor(0x5A, 0x86, 0xFF), new SKColor(0x33, 0x44, 0x66), new SKColor(0xFF, 0xB0, 0x00), new SKColor(0xFF, 0x52, 0x52), new SKColor(0x99, 0x99, 0x99));
+    /// <summary>Folio sombre : encre claire neutre (traits et textes des symboles), jamais de couleur vive par défaut.</summary>
+    public static Theme Dark { get; } = new(new SKColor(0x1A, 0x1A, 0x1A), new SKColor(0x0B, 0x0B, 0x0B), new SKColor(0xE8, 0xE8, 0xE8), new SKColor(0x5A, 0x86, 0xFF), new SKColor(0x33, 0x44, 0x66), new SKColor(0xFF, 0xB0, 0x00), new SKColor(0xFF, 0x52, 0x52), new SKColor(0x99, 0x99, 0x99));
 }
 
 public sealed class RenderOptions
@@ -38,7 +39,7 @@ public sealed class RenderOptions
     public bool ShowCrossRefs { get; set; } = true;
     /// <summary>Points de jonction (disque plein) à chaque jonction du résultat de potentiels.</summary>
     public bool ShowJunctions { get; set; } = true;
-    /// <summary>Petite croix rouge sur chaque broche signalée non connectée.</summary>
+    /// <summary>Petite croix fine (1 px, couleur de broche du thème) sur chaque broche signalée non connectée ; faux : aucun marqueur.</summary>
     public bool ShowUnconnectedPins { get; set; } = true;
     /// <summary>Dernier résultat du moteur de potentiels (nul : ni jonctions ni broches marquées).</summary>
     public PotentialResult? Potentials { get; set; }
@@ -97,6 +98,12 @@ public sealed class SceneRenderer
         return _paints[key] = p;
     }
 
+    /// <summary>Épaisseur minimale (px) des traits d'encre des symboles et des fils : lisibles à tout zoom.</summary>
+    private const double MinInkPx = 1.25;
+
+    /// <summary>Pinceau d'encre de symbole ou de fil : épaisseur en mm, jamais sous <see cref="MinInkPx"/> pixels.</summary>
+    private SKPaint InkPen(SKColor color, double width, double px) => Pen(color, Math.Max(width, MinInkPx * px), px);
+
     private SKPaint Brush(SKColor color)
     {
         var key = (color, 0d, DashStyle.Solid, true);
@@ -130,8 +137,8 @@ public sealed class SceneRenderer
     private int _maxTagLength, _maxTagRevision = -1;
     private EntityId _maxTagFolio;
 
-    /// <summary>Marge (mm) des étiquettes d'un symbole au-delà de sa boîte d'index : repère (aligné à droite, à 1,2 mm), renvois, broches.</summary>
-    private const double SymbolLabelMargin = 10, XrefMargin = 40, WireNumberMargin = 10, CullMargin = 2, TagCharWidth = 3;
+    /// <summary>Marge (mm) des étiquettes d'un symbole au-delà de sa boîte d'index : repère (aligné à droite, à 1,5 mm), renvois (tableau de contacts : 12 lignes de 3,2 mm), broches.</summary>
+    private const double SymbolLabelMargin = 10, XrefMargin = 45, WireNumberMargin = 10, CullMargin = 2, TagCharWidth = 3;
 
     /// <summary>
     /// Contenu seul (sans sélection ni outil), limité aux rectangles de pixels donnés (bandes découvertes d'un pan, <see cref="FolioRasterCache"/>).
@@ -284,15 +291,16 @@ public sealed class SceneRenderer
         canvas.Clear(theme.Paper);
         var bb = def.Bounds();
         if (widthPx <= 0 || heightPx <= 0 || bb.IsEmpty) return;
-        // les libellés de bornes (corps 1,8, posés en (x+0,8 ; y-0,8)) dépassent la boîte du symbole : on les inclut dans le cadrage
+        // les numéros de bornes (DrawPlacement.PinLabelAnchor) peuvent dépasser la boîte du symbole : on les inclut dans le cadrage
         double minX = bb.X, minY = bb.Y, maxX = bb.X + bb.Width, maxY = bb.Y + bb.Height;
         foreach (var pin in def.ConnectionPoints)
         {
             if (pin.Label.Length == 0) continue;
-            minX = Math.Min(minX, pin.Position.X + 0.8);
-            maxX = Math.Max(maxX, pin.Position.X + 0.8 + (pin.Label.Length * 1.8 * 0.6));
-            minY = Math.Min(minY, pin.Position.Y - 0.8 - 1.8);
-            maxY = Math.Max(maxY, pin.Position.Y - 0.8 + 0.5);
+            var a = DrawPlacement.PinLabelAnchor(bb, pin.Position, pin.Label, false);
+            minX = Math.Min(minX, a.X);
+            maxX = Math.Max(maxX, a.X + (pin.Label.Length * DrawPlacement.PinLabelHeight * DrawPlacement.CharWidthRatio));
+            minY = Math.Min(minY, a.Y - DrawPlacement.PinLabelHeight);
+            maxY = Math.Max(maxY, a.Y + 0.5);
         }
         bb = new Rect2(minX, minY, maxX - minX, maxY - minY);
         const double margin = 12;
@@ -405,7 +413,7 @@ public sealed class SceneRenderer
             case GraphicShape s: DrawShape(c, s, th, px, tint); break;
             case TextItem t: DrawText(c, t, th, tint); break;
             case Wire w:
-                c.DrawPoints(SKPointMode.Polygon, ToSk(w.Points), Pen(tint ?? th.Wire, 0.4, px));
+                c.DrawPoints(SKPointMode.Polygon, ToSk(w.Points), InkPen(tint ?? th.Wire, DrawPlacement.WireWidth, px));
                 break;
             case SymbolInstance i: DrawSymbol(c, i, th, px, cam, o, tint, 1f); break;
         }
@@ -417,7 +425,7 @@ public sealed class SceneRenderer
         SKPaint pen;
         switch (e)
         {
-            case Wire w when w.Points.Count >= 2: pen = Pen(th.Wire, 0.4, px); pts = w.Points; break;
+            case Wire w when w.Points.Count >= 2: pen = InkPen(th.Wire, DrawPlacement.WireWidth, px); pts = w.Points; break;
             case GraphicShape { Kind: ShapeKind.Line or ShapeKind.Polyline, Filled: false } s when s.Points.Count >= 2:
                 pen = Pen(s.Stroke.Color == 0xFF000000 ? BlackInk(s, th) : Argb(s.Stroke.Color), s.Stroke.Width, px, s.Stroke.Dash);
                 pts = s.Points; break;
@@ -535,18 +543,18 @@ public sealed class SceneRenderer
         c.Restore();
         // étiquette de repère : illisible (< 2,5 px de haut) => ignorée
         if (def == null) return;
-        bool tagged = o.ShowTags && 3 * cam.Zoom >= 2.5 && DisplayTag(i).Length > 0;
-        bool xref = o.ShowCrossRefs && o.CrossRefs != null && 2.2 * cam.Zoom >= 2.5;
+        bool tagged = o.ShowTags && DrawPlacement.TagHeight * cam.Zoom >= 2.5 && DisplayTag(i).Length > 0;
+        bool xref = o.ShowCrossRefs && o.CrossRefs != null && DrawPlacement.SmallHeight * cam.Zoom >= 2.5;
         if (!tagged && !xref) return;
         var b = EntityGeometry.SymbolBounds(i, _index.Catalog);
         if (tagged)
         {
-            var tagFont = _tagFont ??= new SKFont(_face, 3f) { Subpixel = true, Embolden = true };
+            var tagFont = _tagFont ??= new SKFont(_face, (float)DrawPlacement.TagHeight) { Subpixel = true, Embolden = true };
             var tp = Brush(th.Ink.WithAlpha(ink.Alpha));
             var tpos = DrawPlacement.TagPosition(b);
             Txt(c, DisplayTag(i), (float)tpos.X, (float)tpos.Y, SKTextAlign.Right, tagFont, tp);
         }
-        if (xref) DrawCrossRef(c, i, def.Role, o.CrossRefs!, b, th);
+        if (xref) DrawCrossRef(c, i, def.Role, o.CrossRefs!, b, th, px);
     }
 
     /// <summary>Repère complet affiché : celui du composant s'il y a un composant, sinon celui du symbole.</summary>
@@ -554,10 +562,13 @@ public sealed class SceneRenderer
         i.ComponentId is { } cid && _doc.Get<Component>(cid) is { } comp && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim() : i.Tag;
 
 
-    /// <summary>Bobine : contacts en dessous (« 13-14 /3.5 ») ; contact : emplacement de sa bobine à droite ; renvoi de potentiel : emplacements opposés.</summary>
-    private void DrawCrossRef(SKCanvas c, SymbolInstance i, SymbolRole role, CrossReferences xr, Rect2 b, Theme th)
+    /// <summary>
+    /// Bobine : tableau des contacts en dessous (borne, pictogramme NO/NF, borne, /folio.colonne : <see cref="DrawPlacement.CoilXrefs"/>) ;
+    /// contact : emplacement de sa bobine sous son repère ; renvoi de potentiel : emplacements opposés.
+    /// </summary>
+    private void DrawCrossRef(SKCanvas c, SymbolInstance i, SymbolRole role, CrossReferences xr, Rect2 b, Theme th, double px)
     {
-        var font = _smallFont ??= new SKFont(_face, 2.2f) { Subpixel = true };
+        var font = _smallFont ??= new SKFont(_face, (float)DrawPlacement.SmallHeight) { Subpixel = true };
         var paint = Brush(th.Muted);
         var side = DrawPlacement.SideXrefPosition(b);
         float x = (float)side.X, y = (float)side.Y;
@@ -565,10 +576,18 @@ public sealed class SceneRenderer
         {
             case SymbolRole.Coil:
                 if (xr.ForSymbol(i.Id) is not { } e || e.Coil != i.Id) return;
-                foreach (var (text, pos) in DrawPlacement.CoilXrefs(e, b)) c.DrawText(text, (float)pos.X, (float)pos.Y, font, paint);
+                var table = DrawPlacement.CoilXrefs(e, b);
+                var pen = Pen(th.Muted, DrawPlacement.XrefGlyphWidth, px);
+                foreach (var (a, z) in table.Lines) c.DrawLine((float)a.X, (float)a.Y, (float)z.X, (float)z.Y, pen);
+                foreach (var cell in table.Texts)
+                    Txt(c, cell.Text, (float)cell.Position.X, (float)cell.Position.Y, cell.AlignRight ? SKTextAlign.Right : SKTextAlign.Left, font, paint);
                 break;
             case SymbolRole.ContactNo or SymbolRole.ContactNc or SymbolRole.ContactCo or SymbolRole.PowerContact:
-                if (xr.ForSymbol(i.Id) is { } coil) c.DrawText(CrossRefText.Location(coil.Location), x, y, font, paint);
+                if (xr.ForSymbol(i.Id) is { } coil)
+                {
+                    var at = DrawPlacement.ContactXrefPosition(b);
+                    Txt(c, CrossRefText.Location(coil.Location), (float)at.X, (float)at.Y, SKTextAlign.Right, font, paint);
+                }
                 break;
             case SymbolRole.OffPageIn or SymbolRole.OffPageOut:
                 var ends = xr.OppositeEnds(i.Id);
@@ -580,8 +599,8 @@ public sealed class SceneRenderer
     /// <summary>Numéro de chaque fil, centré sur son plus long segment (au-dessus d'un segment horizontal, à droite d'un segment vertical).</summary>
     private void DrawWireNumbers(SKCanvas c, Theme th, double zoom)
     {
-        if (_numbered.Count == 0 || 2.2 * zoom < 2.5) return;
-        var font = _smallFont ??= new SKFont(_face, 2.2f) { Subpixel = true };
+        if (_numbered.Count == 0 || DrawPlacement.SmallHeight * zoom < 2.5) return;
+        var font = _smallFont ??= new SKFont(_face, (float)DrawPlacement.SmallHeight) { Subpixel = true };
         var paint = Brush(th.Wire);
         foreach (var w in _numbered)
         {
@@ -617,7 +636,7 @@ public sealed class SceneRenderer
 
     private void DrawSymbolBody(SKCanvas c, SymbolDefinition def, SKColor ink, Theme th, double px, SKColor? tint, bool labels, bool mirror)
     {
-        var p = Pen(ink, 0.35, px);
+        var p = InkPen(ink, DrawPlacement.SymbolWidth, px);
         var f = Brush(ink);
         SKFont? font = null;
         foreach (var pr in def.Primitives)
@@ -628,10 +647,16 @@ public sealed class SceneRenderer
         font?.Dispose();
         if (labels)
         {
-            using var pinPaint = Fill((tint ?? th.Muted).WithAlpha(ink.Alpha));
-            using var small = new SKFont(_face, 1.8f) { Subpixel = true };
+            // numéros de bornes : encre du symbole, placés comme sur le papier (DrawPlacement.PinLabelAnchor)
+            using var pinPaint = Fill(ink);
+            using var small = new SKFont(_face, (float)DrawPlacement.PinLabelHeight) { Subpixel = true };
+            var bb = def.Bounds();
             foreach (var pin in def.ConnectionPoints)
-                if (pin.Label.Length > 0) DrawLabelUnmirrored(c, pin.Label, pin.Position.X + 0.8, pin.Position.Y - 0.8, small, pinPaint, mirror);
+                if (pin.Label.Length > 0)
+                {
+                    var a = DrawPlacement.PinLabelAnchor(bb, pin.Position, pin.Label, mirror);
+                    DrawLabelUnmirrored(c, pin.Label, a.X, a.Y, small, pinPaint, mirror);
+                }
         }
     }
 
@@ -719,20 +744,21 @@ public sealed class SceneRenderer
 
     // ---------- connectivité (résultat du moteur de potentiels) ----------
 
-    /// <summary>Jonctions (disque plein) et broches non connectées (croix rouge) du folio, d'après <see cref="RenderOptions.Potentials"/>.</summary>
+    /// <summary>Jonctions (disque plein) et broches non connectées (petite croix fine) du folio, d'après <see cref="RenderOptions.Potentials"/>.</summary>
     private void DrawConnectivity(SKCanvas c, EntityId folioId, Theme th, double px, RenderOptions o)
     {
         if (o.Potentials is not { } pr) return;
         if (o.ShowJunctions)
         {
-            float r = (float)Math.Max(1.0, 3 * px);
+            float r = (float)Math.Max(DrawPlacement.JunctionRadius, 2.5 * px);
             var brush = Brush(th.Wire);
             foreach (var j in pr.JunctionsOf(folioId)) c.DrawCircle((float)j.X, (float)j.Y, r, brush);
         }
         if (o.ShowUnconnectedPins)
         {
-            var pen = Pen(th.Pin, 0.35, px);
-            float h = (float)Math.Max(1.0, 3 * px);
+            // marqueur discret : trait d'1 px, demi-diagonale de 0,5 mm (au moins 2 px)
+            var pen = Pen(th.Pin, 0, px);
+            float h = (float)Math.Max(0.5, 2 * px);
             foreach (var issue in pr.Issues)
             {
                 if (issue.Kind != IssueKind.UnconnectedPin || issue.FolioId != folioId) continue;

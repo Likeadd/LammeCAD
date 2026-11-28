@@ -6,8 +6,23 @@
       "functionLetter": "W", "role": "generic", "keywords": ["blindé", "écran", "conducteur", "liaison"],
       "source": "IEC 60617 (base de données publique), conducteurs ; forme recréée par VoltCAD",
       "primitives": [
-        { "kind": "rect", "pts": [[-3, -6], [3, 6]] },
-        { "kind": "line", "pts": [[0, -10], [0, 10]] }
+        { "kind": "line", "pts": [[0, -10], [0, 10]] },
+        { "kind": "polyline", "pts": [[4, 0], [3.97, 0.19], [3.89, 0.37]] },
+        { "kind": "polyline", "pts": [[3.7, 0.61], [3.49, 0.78], [3.24, 0.94]] },
+        { "kind": "polyline", "pts": [[2.83, 1.13], [2.48, 1.26], [2.09, 1.36]] },
+        { "kind": "polyline", "pts": [[1.53, 1.48], [1.09, 1.54], [0.63, 1.58]] },
+        { "kind": "polyline", "pts": [[0, 1.6], [-0.47, 1.59], [-0.93, 1.56]] },
+        { "kind": "polyline", "pts": [[-1.53, 1.48], [-1.95, 1.4], [-2.35, 1.29]] },
+        { "kind": "polyline", "pts": [[-2.83, 1.13], [-3.14, 0.99], [-3.41, 0.84]] },
+        { "kind": "polyline", "pts": [[-3.7, 0.61], [-3.85, 0.43], [-3.95, 0.25]] },
+        { "kind": "polyline", "pts": [[-4, 0], [-3.97, -0.19], [-3.89, -0.37]] },
+        { "kind": "polyline", "pts": [[-3.7, -0.61], [-3.49, -0.78], [-3.24, -0.94]] },
+        { "kind": "polyline", "pts": [[-2.83, -1.13], [-2.48, -1.26], [-2.09, -1.36]] },
+        { "kind": "polyline", "pts": [[-1.53, -1.48], [-1.09, -1.54], [-0.63, -1.58]] },
+        { "kind": "polyline", "pts": [[0, -1.6], [0.47, -1.59], [0.93, -1.56]] },
+        { "kind": "polyline", "pts": [[1.53, -1.48], [1.95, -1.4], [2.35, -1.29]] },
+        { "kind": "polyline", "pts": [[2.83, -1.13], [3.14, -0.99], [3.41, -0.84]] },
+        { "kind": "polyline", "pts": [[3.7, -0.61], [3.85, -0.43], [3.95, -0.25]] }
       ],
       "connectionPoints": [
         { "id": "1", "position": [0, -10], "type": "any", "label": "" },

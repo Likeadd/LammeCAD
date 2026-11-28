@@ -208,7 +208,7 @@ public class NewSymbolFamiliesTests
             a.Primitives.SequenceEqual(b.Primitives) && a.ConnectionPoints.Select(p => p.Position).SequenceEqual(b.ConnectionPoints.Select(p => p.Position));
         var estop = all["iec.safe.estop_2nc"];
         foreach (var other in all.Values.Where(s => s.Key != estop.Key)) SameGeometry(estop, other).Should().BeFalse($"estop_2nc = {other.Key}");
-        estop.Primitives.Should().Contain(p => p.Kind == PrimitiveKind.Circle && p.Filled, "tête coup de poing");
+        estop.Primitives.Should().Contain(p => p.Kind == PrimitiveKind.Arc && Math.Abs(p.Sweep) == 180, "tête coup de poing (dôme, IEC 60617)");
         estop.Primitives.Count(p => p.Kind == PrimitiveKind.Line && p.Points[0].Y == 0 && p.Points[1].Y == 0).Should().BeGreaterThan(3, "liaison mécanique en tirets");
         SameGeometry(all["ansi.elec.capacitor"], all["ansi.pwr.capacitor_1p"]).Should().BeFalse();
     }

@@ -21,7 +21,9 @@
         { "kind": "line", "pts": [[0, -10], [0, -4]] },
         { "kind": "line", "pts": [[0, 4], [0, 10]] },
         { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
-        { "kind": "polyline", "pts": [[-3.5, 2.2], [-1, 2.2], [1.5, -1.8], [3.5, -1.8]] }
+        { "kind": "rect", "pts": [[-9, -4], [-5, 4]] },
+        { "kind": "line", "pts": [[-9, -4], [-5, 4]] },
+        { "kind": "line", "pts": [[-5, -4], [-9, 4]] }
       ],
       "connectionPoints": [
         { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },
@@ -35,7 +37,7 @@
         { "kind": "line", "pts": [[0, -10], [0, -4]] },
         { "kind": "line", "pts": [[0, 4], [0, 10]] },
         { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
-        { "kind": "polyline", "pts": [[-3.5, -1.8], [-1, -1.8], [1.5, 2.2], [3.5, 2.2]] }
+        { "kind": "rect", "pts": [[-9, -4], [-5, 4]], "filled": true }
       ],
       "connectionPoints": [
         { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },

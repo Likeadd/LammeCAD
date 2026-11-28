@@ -95,7 +95,7 @@ public class TagRenderTests
         var off = s.Png(s.Options(false, false, false));
         Save("11-tags-on", on); Save("11-tags-off", off);
         var b = s.Bounds(s.Coil);
-        var zone = new Rect2(b.X - 22, b.Y, 21, 6);
+        var zone = new Rect2(b.X - 22, b.Center.Y - 3, 21, 5);   // repère centré verticalement sur la boîte (DrawPlacement.TagPosition)
         using var bOn = SKBitmap.Decode(on); using var bOff = SKBitmap.Decode(off);
         Ink(bOn, zone).Should().BeGreaterThan(Ink(bOff, zone) + 30, "« KM1 » (repère du composant) à gauche de la bobine");
     }
@@ -122,10 +122,10 @@ public class TagRenderTests
         Save("13-crossrefs-on", on); Save("13-crossrefs-off", off);
         using var bOn = SKBitmap.Decode(on); using var bOff = SKBitmap.Decode(off);
         var c = s.Bounds(s.Coil);
-        var under = new Rect2(c.X, c.Bottom, 32, 9);   // deux lignes : « 13-14 /1.10 » et « 13-14 /2.5 »
+        var under = new Rect2(c.Center.X + 1, c.Bottom, 32, 9);   // tableau à droite de l'axe : « 13 ⌐ 14  /1.10 » et « 13 ⌐ 14  /2.5 »
         Ink(bOn, under).Should().BeGreaterThan(Ink(bOff, under) + 60);
         var n = s.Bounds(s.No);
-        var beside = new Rect2(n.Right, n.Y, 14, 6);   // « /1.5 » : emplacement de la bobine
+        var beside = new Rect2(n.X - 15, n.Center.Y + 2, 14, 3.5);   // « /1.5 » : emplacement de la bobine, sous le repère (à gauche)
         Ink(bOn, beside).Should().BeGreaterThan(Ink(bOff, beside) + 20);
         var o = s.Bounds(s.Out);
         Ink(bOn, new Rect2(o.Right, o.Y, 14, 6)).Should().Be(Ink(bOff, new Rect2(o.Right, o.Y, 14, 6)), "renvoi sans correspondant : rien à afficher");

@@ -15,7 +15,14 @@ public static class DrawPlacement
     public const uint InkColor = 0xFF000000, WireColor = 0xFF1F2FBF, MutedColor = 0xFF666666;
 
     public const double WireWidth = 0.4, SymbolWidth = 0.35, FrameWidth = 0.35, FrameTextHeight = 2.6;
-    public const double TagHeight = 3, SmallHeight = 2.2, PinLabelHeight = 1.8, JunctionRadius = 1.0, LineSpacing = 1.2;
+    /// <summary>Hauteurs de texte (mm) : repère ≈ 3,5, numéros de bornes et renvois 2,5 (lisibilité d'un folio imprimé en A3).</summary>
+    public const double TagHeight = 3.5, SmallHeight = 2.5, PinLabelHeight = 2.5, JunctionRadius = 0.8, LineSpacing = 1.2;
+    /// <summary>Trait des pictogrammes du tableau de contacts sous les bobines.</summary>
+    public const double XrefGlyphWidth = 0.25;
+    /// <summary>Pas vertical (mm) des lignes du tableau de contacts sous les bobines.</summary>
+    public const double XrefRowPitch = 3.2;
+    /// <summary>Largeur moyenne d'un caractère rapportée à sa hauteur (Arial ; chiffres à chasse fixe).</summary>
+    public const double CharWidthRatio = 0.6;
     public const int MaxXrefLines = 12;
 
     public const string LayerFrame = "VC_FRAME", LayerWireNumber = "VC_WIRENUM", LayerXref = "VC_XREF", LayerJunction = "VC_JUNCTION", LayerLayout = "VC_LAYOUT";
@@ -77,25 +84,79 @@ public static class DrawPlacement
         return horizontal ? (new Point2(mx, my - 0.8), true) : (new Point2(mx + 0.8, my + 0.8), false);
     }
 
-    /// <summary>Repère d'un symbole : à gauche de sa boîte, aligné à droite.</summary>
-    public static Point2 TagPosition(Rect2 bounds) => new(bounds.X - 1.2, bounds.Y + 3.5);
+    /// <summary>Repère d'un symbole : à gauche de sa boîte, aligné à droite, centré verticalement sur la boîte.</summary>
+    public static Point2 TagPosition(Rect2 bounds) => new(bounds.X - 1.5, bounds.Center.Y + (TagHeight * 0.35));
 
-    /// <summary>Renvoi à côté d'un contact ou d'un renvoi de potentiel.</summary>
+    /// <summary>Emplacement de la bobine d'un contact : sous le repère, aligné à droite (convention usuelle des folios).</summary>
+    public static Point2 ContactXrefPosition(Rect2 bounds) => new(bounds.X - 1.5, TagPosition(bounds).Y + SmallHeight + 0.8);
+
+    /// <summary>Renvoi à côté d'un renvoi de potentiel.</summary>
     public static Point2 SideXrefPosition(Rect2 bounds) => new(bounds.Right + 1.2, bounds.Y + 3.5);
 
-    /// <summary>Contacts sous la bobine (au plus <see cref="MaxXrefLines"/>, puis « … »), du haut vers le bas.</summary>
-    public static IReadOnlyList<(string Text, Point2 Position)> CoilXrefs(CoilEntry e, Rect2 bounds)
+    /// <summary>
+    /// Point bas-gauche (repère local du symbole) du numéro d'une borne, texte jamais miroité : à droite du conducteur pour une borne
+    /// en haut (sous l'extrémité) ou en bas (au-dessus), au-dessus du conducteur pour une borne latérale (côté intérieur). Le côté est
+    /// évalué tel qu'il apparaît à l'écran (miroir compris), pour que le texte ne chevauche jamais le conducteur.
+    /// </summary>
+    public static Point2 PinLabelAnchor(Rect2 symbolBounds, Point2 pin, string label, bool mirror)
     {
-        var list = new List<(string, Point2)>();
-        double y = bounds.Bottom + 3.2;
-        int n = 0;
+        const double gap = 0.7, eps = 1e-6;
+        double s = mirror ? -1 : 1, h = PinLabelHeight, w = label.Length * h * CharWidthRatio;
+        double x = s * pin.X, right = mirror ? -symbolBounds.X : symbolBounds.Right;
+        double ax, ay;
+        if (pin.Y <= symbolBounds.Y + eps) { ax = x + gap; ay = pin.Y + h + 0.3; }
+        else if (pin.Y >= symbolBounds.Bottom - eps) { ax = x + gap; ay = pin.Y - 0.5; }
+        else if (x >= right - eps) { ax = x - gap - w; ay = pin.Y - 0.5; }
+        else { ax = x + gap; ay = pin.Y - 0.5; }
+        return new Point2(s * ax, ay);
+    }
+
+    /// <summary>
+    /// Tableau des contacts sous une bobine (au plus <see cref="MaxXrefLines"/> lignes, puis « … ») : une ligne par contact, un pôle de
+    /// puissance par ligne ; colonnes alignées « borne, pictogramme NO/NF, borne, /folio.colonne », à droite de l'axe de la bobine
+    /// (le conducteur qui part de A2 n'est jamais recouvert).
+    /// </summary>
+    public static CoilXrefTable CoilXrefs(CoilEntry e, Rect2 bounds)
+    {
+        var rows = new List<(string A, string B, ContactKind? Kind, string Loc)>();
         foreach (var k in e.Contacts)
         {
-            if (n++ == MaxXrefLines) { list.Add(("…", new Point2(bounds.X, y))); break; }
-            list.Add((CrossRefText.Contact(k), new Point2(bounds.X, y)));
-            y += 2.8;
+            var loc = CrossRefText.Location(k.Location);
+            var pins = k.Pins;
+            if (pins.Count == 0) rows.Add(("", "", null, loc));
+            else if (k.Kind == ContactKind.Power && pins.Count % 2 == 0)
+                for (int p = 0; p < pins.Count; p += 2) rows.Add((pins[p], pins[p + 1], k.Kind, loc));
+            else if (pins.Count == 1) rows.Add((pins[0], "", k.Kind, loc));
+            else rows.Add((pins[0], string.Join(k.Kind == ContactKind.Changeover ? "/" : "-", pins.Skip(1)), k.Kind, loc));
         }
-        return list;
+        double axis = bounds.Center.X, h = SmallHeight, cw = h * CharWidthRatio;
+        double colA = axis + 5.5, glyph = axis + 6.3, colB = glyph + 4.8;
+        double colLoc = colB + (rows.Take(MaxXrefLines).Select(r => r.B.Length).DefaultIfEmpty(0).Max() * cw) + 1.6;
+        var texts = new List<XrefCell>();
+        var lines = new List<(Point2 A, Point2 B)>();
+        double y = bounds.Bottom + 3.4;
+        for (int n = 0; n < rows.Count; n++, y += XrefRowPitch)
+        {
+            if (n == MaxXrefLines) { texts.Add(new XrefCell("…", new Point2(colA, y), true)); break; }
+            var (a, b, kind, loc) = rows[n];
+            if (a.Length > 0) texts.Add(new XrefCell(a, new Point2(colA, y), true));
+            if (kind is { } kd) Glyph(lines, kd, glyph, y - (h * 0.36));
+            if (b.Length > 0) texts.Add(new XrefCell(b, new Point2(colB, y), false));
+            texts.Add(new XrefCell(loc, new Point2(colLoc, y), false));
+        }
+        return new CoilXrefTable(texts, lines);
+    }
+
+    /// <summary>Pictogramme horizontal de 4 mm : NO (lame levée), NF (lame croisant le crochet), inverseur (les deux contacts fixes).</summary>
+    private static void Glyph(List<(Point2, Point2)> l, ContactKind k, double x, double y)
+    {
+        Point2 P(double dx, double dy) => new(x + dx, y + dy);
+        l.Add((P(0, 0), P(1.2, 0)));
+        l.Add((P(2.8, 0), P(4, 0)));
+        if (k is ContactKind.NormallyOpen or ContactKind.Power) { l.Add((P(1.2, 0), P(3, -1.2))); return; }
+        l.Add((P(2.8, 0), P(2.8, -1.4)));
+        l.Add((P(1.2, 0), P(3.2, -1.5)));
+        if (k == ContactKind.Changeover) l.Add((P(2.4, -1.9), P(4, -1.9)));
     }
 
     /// <summary>Cadre : deux rectangles, repères de colonnes (1…N) et de rangées (A…), à partir de <see cref="FolioFrame"/>.</summary>
@@ -125,3 +186,9 @@ public static class DrawPlacement
         return items.ToValueList();
     }
 }
+
+/// <summary>Texte du tableau de contacts : point de la ligne de base, à gauche ou à droite selon <paramref name="AlignRight"/>.</summary>
+public readonly record struct XrefCell(string Text, Point2 Position, bool AlignRight);
+
+/// <summary>Tableau de contacts sous une bobine : textes alignés en colonnes et traits des pictogrammes NO/NF.</summary>
+public sealed record CoilXrefTable(IReadOnlyList<XrefCell> Texts, IReadOnlyList<(Point2 A, Point2 B)> Lines);

@@ -87,7 +87,9 @@
         { "kind": "line", "pts": [[0, -10], [0, -5]] },
         { "kind": "line", "pts": [[0, 5], [0, 10]] },
         { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
-        { "kind": "arc", "pts": [[-8, 0]], "r": 3.5, "start": -90, "sweep": 90 }
+        { "kind": "arc", "pts": [[-8.5, 0]], "r": 2.5, "start": 90, "sweep": 180 },
+        { "kind": "line", "pts": [[-8.5, -0.6], [-2.36, -0.6]] },
+        { "kind": "line", "pts": [[-8.5, 0.6], [-1.85, 0.6]] }
       ],
       "connectionPoints": [
         { "id": "17", "position": [0, -10], "type": "control", "label": "17" },
@@ -102,7 +104,9 @@
         { "kind": "line", "pts": [[0, 5], [0, 10]] },
         { "kind": "line", "pts": [[0, 5], [4, -6]] },
         { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
-        { "kind": "arc", "pts": [[-8, 0]], "r": 3.5, "start": -90, "sweep": 90 }
+        { "kind": "arc", "pts": [[-5, 0]], "r": 2.5, "start": -90, "sweep": 180 },
+        { "kind": "line", "pts": [[-2.5, -0.6], [2.04, -0.6]] },
+        { "kind": "line", "pts": [[-2.5, 0.6], [1.6, 0.6]] }
       ],
       "connectionPoints": [
         { "id": "15", "position": [0, -10], "type": "control", "label": "15" },
@@ -116,7 +120,9 @@
         { "kind": "line", "pts": [[0, -10], [0, -5]] },
         { "kind": "line", "pts": [[0, 5], [0, 10]] },
         { "kind": "line", "pts": [[0, 5], [-4, -4.5]] },
-        { "kind": "arc", "pts": [[8, 0]], "r": 3.5, "start": -90, "sweep": -90 }
+        { "kind": "arc", "pts": [[-8.5, 0]], "r": 2.5, "start": -90, "sweep": 180 },
+        { "kind": "line", "pts": [[-6, -0.6], [-2.36, -0.6]] },
+        { "kind": "line", "pts": [[-6, 0.6], [-1.85, 0.6]] }
       ],
       "connectionPoints": [
         { "id": "17", "position": [0, -10], "type": "control", "label": "17" },
@@ -131,7 +137,9 @@
         { "kind": "line", "pts": [[0, 5], [0, 10]] },
         { "kind": "line", "pts": [[0, 5], [4, -6]] },
         { "kind": "line", "pts": [[0, -5], [4.5, -5]] },
-        { "kind": "arc", "pts": [[-8, 0]], "r": 3.5, "start": -90, "sweep": 90 }
+        { "kind": "arc", "pts": [[-5, 0]], "r": 2.5, "start": 90, "sweep": 180 },
+        { "kind": "line", "pts": [[-5, -0.6], [2.04, -0.6]] },
+        { "kind": "line", "pts": [[-5, 0.6], [1.6, 0.6]] }
       ],
       "connectionPoints": [
         { "id": "15", "position": [0, -10], "type": "control", "label": "15" },

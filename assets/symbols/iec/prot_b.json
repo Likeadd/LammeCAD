@@ -6,9 +6,10 @@
       "functionLetter": "Q", "role": "protection", "keywords": ["interrupteur", "sectionneur", "coupure", "1p"],
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -5]] },
-        { "kind": "line", "pts": [[0, -5], [4, 4.5]] },
         { "kind": "line", "pts": [[0, 5], [0, 10]] },
-        { "kind": "rect", "pts": [[-3, -6], [5, 1]] }
+        { "kind": "line", "pts": [[0, 5], [-4.5, -5.5]] },
+        { "kind": "line", "pts": [[-1.5, -5], [1.5, -5]] },
+        { "kind": "circle", "pts": [[0, -4.25]], "r": 0.75 }
       ],
       "connectionPoints": [
         { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
@@ -19,8 +20,20 @@
       "key": "iec.prot.switch_disconnector2p", "name": "Interrupteur-sectionneur bipolaire", "standard": "iec", "category": "Protections",
       "functionLetter": "Q", "role": "protection", "keywords": ["interrupteur", "sectionneur", "coupure", "2p"],
       "primitives": [
-        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] }, { "kind": "rect", "pts": [[-8, -6], [0, 1]] },
-        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] }, { "kind": "rect", "pts": [[2, -6], [10, 1]] }
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[-5, 5], [-9.5, -5.5]] },
+        { "kind": "line", "pts": [[-6.5, -5], [-3.5, -5]] },
+        { "kind": "circle", "pts": [[-5, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[5, 5], [0.5, -5.5]] },
+        { "kind": "line", "pts": [[3.5, -5], [6.5, -5]] },
+        { "kind": "circle", "pts": [[5, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[-7.14, 0], [-5.64, 0]] },
+        { "kind": "line", "pts": [[-4.64, 0], [-3.14, 0]] },
+        { "kind": "line", "pts": [[-2.14, 0], [-0.64, 0]] },
+        { "kind": "line", "pts": [[0.36, 0], [1.86, 0]] }
       ],
       "connectionPoints": [
         { "id": "1", "position": [-5, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-5, 10], "type": "power", "label": "2" },
@@ -31,9 +44,29 @@
       "key": "iec.prot.switch_disconnector3p", "name": "Interrupteur-sectionneur tripolaire", "standard": "iec", "category": "Protections",
       "functionLetter": "Q", "role": "protection", "keywords": ["interrupteur", "sectionneur", "coupure", "3p"],
       "primitives": [
-        { "kind": "line", "pts": [[-10, -10], [-10, -5]] }, { "kind": "line", "pts": [[-10, -5], [-6, 4.5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 10]] }, { "kind": "rect", "pts": [[-13, -6], [-5, 1]] },
-        { "kind": "line", "pts": [[0, -10], [0, -5]] }, { "kind": "line", "pts": [[0, -5], [4, 4.5]] }, { "kind": "line", "pts": [[0, 5], [0, 10]] }, { "kind": "rect", "pts": [[-3, -6], [5, 1]] },
-        { "kind": "line", "pts": [[10, -10], [10, -5]] }, { "kind": "line", "pts": [[10, -5], [14, 4.5]] }, { "kind": "line", "pts": [[10, 5], [10, 10]] }, { "kind": "rect", "pts": [[7, -6], [15, 1]] }
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-10, 10]] },
+        { "kind": "line", "pts": [[-10, 5], [-14.5, -5.5]] },
+        { "kind": "line", "pts": [[-11.5, -5], [-8.5, -5]] },
+        { "kind": "circle", "pts": [[-10, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4.5, -5.5]] },
+        { "kind": "line", "pts": [[-1.5, -5], [1.5, -5]] },
+        { "kind": "circle", "pts": [[0, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] },
+        { "kind": "line", "pts": [[10, 5], [10, 10]] },
+        { "kind": "line", "pts": [[10, 5], [5.5, -5.5]] },
+        { "kind": "line", "pts": [[8.5, -5], [11.5, -5]] },
+        { "kind": "circle", "pts": [[10, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[-12.14, 0], [-10.64, 0]] },
+        { "kind": "line", "pts": [[-9.64, 0], [-8.14, 0]] },
+        { "kind": "line", "pts": [[-7.14, 0], [-5.64, 0]] },
+        { "kind": "line", "pts": [[-4.64, 0], [-3.14, 0]] },
+        { "kind": "line", "pts": [[-2.14, 0], [-0.64, 0]] },
+        { "kind": "line", "pts": [[0.36, 0], [1.86, 0]] },
+        { "kind": "line", "pts": [[2.86, 0], [4.36, 0]] },
+        { "kind": "line", "pts": [[5.36, 0], [6.86, 0]] }
       ],
       "connectionPoints": [
         { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
@@ -45,10 +78,38 @@
       "key": "iec.prot.switch_disconnector4p", "name": "Interrupteur-sectionneur tétrapolaire", "standard": "iec", "category": "Protections",
       "functionLetter": "Q", "role": "protection", "keywords": ["interrupteur", "sectionneur", "coupure", "4p"],
       "primitives": [
-        { "kind": "line", "pts": [[-15, -10], [-15, -5]] }, { "kind": "line", "pts": [[-15, -5], [-11, 4.5]] }, { "kind": "line", "pts": [[-15, 5], [-15, 10]] }, { "kind": "rect", "pts": [[-18, -6], [-10, 1]] },
-        { "kind": "line", "pts": [[-5, -10], [-5, -5]] }, { "kind": "line", "pts": [[-5, -5], [-1, 4.5]] }, { "kind": "line", "pts": [[-5, 5], [-5, 10]] }, { "kind": "rect", "pts": [[-8, -6], [0, 1]] },
-        { "kind": "line", "pts": [[5, -10], [5, -5]] }, { "kind": "line", "pts": [[5, -5], [9, 4.5]] }, { "kind": "line", "pts": [[5, 5], [5, 10]] }, { "kind": "rect", "pts": [[2, -6], [10, 1]] },
-        { "kind": "line", "pts": [[15, -10], [15, -5]] }, { "kind": "line", "pts": [[15, -5], [19, 4.5]] }, { "kind": "line", "pts": [[15, 5], [15, 10]] }, { "kind": "rect", "pts": [[12, -6], [20, 1]] }
+        { "kind": "line", "pts": [[-15, -10], [-15, -5]] },
+        { "kind": "line", "pts": [[-15, 5], [-15, 10]] },
+        { "kind": "line", "pts": [[-15, 5], [-19.5, -5.5]] },
+        { "kind": "line", "pts": [[-16.5, -5], [-13.5, -5]] },
+        { "kind": "circle", "pts": [[-15, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
+        { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
+        { "kind": "line", "pts": [[-5, 5], [-9.5, -5.5]] },
+        { "kind": "line", "pts": [[-6.5, -5], [-3.5, -5]] },
+        { "kind": "circle", "pts": [[-5, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[5, -10], [5, -5]] },
+        { "kind": "line", "pts": [[5, 5], [5, 10]] },
+        { "kind": "line", "pts": [[5, 5], [0.5, -5.5]] },
+        { "kind": "line", "pts": [[3.5, -5], [6.5, -5]] },
+        { "kind": "circle", "pts": [[5, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[15, -10], [15, -5]] },
+        { "kind": "line", "pts": [[15, 5], [15, 10]] },
+        { "kind": "line", "pts": [[15, 5], [10.5, -5.5]] },
+        { "kind": "line", "pts": [[13.5, -5], [16.5, -5]] },
+        { "kind": "circle", "pts": [[15, -4.25]], "r": 0.75 },
+        { "kind": "line", "pts": [[-17.14, 0], [-15.64, 0]] },
+        { "kind": "line", "pts": [[-14.64, 0], [-13.14, 0]] },
+        { "kind": "line", "pts": [[-12.14, 0], [-10.64, 0]] },
+        { "kind": "line", "pts": [[-9.64, 0], [-8.14, 0]] },
+        { "kind": "line", "pts": [[-7.14, 0], [-5.64, 0]] },
+        { "kind": "line", "pts": [[-4.64, 0], [-3.14, 0]] },
+        { "kind": "line", "pts": [[-2.14, 0], [-0.64, 0]] },
+        { "kind": "line", "pts": [[0.36, 0], [1.86, 0]] },
+        { "kind": "line", "pts": [[2.86, 0], [4.36, 0]] },
+        { "kind": "line", "pts": [[5.36, 0], [6.86, 0]] },
+        { "kind": "line", "pts": [[7.86, 0], [9.36, 0]] },
+        { "kind": "line", "pts": [[10.36, 0], [11.86, 0]] }
       ],
       "connectionPoints": [
         { "id": "1", "position": [-15, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-15, 10], "type": "power", "label": "2" },
@@ -62,10 +123,10 @@
       "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "fusible", "1p"],
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -5]] },
-        { "kind": "line", "pts": [[0, -5], [4, 4.5]] },
-        { "kind": "line", "pts": [[0, 5], [0, 5.5]] },
-        { "kind": "rect", "pts": [[-1.5, 5.5], [1.5, 8.5]] },
-        { "kind": "line", "pts": [[0, 8.5], [0, 10]] }
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4.5, -5.5]] },
+        { "kind": "line", "pts": [[-1.5, -5], [1.5, -5]] },
+        { "kind": "polyline", "pts": [[-1.91, 3.33], [-4.39, -2.44], [-2.36, -3.31], [0.11, 2.47], [-1.91, 3.33]] }
       ],
       "connectionPoints": [
         { "id": "1", "position": [0, -10], "type": "power", "label": "1" },
@@ -76,9 +137,29 @@
       "key": "iec.prot.fuse_switch3p", "name": "Sectionneur-fusibles tripolaire", "standard": "iec", "category": "Protections",
       "functionLetter": "Q", "role": "protection", "keywords": ["sectionneur", "fusible", "3p"],
       "primitives": [
-        { "kind": "line", "pts": [[-10, -10], [-10, -5]] }, { "kind": "line", "pts": [[-10, -5], [-6, 4.5]] }, { "kind": "line", "pts": [[-10, 5], [-10, 5.5]] }, { "kind": "rect", "pts": [[-11.5, 5.5], [-8.5, 8.5]] }, { "kind": "line", "pts": [[-10, 8.5], [-10, 10]] },
-        { "kind": "line", "pts": [[0, -10], [0, -5]] }, { "kind": "line", "pts": [[0, -5], [4, 4.5]] }, { "kind": "line", "pts": [[0, 5], [0, 5.5]] }, { "kind": "rect", "pts": [[-1.5, 5.5], [1.5, 8.5]] }, { "kind": "line", "pts": [[0, 8.5], [0, 10]] },
-        { "kind": "line", "pts": [[10, -10], [10, -5]] }, { "kind": "line", "pts": [[10, -5], [14, 4.5]] }, { "kind": "line", "pts": [[10, 5], [10, 5.5]] }, { "kind": "rect", "pts": [[8.5, 5.5], [11.5, 8.5]] }, { "kind": "line", "pts": [[10, 8.5], [10, 10]] }
+        { "kind": "line", "pts": [[-10, -10], [-10, -5]] },
+        { "kind": "line", "pts": [[-10, 5], [-10, 10]] },
+        { "kind": "line", "pts": [[-10, 5], [-14.5, -5.5]] },
+        { "kind": "line", "pts": [[-11.5, -5], [-8.5, -5]] },
+        { "kind": "polyline", "pts": [[-11.91, 3.33], [-14.39, -2.44], [-12.36, -3.31], [-9.89, 2.47], [-11.91, 3.33]] },
+        { "kind": "line", "pts": [[0, -10], [0, -5]] },
+        { "kind": "line", "pts": [[0, 5], [0, 10]] },
+        { "kind": "line", "pts": [[0, 5], [-4.5, -5.5]] },
+        { "kind": "line", "pts": [[-1.5, -5], [1.5, -5]] },
+        { "kind": "polyline", "pts": [[-1.91, 3.33], [-4.39, -2.44], [-2.36, -3.31], [0.11, 2.47], [-1.91, 3.33]] },
+        { "kind": "line", "pts": [[10, -10], [10, -5]] },
+        { "kind": "line", "pts": [[10, 5], [10, 10]] },
+        { "kind": "line", "pts": [[10, 5], [5.5, -5.5]] },
+        { "kind": "line", "pts": [[8.5, -5], [11.5, -5]] },
+        { "kind": "polyline", "pts": [[8.09, 3.33], [5.61, -2.44], [7.64, -3.31], [10.11, 2.47], [8.09, 3.33]] },
+        { "kind": "line", "pts": [[-12.14, 0], [-10.64, 0]] },
+        { "kind": "line", "pts": [[-9.64, 0], [-8.14, 0]] },
+        { "kind": "line", "pts": [[-7.14, 0], [-5.64, 0]] },
+        { "kind": "line", "pts": [[-4.64, 0], [-3.14, 0]] },
+        { "kind": "line", "pts": [[-2.14, 0], [-0.64, 0]] },
+        { "kind": "line", "pts": [[0.36, 0], [1.86, 0]] },
+        { "kind": "line", "pts": [[2.86, 0], [4.36, 0]] },
+        { "kind": "line", "pts": [[5.36, 0], [6.86, 0]] }
       ],
       "connectionPoints": [
         { "id": "1", "position": [-10, -10], "type": "power", "label": "1" }, { "id": "2", "position": [-10, 10], "type": "power", "label": "2" },
@@ -90,9 +171,8 @@
       "key": "iec.prot.fuse", "name": "Fusible cartouche", "standard": "iec", "category": "Protections",
       "functionLetter": "F", "role": "protection", "keywords": ["fusible", "cartouche", "fuse"],
       "primitives": [
-        { "kind": "rect", "pts": [[-2.5, -4], [2.5, 4]] },
-        { "kind": "line", "pts": [[0, -10], [0, -4]] },
-        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+        { "kind": "rect", "pts": [[-1.5, -4.5], [1.5, 4.5]] },
+        { "kind": "line", "pts": [[0, -10], [0, 10]] }
       ],
       "connectionPoints": [
         { "id": "1", "position": [0, -10], "type": "power", "label": "1" },

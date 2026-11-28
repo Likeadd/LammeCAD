@@ -50,9 +50,12 @@
       "functionLetter": "Y", "role": "load", "keywords": ["électrovanne", "2/2", "monostable", "bobine"],
       "primitives": [
         { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
-        { "kind": "text", "pts": [[-3, 1.5]], "text": "2/2", "h": 3 },
+        { "kind": "line", "pts": [[-6, 4], [6, -4]] },
         { "kind": "line", "pts": [[0, -10], [0, -4]] },
-        { "kind": "line", "pts": [[0, 4], [0, 10]] }
+        { "kind": "line", "pts": [[0, 4], [0, 10]] },
+        { "kind": "line", "pts": [[6, 0], [7, 0]] },
+        { "kind": "line", "pts": [[7.5, 0], [8, 0]] },
+        { "kind": "polyline", "pts": [[8, -3], [14, 3], [14, -3], [8, 3], [8, -3]] }
       ],
       "connectionPoints": [
         { "id": "A1", "position": [0, -10], "type": "control", "label": "A1" },

@@ -120,7 +120,8 @@ public class ConnectivityRenderTests
         e.Add(sym, e.Wire((150, 140), (150, 100)));                               // broche 1 (150,140) reliée ; broche 2 (150,160) libre
         var on = e.Png("unconnected-pin-on");
         var off = e.Png("unconnected-pin-off", o => o.ShowUnconnectedPins = false);
-        Ink(on, new Point2(150, 160), 3, Reddish).Should().BeGreaterThan(6, "croix rouge sur la broche 2");
+        Ink(on, new Point2(150, 160), 3, Reddish).Should().BeGreaterThan(2, "petite croix sur la broche 2");
+        Ink(on, new Point2(150, 160), 1.25, Reddish).Should().Be(Ink(on, new Point2(150, 160), 3, Reddish), "marqueur discret : demi-diagonale ≤ 1 mm à 2 px/mm");
         Ink(off, new Point2(150, 160), 3, Reddish).Should().Be(0);
         Ink(on, new Point2(150, 140), 3, Reddish).Should().Be(0, "broche 1 connectée : pas de croix");
     }
@@ -132,6 +133,6 @@ public class ConnectivityRenderTests
         e.Add(new SymbolInstance { Id = EntityId.New(), FolioId = e.Folio, SymbolKey = "t.box", Position = new Point2(150, 150) },
               e.Wire((100, 100), (200, 100)), e.Wire((150, 100), (150, 120)));
         var png = e.Png("connectivity-dark", o => o.Theme = Theme.Dark);
-        Ink(png, new Point2(150, 160), 3, c => c.Red > 200 && c.Green < 140 && c.Blue < 140).Should().BeGreaterThan(6);
+        Ink(png, new Point2(150, 160), 3, c => c.Red > 200 && c.Green < 140 && c.Blue < 140).Should().BeGreaterThan(2);
     }
 }

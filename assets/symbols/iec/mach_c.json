@@ -6,9 +6,15 @@
       "functionLetter": "A", "role": "load", "keywords": ["variateur", "fréquence", "VFD", "drive", "moteur"],
       "primitives": [
         { "kind": "rect", "pts": [[-12, -10], [12, 10]] },
-        { "kind": "text", "pts": [[-6.5, 1.5]], "text": "VFD", "h": 3.5 },
-        { "kind": "line", "pts": [[-10, -15], [-10, -10]] }, { "kind": "line", "pts": [[0, -15], [0, -10]] }, { "kind": "line", "pts": [[10, -15], [10, -10]] },
-        { "kind": "line", "pts": [[-10, 10], [-10, 15]] }, { "kind": "line", "pts": [[0, 10], [0, 15]] }, { "kind": "line", "pts": [[10, 10], [10, 15]] }
+        { "kind": "line", "pts": [[-12, 10], [12, -10]] },
+        { "kind": "text", "pts": [[-10, -3.5]], "text": "~", "h": 4 },
+        { "kind": "text", "pts": [[5, 8]], "text": "~", "h": 4 },
+        { "kind": "line", "pts": [[-10, -15], [-10, -10]] },
+        { "kind": "line", "pts": [[0, -15], [0, -10]] },
+        { "kind": "line", "pts": [[10, -15], [10, -10]] },
+        { "kind": "line", "pts": [[-10, 10], [-10, 15]] },
+        { "kind": "line", "pts": [[0, 10], [0, 15]] },
+        { "kind": "line", "pts": [[10, 10], [10, 15]] }
       ],
       "connectionPoints": [
         { "id": "L1", "position": [-10, -15], "type": "power", "label": "L1" },
