@@ -29,6 +29,7 @@ public sealed partial class MainViewModel
     {
         _clipPort ??= _opt.Clipboard ?? new WpfClipboardPort();
         Snapper.GridEnabled = UiPrefs.SnapToGrid;
+        Snapper.ObjectSnapEnabled = _objectSnap;
         ClipboardSvc = new ClipboardService(Doc, Catalog, Tagging, _clipPort);
         Edits = new EditService(Doc, Index);
         SymbolReplacer = new SymbolReplaceService(Doc, Index);

@@ -73,6 +73,46 @@ public sealed class UiSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? CardPinned { get; set; }
 
+    // ---------- paramètres utilisateur (P19/c) ----------
+
+    /// <summary>
+    /// Réglages de la fenêtre « Paramètres » qui n'avaient pas de champ propre (clé → valeur JSON). Lecture tolérante clé par clé : une valeur de
+    /// mauvais type est ignorée seule (voir <c>SettingsViewModel</c>) ; les réglages qui ont déjà un champ (grille, accrochage, interface, langue…) n'y sont jamais dupliqués.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, JsonElement>? Prefs { get; set; }
+
+    /// <summary>Nombre maximal de réglages conservés dans <see cref="Prefs"/> (un fichier hostile ne peut pas l'enfler).</summary>
+    public const int MaxPrefs = 200;
+
+    /// <summary>Booléen enregistré, ou <paramref name="fallback"/> si absent ou d'un autre type.</summary>
+    public bool PrefBool(string key, bool fallback) =>
+        Prefs != null && Prefs.TryGetValue(key, out var v) && v.ValueKind is JsonValueKind.True or JsonValueKind.False ? v.GetBoolean() : fallback;
+
+    /// <summary>Nombre fini enregistré, ou <paramref name="fallback"/>.</summary>
+    public double PrefNumber(string key, double fallback) =>
+        Prefs != null && Prefs.TryGetValue(key, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetDouble(out var d) && double.IsFinite(d) ? d : fallback;
+
+    /// <summary>Texte enregistré (sans caractère de contrôle, 260 caractères au plus), ou <paramref name="fallback"/>.</summary>
+    public string PrefText(string key, string fallback) =>
+        Prefs != null && Prefs.TryGetValue(key, out var v) && v.ValueKind == JsonValueKind.String && v.GetString() is { Length: <= 260 } s && !s.Any(char.IsControl) ? s : fallback;
+
+    public bool HasPref(string key) => Prefs != null && Prefs.ContainsKey(key);
+
+    public void SetPref(string key, JsonElement value)
+    {
+        Prefs ??= new Dictionary<string, JsonElement>(StringComparer.Ordinal);
+        if (!Prefs.ContainsKey(key) && Prefs.Count >= MaxPrefs) return;
+        Prefs[key] = value.Clone();
+    }
+
+    public bool RemovePref(string key)
+    {
+        if (Prefs == null || !Prefs.Remove(key)) return false;
+        if (Prefs.Count == 0) Prefs = null;
+        return true;
+    }
+
     // ---------- apparence (P16/L6-a) ----------
 
     private AppearanceSettings? _appearance;

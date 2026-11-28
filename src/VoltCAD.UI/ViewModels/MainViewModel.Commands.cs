@@ -42,7 +42,7 @@ public sealed partial class MainViewModel
         Reg("edit.delete", "Supprimer la sélection", E, "F-02", "Delete", _ => DeleteSelection(), HasSelection, sep: true);
         Reg("edit.select.all", "Tout sélectionner", E, "F-02", "Ctrl+A",
             _ => ActiveFolio!.Selection.Set(Edits.SelectAll(ActiveFolio.FolioId)), HasFolio);
-        Reg("draw.select", "Outil de sélection", E, "F-02", null, _ => SetTool("draw.select"), HasFolio, sep: true, isTool: true);
+        Reg("draw.select", "Outil de sélection", E, "F-02", "Escape", _ => SetTool("draw.select"), HasFolio, sep: true, isTool: true);
         Reg("folio.rename", "Renommer le folio…", E, "F-20", null, _ => RenameFolio(), HasFolio, sep: true);
         Reg("folio.delete", "Supprimer le folio", E, "F-20", null, _ => DeleteFolio(), p => ActiveFolio != null && Folios.Count > 1);
         Reg("folio.renumber", "Renuméroter les folios", E, "F-20", null, _ => RenumberFolios());
@@ -52,7 +52,7 @@ public sealed partial class MainViewModel
         Reg("view.zoom.fit", "Zoom étendu", V, "F-02", "Ctrl+0", _ => ActiveFolio!.ZoomExtents(), HasFolio);
         Reg("view.theme.toggle", "Thème : clair / sombre / contraste élevé / système", V, "F-17", "Ctrl+Shift+T", _ => SetInterfaceMode(ThemeResolver.Next(_appearance.Interface.Mode)), sep: true);
 
-        Reg("symbol.insert", "Insérer un symbole", I, "F-03", null, InsertSymbol, HasFolio, isTool: true);
+        Reg("symbol.insert", "Insérer un symbole", I, "F-03", "S", InsertSymbol, HasFolio, isTool: true);
         Reg("draw.wire", "Fil", I, "F-04", "W", _ => SetTool("draw.wire"), HasFolio, isTool: true);
         Reg("draw.line", "Ligne", I, "F-02", "L", _ => SetTool("draw.line"), HasFolio, sep: true, isTool: true);
         Reg("draw.rect", "Rectangle", I, "F-02", null, _ => SetTool("draw.rect"), HasFolio, isTool: true);
@@ -74,6 +74,7 @@ public sealed partial class MainViewModel
 
         Reg("help.docs.open", "Ouvrir la documentation", H, "F-17", "F1", _ => OpenDocs());
         Reg("help.shortcuts.show", "Afficher les raccourcis", H, "F-17", null, _ => Ui.Info(ShortcutsDoc.PlainText(Registry)));
+        Reg("help.shortcuts.sheet", "Aide-mémoire des raccourcis…", H, "F-17", "Shift+F1", _ => Ui.ShowShortcutSheet(this));
         Reg("help.license.info", "Informations sur la licence", H, "F-17", null, _ => Ui.Info(Text.Get("help.license.text")));
         Reg("help.about", "À propos de VoltCAD", H, "F-17", null,
             _ => Ui.Info(string.Format(Text.Current, Text.Get("mvm-commands.037"), AboutInfo.VersionOf(typeof(MainViewModel).Assembly))));
@@ -111,7 +112,7 @@ public sealed partial class MainViewModel
     private void InsertSymbol(object? p)
     {
         if (p is string key && Catalog.Find(key) != null) SetTool("symbol.insert", key);
-        else ShowLibraryRequested?.Invoke();
+        else InsertSymbolSearch();
     }
 
     /// <summary>Choix de la langue d'interface (fr|en) : enregistré dans <see cref="UiSettings"/>, appliqué au prochain démarrage.</summary>
@@ -222,6 +223,7 @@ public sealed partial class MainViewModel
         if (!ConfirmDiscard()) return;
         _autosave.Discard(_path);
         SetDocument(ProjectDocument.CreateNew(Text.Get("mvm-commands.026")), null, null, false);
+        ApplyProjectDefaults();
     }
 
     public void Open(string? path)

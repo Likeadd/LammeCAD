@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.edit.repeat" xml:space="preserve"><value>Répéter la dernière commande</value></data>
+  <data name="cmd.symbol.last" xml:space="preserve"><value>Insérer le dernier symbole</value></data>
+  <data name="cmd.view.ortho.toggle" xml:space="preserve"><value>Mode orthogonal</value></data>
+  <data name="cmd.view.zoom.selection" xml:space="preserve"><value>Zoom sur la sélection</value></data>
+  <data name="cmd.symbol.recent.1" xml:space="preserve"><value>Insérer le symbole récent n°1</value></data>
+  <data name="cmd.symbol.recent.2" xml:space="preserve"><value>Insérer le symbole récent n°2</value></data>
+  <data name="cmd.symbol.recent.3" xml:space="preserve"><value>Insérer le symbole récent n°3</value></data>
+  <data name="cmd.symbol.recent.4" xml:space="preserve"><value>Insérer le symbole récent n°4</value></data>
+  <data name="cmd.symbol.recent.5" xml:space="preserve"><value>Insérer le symbole récent n°5</value></data>
+  <data name="cmd.symbol.recent.6" xml:space="preserve"><value>Insérer le symbole récent n°6</value></data>
+  <data name="cmd.symbol.recent.7" xml:space="preserve"><value>Insérer le symbole récent n°7</value></data>
+  <data name="cmd.symbol.recent.8" xml:space="preserve"><value>Insérer le symbole récent n°8</value></data>
+  <data name="cmd.symbol.recent.9" xml:space="preserve"><value>Insérer le symbole récent n°9</value></data>
+  <data name="cmd.help.shortcuts.sheet" xml:space="preserve"><value>Aide-mémoire des raccourcis…</value></data>
+  <data name="cmd.settings.open" xml:space="preserve"><value>Paramètres…</value></data>
+  <data name="keys.recent.none" xml:space="preserve"><value>Aucun symbole récent n°{0}.</value></data>
+  <data name="keys.none" xml:space="preserve"><value>(aucun)</value></data>
+  <data name="keys.cleared" xml:space="preserve"><value>Raccourci retiré : {0}.</value></data>
+  <data name="keys.assigned" xml:space="preserve"><value>Raccourci de « {0} » : {1}.</value></data>
+  <data name="keys.conflict" xml:space="preserve"><value>« {0} » est déjà utilisé par « {1} ». Remplacer ?</value></data>
+  <data name="keys.reserved" xml:space="preserve"><value>La touche « {0} » est réservée.</value></data>
+  <data name="keys.invalid" xml:space="preserve"><value>Raccourci non reconnu.</value></data>
+  <data name="keys.replaced" xml:space="preserve"><value>« {0} » passe à « {1} » ; « {2} » n'a plus de raccourci.</value></data>
+  <data name="keys.reset" xml:space="preserve"><value>Raccourci d'origine rétabli : {0}.</value></data>
+  <data name="keys.resetall" xml:space="preserve"><value>Tous les raccourcis d'origine sont rétablis.</value></data>
+  <data name="keys.imported" xml:space="preserve"><value>Import : {0} appliqué(s), {1} ignoré(s), {2} en conflit.</value></data>
+  <data name="keys.import.bad" xml:space="preserve"><value>Profil de raccourcis illisible : rien n'a été changé.</value></data>
+  <data name="keys.search" xml:space="preserve"><value>Rechercher une commande ou un raccourci</value></data>
+  <data name="keys.list" xml:space="preserve"><value>Commandes et raccourcis</value></data>
+  <data name="keys.import" xml:space="preserve"><value>Importer…</value></data>
+  <data name="keys.export" xml:space="preserve"><value>Exporter…</value></data>
+  <data name="keys.resetall.button" xml:space="preserve"><value>Tout réinitialiser</value></data>
+  <data name="keys.replace" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="keys.capture.tip" xml:space="preserve"><value>Cliquez, puis appuyez sur la combinaison (Retour arrière : retirer, Échap : abandonner).</value></data>
+  <data name="keys.clear" xml:space="preserve"><value>Retirer le raccourci</value></data>
+  <data name="keys.reset.tip" xml:space="preserve"><value>Rétablir le raccourci d'origine</value></data>
+  <data name="keys.sheet.title" xml:space="preserve"><value>Raccourcis clavier</value></data>
+  <data name="keys.sheet.print" xml:space="preserve"><value>Imprimer…</value></data>
+  <data name="quick.symbol.name" xml:space="preserve"><value>Rechercher un symbole</value></data>
+  <data name="quick.symbol.results" xml:space="preserve"><value>Symboles</value></data>
+  <data name="quick.symbol.hint" xml:space="preserve"><value>Entrée : poser le symbole · Échap : fermer · sans saisie : symboles récents</value></data>
+  <data name="set.title" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="set.search" xml:space="preserve"><value>Rechercher un paramètre</value></data>
+  <data name="set.sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="set.resetsection" xml:space="preserve"><value>Réinitialiser la section</value></data>
+  <data name="set.import" xml:space="preserve"><value>Importer…</value></data>
+  <data name="set.export" xml:space="preserve"><value>Exporter…</value></data>
+  <data name="set.close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="set.reset" xml:space="preserve"><value>Rétablir la valeur par défaut</value></data>
+  <data name="set.nomatch" xml:space="preserve"><value>Aucun paramètre ne correspond.</value></data>
+  <data name="set.invalid" xml:space="preserve"><value>Valeur non valide : le réglage reste inchangé.</value></data>
+  <data name="set.reset.done" xml:space="preserve"><value>Section réinitialisée.</value></data>
+  <data name="set.export.done" xml:space="preserve"><value>Paramètres exportés : {0}</value></data>
+  <data name="set.import.done" xml:space="preserve"><value>Import : {0} réglage(s) appliqué(s), {1} ignoré(s).</value></data>
+  <data name="set.import.bad" xml:space="preserve"><value>Fichier de paramètres illisible : rien n'a été changé.</value></data>
+  <data name="set.none" xml:space="preserve"><value>(aucune)</value></data>
+  <data name="settings.tx.defaults" xml:space="preserve"><value>Réglages par défaut du projet</value></data>
+  <data name="set.section.draw" xml:space="preserve"><value>Dessin</value></data>
+  <data name="set.section.project" xml:space="preserve"><value>Projet</value></data>
+  <data name="set.section.interface" xml:space="preserve"><value>Interface</value></data>
+  <data name="set.section.files" xml:space="preserve"><value>Fichiers</value></data>
+  <data name="set.section.shortcuts" xml:space="preserve"><value>Raccourcis</value></data>
+  <data name="set.choice.none" xml:space="preserve"><value>(non renseignée)</value></data>
+  <data name="set.choice.landscape" xml:space="preserve"><value>Paysage</value></data>
+  <data name="set.choice.portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="set.choice.tb.standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="set.choice.tb.extended" xml:space="preserve"><value>Étendu (dessiné, vérifié, date)</value></data>
+  <data name="set.draw.grid.show" xml:space="preserve"><value>Afficher la grille</value></data>
+  <data name="set.draw.grid.snap" xml:space="preserve"><value>Accrochage à la grille</value></data>
+  <data name="set.draw.snap.objects" xml:space="preserve"><value>Accrochage aux objets (extrémités, milieux, broches)</value></data>
+  <data name="set.draw.rulers" xml:space="preserve"><value>Règles graduées</value></data>
+  <data name="set.draw.grid.step" xml:space="preserve"><value>Pas de grille des nouveaux projets (mm)</value></data>
+  <data name="set.draw.grid.step.hint" xml:space="preserve"><value>Appliqué aux folios des projets créés ensuite ; entre 0,5 et 50 mm.</value></data>
+  <data name="set.draw.ortho" xml:space="preserve"><value>Mode orthogonal (ligne, polyligne)</value></data>
+  <data name="set.draw.ortho.hint" xml:space="preserve"><value>Les fils restent toujours orthogonaux. Touche F8 par défaut.</value></data>
+  <data name="set.draw.wire.color" xml:space="preserve"><value>Couleur des fils tracés (IEC 60757)</value></data>
+  <data name="set.draw.wire.color.hint" xml:space="preserve"><value>Code de couleur donné à chaque nouveau fil ; vide : non renseignée.</value></data>
+  <data name="set.draw.wire.autonumber" xml:space="preserve"><value>Numéroter les fils dès qu'ils sont tracés</value></data>
+  <data name="set.draw.wire.autonumber.hint" xml:space="preserve"><value>Selon le schéma de numérotation du projet ; annulable séparément.</value></data>
+  <data name="set.draw.text.height" xml:space="preserve"><value>Hauteur du texte saisi (mm)</value></data>
+  <data name="set.draw.show.tags" xml:space="preserve"><value>Afficher les repères des composants</value></data>
+  <data name="set.draw.show.wirenumbers" xml:space="preserve"><value>Afficher les numéros de fils</value></data>
+  <data name="set.draw.show.pinlabels" xml:space="preserve"><value>Afficher les noms de broches</value></data>
+  <data name="set.draw.show.crossrefs" xml:space="preserve"><value>Afficher les renvois</value></data>
+  <data name="set.draw.show.junctions" xml:space="preserve"><value>Afficher les points de jonction</value></data>
+  <data name="set.draw.show.unconnected" xml:space="preserve"><value>Marquer les bornes non raccordées</value></data>
+  <data name="set.project.folio.format" xml:space="preserve"><value>Format de folio par défaut</value></data>
+  <data name="set.project.folio.format.hint" xml:space="preserve"><value>Appliqué à chaque nouveau projet (premier folio et suivants).</value></data>
+  <data name="set.project.folio.orientation" xml:space="preserve"><value>Orientation par défaut</value></data>
+  <data name="set.project.titleblock" xml:space="preserve"><value>Cartouche par défaut</value></data>
+  <data name="set.project.tag.scheme" xml:space="preserve"><value>Règle de repérage par défaut</value></data>
+  <data name="set.project.tag.scheme.hint" xml:space="preserve"><value>Appliquée à chaque nouveau projet ; modifiable ensuite dans les réglages de repérage du projet.</value></data>
+  <data name="set.project.wire.scheme" xml:space="preserve"><value>Numérotation des fils par défaut</value></data>
+  <data name="set.interface.mode" xml:space="preserve"><value>Interface</value></data>
+  <data name="set.interface.dock" xml:space="preserve"><value>Dock d'outils</value></data>
+  <data name="set.interface.card" xml:space="preserve"><value>Carte de propriétés</value></data>
+  <data name="set.interface.minibar" xml:space="preserve"><value>Mini-barre contextuelle</value></data>
+  <data name="set.interface.statusbar" xml:space="preserve"><value>Barre d'état</value></data>
+  <data name="set.interface.raillabels" xml:space="preserve"><value>Libellés du rail</value></data>
+  <data name="set.interface.language" xml:space="preserve"><value>Langue de l'interface</value></data>
+  <data name="set.interface.language.hint" xml:space="preserve"><value>Appliquée au prochain démarrage.</value></data>
+  <data name="set.interface.appearance" xml:space="preserve"><value>Apparence… (thème, couleurs, police)</value></data>
+  <data name="set.interface.dock.reset" xml:space="preserve"><value>Réinitialiser le dock d'outils</value></data>
+  <data name="set.files.autosave.enabled" xml:space="preserve"><value>Enregistrement automatique</value></data>
+  <data name="set.files.autosave.interval" xml:space="preserve"><value>Intervalle d'enregistrement automatique (secondes)</value></data>
+  <data name="set.files.autosave.interval.hint" xml:space="preserve"><value>Entre 30 et 1 800 secondes.</value></data>
+  <data name="set.files.backup.keep" xml:space="preserve"><value>Sauvegardes conservées par projet</value></data>
+  <data name="set.files.defaultdir" xml:space="preserve"><value>Dossier par défaut (ouvrir, enregistrer)</value></data>
+  <data name="set.files.defaultdir.hint" xml:space="preserve"><value>Chemin absolu d'un dossier existant ; vide : dossier habituel de Windows.</value></data>
+  <data name="set.files.articles.path" xml:space="preserve"><value>Base d'articles courante</value></data>
+  <data name="set.files.articles.open" xml:space="preserve"><value>Ouvrir une base d'articles…</value></data>
+  <data name="set.files.articles.starter" xml:space="preserve"><value>Charger la base d'articles de départ</value></data>
+  <data name="set.files.library.path" xml:space="preserve"><value>Dossier des bibliothèques de symboles (non modifiable)</value></data>
+</root>

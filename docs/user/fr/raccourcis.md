@@ -2,7 +2,7 @@
 
 <!-- Fichier généré depuis le registre de commandes (CommandRegistry) : ne pas modifier à la main. -->
 
-Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`env.shortcuts.config`).
+Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`settings.open`) ou par « Configurer les raccourcis » (`env.shortcuts.config`). Aide-mémoire imprimable : `help.shortcuts.sheet`. Détail des touches de dessin rapide : [Paramètres et raccourcis de dessin](parametres.md).
 
 ## Affichage
 
@@ -11,23 +11,33 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 | Accrochage à la grille | `view.snap.toggle` | `F9` |
 | Afficher la grille | `view.grid.toggle` | `F7` |
 | Apparence… | `appearance.open` | `Ctrl+Shift+OemComma` |
+| Mode orthogonal | `view.ortho.toggle` | `F8` |
 | Règles graduées | `view.rulers.toggle` | `Ctrl+R` |
 | Thème : clair / sombre / contraste élevé / système | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Zoom arrière | `view.zoom.out` | `Ctrl+Subtract` |
 | Zoom avant | `view.zoom.in` | `Ctrl+Add` |
+| Zoom sur la sélection | `view.zoom.selection` | `Z` |
 | Zoom étendu | `view.zoom.fit` | `Ctrl+0` |
 
 ## Aide
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
+| Aide-mémoire des raccourcis… | `help.shortcuts.sheet` | `Shift+F1` |
 | Ouvrir la documentation | `help.docs.open` | `F1` |
+
+## Borniers/Connecteurs
+
+| Commande | Identifiant | Raccourci |
+|---|---|---|
+| Ajouter des bornes… | `terminal.add` | `B` |
 
 ## Composants
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Propriétés du composant… | `component.edit.properties` | `Alt+Enter` |
+| Repérer tout le projet | `tag.auto` | `N` |
 
 ## Fenêtre
 
@@ -48,11 +58,28 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 | Ouvrir un projet… | `file.open` | `Ctrl+O` |
 | Quitter | `file.exit` | `Alt+F4` |
 
+## Fils/Câbles
+
+| Commande | Identifiant | Raccourci |
+|---|---|---|
+| Nouveau câble… | `cable.new` | `C` |
+
 ## Insertion
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Fil | `draw.wire` | `W` |
+| Insérer le dernier symbole | `symbol.last` | `Shift+S` |
+| Insérer le symbole récent n°1 | `symbol.recent.1` | `Ctrl+1` |
+| Insérer le symbole récent n°2 | `symbol.recent.2` | `Ctrl+2` |
+| Insérer le symbole récent n°3 | `symbol.recent.3` | `Ctrl+3` |
+| Insérer le symbole récent n°4 | `symbol.recent.4` | `Ctrl+4` |
+| Insérer le symbole récent n°5 | `symbol.recent.5` | `Ctrl+5` |
+| Insérer le symbole récent n°6 | `symbol.recent.6` | `Ctrl+6` |
+| Insérer le symbole récent n°7 | `symbol.recent.7` | `Ctrl+7` |
+| Insérer le symbole récent n°8 | `symbol.recent.8` | `Ctrl+8` |
+| Insérer le symbole récent n°9 | `symbol.recent.9` | `Ctrl+9` |
+| Insérer un symbole | `symbol.insert` | `S` |
 | Ligne | `draw.line` | `L` |
 | Texte | `draw.text` | `T` |
 
@@ -61,6 +88,7 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Palette de commandes… | `tools.command-palette` | `Ctrl+Shift+P` |
+| Paramètres… | `settings.open` | `Ctrl+OemComma` |
 | Rechercher… | `tools.search` | `Ctrl+K` |
 
 ## Édition
@@ -75,11 +103,13 @@ Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`
 | Dupliquer | `edit.duplicate` | `Ctrl+D` |
 | Inverser la sélection | `edit.select.invert` | `Ctrl+Shift+I` |
 | Miroir | `edit.mirror` | `M` |
+| Outil de sélection | `draw.select` | `Escape` |
 | Pivoter | `edit.rotate` | `R` |
 | Pivoter (sens inverse) | `edit.rotate.ccw` | `Shift+R` |
 | Rechercher et remplacer… | `edit.find.replace` | `Ctrl+H` |
 | Rechercher… | `edit.find` | `Ctrl+F` |
 | Renommer… | `edit.rename` | `F2` |
+| Répéter la dernière commande | `edit.repeat` | `Enter` |
 | Rétablir | `edit.redo` | `Ctrl+Y` |
 | Supprimer la sélection | `edit.delete` | `Delete` |
 | Tout sélectionner | `edit.select.all` | `Ctrl+A` |

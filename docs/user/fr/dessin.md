@@ -6,6 +6,7 @@
 - **Dessiner une polyligne** (`draw.polyline`, partiel).
 - **Tout sélectionner** (`edit.select.all`, partiel) et **Supprimer la sélection** (`edit.delete`, partiel, touche Suppr).
 - **Déplacer la vue** : clic molette maintenu. Un déplacement de vue ne modifie pas le projet.
+- **Dessiner vite** : touches d'outils (W, S, C, T, N…), répétition de la dernière commande (Entrée), derniers symboles (Maj+S, Ctrl+1 à 9), mode orthogonal (F8), zoom sur la sélection (Z) : voir [Paramètres et raccourcis de dessin](parametres.md).
 
 ## Grille et accrochage
 

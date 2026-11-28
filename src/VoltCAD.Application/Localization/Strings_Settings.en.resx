@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.edit.repeat" xml:space="preserve"><value>Repeat last command</value></data>
+  <data name="cmd.symbol.last" xml:space="preserve"><value>Insert last symbol</value></data>
+  <data name="cmd.view.ortho.toggle" xml:space="preserve"><value>Orthogonal mode</value></data>
+  <data name="cmd.view.zoom.selection" xml:space="preserve"><value>Zoom to selection</value></data>
+  <data name="cmd.symbol.recent.1" xml:space="preserve"><value>Insert recent symbol no. 1</value></data>
+  <data name="cmd.symbol.recent.2" xml:space="preserve"><value>Insert recent symbol no. 2</value></data>
+  <data name="cmd.symbol.recent.3" xml:space="preserve"><value>Insert recent symbol no. 3</value></data>
+  <data name="cmd.symbol.recent.4" xml:space="preserve"><value>Insert recent symbol no. 4</value></data>
+  <data name="cmd.symbol.recent.5" xml:space="preserve"><value>Insert recent symbol no. 5</value></data>
+  <data name="cmd.symbol.recent.6" xml:space="preserve"><value>Insert recent symbol no. 6</value></data>
+  <data name="cmd.symbol.recent.7" xml:space="preserve"><value>Insert recent symbol no. 7</value></data>
+  <data name="cmd.symbol.recent.8" xml:space="preserve"><value>Insert recent symbol no. 8</value></data>
+  <data name="cmd.symbol.recent.9" xml:space="preserve"><value>Insert recent symbol no. 9</value></data>
+  <data name="cmd.help.shortcuts.sheet" xml:space="preserve"><value>Shortcut cheat sheet…</value></data>
+  <data name="cmd.settings.open" xml:space="preserve"><value>Settings…</value></data>
+  <data name="keys.recent.none" xml:space="preserve"><value>No recent symbol no. {0}.</value></data>
+  <data name="keys.none" xml:space="preserve"><value>(none)</value></data>
+  <data name="keys.cleared" xml:space="preserve"><value>Shortcut removed: {0}.</value></data>
+  <data name="keys.assigned" xml:space="preserve"><value>Shortcut for "{0}": {1}.</value></data>
+  <data name="keys.conflict" xml:space="preserve"><value>"{0}" is already used by "{1}". Replace it?</value></data>
+  <data name="keys.reserved" xml:space="preserve"><value>The key "{0}" is reserved.</value></data>
+  <data name="keys.invalid" xml:space="preserve"><value>Unrecognized shortcut.</value></data>
+  <data name="keys.replaced" xml:space="preserve"><value>"{0}" now belongs to "{1}"; "{2}" has no shortcut any more.</value></data>
+  <data name="keys.reset" xml:space="preserve"><value>Default shortcut restored: {0}.</value></data>
+  <data name="keys.resetall" xml:space="preserve"><value>All default shortcuts are restored.</value></data>
+  <data name="keys.imported" xml:space="preserve"><value>Import: {0} applied, {1} ignored, {2} in conflict.</value></data>
+  <data name="keys.import.bad" xml:space="preserve"><value>Unreadable shortcut profile: nothing was changed.</value></data>
+  <data name="keys.search" xml:space="preserve"><value>Search for a command or a shortcut</value></data>
+  <data name="keys.list" xml:space="preserve"><value>Commands and shortcuts</value></data>
+  <data name="keys.import" xml:space="preserve"><value>Import…</value></data>
+  <data name="keys.export" xml:space="preserve"><value>Export…</value></data>
+  <data name="keys.resetall.button" xml:space="preserve"><value>Reset all</value></data>
+  <data name="keys.replace" xml:space="preserve"><value>Replace</value></data>
+  <data name="keys.capture.tip" xml:space="preserve"><value>Click, then press the combination (Backspace: remove, Esc: cancel).</value></data>
+  <data name="keys.clear" xml:space="preserve"><value>Remove the shortcut</value></data>
+  <data name="keys.reset.tip" xml:space="preserve"><value>Restore the default shortcut</value></data>
+  <data name="keys.sheet.title" xml:space="preserve"><value>Keyboard shortcuts</value></data>
+  <data name="keys.sheet.print" xml:space="preserve"><value>Print…</value></data>
+  <data name="quick.symbol.name" xml:space="preserve"><value>Search for a symbol</value></data>
+  <data name="quick.symbol.results" xml:space="preserve"><value>Symbols</value></data>
+  <data name="quick.symbol.hint" xml:space="preserve"><value>Enter: place the symbol · Esc: close · no text: recent symbols</value></data>
+  <data name="set.title" xml:space="preserve"><value>Settings</value></data>
+  <data name="set.search" xml:space="preserve"><value>Search for a setting</value></data>
+  <data name="set.sections" xml:space="preserve"><value>Sections</value></data>
+  <data name="set.resetsection" xml:space="preserve"><value>Reset section</value></data>
+  <data name="set.import" xml:space="preserve"><value>Import…</value></data>
+  <data name="set.export" xml:space="preserve"><value>Export…</value></data>
+  <data name="set.close" xml:space="preserve"><value>Close</value></data>
+  <data name="set.reset" xml:space="preserve"><value>Restore the default value</value></data>
+  <data name="set.nomatch" xml:space="preserve"><value>No setting matches.</value></data>
+  <data name="set.invalid" xml:space="preserve"><value>Invalid value: the setting is unchanged.</value></data>
+  <data name="set.reset.done" xml:space="preserve"><value>Section reset.</value></data>
+  <data name="set.export.done" xml:space="preserve"><value>Settings exported: {0}</value></data>
+  <data name="set.import.done" xml:space="preserve"><value>Import: {0} setting(s) applied, {1} ignored.</value></data>
+  <data name="set.import.bad" xml:space="preserve"><value>Unreadable settings file: nothing was changed.</value></data>
+  <data name="set.none" xml:space="preserve"><value>(none)</value></data>
+  <data name="settings.tx.defaults" xml:space="preserve"><value>Project default settings</value></data>
+  <data name="set.section.draw" xml:space="preserve"><value>Drawing</value></data>
+  <data name="set.section.project" xml:space="preserve"><value>Project</value></data>
+  <data name="set.section.interface" xml:space="preserve"><value>Interface</value></data>
+  <data name="set.section.files" xml:space="preserve"><value>Files</value></data>
+  <data name="set.section.shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="set.choice.none" xml:space="preserve"><value>(not set)</value></data>
+  <data name="set.choice.landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="set.choice.portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="set.choice.tb.standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="set.choice.tb.extended" xml:space="preserve"><value>Extended (drawn, checked, date)</value></data>
+  <data name="set.draw.grid.show" xml:space="preserve"><value>Show grid</value></data>
+  <data name="set.draw.grid.snap" xml:space="preserve"><value>Snap to grid</value></data>
+  <data name="set.draw.snap.objects" xml:space="preserve"><value>Object snap (endpoints, midpoints, pins)</value></data>
+  <data name="set.draw.rulers" xml:space="preserve"><value>Rulers</value></data>
+  <data name="set.draw.grid.step" xml:space="preserve"><value>Grid step for new projects (mm)</value></data>
+  <data name="set.draw.grid.step.hint" xml:space="preserve"><value>Applied to the folios of projects created afterwards; between 0.5 and 50 mm.</value></data>
+  <data name="set.draw.ortho" xml:space="preserve"><value>Orthogonal mode (line, polyline)</value></data>
+  <data name="set.draw.ortho.hint" xml:space="preserve"><value>Wires are always orthogonal. F8 by default.</value></data>
+  <data name="set.draw.wire.color" xml:space="preserve"><value>Color of drawn wires (IEC 60757)</value></data>
+  <data name="set.draw.wire.color.hint" xml:space="preserve"><value>Color code given to each new wire; empty: not set.</value></data>
+  <data name="set.draw.wire.autonumber" xml:space="preserve"><value>Number wires as soon as they are drawn</value></data>
+  <data name="set.draw.wire.autonumber.hint" xml:space="preserve"><value>According to the project numbering scheme; can be undone separately.</value></data>
+  <data name="set.draw.text.height" xml:space="preserve"><value>Height of typed text (mm)</value></data>
+  <data name="set.draw.show.tags" xml:space="preserve"><value>Show component tags</value></data>
+  <data name="set.draw.show.wirenumbers" xml:space="preserve"><value>Show wire numbers</value></data>
+  <data name="set.draw.show.pinlabels" xml:space="preserve"><value>Show pin names</value></data>
+  <data name="set.draw.show.crossrefs" xml:space="preserve"><value>Show cross-references</value></data>
+  <data name="set.draw.show.junctions" xml:space="preserve"><value>Show junction dots</value></data>
+  <data name="set.draw.show.unconnected" xml:space="preserve"><value>Mark unconnected terminals</value></data>
+  <data name="set.project.folio.format" xml:space="preserve"><value>Default folio size</value></data>
+  <data name="set.project.folio.format.hint" xml:space="preserve"><value>Applied to each new project (first and following folios).</value></data>
+  <data name="set.project.folio.orientation" xml:space="preserve"><value>Default orientation</value></data>
+  <data name="set.project.titleblock" xml:space="preserve"><value>Default title block</value></data>
+  <data name="set.project.tag.scheme" xml:space="preserve"><value>Default tagging rule</value></data>
+  <data name="set.project.tag.scheme.hint" xml:space="preserve"><value>Applied to each new project; editable afterwards in the project tagging settings.</value></data>
+  <data name="set.project.wire.scheme" xml:space="preserve"><value>Default wire numbering</value></data>
+  <data name="set.interface.mode" xml:space="preserve"><value>Interface</value></data>
+  <data name="set.interface.dock" xml:space="preserve"><value>Tool dock</value></data>
+  <data name="set.interface.card" xml:space="preserve"><value>Property card</value></data>
+  <data name="set.interface.minibar" xml:space="preserve"><value>Context mini-bar</value></data>
+  <data name="set.interface.statusbar" xml:space="preserve"><value>Status bar</value></data>
+  <data name="set.interface.raillabels" xml:space="preserve"><value>Rail labels</value></data>
+  <data name="set.interface.language" xml:space="preserve"><value>Interface language</value></data>
+  <data name="set.interface.language.hint" xml:space="preserve"><value>Applied at the next start.</value></data>
+  <data name="set.interface.appearance" xml:space="preserve"><value>Appearance… (theme, colors, font)</value></data>
+  <data name="set.interface.dock.reset" xml:space="preserve"><value>Reset the tool dock</value></data>
+  <data name="set.files.autosave.enabled" xml:space="preserve"><value>Automatic saving</value></data>
+  <data name="set.files.autosave.interval" xml:space="preserve"><value>Automatic saving interval (seconds)</value></data>
+  <data name="set.files.autosave.interval.hint" xml:space="preserve"><value>Between 30 and 1,800 seconds.</value></data>
+  <data name="set.files.backup.keep" xml:space="preserve"><value>Backups kept per project</value></data>
+  <data name="set.files.defaultdir" xml:space="preserve"><value>Default folder (open, save)</value></data>
+  <data name="set.files.defaultdir.hint" xml:space="preserve"><value>Absolute path of an existing folder; empty: usual Windows folder.</value></data>
+  <data name="set.files.articles.path" xml:space="preserve"><value>Current article database</value></data>
+  <data name="set.files.articles.open" xml:space="preserve"><value>Open an article database…</value></data>
+  <data name="set.files.articles.starter" xml:space="preserve"><value>Load the starter article database</value></data>
+  <data name="set.files.library.path" xml:space="preserve"><value>Symbol library folder (read-only)</value></data>
+</root>

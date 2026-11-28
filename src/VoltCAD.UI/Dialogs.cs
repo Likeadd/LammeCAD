@@ -93,66 +93,21 @@ public sealed class PaletteWindow : Window
     }
 }
 
-/// <summary>Configuration des raccourcis : appuyer sur la combinaison dans la zone de saisie ; Retour arrière retire le raccourci.</summary>
+/// <summary>Configuration des raccourcis : éditeur recherchable (capture de touche, conflits, réinitialisation, import/export), le même que la section « Raccourcis » des paramètres.</summary>
 public sealed class ShortcutsWindow : Window
 {
-    private readonly MainViewModel _main;
-    private readonly StackPanel _rows = new();
-    private readonly TextBlock _status = new() { Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap };
+    internal ShortcutEditorView Editor { get; }
 
     public ShortcutsWindow(MainViewModel main)
     {
-        _main = main;
         Title = Text.Get("dialogs.016");
-        Width = 560;
-        Height = 520;
+        Width = 760;
+        Height = 620;
+        MinWidth = 560;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
-        var import = new Button { Content = Text.Get("dialogs.015"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2) };
-        import.Click += (_, _) => { main.ImportShortcuts(); Fill(); };
-        var export = new Button { Content = Text.Get("dialogs.014"), Margin = new Thickness(0, 0, 6, 0), Padding = new Thickness(8, 2, 8, 2) };
-        export.Click += (_, _) => main.ExportShortcuts();
-        var reset = new Button { Content = Text.Get("dialogs.013"), Padding = new Thickness(8, 2, 8, 2) };
-        reset.Click += (_, _) => { main.Registry.ResetShortcuts(); Fill(); };
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6), Children = { import, export, reset } };
-        var scroll = new ScrollViewer { Content = _rows, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var dock = new DockPanel { Margin = new Thickness(10) };
-        DockPanel.SetDock(bar, Dock.Top);
-        DockPanel.SetDock(_status, Dock.Bottom);
-        dock.Children.Add(bar);
-        dock.Children.Add(_status);
-        dock.Children.Add(scroll);
-        Content = dock;
-        Fill();
-    }
-
-    private void Fill()
-    {
-        _rows.Children.Clear();
-        foreach (var d in _main.Registry.All)
-        {
-            var box = new TextBox { Text = _main.Registry.ShortcutOf(d.Id) ?? "", IsReadOnly = true, Width = 180, Tag = d.Id };
-            box.PreviewKeyDown += OnKey;
-            var grid = new Grid { Margin = new Thickness(0, 1, 0, 1) };
-            grid.ColumnDefinitions.Add(new ColumnDefinition());
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.Children.Add(new TextBlock { Text = $"{_main.Registry.MenuTitle(d.Menu)} › {_main.Registry.Title(d.Id)}", VerticalAlignment = VerticalAlignment.Center });
-            Grid.SetColumn(box, 1);
-            grid.Children.Add(box);
-            _rows.Children.Add(grid);
-        }
-    }
-
-    private void OnKey(object sender, KeyEventArgs e)
-    {
-        e.Handled = true;
-        var box = (TextBox)sender;
-        var id = (string)box.Tag;
-        string? gesture = e.Key == Key.Back && Keyboard.Modifiers == ModifierKeys.None ? "" : Gestures.From(e);
-        if (gesture == null) return;
-        var conflict = _main.Registry.SetShortcut(id, gesture);
-        box.Text = gesture;
-        _status.Text = conflict == null ? "" : Text.Format("dialogs.012", gesture, conflict);
+        Editor = new ShortcutEditorView(new ShortcutEditorViewModel(main.Registry)) { Margin = new Thickness(10) };
+        Content = Editor;
     }
 }
 

@@ -105,6 +105,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (options.LoadLibrary) LoadPlcTemplates();
         Options.ShowGrid = UiPrefs.ShowGrid;
         Options.ShowRulers = UiPrefs.ShowRulers;
+        LoadDrawPrefs();
         RegisterCommands();
         RegisterEditCommands();
         RegisterTaggingCommands();
@@ -128,10 +129,13 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterDxfImportCommands();
         RegisterAppearanceCommands();
         RegisterRedesignCommands();
+        RegisterKeyCommands();
+        RegisterSettingsCommands();
         if (Settings.ShortcutOverrides.Count > 0)
-            Registry.ImportShortcutProfile(JsonSerializer.Serialize(Settings.ShortcutOverrides));
+            Registry.LoadOverrides(Settings.ShortcutOverrides.Select(kv => new KeyValuePair<string, string?>(kv.Key, kv.Value)));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
         SetDocument(ProjectDocument.CreateNew(Text.Get("mvm-commands.026")), null, null, false);
+        ApplyProjectDefaults();
         if (options.AutosaveTimer)
         {
             _autosaveTimer = new DispatcherTimer { Interval = AutosaveInterval };

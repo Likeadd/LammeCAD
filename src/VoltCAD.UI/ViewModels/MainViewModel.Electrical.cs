@@ -82,7 +82,7 @@ public sealed partial class MainViewModel
         const string B = "Borniers/Connecteurs", W = "Fils/Câbles", A = "Automates";
         Reg("terminal.strip.new", "Nouveau bornier…", B, "F-06", null, NewStrip);
         Reg("terminal.strip.delete", "Supprimer le bornier", B, "F-06", null, _ => RunTagging(DeleteStrip), p => StripFor(p) != null);
-        Reg("terminal.add", "Ajouter des bornes…", B, "F-06", null, AddTerminals, _ => TerminalSvc.Strips.Any());
+        Reg("terminal.add", "Ajouter des bornes…", B, "F-06", "B", AddTerminals, _ => TerminalSvc.Strips.Any());
         Reg("terminal.number.auto", "Numéroter les bornes automatiquement", B, "F-06", null, p => RunTagging(() =>
         {
             int n = p is AutoNumberArgs a
@@ -96,7 +96,7 @@ public sealed partial class MainViewModel
         Reg("terminal.strip.generate", "Générer le folio de bornier", B, "F-06", null, GenerateStrip, p => StripFor(p) != null, sep: true);
         Reg("report.connections", "Liste de raccordement", B, "F-06", null, _ => RunTagging(ShowConnections), null, sep: true);
 
-        Reg("cable.new", "Nouveau câble…", W, "F-06", null, NewCable, null, sep: true);
+        Reg("cable.new", "Nouveau câble…", W, "F-06", "C", NewCable, null, sep: true);
         Reg("cable.delete", "Supprimer le câble", W, "F-06", null, _ => RunTagging(DeleteCable), p => CableFor(p) != null);
         Reg("cable.assign-cores", "Affecter les âmes aux fils sélectionnés", W, "F-06", null, AssignCores, _ => CableSvc.Cables.Any());
         Reg("cable.check", "Contrôler les câbles", W, "F-06", null, _ => RunTagging(CheckCables));

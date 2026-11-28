@@ -68,12 +68,23 @@ public interface IUiServices
     void ShowImportAssistant(MainViewModel vm) { }
     /// <summary>Recherche globale Ctrl+K (L7-c) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
     void ShowGlobalSearch(MainViewModel vm) { }
+    /// <summary>Recherche rapide de symbole au curseur (touche S) ; faux (par défaut) = non fournie, la bibliothèque s'ouvre à la place.</summary>
+    bool ShowSymbolSearch(MainViewModel vm) => false;
+    /// <summary>Fenêtre « Paramètres » (non modale) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
+    void ShowSettingsWindow(MainViewModel vm) { }
+    /// <summary>Aide-mémoire imprimable des raccourcis ; sans effet par défaut.</summary>
+    void ShowShortcutSheet(MainViewModel vm) { }
+    /// <summary>Dossier proposé d'abord par les sélecteurs de fichiers (nul : celui du système).</summary>
+    void SetDefaultDirectory(string? directory) { }
 }
 
 /// <summary>Implémentation WPF.</summary>
 public sealed class WpfUiServices : IUiServices
 {
     public Window? Owner { get; set; }
+
+    private string? _defaultDirectory;
+    public void SetDefaultDirectory(string? directory) => _defaultDirectory = directory;
 
     private void Box(string text, MessageBoxImage icon) => MessageBox.Show(Owner, text, "VoltCAD", MessageBoxButton.OK, icon);
     public void Info(string text) => Box(text, MessageBoxImage.Information);
@@ -93,12 +104,14 @@ public sealed class WpfUiServices : IUiServices
     public string? PickOpenFile(string filter, string title)
     {
         var dlg = new OpenFileDialog { Filter = filter, Title = title };
+        if (_defaultDirectory != null && Directory.Exists(_defaultDirectory)) dlg.InitialDirectory = _defaultDirectory;
         return dlg.ShowDialog(Owner) == true ? dlg.FileName : null;
     }
 
     public string? PickSaveFile(string filter, string title, string defaultExt, string fileName)
     {
         var dlg = new SaveFileDialog { Filter = filter, Title = title, DefaultExt = defaultExt, FileName = fileName };
+        if (_defaultDirectory != null && Directory.Exists(_defaultDirectory)) dlg.InitialDirectory = _defaultDirectory;
         return dlg.ShowDialog(Owner) == true ? dlg.FileName : null;
     }
 
@@ -153,4 +166,7 @@ public sealed class WpfUiServices : IUiServices
     public void RegisterFileAssociation(string exePath) => WindowsIntegration.RegisterFileAssociation(exePath);
     public void ShowImportAssistant(MainViewModel vm) => UiFactories.ImportAssistant?.Invoke(vm, Owner);
     public void ShowGlobalSearch(MainViewModel vm) => UiFactories.GlobalSearch?.Invoke(vm, Owner);
+    public bool ShowSymbolSearch(MainViewModel vm) => SymbolQuickPicker.Show(vm, Owner);
+    public void ShowSettingsWindow(MainViewModel vm) => SettingsWindow.ShowSingle(vm, Owner);
+    public void ShowShortcutSheet(MainViewModel vm) => new ShortcutSheetWindow(vm) { Owner = Owner }.ShowDialog();
 }

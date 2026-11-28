@@ -37,6 +37,12 @@ public sealed class ToolContext
     public EntityId FolioId { get; set; }
     public DrawingStyle Style { get; set; } = DrawingStyle.Default;
 
+    /// <summary>Couleur IEC 60757 donnée aux fils tracés (forme canonique de <c>WireColors</c> ; vide = non renseignée).</summary>
+    public string DefaultWireColor { get; set; } = "";
+
+    /// <summary>Vrai : chaque fil tracé est numéroté aussitôt (transaction distincte, annulable séparément) selon les réglages de numérotation du projet.</summary>
+    public bool AutoNumberWires { get; set; }
+
     /// <summary>Zoom courant en pixels par mm (le rendu le met à jour) : sert à convertir les tolérances en pixels.</summary>
     public double Zoom { get; set; } = 3;
     public double PickTolerancePx { get; set; } = 6;

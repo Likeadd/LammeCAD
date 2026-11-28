@@ -42,6 +42,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Selection.Changed += OnRedraw;
         Context.Invalidated += Repaint;
         owner.Doc.Changed += OnDocChanged;
+        owner.ApplyToolPrefs(Context);
         Tool = new SelectTool(Context);
         _toolName = Tool.Name;
         Context.Zoom = Camera.Zoom;
@@ -195,7 +196,8 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     private PointerInfo Info(Point2 w, ModifierKeys m)
     {
         _owner.Snapper.ObjectTolerance = 8 / Camera.Zoom;
-        return new PointerInfo(w, m.HasFlag(ModifierKeys.Shift), m.HasFlag(ModifierKeys.Control), m.HasFlag(ModifierKeys.Alt));
+        bool shift = m.HasFlag(ModifierKeys.Shift) || (_owner.OrthoMode && Tool is LineTool or PolylineTool);   // mode ortho : Maj permanent pour Ligne et Polyligne
+        return new PointerInfo(w, shift, m.HasFlag(ModifierKeys.Control), m.HasFlag(ModifierKeys.Alt));
     }
 
     public void PointerDown(Point2 w, ModifierKeys m)

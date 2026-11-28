@@ -446,17 +446,20 @@ public partial class MainWindow : Window
             return;
         }
         if (g is "Enter" or "Return" && (Diagnostics.IsRowSource(e.OriginalSource) || Flyout.DiagnosticsPanelInstance?.IsRowSource(e.OriginalSource) == true)) return;   // Entrée sur une ligne du diagnostic : navigation, pas touche d'outil
-        bool typing = Keyboard.FocusedElement is TextBox;
-        bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
-        if (typing && !(ctrl && g.Split('+')[^1] is not ("A" or "C" or "V" or "X" or "Y" or "Z"))) return;
-        var id = _vm.Registry.CommandFor(g);
-        if (id != null && g != "Alt+F4")
-        {
-            if (_vm.Registry.Execute(id)) e.Handled = true;
-            return;
-        }
-        if (Keyboard.Modifiers == ModifierKeys.None && _vm.HandleToolKey(g)) e.Handled = true;
+        var focus = ClassifyFocus(Keyboard.FocusedElement ?? e.OriginalSource as IInputElement);
+        // Entrée / Espace sur un bouton, un menu ou un onglet : activation du contrôle, pas une commande de dessin
+        if (g is "Enter" or "Space" && (Keyboard.FocusedElement ?? e.OriginalSource) is System.Windows.Controls.Primitives.ButtonBase or MenuItem or TabItem) return;
+        if (_vm.HandleKey(g, focus)) e.Handled = true;
     }
+
+    /// <summary>Famille du contrôle qui a le focus clavier, pour l'acheminement des raccourcis (voir <see cref="KeyFocus"/>).</summary>
+    internal static KeyFocus ClassifyFocus(IInputElement? focused) => focused switch
+    {
+        System.Windows.Controls.Primitives.TextBoxBase or PasswordBox => KeyFocus.TextInput,
+        FolioCanvas => KeyFocus.Canvas,
+        System.Windows.Controls.Primitives.Selector or TreeView or TreeViewItem or DataGrid or DataGridCell or ListBoxItem or ComboBoxItem => KeyFocus.ItemList,
+        _ => KeyFocus.Other,
+    };
 
     protected override void OnClosing(CancelEventArgs e)
     {

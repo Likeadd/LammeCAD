@@ -108,18 +108,98 @@ public sealed class CommandRegistry
     public string ExportShortcutProfile() =>
         JsonSerializer.Serialize(_overrides.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value), new JsonSerializerOptions { WriteIndented = true });
 
-    /// <summary>Import d'un profil ; les commandes inconnues sont ignorées et listées dans le retour.</summary>
-    public IReadOnlyList<string> ImportShortcutProfile(string json)
+    /// <summary>Taille maximale d'un profil de raccourcis lu (au-delà : refus).</summary>
+    public const int MaxProfileChars = 256 * 1024;
+
+    /// <summary>Import d'un profil ; les commandes inconnues sont ignorées et listées dans le retour (voir <see cref="ImportProfile"/> pour le détail).</summary>
+    public IReadOnlyList<string> ImportShortcutProfile(string json) => ImportProfile(json).Unknown;
+
+    /// <summary>
+    /// Import tolérant d'un profil (JSON « identifiant : raccourci », chaîne vide = retire le raccourci). Entrée non fiable : taille et profondeur bornées,
+    /// valeurs non textuelles, raccourcis mal formés ou réservés et commandes inconnues ignorés (jamais d'exception hors JSON illisible), un raccourci en conflit
+    /// avec une commande non importée ou avec une entrée précédente du profil n'est pas appliqué. <see cref="JsonException"/> si le texte n'est pas un objet JSON.
+    /// </summary>
+    public ShortcutImportResult ImportProfile(string json)
     {
-        var map = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? new();
-        var unknown = new List<string>();
-        foreach (var (id, sc) in map)
+        if (json == null || json.Length > MaxProfileChars) throw new JsonException("profil de raccourcis trop volumineux");
+        using var doc = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 8 });
+        if (doc.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException("profil de raccourcis : objet JSON attendu");
+        var applied = new List<string>(); var unknown = new List<string>(); var invalid = new List<string>(); var conflicts = new List<string>();
+        var entries = doc.RootElement.EnumerateObject().GroupBy(p => p.Name, StringComparer.Ordinal).Select(g => g.Last()).OrderBy(p => p.Name, StringComparer.Ordinal).ToList();
+        var imported = entries.Where(p => _cmds.ContainsKey(p.Name)).Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
+        var taken = new Dictionary<string, string>(StringComparer.Ordinal);   // raccourci normalisé → commande, hors commandes importées
+        foreach (var k in _cmds.Keys.Where(k => !imported.Contains(k)))
+            if (Normalize(ShortcutOf(k)) is { } n) taken.TryAdd(n, k);
+        var changes = new List<(string Id, string Value)>();
+        foreach (var p in entries)
         {
-            if (!_cmds.ContainsKey(id)) { unknown.Add(id); continue; }
-            _overrides[id] = Normalize(sc) == null ? "" : sc.Trim();
+            if (!_cmds.ContainsKey(p.Name)) { unknown.Add(p.Name.Length > 64 ? p.Name[..64] : p.Name); continue; }
+            if (p.Value.ValueKind != JsonValueKind.String) { invalid.Add(p.Name); continue; }
+            var text = p.Value.GetString() ?? "";
+            if (text.Trim().Length == 0) { changes.Add((p.Name, "")); applied.Add(p.Name); continue; }
+            if (!ShortcutRules.TryParse(text, out var canon) || ShortcutRules.ReservedReason(canon, p.Name) != null) { invalid.Add(p.Name); continue; }
+            var norm = Normalize(canon)!;
+            if (taken.ContainsKey(norm)) { conflicts.Add(p.Name); continue; }
+            taken[norm] = p.Name;
+            changes.Add((p.Name, canon));
+            applied.Add(p.Name);
         }
+        foreach (var (id, value) in changes) _overrides[id] = value;
         Changed?.Invoke(this, EventArgs.Empty);
-        return unknown;
+        return new ShortcutImportResult(applied, unknown, invalid, conflicts);
+    }
+
+    /// <summary>
+    /// Recharge les redéfinitions enregistrées (fichier de préférences de l'utilisateur) : commandes inconnues et valeurs nulles ignorées, aucun contrôle de conflit
+    /// (la redéfinition de l'utilisateur l'emporte déjà dans <see cref="CommandFor"/>), aucune notification.
+    /// </summary>
+    public void LoadOverrides(IEnumerable<KeyValuePair<string, string?>> saved)
+    {
+        foreach (var (id, sc) in saved)
+            if (sc != null && _cmds.ContainsKey(id)) _overrides[id] = Normalize(sc) == null ? "" : sc.Trim();
+    }
+
+    // ---------- édition des raccourcis (éditeur des paramètres) ----------
+
+    /// <summary>Raccourci d'origine de la commande, sans tenir compte des redéfinitions.</summary>
+    public string? DefaultShortcutOf(string id) => _cmds.GetValueOrDefault(id)?.Def.DefaultShortcut;
+
+    /// <summary>Vrai si la commande a une redéfinition (raccourci changé ou retiré).</summary>
+    public bool IsCustomized(string id) => _overrides.ContainsKey(id);
+
+    /// <summary>Rétablit le raccourci d'origine d'une commande.</summary>
+    public void ResetShortcut(string id)
+    {
+        if (_overrides.Remove(id)) Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Contrôle sans rien changer : saisie valide, touche non réservée, commande en conflit éventuelle. Raccourci vide = retrait, toujours accepté.</summary>
+    public ShortcutCheck CheckShortcut(string id, string? shortcut)
+    {
+        if (!_cmds.ContainsKey(id)) throw new KeyNotFoundException(id);
+        if (string.IsNullOrWhiteSpace(shortcut)) return new ShortcutCheck(ShortcutCheckStatus.Ok, null, null);
+        if (!ShortcutRules.TryParse(shortcut, out var canon)) return new ShortcutCheck(ShortcutCheckStatus.Invalid, null, null);
+        if (ShortcutRules.ReservedReason(canon, id) != null) return new ShortcutCheck(ShortcutCheckStatus.Reserved, null, canon);
+        var norm = Normalize(canon);
+        var conflict = _cmds.Keys.Where(k => k != id && Normalize(ShortcutOf(k)) == norm).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault();
+        return new ShortcutCheck(conflict == null ? ShortcutCheckStatus.Ok : ShortcutCheckStatus.Conflict, conflict, canon);
+    }
+
+    /// <summary>
+    /// Affecte un raccourci après contrôle. En cas de conflit : refusé, sauf <paramref name="replaceConflict"/> (la commande en conflit perd son raccourci).
+    /// Un raccourci égal à celui d'origine supprime la redéfinition.
+    /// </summary>
+    public ShortcutCheck Assign(string id, string? shortcut, bool replaceConflict = false)
+    {
+        var check = CheckShortcut(id, shortcut);
+        if (check.Status is ShortcutCheckStatus.Invalid or ShortcutCheckStatus.Reserved) return check;
+        if (check.Status == ShortcutCheckStatus.Conflict && !replaceConflict) return check;
+        if (check.Conflict != null) _overrides[check.Conflict] = "";
+        if (check.Canonical == null) _overrides[id] = "";
+        else if (Normalize(check.Canonical) == Normalize(DefaultShortcutOf(id))) _overrides.Remove(id);
+        else _overrides[id] = check.Canonical;
+        Changed?.Invoke(this, EventArgs.Empty);
+        return check with { Status = ShortcutCheckStatus.Ok };
     }
 
     public IReadOnlyDictionary<string, string> Overrides => _overrides;
@@ -139,3 +219,11 @@ public sealed class CommandRegistry
                   .ThenBy(d => Title(d.Id, c), StringComparer.Create(c, false)).Take(max).ToList();
     }
 }
+
+public enum ShortcutCheckStatus { Ok, Invalid, Reserved, Conflict }
+
+/// <summary>Résultat d'un contrôle de raccourci : état, commande en conflit, forme canonique du raccourci (nulle pour un retrait).</summary>
+public sealed record ShortcutCheck(ShortcutCheckStatus Status, string? Conflict, string? Canonical);
+
+/// <summary>Bilan d'un import de profil : identifiants appliqués, inconnus, mal formés ou réservés, et refusés pour conflit.</summary>
+public sealed record ShortcutImportResult(IReadOnlyList<string> Applied, IReadOnlyList<string> Unknown, IReadOnlyList<string> Invalid, IReadOnlyList<string> Conflicts);

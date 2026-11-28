@@ -184,7 +184,7 @@ public static class MenuBuilder
         var title = Text.Get("shell.settings");
         var root = new MenuItem { Header = IconOrText(icons, "shell.settings", title), ToolTip = title };
         AutomationProperties.SetName(root, title);
-        foreach (var id in new[] { "appearance.open", "env.shortcuts.config" })
+        foreach (var id in new[] { "settings.open", "appearance.open", "env.shortcuts.config", "help.shortcuts.sheet" })
             if (vm.Registry.Find(id) != null) root.Items.Add(MakeItem(vm, id, icons));
         if (vm.Registry.Find("env.language.set") != null)
         {

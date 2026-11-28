@@ -21,7 +21,7 @@ public sealed partial class MainViewModel
     private void RegisterTaggingCommands()
     {
         const string C = "Composants", W = "Fils/Câbles";
-        Reg("tag.auto", "Repérer tout le projet", C, "F-05", null, p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true))));
+        Reg("tag.auto", "Repérer tout le projet", C, "F-05", "N", p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true))));
         Reg("tag.auto.selection", "Repérer la sélection", C, "F-05", null, p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true, SelectedSymbols()))), HasSymbolSelection);
         Reg("tag.clear", "Effacer les repères de la sélection", C, "F-05", null,
             _ => RunTagging(() => Log(Text.Format("mvm-tagging.012", Tagging.ClearTags(SelectedSymbols())))), HasSymbolSelection);

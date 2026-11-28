@@ -79,6 +79,16 @@ public sealed class FakeUi : IUiServices
     public void ShowExplorerWindow(MainViewModel vm) => ExplorerWindows++;
     public void ShowCatalogWindow(MainViewModel vm) => CatalogWindows++;
     public void ShowGoToWindow(MainViewModel vm) => GoToWindows++;
+    public int SettingsWindows { get; private set; }
+    public void ShowSettingsWindow(MainViewModel vm) => SettingsWindows++;
+    public int ShortcutSheets { get; private set; }
+    public void ShowShortcutSheet(MainViewModel vm) => ShortcutSheets++;
+    public int SymbolSearches { get; private set; }
+    /// <summary>Vrai : la recherche de symbole « est affichée » (sinon la bibliothèque s'ouvre, comme avant).</summary>
+    public bool SymbolSearchAvailable { get; set; }
+    public bool ShowSymbolSearch(MainViewModel vm) { SymbolSearches++; return SymbolSearchAvailable; }
+    public string? DefaultDirectory { get; private set; }
+    public void SetDefaultDirectory(string? directory) => DefaultDirectory = directory;
     public int AppearanceWindows { get; private set; }
     public void ShowAppearanceWindow(MainViewModel vm) => AppearanceWindows++;
     /// <summary>Simule la saisie d'un formulaire (valeurs posées par libellé) ; nul = formulaire annulé.</summary>

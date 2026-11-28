@@ -12,7 +12,7 @@ public static class ShortcutsDoc
         var sb = new StringBuilder();
         sb.Append("# Raccourcis clavier\n\n");
         sb.Append("<!-- Fichier généré depuis le registre de commandes (CommandRegistry) : ne pas modifier à la main. -->\n\n");
-        sb.Append("Raccourcis par défaut ; ils se modifient par « Configurer les raccourcis » (`env.shortcuts.config`).\n");
+        sb.Append("Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`settings.open`) ou par « Configurer les raccourcis » (`env.shortcuts.config`). Aide-mémoire imprimable : `help.shortcuts.sheet`. Détail des touches de dessin rapide : [Paramètres et raccourcis de dessin](parametres.md).\n");
         var withShortcut = registry.All.Where(d => !string.IsNullOrWhiteSpace(d.DefaultShortcut));
         foreach (var g in withShortcut.GroupBy(d => d.Menu).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
@@ -33,5 +33,26 @@ public static class ShortcutsDoc
             if (s != null) sb.Append(registry.Title(d.Id)).Append(" : ").Append(s).Append('\n');
         }
         return sb.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>Une ligne de l'aide-mémoire : commande, identifiant et raccourci effectif.</summary>
+    public sealed record SheetEntry(string Id, string Title, string Shortcut);
+
+    /// <summary>Un groupe (menu) de l'aide-mémoire.</summary>
+    public sealed record SheetGroup(string Menu, IReadOnlyList<SheetEntry> Entries);
+
+    /// <summary>Aide-mémoire des raccourcis EFFECTIFS (redéfinitions comprises) dans la langue courante (ou celle demandée), groupés par menu et triés par titre.</summary>
+    public static IReadOnlyList<SheetGroup> Sheet(CommandRegistry registry, System.Globalization.CultureInfo? culture = null)
+    {
+        var c = culture ?? Text.Current;
+        var cmp = StringComparer.Create(c, false);
+        return registry.All
+            .Select(d => (Def: d, Shortcut: registry.ShortcutOf(d.Id)))
+            .Where(x => !string.IsNullOrWhiteSpace(x.Shortcut))
+            .GroupBy(x => x.Def.Menu)
+            .OrderBy(g => registry.MenuTitle(g.Key, c), cmp)
+            .Select(g => new SheetGroup(registry.MenuTitle(g.Key, c),
+                g.OrderBy(x => registry.Title(x.Def.Id, c), cmp).Select(x => new SheetEntry(x.Def.Id, registry.Title(x.Def.Id, c), x.Shortcut!)).ToList()))
+            .ToList();
     }
 }

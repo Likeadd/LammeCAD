@@ -114,7 +114,14 @@ public sealed class WireTool : Tool
     {
         var pts = Normalize(_pts);
         if (pts != null)
-            Commit("Fil", new Wire { Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Points = new ValueList<Point2>(pts) });
+        {
+            Commit("Fil", new Wire { Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Points = new ValueList<Point2>(pts), Color = C.DefaultWireColor });
+            if (C.AutoNumberWires && C.Tagging != null)
+            {
+                try { C.Tagging.AutoNumberWires(false); }
+                catch (FormatException) { /* réglages de numérotation du projet invalides : le fil reste tracé, sans numéro */ }
+            }
+        }
         Cancel();
     }
 

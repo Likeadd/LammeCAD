@@ -1,0 +1,196 @@
+using System.Globalization;
+using System.Text.Json;
+using VoltCAD.Application.Localization;
+using VoltCAD.Application.Tools;
+using VoltCAD.Domain.Cables;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Projects;
+using VoltCAD.Domain.Tagging;
+
+namespace VoltCAD.UI.ViewModels;
+
+/// <summary>Clés des réglages de la fenêtre « Paramètres » enregistrés dans <see cref="UiSettings.Prefs"/> (ceux qui avaient déjà un champ gardent leur stockage d'origine).</summary>
+public static class PrefKeys
+{
+    public const string Ortho = "draw.ortho", GridStep = "draw.grid.step", SnapObjects = "draw.snap.objects", WireColor = "draw.wire.color", WireAuto = "draw.wire.autonumber",
+        TextHeight = "draw.text.height", ShowTags = "draw.show.tags", ShowWireNumbers = "draw.show.wirenumbers", ShowPinLabels = "draw.show.pinlabels",
+        ShowCrossRefs = "draw.show.crossrefs", ShowJunctions = "draw.show.junctions", ShowUnconnected = "draw.show.unconnected",
+        FolioFormat = "project.folio.format", FolioOrientation = "project.folio.orientation", TitleBlock = "project.titleblock", TagScheme = "project.tag.scheme",
+        WireScheme = "project.wire.scheme", DefaultDir = "files.defaultdir";
+
+    /// <summary>Formats de folio proposés (ISO 216, mm, dimension longue × courte).</summary>
+    public static readonly IReadOnlyDictionary<string, (double Long, double Short)> Formats = new Dictionary<string, (double, double)>
+    {
+        ["A4"] = (297, 210), ["A3"] = (420, 297), ["A2"] = (594, 420), ["A1"] = (841, 594), ["A0"] = (1189, 841),
+    };
+}
+
+/// <summary>Application des paramètres utilisateur (P19/c) : options de rendu, outils de dessin, réglages par défaut des nouveaux projets, dossier par défaut.</summary>
+public sealed partial class MainViewModel
+{
+    internal void StorePreference(string key, bool value) => StorePref(key, value);
+    internal void StorePreference(string key, double value) => StorePref(key, value);
+    internal void StorePreference(string key, string value) => StorePref(key, value);
+
+    /// <summary>Retire un réglage enregistré (retour au défaut).</summary>
+    internal void RemovePreference(string key)
+    {
+        if (UiPrefs.RemovePref(key)) SaveUiPrefs();
+    }
+
+    private void StorePref(string key, bool value) => StorePref(key, JsonSerializer.SerializeToElement(value));
+    private void StorePref(string key, double value) => StorePref(key, JsonSerializer.SerializeToElement(value));
+    private void StorePref(string key, string value) => StorePref(key, JsonSerializer.SerializeToElement(value));
+
+    private void StorePref(string key, JsonElement value)
+    {
+        UiPrefs.SetPref(key, value);
+        SaveUiPrefs();
+    }
+
+    /// <summary>Valeurs enregistrées → état d'exécution (au démarrage) : options de rendu, accrochage aux objets, ortho, dossier par défaut.</summary>
+    private void LoadDrawPrefs()
+    {
+        _ortho = UiPrefs.PrefBool(PrefKeys.Ortho, false);
+        _objectSnap = UiPrefs.PrefBool(PrefKeys.SnapObjects, true);
+        ApplyRenderPrefs();
+        Ui.SetDefaultDirectory(ValidDirectory(UiPrefs.PrefText(PrefKeys.DefaultDir, "")));
+    }
+
+    /// <summary>Options de rendu depuis les préférences (aucune valeur enregistrée = défaut du moteur : tout affiché) ; les folios sont redessinés.</summary>
+    internal void ApplyRenderPrefs()
+    {
+        Options.ShowTags = UiPrefs.PrefBool(PrefKeys.ShowTags, true);
+        Options.ShowWireNumbers = UiPrefs.PrefBool(PrefKeys.ShowWireNumbers, true);
+        Options.ShowPinLabels = UiPrefs.PrefBool(PrefKeys.ShowPinLabels, true);
+        Options.ShowCrossRefs = UiPrefs.PrefBool(PrefKeys.ShowCrossRefs, true);
+        Options.ShowJunctions = UiPrefs.PrefBool(PrefKeys.ShowJunctions, true);
+        Options.ShowUnconnectedPins = UiPrefs.PrefBool(PrefKeys.ShowUnconnected, true);
+        foreach (var f in Folios) f.RaiseRedraw();
+    }
+
+    /// <summary>Couleur de fil par défaut : code IEC 60757 canonique ou vide.</summary>
+    public string DefaultWireColor => WireColors.Normalize(UiPrefs.PrefText(PrefKeys.WireColor, "")) ?? "";
+
+    public bool AutoNumberWires => UiPrefs.PrefBool(PrefKeys.WireAuto, false);
+
+    /// <summary>Hauteur du texte saisi par l'outil Texte (mm) ; une valeur enregistrée hors de [1, 50] est ignorée.</summary>
+    public double DefaultTextHeight => UiPrefs.PrefNumber(PrefKeys.TextHeight, 3.5) is var h && h >= 1 && h <= 50 ? h : 3.5;
+
+    /// <summary>Applique les préférences d'outils à un contexte (création d'un folio, changement d'un réglage).</summary>
+    internal void ApplyToolPrefs(ToolContext c)
+    {
+        c.DefaultWireColor = DefaultWireColor;
+        c.AutoNumberWires = AutoNumberWires;
+        if (Math.Abs(c.Style.TextHeight - DefaultTextHeight) > 1e-9) c.Style = c.Style with { TextHeight = DefaultTextHeight };
+    }
+
+    internal void ApplyToolPrefs()
+    {
+        foreach (var f in Folios) ApplyToolPrefs(f.Context);
+    }
+
+    /// <summary>Accrochage aux objets (enregistré) ; la propriété de vue <see cref="ObjectSnapEnabled"/> est le point d'entrée.</summary>
+    internal void SetObjectSnapPref(bool value)
+    {
+        ObjectSnapEnabled = value;
+        StorePref(PrefKeys.SnapObjects, value);
+    }
+
+    /// <summary>Dossier existant (chemin absolu) ou nul : un dossier disparu n'empêche jamais d'ouvrir ou d'enregistrer.</summary>
+    private static string? ValidDirectory(string? path) =>
+        !string.IsNullOrWhiteSpace(path) && Path.IsPathRooted(path) && Directory.Exists(path) ? path : null;
+
+    internal void ApplyDefaultDirectory() => Ui.SetDefaultDirectory(ValidDirectory(UiPrefs.PrefText(PrefKeys.DefaultDir, "")));
+
+    // ---------- réglages par défaut d'un nouveau projet ----------
+
+    private static string Num(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Écrit dans un projet NEUF les réglages par défaut choisis (format et orientation des folios, pas de grille, cartouche, schémas de repérage et de numérotation des fils)
+    /// sous forme de propriétés du projet — jamais de nouveau champ. Rien n'est écrit tant que tout est aux valeurs d'origine. Une seule transaction, puis le projet
+    /// est déclaré enregistré (un projet vide n'est pas « modifié »).
+    /// </summary>
+    internal void ApplyProjectDefaults()
+    {
+        var info = Doc.Info;
+        if (info == null) return;
+        var format = UiPrefs.PrefText(PrefKeys.FolioFormat, "A3");
+        if (!PrefKeys.Formats.TryGetValue(format, out var size)) size = PrefKeys.Formats["A3"];
+        bool portrait = UiPrefs.PrefText(PrefKeys.FolioOrientation, "landscape") == "portrait";
+        double width = portrait ? size.Short : size.Long, height = portrait ? size.Long : size.Short;
+        double grid = UiPrefs.PrefNumber(PrefKeys.GridStep, 5);
+        if (grid < ProjectPropertiesRules.MinGrid || grid > ProjectPropertiesRules.MaxGrid) grid = 5;   // valeur enregistrée hors plage : défaut
+        var map = info.Settings;
+        void Put(string key, string value, string builtin) { if (value != builtin) map = map.With(key, value); }
+        Put(ProjectKeys.FolioWidth, Num(width), "420");
+        Put(ProjectKeys.FolioHeight, Num(height), "297");
+        Put(ProjectKeys.FolioGrid, Num(grid), "5");
+        var titleBlock = UiPrefs.PrefText(PrefKeys.TitleBlock, "standard");
+        Put(VoltCAD.Domain.Drawing.TitleBlocks.SettingTemplate, titleBlock is "extended" ? "extended" : "standard", "standard");
+        var tag = UiPrefs.PrefText(PrefKeys.TagScheme, nameof(TagScheme.Sequential));
+        Put(TagSettings.SchemeKey, Enum.TryParse<TagScheme>(tag, false, out var ts) && Enum.IsDefined(ts) ? ts.ToString() : nameof(TagScheme.Sequential), nameof(TagScheme.Sequential));
+        var wire = UiPrefs.PrefText(PrefKeys.WireScheme, nameof(WireNumberScheme.Sequential));
+        Put(WireNumberSettings.SchemeKey, Enum.TryParse<WireNumberScheme>(wire, false, out var ws) && Enum.IsDefined(ws) ? ws.ToString() : nameof(WireNumberScheme.Sequential), nameof(WireNumberScheme.Sequential));
+        if (map == info.Settings) return;
+        using (var tx = Doc.Begin(Text.Get("settings.tx.defaults")))
+        {
+            tx.Update(info with { Settings = map });
+            foreach (var f in Doc.Folios.ToList()) tx.Update(f with { Width = width, Height = height, GridSpacing = grid });
+            tx.Commit();
+        }
+        Doc.MarkSaved();
+    }
+
+    // ---------- accès des paramètres aux états existants ----------
+
+    internal void SetShowGrid(bool on)
+    {
+        Options.ShowGrid = UiPrefs.ShowGrid = on;
+        SaveUiPrefs();
+        foreach (var f in Folios) f.RaiseRedraw();
+    }
+
+    internal void SetSnapGrid(bool on)
+    {
+        Snapper.GridEnabled = UiPrefs.SnapToGrid = on;
+        SaveUiPrefs();
+        OnPropertyChanged(nameof(SnapStatusText));
+    }
+
+    internal void SetShowRulers(bool on)
+    {
+        Options.ShowRulers = UiPrefs.ShowRulers = on;
+        SaveUiPrefs();
+        foreach (var f in Folios) f.RaiseRedraw();
+    }
+
+    internal void ApplyInterface(string id) => SetInterface(id);
+
+    /// <summary>Langue d'interface remise à celle du système (le choix enregistré est effacé ; appliqué au prochain démarrage).</summary>
+    internal void ResetLanguage()
+    {
+        UiPrefs.Language = null;
+        SaveUiPrefs();
+    }
+
+    /// <summary>Enregistrement automatique (préférences d'application) : valeurs bornées, minuterie et copies de récupération mises à jour.</summary>
+    internal void SetAutosave(bool? enabled = null, int? interval = null, int? keep = null)
+    {
+        if (enabled is { } e) Settings.AutosaveEnabled = e;
+        if (interval is { } i) Settings.AutosaveIntervalSeconds = i;
+        if (keep is { } k) Settings.BackupKeep = k;
+        ApplyAutosaveSettings();
+        SaveSettings();
+        MenusChanged?.Invoke();
+    }
+
+    /// <summary>Dossier des bibliothèques de symboles (information : il n'est pas configurable).</summary>
+    public string LibraryLocation => _opt.LibraryDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoltCAD");
+
+    // ---------- commande « Paramètres » ----------
+
+    private void RegisterSettingsCommands() =>
+        Reg("settings.open", "Paramètres…", "Outils", "F-21", "Ctrl+OemComma", _ => Ui.ShowSettingsWindow(this));
+}
