@@ -222,8 +222,7 @@ public sealed partial class MainViewModel
     {
         if (!ConfirmDiscard()) return;
         _autosave.Discard(_path);
-        SetDocument(ProjectDocument.CreateNew(Text.Get("mvm-commands.026")), null, null, false);
-        ApplyProjectDefaults();
+        SetDocument(NewProjectDocument(), null, null, false);
     }
 
     public void Open(string? path)

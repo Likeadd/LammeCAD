@@ -134,8 +134,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.LoadOverrides(Settings.ShortcutOverrides.Select(kv => new KeyValuePair<string, string?>(kv.Key, kv.Value)));
         Registry.Changed += (_, _) => { Settings.ShortcutOverrides = new Dictionary<string, string>(Registry.Overrides); SaveSettings(); MenusChanged?.Invoke(); };
-        SetDocument(ProjectDocument.CreateNew(Text.Get("mvm-commands.026")), null, null, false);
-        ApplyProjectDefaults();
+        SetDocument(NewProjectDocument(), null, null, false);
         if (options.AutosaveTimer)
         {
             _autosaveTimer = new DispatcherTimer { Interval = AutosaveInterval };

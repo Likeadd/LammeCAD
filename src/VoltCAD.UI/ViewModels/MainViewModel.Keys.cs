@@ -121,13 +121,15 @@ public sealed partial class MainViewModel
     /// <summary>
     /// Acheminement d'une touche de la fenêtre principale (forme de <c>Gestures.From</c>). Vrai si elle est consommée.
     /// Champ de texte : seuls les raccourcis à Ctrl passent (comme avant), sauf Ctrl+A/C/V/X/Y/Z (édition du champ) et Ctrl+1…9 ;
-    /// liste ou arbre : les touches nues sont laissées au contrôle. Échap vise d'abord l'outil courant ; une commande non exécutable laisse la touche aux outils (Entrée).
+    /// liste ou arbre : les touches nues et Entrée sont laissées au contrôle. Échap vise d'abord l'outil courant ; une commande non exécutable laisse la touche aux outils (Entrée).
     /// </summary>
     public bool HandleKey(string gesture, KeyFocus focus)
     {
         var parts = gesture.Split('+');
         bool ctrl = parts.Contains("Ctrl"), noMods = parts.Length == 1;
         if (focus == KeyFocus.TextInput && !(ctrl && parts[^1] is not ("A" or "C" or "V" or "X" or "Y" or "Z" or "1" or "2" or "3" or "4" or "5" or "6" or "7" or "8" or "9"))) return false;
+        // Entrée dans une liste ou un arbre : validation de l'élément (insertion depuis la bibliothèque…), jamais « Répéter la dernière commande »
+        if (focus == KeyFocus.ItemList && gesture == "Enter") return false;
         if (gesture == "Escape" && HandleToolKey(gesture)) return true;
         var id = Registry.CommandFor(gesture);
         if (id != null)

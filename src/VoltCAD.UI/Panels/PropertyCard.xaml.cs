@@ -127,6 +127,8 @@ public partial class PropertyCard : UserControl
     private void ShowArticle(MainViewModel vm)
     {
         if (_folio!.Selection.Count != 1 || vm.Doc.Get(_folio.Selection.Ids.First()) is not { } entity || !VoltCAD.Domain.Articles.ProjectArticleRefs.CanHold(entity)) { ArticleInfo.Visibility = Visibility.Collapsed; return; }
+        // symbole d'un appareil : la référence est portée par le composant (comme l'affectation et la nomenclature)
+        if (entity is VoltCAD.Domain.Entities.SymbolInstance { ComponentId: { } c } && vm.Doc.Get<VoltCAD.Domain.Entities.Component>(c) is { } component) entity = component;
         var info = ArticleIndicator.Describe(VoltCAD.Domain.Articles.ProjectArticleRefs.Read(entity), vm.ArticleCatalog);
         ArticleInfo.Text = info.Message;
         ArticleInfo.SetResourceReference(TextBlock.ForegroundProperty, info.State is ArticleIndicatorState.Unknown ? "Volt.ErrorInk" : "Volt.TextMuted");

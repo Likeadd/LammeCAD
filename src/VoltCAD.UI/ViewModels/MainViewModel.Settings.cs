@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using VoltCAD.Application.Documents;
 using VoltCAD.Application.Localization;
 using VoltCAD.Application.Tools;
 using VoltCAD.Domain.Cables;
@@ -108,14 +109,14 @@ public sealed partial class MainViewModel
     private static string Num(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Écrit dans un projet NEUF les réglages par défaut choisis (format et orientation des folios, pas de grille, cartouche, schémas de repérage et de numérotation des fils)
-    /// sous forme de propriétés du projet — jamais de nouveau champ. Rien n'est écrit tant que tout est aux valeurs d'origine. Une seule transaction, puis le projet
-    /// est déclaré enregistré (un projet vide n'est pas « modifié »).
+    /// Projet NEUF portant les réglages par défaut choisis (format et orientation des folios, pas de grille, cartouche, schémas de repérage et de numérotation des fils)
+    /// sous forme de propriétés du projet — jamais de nouveau champ. Rien n'est écrit tant que tout est aux valeurs d'origine. Les réglages font partie de l'état
+    /// chargé : aucune étape d'annulation (Ctrl+Z ne ramène pas le format d'origine) et le projet n'est pas « modifié ».
     /// </summary>
-    internal void ApplyProjectDefaults()
+    internal ProjectDocument NewProjectDocument()
     {
-        var info = Doc.Info;
-        if (info == null) return;
+        var doc = ProjectDocument.CreateNew(Text.Get("mvm-commands.026"));
+        var info = doc.Info!;
         var format = UiPrefs.PrefText(PrefKeys.FolioFormat, "A3");
         if (!PrefKeys.Formats.TryGetValue(format, out var size)) size = PrefKeys.Formats["A3"];
         bool portrait = UiPrefs.PrefText(PrefKeys.FolioOrientation, "landscape") == "portrait";
@@ -133,14 +134,14 @@ public sealed partial class MainViewModel
         Put(TagSettings.SchemeKey, Enum.TryParse<TagScheme>(tag, false, out var ts) && Enum.IsDefined(ts) ? ts.ToString() : nameof(TagScheme.Sequential), nameof(TagScheme.Sequential));
         var wire = UiPrefs.PrefText(PrefKeys.WireScheme, nameof(WireNumberScheme.Sequential));
         Put(WireNumberSettings.SchemeKey, Enum.TryParse<WireNumberScheme>(wire, false, out var ws) && Enum.IsDefined(ws) ? ws.ToString() : nameof(WireNumberScheme.Sequential), nameof(WireNumberScheme.Sequential));
-        if (map == info.Settings) return;
-        using (var tx = Doc.Begin(Text.Get("settings.tx.defaults")))
+        if (map == info.Settings) return doc;
+        doc.Load(doc.Entities.Select(e => e switch
         {
-            tx.Update(info with { Settings = map });
-            foreach (var f in Doc.Folios.ToList()) tx.Update(f with { Width = width, Height = height, GridSpacing = grid });
-            tx.Commit();
-        }
-        Doc.MarkSaved();
+            ProjectInfo p => p with { Settings = map },
+            Folio f => f with { Width = width, Height = height, GridSpacing = grid },
+            _ => e,
+        }).ToList());
+        return doc;
     }
 
     // ---------- accès des paramètres aux états existants ----------

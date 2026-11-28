@@ -60,7 +60,6 @@
   <data name="set.import.done" xml:space="preserve"><value>Import: {0} setting(s) applied, {1} ignored.</value></data>
   <data name="set.import.bad" xml:space="preserve"><value>Unreadable settings file: nothing was changed.</value></data>
   <data name="set.none" xml:space="preserve"><value>(none)</value></data>
-  <data name="settings.tx.defaults" xml:space="preserve"><value>Project default settings</value></data>
   <data name="set.section.draw" xml:space="preserve"><value>Drawing</value></data>
   <data name="set.section.project" xml:space="preserve"><value>Project</value></data>
   <data name="set.section.interface" xml:space="preserve"><value>Interface</value></data>
