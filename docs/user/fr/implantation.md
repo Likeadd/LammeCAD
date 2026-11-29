@@ -7,7 +7,7 @@
 
 ## Éléments
 
-- **Placer un composant en implantation** (`layout.component.place`, fait) : l'encombrement vient de l'article affecté (largeur × hauteur × profondeur en mm, saisis dans la fiche article de la base) ; sans dimension, il est demandé à la pose.
+- **Placer un composant en implantation** (`layout.component.place`, fait) : l'encombrement vient de l'article affecté (largeur × hauteur × profondeur en mm, saisis dans la fiche article de la base) ; sans dimension d'article, l'encombrement reste inconnu tant qu'il n'est pas saisi sur l'élément.
 - **Ajouter un rail DIN** (`layout.rail.add`), **une goulotte** (`layout.duct.add`), **un accessoire** (`layout.accessory.add`) : fait.
 - **Ajouter une cote** (`layout.dimension.add`, fait).
 - **Pivoter un élément** (`layout.item.rotate`, quart de tour) et **Poser un élément sur un rail** (`layout.item.mount`) : fait. Un rail entraîne ses appareils lors d'un déplacement.
