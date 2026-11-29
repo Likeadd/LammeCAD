@@ -1884,9 +1884,9 @@ Les retirer ?</value></data>
   <data name="p19.card.article.none" xml:space="preserve"><value>Aucune référence affectée</value></data>
   <data name="p20b.label.summary" xml:space="preserve"><value>Liste des folios</value></data>
   <data name="p20b.label.terminal" xml:space="preserve"><value>Bornier</value></data>
-  <data name="p20b.label.bom" xml:space="preserve"><value>Nomenclature matériel</value></data>
+  <data name="p20b.label.bom" xml:space="preserve"><value>Nomenclature</value></data>
   <data name="p20b.label.cables" xml:space="preserve"><value>Liste des câbles</value></data>
-  <data name="p20b.label.wires" xml:space="preserve"><value>Tableau des repères de fils</value></data>
+  <data name="p20b.label.wires" xml:space="preserve"><value>Repères de fils</value></data>
   <data name="p20b.col.folionumber" xml:space="preserve"><value>N° folio</value></data>
   <data name="p20b.col.designation" xml:space="preserve"><value>Désignation</value></data>
   <data name="p20b.col.kind" xml:space="preserve"><value>Type</value></data>
@@ -1939,4 +1939,9 @@ Les détacher (ils restent dans le projet comme folios dessinés, sans être éc
   <data name="p20b.indicator.suffix" xml:space="preserve"><value>, folio généré</value></data>
   <data name="cmd.report.endfolios.generate" xml:space="preserve"><value>Générer les folios de fin de dossier…</value></data>
   <data name="cmd.report.endfolios.update" xml:space="preserve"><value>Mettre à jour les folios générés</value></data>
+  <data name="p20b.band.wire" xml:space="preserve"><value>Fil</value></data>
+  <data name="p20b.band.core" xml:space="preserve"><value>Âme</value></data>
+  <data name="p20b.band.cable" xml:space="preserve"><value>Câble</value></data>
+  <data name="p20b.band.target" xml:space="preserve"><value>Renvoi</value></data>
+  <data name="p20b.log.atend" xml:space="preserve"><value>Pas assez de numéros libres après le folio choisi : folios générés placés en fin de projet (aucun folio dessiné n'est renuméroté).</value></data>
 </root>

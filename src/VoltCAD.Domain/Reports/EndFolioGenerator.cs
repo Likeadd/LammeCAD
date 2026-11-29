@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.RegularExpressions;
 using VoltCAD.Domain.Cables;
+using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Potentials;
+using VoltCAD.Domain.Tagging;
 using VoltCAD.Domain.Terminals;
 
 namespace VoltCAD.Domain.Reports;
@@ -11,9 +13,10 @@ namespace VoltCAD.Domain.Reports;
 /// <summary>
 /// Folios générés de fin de dossier (P20/b) : liste des folios, plans de borniers, nomenclature, liste des câbles, repères de fils.
 /// Fonction pure : le plan est un diff avec l'existant (mêmes règles que les autres folios générés : calque <c>gen.end.*</c>, identifiants
-/// dérivés, régénération idempotente), appliqué en UNE transaction par l'application. Un folio généré porte deux propriétés
-/// (<see cref="EndFolioMarks"/>) : son groupe et l'empreinte de son contenu généré ; un contenu modifié ou ajouté à la main change
-/// l'empreinte ou sort du calque : le groupe est alors refusé (ou détaché sur demande), jamais écrasé.
+/// dérivés, régénération idempotente), appliqué en UNE transaction par l'application. Un folio généré porte des propriétés
+/// (<see cref="EndFolioMarks"/>) : son groupe, son rang, son titre généré et l'empreinte de son contenu ; un contenu modifié ou ajouté à la main
+/// change l'empreinte ou sort du calque : le groupe est alors refusé (ou détaché sur demande), jamais écrasé. Les folios dessinés ne sont
+/// jamais renumérotés.
 /// </summary>
 public static class EndFolioGenerator
 {
@@ -31,11 +34,9 @@ public static class EndFolioGenerator
 
     internal static string PageTitle(string label, int page, int pages) => $"{label} — {page}/{pages}";
 
-    private static readonly Regex GeneratedTitle = new(@"^.+ — \d+/\d+$", RegexOptions.CultureInvariant);
-
     private static EntityId FolioId(EntityId owner, int page) => DerivedId.Of(owner, $"folio/{page}");
 
-    /// <summary>Folio de fin de dossier reconnu : marque présente ET identifiant dérivé de son groupe (un folio dupliqué à la main n'en est pas un).</summary>
+    /// <summary>Folio de fin de dossier reconnu : marque présente ET identifiant dérivé de son groupe et de son rang (un folio dupliqué à la main n'en est pas un).</summary>
     public static bool IsGeneratedFolio(Folio f) => PageOf(f) != null;
 
     /// <summary>Rang (1-based) du folio dans son groupe généré, nul si ce n'est pas un folio généré.</summary>
@@ -43,13 +44,15 @@ public static class EndFolioGenerator
     {
         ArgumentNullException.ThrowIfNull(f);
         if (EndFolioMarks.GroupOf(f) is not { } g) return null;
-        var owner = OwnerOf(g);
-        for (int k = 1; k <= 500; k++)
-            if (FolioId(owner, k) == f.Id) return k;
-        return null;
+        if (!f.Properties.TryGetValue(EndFolioMarks.PageKey, out var text) || !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var k) || k < 1) return null;
+        return FolioId(OwnerOf(g), k) == f.Id ? k : null;
     }
 
-    /// <summary>Empreinte (hexadécimale) d'un contenu généré : positions, textes, formes, identifiants.</summary>
+    /// <summary>Même départage que le document : numéro, nom, identifiant.</summary>
+    private static List<Folio> Ordered(IEnumerable<Folio> folios) =>
+        folios.OrderBy(f => f.Number).ThenBy(f => f.Name, StringComparer.Ordinal).ThenBy(f => f.Id.Value).ToList();
+
+    /// <summary>Empreinte (hexadécimale) d'un contenu généré : positions, textes, formes (angles compris), identifiants ; toute autre entité par sa sérialisation.</summary>
     public static string ContentHash(IEnumerable<FolioEntity> content)
     {
         static string F(double v) => v.ToString("R", CultureInfo.InvariantCulture);
@@ -64,12 +67,12 @@ public static class EndFolioGenerator
                         .Append(F(t.Height)).Append('|').Append(F(t.Angle)).Append('|').Append(t.Anchor).Append('|').Append(t.Color);
                     break;
                 case GraphicShape s:
-                    sb.Append("S|").Append(s.Kind).Append('|').Append(F(s.Radius)).Append('|').Append(s.Filled).Append('|').Append(F(s.Stroke.Width)).Append('|')
-                        .Append(s.Stroke.Color).Append('|').Append(s.Stroke.Dash);
+                    sb.Append("S|").Append(s.Kind).Append('|').Append(F(s.Radius)).Append('|').Append(F(s.StartAngle)).Append('|').Append(F(s.SweepAngle)).Append('|')
+                        .Append(s.Filled).Append('|').Append(F(s.Stroke.Width)).Append('|').Append(s.Stroke.Color).Append('|').Append(s.Stroke.Dash);
                     foreach (var p in s.Points) sb.Append('|').Append(F(p.X)).Append(',').Append(F(p.Y));
                     break;
                 default:
-                    sb.Append(e.GetType().Name);
+                    sb.Append(DomainJson.Serialize(e));
                     break;
             }
             sb.Append('\n');
@@ -83,7 +86,7 @@ public static class EndFolioGenerator
         var all = entities as IReadOnlyCollection<Entity> ?? entities.ToList();
         var byFolio = all.OfType<FolioEntity>().ToLookup(e => e.FolioId);
         var result = new List<ModifiedGeneratedFolio>();
-        foreach (var f in all.OfType<Folio>().Where(IsGeneratedFolio).OrderBy(f => f.Number).ThenBy(f => f.Id.Value))
+        foreach (var f in Ordered(all.OfType<Folio>().Where(IsGeneratedFolio)))
         {
             var group = EndFolioMarks.GroupOf(f)!;
             var layer = LayerOf(OwnerOf(group));
@@ -98,6 +101,10 @@ public static class EndFolioGenerator
 
     private sealed record Group(string Key, EndFolioKind Kind, string Label, TerminalStrip? Strip);
 
+    /// <summary>
+    /// Plan complet. Les folios dessinés ne sont JAMAIS renumérotés : les folios générés prennent des numéros libres (dans le trou qui suit le
+    /// folio choisi s'il est assez grand, sinon en fin de projet : <see cref="EndFolioResult.PlacedAtEnd"/>) ; les pages existantes gardent leur numéro.
+    /// </summary>
     public static EndFolioResult Plan(IEnumerable<Entity> entities, EndFolioOptions o, IEndFolioSource source)
     {
         ArgumentNullException.ThrowIfNull(entities);
@@ -106,8 +113,7 @@ public static class EndFolioGenerator
         var real = Snapshot.Index(entities);
         var L = o.Labels;
 
-        var realFolios = real.Values.OfType<Folio>().OrderBy(f => f.Number).ThenBy(f => f.Id.Value).ToList();
-        var existing = realFolios.Where(IsGeneratedFolio).GroupBy(f => EndFolioMarks.GroupOf(f)!).ToDictionary(g => g.Key, g => g.OrderBy(PageOf).ToList());
+        var existing = Ordered(real.Values.OfType<Folio>().Where(IsGeneratedFolio)).GroupBy(f => EndFolioMarks.GroupOf(f)!).ToDictionary(g => g.Key, g => g.OrderBy(f => PageOf(f)).ToList());
 
         // modifications manuelles : refus ou détachement du groupe entier
         var modified = FindModified(real.Values);
@@ -115,52 +121,72 @@ public static class EndFolioGenerator
         if (modified.Count > 0 && !o.Detach)
             return new EndFolioResult(new GeneratedFolioPlan(default, default, default), modified, Array.Empty<ModifiedGeneratedFolio>(), Array.Empty<EntityId>(), Array.Empty<string>());
 
+        // détachement : le folio et son contenu gardent leurs identifiants (références intactes) ; seul le contenu généré passe sur le calque « 0 »
         var virt = new Dictionary<EntityId, Entity>(real);
-        var moved = new Dictionary<EntityId, EntityId>();
+        var contentOf = real.Values.OfType<FolioEntity>().ToLookup(e => e.FolioId);
         foreach (var key in detachGroups)
+        {
+            var layer = LayerOf(OwnerOf(key));
             foreach (var f in existing[key])
             {
-                var nid = EntityId.New();
-                moved[f.Id] = nid;
-                virt.Remove(f.Id);
-                virt[nid] = f with { Id = nid, Properties = f.Properties.Without(EndFolioMarks.GroupKey).Without(EndFolioMarks.HashKey) };
-                foreach (var e in real.Values.OfType<FolioEntity>().Where(e => e.FolioId == f.Id))
-                {
-                    virt.Remove(e.Id);
-                    var ne = EntityId.New();
-                    virt[ne] = e with { Id = ne, FolioId = nid, Layer = "0" };
-                }
+                virt[f.Id] = f with { Properties = f.Properties.Without(EndFolioMarks.GroupKey).Without(EndFolioMarks.HashKey).Without(EndFolioMarks.PageKey).Without(EndFolioMarks.TitleKey) };
+                foreach (var e in contentOf[f.Id].Where(e => e.Layer == layer)) virt[e.Id] = e with { Layer = "0" };
             }
+        }
         var alive = existing.Where(g => !detachGroups.Contains(g.Key)).ToDictionary(g => g.Key, g => g.Value);
 
         // groupes voulus
         var strips = real.Values.OfType<TerminalStrip>().OrderBy(s => s.Tag, StringComparer.Ordinal).ThenBy(s => s.Id.Value)
             .Where(s => real.Values.OfType<Terminal>().Any(t => t.StripId == s.Id)).ToList();
         var kinds = o.Update ? alive.Keys.Select(EndFolioMarks.KindOf).ToHashSet() : o.Kinds.Union(alive.Keys.Select(EndFolioMarks.KindOf)).ToHashSet();
+        string FullKey(string baseKey)
+        {
+            if (alive.Keys.FirstOrDefault(k => EndFolioMarks.BaseOf(k) == baseKey) is { } a) return a;
+            for (int n = 0; ; n++)
+            {
+                var key = n == 0 ? baseKey : $"{baseKey}~{n}";
+                if (!virt.ContainsKey(FolioId(OwnerOf(key), 1))) return key;
+            }
+        }
         var wanted = new List<Group>();
-        if (kinds.Contains(EndFolioKind.Summary)) wanted.Add(new Group("summary", EndFolioKind.Summary, L.Summary, null));
+        if (kinds.Contains(EndFolioKind.Summary)) wanted.Add(new Group(FullKey("summary"), EndFolioKind.Summary, L.Summary, null));
         if (kinds.Contains(EndFolioKind.TerminalPlan))
-            wanted.AddRange(strips.Select(s => new Group("terminal:" + s.Id, EndFolioKind.TerminalPlan, $"{L.TerminalPlan} {s.Tag}".TrimEnd(), s)));
-        if (kinds.Contains(EndFolioKind.Bom)) wanted.Add(new Group("bom", EndFolioKind.Bom, L.Bom, null));
-        if (kinds.Contains(EndFolioKind.Cables)) wanted.Add(new Group("cables", EndFolioKind.Cables, L.Cables, null));
-        if (kinds.Contains(EndFolioKind.Wires)) wanted.Add(new Group("wires", EndFolioKind.Wires, L.Wires, null));
+            wanted.AddRange(strips.Select(s => new Group(FullKey("terminal:" + s.Id), EndFolioKind.TerminalPlan, $"{L.TerminalPlan} {s.Tag}".TrimEnd(), s)));
+        if (kinds.Contains(EndFolioKind.Bom)) wanted.Add(new Group(FullKey("bom"), EndFolioKind.Bom, L.Bom, null));
+        if (kinds.Contains(EndFolioKind.Cables)) wanted.Add(new Group(FullKey("cables"), EndFolioKind.Cables, L.Cables, null));
+        if (kinds.Contains(EndFolioKind.Wires)) wanted.Add(new Group(FullKey("wires"), EndFolioKind.Wires, L.Wires, null));
         var wantedKeys = wanted.Select(g => g.Key).ToHashSet();
         var allKeys = wanted.Select(g => g.Key).Concat(alive.Keys.Where(k => !wantedKeys.Contains(k))).ToList();
 
+        // format : demandé, sinon celui des folios déjà générés, sinon A3 paysage
+        var firstPage = alive.Values.FirstOrDefault(v => v.Count > 0)?[0];
+        var fmt = o.Format ?? (firstPage != null ? new GeneratedFolioOptions(firstPage.Width, firstPage.Height) : new GeneratedFolioOptions());
+        int rowsPerPage = EndFolioDrawing.RowsPerPage(fmt);
+        if (wanted.Any(g => g.Kind != EndFolioKind.TerminalPlan) && rowsPerPage < 2)
+            throw new ArgumentException($"format de folio trop petit pour un tableau : {fmt.Width} × {fmt.Height}, ligne {fmt.RowHeight} ({rowsPerPage} ligne(s) par page, 2 au moins)", nameof(o));
+
         var pages = allKeys.ToDictionary(k => k, k => wantedKeys.Contains(k) ? (alive.TryGetValue(k, out var g) ? g.Count : 1) : 0);
-        var baseOrder = virt.Values.OfType<Folio>().OrderBy(f => f.Number).ThenBy(f => f.Id.Value).ToList();
-        EntityId? after = o.After is { } a ? (moved.TryGetValue(a, out var m) ? m : a) : null;
         var groupOfFolio = alive.SelectMany(g => g.Value.Select(f => (f.Id, g.Key))).ToDictionary(x => x.Id, x => x.Key);
+        var drawn = Ordered(virt.Values.OfType<Folio>().Where(f => !groupOfFolio.ContainsKey(f.Id)));
+        var summaryKey = wanted.FirstOrDefault(g => g.Kind == EndFolioKind.Summary)?.Key;
         ConnectionReport? connections = null;
 
         for (int iteration = 0; iteration < MaxIterations; iteration++)
         {
-            var layout = Layout(baseOrder, virt, groupOfFolio, alive, wanted, pages, after, o);
+            if (summaryKey != null)
+            {
+                // le sommaire liste tous les folios, lui compris : plus petit s tel que s·P ≥ M + s, soit s = ⌈M / (P − 1)⌉
+                int m = drawn.Count + wanted.Where(g => g.Key != summaryKey).Sum(g => pages[g.Key]);
+                pages[summaryKey] = Math.Max(1, (m + rowsPerPage - 2) / (rowsPerPage - 1));
+            }
+            var layout = Layout(drawn, virt, alive, wanted, pages, o, fmt);
             var work = new Dictionary<EntityId, Entity>(virt);
             foreach (var f in layout.Folios) work[f.Id] = f;
             var list = work.Values.ToList();
             var index = Snapshot.Index(list);
             connections ??= wanted.Any(g => g.Kind is EndFolioKind.TerminalPlan or EndFolioKind.Wires) ? source.Connections(list) : null;
+            var allFolios = drawn.Concat(layout.Folios).ToList();
+            var typeOf = allFolios.ToDictionary(f => f.Id, f => layout.GroupOf.TryGetValue(f.Id, out var gk) ? GroupLabel(EndFolioMarks.KindOf(gk), L) : L.KindName(f.Kind));
 
             var counts = new Dictionary<string, int>();
             var plans = new List<GeneratedFolioPlan>();
@@ -169,14 +195,14 @@ public static class EndFolioGenerator
             {
                 var owner = OwnerOf(key);
                 var g = wanted.FirstOrDefault(x => x.Key == key);
-                var b = new PageBuilder(owner, LayerOf(owner), g?.Kind == EndFolioKind.TerminalPlan ? FolioKind.Terminal : FolioKind.Bom, o.Format);
-                b.TitlesLike(t => GeneratedTitle.IsMatch(t));
+                var b = new PageBuilder(owner, LayerOf(owner), g?.Kind == EndFolioKind.TerminalPlan ? FolioKind.Terminal : FolioKind.Bom, fmt);
+                b.TitlesLike(_ => false);   // le titre d'une page existante est décidé par Layout (titre saisi conservé)
                 int n = 0;
                 if (g != null)
                 {
                     switch (g.Kind)
                     {
-                        case EndFolioKind.Summary: n = EndFolioDrawing.DrawTable(b, g.Label, g.Label, SummaryTable(layout.Folios, L), allowEmpty: true); break;
+                        case EndFolioKind.Summary: n = EndFolioDrawing.DrawTable(b, g.Label, g.Label, SummaryTable(allFolios, typeOf, L), allowEmpty: true); break;
                         case EndFolioKind.TerminalPlan: n = EndFolioDrawing.DrawTerminalPlan(b, index, g.Strip!, connections!.ForStrip(g.Strip!.Id), L); break;
                         case EndFolioKind.Bom: n = EndFolioDrawing.DrawTable(b, g.Label, g.Label, BomTable(source.Bom(list), L)); break;
                         case EndFolioKind.Cables: n = EndFolioDrawing.DrawTable(b, g.Label, g.Label, CableTable(source.Cables(list), L)); break;
@@ -188,83 +214,96 @@ public static class EndFolioGenerator
                 plans.Add(b.Diff(index));
             }
             if (counts.All(c => pages[c.Key] == c.Value))
-                return Finish(real, virt, work, plans, layout, wanted, counts, skipped, modified, detachGroups.Count > 0);
+                return Finish(real, work, plans, layout, skipped, modified, detachGroups.Count > 0);
             pages = counts;
         }
         throw new InvalidOperationException("pagination des folios générés instable");
     }
 
-    private sealed record LayoutResult(List<Folio> Folios, Dictionary<EntityId, string> GroupOf);
+    private static string GroupLabel(EndFolioKind k, EndFolioLabels l) => k switch
+    {
+        EndFolioKind.Summary => l.Summary, EndFolioKind.TerminalPlan => l.TerminalPlan, EndFolioKind.Bom => l.Bom, EndFolioKind.Cables => l.Cables, _ => l.Wires,
+    };
 
-    /// <summary>
-    /// Ordre final des folios : les groupes existants gardent leur place (pages ajoutées ou retirées en bout de groupe), les nouveaux
-    /// groupes sont placés après <paramref name="after"/> (ou à la suite du bloc existant en mise à jour, ou en fin de projet).
-    /// Numérotation : si les folios générés terminent le projet, les autres numéros sont conservés ; sinon renumérotation continue.
-    /// </summary>
-    private static LayoutResult Layout(List<Folio> order, Dictionary<EntityId, Entity> virt, Dictionary<EntityId, string> groupOf, Dictionary<string, List<Folio>> alive,
-        List<Group> wanted, Dictionary<string, int> pages, EntityId? after, EndFolioOptions o)
+    private sealed record LayoutResult(List<Folio> Folios, Dictionary<EntityId, string> GroupOf, bool PlacedAtEnd);
+
+    /// <summary>Numéros des folios générés : pages existantes inchangées, nouvelles pages dans les numéros libres, jamais de renumérotation d'un folio dessiné.</summary>
+    private static LayoutResult Layout(List<Folio> drawn, Dictionary<EntityId, Entity> virt, Dictionary<string, List<Folio>> alive, List<Group> wanted, Dictionary<string, int> pages,
+        EndFolioOptions o, GeneratedFolioOptions fmt)
     {
         var genGroup = new Dictionary<EntityId, string>();
-        Folio Page(Group g, int k, int n)
+        var result = new List<Folio>();
+        var used = drawn.Select(f => f.Number).ToHashSet();
+        Folio Page(Group g, int k, int n, int number)
         {
-            var owner = OwnerOf(g.Key);
-            var id = FolioId(owner, k);
+            var id = FolioId(OwnerOf(g.Key), k);
             var title = PageTitle(g.Label, k, n);
             var name = $"{(g.Strip != null ? g.Strip.Tag : g.Label)} {k}/{n}";
             var kind = g.Kind == EndFolioKind.TerminalPlan ? FolioKind.Terminal : FolioKind.Bom;
             genGroup[id] = g.Key;
-            if (virt.GetValueOrDefault(id) is Folio ex)
-                return ex with
-                {
-                    Name = name, Kind = kind, Width = o.Format.Width, Height = o.Format.Height,
-                    Title = ex.Title.Trim().Length == 0 || GeneratedTitle.IsMatch(ex.Title) ? title : ex.Title,
-                    Properties = ex.Properties.With(EndFolioMarks.GroupKey, g.Key),
-                };
-            return new Folio
-            {
-                Id = id, Name = name, Title = title, Kind = kind, Width = o.Format.Width, Height = o.Format.Height,
-                Properties = ValueMap.Empty.With(EndFolioMarks.GroupKey, g.Key),
-            };
+            var existingFolio = virt.GetValueOrDefault(id) as Folio;
+            var props = existingFolio?.Properties ?? ValueMap.Empty;
+            // titre saisi par l'utilisateur (différent du dernier titre généré) : conservé
+            bool mine = existingFolio == null || existingFolio.Title.Trim().Length == 0 || (props.TryGetValue(EndFolioMarks.TitleKey, out var old) && old == existingFolio.Title);
+            props = props.With(EndFolioMarks.GroupKey, g.Key).With(EndFolioMarks.PageKey, k.ToString(CultureInfo.InvariantCulture)).With(EndFolioMarks.TitleKey, title);
+            var folio = existingFolio ?? new Folio { Id = id };
+            return folio with { Name = name, Title = mine ? title : folio.Title, Kind = kind, Width = fmt.Width, Height = fmt.Height, Number = number, Properties = props };
         }
 
-        var byKey = wanted.ToDictionary(g => g.Key);
-        var result = new List<Folio>();
-        var emitted = new HashSet<string>();
-        foreach (var f in order)
+        var needs = new List<(Group G, int From)>();
+        foreach (var g in wanted)
         {
-            if (!groupOf.TryGetValue(f.Id, out var key)) { result.Add(f); continue; }
-            if (!emitted.Add(key) || !byKey.TryGetValue(key, out var g)) continue;
-            for (int k = 1; k <= pages[key]; k++) result.Add(Page(g, k, pages[key]));
+            int n = pages[g.Key];
+            var old = alive.GetValueOrDefault(g.Key) ?? new List<Folio>();
+            int kept = Math.Min(old.Count, n);
+            for (int k = 1; k <= kept; k++) { result.Add(Page(g, k, n, old[k - 1].Number)); used.Add(old[k - 1].Number); }
+            if (n > kept) needs.Add((g, kept + 1));
+        }
+        bool atEnd = false;
+        List<int>? Free(int after, int count)
+        {
+            int limit = used.Where(x => x > after).DefaultIfEmpty(int.MaxValue).Min();
+            var list = new List<int>();
+            for (long x = (long)after + 1; x < limit && list.Count < count; x++) if (!used.Contains((int)x)) list.Add((int)x);
+            return list.Count == count ? list : null;
+        }
+        List<int> End(int count)
+        {
+            int max = used.Count == 0 ? 0 : used.Max();
+            return Enumerable.Range(max + 1, count).ToList();
         }
 
-        var added = wanted.Where(g => !emitted.Contains(g.Key) && pages[g.Key] > 0).ToList();
-        if (added.Count > 0)
+        // pages ajoutées à un groupe existant : à la suite de sa dernière page si les numéros sont libres
+        foreach (var (g, from) in needs.Where(x => alive.ContainsKey(x.G.Key)))
         {
-            int at = result.Count;
-            if (o.Update && result.Any(f => genGroup.ContainsKey(f.Id))) at = result.FindLastIndex(f => genGroup.ContainsKey(f.Id)) + 1;
-            else if (after is { } a && result.FindIndex(f => f.Id == a) is var i && i >= 0)
+            int n = pages[g.Key], cnt = n - from + 1;
+            int last = alive[g.Key].Max(f => f.Number);
+            var nums = Free(last, cnt) ?? End(cnt);
+            for (int i = 0; i < cnt; i++) { result.Add(Page(g, from + i, n, nums[i])); used.Add(nums[i]); }
+        }
+        // nouveaux groupes : après le folio choisi (ou le bloc existant en mise à jour) si le trou est assez grand, sinon en fin de projet
+        var fresh = needs.Where(x => !alive.ContainsKey(x.G.Key)).ToList();
+        if (fresh.Count > 0)
+        {
+            int total = fresh.Sum(x => pages[x.G.Key]);
+            List<int>? nums = null;
+            if (o.Update && result.Count > 0) nums = Free(result.Max(f => f.Number), total);
+            else if (o.After is { } a && virt.GetValueOrDefault(a) is Folio af)
             {
-                at = i + 1;
-                if (genGroup.TryGetValue(result[i].Id, out var group))
-                    while (at < result.Count && genGroup.GetValueOrDefault(result[at].Id) == group) at++;
+                int after = genGroup.TryGetValue(af.Id, out var agroup) ? result.Where(f => genGroup[f.Id] == agroup).Max(f => f.Number) : af.Number;
+                nums = Free(after, total);
+                atEnd = nums == null;
             }
-            var pagesToAdd = added.SelectMany(g => Enumerable.Range(1, pages[g.Key]).Select(k => Page(g, k, pages[g.Key]))).ToList();
-            result.InsertRange(at, pagesToAdd);
+            nums ??= End(total);
+            int at = 0;
+            foreach (var (g, _) in fresh)
+                for (int k = 1; k <= pages[g.Key]; k++) { result.Add(Page(g, k, pages[g.Key], nums[at])); used.Add(nums[at++]); }
         }
-
-        int firstGenerated = result.FindIndex(f => genGroup.ContainsKey(f.Id));
-        bool tail = firstGenerated < 0 || result.Skip(firstGenerated).All(f => genGroup.ContainsKey(f.Id));
-        int next = tail ? result.Where(f => !genGroup.ContainsKey(f.Id)).Select(f => f.Number).DefaultIfEmpty(0).Max() : 0;
-        for (int i = 0; i < result.Count; i++)
-        {
-            if (tail && !genGroup.ContainsKey(result[i].Id)) continue;
-            result[i] = result[i] with { Number = ++next };
-        }
-        return new LayoutResult(result, genGroup);
+        return new LayoutResult(result, genGroup, atEnd);
     }
 
-    private static EndFolioResult Finish(Dictionary<EntityId, Entity> real, Dictionary<EntityId, Entity> virt, Dictionary<EntityId, Entity> work, List<GeneratedFolioPlan> plans,
-        LayoutResult layout, List<Group> wanted, Dictionary<string, int> counts, List<string> skipped, IReadOnlyList<ModifiedGeneratedFolio> modified, bool detached)
+    private static EndFolioResult Finish(Dictionary<EntityId, Entity> real, Dictionary<EntityId, Entity> work, List<GeneratedFolioPlan> plans, LayoutResult layout,
+        List<string> skipped, IReadOnlyList<ModifiedGeneratedFolio> modified, bool detached)
     {
         var target = new Dictionary<EntityId, Entity>(work);
         foreach (var p in plans)
@@ -276,14 +315,13 @@ public static class EndFolioGenerator
 
         var byFolio = target.Values.OfType<FolioEntity>().ToLookup(e => e.FolioId);
         var final = new List<EntityId>();
-        foreach (var f in layout.Folios.Where(f => layout.GroupOf.ContainsKey(f.Id)))
+        foreach (var f in layout.Folios)
         {
             if (!target.TryGetValue(f.Id, out var cur) || cur is not Folio tf) continue;
-            var key = layout.GroupOf[f.Id];
-            var layer = LayerOf(OwnerOf(key));
+            var layer = LayerOf(OwnerOf(layout.GroupOf[f.Id]));
             target[f.Id] = tf with
             {
-                Properties = tf.Properties.With(EndFolioMarks.GroupKey, key).With(EndFolioMarks.HashKey, ContentHash(byFolio[f.Id].Where(e => e.Layer == layer))),
+                Properties = tf.Properties.With(EndFolioMarks.HashKey, ContentHash(byFolio[f.Id].Where(e => e.Layer == layer))),
                 Number = f.Number,
             };
             final.Add(f.Id);
@@ -292,19 +330,16 @@ public static class EndFolioGenerator
         var added = target.Values.Where(e => !real.ContainsKey(e.Id)).OrderBy(e => e is Folio ? 0 : 1).ThenBy(e => e is Folio fo ? fo.Number : 0).ThenBy(e => e.Id.Value).ToList();
         var updated = target.Values.Where(e => real.TryGetValue(e.Id, out var r) && !r.Equals(e)).OrderBy(e => e.Id.Value).ToList();
         var removed = real.Values.Where(e => !target.ContainsKey(e.Id)).OrderBy(e => e is Folio ? 1 : 0).ThenBy(e => e.Id.Value).Select(e => e.Id).ToList();
-        _ = virt; _ = wanted; _ = counts;
         return new EndFolioResult(new GeneratedFolioPlan(added.ToValueList(), updated.ToValueList(), removed.ToValueList()), Array.Empty<ModifiedGeneratedFolio>(),
-            detached ? modified : Array.Empty<ModifiedGeneratedFolio>(), final, skipped);
+            detached ? modified : Array.Empty<ModifiedGeneratedFolio>(), final, skipped, layout.PlacedAtEnd);
     }
 
     // ---------------------------------------------------------------------------------------------------------------- tableaux
 
-    private static readonly IReadOnlyList<IReadOnlyList<string>> NoRows = Array.Empty<IReadOnlyList<string>>();
-
-    private static EndTable SummaryTable(IReadOnlyList<Folio> folios, EndFolioLabels l) => new(
-        new[] { l.FolioNumber, l.Designation, l.Kind, l.Revision }, new[] { true, false, true, true }, new[] { 8, 90, 18, 10 },
-        folios.OrderBy(f => f.Number).ThenBy(f => f.Id.Value)
-            .Select(f => (IReadOnlyList<string>)new[] { f.Number.ToString(CultureInfo.InvariantCulture), f.Title.Trim().Length > 0 ? f.Title.Trim() : f.Name, l.KindName(f.Kind), f.Revision }).ToList());
+    private static EndTable SummaryTable(IReadOnlyList<Folio> folios, IReadOnlyDictionary<EntityId, string> typeOf, EndFolioLabels l) => new(
+        new[] { l.FolioNumber, l.Designation, l.Kind, l.Revision }, new[] { true, false, true, true }, new[] { 8, 90, 24, 10 },
+        Ordered(folios).Select(f => (IReadOnlyList<string>)new[]
+            { f.Number.ToString(CultureInfo.InvariantCulture), f.Title.Trim().Length > 0 ? f.Title.Trim() : f.Name, typeOf.GetValueOrDefault(f.Id) ?? l.KindName(f.Kind), f.Revision }).ToList());
 
     private static string Cell(ReportTable t, ReportRow r, string field)
     {
@@ -313,12 +348,37 @@ public static class EndFolioGenerator
         return "";
     }
 
-    private static EndTable BomTable(ReportTable t, EndFolioLabels l) => new(
-        new[] { l.Tag, l.Folio, l.Designation, l.Reference, l.Manufacturer, l.Quantity }, new[] { false, true, false, false, false, true }, new[] { 24, 14, 70, 22, 22, 8 },
-        t.Rows.Select(r => (IReadOnlyList<string>)new[]
+    /// <summary>Découpe « K1, K2, … » en lignes d'au plus <paramref name="width"/> caractères, à la virgule : aucun repère n'est tronqué.</summary>
+    internal static List<string> Wrap(string tags, int width)
+    {
+        var lines = new List<string>();
+        var current = new StringBuilder();
+        foreach (var part in tags.Split(", ", StringSplitOptions.RemoveEmptyEntries))
         {
-            Cell(t, r, "tags"), Cell(t, r, "folio"), Cell(t, r, "designation"), Cell(t, r, "reference"), Cell(t, r, "manufacturer"), Cell(t, r, "quantity"),
-        }).ToList());
+            if (current.Length > 0 && current.Length + part.Length + 2 > width) { lines.Add(current.ToString() + ","); current.Clear(); }
+            if (current.Length > 0) current.Append(", ");
+            current.Append(part);
+        }
+        lines.Add(current.ToString());
+        return lines;
+    }
+
+    /// <summary>Nomenclature : une ligne par article ; les repères complets passent sur plusieurs lignes dans leur colonne.</summary>
+    private static EndTable BomTable(ReportTable t, EndFolioLabels l)
+    {
+        const int tagWidth = 36;
+        var rows = new List<IReadOnlyList<string>>();
+        var continued = new List<bool>();
+        foreach (var r in t.Rows)
+        {
+            var lines = Wrap(Cell(t, r, "tags"), tagWidth);
+            rows.Add(new[] { lines[0], Cell(t, r, "folio"), Cell(t, r, "designation"), Cell(t, r, "reference"), Cell(t, r, "manufacturer"), Cell(t, r, "quantity") });
+            continued.Add(false);
+            foreach (var extra in lines.Skip(1)) { rows.Add(new[] { extra, "", "", "", "", "" }); continued.Add(true); }
+        }
+        return new EndTable(new[] { l.Tag, l.Folio, l.Designation, l.Reference, l.Manufacturer, l.Quantity }, new[] { false, true, false, false, false, true },
+            new[] { 44, 14, 60, 22, 22, 8 }, rows, continued);
+    }
 
     private static EndTable CableTable(ReportTable t, EndFolioLabels l) => new(
         new[] { l.Tag, l.TypeSection, l.Cores, l.Length, l.Origin, l.Destination }, new[] { false, false, true, true, false, false }, new[] { 20, 28, 8, 12, 28, 28 },
@@ -330,16 +390,28 @@ public static class EndFolioGenerator
         }).ToList());
 
     /// <summary>
-    /// Repères de fils : un fil par numéro. Origine/destination = extrémités (broches désignées) relevées dans les listes de raccordement
-    /// (les deux premières par ordre alphabétique, « … (+n) » au-delà) ; section/couleur de l'âme du câble, sinon du type de fil.
+    /// Repères de fils : un fil par numéro. Origine = extrémité la plus en amont du schéma (folio, colonne, rangée), destination = la suivante
+    /// (« … (+n) » au-delà) ; un repère inconnu s'écrit « — » ; section/couleur de l'âme du câble, sinon du type de fil.
     /// </summary>
     private static EndTable WireTable(Dictionary<EntityId, Entity> all, ConnectionReport connections, EndFolioLabels l)
     {
-        var ends = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        var ends = new Dictionary<string, Dictionary<string, (int Folio, int Col, int Row)>>(StringComparer.Ordinal);
+        (int, int, int) LocationOf(NodeRef? node)
+        {
+            if (node is not { } nr || all.GetValueOrDefault(nr.Entity) is not SymbolInstance s) return (int.MaxValue, 0, 0);
+            var loc = FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position);
+            return (loc.FolioNumber, loc.Column, loc.Row);
+        }
         foreach (var r in connections.Components.Concat(connections.Strips).SelectMany(x => x.Rows).Where(r => r.WireNumber.Length > 0))
         {
-            if (!ends.TryGetValue(r.WireNumber, out var set)) ends[r.WireNumber] = set = new SortedSet<string>(StringComparer.Ordinal);
-            foreach (var e in new[] { r.From, r.To }) if (e.Length > 0 && e != "?") set.Add(e);
+            if (!ends.TryGetValue(r.WireNumber, out var set)) ends[r.WireNumber] = set = new Dictionary<string, (int, int, int)>(StringComparer.Ordinal);
+            foreach (var (name, node) in new[] { (r.From, r.Source), (r.To, r.Target) })
+            {
+                var clean = EndFolioDrawing.Clean(name);
+                if (clean.Length == 0 || clean == "—") continue;
+                var loc = LocationOf(node);
+                if (!set.TryGetValue(clean, out var prev) || loc.CompareTo(prev) < 0) set[clean] = loc;
+            }
         }
         var cores = all.Values.OfType<CableCore>().Where(k => k.Wire != null).OrderBy(k => k.Id.Value).GroupBy(k => k.Wire!.Value).ToDictionary(g => g.Key, g => g.First());
         int FolioNumber(Wire w) => (all.GetValueOrDefault(w.FolioId) as Folio)?.Number ?? 0;
@@ -352,11 +424,11 @@ public static class EndFolioGenerator
             var cable = core == null ? null : all.GetValueOrDefault(core.CableId) as Cable;
             double? section = core != null && cable != null ? CableCheck.EffectiveSection(cable, core) : CableCheck.WireSection(w.WireType);
             var color = core?.Color is { Length: > 0 } c ? c : w.Color;
-            var set = ends.GetValueOrDefault(g.Key)?.ToList() ?? new List<string>();
-            var dest = set.Count < 2 ? "" : set.Count == 2 ? set[1] : $"{set[1]} … (+{set.Count - 2})";
+            var set = ends.GetValueOrDefault(g.Key)?.OrderBy(e => e.Value).ThenBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key).ToList() ?? new List<string>();
+            var dest = set.Count < 2 ? "—" : set.Count == 2 ? set[1] : $"{set[1]} … (+{set.Count - 2})";
             rows.Add(new[]
             {
-                g.Key, set.Count > 0 ? set[0] : "", dest,
+                g.Key, set.Count > 0 ? set[0] : "—", dest,
                 string.Join(" / ", new[] { section is > 0 ? $"{CableCheck.Mm(section.Value)} mm²" : "", color }.Where(s => s.Length > 0)),
                 cable == null || core == null ? "" : $"{cable.Tag.Trim()}.{core.Index.ToString(CultureInfo.InvariantCulture)}",
                 string.Join(", ", g.Select(FolioNumber).Where(n => n > 0).Distinct().Order().Select(n => n.ToString(CultureInfo.InvariantCulture))),

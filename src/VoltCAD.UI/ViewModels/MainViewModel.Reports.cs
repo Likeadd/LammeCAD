@@ -191,7 +191,7 @@ public sealed partial class MainViewModel
             EndFolioKind.Bom => l.Bom,
             EndFolioKind.Cables => l.Cables,
             EndFolioKind.Wires => l.Wires,
-            _ => group.StartsWith("terminal:", StringComparison.Ordinal) && Guid.TryParse(group["terminal:".Length..], out var g)
+            _ => EndFolioMarks.BaseOf(group).StartsWith("terminal:", StringComparison.Ordinal) && Guid.TryParse(EndFolioMarks.BaseOf(group)["terminal:".Length..], out var g)
                  && Doc.Get<TerminalStrip>(new EntityId(g)) is { } strip ? $"{l.TerminalPlan} {strip.Tag}".TrimEnd() : l.TerminalPlan,
         };
     }
@@ -225,6 +225,7 @@ public sealed partial class MainViewModel
             outcome = EndFolioSvc.Generate(request with { Detach = true });
         }
         if (outcome.Result.Detached.Count > 0) Log(Text.Format("p20b.log.detached", outcome.Result.Detached.Count));
+        if (outcome.Result.PlacedAtEnd) Log(Text.Get("p20b.log.atend"));
         if (outcome.Result.Skipped.Count > 0) Log(Text.Format("p20b.log.skipped", string.Join(", ", outcome.Result.Skipped.Select(EndGroupLabel))));
         Log(outcome.Changes == 0
             ? Text.Format("p20b.log.uptodate", outcome.Result.Folios.Count)

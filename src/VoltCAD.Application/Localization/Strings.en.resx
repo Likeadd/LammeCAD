@@ -1884,9 +1884,9 @@ Remove them?</value></data>
   <data name="p19.card.article.none" xml:space="preserve"><value>No reference assigned</value></data>
   <data name="p20b.label.summary" xml:space="preserve"><value>Sheet list</value></data>
   <data name="p20b.label.terminal" xml:space="preserve"><value>Terminal strip</value></data>
-  <data name="p20b.label.bom" xml:space="preserve"><value>Bill of materials</value></data>
+  <data name="p20b.label.bom" xml:space="preserve"><value>Parts list</value></data>
   <data name="p20b.label.cables" xml:space="preserve"><value>Cable list</value></data>
-  <data name="p20b.label.wires" xml:space="preserve"><value>Wire marking table</value></data>
+  <data name="p20b.label.wires" xml:space="preserve"><value>Wire markings</value></data>
   <data name="p20b.col.folionumber" xml:space="preserve"><value>Sheet no.</value></data>
   <data name="p20b.col.designation" xml:space="preserve"><value>Description</value></data>
   <data name="p20b.col.kind" xml:space="preserve"><value>Type</value></data>
@@ -1939,4 +1939,9 @@ Detach them (they stay in the project as drawn sheets and are not overwritten) a
   <data name="p20b.indicator.suffix" xml:space="preserve"><value>, generated sheet</value></data>
   <data name="cmd.report.endfolios.generate" xml:space="preserve"><value>Generate end-of-project sheets...</value></data>
   <data name="cmd.report.endfolios.update" xml:space="preserve"><value>Update generated sheets</value></data>
+  <data name="p20b.band.wire" xml:space="preserve"><value>Wire</value></data>
+  <data name="p20b.band.core" xml:space="preserve"><value>Core</value></data>
+  <data name="p20b.band.cable" xml:space="preserve"><value>Cable</value></data>
+  <data name="p20b.band.target" xml:space="preserve"><value>Ref.</value></data>
+  <data name="p20b.log.atend" xml:space="preserve"><value>Not enough free numbers after the chosen sheet: generated sheets placed at the end of the project (no drawn sheet is renumbered).</value></data>
 </root>

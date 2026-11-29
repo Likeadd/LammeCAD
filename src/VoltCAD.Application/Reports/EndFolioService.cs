@@ -52,6 +52,7 @@ public sealed class EndFolioService
             TypeSection = T("p20b.col.typesection"), Cores = T("p20b.col.cores"), Length = T("p20b.col.length"), Origin = T("p20b.col.origin"),
             Destination = T("p20b.col.destination"), WireNumber = T("p20b.col.wirenumber"), SectionColor = T("p20b.col.sectioncolor"), Cable = T("p20b.col.cable"),
             Upstream = T("p20b.col.upstream"), Downstream = T("p20b.col.downstream"), Reserved = T("p20b.col.reserved"),
+            Wire = T("p20b.band.wire"), Core = T("p20b.band.core"), CableBand = T("p20b.band.cable"), Target = T("p20b.band.target"),
             KindName = k => T("explorer.kind." + k),
         };
     }
@@ -77,7 +78,7 @@ public sealed class EndFolioService
 
     private EndFolioOptions Options(EndFolioRequest r) => new()
     {
-        Kinds = r.Kinds, After = r.After, Update = r.Update, Detach = r.Detach, Format = r.Format ?? new GeneratedFolioOptions(), Labels = Labels(),
+        Kinds = r.Kinds, After = r.After, Update = r.Update, Detach = r.Detach, Format = r.Format, Labels = Labels(),
     };
 
     /// <summary>Plan sans écriture (aperçu, refus éventuel).</summary>

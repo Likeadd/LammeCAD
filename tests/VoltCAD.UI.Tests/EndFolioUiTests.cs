@@ -77,7 +77,7 @@ public class EndFolioUiTests
         var vm = Scene(rig, ui);
         ui.FormEdit = fields =>
         {
-            foreach (var f in fields.Take(5)) f.Text = f.Label == "Nomenclature matériel" ? "oui" : "non";
+            foreach (var f in fields.Take(5)) f.Text = f.Label == "Nomenclature" ? "oui" : "non";
             fields.Single(f => f.Label == "Format").Text = "A4 paysage";
         };
 

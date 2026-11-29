@@ -56,7 +56,7 @@ public class EndFolioRenderTests
     [Fact]
     public void Every_generated_type_renders_with_frame_and_title_block()
     {
-        var p = new EndFolioProject();
+        var p = new EndFolioProject(terminals: 70);
         // un second folio dessiné et des folios plus nombreux pour un sommaire réaliste
         using (var tx = p.Doc.Begin("folios")) { for (int i = 2; i <= 6; i++) tx.Add(new Folio { Id = EntityId.New(), Name = $"Schéma {i}", Number = i, Title = $"Distribution {i}" }); tx.Commit(); }
         p.Service.Generate(new EndFolioRequest(EndFolioRequest.AllKinds));

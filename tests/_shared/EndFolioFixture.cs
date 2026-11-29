@@ -78,7 +78,7 @@ internal sealed class EndFolioProject
     public Dictionary<EntityId, string> Snapshot() => Doc.Entities.ToDictionary(e => e.Id, e => DomainJson.Serialize(e));
 
     /// <summary>Folios générés d'un groupe (ordre des pages).</summary>
-    public List<Folio> GroupFolios(string group) => Doc.Folios.Where(f => VoltCAD.Domain.Reports.EndFolioMarks.GroupOf(f) == group).OrderBy(f => f.Number).ToList();
+    public List<Folio> GroupFolios(string group) => Doc.Folios.Where(f => VoltCAD.Domain.Reports.EndFolioMarks.GroupOf(f) is { } g && VoltCAD.Domain.Reports.EndFolioMarks.BaseOf(g) == group).OrderBy(f => f.Number).ToList();
 
     public string StripGroup(TerminalStrip s) => "terminal:" + s.Id;
 }

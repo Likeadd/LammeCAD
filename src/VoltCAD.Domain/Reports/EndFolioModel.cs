@@ -11,9 +11,9 @@ public sealed record EndFolioLabels
 {
     public string Summary { get; init; } = "Liste des folios";
     public string TerminalPlan { get; init; } = "Bornier";
-    public string Bom { get; init; } = "Nomenclature matériel";
+    public string Bom { get; init; } = "Nomenclature";
     public string Cables { get; init; } = "Liste des câbles";
-    public string Wires { get; init; } = "Tableau des repères de fils";
+    public string Wires { get; init; } = "Repères de fils";
 
     public string FolioNumber { get; init; } = "N° folio";
     public string Designation { get; init; } = "Désignation";
@@ -35,6 +35,10 @@ public sealed record EndFolioLabels
     public string Upstream { get; init; } = "Amont";
     public string Downstream { get; init; } = "Aval";
     public string Reserved { get; init; } = "RES.";
+    public string Wire { get; init; } = "Fil";
+    public string Core { get; init; } = "Âme";
+    public string CableBand { get; init; } = "Câble";
+    public string Target { get; init; } = "Renvoi";
 
     /// <summary>Nom lisible d'un type de folio (colonne « Type » du sommaire).</summary>
     public Func<FolioKind, string> KindName { get; init; } = k => k.ToString();
@@ -61,7 +65,8 @@ public sealed record EndFolioOptions
     public EntityId? After { get; init; }
     public bool Update { get; init; }
     public bool Detach { get; init; }
-    public GeneratedFolioOptions Format { get; init; } = new();
+    /// <summary>Format des folios ; nul = celui des folios déjà générés (mise à jour), sinon A3 paysage.</summary>
+    public GeneratedFolioOptions? Format { get; init; }
     public EndFolioLabels Labels { get; init; } = new();
 }
 
@@ -70,7 +75,7 @@ public sealed record ModifiedGeneratedFolio(EntityId Folio, int Number, string G
 
 /// <summary>Résultat : plan à appliquer (vide si refus), folios modifiés bloquants, groupes détachés, folios générés au final.</summary>
 public sealed record EndFolioResult(GeneratedFolioPlan Plan, IReadOnlyList<ModifiedGeneratedFolio> Blocked, IReadOnlyList<ModifiedGeneratedFolio> Detached,
-    IReadOnlyList<EntityId> Folios, IReadOnlyList<string> Skipped)
+    IReadOnlyList<EntityId> Folios, IReadOnlyList<string> Skipped, bool PlacedAtEnd = false)
 {
     public bool IsRefused => Blocked.Count > 0;
 }
@@ -82,11 +87,18 @@ public static class EndFolioMarks
     public const string GroupKey = "gen.end";
     /// <summary>Empreinte du contenu généré du folio : sert à détecter une modification manuelle.</summary>
     public const string HashKey = "gen.hash";
+    /// <summary>Rang (1-based) du folio dans son groupe.</summary>
+    public const string PageKey = "gen.page";
+    /// <summary>Titre produit par le générateur : un titre différent a été saisi par l'utilisateur et n'est jamais réécrit.</summary>
+    public const string TitleKey = "gen.title";
+
+    /// <summary>Clé de base d'un groupe : une clé détachée puis régénérée porte un suffixe <c>~n</c> (nouvel espace d'identifiants).</summary>
+    public static string BaseOf(string group) => group.Contains('~') ? group[..group.IndexOf('~')] : group;
 
     public static string? GroupOf(Folio f) => f.Properties.TryGetValue(GroupKey, out var g) && g.Length > 0 ? g : null;
     public static bool IsEndGenerated(Folio f) => GroupOf(f) != null;
 
-    public static EndFolioKind KindOf(string group) => group switch
+    public static EndFolioKind KindOf(string group) => BaseOf(group) switch
     {
         "summary" => EndFolioKind.Summary,
         "bom" => EndFolioKind.Bom,

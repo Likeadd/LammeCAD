@@ -109,8 +109,11 @@ public sealed class FindReplaceService
 
     public FindReplaceService(ProjectDocument doc, ISymbolCatalog catalog) { _doc = doc; _catalog = catalog; }
 
+    /// <summary>Le contenu des folios générés (calques gen.*) n'est ni cherché ni remplacé : le modifier ferait refuser leur mise à jour.</summary>
+    private List<Entity> Searchable() => _doc.Entities.Where(e => !VoltCAD.Domain.Reports.GeneratedContent.IsGenerated(e)).ToList();
+
     public Result<FindReplacePlan, string> Plan(FindQuery query, string? replacement) =>
-        FindReplace.Plan(_doc.Entities.ToList(), query, replacement, _catalog);
+        FindReplace.Plan(Searchable(), query, replacement, _catalog);
 
     /// <summary>
     /// Applique les lignes acceptées en une transaction « Rechercher et remplacer » (repères : toutes les représentations).
@@ -119,7 +122,7 @@ public sealed class FindReplaceService
     public int Apply(FindReplacePlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        if (plan.IsStale(_doc.Entities.ToList())) throw new InvalidOperationException(Text.Get("p12.find.stale"));
+        if (plan.IsStale(Searchable())) throw new InvalidOperationException(Text.Get("p12.find.stale"));
         if (plan.Edit.IsEmpty) return 0;
         using var tx = _doc.Begin(Text.Get("p12.tx.findreplace"));
         foreach (var c in plan.Edit.Changes)
