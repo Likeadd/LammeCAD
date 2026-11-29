@@ -31,7 +31,7 @@ public class ArticleDatabaseUiTests
         try
         {
             vm.ArticleCatalog.Should().NotBeNull();
-            vm.ArticleCatalog!.Count.Should().Be(119);
+            vm.ArticleCatalog!.Count.Should().Be(159);
             Path.GetFileName(vm.ArticleCatalogPath).Should().Be(MainViewModel.StarterCatalogFile);
             vm.IsDemoCatalog.Should().BeFalse();
             vm.ArticleCatalog.Upsert(new Article { Reference = "PERSO-1", Designation = "ajout utilisateur" });
@@ -52,7 +52,7 @@ public class ArticleDatabaseUiTests
         {
             vm.Registry.Execute("catalog.starter").Should().BeTrue();
             var p = vm.CatalogPanel;
-            p.Articles.Count.Should().Be(119);
+            p.Articles.Count.Should().Be(159);
 
             p.Text = "atv320u04";
             p.Articles.Select(a => a.Reference).Should().Equal("ATV320U04N4B");
@@ -64,11 +64,11 @@ public class ArticleDatabaseUiTests
             p.Family = "Contacteur";
             p.Articles.Should().BeEmpty();
             p.Manufacturer = "";
-            p.Articles.Select(a => a.Reference).Should().Contain("LC1D09BL").And.Contain("LC1D18P7").And.HaveCount(11, "LC1D09BL + 10 contacteurs TeSys relevés sur se.com");
+            p.Articles.Select(a => a.Reference).Should().Contain("LC1D09BL").And.Contain("LC1D18P7").And.Contain("3RT2016-1AP01").And.HaveCount(20, "LC1D09BL + 10 contacteurs TeSys (se.com) + 9 contacteurs SIRIUS (siemens.com)");
 
             vm.DuplicateArticle("LC1D09BL").Should().Be("LC1D09BL-COPIE");
             vm.ArticleCatalog!.Find("LC1D09BL-COPIE")!.Designation.Should().Be(vm.ArticleCatalog.Find("LC1D09BL")!.Designation);
-            p.Articles.Count.Should().Be(12);
+            p.Articles.Count.Should().Be(21);
             vm.DuplicateArticle("LC1D09BL").Should().Be("LC1D09BL-COPIE2");
         }
         finally { vm.Shutdown(); }

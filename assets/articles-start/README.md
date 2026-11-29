@@ -8,7 +8,12 @@ Aucun repère, folio, quantité ni nom de projet/client n'est conservé. Format 
 - La famille et les caractéristiques (`In`, `Pôles`, `Contacts`, `Tension bobine`…) sont **déduites de la désignation** : À VALIDER par un électricien/BE avant usage réel.
 - Aucune référence ni caractéristique n'est inventée : un champ absent du texte d'origine est vide.
 
-## `fabricants-sites-officiels.json` (78 références)
+## `fabricants-sites-officiels.json` (118 références)
+
+Ajouts lus dans un navigateur (pages construites par JavaScript) : Siemens (sieportal.siemens.com : disjoncteurs moteur SIRIUS 3RV2,
+contacteurs 3RT2 bobines 230 V AC et 24 V DC, disjoncteurs modulaires 5SL6) et ABB (new.abb.com : disjoncteurs System pro M compact S201,
+S203, S204 courbe C — référence = code de commande ABB, type commercial dans « Type »). Caractéristiques Siemens extraites du texte de description
+de la page ; ABB : seuls le type et la gamme affichés par la page sont repris.
 
 Références courantes relevées le 2026-11-29 sur les pages produit officielles : Schneider Electric (se.com : TeSys GV2ME, contacteurs LC1D bobines 230 V AC et 24 V DC,
 blocs LADN, relais LRD, Acti9 iC60N, Harmony XB5, variateurs Altivar ATV320 et ATV630, automates Modicon M221 et M340/X80) et Legrand (legrand.fr : DNX³, DX³ 6000 4P, interrupteurs différentiels DX³-ID).

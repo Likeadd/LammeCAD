@@ -1140,6 +1140,631 @@
     "Statut": "À VALIDER",
     "Entrées analogiques": "4"
    }
+  },
+  {
+   "reference": "3RV2011-0AA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 0.16A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.11...0.16 A N-release 2.1 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0AA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0AA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.11...0.16 A",
+    "Déclencheur magnétique": "2.1 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-0EA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 0.4A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.28...0.4 A N-release 5.2 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0EA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0EA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.28...0.4 A",
+    "Déclencheur magnétique": "5.2 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1AA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 1.6A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 1.1...1.6 A N-release 21 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1AA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1AA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "1.1...1.6 A",
+    "Déclencheur magnétique": "21 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1BA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 2A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 1.4...2 A N-release 26 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1BA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1BA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "1.4...2 A",
+    "Déclencheur magnétique": "26 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1CA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 2.5A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 1.8...2.5 A N-release 33 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1CA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1CA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "1.8...2.5 A",
+    "Déclencheur magnétique": "33 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1EA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 4A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 2.8...4 A N release 52 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1EA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1EA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "2.8...4 A",
+    "Déclencheur magnétique": "52 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1GA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 6.3A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 4.5...6.3 A N-release 82 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1GA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1GA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "4.5...6.3 A",
+    "Déclencheur magnétique": "82 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1JA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 10A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 7...10 A N release 130 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1JA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1JA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "7...10 A",
+    "Déclencheur magnétique": "130 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-4AA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 16A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 10...16 A N-release 208 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-4AA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-4AA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "10...16 A",
+    "Déclencheur magnétique": "208 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2021-4BA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 20A — Circuit breaker size S0 for motor protection, CLASS 10 A-release 13...20 A N-release 260 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4BA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4BA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "13...20 A",
+    "Déclencheur magnétique": "260 A",
+    "Taille": "S0",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2021-4DA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 25A — Circuit breaker size S0 for motor protection, CLASS 10 A-release 18...25 A N-release 325 A Screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4DA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4DA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "18...25 A",
+    "Déclencheur magnétique": "325 A",
+    "Taille": "S0",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RT2015-1AP01",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:3KW 1NO AC230V 50/60HZ — power contactor, AC-3e/AC-3, 7 A, 3 kW / 400 V, 3-pole, 230 V AC, 50/60 Hz, auxiliary contacts: 1 NO, screw terminal, size: S00",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2015-1AP01",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2015-1AP01)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "7 A",
+    "Puissance AC-3 400 V": "3 kW",
+    "Pôles": "3P",
+    "Tension bobine": "230 V AC",
+    "Contacts auxiliaires": "1 NO"
+   }
+  },
+  {
+   "reference": "3RT2016-1AP01",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:4KW 1NO AC230V 50/60HZ — power contactor, AC-3e/AC-3, 9 A, 4 kW / 400 V, 3-pole, 230 V AC, 50/60 Hz, auxiliary contacts: 1 NO, screw terminal, size: S00",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2016-1AP01",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2016-1AP01)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "9 A",
+    "Puissance AC-3 400 V": "4 kW",
+    "Pôles": "3P",
+    "Tension bobine": "230 V AC",
+    "Contacts auxiliaires": "1 NO"
+   }
+  },
+  {
+   "reference": "3RT2017-1AP01",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:5,5KW 1NO AC230V 50/60HZ — power contactor, AC-3e/AC-3, 12 A, 5.5 kW / 400 V, 3-pole, 230 V AC, 50/60 Hz, auxiliary contacts: 1 NO, screw terminal, size: S00",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2017-1AP01",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2017-1AP01)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "12 A",
+    "Puissance AC-3 400 V": "5.5 kW",
+    "Pôles": "3P",
+    "Tension bobine": "230 V AC",
+    "Contacts auxiliaires": "1 NO"
+   }
+  },
+  {
+   "reference": "3RT2023-1AP00",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:4KW 1NO+1NC AC230V 50HZ — power contactor, AC-3e/AC-3, 9 A, 4 kW / 400 V, 3-pole, 230 V AC, 50 Hz, auxiliary contacts: 1 NO + 1 NC, screw terminal, size: S0",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2023-1AP00",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2023-1AP00)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "9 A",
+    "Puissance AC-3 400 V": "4 kW",
+    "Pôles": "3P",
+    "Tension bobine": "230 V AC",
+    "Contacts auxiliaires": "1 NO + 1 NC"
+   }
+  },
+  {
+   "reference": "3RT2024-1AP00",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:5,5KW 1NO+1NC AC230V 50HZ — power contactor, AC-3e/AC-3, 12 A, 5.5 kW / 400 V, 3-pole, 230 V AC, 50 Hz, auxiliary contacts: 1 NO + 1 NC, screw terminal, size: S0",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2024-1AP00",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2024-1AP00)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "12 A",
+    "Puissance AC-3 400 V": "5.5 kW",
+    "Pôles": "3P",
+    "Tension bobine": "230 V AC",
+    "Contacts auxiliaires": "1 NO + 1 NC"
+   }
+  },
+  {
+   "reference": "3RT2026-1AP00",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:11KW 1NO+1NC AC230V 50HZ — power contactor, AC-3e/AC-3, 25 A, 11 kW / 400 V, 3-pole, 230 V AC, 50 Hz, auxiliary contacts: 1 NO + 1 NC, screw terminal, size: S0",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2026-1AP00",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2026-1AP00)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "25 A",
+    "Puissance AC-3 400 V": "11 kW",
+    "Pôles": "3P",
+    "Tension bobine": "230 V AC",
+    "Contacts auxiliaires": "1 NO + 1 NC"
+   }
+  },
+  {
+   "reference": "3RT2015-1BB41",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:3KW 1NO DC24V — power contactor, AC-3e/AC-3, 7 A, 3 kW / 400 V, 3-pole, 24 V DC, auxiliary contacts: 1 NO, screw terminal, size: S00",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2015-1BB41",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2015-1BB41)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "7 A",
+    "Puissance AC-3 400 V": "3 kW",
+    "Pôles": "3P",
+    "Tension bobine": "24 V DC",
+    "Contacts auxiliaires": "1 NO"
+   }
+  },
+  {
+   "reference": "3RT2016-1BB41",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:4KW 1NO DC24V — power contactor, AC-3e/AC-3, 9 A, 4 kW / 400 V, 3-pole, 24 V DC, auxiliary contacts: 1 NO, screw terminal, size: S00",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2016-1BB41",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2016-1BB41)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "9 A",
+    "Puissance AC-3 400 V": "4 kW",
+    "Pôles": "3P",
+    "Tension bobine": "24 V DC",
+    "Contacts auxiliaires": "1 NO"
+   }
+  },
+  {
+   "reference": "3RT2017-1BB41",
+   "manufacturer": "SIEMENS",
+   "family": "Contacteur",
+   "designation": "CONTACTOR,AC3:5,5KW 1NO DC24V — power contactor, AC-3e/AC-3, 12 A, 5.5 kW / 400 V, 3-pole, 24 V DC, auxiliary contacts: 1 NO, screw terminal, size: S00",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RT2017-1BB41",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RT2017-1BB41)",
+    "Statut": "À VALIDER",
+    "Courant AC-3": "12 A",
+    "Puissance AC-3 400 V": "5.5 kW",
+    "Pôles": "3P",
+    "Tension bobine": "24 V DC",
+    "Contacts auxiliaires": "1 NO"
+   }
+  },
+  {
+   "reference": "5SL6106-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 1POL C6 — Miniature circuit breaker 230/400 V 6kA, 1-pole, C, 6A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6106-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6106-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Courbe": "C",
+    "Calibre": "6 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6110-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 1POL C10 — Miniature circuit breaker 230/400 V 6kA, 1-pole, C, 10 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6110-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6110-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Courbe": "C",
+    "Calibre": "10 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6116-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 1POL C16 — Miniature circuit breaker 230/400 V 6kA, 1-pole, C, 16A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6116-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6116-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Courbe": "C",
+    "Calibre": "16 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6120-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 1POL C20 — Miniature circuit breaker 230/400 V 6kA, 1-pole, C, 20 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6120-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6120-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Courbe": "C",
+    "Calibre": "20 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6132-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 1POL C32 — Miniature circuit breaker 230/400 V 6kA, 1-pole, C, 32 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6132-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6132-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Courbe": "C",
+    "Calibre": "32 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6316-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 3POL C16 — Miniature circuit breaker 400 V 6kA, 3-pole, C, 16A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6316-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6316-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Courbe": "C",
+    "Calibre": "16 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6320-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 3POL C20 — Miniature circuit breaker 400 V 6kA, 3-pole, C, 20 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6320-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6320-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Courbe": "C",
+    "Calibre": "20 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6332-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 3POL C32 — Miniature circuit breaker 400 V 6kA, 3-pole, C, 32 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6332-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6332-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Courbe": "C",
+    "Calibre": "32 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "2CDS251001R0064",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S201-C6 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS251001R0064/s201-c6",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS251001R0064/s201-c6)",
+    "Statut": "À VALIDER",
+    "Type": "S201-C6",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS251001R0104",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S201-C10 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS251001R0104/s201-c10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS251001R0104/s201-c10)",
+    "Statut": "À VALIDER",
+    "Type": "S201-C10",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS251001R0164",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S201-C16 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS251001R0164/s201-c16",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS251001R0164/s201-c16)",
+    "Statut": "À VALIDER",
+    "Type": "S201-C16",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS251001R0204",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S201-C20 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS251001R0204/s201-c20",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS251001R0204/s201-c20)",
+    "Statut": "À VALIDER",
+    "Type": "S201-C20",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS251001R0324",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S201-C32 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS251001R0324/s201-c32",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS251001R0324/s201-c32)",
+    "Statut": "À VALIDER",
+    "Type": "S201-C32",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS253001R0104",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S203-C10 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS253001R0104/s203-c10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS253001R0104/s203-c10)",
+    "Statut": "À VALIDER",
+    "Type": "S203-C10",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS253001R0164",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S203-C16 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS253001R0164/s203-c16",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS253001R0164/s203-c16)",
+    "Statut": "À VALIDER",
+    "Type": "S203-C16",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS253001R0204",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S203-C20 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS253001R0204/s203-c20",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS253001R0204/s203-c20)",
+    "Statut": "À VALIDER",
+    "Type": "S203-C20",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS253001R0324",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S203-C32 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS253001R0324/s203-c32",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS253001R0324/s203-c32)",
+    "Statut": "À VALIDER",
+    "Type": "S203-C32",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS254001R0164",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S204-C16 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS254001R0164/s204-c16",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS254001R0164/s204-c16)",
+    "Statut": "À VALIDER",
+    "Type": "S204-C16",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS254001R0254",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S204-C25 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS254001R0254/s204-c25",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS254001R0254/s204-c25)",
+    "Statut": "À VALIDER",
+    "Type": "S204-C25",
+    "Gamme": "System pro M compact S200"
+   }
+  },
+  {
+   "reference": "2CDS254001R0404",
+   "manufacturer": "ABB",
+   "family": "Disjoncteur modulaire",
+   "designation": "S204-C40 — disjoncteur modulaire System pro M compact S200",
+   "unit": "Piece",
+   "datasheetUrl": "https://new.abb.com/products/2CDS254001R0404/s204-c40",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://new.abb.com/products/2CDS254001R0404/s204-c40)",
+    "Statut": "À VALIDER",
+    "Type": "S204-C40",
+    "Gamme": "System pro M compact S200"
+   }
   }
  ]
 }
