@@ -231,7 +231,12 @@ public class XmlDataAdapterTests
         }
     }
 
+#if DEBUG
+    [Fact(Skip = "Mesure de mémoire définie en Release, hors charge : dotnet test -c Release --filter Category=Perf.")]
+#else
     [Fact]
+#endif
+    [Trait("Category", "Perf")]
     public void Several_dense_folios_with_a_connection_stay_within_the_memory_bound()
     {
         // revue L7-g, écart mesuré : 3 grands folios denses et une connexion → ≈ 490 Mio au pic (déchets du moteur entre folios)

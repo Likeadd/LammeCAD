@@ -197,6 +197,15 @@ public sealed class PotentialEngine
         foreach (var (a, b) in links) uf.Union(a, b);
 
         var index = Scratch(ref _scratchIndex, tol);
+        long cellCount = 0;
+        foreach (var p in pins) cellCount += index.CellsOf(p.Pos, p.Pos);
+        foreach (var w in wires)
+        {
+            var pts = w.Points;
+            cellCount += index.CellsOf(pts[0], pts[0]) + index.CellsOf(pts[^1], pts[^1]);
+            for (int k = 1; k < pts.Count; k++) cellCount += index.CellsOf(pts[k - 1], pts[k]);
+        }
+        index.Reserve(cellCount);
         for (int i = 0; i < pins.Count; i++) index.AddPoint(pins[i].Pos, new Feature(FeatureKind.Pin, i, 0));
         for (int w = 0; w < wires.Count; w++)
         {
@@ -512,6 +521,17 @@ public sealed class PotentialEngine
             _entries.Clear();
             _layers = 0;
         }
+
+        /// <summary>Capacité pour <paramref name="cells"/> inscriptions : aucune réallocation (ni déchets) pendant le remplissage.</summary>
+        public void Reserve(long cells)
+        {
+            int n = (int)Math.Min(cells, int.MaxValue / 4);
+            _head.EnsureCapacity(n);
+            _entries.EnsureCapacity(n);
+        }
+
+        /// <summary>Nombre d'inscriptions que <see cref="AddBox"/> ferait pour cette boîte (même découpage).</summary>
+        public long CellsOf(Point2 a, Point2 b) => SpatialCells.Locate(a, b, _size, _tol).Count;
 
         public void AddPoint(Point2 p, Feature f) => AddBox(p, p, f);
 
