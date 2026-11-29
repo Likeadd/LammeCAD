@@ -295,6 +295,7 @@ public sealed partial class MainViewModel
 
     private bool SaveTo(string path, ProjectFileLock? newLock)
     {
+        EmbedUserSymbols();   // le fichier emporte les symboles utilisateur qu'il utilise (ouverture à l'identique sur un autre poste)
         try { ProjectStore.Save(Doc, Revisions, path); }
         catch (Exception ex)
         {

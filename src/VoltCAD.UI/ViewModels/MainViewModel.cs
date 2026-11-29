@@ -295,6 +295,9 @@ public sealed partial class MainViewModel : ObservableObject
         if (CrossRefs != null) { CrossRefs.Updated -= OnCrossRefsUpdated; CrossRefs.Dispose(); }
         _lock?.Dispose();
         Doc = doc; _path = path; _lock = lk; _recovered = recovered; _readOnlyReason = null;
+        // Symboles utilisateur embarqués dans le projet (revue P20 symed I3) : ils font foi pour ce projet, avant la création des services.
+        if (doc.All<EmbeddedSymbol>().Any() || Catalog.Inner is LayeredSymbolCatalog) Catalog.Set(ComposeCatalog(ShippedCatalog));
+        ReportEmbeddedSymbols();
         Index = new SceneIndex(doc, Catalog);
         Snapper = new Snapper(doc, Index) { ObjectSnapEnabled = _objectSnap };
         Potentials = new PotentialService(doc, Catalog);
@@ -425,7 +428,7 @@ public sealed partial class MainViewModel : ObservableObject
                 return new SqliteSymbolCatalog(vlib);
             });
             // symboles utilisateur (spec 21) lus ici, sur le fil de l'interface : le journal des fichiers omis alimente le panneau Résultats
-            var layered = new LayeredSymbolCatalog(shipped, SymbolStore.List());
+            var layered = ComposeCatalog(shipped);
             UseCatalog(layered);
             Library.SetCatalog(layered);
             Log(Text.Format("mainviewmodel.002", layered.Count));

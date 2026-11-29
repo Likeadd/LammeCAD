@@ -166,6 +166,8 @@ public sealed class ProjectDocument
         if (tbCount > MaxDefinitions) throw new InvalidDataException($"trop de définitions de cartouche : {tbCount} (maximum {MaxDefinitions})");
         var layerCount = list.Count(e => e is LayerDefinition);
         if (layerCount > MaxDefinitions) throw new InvalidDataException($"trop de définitions de calque : {layerCount} (maximum {MaxDefinitions})");
+        var symCount = list.Count(e => e is EmbeddedSymbol);
+        if (symCount > MaxDefinitions) throw new InvalidDataException($"trop de symboles embarqués : {symCount} (maximum {MaxDefinitions})");
         foreach (var e in list)
         {
             try { staged.ValidateCore(e, whole: true); }
@@ -177,8 +179,11 @@ public sealed class ProjectDocument
         // unicité en O(n), après la validation entité par entité (aucun déréférencement d'une entité non validée)
         var tbIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var layerNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var symKeys = new HashSet<string>(StringComparer.Ordinal);
         foreach (var e in list)
         {
+            if (e is EmbeddedSymbol es && !symKeys.Add(es.Definition.Key))
+                throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : symbole déjà embarqué : {es.Definition.Key}");
             if (e is TitleBlockDefinition tb && !tbIds.Add(tb.Template.Id))
                 throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : identifiant de cartouche déjà utilisé : {tb.Template.Id}");
             if (e is LayerDefinition ld && !layerNames.Add(ld.Name))
@@ -359,6 +364,8 @@ public sealed class ProjectDocument
             throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de cartouche");
         if (before == null && e is LayerDefinition && _store.Values.Count(v => v is LayerDefinition) >= MaxDefinitions)
             throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de calque");
+        if (before == null && e is EmbeddedSymbol && _store.Values.Count(v => v is EmbeddedSymbol) >= MaxDefinitions)
+            throw new InvalidOperationException($"plus de {MaxDefinitions} symboles embarqués");
         ValidateCore(e, whole: false);
     }
 
@@ -429,6 +436,19 @@ public sealed class ProjectDocument
                     if (kv.Key == null || kv.Key.Length > 64 || kv.Key.Any(char.IsControl)) throw new ArgumentException("propriété de folio : clé de 64 caractères au plus, sans caractère de contrôle");
                     if (kv.Value == null || kv.Value.Length > 256 || kv.Value.Any(char.IsControl)) throw new ArgumentException($"propriété de folio « {kv.Key} » : 256 caractères au plus, sans caractère de contrôle");
                 }
+                break;
+            case EmbeddedSymbol es:
+                // contenu de fichier non fiable : même contrôle que la bibliothèque utilisateur (clé user.*, validateur, bornes)
+                if (es.Definition == null) throw new ArgumentException("définition de symbole nulle");
+                var sd = es.Definition;
+                if (sd.Key == null || sd.Name == null || sd.Category == null || sd.FunctionLetter == null || sd.Primitives.Any(p => p == null)
+                    || sd.ConnectionPoints.Any(c => c == null || c.Id == null || c.Label == null) || sd.InternalLinks.Any(l => l == null) || sd.Keywords.Any(k => k == null))
+                    throw new ArgumentException("définition de symbole incomplète");
+                var ctx = sd.Attributes.TryGetValue(SymbolEditing.SymbolEditorRules.SourceKeyAttribute, out var src) && !string.IsNullOrWhiteSpace(src)
+                    ? SymbolEditing.SymbolEditorContext.None with { InheritedPins = sd.ConnectionPoints } : SymbolEditing.SymbolEditorContext.None;
+                if (SymbolEditing.SymbolEditorRules.Check(sd, ctx).FirstOrDefault(i => i.IsBlocking) is { } issue) throw new ArgumentException("symbole embarqué invalide : " + issue.Message);
+                if (!whole && _store.Values.Any(v => v is EmbeddedSymbol o && o.Id != es.Id && o.Definition.Key == sd.Key))
+                    throw new InvalidOperationException($"symbole déjà embarqué : {sd.Key}");
                 break;
             case TitleBlockDefinition tb:
                 if (tb.Template == null) throw new ArgumentException("gabarit de cartouche nul");

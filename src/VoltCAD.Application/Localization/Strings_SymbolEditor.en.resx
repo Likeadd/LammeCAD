@@ -118,6 +118,9 @@
   <data name="symed.rule.pingrid" xml:space="preserve"><value>Pin {0} off the connection grid ({1}; {2}): multiple of {3} mm expected.</value></data>
   <data name="symed.save.blocked" xml:space="preserve"><value>Save refused: {0} blocking error(s). First: {1}</value></data>
   <data name="symed.save.update" xml:space="preserve"><value>Symbol “{1}” is used {0} times in the open project. Connections and potentials stay identical. Update the occurrences? The project's undo history will be cleared.</value></data>
+  <data name="symed.embed.tx" xml:space="preserve"><value>User symbols embedded in the project</value></data>
+  <data name="symed.embed.differs" xml:space="preserve"><value>This project uses its own version of these user symbols; your local library has another one, not used for this project: {0}</value></data>
+  <data name="symed.embed.missing" xml:space="preserve"><value>Symbols not found (neither shipped, nor in the project, nor in your library): {0}</value></data>
   <data name="symed.save.busy" xml:space="preserve"><value>Cannot save while an operation on the project is in progress.</value></data>
   <data name="symed.change.split" xml:space="preserve"><value>connection broken</value></data>
   <data name="symed.change.joined" xml:space="preserve"><value>new connection created (short-circuit risk)</value></data>

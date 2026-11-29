@@ -52,6 +52,7 @@ internal sealed class EntityIdConverter : JsonConverter<EntityId>
 [JsonDerivedType(typeof(NetworkSettings), "networkSettings")]
 [JsonDerivedType(typeof(TitleBlockDefinition), "titleBlockDefinition")]
 [JsonDerivedType(typeof(LayerDefinition), "layerDefinition")]
+[JsonDerivedType(typeof(EmbeddedSymbol), "embeddedSymbol")]
 public abstract record Entity
 {
     public required EntityId Id { get; init; }

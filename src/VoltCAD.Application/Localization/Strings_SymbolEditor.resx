@@ -118,6 +118,9 @@
   <data name="symed.rule.pingrid" xml:space="preserve"><value>Broche {0} hors de la grille de raccordement ({1} ; {2}) : multiple de {3} mm attendu.</value></data>
   <data name="symed.save.blocked" xml:space="preserve"><value>Enregistrement refusé : {0} erreur(s) bloquante(s). Première : {1}</value></data>
   <data name="symed.save.update" xml:space="preserve"><value>Le symbole « {1} » est utilisé {0} fois dans le projet ouvert. Les raccordements et les potentiels restent identiques. Mettre à jour les occurrences ? L’historique d’annulation du projet sera vidé.</value></data>
+  <data name="symed.embed.tx" xml:space="preserve"><value>Symboles utilisateur embarqués dans le projet</value></data>
+  <data name="symed.embed.differs" xml:space="preserve"><value>Ce projet utilise sa propre version de ces symboles utilisateur ; votre bibliothèque locale en a une autre, qui n’est pas utilisée pour ce projet : {0}</value></data>
+  <data name="symed.embed.missing" xml:space="preserve"><value>Symboles introuvables (ni livrés, ni dans le projet, ni dans votre bibliothèque) : {0}</value></data>
   <data name="symed.save.busy" xml:space="preserve"><value>Enregistrement impossible pendant une opération en cours sur le projet.</value></data>
   <data name="symed.change.split" xml:space="preserve"><value>raccordement coupé</value></data>
   <data name="symed.change.joined" xml:space="preserve"><value>nouveau raccordement créé (risque de court-circuit)</value></data>

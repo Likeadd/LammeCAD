@@ -1,5 +1,7 @@
 using VoltCAD.Application.Localization;
 using VoltCAD.Application.SymbolEditing;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Symbols;
 using VoltCAD.Infrastructure.Libraries;
 
@@ -106,8 +108,9 @@ public sealed partial class MainViewModel
         if (Doc.InTransaction) return Text.Get("symed.save.busy");
         if (SymbolStore.Save(def, overwrite: sameKey) is { } err) return err;
         model.MarkSaved();
-        // Les étapes d'annulation passées ont été calculées avec l'ancien dessin : les rejouer pourrait laisser des fils en l'air (revue P20 I2).
-        if (updatesOccurrences) Doc.ClearHistory();
+        // La définition embarquée dans le projet suit ; les étapes d'annulation passées, calculées avec l'ancien dessin, ne sont plus
+        // rejouables (elles pourraient laisser des fils en l'air : revue P20 I2).
+        if (updatesOccurrences) { UpdateEmbedded(def); Doc.ClearHistory(); }
         RefreshUserSymbols();
         Log(Text.Format("symed.save.done", def.Key));
         return null;
@@ -126,10 +129,63 @@ public sealed partial class MainViewModel
             + (lines.Count > 20 ? Environment.NewLine + "…" : "");
     }
 
+    /// <summary>
+    /// Catalogue composé : livré, puis bibliothèque utilisateur locale, puis symboles embarqués dans le projet ouvert, qui l'emportent pour
+    /// ce projet (jamais de rebranchement silencieux sur une version locale différente ; revue P20 symed I3).
+    /// </summary>
+    private LayeredSymbolCatalog ComposeCatalog(ISymbolCatalog shipped) =>
+        new(shipped, SymbolStore.List().Concat(Doc?.All<EmbeddedSymbol>().Select(e => e.Definition) ?? Enumerable.Empty<SymbolDefinition>()));
+
+    /// <summary>À l'ouverture : symboles du projet dont la bibliothèque locale a une autre version, et symboles utilisés introuvables.</summary>
+    private void ReportEmbeddedSymbols()
+    {
+        if (Doc == null) return;
+        var embedded = Doc.All<EmbeddedSymbol>().Select(e => e.Definition).ToDictionary(d => d.Key, StringComparer.Ordinal);
+        if (embedded.Count > 0)
+        {
+            var local = SymbolStore.List().ToDictionary(s => s.Key, StringComparer.Ordinal);
+            var differ = embedded.Keys.Where(k => local.TryGetValue(k, out var l) && !SameDrawing(l, embedded[k])).Order(StringComparer.Ordinal).ToList();
+            if (differ.Count > 0) Log(Text.Format("symed.embed.differs", string.Join(", ", differ)));
+        }
+        var missing = Doc.All<SymbolInstance>().Select(s => s.SymbolKey).Distinct().Where(k => Catalog.Find(k) == null).Order(StringComparer.Ordinal).ToList();
+        if (missing.Count > 0) Log(Text.Format("symed.embed.missing", string.Join(", ", missing.Take(20))));
+    }
+
+    private static bool SameDrawing(SymbolDefinition a, SymbolDefinition b) =>
+        a.Role == b.Role && a.Primitives.Equals(b.Primitives) && a.ConnectionPoints.Equals(b.ConnectionPoints) && a.InternalLinks.Equals(b.InternalLinks);
+
+    /// <summary>
+    /// Embarque dans le projet les symboles utilisateur utilisés qui n'y sont pas encore (une étape d'annulation) ; appelé avant chaque
+    /// enregistrement. Sans effet en lecture seule ou pendant une transaction.
+    /// </summary>
+    internal void EmbedUserSymbols()
+    {
+        if (Doc.IsReadOnly || Doc.InTransaction) return;
+        var have = Doc.All<EmbeddedSymbol>().Select(e => e.Definition.Key).ToHashSet(StringComparer.Ordinal);
+        var add = Doc.All<SymbolInstance>().Select(s => s.SymbolKey).Distinct()
+            .Where(k => k.StartsWith(SymbolEditorRules.UserPrefix, StringComparison.Ordinal) && !have.Contains(k) && IsUserSymbol(k))
+            .Order(StringComparer.Ordinal).Select(k => Catalog.Find(k)!).ToList();
+        if (add.Count == 0) return;
+        using var tx = Doc.Begin(Text.Get("symed.embed.tx"));
+        foreach (var d in add) tx.Add(new EmbeddedSymbol { Id = EntityId.New(), Definition = d });
+        tx.Commit();
+    }
+
+    /// <summary>Après une mise à jour acceptée d'un symbole utilisé : la définition embarquée suit (sinon elle est ajoutée).</summary>
+    private void UpdateEmbedded(SymbolDefinition def)
+    {
+        if (Doc.IsReadOnly || Doc.InTransaction) return;
+        var current = Doc.All<EmbeddedSymbol>().FirstOrDefault(e => e.Definition.Key == def.Key);
+        using var tx = Doc.Begin(Text.Get("symed.embed.tx"));
+        if (current != null) tx.Update(current with { Definition = def });
+        else tx.Add(new EmbeddedSymbol { Id = EntityId.New(), Definition = def });
+        tx.Commit();
+    }
+
     /// <summary>Recompose le catalogue (livré + utilisateur) : folios, vignettes de la bibliothèque et recherche S sont rafraîchis.</summary>
     public void RefreshUserSymbols()
     {
-        var layered = new LayeredSymbolCatalog(ShippedCatalog, SymbolStore.List());
+        var layered = ComposeCatalog(ShippedCatalog);
         UseCatalog(layered);
         Library.SetCatalog(layered);
     }

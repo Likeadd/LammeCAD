@@ -286,6 +286,29 @@ public class SymbolEditorModelTests
         SymbolOccurrences.Analyze(Project(s, o, w), before, redrawn, CatalogWith(before, Other())).CanUpdate.Should().BeTrue();
     }
 
+    // ---------- symboles embarqués dans le projet (revue P20 symed I3) ----------
+
+    [Fact]
+    public void Embedded_symbols_from_a_file_are_validated_like_the_user_library()
+    {
+        var info = new ProjectInfo { Id = EntityId.New(), Name = "p" };
+        EmbeddedSymbol E(SymbolDefinition d) => new() { Id = EntityId.New(), Definition = d };
+        var ok = VoltCAD.Application.Documents.ProjectDocument.CreateNew("p");
+        ok.Invoking(d => d.Load(new Entity[] { info, E(Coil()) })).Should().NotThrow();
+
+        foreach (var bad in new[]
+        {
+            new Entity[] { info, E(Coil() with { Key = "iec.coil" }) },                                       // espace livré
+            new Entity[] { info, E(Coil() with { Primitives = ValueList<SymbolPrimitive>.Empty }) },          // sans dessin
+            new Entity[] { info, E(Coil() with { ConnectionPoints = ValueList.Of(new ConnectionPoint { Id = "1", Label = "1", Position = new Point2(2.5, 0) }) }) },  // hors grille, non hérité
+            new Entity[] { info, E(Coil()), E(Coil()) },                                                      // clé en double
+        })
+        {
+            var doc = VoltCAD.Application.Documents.ProjectDocument.CreateNew("p");
+            doc.Invoking(d => d.Load(bad)).Should().Throw<InvalidDataException>();
+        }
+    }
+
     // ---------- fabrique, catalogue, raccourcis ----------
 
     [Fact]

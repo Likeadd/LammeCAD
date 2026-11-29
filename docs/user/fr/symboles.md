@@ -32,5 +32,5 @@
 
 - Les textes d'attribut ne se positionnent pas dans l'éditeur : le repère et les numéros de bornes sont placés automatiquement par le rendu ; la désignation n'est pas affichée sur le symbole.
 - Les symboles associés et la famille d'appareil sont enregistrés mais pas encore exploités par le tableau de contacts.
-- Les symboles utilisateur ne sont pas enregistrés dans le projet : pour échanger un projet qui en contient, exporter aussi les `.vsym`.
+- Les symboles utilisateur utilisés sont **enregistrés dans le projet** à chaque enregistrement : le projet s'ouvre à l'identique sur un autre poste. Sa version fait foi pour ce projet ; si votre bibliothèque locale en a une autre, elle n'est pas utilisée et la différence est signalée dans le journal à l'ouverture. Un projet contenant des symboles embarqués ne s'ouvre pas avec une version de VoltCAD antérieure à cette fonction. « Enregistrer une copie » et la copie de récupération n'embarquent que les symboles déjà présents dans le projet.
 - Les symboles n'ont pas fait l'objet d'une relecture normative par un électricien. Vérifier chaque symbole avant usage réel.

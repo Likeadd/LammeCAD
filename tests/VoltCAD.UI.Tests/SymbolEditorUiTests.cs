@@ -244,6 +244,51 @@ public class SymbolEditorUiTests
     }
 
     [Fact]
+    public void A_saved_project_carries_its_user_symbols_and_its_version_wins_over_a_different_local_one()
+    {
+        string path;
+        Point2 a2;
+        using (var rig = new Rig())
+        {
+            var ui = new FakeUi();
+            var vm = Vm(rig, ui);
+            DrawCoil(vm, "user.k").Save().Should().BeTrue();
+            a2 = vm.Catalog.Find("user.k")!.Pin("A2")!.Position;
+            var folio = vm.ActiveFolio!.FolioId;
+            using (var tx = vm.Doc.Begin("pose")) { tx.Add(new SymbolInstance { Id = EntityId.New(), FolioId = folio, SymbolKey = "user.k", Position = new Point2(100, 100), Tag = "-K1" }); tx.Commit(); }
+            path = Path.Combine(Path.GetTempPath(), "voltcad-embed-" + Guid.NewGuid().ToString("N") + ".vcad");
+            ui.SaveFile = path;
+            vm.Save().Should().BeTrue();
+            vm.Doc.All<EmbeddedSymbol>().Select(e => e.Definition.Key).Should().Equal("user.k");
+            vm.IsModified.Should().BeFalse("l'embarquement fait partie de l'enregistrement");
+            vm.Registry.Execute("file.new");
+        }
+        try
+        {
+            VoltCAD.Infrastructure.Persistence.ProjectStore.OpenProject(path).Document.All<EmbeddedSymbol>().Single().Definition.Pin("A2")!.Position.Should().Be(a2);
+
+            using var other = new Rig();                                 // autre poste : bibliothèque vide
+            var vm2 = Vm(other);
+            vm2.Open(path);
+            vm2.Catalog.Find("user.k").Should().NotBeNull("le symbole vient du projet");
+            var missingPrefix = Text.Get("symed.embed.missing").Split(':')[0];
+            vm2.Results.Should().NotContain(l => l.Contains("user.k") && l.Contains(missingPrefix));
+
+            using var third = new Rig();                                 // poste avec une autre version locale de user.k
+            var vm3 = Vm(third);
+            var local = DrawCoil(vm3, "user.k");
+            local.Model.Select(new[] { SymbolItemRef.Pin(1) });
+            local.Model.MoveSelection(new Vector2(0, 5));
+            local.Save().Should().BeTrue();
+            vm3.Catalog.Find("user.k")!.Pin("A2")!.Position.Should().NotBe(a2);
+            vm3.Open(path);
+            vm3.Catalog.Find("user.k")!.Pin("A2")!.Position.Should().Be(a2, "la définition du projet fait foi pour ce projet");
+            vm3.Results.Should().Contain(l => l.Contains("user.k"), "la différence avec la bibliothèque locale est signalée");
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void The_editor_window_opens_with_its_canvas_and_closes_without_saving_when_asked()
     {
         using var rig = new Rig();
