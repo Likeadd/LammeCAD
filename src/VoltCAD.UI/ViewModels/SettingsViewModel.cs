@@ -396,6 +396,8 @@ public sealed class SettingsViewModel : ObservableObject
                     Choices = () => Enum.GetValues<WireNumberScheme>().Zip(TagSettingsDraft.WireSchemeLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
             new() { Key = "project.xref.format", Section = Project, Kind = SettingKind.Choice, Default = nameof(CrossRefFormat.SlashDot), PrefKey = PrefKeys.XrefFormat,
                     Choices = () => Enum.GetValues<CrossRefFormat>().Zip(TagSettingsDraft.XrefFormatLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
+            new() { Key = "project.frame.style", Section = Project, Kind = SettingKind.Choice, Default = "Columns", PrefKey = PrefKeys.FrameStyle,
+                    Choices = () => new[] { C("Columns", "set.choice.frame.columns"), C("Grid", "set.choice.frame.grid") } },
 
             // ----- Interface -----
             new() { Key = "interface.mode", Section = Ui, Kind = SettingKind.Choice, Default = "epure", Get = () => chrome.IsEpure ? "epure" : "classic", Apply = v => m.ApplyInterface(v),

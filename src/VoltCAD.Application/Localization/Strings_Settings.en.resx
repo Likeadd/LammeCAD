@@ -125,4 +125,8 @@
   <data name="set.choice.xref.dot" xml:space="preserve"><value>sheet.column (e.g. 6.9)</value></data>
   <data name="set.project.xref.format" xml:space="preserve"><value>Default cross-reference format</value></data>
   <data name="set.project.xref.format.hint" xml:space="preserve"><value>Applied to each new project; editable afterwards in the project tagging settings.</value></data>
+  <data name="set.project.frame.style" xml:space="preserve"><value>Sheet frame</value></data>
+  <data name="set.project.frame.style.hint" xml:space="preserve"><value>Applied to each new project; editable afterwards with View › Sheet frame. Columns and cross-references do not change.</value></data>
+  <data name="set.choice.frame.columns" xml:space="preserve"><value>Numbered column band at the top</value></data>
+  <data name="set.choice.frame.grid" xml:space="preserve"><value>Columns and rows on all four sides</value></data>
 </root>

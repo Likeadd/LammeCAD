@@ -226,8 +226,12 @@ public static class DrawPlacement
         if (k == ContactKind.Changeover) l.Add((P(2.4, -1.9), P(4, -1.9)));
     }
 
-    /// <summary>Cadre : deux rectangles, repères de colonnes (1…N) et de rangées (A…), à partir de <see cref="FolioFrame"/>.</summary>
-    public static ValueList<DrawItem> Frame(Folio f)
+    /// <summary>
+    /// Cadre, à partir de <see cref="FolioFrame"/> (la géométrie des colonnes, donc les renvois, ne dépend pas du style) : style
+    /// <see cref="FolioFrameStyle.Grid"/> = deux rectangles, colonnes (1…N) et rangées (A…) ; style <see cref="FolioFrameStyle.Columns"/> = bande
+    /// de colonnes numérotées en haut, sans rangées (présentation usuelle des folios de schéma). Style : folio, sinon projet, sinon Grid.
+    /// </summary>
+    public static ValueList<DrawItem> Frame(Folio f, ProjectInfo? info = null)
     {
         var fr = FolioFrame.Of(f);
         double m = FolioFrame.OuterMargin, inner = FolioFrame.InnerMargin;
@@ -236,6 +240,19 @@ public static class DrawPlacement
         DrawItem Rect(Rect2 r) => new DrawPolyline(LayerFrame, InkColor, FrameWidth, DashStyle.Solid,
             ValueList.Of(new Point2(r.X, r.Y), new Point2(r.Right, r.Y), new Point2(r.Right, r.Bottom), new Point2(r.X, r.Bottom)), true, false);
         DrawItem Label(string t, double x, double y) => new DrawText(LayerFrame, InkColor, 0, DashStyle.Solid, new Point2(x, y), t, FrameTextHeight, 0, TextAnchor.BottomCenter, false);
+        if (FolioFrameStyles.Of(f, info) == FolioFrameStyle.Columns)
+        {
+            // Bande de colonnes : entre le bord extérieur et le bord intérieur du haut, une case numérotée par colonne.
+            items.Add(Rect(fr.Outer));
+            items.Add(Line(m, inner, f.Width - m, inner));
+            for (int i = 1; i <= fr.Columns; i++)
+            {
+                double x = fr.ColumnX(i);
+                if (i > 1) items.Add(Line(x, m, x, inner));
+                items.Add(Label(FolioFrame.ColumnLabel(i), x + (fr.ColumnWidth / 2), inner - ((inner - m - FrameTextHeight) / 2)));
+            }
+            return items.ToValueList();
+        }
         items.Add(Rect(fr.Outer));
         items.Add(Rect(fr.Inner));
         for (int i = 1; i <= fr.Columns; i++)
@@ -252,6 +269,29 @@ public static class DrawPlacement
         }
         return items.ToValueList();
     }
+}
+
+/// <summary>Présentation du cadre d'un folio (dessin seulement : la grille des colonnes et les renvois sont identiques).</summary>
+public enum FolioFrameStyle
+{
+    /// <summary>Deux rectangles, colonnes et rangées repérées sur les quatre côtés (défaut historique).</summary>
+    Grid,
+    /// <summary>Bande de colonnes numérotées en haut, sans rangées.</summary>
+    Columns,
+}
+
+/// <summary>Lecture du style de cadre : <see cref="Folio.Properties"/>, sinon <see cref="ProjectInfo.Settings"/>, sinon <see cref="FolioFrameStyle.Grid"/>.</summary>
+public static class FolioFrameStyles
+{
+    public const string SettingKey = "frame.style";
+
+    public static FolioFrameStyle? Parse(string? v) =>
+        v?.Trim() is { Length: > 0 } t && char.IsAsciiLetter(t[0]) && Enum.TryParse<FolioFrameStyle>(t, true, out var s) && Enum.IsDefined(s) ? s : null;
+
+    public static FolioFrameStyle Of(Folio f, ProjectInfo? info) =>
+        Parse(f.Properties.TryGetValue(SettingKey, out var fv) ? fv : null)
+        ?? Parse(info != null && info.Settings.TryGetValue(SettingKey, out var pv) ? pv : null)
+        ?? FolioFrameStyle.Grid;
 }
 
 /// <summary>Texte du tableau de contacts : point de la ligne de base, à gauche ou à droite selon <paramref name="AlignRight"/>.</summary>

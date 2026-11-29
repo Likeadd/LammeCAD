@@ -25,7 +25,7 @@ public static class FolioDrawingBuilder
         var terminalLabels = DrawPlacement.TerminalLabels(entities);
         var onFolio = entities.OfType<FolioEntity>().Where(e => e.FolioId == folio.Id && e is not LayoutView).OrderBy(e => e.ZOrder).ThenBy(e => e.Id.Value).ToList();
         var items = new List<DrawItem>();
-        items.AddRange(DrawPlacement.Frame(folio));
+        items.AddRange(DrawPlacement.Frame(folio, info));
 
         // calques (P14 L4-e) : masqué = absent des sorties ; couleur de calque = remplace le noir par défaut des formes et textes. Cadre et cartouche : jamais filtrés.
         var layers = LayerTable.Build(entities);

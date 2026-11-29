@@ -1527,6 +1527,7 @@ Remove them?</value></data>
   <data name="p14.l4b.delete.done" xml:space="preserve"><value>Title block "{0}" removed from the project.</value></data>
   <data name="cmd.file.save.copy" xml:space="preserve"><value>Save a copy…</value></data>
   <data name="cmd.file.open.readonly" xml:space="preserve"><value>Open read-only…</value></data>
+  <data name="cmd.view.frame.style" xml:space="preserve"><value>Sheet frame: column band / columns and rows</value></data>
   <data name="article.size.width" xml:space="preserve"><value>Width (mm)</value></data>
   <data name="article.size.height" xml:space="preserve"><value>Height (mm)</value></data>
   <data name="article.size.depth" xml:space="preserve"><value>Depth (mm)</value></data>

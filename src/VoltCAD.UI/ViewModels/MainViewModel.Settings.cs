@@ -18,7 +18,7 @@ public static class PrefKeys
         TextHeight = "draw.text.height", ShowTags = "draw.show.tags", ShowWireNumbers = "draw.show.wirenumbers", ShowPinLabels = "draw.show.pinlabels",
         ShowCrossRefs = "draw.show.crossrefs", ShowJunctions = "draw.show.junctions", ShowUnconnected = "draw.show.unconnected",
         FolioFormat = "project.folio.format", FolioOrientation = "project.folio.orientation", TitleBlock = "project.titleblock", TagScheme = "project.tag.scheme",
-        WireScheme = "project.wire.scheme", XrefFormat = "project.xref.format", DefaultDir = "files.defaultdir";
+        WireScheme = "project.wire.scheme", XrefFormat = "project.xref.format", FrameStyle = "project.frame.style", DefaultDir = "files.defaultdir";
 
     /// <summary>Formats de folio proposés (ISO 216, mm, dimension longue × courte).</summary>
     public static readonly IReadOnlyDictionary<string, (double Long, double Short)> Formats = new Dictionary<string, (double, double)>
@@ -155,6 +155,9 @@ public sealed partial class MainViewModel
         Put(WireNumberSettings.SchemeKey, Enum.TryParse<WireNumberScheme>(wire, false, out var ws) && Enum.IsDefined(ws) ? ws.ToString() : nameof(WireNumberScheme.Sequential), nameof(WireNumberScheme.Sequential));
         var xref = UiPrefs.PrefText(PrefKeys.XrefFormat, nameof(CrossRefFormat.SlashDot));
         Put(CrossRefFormats.SettingKey, Enum.TryParse<CrossRefFormat>(xref, false, out var xf) && Enum.IsDefined(xf) ? xf.ToString() : nameof(CrossRefFormat.SlashDot), nameof(CrossRefFormat.SlashDot));
+        // Cadre : bande de colonnes par défaut pour les projets neufs ; les projets existants (clé absente) gardent colonnes et rangées.
+        Put(VoltCAD.Domain.Drawing.FolioFrameStyles.SettingKey,
+            (VoltCAD.Domain.Drawing.FolioFrameStyles.Parse(UiPrefs.PrefText(PrefKeys.FrameStyle, "Columns")) ?? VoltCAD.Domain.Drawing.FolioFrameStyle.Columns).ToString(), "Grid");
         if (map == info.Settings) return doc;
         doc.Load(doc.Entities.Select(e => e switch
         {
@@ -213,6 +216,23 @@ public sealed partial class MainViewModel
 
     // ---------- commande « Paramètres » ----------
 
-    private void RegisterSettingsCommands() =>
+    private void RegisterSettingsCommands()
+    {
         Reg("settings.open", "Paramètres…", "Outils", "F-21", "Ctrl+OemComma", _ => Ui.ShowSettingsWindow(this));
+        Reg("view.frame.style", "Cadre des folios : bande de colonnes / colonnes et rangées", "Affichage", "F-21", null, p => SetFrameStyle(p as string), _ => Doc.Info != null);
+    }
+
+    /// <summary>Style du cadre de tous les folios du projet (bascule sans paramètre) ; une étape d'annulation. Les colonnes et les renvois ne changent pas.</summary>
+    private void SetFrameStyle(string? style)
+    {
+        var info = Doc.Info!;
+        var current = VoltCAD.Domain.Drawing.FolioFrameStyles.Parse(info.Settings.TryGetValue(VoltCAD.Domain.Drawing.FolioFrameStyles.SettingKey, out var v) ? v : null)
+            ?? VoltCAD.Domain.Drawing.FolioFrameStyle.Grid;
+        var next = VoltCAD.Domain.Drawing.FolioFrameStyles.Parse(style)
+            ?? (current == VoltCAD.Domain.Drawing.FolioFrameStyle.Columns ? VoltCAD.Domain.Drawing.FolioFrameStyle.Grid : VoltCAD.Domain.Drawing.FolioFrameStyle.Columns);
+        if (next == current) return;
+        using var tx = Doc.Begin(Text.Get("cmd.view.frame.style"));
+        tx.Update(info with { Settings = info.Settings.With(VoltCAD.Domain.Drawing.FolioFrameStyles.SettingKey, next.ToString()) });
+        tx.Commit();
+    }
 }

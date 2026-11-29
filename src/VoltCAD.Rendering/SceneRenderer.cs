@@ -373,7 +373,7 @@ public sealed class SceneRenderer
     private void DrawFrame(SKCanvas c, Folio f, Theme th, double px)
     {
         using var painter = new DrawingPainter(false, th, _face);
-        painter.PaintItems(c, DrawPlacement.Frame(f), px);
+        painter.PaintItems(c, DrawPlacement.Frame(f, _doc.Info), px);
     }
 
     /// <summary>Cartouche : éléments de <see cref="TitleBlocks.Draw"/> (modèle du projet), les mêmes que sur le PDF, le DXF et l'impression.</summary>

@@ -1527,6 +1527,7 @@ Les retirer ?</value></data>
   <data name="p14.l4b.delete.done" xml:space="preserve"><value>Cartouche « {0} » supprimé du projet.</value></data>
   <data name="cmd.file.save.copy" xml:space="preserve"><value>Enregistrer une copie…</value></data>
   <data name="cmd.file.open.readonly" xml:space="preserve"><value>Ouvrir en lecture seule…</value></data>
+  <data name="cmd.view.frame.style" xml:space="preserve"><value>Cadre des folios : bande de colonnes / colonnes et rangées</value></data>
   <data name="article.size.width" xml:space="preserve"><value>Largeur (mm)</value></data>
   <data name="article.size.height" xml:space="preserve"><value>Hauteur (mm)</value></data>
   <data name="article.size.depth" xml:space="preserve"><value>Profondeur (mm)</value></data>

@@ -24,6 +24,22 @@ public class WireNumberPlacementTests
     }
 
     [Fact]
+    public void The_column_band_frame_has_numbered_columns_on_top_and_no_rows_and_the_grid_is_unchanged()
+    {
+        var f = new Folio { Id = Folio, Name = "1", Number = 1 };
+        var info = new ProjectInfo { Id = EntityId.New(), Name = "p", Settings = ValueMap.Empty.With(FolioFrameStyles.SettingKey, "Columns") };
+        var grid = DrawPlacement.Frame(f).OfType<DrawText>().Select(t => t.Text).ToList();
+        var band = DrawPlacement.Frame(f, info).OfType<DrawText>().ToList();
+        var fr = VoltCAD.Domain.Geometry.FolioFrame.Of(f);
+
+        grid.Should().Contain("A", "défaut historique : rangées repérées");
+        band.Select(t => t.Text).Should().Equal(Enumerable.Range(1, fr.Columns).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)), "une case numérotée par colonne, aucune rangée");
+        band.Should().OnlyContain(t => t.Position.Y > VoltCAD.Domain.Geometry.FolioFrame.OuterMargin && t.Position.Y <= VoltCAD.Domain.Geometry.FolioFrame.InnerMargin, "dans la bande du haut");
+        FolioFrameStyles.Of(f with { Properties = ValueMap.Empty.With(FolioFrameStyles.SettingKey, "Grid") }, info).Should().Be(FolioFrameStyle.Grid, "le folio prime sur le projet");
+        FolioFrameStyles.Of(f, null).Should().Be(FolioFrameStyle.Grid, "projets existants inchangés");
+    }
+
+    [Fact]
     public void Number_avoids_the_contact_table_under_a_coil()
     {
         var w = W((0, 10), (0, 30));                                  // conducteur de A2, milieu (0, 20) sous le tableau

@@ -125,4 +125,8 @@
   <data name="set.choice.xref.dot" xml:space="preserve"><value>folio.colonne (ex. 6.9)</value></data>
   <data name="set.project.xref.format" xml:space="preserve"><value>Format des renvois par défaut</value></data>
   <data name="set.project.xref.format.hint" xml:space="preserve"><value>Appliqué à chaque nouveau projet ; modifiable ensuite dans les réglages de repérage du projet.</value></data>
+  <data name="set.project.frame.style" xml:space="preserve"><value>Cadre des folios</value></data>
+  <data name="set.project.frame.style.hint" xml:space="preserve"><value>Appliqué à chaque nouveau projet ; modifiable ensuite par Affichage › Cadre des folios. Les colonnes et les renvois ne changent pas.</value></data>
+  <data name="set.choice.frame.columns" xml:space="preserve"><value>Bande de colonnes numérotées en haut</value></data>
+  <data name="set.choice.frame.grid" xml:space="preserve"><value>Colonnes et rangées sur les quatre côtés</value></data>
 </root>
