@@ -20,7 +20,7 @@ public class EpureCatalogTests
             if (s.List != null) lists.Should().Contain(s.List);
             s.TileCommands.Should().OnlyHaveUniqueItems();
         }
-        RailCatalog.Find("symbols")!.TileCommands.Should().BeEmpty();
+        RailCatalog.Find("symbols")!.TileCommands.Should().Equal("symbol.editor.new", "symbol.user.import");
         RailCatalog.Find("check")!.List.Should().Be(RailLists.Diagnostics);
         RailCatalog.Find("inconnu").Should().BeNull();
         RailCatalog.Find(null).Should().BeNull();

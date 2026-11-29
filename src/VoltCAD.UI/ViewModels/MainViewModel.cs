@@ -14,6 +14,7 @@ using VoltCAD.Application.Documents;
 using VoltCAD.Application.Potentials;
 using VoltCAD.Application.Revisions;
 using VoltCAD.Application.Scene;
+using VoltCAD.Application.SymbolEditing;
 using VoltCAD.Application.Tagging;
 using VoltCAD.Application.Tools;
 using VoltCAD.Domain.Entities;
@@ -62,6 +63,8 @@ public sealed record MainViewModelOptions
     public string? BlocksDirectory { get; init; }
     /// <summary>Bibliothèque de macros (nul : %APPDATA%\VoltCAD\macros ; dossier temporaire dans les tests).</summary>
     public string? MacrosDirectory { get; init; }
+    /// <summary>Bibliothèque des symboles utilisateur (nul : %APPDATA%\VoltCAD\symbols ; dossier temporaire dans les tests).</summary>
+    public string? SymbolsDirectory { get; init; }
 }
 
 /// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers, anomalies.</summary>
@@ -128,6 +131,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterFileCommands();
         RegisterBlockCommands();
         RegisterMacroCommands();
+        RegisterSymbolEditorCommands();
         RegisterLayerCommands();
         RegisterDxfImportCommands();
         RegisterAppearanceCommands();
@@ -405,7 +409,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         try
         {
-            var catalog = await Task.Run(() =>
+            var shipped = await Task.Run(() =>
             {
                 var dir = _opt.LibraryDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoltCAD");
                 Directory.CreateDirectory(dir);
@@ -417,9 +421,11 @@ public sealed partial class MainViewModel : ObservableObject
                 if (!File.Exists(vlib) || stale) LibraryBuilder.Build(assets, vlib);
                 return new SqliteSymbolCatalog(vlib);
             });
-            UseCatalog(catalog);
-            Library.SetCatalog(catalog);
-            Log(Text.Format("mainviewmodel.002", catalog.Count));
+            // symboles utilisateur (spec 21) lus ici, sur le fil de l'interface : le journal des fichiers omis alimente le panneau Résultats
+            var layered = new LayeredSymbolCatalog(shipped, SymbolStore.List());
+            UseCatalog(layered);
+            Library.SetCatalog(layered);
+            Log(Text.Format("mainviewmodel.002", layered.Count));
         }
         catch (Exception ex)
         {

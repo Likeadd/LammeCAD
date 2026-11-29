@@ -25,6 +25,12 @@
                 <ContextMenu Opened="Menu_Opened">
                     <MenuItem x:Name="InsertItem" Header="{local:T library.insert}" Click="Insert_Click" />
                     <MenuItem x:Name="FavoriteItem" Header="{local:T library.favorite.add}" Click="Favorite_Click" />
+                    <Separator />
+                    <MenuItem x:Name="NewSymbolItem" Header="{local:T symed.menu.new}" Click="NewSymbol_Click" />
+                    <MenuItem x:Name="CopySymbolItem" Header="{local:T symed.menu.copy}" Click="CopySymbol_Click" />
+                    <MenuItem x:Name="EditSymbolItem" Header="{local:T symed.menu.edit}" Click="EditSymbol_Click" />
+                    <MenuItem x:Name="ExportSymbolItem" Header="{local:T symed.menu.export}" Click="ExportSymbol_Click" />
+                    <MenuItem x:Name="DeleteSymbolItem" Header="{local:T symed.menu.delete}" Click="DeleteSymbol_Click" />
                 </ContextMenu>
             </TreeView.ContextMenu>
             <TreeView.ItemContainerStyle>

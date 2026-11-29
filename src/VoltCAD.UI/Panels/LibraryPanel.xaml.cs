@@ -114,6 +114,31 @@ public partial class LibraryPanel : UserControl
         var n = LibTree.SelectedItem as SymbolNode;
         InsertItem.IsEnabled = FavoriteItem.IsEnabled = n != null;
         FavoriteItem.Header = Text.Get(n is { IsFavorite: true } ? "library.favorite.remove" : "library.favorite.add");
+        CopySymbolItem.IsEnabled = n != null;
+        bool user = n != null && Vm?.IsUserSymbol(n.Key) == true;
+        EditSymbolItem.IsEnabled = ExportSymbolItem.IsEnabled = DeleteSymbolItem.IsEnabled = user;
+    }
+
+    private void NewSymbol_Click(object sender, RoutedEventArgs e) => Vm?.Registry.Execute("symbol.editor.new", null);
+
+    private void CopySymbol_Click(object sender, RoutedEventArgs e)
+    {
+        if (LibTree.SelectedItem is SymbolNode n) Vm?.Registry.Execute("symbol.editor.copy", n.Key);
+    }
+
+    private void EditSymbol_Click(object sender, RoutedEventArgs e)
+    {
+        if (LibTree.SelectedItem is SymbolNode n) Vm?.Registry.Execute("symbol.editor.edit", n.Key);
+    }
+
+    private void ExportSymbol_Click(object sender, RoutedEventArgs e)
+    {
+        if (LibTree.SelectedItem is SymbolNode n) Vm?.Registry.Execute("symbol.user.export", new SymbolFileArgs(n.Key));
+    }
+
+    private void DeleteSymbol_Click(object sender, RoutedEventArgs e)
+    {
+        if (LibTree.SelectedItem is SymbolNode n) Vm?.Registry.Execute("symbol.user.delete", new SymbolFileArgs(n.Key));
     }
 
     private void Insert_Click(object sender, RoutedEventArgs e) => Insert(LibTree.SelectedItem as SymbolNode);

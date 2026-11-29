@@ -314,6 +314,18 @@ public sealed class SceneRenderer
         ReleaseFrameResources();
     }
 
+    /// <summary>
+    /// Tracé du symbole seul (primitives et, si <paramref name="labels"/>, numéros de bornes) dans le repère courant du canevas (mm) :
+    /// même dessin que le folio ; <paramref name="px"/> = taille d'un pixel en mm (épaisseur minimale des traits). Éditeur de symboles (spec 21).
+    /// </summary>
+    public void RenderSymbolBody(SKCanvas canvas, SymbolDefinition def, SKColor ink, Theme theme, double px, bool labels)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        ArgumentNullException.ThrowIfNull(def);
+        DrawSymbolBody(canvas, def, ink, theme, px, null, labels, false);
+        ReleaseFrameResources();
+    }
+
     private void ReleaseFrameResources()
     {
         foreach (var p in _paints.Values) p.Dispose();

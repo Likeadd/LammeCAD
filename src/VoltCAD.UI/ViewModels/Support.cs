@@ -13,6 +13,8 @@ public sealed class SwitchableCatalog : ISymbolCatalog
 {
     private ISymbolCatalog _inner = new InMemorySymbolCatalog();
     public void Set(ISymbolCatalog c) => _inner = c;
+    /// <summary>Catalogue actuellement installé.</summary>
+    public ISymbolCatalog Inner => _inner;
     public SymbolDefinition? Find(string key) => _inner.Find(key);
     public IEnumerable<SymbolDefinition> All => _inner.All;
 }

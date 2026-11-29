@@ -21,7 +21,7 @@ public static class RailCatalog
     public static readonly IReadOnlyList<RailSpace> Spaces = new RailSpace[]
     {
         new("project", new[] { "folio.add", "view.layers.panel", "titleblock.settings", "file.import.assistant" }, RailLists.Folios),
-        new("symbols", Array.Empty<string>(), RailLists.Library),
+        new("symbols", new[] { "symbol.editor.new", "symbol.user.import" }, RailLists.Library),
         new("macros", new[] { "macro.create", "macro.import" }, RailLists.Macros),
         new("terminals", new[] { "terminal.strip.new", "terminal.strip.generate", "report.connections" }, RailLists.Terminals),
         new("cables", new[] { "cable.new", "cable.wire.assign", "cable.list.report" }, RailLists.Cables),
