@@ -32,6 +32,7 @@ public static class FolioDrawingBuilder
         var layerFx = layers.HasEffect;
         var numbered = new List<Wire>();
         var wireClasses = VoltCAD.Domain.Wiring.WireClasses.Of(info);
+        var sizes = TextSizes.Of(info);
         foreach (var e in onFolio)
         {
             if (layerFx && !layers.IsVisible(e)) continue;
@@ -48,7 +49,7 @@ public static class FolioDrawingBuilder
                     }
                     if (!string.IsNullOrWhiteSpace(w.Number)) numbered.Add(w);
                     break;
-                case SymbolInstance i: Symbol(items, i, symbols, components, terminalLabels, inputs); break;
+                case SymbolInstance i: Symbol(items, i, symbols, components, terminalLabels, inputs, sizes); break;
             }
         }
         var nodes = numbered.Count == 0 ? null : new WireNodes(onFolio.OfType<Wire>())
@@ -56,7 +57,7 @@ public static class FolioDrawingBuilder
         foreach (var w in numbered)
             if (DrawPlacement.WireNumber(w, nodes) is { } n)
                 items.Add(new DrawText(DrawPlacement.LayerWireNumber, DrawPlacement.WireColor, 0, DashStyle.Solid, n.Position, DrawPlacement.OneLine(w.Number!.Trim()),
-                    DrawPlacement.SmallHeight, 0, n.Horizontal ? TextAnchor.BottomCenter : TextAnchor.BottomLeft, false));
+                    sizes.WireNumber, 0, n.Horizontal ? TextAnchor.BottomCenter : TextAnchor.BottomLeft, false));
 
         if (inputs.Layout is { } ctx)
             foreach (var v in entities.OfType<LayoutView>().Where(v => v.FolioId == folio.Id).OrderBy(v => v.Id.Value))
@@ -128,7 +129,7 @@ public static class FolioDrawingBuilder
     }
 
     private static void Symbol(List<DrawItem> items, SymbolInstance i, ISymbolCatalog symbols, Dictionary<EntityId, Component> components,
-        Dictionary<EntityId, string> terminalLabels, DrawingInputs inputs)
+        Dictionary<EntityId, string> terminalLabels, DrawingInputs inputs, TextSizes sizes)
     {
         var def = symbols.Find(i.SymbolKey);
         if (def == null) return;
@@ -168,14 +169,14 @@ public static class FolioDrawingBuilder
         var local = def.Bounds();
         foreach (var pin in def.ConnectionPoints)
             if (pin.Label.Length > 0 && DrawPlacement.OneLine(pin.Label) is { Length: > 0 } label)
-                items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, tr.Apply(DrawPlacement.PinLabelAnchor(local, pin.Position, label, i.Mirror)), label,
-                    DrawPlacement.PinLabelHeight, deg, TextAnchor.BottomLeft, false));
+                items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, tr.Apply(DrawPlacement.PinLabelAnchor(local, pin.Position, label, i.Mirror, sizes.PinLabel)), label,
+                    sizes.PinLabel, deg, TextAnchor.BottomLeft, false));
 
         var b = EntityGeometry.SymbolBounds(i, symbols);
         var tag = i.ComponentId is { } cid && components.TryGetValue(cid, out var comp) && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim()
             : terminalLabels.TryGetValue(i.Id, out var term) ? term : i.Tag;
         if (DrawPlacement.OneLine(tag) is { Length: > 0 } tagText)
-            items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, DrawPlacement.TagPosition(b), tagText, DrawPlacement.TagHeight, 0, TextAnchor.BottomRight, true));
+            items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, DrawPlacement.TagPosition(b, sizes.Tag), tagText, sizes.Tag, 0, TextAnchor.BottomRight, true));
         if (inputs.CrossRefs is { } xr) CrossRef(items, i, def.Role, xr, b);
     }
 

@@ -7,6 +7,7 @@ using VoltCAD.Application.Commands;
 using VoltCAD.Application.Localization;
 using VoltCAD.Domain.Cables;
 using VoltCAD.Domain.CrossRef;
+using VoltCAD.Domain.Drawing;
 using VoltCAD.Domain.Tagging;
 using VoltCAD.Infrastructure.Settings;
 
@@ -364,6 +365,12 @@ public sealed class SettingsViewModel : ObservableObject
         SettingDef Toggle(string key, string section, bool def, string? pref = null, Func<string>? get = null, Action<string>? apply = null) =>
             new() { Key = key, Section = section, Kind = SettingKind.Toggle, Default = B(def), PrefKey = pref, Get = get, Apply = apply };
         SettingDef Display(string key, string pref, Action<string>? apply = null) => Toggle(key, Draw, true, pref, apply: apply ?? (_ => m.ApplyRenderPrefs()));
+        // Hauteur d'un texte généré du projet ouvert (repère, numéro de fil, numéro de borne) : lue et écrite dans le projet, annulable.
+        SettingDef ProjectTextSize(string key, string settingKey, double def, Func<TextSizes, double> pick) => new()
+        {
+            Key = key, Section = Project, Kind = SettingKind.Number, Default = def.ToString(CultureInfo.InvariantCulture), Min = TextSizes.Min, Max = TextSizes.Max,
+            Get = () => pick(TextSizes.Of(m.Doc.Info)).ToString(CultureInfo.InvariantCulture), Apply = v => m.SetProjectTextSize(settingKey, v),
+        };
         return new List<SettingDef>
         {
             // ----- Dessin -----
@@ -398,6 +405,9 @@ public sealed class SettingsViewModel : ObservableObject
                     Choices = () => Enum.GetValues<CrossRefFormat>().Zip(TagSettingsDraft.XrefFormatLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
             new() { Key = "project.frame.style", Section = Project, Kind = SettingKind.Choice, Default = "Columns", PrefKey = PrefKeys.FrameStyle,
                     Choices = () => new[] { C("Columns", "set.choice.frame.columns"), C("Grid", "set.choice.frame.grid") } },
+            ProjectTextSize("project.text.tag", TextSizes.TagKey, TextSizes.Default.Tag, s => s.Tag),
+            ProjectTextSize("project.text.wirenumber", TextSizes.WireNumberKey, TextSizes.Default.WireNumber, s => s.WireNumber),
+            ProjectTextSize("project.text.pin", TextSizes.PinLabelKey, TextSizes.Default.PinLabel, s => s.PinLabel),
 
             // ----- Interface -----
             new() { Key = "interface.mode", Section = Ui, Kind = SettingKind.Choice, Default = "epure", Get = () => chrome.IsEpure ? "epure" : "classic", Apply = v => m.ApplyInterface(v),

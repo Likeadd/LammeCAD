@@ -129,4 +129,11 @@
   <data name="set.project.frame.style.hint" xml:space="preserve"><value>Appliqué à chaque nouveau projet ; modifiable ensuite par Affichage › Cadre des folios. Les colonnes et les renvois ne changent pas.</value></data>
   <data name="set.choice.frame.columns" xml:space="preserve"><value>Bande de colonnes numérotées en haut</value></data>
   <data name="set.choice.frame.grid" xml:space="preserve"><value>Colonnes et rangées sur les quatre côtés</value></data>
+  <data name="set.project.text.tag" xml:space="preserve"><value>Hauteur des repères (mm)</value></data>
+  <data name="set.project.text.tag.hint" xml:space="preserve"><value>Projet ouvert ; 3,5 mm par défaut. Écran, impression et exports.</value></data>
+  <data name="set.project.text.wirenumber" xml:space="preserve"><value>Hauteur des numéros de fil (mm)</value></data>
+  <data name="set.project.text.wirenumber.hint" xml:space="preserve"><value>Projet ouvert ; 2,5 mm par défaut.</value></data>
+  <data name="set.project.text.pin" xml:space="preserve"><value>Hauteur des numéros de bornes (mm)</value></data>
+  <data name="set.project.text.pin.hint" xml:space="preserve"><value>Projet ouvert ; 2,5 mm par défaut.</value></data>
+  <data name="set.project.text.undo" xml:space="preserve"><value>Hauteur de texte du projet</value></data>
 </root>

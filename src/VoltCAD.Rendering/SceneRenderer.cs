@@ -75,13 +75,22 @@ public sealed class SceneRenderer
     // Cache d'images de symboles (unités locales) : un SKPicture par (définition, encre, miroir, étiquettes). Les largeurs de trait
     // dépendent du zoom (plancher d'1 px) : le cache est vidé quand le zoom change. Une définition remplacée dans le catalogue est détectée par référence.
     private sealed record SymPic(SymbolDefinition Def, SKPicture Picture, float Size);
-    private readonly Dictionary<(string Key, SKColor Ink, bool Mirror, bool Labels), SymPic> _pics = new();
+    private readonly Dictionary<(string Key, SKColor Ink, bool Mirror, bool Labels, double PinHeight), SymPic> _pics = new();
     private double _picsPx;
     private readonly List<(int Z, int Seq, FolioEntity E)> _visible = new();
     private SKPaint? _meas;
     private readonly SKPath _batch = new();                 // segments consécutifs de même pinceau : un seul DrawPath (ordre Z conservé)
     private SKPaint? _batchPen;
-    private SKFont? _tagFont, _smallFont;
+    private SKFont? _tagFont, _smallFont, _wireNumberFont;
+    private TextSizes? _sizes;
+    private int _sizesRevision = -1;
+
+    /// <summary>Hauteurs des repères, numéros de fil et de bornes réglées pour le projet (même lecture que le papier).</summary>
+    private TextSizes Sizes()
+    {
+        if (_sizes == null || _sizesRevision != _doc.Revision) { _sizes = TextSizes.Of(_doc.Info); _sizesRevision = _doc.Revision; }
+        return _sizes;
+    }
     private readonly List<Wire> _numbered = new();
 
     public SceneRenderer(ProjectDocument doc, SceneIndex index) { _doc = doc; _index = index; }
@@ -316,10 +325,11 @@ public sealed class SceneRenderer
         foreach (var pin in def.ConnectionPoints)
         {
             if (pin.Label.Length == 0) continue;
-            var a = DrawPlacement.PinLabelAnchor(bb, pin.Position, pin.Label, false);
+            double ph = Sizes().PinLabel;
+            var a = DrawPlacement.PinLabelAnchor(bb, pin.Position, pin.Label, false, ph);
             minX = Math.Min(minX, a.X);
-            maxX = Math.Max(maxX, a.X + (pin.Label.Length * DrawPlacement.PinLabelHeight * DrawPlacement.CharWidthRatio));
-            minY = Math.Min(minY, a.Y - DrawPlacement.PinLabelHeight);
+            maxX = Math.Max(maxX, a.X + (pin.Label.Length * ph * DrawPlacement.CharWidthRatio));
+            minY = Math.Min(minY, a.Y - ph);
             maxY = Math.Max(maxY, a.Y + 0.5);
         }
         bb = new Rect2(minX, minY, maxX - minX, maxY - minY);
@@ -352,6 +362,7 @@ public sealed class SceneRenderer
         _paints.Clear();
         _tagFont?.Dispose(); _tagFont = null;
         _smallFont?.Dispose(); _smallFont = null;
+        _wireNumberFont?.Dispose(); _wireNumberFont = null;
     }
 
     // ---------- feuille ----------
@@ -575,15 +586,15 @@ public sealed class SceneRenderer
         c.Restore();
         // étiquette de repère : illisible (< 2,5 px de haut) => ignorée
         if (def == null) return;
-        bool tagged = o.ShowTags && DrawPlacement.TagHeight * cam.Zoom >= 2.5 && DisplayTag(i).Length > 0;
+        bool tagged = o.ShowTags && Sizes().Tag * cam.Zoom >= 2.5 && DisplayTag(i).Length > 0;
         bool xref = o.ShowCrossRefs && o.CrossRefs != null && DrawPlacement.SmallHeight * cam.Zoom >= 2.5;
         if (!tagged && !xref) return;
         var b = EntityGeometry.SymbolBounds(i, _index.Catalog);
         if (tagged)
         {
-            var tagFont = _tagFont ??= new SKFont(_face, (float)DrawPlacement.TagHeight) { Subpixel = true, Embolden = true };
+            var tagFont = _tagFont ??= new SKFont(_face, (float)Sizes().Tag) { Subpixel = true, Embolden = true };
             var tp = Brush(th.Ink.WithAlpha(ink.Alpha));
-            var tpos = DrawPlacement.TagPosition(b);
+            var tpos = DrawPlacement.TagPosition(b, Sizes().Tag);
             Txt(c, DisplayTag(i), (float)tpos.X, (float)tpos.Y, SKTextAlign.Right, tagFont, tp);
         }
         if (xref) DrawCrossRef(c, i, def.Role, o.CrossRefs!, b, th, px);
@@ -665,8 +676,8 @@ public sealed class SceneRenderer
     /// <summary>Numéro de chaque fil, centré sur son plus long segment (au-dessus d'un segment horizontal, à droite d'un segment vertical).</summary>
     private void DrawWireNumbers(SKCanvas c, Theme th, double zoom, CrossReferences? xr)
     {
-        if (_numbered.Count == 0 || DrawPlacement.SmallHeight * zoom < 2.5) return;
-        var font = _smallFont ??= new SKFont(_face, (float)DrawPlacement.SmallHeight) { Subpixel = true };
+        if (_numbered.Count == 0 || Sizes().WireNumber * zoom < 2.5) return;
+        var font = _wireNumberFont ??= new SKFont(_face, (float)Sizes().WireNumber) { Subpixel = true };
         var paint = Brush(th.Wire);
         foreach (var w in _numbered)
         {
@@ -688,7 +699,7 @@ public sealed class SceneRenderer
 
     private SymPic GetPicture(SymbolDefinition def, SymbolInstance i, SKColor ink, Theme th, double px, SKColor? tint, bool labels)
     {
-        var key = (i.SymbolKey, ink, i.Mirror, labels);
+        var key = (i.SymbolKey, ink, i.Mirror, labels, Sizes().PinLabel);
         if (_pics.TryGetValue(key, out var e) && ReferenceEquals(e.Def, def)) return e;
         if (e != null) e.Picture.Dispose();
         var bb = def.Bounds();
@@ -715,12 +726,13 @@ public sealed class SceneRenderer
         {
             // numéros de bornes : encre du symbole, placés comme sur le papier (DrawPlacement.PinLabelAnchor)
             using var pinPaint = Fill(ink);
-            using var small = new SKFont(_face, (float)DrawPlacement.PinLabelHeight) { Subpixel = true };
+            double pinH = Sizes().PinLabel;
+            using var small = new SKFont(_face, (float)pinH) { Subpixel = true };
             var bb = def.Bounds();
             foreach (var pin in def.ConnectionPoints)
                 if (pin.Label.Length > 0)
                 {
-                    var a = DrawPlacement.PinLabelAnchor(bb, pin.Position, pin.Label, mirror);
+                    var a = DrawPlacement.PinLabelAnchor(bb, pin.Position, pin.Label, mirror, pinH);
                     DrawLabelUnmirrored(c, pin.Label, a.X, a.Y, small, pinPaint, mirror);
                 }
         }

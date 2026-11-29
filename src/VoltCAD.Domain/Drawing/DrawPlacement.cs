@@ -133,7 +133,10 @@ public static class DrawPlacement
     }
 
     /// <summary>Repère d'un symbole : à gauche de sa boîte, aligné à droite, centré verticalement sur la boîte.</summary>
-    public static Point2 TagPosition(Rect2 bounds) => new(bounds.X - 1.5, bounds.Center.Y + (TagHeight * 0.35));
+    public static Point2 TagPosition(Rect2 bounds) => TagPosition(bounds, TagHeight);
+
+    /// <summary>Repère de hauteur <paramref name="height"/> (réglage <see cref="TextSizes.Tag"/>).</summary>
+    public static Point2 TagPosition(Rect2 bounds, double height) => new(bounds.X - 1.5, bounds.Center.Y + (height * 0.35));
 
     /// <summary>Emplacement de la bobine d'un contact : sous le repère, aligné à droite (convention usuelle des folios).</summary>
     public static Point2 ContactXrefPosition(Rect2 bounds) => new(bounds.X - 1.5, TagPosition(bounds).Y + SmallHeight + 0.8);
@@ -146,10 +149,13 @@ public static class DrawPlacement
     /// en haut (sous l'extrémité) ou en bas (au-dessus), au-dessus du conducteur pour une borne latérale (côté intérieur). Le côté est
     /// évalué tel qu'il apparaît à l'écran (miroir compris), pour que le texte ne chevauche jamais le conducteur.
     /// </summary>
-    public static Point2 PinLabelAnchor(Rect2 symbolBounds, Point2 pin, string label, bool mirror)
+    public static Point2 PinLabelAnchor(Rect2 symbolBounds, Point2 pin, string label, bool mirror) => PinLabelAnchor(symbolBounds, pin, label, mirror, PinLabelHeight);
+
+    /// <summary>Numéro de borne de hauteur <paramref name="h"/> (réglage <see cref="TextSizes.PinLabel"/>).</summary>
+    public static Point2 PinLabelAnchor(Rect2 symbolBounds, Point2 pin, string label, bool mirror, double h)
     {
         const double gap = 0.7, eps = 1e-6;
-        double s = mirror ? -1 : 1, h = PinLabelHeight, w = label.Length * h * CharWidthRatio;
+        double s = mirror ? -1 : 1, w = label.Length * h * CharWidthRatio;
         double x = s * pin.X, right = mirror ? -symbolBounds.X : symbolBounds.Right;
         double ax, ay;
         if (pin.Y <= symbolBounds.Y + eps) { ax = x + gap; ay = pin.Y + h + 0.3; }
@@ -292,6 +298,29 @@ public static class FolioFrameStyles
         Parse(f.Properties.TryGetValue(SettingKey, out var fv) ? fv : null)
         ?? Parse(info != null && info.Settings.TryGetValue(SettingKey, out var pv) ? pv : null)
         ?? FolioFrameStyle.Grid;
+}
+
+/// <summary>
+/// Hauteurs (mm) des textes générés, réglables par projet (<see cref="ProjectInfo.Settings"/>) : repère, numéro de fil, numéro de borne.
+/// Valeur absente, illisible ou hors [<see cref="Min"/>, <see cref="Max"/>] : valeur par défaut (projets existants inchangés).
+/// </summary>
+public sealed record TextSizes(double Tag, double WireNumber, double PinLabel)
+{
+    public const string TagKey = "text.tag.height", WireNumberKey = "text.wirenumber.height", PinLabelKey = "text.pin.height";
+    public const double Min = 1.0, Max = 10.0;
+
+    public static readonly TextSizes Default = new(DrawPlacement.TagHeight, DrawPlacement.SmallHeight, DrawPlacement.PinLabelHeight);
+
+    public static TextSizes Of(ProjectInfo? info) => info == null ? Default : From(info.Settings);
+
+    public static TextSizes From(IReadOnlyDictionary<string, string>? settings) => settings == null ? Default
+        : new(Read(settings, TagKey, Default.Tag), Read(settings, WireNumberKey, Default.WireNumber), Read(settings, PinLabelKey, Default.PinLabel));
+
+    public static double? Parse(string? v) =>
+        double.TryParse(v?.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d)
+        && double.IsFinite(d) && d >= Min && d <= Max ? d : null;
+
+    private static double Read(IReadOnlyDictionary<string, string> s, string key, double def) => s.TryGetValue(key, out var v) ? Parse(v) ?? def : def;
 }
 
 /// <summary>Texte du tableau de contacts : point de la ligne de base, à gauche ou à droite selon <paramref name="AlignRight"/>.</summary>

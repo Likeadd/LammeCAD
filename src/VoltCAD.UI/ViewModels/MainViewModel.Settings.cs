@@ -225,6 +225,24 @@ public sealed partial class MainViewModel
         Reg("view.frame.style", "Cadre des folios : bande de colonnes / colonnes et rangées", "Affichage", "F-21", null, p => SetFrameStyle(p as string), _ => Doc.Info != null);
     }
 
+    /// <summary>Hauteur (mm) d'un texte généré du projet ouvert (<see cref="VoltCAD.Domain.Drawing.TextSizes"/>) ; une étape d'annulation, valeur hors plage ignorée.</summary>
+    internal void SetProjectTextSize(string key, string value)
+    {
+        if (Doc.Info is not { } info || VoltCAD.Domain.Drawing.TextSizes.Parse(value) is not { } h) return;
+        var text = h.ToString(CultureInfo.InvariantCulture);
+        var current = VoltCAD.Domain.Drawing.TextSizes.Parse(info.Settings.TryGetValue(key, out var old) ? old : null) ?? VoltCAD.Domain.Drawing.TextSizes.Default switch
+        {
+            var d when key == VoltCAD.Domain.Drawing.TextSizes.TagKey => d.Tag,
+            var d when key == VoltCAD.Domain.Drawing.TextSizes.WireNumberKey => d.WireNumber,
+            var d => d.PinLabel,
+        };
+        if (Math.Abs(current - h) < 1e-9) return;   // valeur effective inchangée : aucune étape d'annulation, projet non modifié
+        using var tx = Doc.Begin(Text.Get("set.project.text.undo"));
+        tx.Update(info with { Settings = info.Settings.With(key, text) });
+        tx.Commit();
+        foreach (var f in Folios) f.RaiseRedraw();
+    }
+
     /// <summary>Style du cadre de tous les folios du projet (bascule sans paramètre) ; une étape d'annulation. Les colonnes et les renvois ne changent pas.</summary>
     private void SetFrameStyle(string? style)
     {

@@ -129,4 +129,11 @@
   <data name="set.project.frame.style.hint" xml:space="preserve"><value>Applied to each new project; editable afterwards with View › Sheet frame. Columns and cross-references do not change.</value></data>
   <data name="set.choice.frame.columns" xml:space="preserve"><value>Numbered column band at the top</value></data>
   <data name="set.choice.frame.grid" xml:space="preserve"><value>Columns and rows on all four sides</value></data>
+  <data name="set.project.text.tag" xml:space="preserve"><value>Tag height (mm)</value></data>
+  <data name="set.project.text.tag.hint" xml:space="preserve"><value>Open project; 3.5 mm by default. Screen, print and exports.</value></data>
+  <data name="set.project.text.wirenumber" xml:space="preserve"><value>Wire number height (mm)</value></data>
+  <data name="set.project.text.wirenumber.hint" xml:space="preserve"><value>Open project; 2.5 mm by default.</value></data>
+  <data name="set.project.text.pin" xml:space="preserve"><value>Terminal number height (mm)</value></data>
+  <data name="set.project.text.pin.hint" xml:space="preserve"><value>Open project; 2.5 mm by default.</value></data>
+  <data name="set.project.text.undo" xml:space="preserve"><value>Project text height</value></data>
 </root>
