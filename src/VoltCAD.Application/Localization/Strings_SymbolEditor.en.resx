@@ -156,6 +156,8 @@
   <data name="symed.header.invalid" xml:space="preserve"><value>Symbol refused: {0}</value></data>
   <data name="symed.toolarge" xml:space="preserve"><value>Symbol too large for a symbol file.</value></data>
   <data name="symed.store.exists" xml:space="preserve"><value>A symbol “{0}” already exists.</value></data>
+  <data name="symed.store.full" xml:space="preserve"><value>The user library is full ({0} symbols at most): delete or export symbols before adding more.</value></data>
+  <data name="symed.store.rollback" xml:space="preserve"><value>Warning: these symbols already written could not be removed, delete them by hand: {0}</value></data>
   <data name="symed.store.unknown" xml:space="preserve"><value>User symbol not found: “{0}”.</value></data>
   <data name="symed.store.io" xml:space="preserve"><value>Symbol file not accessible: {0}</value></data>
   <data name="symed.store.toobig" xml:space="preserve"><value>Symbol file too large ({0} bytes, maximum {1}).</value></data>

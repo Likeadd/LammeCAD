@@ -68,11 +68,20 @@ public static class UserSymbolCodec
                 || s.Keywords.Any(k => k == null) || s.Name == null || s.Category == null || s.FunctionLetter == null)
                 return Fail(Text.Format("symed.file.invalid", s.Key, Text.Get("symed.file.null")));
             if (!keys.Add(s.Key)) return Fail(Text.Format("symed.file.invalid", s.Key, Text.Get("symed.file.dupkey")));
-            var issues = SymbolEditorRules.Check(s).Where(i => i.IsBlocking).ToList();
+            var issues = SymbolEditorRules.Check(s, StoreContext(s)).Where(i => i.IsBlocking).ToList();
             if (issues.Count > 0) return Fail(Text.Format("symed.file.invalid", s.Key, issues[0].Message));
         }
         return Result<IReadOnlyList<SymbolDefinition>, string>.Ok(lib.Symbols.ToList());
     }
+
+    /// <summary>
+    /// Contexte de validation du magasin : une copie d'un symbole livré (attribut <c>source.key</c>) garde ses broches au pas de 2,5 mm du
+    /// validateur livré (avertissement dans l'éditeur, jamais un refus à l'enregistrement ni à la relecture ; revue P20 symed I1).
+    /// </summary>
+    internal static SymbolEditorContext StoreContext(SymbolDefinition s) =>
+        s.Attributes.TryGetValue(SymbolEditorRules.SourceKeyAttribute, out var src) && !string.IsNullOrWhiteSpace(src)
+            ? SymbolEditorContext.None with { InheritedPins = s.ConnectionPoints }
+            : SymbolEditorContext.None;
 
     private static bool AllFinite(JsonElement e)
     {
@@ -107,7 +116,7 @@ public sealed class UserSymbolStore
     private static readonly LibraryFileFormat<SymbolDefinition, SymbolDefinition> Format = new(
         Extension, UserSymbolCodec.MaxBytes, "symbole", "symed",
         UserSymbolCodec.Encode, UserSymbolCodec.Decode,
-        s => s, s => s.Key, s => s == null ? Text.Get("symed.file.format") : SymbolEditorRules.Check(s).FirstOrDefault(i => i.IsBlocking)?.Message,
+        s => s, s => s.Key, s => s == null ? Text.Get("symed.file.format") : SymbolEditorRules.Check(s, UserSymbolCodec.StoreContext(s)).FirstOrDefault(i => i.IsBlocking)?.Message,
         (_, h) => h, (h, name) => h with { Key = name });
 
     private readonly LibraryFileStore<SymbolDefinition, SymbolDefinition> _store;
@@ -127,8 +136,21 @@ public sealed class UserSymbolStore
 
     public Result<SymbolDefinition, string> Load(string key) => _store.Load(key);
 
-    /// <summary>Enregistre ; clé déjà prise sans <paramref name="overwrite"/> = refus ; clé hors <c>user.*</c> = refus.</summary>
-    public string? Save(SymbolDefinition s, bool overwrite) => _store.Save(s, overwrite);
+    /// <summary>Nombre maximal de symboles utilisateur : au-delà, le balayage les omettrait (revue P20 symed I4).</summary>
+    public const int MaxSymbols = LibraryFileStore<SymbolDefinition, SymbolDefinition>.MaxListed;
+
+    /// <summary>
+    /// Enregistre ; clé déjà prise sans <paramref name="overwrite"/> = refus ; clé hors <c>user.*</c> = refus ; nouveau symbole quand la
+    /// bibliothèque en compte déjà <see cref="MaxSymbols"/> = refus (sinon il serait invisible et sa clé réutilisable dans un second fichier).
+    /// </summary>
+    public string? Save(SymbolDefinition s, bool overwrite)
+    {
+        ArgumentNullException.ThrowIfNull(s);
+        var list = List();
+        bool exists = list.Any(e => string.Equals(e.Key, s.Key, StringComparison.OrdinalIgnoreCase));
+        if (!exists && list.Count >= MaxSymbols) return Text.Format("symed.store.full", MaxSymbols);
+        return _store.Save(s, overwrite);
+    }
 
     public string? Delete(string key) => _store.Delete(key);
 
@@ -160,13 +182,15 @@ public sealed class UserSymbolStore
         var existing = List().Select(s => s.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var s in decoded.Value!)
             if (existing.Contains(s.Key) || isShipped?.Invoke(s.Key) == true) return Fail(Text.Format("symed.store.exists", s.Key));
+        if (existing.Count + decoded.Value!.Count > MaxSymbols) return Fail(Text.Format("symed.store.full", MaxSymbols));
         var written = new List<SymbolDefinition>();
         foreach (var s in decoded.Value!)
         {
             if (Save(s, overwrite: false) is { } err)
             {
-                foreach (var w in written) Delete(w.Key);   // lot : tout ou rien
-                return Fail(err);
+                // Lot : tout ou rien. Un retrait impossible est signalé (jamais un import partiel passé sous silence).
+                var left = written.Where(w => Delete(w.Key) != null).Select(w => w.Key).ToList();
+                return Fail(left.Count == 0 ? err : err + Environment.NewLine + Text.Format("symed.store.rollback", string.Join(", ", left)));
             }
             written.Add(s);
         }

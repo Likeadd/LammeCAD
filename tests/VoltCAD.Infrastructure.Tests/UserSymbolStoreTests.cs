@@ -73,6 +73,42 @@ public sealed class UserSymbolStoreTests : IDisposable
     }
 
     [Fact]
+    public void A_copy_of_a_shipped_symbol_keeps_its_2_5_mm_pins_and_is_saved_and_listed()
+    {
+        var s = Store();
+        var copy = Lamp("user.twisted") with
+        {
+            Attributes = Lamp().Attributes.With("source.key", "iec.conn.twisted_pair"),
+            ConnectionPoints = ValueList.Of(new ConnectionPoint { Id = "1", Label = "1", Position = new Point2(0, -7.5) },
+                new ConnectionPoint { Id = "2", Label = "2", Position = new Point2(0, 7.5) }),
+        };
+        s.Save(copy, overwrite: false).Should().BeNull("revue P20 symed I1 : broches héritées au pas de 2,5 mm");
+        s.List().Select(x => x.Key).Should().Equal("user.twisted");
+    }
+
+    [Fact]
+    public void A_batch_import_whose_rollback_fails_says_which_symbols_remain()
+    {
+        var batch = _t.File("lot.json");
+        File.WriteAllBytes(batch, UserSymbolCodec.EncodeBatch(new[] { Lamp("user.a"), Lamp("user.b") }));
+        FileStream? held = null;
+        int calls = 0;
+        var s = Store(_ =>
+        {
+            if (++calls < 2) return;
+            held = new FileStream(Directory.GetFiles(_t.File("symbols"), "*.vsym").Single(), FileMode.Open, FileAccess.Read, FileShare.None);
+            throw new IOException("disque plein");
+        });
+        try
+        {
+            var r = s.Import(batch);
+            r.IsOk.Should().BeFalse();
+            r.Error.Should().Contain("disque plein").And.Contain("user.a", "le retrait du premier symbole a échoué : il est signalé");
+        }
+        finally { held?.Dispose(); }
+    }
+
+    [Fact]
     public void A_failed_replacement_leaves_the_previous_file_intact()
     {
         Store().Save(Lamp(), false).Should().BeNull();
