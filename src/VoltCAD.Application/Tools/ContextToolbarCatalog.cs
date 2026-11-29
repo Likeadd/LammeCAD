@@ -10,7 +10,7 @@ public static class ContextToolbarCatalog
 
     private static readonly Dictionary<string, string[]> ByTool = new(StringComparer.Ordinal)
     {
-        ["select"] = new[] { "edit.rotate", "edit.mirror", "edit.duplicate", "edit.delete" },
+        ["select"] = new[] { "edit.rotate", "edit.mirror", "edit.duplicate", "edit.delete", "macro.create" },
         ["insert.symbol"] = new[] { "edit.rotate", "edit.rotate.ccw", "edit.mirror", "draw.select" },
         ["draw.wire"] = new[] { "wire.break", "wire.number.auto", "wire.color.assign", "draw.select" },
         ["wire.break"] = new[] { "draw.wire", "draw.select" },

@@ -54,9 +54,11 @@ public sealed class FolioCanvas : SKElement
     /// <summary>Survol d'un glisser : nul si les données ne sont pas un symbole (le dépôt reste à la fenêtre), sinon l'effet accepté.</summary>
     internal DragDropEffects? SymbolOver(IDataObject data, System.Windows.Point position, ModifierKeys modifiers)
     {
-        if (!data.GetDataPresent(DragFormats.SymbolKey)) return null;
+        bool symbol = data.GetDataPresent(DragFormats.SymbolKey), macro = !symbol && data.GetDataPresent(DragFormats.MacroName);
+        if (!symbol && !macro) return null;
         if (_vm == null) return DragDropEffects.None;
-        if (!_vm.IsDraggingSymbol && !_vm.BeginSymbolDrag(data.GetData(DragFormats.SymbolKey) as string)) return DragDropEffects.None;
+        if (!_vm.IsDraggingSymbol && !(symbol ? _vm.BeginSymbolDrag(data.GetData(DragFormats.SymbolKey) as string) : _vm.BeginMacroDrag(data.GetData(DragFormats.MacroName) as string)))
+            return DragDropEffects.None;
         _vm.DragSymbol(_vm.Camera.ViewToWorld(position.X * _scale, position.Y * _scale), modifiers);
         return DragDropEffects.Copy;
     }

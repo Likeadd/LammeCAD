@@ -80,6 +80,7 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Insérer le symbole récent n°8 | `symbol.recent.8` | `Ctrl+8` |
 | Insérer le symbole récent n°9 | `symbol.recent.9` | `Ctrl+9` |
 | Insérer un symbole | `symbol.insert` | `S` |
+| Insérer une macro | `macro.insert` | `Ctrl+Shift+M` |
 | Ligne | `draw.line` | `L` |
 | Texte | `draw.text` | `T` |
 

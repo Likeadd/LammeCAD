@@ -18,32 +18,14 @@ using VoltCAD.UI.ViewModels;
 
 namespace VoltCAD.UI;
 
-/// <summary>Aperçu d'un bloc : tracé Skia du folio (même moteur que l'écran) dans un projet temporaire, jamais le projet courant.</summary>
+/// <summary>Aperçu d'un bloc : tracé Skia du folio (même moteur que l'écran) dans un projet temporaire, jamais le projet courant (<see cref="FragmentPreview"/>).</summary>
 public static class BlockPreview
 {
-    private const double SheetSize = 100_000;
-
     /// <summary>PNG de l'aperçu (fond = papier du thème) ; le bloc est cadré dans <paramref name="widthPx"/> × <paramref name="heightPx"/>.</summary>
     public static byte[] RenderPng(Block block, ISymbolCatalog catalog, int widthPx, int heightPx, Theme? theme = null)
     {
         ArgumentNullException.ThrowIfNull(block);
-        ArgumentNullException.ThrowIfNull(catalog);
-        var doc = ProjectDocument.CreateNew(block.Header.Name);
-        var folio = doc.Folios.First() with { Width = SheetSize, Height = SheetSize };
-        var inst = block.Fragment.Instantiate(doc.Entities, folio.Id, new Vector2(SheetSize / 2 - block.Fragment.Anchor.X, SheetSize / 2 - block.Fragment.Anchor.Y), 0, false, EntityId.New);
-        using (var tx = doc.Begin("preview"))
-        {
-            tx.Update(folio);
-            foreach (var c in inst.Components) tx.Add(c);
-            foreach (var e in inst.Items) tx.Add(e);
-            tx.Commit();
-        }
-        var box = Rect2.Empty;
-        foreach (var e in inst.Items) box = box.Union(EntityGeometry.Bounds(e, catalog));
-        var cam = new Camera();
-        cam.Fit(box.IsEmpty ? new Rect2(SheetSize / 2 - 50, SheetSize / 2 - 50, 100, 100) : box, widthPx, heightPx);
-        var options = new VoltCAD.Rendering.RenderOptions { Theme = theme ?? Theme.Light, ShowGrid = false, ShowRulers = false };
-        return new SceneRenderer(doc, new SceneIndex(doc, catalog)).RenderPng(folio.Id, widthPx, heightPx, cam, options);
+        return FragmentPreview.RenderPng(block.Fragment, catalog, widthPx, heightPx, theme, block.Header.Name);
     }
 }
 

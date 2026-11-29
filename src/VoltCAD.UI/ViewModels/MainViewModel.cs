@@ -60,6 +60,8 @@ public sealed record MainViewModelOptions
     public VoltCAD.Application.Clipboard.IClipboardPort? Clipboard { get; init; }
     /// <summary>Bibliothèque de blocs (nul : %APPDATA%\VoltCAD\blocks ; dossier temporaire dans les tests).</summary>
     public string? BlocksDirectory { get; init; }
+    /// <summary>Bibliothèque de macros (nul : %APPDATA%\VoltCAD\macros ; dossier temporaire dans les tests).</summary>
+    public string? MacrosDirectory { get; init; }
 }
 
 /// <summary>Modèle de la fenêtre principale : projet courant, onglets de folio, commandes du registre, fichiers, anomalies.</summary>
@@ -125,6 +127,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterTitleBlockCommands();
         RegisterFileCommands();
         RegisterBlockCommands();
+        RegisterMacroCommands();
         RegisterLayerCommands();
         RegisterDxfImportCommands();
         RegisterAppearanceCommands();

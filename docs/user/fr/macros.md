@@ -1,0 +1,54 @@
+# Macros (schémas types)
+
+Une macro est un morceau de schéma réutilisable, déjà câblé et repéré, que l'on pose en un clic : départ moteur, circuit de commande, voyant, alimentation… Elle emporte les symboles, fils, textes, formes, composants (avec leurs références d'articles et propriétés), les borniers et bornes liés, les câbles et leurs âmes.
+
+**Avertissement** : les macros livrées sont des schémas de principe avec des articles `DEMO-…` fictifs ; leurs valeurs sont indicatives et marquées « À VALIDER par un électricien/BE avant usage réel ».
+
+## Espace Macros
+
+- Interface épurée : bouton **Macros** du rail (sous Symboles). Le panneau montre les vignettes, un champ de recherche (nom, catégorie, description ; accents et casse ignorés) et le bouton ★ qui ne garde que les favoris.
+- Interface classique : **Insertion › Insérer une macro** (`macro.insert`, **Ctrl+Maj+M**) sans macro choisie ouvre le panneau dans une fenêtre.
+- Double-clic ou Entrée : insère la macro ; **glisser** une vignette sur le folio la pose au point de dépôt (valeurs par défaut des variables).
+- Clic droit : insérer, ajouter/retirer des favoris, modifier, renommer, supprimer, exporter. Les **macros de départ** sont en lecture seule (on peut les exporter, puis réimporter la copie pour la modifier).
+
+## Macros de départ
+
+| Macro | Contenu |
+|---|---|
+| Départ moteur direct | renvois L1/L2/L3, disjoncteur moteur, contacteur, bornier -X1, câble 4G, moteur M 3~, et commande marche/arrêt avec auto-maintien sur le même contacteur (renvois 24V/0V) |
+| Départ moteur variateur | renvois L1/L2/L3, disjoncteur moteur, variateur, bornier -X1, câble 4G, moteur M 3~ |
+| Commande marche/arrêt auto-maintien | arrêt (NF), marche (NO), contact 13-14 du contacteur, bobine |
+| Arrêt d'urgence | coup de poing NF entre 24V et un renvoi de sortie (variable `SORTIE`, défaut 24V-AU) |
+| Voyant de signalisation | voyant entre 24V et 0V, libellé en variable |
+| Alimentation 24 V | renvois L1/N, disjoncteur 2P, alimentation à découpage, renvois 24V/0V |
+
+## Insérer une macro
+
+1. Choisir la macro ; si elle a des variables (puissance, libellé, articles…), un formulaire propose leurs valeurs par défaut.
+2. Le fantôme suit le curseur, accroché à la grille : **R** / **Maj+R** pivote, **M** retourne (miroir), **Échap** annule.
+3. Un clic pose la macro en **une seule étape d'annulation** (Ctrl+Z l'enlève entièrement).
+
+Règles appliquées à la pose :
+
+- **Repères** : les équipements reçoivent les prochains repères libres selon les règles de repérage du projet (un repère « -Q? » ou « -KM? » est toujours à attribuer). La bobine, les pôles et les contacts d'un même contacteur gardent **le même** repère. Une macro créée sans renumérotation garde ses repères s'ils sont libres.
+- **Borniers** : un bornier de repère existant (ex. -X1) reçoit les bornes à la suite, numérotées après les siennes ; un repère « -X? » crée un nouveau bornier au prochain repère libre.
+- **Câbles** : un repère « -W? » ou déjà pris prend le prochain libre ; les âmes suivent les nouveaux fils.
+- **Fils** : posés sans numéro ; numérotés aussitôt si le réglage « Numéroter les fils automatiquement » est actif. Les potentiels sont recalculés.
+- **Renvois** : leur libellé est conservé, ils rejoignent donc les potentiels de même nom du projet (L1, 24V…).
+- **Articles** : les références sont conservées (ou remplacées par la valeur de la variable).
+
+## Créer une macro
+
+1. Sélectionner le morceau de schéma sur le folio (symboles, fils, textes ; les bornes et câbles liés suivent automatiquement).
+2. **Insertion › Créer une macro…** (`macro.create`), aussi dans la mini-barre de la sélection.
+3. Renseigner le nom, la catégorie, la description, le point d'insertion (coin bas-gauche, haut-gauche ou centre) et la renumérotation des repères.
+4. **Variables** : écrire `{{NOM}}` dans un texte, un repère, un attribut ou une référence d'article avant de créer la macro ; chaque jeton devient une variable dont on saisit la valeur par défaut. `macro.edit` modifie ensuite libellés et défauts.
+
+La macro est enregistrée dans `%APPDATA%\VoltCAD\macros` (fichier `.vmacro`) ; le projet n'est pas modifié. `macro.import` et `macro.export` échangent des fichiers `.vmacro` ; un fichier importé est entièrement vérifié (taille, structure, références) et refusé avec un message s'il est invalide.
+
+## Limites
+
+- Une macro tient sur un seul folio (puissance et commande sur des folios distincts : non pris en charge).
+- Les macros ne sont pas stockées dans le projet et les occurrences posées ne sont pas mises à jour quand la macro change.
+- Les automates et voies d'E/S ne sont pas emportés (leur nombre est signalé à la création).
+- La vignette est recalculée à l'affichage (aucune image n'est stockée dans le fichier).

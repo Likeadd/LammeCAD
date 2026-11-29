@@ -11,8 +11,8 @@ public class EpureCatalogTests
     public void Rail_spaces_are_unique_have_keys_and_only_known_lists()
     {
         RailCatalog.Spaces.Select(s => s.Id).Should().OnlyHaveUniqueItems();
-        RailCatalog.Spaces.Should().HaveCount(8);
-        var lists = new[] { RailLists.Folios, RailLists.Library, RailLists.Terminals, RailLists.Cables, RailLists.Plcs, RailLists.Diagnostics };
+        RailCatalog.Spaces.Should().HaveCount(9);
+        var lists = new[] { RailLists.Folios, RailLists.Library, RailLists.Terminals, RailLists.Cables, RailLists.Plcs, RailLists.Diagnostics, RailLists.Macros };
         foreach (var s in RailCatalog.Spaces)
         {
             s.LabelKey.Should().Be("chrome.space." + s.Id);

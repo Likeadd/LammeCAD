@@ -21,6 +21,7 @@ public partial class FlyoutPanel : UserControl
     private ExplorerPanel? _explorer;
     private LibraryPanel? _library;
     private DiagnosticsPanel? _diagnostics;
+    private MacroPanel? _macros;
 
     public FlyoutPanel()
     {
@@ -42,6 +43,7 @@ public partial class FlyoutPanel : UserControl
     internal ExplorerPanel? ExplorerPanelInstance => _explorer;
     internal LibraryPanel? LibraryPanelInstance => _library;
     internal DiagnosticsPanel? DiagnosticsPanelInstance => _diagnostics;
+    internal MacroPanel? MacroPanelInstance => _macros;
 
     /// <summary>Titre affiché.</summary>
     internal string TitleText => FlyoutTitle.Text;
@@ -113,6 +115,7 @@ public partial class FlyoutPanel : UserControl
         RailLists.Plcs => Explorer(ExplorerView.Plcs),
         RailLists.Library => _library ??= new LibraryPanel { DataContext = _vm, Airy = true },
         RailLists.Diagnostics => _diagnostics ??= new DiagnosticsPanel { DataContext = _vm },
+        RailLists.Macros => _macros ??= new MacroPanel { DataContext = _vm },
         _ => null,
     };
 

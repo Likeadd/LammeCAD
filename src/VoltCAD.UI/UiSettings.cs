@@ -62,6 +62,10 @@ public sealed class UiSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? DockTools { get; set; }
 
+    /// <summary>Macros favorites (noms, spec 20 § 3) ; nul = aucune. Jamais dans le projet.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? MacroFavorites { get; set; }
+
     /// <summary>Éléments flottants de l'interface épurée (nuls = valeurs par défaut : tout affiché sauf la barre d'état classique, masquée en épuré).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowDock { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowCard { get; set; }

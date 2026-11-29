@@ -8,4 +8,7 @@ public static class DragFormats
 
     /// <summary>Identifiant d'un folio de l'explorateur.</summary>
     public const string FolioId = "VoltCAD.FolioId";
+
+    /// <summary>Nom d'une macro (bibliothèque utilisateur ou macro de départ, spec 20 § 6).</summary>
+    public const string MacroName = "VoltCAD.MacroName";
 }

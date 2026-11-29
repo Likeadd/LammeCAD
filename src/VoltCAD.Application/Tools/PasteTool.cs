@@ -13,7 +13,7 @@ namespace VoltCAD.Application.Tools;
 /// </summary>
 public sealed class PasteTool : Tool
 {
-    private readonly ClipboardService _svc;
+    private readonly Func<Vector2, int, bool, PasteResult> _commit;
     private readonly ClipboardFragment _fragment;
     private readonly Action<PasteResult>? _done;
     private int _quarter;
@@ -25,7 +25,17 @@ public sealed class PasteTool : Tool
     // transactionName : nom de la transaction (nul : « Coller ») ; l'insertion d'un bloc y met « Insérer le bloc « nom » ».
     public PasteTool(ToolContext c, ClipboardService service, ClipboardFragment fragment, Action<PasteResult>? done = null, string? transactionName = null) : base(c)
     {
-        _svc = service; _fragment = fragment; _done = done; _transactionName = transactionName;
+        _fragment = fragment; _done = done; _transactionName = transactionName;
+        _commit = (offset, quarter, mirror) => service.Paste(_fragment, C.FolioId, offset, quarter, mirror, _transactionName);
+    }
+
+    /// <summary>
+    /// Pose d'un contenu validé par <paramref name="commit"/> (décalage depuis l'ancre du fragment, quarts de tour, miroir) : insertion d'une
+    /// macro (spec 20 § 4). Même fantôme, mêmes touches, une transaction par clic.
+    /// </summary>
+    public PasteTool(ToolContext c, ClipboardFragment fragment, Func<Vector2, int, bool, PasteResult> commit, Action<PasteResult>? done = null) : base(c)
+    {
+        _fragment = fragment; _commit = commit; _done = done;
     }
 
     public override string Id => "paste";
@@ -50,7 +60,7 @@ public sealed class PasteTool : Tool
     {
         if (Completed) return;
         PointerMove(p);
-        var r = _svc.Paste(_fragment, C.FolioId, Offset, _quarter, _mirror, _transactionName);
+        var r = _commit(Offset, _quarter, _mirror);
         Result = r;
         if (r.Ok) C.Selection.Set(r.Pasted);
         Completed = true;

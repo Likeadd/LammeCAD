@@ -24,4 +24,13 @@ internal static class RealSymbols
             foreach (var s in SymbolJson.ParseLibrary(File.ReadAllText(f)).Symbols) catalog.Add(s);
         return catalog;
     }
+
+    /// <summary>Toute la bibliothèque IEC du dépôt (macros de départ, spec 20).</summary>
+    public static InMemorySymbolCatalog FullIec()
+    {
+        var catalog = new InMemorySymbolCatalog();
+        foreach (var f in Directory.GetFiles(Path.Combine(Root(), "assets", "symbols", "iec"), "*.json").Order(StringComparer.Ordinal))
+            foreach (var s in SymbolJson.ParseLibrary(File.ReadAllText(f)).Symbols) catalog.Add(s);
+        return catalog;
+    }
 }

@@ -105,6 +105,13 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Bibliothèque de blocs (renommer, supprimer, importer, exporter) | `block.library` | F-13 | fait | `BlockLibraryStoreTests.C6_two_files_with_the_same_name_list_only_one_and_journal_the_other` ; `BlockLibraryStoreTests.C7_interrupted_write_keeps_the_old_file_and_leaves_no_temporary_file` ; `BlockCodecTests.C5_ten_thousand_byte_mutations_never_throw` ; `BlockCommandsUiTests.Library_renames_deletes_imports_and_exports_with_refusals_as_warnings` |
 | Enregistrer une macro | `macro.record` | F-13 | à faire | hors v1 |
 | Exécuter une macro | `macro.run` | F-13 | à faire | hors v1 |
+| Créer une macro (schéma type) | `macro.create` | F-13 | fait | sélection → `.vmacro` (fragment + borniers, bornes, câbles, âmes, articles, variables `{{NOM}}`, point d'insertion), aussi dans la mini-barre de la sélection ; `MacroServiceTests.Create_from_selection_carries_terminals_cables_articles_and_detected_variables_without_touching_the_document` ; `MacroCommandsUiTests.Create_edit_rename_export_import_and_delete_a_user_macro_while_starters_stay_read_only` |
+| Insérer une macro | `macro.insert` | F-13 | fait | Ctrl+Maj+M ; fantôme, R / Maj+R / M, 1 clic ou 1 dépôt = 1 transaction, repères libres du projet, bornier fusionné, câble renuméroté, variables ; 6 macros de départ ; `MacroServiceTests.Two_insertions_never_collide_and_terminals_continue_in_the_same_strip` ; `MacroServiceTests.Potentials_match_an_equivalent_manual_drawing` ; `MacroCommandsUiTests.Insert_with_values_poses_the_macro_in_one_click_and_one_undo_step` ; `MacroRenderTests.Folio_with_two_motor_starters_renders_both_power_and_control_circuits` |
+| Modifier une macro | `macro.edit` | F-13 | fait | catégorie, description, renumérotation, libellés et défauts des variables ; `MacroCommandsUiTests.Create_edit_rename_export_import_and_delete_a_user_macro_while_starters_stay_read_only` |
+| Renommer une macro | `macro.rename` | F-13 | fait | `MacroLibraryStoreTests.Rename_replace_delete_export_and_import` |
+| Supprimer une macro | `macro.delete` | F-13 | fait | macros de départ en lecture seule ; `MacroCommandsUiTests.Create_edit_rename_export_import_and_delete_a_user_macro_while_starters_stay_read_only` |
+| Importer des macros | `macro.import` | F-13 | fait | fichier non fiable : `MacroCodecTests.Ten_thousand_byte_mutations_never_throw` ; `MacroLibraryStoreTests.Hostile_files_are_skipped_and_logged_and_import_refuses_them` |
+| Exporter une macro | `macro.export` | F-13 | fait | écriture atomique ; `MacroLibraryStoreTests.Interrupted_write_keeps_the_old_file_byte_identical` |
 
 ## Composants
 

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.macro.create" xml:space="preserve"><value>Create macro…</value></data>
+  <data name="cmd.macro.insert" xml:space="preserve"><value>Insert macro</value></data>
+  <data name="cmd.macro.edit" xml:space="preserve"><value>Edit macro…</value></data>
+  <data name="cmd.macro.rename" xml:space="preserve"><value>Rename macro…</value></data>
+  <data name="cmd.macro.delete" xml:space="preserve"><value>Delete macro</value></data>
+  <data name="cmd.macro.import" xml:space="preserve"><value>Import macros…</value></data>
+  <data name="cmd.macro.export" xml:space="preserve"><value>Export macro…</value></data>
+  <data name="chrome.space.macros" xml:space="preserve"><value>Macros</value></data>
+  <data name="chrome.space.macros.title" xml:space="preserve"><value>Macros</value></data>
+  <data name="chrome.tile.macro.create" xml:space="preserve"><value>Create</value></data>
+  <data name="chrome.tile.macro.import" xml:space="preserve"><value>Import</value></data>
+  <data name="p20.tx.insert" xml:space="preserve"><value>Insert macro "{0}"</value></data>
+  <data name="p20.header.invalid" xml:space="preserve"><value>Macro refused: {0}</value></data>
+  <data name="p20.toolarge" xml:space="preserve"><value>Macro too large for a macro file.</value></data>
+  <data name="p20.insert.invalid" xml:space="preserve"><value>Macro insertion refused: {0}</value></data>
+  <data name="p20.insert.empty" xml:space="preserve"><value>The macro is empty.</value></data>
+  <data name="p20.insert.notag" xml:space="preserve"><value>Tag "{0}" not assigned (no function letter): tag it manually.</value></data>
+  <data name="p20.insert.done" xml:space="preserve"><value>Macro "{0}" inserted ({1} items).</value></data>
+  <data name="p20.insert.hint" xml:space="preserve"><value>Click to place "{0}" (R / Shift+R: rotate, M: mirror, Esc: cancel).</value></data>
+  <data name="p20.insert.values" xml:space="preserve"><value>Values of macro "{0}"</value></data>
+  <data name="p20.store.exists" xml:space="preserve"><value>A macro named "{0}" already exists.</value></data>
+  <data name="p20.store.unknown" xml:space="preserve"><value>Macro not found: "{0}".</value></data>
+  <data name="p20.store.io" xml:space="preserve"><value>Macro file inaccessible: {0}</value></data>
+  <data name="p20.store.toobig" xml:space="preserve"><value>Macro file too large ({0} bytes, maximum {1}).</value></data>
+  <data name="p20.store.badpath" xml:space="preserve"><value>File name refused: {0}</value></data>
+  <data name="p20.store.log.unreadable" xml:space="preserve"><value>Macro file ignored: {0} ({1})</value></data>
+  <data name="p20.store.log.duplicate" xml:space="preserve"><value>Duplicate macro file ignored: {0} (same name as {1})</value></data>
+  <data name="p20.store.log.capped" xml:space="preserve"><value>Macro library limited to {0} files: the following are ignored.</value></data>
+  <data name="p20.create.name" xml:space="preserve"><value>Name</value></data>
+  <data name="p20.create.category" xml:space="preserve"><value>Category</value></data>
+  <data name="p20.create.description" xml:space="preserve"><value>Description</value></data>
+  <data name="p20.create.anchor" xml:space="preserve"><value>Insertion point</value></data>
+  <data name="p20.create.anchor.bottomleft" xml:space="preserve"><value>Bottom-left corner</value></data>
+  <data name="p20.create.anchor.topleft" xml:space="preserve"><value>Top-left corner</value></data>
+  <data name="p20.create.anchor.center" xml:space="preserve"><value>Centre</value></data>
+  <data name="p20.create.renumber" xml:space="preserve"><value>Renumber tags on insertion</value></data>
+  <data name="p20.yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="p20.no" xml:space="preserve"><value>No</value></data>
+  <data name="p20.create.default" xml:space="preserve"><value>Default value of {0}</value></data>
+  <data name="p20.create.label" xml:space="preserve"><value>Label of {0}</value></data>
+  <data name="p20.create.replace" xml:space="preserve"><value>A macro "{0}" already exists. Replace it?</value></data>
+  <data name="p20.create.done" xml:space="preserve"><value>Macro "{0}" saved ({1} items, {2} variables).</value></data>
+  <data name="p20.create.lostlinks" xml:space="preserve"><value>{0} PLC links not saved in the macro.</value></data>
+  <data name="p20.select.none" xml:space="preserve"><value>Select a macro in the Macros space first.</value></data>
+  <data name="p20.starter.readonly" xml:space="preserve"><value>"{0}" is a starter macro (read-only).</value></data>
+  <data name="p20.edit.done" xml:space="preserve"><value>Macro "{0}" updated.</value></data>
+  <data name="p20.rename.title" xml:space="preserve"><value>Rename macro</value></data>
+  <data name="p20.rename.label" xml:space="preserve"><value>New name</value></data>
+  <data name="p20.renamed" xml:space="preserve"><value>Macro "{0}" renamed to "{1}".</value></data>
+  <data name="p20.delete.confirm" xml:space="preserve"><value>Delete macro "{0}"?</value></data>
+  <data name="p20.deleted" xml:space="preserve"><value>Macro "{0}" deleted.</value></data>
+  <data name="p20.filter" xml:space="preserve"><value>VoltCAD macros (*.vmacro)|*.vmacro</value></data>
+  <data name="p20.import.title" xml:space="preserve"><value>Import macro</value></data>
+  <data name="p20.import.refused" xml:space="preserve"><value>Import refused: {0}</value></data>
+  <data name="p20.imported" xml:space="preserve"><value>Macro "{0}" imported.</value></data>
+  <data name="p20.export.title" xml:space="preserve"><value>Export macro</value></data>
+  <data name="p20.exported" xml:space="preserve"><value>Macro "{0}" exported to {1}.</value></data>
+  <data name="p20.panel.name" xml:space="preserve"><value>Macros</value></data>
+  <data name="p20.panel.hint" xml:space="preserve"><value>Search macros…</value></data>
+  <data name="p20.panel.favorites" xml:space="preserve"><value>Favourites only</value></data>
+  <data name="p20.panel.status" xml:space="preserve"><value>{0} macros</value></data>
+  <data name="p20.panel.empty" xml:space="preserve"><value>No matching macro.</value></data>
+  <data name="p20.panel.starter" xml:space="preserve"><value>Starter macro</value></data>
+  <data name="p20.panel.variables" xml:space="preserve"><value>Variables: {0}</value></data>
+  <data name="p20.menu.insert" xml:space="preserve"><value>Insert</value></data>
+  <data name="p20.menu.favorite.add" xml:space="preserve"><value>Add to favourites</value></data>
+  <data name="p20.menu.favorite.remove" xml:space="preserve"><value>Remove from favourites</value></data>
+  <data name="p20.menu.edit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="p20.menu.rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="p20.menu.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="p20.menu.export" xml:space="preserve"><value>Export…</value></data>
+</root>

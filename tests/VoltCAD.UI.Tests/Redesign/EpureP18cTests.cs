@@ -94,7 +94,7 @@ public class EpureP18cTests
     [Fact]
     public void Floating_mini_bar_holds_only_selection_actions_and_the_snap_options_live_in_the_overlay()
     {
-        ContextToolbarCatalog.ForFloating("select").Should().Equal("edit.rotate", "edit.mirror", "edit.duplicate", "edit.delete");
+        ContextToolbarCatalog.ForFloating("select").Should().Equal("edit.rotate", "edit.mirror", "edit.duplicate", "edit.delete", "macro.create");
         ContextToolbarCatalog.ForFloating("draw.wire").Should().NotContain("view.grid.toggle").And.NotContain("view.snap.toggle");
         using var rig = new Rig();
         var vm = Vm(rig);
@@ -105,7 +105,7 @@ public class EpureP18cTests
             vm.ActiveFolio!.Selection.Set(new[] { s.Id });
             Flush();
             host.MiniBar.Floating.Should().BeTrue();
-            host.MiniBar.CommandIds.Should().Equal("edit.rotate", "edit.mirror", "edit.duplicate", "edit.delete");
+            host.MiniBar.CommandIds.Should().Equal("edit.rotate", "edit.mirror", "edit.duplicate", "edit.delete", "macro.create");
             host.MiniBar.GridSnapBox.Parent.Should().BeNull("aucune case Grille / Objets dans la mini-barre");
             var before = vm.ObjectSnapEnabled;
             host.OverlayObjects.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));

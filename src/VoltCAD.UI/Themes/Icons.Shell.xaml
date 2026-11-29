@@ -12,6 +12,10 @@
     <Geometry x:Key="Icon.rail.layout">M2,2 H14 V14 H2 Z M5,5 H11 M5,8 H11 M5,11 H11</Geometry>
     <Geometry x:Key="Icon.rail.reports">M3,2 H10 L13,5 V14 H3 Z M10,2 V5 H13 M5.5,8 H10.5 M5.5,10.5 H10.5</Geometry>
     <Geometry x:Key="Icon.rail.check">M8,2 L13,4 V8 C13,11 10.5,13 8,14 C5.5,13 3,11 3,8 V4 Z M5.8,8 L7.5,9.7 L10.5,6.3</Geometry>
+    <Geometry x:Key="Icon.rail.macros">M2,2 H7 V7 H2 Z M9,9 H14 V14 H9 Z M7,4.5 H11.5 V9 M4.5,7 V11.5 H9</Geometry>
+    <Geometry x:Key="Icon.macro.create">M2,2 H7 V7 H2 Z M7,4.5 H10 V9 M9,9 H14 V14 H9 Z M2.5,12 H6.5 M4.5,10 V14</Geometry>
+    <Geometry x:Key="Icon.macro.insert">M2,2 H7 V7 H2 Z M7,4.5 H10 V9 M9,9 H14 V14 H9 Z M2,13 H6 M4.5,11 L6.5,13 L4.5,15</Geometry>
+    <Geometry x:Key="Icon.macro.import">M2,2 H7 V7 H2 Z M7,4.5 H11.5 V8 M8,14 H14 M11,8.5 V12.5 M9,10.5 L11,12.5 L13,10.5</Geometry>
     <Geometry x:Key="Icon.folio.add">M3,2 H10 L13,5 V14 H3 Z M8,7 V12 M5.5,9.5 H10.5</Geometry>
     <Geometry x:Key="Icon.view.layers.panel">M8,2 L14,5 L8,8 L2,5 Z M2,8 L8,11 L14,8 M2,11 L8,14 L14,11</Geometry>
     <Geometry x:Key="Icon.titleblock.settings">M2,3 H14 V13 H2 Z M2,10 H14 M7,10 V13 M10,10 V13</Geometry>

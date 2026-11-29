@@ -61,11 +61,11 @@ public class EpureTests
     // ---------- ViewModel ----------
 
     [Fact]
-    public void Rail_catalog_has_the_eight_spaces_and_tiles_only_for_existing_commands()
+    public void Rail_catalog_has_the_nine_spaces_and_tiles_only_for_existing_commands()
     {
         using var rig = new Rig();
         var vm = rig.Vm(interfaceMode: "epure");
-        RailCatalog.Spaces.Select(s => s.Id).Should().Equal("project", "symbols", "terminals", "cables", "plcs", "layout", "reports", "check");
+        RailCatalog.Spaces.Select(s => s.Id).Should().Equal("project", "symbols", "macros", "terminals", "cables", "plcs", "layout", "reports", "check");
         foreach (var space in RailCatalog.Spaces)
             vm.Chrome.TilesOf(space).Should().Equal(space.TileCommands.Where(id => vm.Registry.Find(id) != null), space.Id);
         // le catalogue ne référence que des commandes réelles : aucune tuile n'est silencieusement perdue
@@ -174,7 +174,7 @@ public class EpureTests
             win.Rail.Visibility.Should().Be(Visibility.Visible);
             win.Rail.ActualWidth.Should().BeApproximately(64, 0.5);
             win.Flyout.Visibility.Should().Be(Visibility.Collapsed, "panneau volant fermé au premier lancement");
-            win.Rail.SpaceButtons.Should().HaveCount(8);
+            win.Rail.SpaceButtons.Should().HaveCount(9);
             Panels.Where(win.IsPanelShown).Should().BeEmpty("aucun panneau ancré en épuré");
             var bar = win.TopBar.EpureBar;
             foreach (var child in Descendants(bar).OfType<FrameworkElement>().Where(c => c.IsVisible && c.ActualWidth > 0 && c.Parent is Grid))
@@ -236,7 +236,7 @@ public class EpureTests
             win.Rail.SpaceButtons[0].IsChecked.Should().BeFalse();
             win.DockFrame.ActualWidth.Should().BeApproximately(before, 0.5);
 
-            Click(win.Rail.SpaceButtons[7]);
+            Click(win.Rail.SpaceButtons[8]);
             win.Flyout.DiagnosticsPanelInstance.Should().NotBeNull("l'espace Contrôle montre le centre de diagnostic");
             win.Flyout.TileButtons.Select(b => (string)b.Tag!).Should().HaveCount(2);
             var escape = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(win), 0, Key.Escape) { RoutedEvent = Keyboard.KeyDownEvent };

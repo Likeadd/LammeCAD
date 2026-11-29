@@ -138,12 +138,24 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     public bool BeginSymbolDrag(string? key)
     {
         if (key == null || _owner.Catalog.Find(key) == null || _owner.Doc.InTransaction) return false;
-        var tool = new InsertSymbolTool(Context, key);
+        BeginDrag(new InsertSymbolTool(Context, key));
+        return true;
+    }
+
+    /// <summary>Entrée d'un glisser de macro (spec 20 § 6) : outil de pose de la macro, valeurs par défaut des variables. Faux : macro introuvable ou document en cours d'écriture.</summary>
+    public bool BeginMacroDrag(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || _owner.Doc.InTransaction || _owner.CreateMacroTool(this, name) is not { } tool) return false;
+        BeginDrag(tool);
+        return true;
+    }
+
+    private void BeginDrag(Tool tool)
+    {
         if (IsDraggingSymbol) Tool.Cancel();
         else _heldTool = Tool;
         Show(tool);
         _dragTool = Tool;
-        return true;
     }
 
     public bool IsDraggingSymbol => _dragTool != null && ReferenceEquals(Tool, _dragTool);
