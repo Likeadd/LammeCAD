@@ -163,12 +163,12 @@ public static class DrawPlacement
     /// puissance par ligne ; colonnes alignées « borne, pictogramme NO/NF, borne, /folio.colonne », à droite de l'axe de la bobine
     /// (le conducteur qui part de A2 n'est jamais recouvert).
     /// </summary>
-    public static CoilXrefTable CoilXrefs(CoilEntry e, Rect2 bounds)
+    public static CoilXrefTable CoilXrefs(CoilEntry e, Rect2 bounds, CrossRefFormat format = CrossRefFormat.SlashDot)
     {
         var rows = new List<(string A, string B, ContactKind? Kind, string Loc)>();
         foreach (var k in e.Contacts)
         {
-            var loc = CrossRefText.Location(k.Location);
+            var loc = CrossRefText.Location(k.Location, format);
             var pins = k.Pins;
             if (pins.Count == 0) rows.Add(("", "", null, loc));
             else if (k.Kind == ContactKind.Power && pins.Count % 2 == 0)

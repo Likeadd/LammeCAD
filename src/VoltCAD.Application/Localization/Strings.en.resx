@@ -1944,4 +1944,5 @@ Detach them (they stay in the project as drawn sheets and are not overwritten) a
   <data name="p20b.band.cable" xml:space="preserve"><value>Cable</value></data>
   <data name="p20b.band.target" xml:space="preserve"><value>Ref.</value></data>
   <data name="p20b.log.atend" xml:space="preserve"><value>Not enough free numbers after the chosen sheet: generated sheets placed at the end of the project (no drawn sheet is renumbered).</value></data>
+  <data name="dialogs.xref" xml:space="preserve"><value>Cross-reference format</value></data>
 </root>

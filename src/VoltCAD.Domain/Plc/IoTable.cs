@@ -42,7 +42,8 @@ public sealed class IoTable
                 if (p.Symbol is { } link && Links.Resolve(link, all, catalog, out _) is { } t) targets[p.Id] = t;
         var linkedSymbols = targets.Values.Select(t => t.Symbol.Id).ToHashSet();
 
-        string Loc(SymbolInstance s) => CrossRefText.Location(FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position));
+        var xfmt = CrossRefFormats.Of(all.Values);
+        string Loc(SymbolInstance s) => CrossRefText.Location(FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position), xfmt);
 
         var rows = new List<IoRow>();
         foreach (var plc in all.Values.OfType<PlcDevice>().OrderBy(d => d.Tag, StringComparer.Ordinal).ThenBy(d => d.Id.Value))

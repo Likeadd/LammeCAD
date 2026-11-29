@@ -180,17 +180,17 @@ public static class FolioDrawingBuilder
         {
             case SymbolRole.Coil:
                 if (xr.ForSymbol(i.Id) is not { } e || e.Coil != i.Id) return;
-                var table = DrawPlacement.CoilXrefs(e, b);
+                var table = DrawPlacement.CoilXrefs(e, b, xr.Format);
                 foreach (var (a, z) in table.Lines)
                     items.Add(new DrawLine(DrawPlacement.LayerXref, DrawPlacement.MutedColor, DrawPlacement.XrefGlyphWidth, DashStyle.Solid, a, z));
                 foreach (var cell in table.Texts) items.Add(T(cell.Text, cell.Position, cell.AlignRight));
                 break;
             case SymbolRole.ContactNo or SymbolRole.ContactNc or SymbolRole.ContactCo or SymbolRole.PowerContact:
-                if (xr.ForSymbol(i.Id) is { } coil) items.Add(T(CrossRefText.Location(coil.Location), DrawPlacement.ContactXrefPosition(b), true));
+                if (xr.ForSymbol(i.Id) is { } coil) items.Add(T(CrossRefText.Location(coil.Location, xr.Format), DrawPlacement.ContactXrefPosition(b), true));
                 break;
             case SymbolRole.OffPageIn or SymbolRole.OffPageOut:
                 var ends = xr.OppositeEnds(i.Id);
-                if (ends.Count > 0) items.Add(T(CrossRefText.Ends(ends), DrawPlacement.SideXrefPosition(b)));
+                if (ends.Count > 0) items.Add(T(CrossRefText.Ends(ends, xr.Format), DrawPlacement.SideXrefPosition(b)));
                 break;
         }
     }

@@ -120,4 +120,9 @@
   <data name="set.files.articles.open" xml:space="preserve"><value>Ouvrir une base d'articles…</value></data>
   <data name="set.files.articles.starter" xml:space="preserve"><value>Charger la base d'articles de départ</value></data>
   <data name="set.files.library.path" xml:space="preserve"><value>Dossier des bibliothèques de symboles (non modifiable)</value></data>
+  <data name="set.choice.xref.slashdot" xml:space="preserve"><value>/folio.colonne (ex. /6.9)</value></data>
+  <data name="set.choice.xref.dash" xml:space="preserve"><value>folio-colonne (ex. 6-9)</value></data>
+  <data name="set.choice.xref.dot" xml:space="preserve"><value>folio.colonne (ex. 6.9)</value></data>
+  <data name="set.project.xref.format" xml:space="preserve"><value>Format des renvois par défaut</value></data>
+  <data name="set.project.xref.format.hint" xml:space="preserve"><value>Appliqué à chaque nouveau projet ; modifiable ensuite dans les réglages de repérage du projet.</value></data>
 </root>

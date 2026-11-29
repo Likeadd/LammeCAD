@@ -110,6 +110,9 @@ public sealed class CrossReferences
         }
     }
 
+    /// <summary>Format d'affichage des emplacements (réglage du projet de l'instantané).</summary>
+    public CrossRefFormat Format { get; init; }
+
     /// <summary>Triés par (repère ordinal, emplacement de la bobine, Id de bobine).</summary>
     public IReadOnlyList<CoilEntry> Coils { get; }
     /// <summary>Triés par label ordinal.</summary>
@@ -202,7 +205,7 @@ public static class CrossReferenceEngine
         }).ToList();
 
         DeviceModel.SortIssues(issues);
-        return new CrossReferences(coils, offPages, issues, otherCoils);
+        return new CrossReferences(coils, offPages, issues, otherCoils) { Format = CrossRefFormats.Of(list) };
     }
 
     /// <summary>Attribut de définition donnant le nombre de pôles d'un contact de puissance.</summary>
@@ -240,19 +243,51 @@ public static class CrossReferenceEngine
         def.ConnectionPoints.Select(p => p.Label.Trim().Length > 0 ? p.Label.Trim() : p.Id).ToValueList();
 }
 
-/// <summary>Texte d'affichage normalisé des renvois (fonctions pures).</summary>
+/// <summary>Format d'affichage d'un emplacement de renvoi (réglage du projet <see cref="CrossRefFormats.SettingKey"/>).</summary>
+public enum CrossRefFormat
+{
+    /// <summary><c>/folio.colonne</c> (ex. <c>/6.9</c>) : format d'origine, défaut des projets existants.</summary>
+    SlashDot,
+    /// <summary><c>folio-colonne</c> (ex. <c>6-9</c>).</summary>
+    Dash,
+    /// <summary><c>folio.colonne</c> sans barre (ex. <c>6.9</c>).</summary>
+    Dot,
+}
+
+/// <summary>Lecture du réglage de format des renvois dans les propriétés du projet.</summary>
+public static class CrossRefFormats
+{
+    public const string SettingKey = "xref.format";
+
+    /// <summary>Format du réglage ; clé absente, vide ou inconnue : <see cref="CrossRefFormat.SlashDot"/> (projets existants inchangés).</summary>
+    public static CrossRefFormat From(ValueMap? settings) =>
+        settings is { } m && m.TryGetValue(SettingKey, out var v) && v.Trim() is { Length: > 0 } t && char.IsAsciiLetter(t[0])
+        && Enum.TryParse<CrossRefFormat>(t, ignoreCase: true, out var f) && Enum.IsDefined(f) ? f : CrossRefFormat.SlashDot;
+
+    /// <summary>Format du <see cref="ProjectInfo"/> de plus petit Id (même sélection que le contexte de rapport).</summary>
+    public static CrossRefFormat Of(IEnumerable<Entity> entities) => From(entities.OfType<ProjectInfo>().MinBy(p => p.Id.Value)?.Settings);
+}
+
 public static class CrossRefText
 {
-    /// <summary><c>/folio.colonne</c>, ex. <c>/3.5</c>.</summary>
-    public static string Location(GridLocation l) =>
-        "/" + l.FolioNumber.ToString(CultureInfo.InvariantCulture) + "." + l.Column.ToString(CultureInfo.InvariantCulture);
+    public static string Location(GridLocation l) => Location(l, CrossRefFormat.SlashDot);
+    public static string Contact(ContactEntry c) => Contact(c, CrossRefFormat.SlashDot);
+    public static string Ends(IEnumerable<OffPageEnd> ends) => Ends(ends, CrossRefFormat.SlashDot);
+
+    /// <summary>Selon le format : <c>/3.5</c> (défaut), <c>3-5</c> ou <c>3.5</c>.</summary>
+    public static string Location(GridLocation l, CrossRefFormat format)
+    {
+        var f = l.FolioNumber.ToString(CultureInfo.InvariantCulture);
+        var c = l.Column.ToString(CultureInfo.InvariantCulture);
+        return format switch { CrossRefFormat.Dash => f + "-" + c, CrossRefFormat.Dot => f + "." + c, _ => "/" + f + "." + c };
+    }
 
     /// <summary>Broches jointes par « - », espace, emplacement : <c>13-14 /3.5</c> ; sans broche : l'emplacement seul.</summary>
-    public static string Contact(ContactEntry c) =>
-        c.Pins.Count == 0 ? Location(c.Location) : string.Join("-", c.Pins) + " " + Location(c.Location);
+    public static string Contact(ContactEntry c, CrossRefFormat format) =>
+        c.Pins.Count == 0 ? Location(c.Location, format) : string.Join("-", c.Pins) + " " + Location(c.Location, format);
 
     /// <summary>Emplacements distincts triés par (folio, colonne), joints par une espace : <c>/4.2 /5.1</c>.</summary>
-    public static string Ends(IEnumerable<OffPageEnd> ends) =>
+    public static string Ends(IEnumerable<OffPageEnd> ends, CrossRefFormat format) =>
         string.Join(" ", ends.Select(e => (e.Location.FolioNumber, e.Location.Column)).Distinct().Order()
-            .Select(k => Location(new GridLocation(default, k.FolioNumber, k.Column, 1))));
+            .Select(k => Location(new GridLocation(default, k.FolioNumber, k.Column, 1), format)));
 }

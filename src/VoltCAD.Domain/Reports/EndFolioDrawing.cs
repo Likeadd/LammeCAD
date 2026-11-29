@@ -120,10 +120,11 @@ internal static class EndFolioDrawing
         var bridges = TerminalNumbering.Bridges(terms);
         var cables = all.Values.OfType<Cable>().GroupBy(c => c.Tag.Trim(), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.OrderBy(c => c.Id.Value).First(), StringComparer.Ordinal);
 
+        var xfmt = CrossRefFormats.Of(all.Values);
         string Where(ConnectionRow r)
         {
             if (r.Target is not { } node || all.GetValueOrDefault(node.Entity) is not SymbolInstance s) return "";
-            return CrossRefText.Location(FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position));
+            return CrossRefText.Location(FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position), xfmt);
         }
 
         for (int p = 0; p < pages; p++)

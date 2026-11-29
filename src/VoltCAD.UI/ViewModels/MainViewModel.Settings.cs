@@ -4,6 +4,7 @@ using VoltCAD.Application.Documents;
 using VoltCAD.Application.Localization;
 using VoltCAD.Application.Tools;
 using VoltCAD.Domain.Cables;
+using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Projects;
 using VoltCAD.Domain.Tagging;
@@ -17,7 +18,7 @@ public static class PrefKeys
         TextHeight = "draw.text.height", ShowTags = "draw.show.tags", ShowWireNumbers = "draw.show.wirenumbers", ShowPinLabels = "draw.show.pinlabels",
         ShowCrossRefs = "draw.show.crossrefs", ShowJunctions = "draw.show.junctions", ShowUnconnected = "draw.show.unconnected",
         FolioFormat = "project.folio.format", FolioOrientation = "project.folio.orientation", TitleBlock = "project.titleblock", TagScheme = "project.tag.scheme",
-        WireScheme = "project.wire.scheme", DefaultDir = "files.defaultdir";
+        WireScheme = "project.wire.scheme", XrefFormat = "project.xref.format", DefaultDir = "files.defaultdir";
 
     /// <summary>Formats de folio proposés (ISO 216, mm, dimension longue × courte).</summary>
     public static readonly IReadOnlyDictionary<string, (double Long, double Short)> Formats = new Dictionary<string, (double, double)>
@@ -152,6 +153,8 @@ public sealed partial class MainViewModel
         if (!map.ContainsKey(TagSettings.SchemeKey)) map = map.With(TagSettings.TemplateKey, TagSettings.NewProjectTemplate);   // schéma séquentiel : « -{L}{N} » (projets neufs seulement)
         var wire = UiPrefs.PrefText(PrefKeys.WireScheme, nameof(WireNumberScheme.Sequential));
         Put(WireNumberSettings.SchemeKey, Enum.TryParse<WireNumberScheme>(wire, false, out var ws) && Enum.IsDefined(ws) ? ws.ToString() : nameof(WireNumberScheme.Sequential), nameof(WireNumberScheme.Sequential));
+        var xref = UiPrefs.PrefText(PrefKeys.XrefFormat, nameof(CrossRefFormat.SlashDot));
+        Put(CrossRefFormats.SettingKey, Enum.TryParse<CrossRefFormat>(xref, false, out var xf) && Enum.IsDefined(xf) ? xf.ToString() : nameof(CrossRefFormat.SlashDot), nameof(CrossRefFormat.SlashDot));
         if (map == info.Settings) return doc;
         doc.Load(doc.Entities.Select(e => e switch
         {

@@ -618,7 +618,7 @@ public sealed class SceneRenderer
         {
             case SymbolRole.Coil:
                 if (xr.ForSymbol(i.Id) is not { } e || e.Coil != i.Id) return;
-                var table = DrawPlacement.CoilXrefs(e, b);
+                var table = DrawPlacement.CoilXrefs(e, b, xr.Format);
                 var pen = Pen(th.Muted, DrawPlacement.XrefGlyphWidth, px);
                 foreach (var (a, z) in table.Lines) c.DrawLine((float)a.X, (float)a.Y, (float)z.X, (float)z.Y, pen);
                 foreach (var cell in table.Texts)
@@ -628,12 +628,12 @@ public sealed class SceneRenderer
                 if (xr.ForSymbol(i.Id) is { } coil)
                 {
                     var at = DrawPlacement.ContactXrefPosition(b);
-                    Txt(c, CrossRefText.Location(coil.Location), (float)at.X, (float)at.Y, SKTextAlign.Right, font, paint);
+                    Txt(c, CrossRefText.Location(coil.Location, xr.Format), (float)at.X, (float)at.Y, SKTextAlign.Right, font, paint);
                 }
                 break;
             case SymbolRole.OffPageIn or SymbolRole.OffPageOut:
                 var ends = xr.OppositeEnds(i.Id);
-                if (ends.Count > 0) c.DrawText(CrossRefText.Ends(ends), x, y, font, paint);
+                if (ends.Count > 0) c.DrawText(CrossRefText.Ends(ends, xr.Format), x, y, font, paint);
                 break;
         }
     }

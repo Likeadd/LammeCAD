@@ -51,6 +51,8 @@ internal sealed class ReportContext
     /// <summary>Folios portant du contenu généré (non listés par le rapport Folios).</summary>
     public HashSet<EntityId> GeneratedFolios { get; }
     public TagSettings Tags { get; }
+    /// <summary>Format des emplacements de renvoi du projet.</summary>
+    public CrossRefFormat XrefFormat => CrossRefFormats.From(Info?.Settings);
     public DeviceModel Devices => _devices ??= DeviceModel.Build(All.Values, Symbols);
     public CrossReferences CrossRefs => _crossRefs ??= CrossReferenceEngine.Build(All.Values, Symbols, Potentials, Devices);
     public List<(TerminalStrip Strip, List<Terminal> Terminals)> Strips => _strips ??= TerminalNumbering.Strips(All);
@@ -61,7 +63,7 @@ internal sealed class ReportContext
     public string FolioNumber(EntityId folio) =>
         Folios.TryGetValue(folio, out var f) ? f.Number.ToString(CultureInfo.InvariantCulture) : "";
 
-    public string Position(SymbolInstance s) => Folios.ContainsKey(s.FolioId) ? CrossRefText.Location(Locate(s.FolioId, s.Position)) : "";
+    public string Position(SymbolInstance s) => Folios.ContainsKey(s.FolioId) ? CrossRefText.Location(Locate(s.FolioId, s.Position), XrefFormat) : "";
 
     /// <summary>
     /// Aspects IEC 81346 (sans préfixe) : attribut <c>function</c>/<c>location</c> du composant puis du symbole, sinon segment

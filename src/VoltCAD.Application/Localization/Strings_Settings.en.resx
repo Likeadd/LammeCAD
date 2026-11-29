@@ -120,4 +120,9 @@
   <data name="set.files.articles.open" xml:space="preserve"><value>Open an article database…</value></data>
   <data name="set.files.articles.starter" xml:space="preserve"><value>Load the starter article database</value></data>
   <data name="set.files.library.path" xml:space="preserve"><value>Symbol library folder (read-only)</value></data>
+  <data name="set.choice.xref.slashdot" xml:space="preserve"><value>/sheet.column (e.g. /6.9)</value></data>
+  <data name="set.choice.xref.dash" xml:space="preserve"><value>sheet-column (e.g. 6-9)</value></data>
+  <data name="set.choice.xref.dot" xml:space="preserve"><value>sheet.column (e.g. 6.9)</value></data>
+  <data name="set.project.xref.format" xml:space="preserve"><value>Default cross-reference format</value></data>
+  <data name="set.project.xref.format.hint" xml:space="preserve"><value>Applied to each new project; editable afterwards in the project tagging settings.</value></data>
 </root>

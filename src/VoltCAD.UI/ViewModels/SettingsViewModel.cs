@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using VoltCAD.Application.Commands;
 using VoltCAD.Application.Localization;
 using VoltCAD.Domain.Cables;
+using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Tagging;
 using VoltCAD.Infrastructure.Settings;
 
@@ -393,6 +394,8 @@ public sealed class SettingsViewModel : ObservableObject
                     Choices = () => Enum.GetValues<TagScheme>().Zip(TagSettingsDraft.TagSchemeLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
             new() { Key = "project.wire.scheme", Section = Project, Kind = SettingKind.Choice, Default = nameof(WireNumberScheme.Sequential), PrefKey = PrefKeys.WireScheme,
                     Choices = () => Enum.GetValues<WireNumberScheme>().Zip(TagSettingsDraft.WireSchemeLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
+            new() { Key = "project.xref.format", Section = Project, Kind = SettingKind.Choice, Default = nameof(CrossRefFormat.SlashDot), PrefKey = PrefKeys.XrefFormat,
+                    Choices = () => Enum.GetValues<CrossRefFormat>().Zip(TagSettingsDraft.XrefFormatLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
 
             // ----- Interface -----
             new() { Key = "interface.mode", Section = Ui, Kind = SettingKind.Choice, Default = "epure", Get = () => chrome.IsEpure ? "epure" : "classic", Apply = v => m.ApplyInterface(v),

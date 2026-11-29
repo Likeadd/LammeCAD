@@ -117,6 +117,7 @@ public sealed class TagSettingsWindow : Window
     private readonly TagSettingsDraft _draft;
     private readonly ComboBox _scheme = new() { ItemsSource = TagSettingsDraft.TagSchemeLabels, Margin = new Thickness(0, 2, 0, 8) };
     private readonly ComboBox _wire = new() { ItemsSource = TagSettingsDraft.WireSchemeLabels, Margin = new Thickness(0, 2, 0, 8) };
+    private readonly ComboBox _xref = new() { ItemsSource = TagSettingsDraft.XrefFormatLabels, Margin = new Thickness(0, 2, 0, 8) };
     private readonly TextBox _pf = new(), _pl = new(), _ff = new(), _fl = new(), _tt = new(), _wt = new();
     private readonly TextBlock _tth = new() { Opacity = 0.7 }, _wth = new() { Opacity = 0.7 };
 
@@ -130,6 +131,7 @@ public sealed class TagSettingsWindow : Window
         ShowInTaskbar = false;
         _scheme.SelectedIndex = (int)draft.TagScheme;
         _wire.SelectedIndex = (int)draft.WireScheme;
+        _xref.SelectedIndex = (int)draft.XrefFormat;
         _pf.Text = draft.ProjectFunction; _pl.Text = draft.ProjectLocation;
         _tt.Text = draft.TagTemplate; _wt.Text = draft.WireTemplate;
         void Hints()
@@ -156,6 +158,7 @@ public sealed class TagSettingsWindow : Window
                 Row(Text.Get("dialogs.007"), _tt), _tth,
                 new TextBlock { Text = Text.Get("dialogs.006"), Margin = new Thickness(0, 8, 0, 0) }, _wire,
                 Row(Text.Get("dialogs.005"), _wt), _wth,
+                new TextBlock { Text = Text.Get("dialogs.xref"), Margin = new Thickness(0, 8, 0, 0) }, _xref,
                 new TextBlock { Text = Text.Get("dialogs.004"), FontWeight = FontWeights.SemiBold },
                 Row(Text.Get("dialogs.002"), _pf), Row(Text.Get("dialogs.001"), _pl),
             },
@@ -185,6 +188,7 @@ public sealed class TagSettingsWindow : Window
     {
         _draft.TagScheme = (VoltCAD.Domain.Tagging.TagScheme)Math.Max(0, _scheme.SelectedIndex);
         _draft.WireScheme = (VoltCAD.Domain.Tagging.WireNumberScheme)Math.Max(0, _wire.SelectedIndex);
+        _draft.XrefFormat = (VoltCAD.Domain.CrossRef.CrossRefFormat)Math.Max(0, _xref.SelectedIndex);
         _draft.TagTemplate = _tt.Text; _draft.WireTemplate = _wt.Text;
         _draft.ProjectFunction = _pf.Text; _draft.ProjectLocation = _pl.Text;
         _draft.FolioFunction = _ff.Text; _draft.FolioLocation = _fl.Text;

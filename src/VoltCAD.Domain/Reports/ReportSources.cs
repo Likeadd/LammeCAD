@@ -207,7 +207,7 @@ internal static class ReportSources
                 .N("length", Dec(len, 3), FieldKind.Decimal)
                 .S("potential", ctx.Potentials?.OfWire(w.Id) is { } p ? string.Join(" / ", p.Names) : "")
                 .S("cable", core == null ? "" : $"{cable?.Tag.Trim()}.{core.Index.ToString(CultureInfo.InvariantCulture)}").S("color", core?.Color);
-            r.S("position", w.Points.Count > 0 && ctx.Folios.ContainsKey(w.FolioId) ? CrossRefText.Location(ctx.Locate(w.FolioId, w.Points[0])) : "");
+            r.S("position", w.Points.Count > 0 && ctx.Folios.ContainsKey(w.FolioId) ? CrossRefText.Location(ctx.Locate(w.FolioId, w.Points[0]), ctx.XrefFormat) : "");
             if (ctx.Folios.TryGetValue(w.FolioId, out var f)) { r.N("folio", f.Number, FieldKind.Integer); r.Folio = f.Id; } else r.S("folio", "");
             r.With(w.Id);
             if (core != null) r.With(core.Id, core.CableId);
@@ -286,18 +286,18 @@ internal static class ReportSources
         {
             if (c.Contacts.Count == 0)
             {
-                list.Add(new ReportRecord().S("kind", "bobine").S("tag", c.Tag).S("from", CrossRefText.Location(c.Location)).S("to", "").S("detail", "")
+                list.Add(new ReportRecord().S("kind", "bobine").S("tag", c.Tag).S("from", CrossRefText.Location(c.Location, x.Format)).S("to", "").S("detail", "")
                     .N("folio", c.Location.FolioNumber, FieldKind.Integer).With(c.Coil, c.DeviceId));
                 continue;
             }
             foreach (var k in c.Contacts)
-                list.Add(new ReportRecord().S("kind", "contact").S("tag", c.Tag).S("from", CrossRefText.Location(c.Location))
-                    .S("to", CrossRefText.Contact(k)).S("detail", CrossReferenceEngine.Code(k.Kind))
+                list.Add(new ReportRecord().S("kind", "contact").S("tag", c.Tag).S("from", CrossRefText.Location(c.Location, x.Format))
+                    .S("to", CrossRefText.Contact(k, x.Format)).S("detail", CrossReferenceEngine.Code(k.Kind))
                     .N("folio", k.Location.FolioNumber, FieldKind.Integer).With(k.Symbol, c.Coil, c.DeviceId));
         }
         foreach (var o in x.OffPages)
         {
-            var r = new ReportRecord().S("kind", "renvoi").S("tag", o.Label).S("from", CrossRefText.Ends(o.Sources)).S("to", CrossRefText.Ends(o.Destinations)).S("detail", "");
+            var r = new ReportRecord().S("kind", "renvoi").S("tag", o.Label).S("from", CrossRefText.Ends(o.Sources, x.Format)).S("to", CrossRefText.Ends(o.Destinations, x.Format)).S("detail", "");
             var first = o.Sources.Concat(o.Destinations).First();
             r.N("folio", first.Location.FolioNumber, FieldKind.Integer);
             r.With(o.Sources.Concat(o.Destinations).Select(e => e.Symbol).ToArray());

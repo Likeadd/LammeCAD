@@ -36,6 +36,31 @@ public class CrossReferenceTests
         x.Issues.Should().ContainSingle().Which.Should().Be(new TagIssue(TagIssueKind.ContactOverCapacity, coil.Id, "CO 1/0"));
     }
 
+    [Theory]
+    [InlineData(CrossRefFormat.SlashDot, "/6.9")]
+    [InlineData(CrossRefFormat.Dash, "6-9")]
+    [InlineData(CrossRefFormat.Dot, "6.9")]
+    public void Location_follows_the_project_cross_reference_format(CrossRefFormat format, string expected)
+    {
+        var l = new GridLocation(default, 6, 9, 1);
+        CrossRefText.Location(l, format).Should().Be(expected);
+        CrossRefFormats.From(ValueMap.Empty.With(CrossRefFormats.SettingKey, format.ToString())).Should().Be(format);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("1")]
+    [InlineData("99")]
+    [InlineData("Inconnu")]
+    public void Missing_or_unknown_format_keeps_the_original_slash_dot(string? raw)
+    {
+        var settings = raw == null ? ValueMap.Empty : ValueMap.Empty.With(CrossRefFormats.SettingKey, raw);
+        CrossRefFormats.From(settings).Should().Be(CrossRefFormat.SlashDot);
+        CrossRefFormats.From(null).Should().Be(CrossRefFormat.SlashDot);
+    }
+
     [Fact]
     public void Capacity_from_coil_instance_then_definition_and_invalid_capacity_reported()
     {

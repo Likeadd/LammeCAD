@@ -63,6 +63,7 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Nouveau câble… | `cable.new` | `C` |
+| Numéroter les fils automatiquement | `wire.number.auto` | `Shift+N` |
 
 ## Insertion
 

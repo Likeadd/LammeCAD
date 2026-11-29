@@ -1944,4 +1944,5 @@ Les détacher (ils restent dans le projet comme folios dessinés, sans être éc
   <data name="p20b.band.cable" xml:space="preserve"><value>Câble</value></data>
   <data name="p20b.band.target" xml:space="preserve"><value>Renvoi</value></data>
   <data name="p20b.log.atend" xml:space="preserve"><value>Pas assez de numéros libres après le folio choisi : folios générés placés en fin de projet (aucun folio dessiné n'est renuméroté).</value></data>
+  <data name="dialogs.xref" xml:space="preserve"><value>Format des renvois</value></data>
 </root>

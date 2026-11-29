@@ -30,7 +30,7 @@ public sealed partial class MainViewModel
         Reg("tag.lock", "Verrouiller le repère", C, "F-05", null, _ => RunTagging(() => Tagging.SetLocked(SelectedSymbols(), true)), HasSymbolSelection, sep: true);
         Reg("tag.unlock", "Déverrouiller le repère", C, "F-05", null, _ => RunTagging(() => Tagging.SetLocked(SelectedSymbols(), false)), HasSymbolSelection);
         Reg("tag.settings", "Réglages de repérage…", C, "F-05", null, _ => EditTagSettings(), null, sep: true);
-        Reg("wire.number.auto", "Numéroter les fils automatiquement", W, "F-04", null,
+        Reg("wire.number.auto", "Numéroter les fils automatiquement", W, "F-04", "Shift+N",
             p => RunTagging(() => Log(Tagging.AutoNumberWires(p is true) is var n and > 0 ? Text.Format("mvm-tagging.011", n) : Text.Get("mvm-tagging.010"))));
     }
 
