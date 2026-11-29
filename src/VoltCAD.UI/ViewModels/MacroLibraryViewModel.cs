@@ -114,10 +114,11 @@ public sealed class MacroLibraryViewModel : ObservableObject
 
     private ImageSource? Thumb(MacroItem item)
     {
-        var key = string.Join("|", item.Name, item.IsStarter, item.Header.CreatedUtc.UtcTicks, item.Header.Variables.Count, _owner.Options.Theme.GetHashCode());
+        // clé = nom + version du fichier (taille, date d'écriture) + thème : un fichier remplacé hors de l'application est redessiné (M5)
+        var key = string.Join("|", item.Name, item.IsStarter ? "starter" : _owner.MacroStamp(item.Name), _owner.Options.Theme.GetHashCode());
         if (_thumbs.TryGetValue(key, out var cached)) return cached;
         ImageSource? image = null;
-        Macro? macro = item.IsStarter ? StarterMacros.Find(item.Name) : _owner.MacroStore.Load(item.Name) is { IsOk: true } r ? r.Value : null;
+        Macro? macro = item.IsStarter ? StarterMacros.Find(item.Name) : _owner.FindMacro(item.Name) is { IsOk: true } r ? r.Value : null;
         if (macro != null)
         {
             try

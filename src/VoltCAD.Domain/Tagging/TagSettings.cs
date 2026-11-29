@@ -23,6 +23,12 @@ public sealed record TagSettings
     public const string SchemeKey = "tag.scheme", TemplateKey = "tag.template", LetterPrefix = "tag.letter.",
         FunctionKey = "tag.function", LocationKey = "tag.location", FolioPrefix = "tag.folio.";
 
+    /// <summary>
+    /// Gabarit écrit dans un projet NEUF au schéma séquentiel (P20 / I1) : « -{L}{N} » (-Q1, -KM1, -X1), convention de désignation produit IEC 81346.
+    /// Un projet existant sans clé <see cref="TemplateKey"/> garde le gabarit du schéma (« {L}{N} »).
+    /// </summary>
+    public const string NewProjectTemplate = "-{L}{N}";
+
     /// <summary>Champs de gabarit : lettre, folio, colonne, rangée, compteur.</summary>
     public static readonly IReadOnlyCollection<string> Fields = new[] { "L", "F", "C", "R", "N" };
 
@@ -39,7 +45,8 @@ public sealed record TagSettings
     /// <summary>Réglages bruts (tables de lettres, aspects IEC 81346).</summary>
     public ValueMap Raw { get; init; } = ValueMap.Empty;
 
-    public string EffectiveTemplate => Template ?? Scheme switch
+    /// <remarks>Le gabarit des projets neufs (<see cref="NewProjectTemplate"/>) ne vaut que pour le schéma séquentiel : un autre schéma choisi ensuite reprend son gabarit.</remarks>
+    public string EffectiveTemplate => (Template == NewProjectTemplate && Scheme != TagScheme.Sequential ? null : Template) ?? Scheme switch
     {
         TagScheme.PerFolio => "{L}{F}{N:2}",
         TagScheme.FolioColumn => "{L}{F}{C:2}",

@@ -74,9 +74,24 @@ public sealed partial class MainViewModel
     /// <summary>Macro de ce nom : bibliothèque utilisateur d'abord (elle masque une macro de départ homonyme), puis macros de départ.</summary>
     public Result<Macro, string> FindMacro(string name)
     {
-        if (MacroStore.List().Any(h => string.Equals(h.Name, name, StringComparison.OrdinalIgnoreCase))) return MacroStore.Load(name);
+        if (MacroStore.Entries().FirstOrDefault(e => string.Equals(e.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { } entry)
+        {
+            // cache par fichier (taille + date d'écriture) : vignettes et glisser-déposer ne redécodent pas le fichier (M5, M7)
+            var key = (entry.FileName, entry.Length, entry.Ticks);
+            if (_macroCache.TryGetValue(entry.Header.Name, out var hit) && hit.Key == key) return Result<Macro, string>.Ok(hit.Macro);
+            var r = MacroStore.Load(entry);
+            if (r.IsOk) _macroCache[entry.Header.Name] = (key, r.Value!);
+            return r;
+        }
         return StarterMacros.Find(name) is { } m ? Result<Macro, string>.Ok(m) : Result<Macro, string>.Fail(Text.Format("p20.store.unknown", name));
     }
+
+    private readonly Dictionary<string, ((string File, long Length, long Ticks) Key, Macro Macro)> _macroCache = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Clé de version d'une macro de la bibliothèque (fichier, taille, date) ; « départ » pour une macro livrée.</summary>
+    internal string MacroStamp(string name) =>
+        MacroStore.Entries().FirstOrDefault(e => string.Equals(e.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { } e
+            ? string.Join("|", e.FileName, e.Length, e.Ticks) : "starter";
 
     /// <summary>Vrai si le nom désigne une macro de départ non masquée (lecture seule).</summary>
     public bool IsStarterMacro(string name) =>
@@ -155,13 +170,14 @@ public sealed partial class MainViewModel
     internal Tool? CreateMacroTool(FolioViewModel f, string name)
     {
         var r = FindMacro(name);
-        if (!r.IsOk) { Log(r.Error!); return null; }
-        return CreateMacroTool(f, r.Value!, null);
+        return r.IsOk ? CreateMacroTool(f, r.Value!, null) : null;   // échec silencieux : le survol d'un glisser le redemande à chaque entrée (M7)
     }
 
     private PasteTool CreateMacroTool(FolioViewModel f, Macro macro, IReadOnlyDictionary<string, string>? values)
     {
-        var fragment = macro.Fragment with { Anchor = macro.Header.InsertionPoint };
+        // fantôme avec les variables remplacées (M4) ; la pose réelle repasse par MacroService.Insert
+        var shown = MacroRules.ApplyVariables(macro, values) is { IsOk: true } a ? a.Value! : macro;
+        var fragment = shown.Fragment with { Anchor = macro.Header.InsertionPoint };
         var folio = f.FolioId;
         return new PasteTool(f.Context, fragment, (offset, quarter, mirror) => MacroSvc.Insert(macro, folio, offset, quarter, mirror, values, AutoNumberWires), ReportPaste);
     }

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using VoltCAD.Domain.Clipboard;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Tagging;
 
 namespace VoltCAD.Domain.Macros;
 
@@ -168,5 +169,88 @@ public static partial class MacroRules
             var candidate = prefix + n.ToString(CultureInfo.InvariantCulture);
             if (!used.Contains(candidate)) return candidate;
         }
+    }
+
+    /// <summary>
+    /// Attribut d'un câble de macro portant sa section (mm², souvent une variable <c>{{SECTION}}</c>) : à l'insertion, la valeur est convertie
+    /// (virgule ou point, &gt; 0, ≤ 1 000) et écrite dans <see cref="Cable.CrossSection"/>, puis l'attribut est retiré ; valeur invalide = refus.
+    /// </summary>
+    public const string CrossSectionAttribute = "macro.crossSection";
+
+    /// <summary>Section maximale acceptée (mm², même borne que la saisie des propriétés du câble).</summary>
+    public const double MaxCrossSection = 1000;
+
+    /// <summary>Section lue (« 2,5 », « 16 », « 1.5 ») ou nul si invalide.</summary>
+    public static double? ParseCrossSection(string? text)
+    {
+        var t = (text ?? "").Trim().Replace(',', '.');
+        return double.TryParse(t, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v) && double.IsFinite(v) && v > 0 && v <= MaxCrossSection ? v : null;
+    }
+
+    /// <summary>
+    /// Lettre et numéro d'un repère écrit dans une macro (« -X1 » → X, 1 ; « -KM? » → KM, nul ; « =A1+B-W2 » → W, 2). Nul si aucune lettre ou si la
+    /// fin n'est ni un nombre, ni « ? », ni vide.
+    /// </summary>
+    public static (string Letter, int? Number)? ParseTag(string? tag)
+    {
+        var t = (tag ?? "").Trim();
+        int dash = t.LastIndexOf('-');
+        if (dash >= 0) t = t[(dash + 1)..];
+        int i = 0;
+        while (i < t.Length && char.IsAsciiLetter(t[i])) i++;
+        if (i == 0) return null;
+        var letter = t[..i];
+        var rest = t[i..];
+        if (rest.Length == 0 || rest == "?") return (letter, null);
+        return rest.All(char.IsAsciiDigit) && rest.Length <= 6 && int.TryParse(rest, NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n > 0
+            ? (letter, n) : null;
+    }
+
+    /// <summary>
+    /// Repère d'un objet logique (bornier, câble) selon les règles du projet, même convention que les équipements : gabarit effectif, lettre traduite par
+    /// <see cref="TagSettings.MapLetter"/>, champs d'emplacement vides (un bornier n'a pas d'emplacement), préfixe « - » en IEC 81346.
+    /// </summary>
+    public static string LogicalTag(TagSettings settings, string letter, int number)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        var template = TagTemplate.Parse(settings.EffectiveTemplate, TagSettings.Fields);
+        var mapped = settings.MapLetter(letter);
+        var body = template.Render(f => f == "L" ? mapped : "", number);
+        if (!template.HasCounter) body += number == 1 ? "" : "." + number.ToString(CultureInfo.InvariantCulture);
+        return (settings.Scheme == TagScheme.Iec81346 ? "-" : "") + body;
+    }
+
+    /// <summary>Prochain repère logique libre (numéro ≥ 1 le plus petit dont le rendu est absent de <paramref name="used"/>).</summary>
+    public static string NextLogicalTag(TagSettings settings, string letter, ISet<string> used)
+    {
+        ArgumentNullException.ThrowIfNull(used);
+        for (int n = 1; ; n++)
+        {
+            var c = LogicalTag(settings, letter, n);
+            if (!used.Contains(c)) return c;
+        }
+    }
+
+    [GeneratedRegex(@"\{\{@CABLE([1-9][0-9]?)?\}\}", RegexOptions.CultureInvariant)]
+    private static partial Regex CableTokenRegex();
+
+    /// <summary>Libellé d'un câble généré depuis l'entité : repère, type, désignation et section (« -W1 H07RN-F 4G2,5 mm² »), parties vides omises.</summary>
+    public static string CableLabel(Cable c)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        var designation = Cables.CableCheck.Designation(c) + (c.CrossSection > 0 ? " mm²" : "");
+        return string.Join(" ", new[] { c.Tag.Trim(), c.Type.Trim(), designation }.Where(x => x.Length > 0));
+    }
+
+    /// <summary>Remplace <c>{{@CABLE}}</c> (1er câble) et <c>{{@CABLEn}}</c> (n-ième câble de la macro) par <see cref="CableLabel"/> ; jeton sans câble laissé tel quel.</summary>
+    public static string ApplyCableLabels(string text, IReadOnlyList<Cable> cables)
+    {
+        ArgumentNullException.ThrowIfNull(cables);
+        if (string.IsNullOrEmpty(text) || !text.Contains("{{@CABLE", StringComparison.Ordinal)) return text ?? "";
+        return CableTokenRegex().Replace(text, m =>
+        {
+            int i = m.Groups[1].Success ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : 1;
+            return i <= cables.Count ? CableLabel(cables[i - 1]) : m.Value;
+        });
     }
 }

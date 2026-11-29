@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json.Nodes;
 using FluentAssertions;
 using VoltCAD.Application.Clipboard;
 using VoltCAD.Application.Documents;
@@ -104,28 +106,29 @@ public class MacroServiceTests
         var t = new MacroEnv();
         var r = t.Svc.Insert(Direct, t.Folio, new Vector2(100, 50), 0, false);
         r.Ok.Should().BeTrue(r.Message);
-        t.ComponentTags().Should().Equal("K1", "M1", "Q1", "S1", "S2");
-        var km = t.Doc.All<Component>().Single(c => c.Tag == "K1");
+        t.ComponentTags().Should().Equal("KM1", "M1", "Q1", "S1", "S2");
+        var km = t.Doc.All<Component>().Single(c => c.Tag == "KM1");
         var members = t.Doc.All<SymbolInstance>().Where(s => s.ComponentId == km.Id).ToList();
         members.Select(s => s.SymbolKey).Should().BeEquivalentTo(new[] { "iec.contact.power3p", "iec.contact.no", "iec.coil.contactor" });
-        members.Should().OnlyContain(s => s.Tag == "K1");
+        members.Should().OnlyContain(s => s.Tag == "KM1");
+        km.FunctionCode.Should().Be("KM", "lettres de la macro conservées (M3)");
         km.ArticleRef.Should().Be("DEMO-CT-3P-09-24DC", "référence d'article conservée (défaut de variable)");
-        r.Renamed.Should().Contain(("-KM?", "K1"));
+        r.Renamed.Should().Contain(("-KM?", "KM1"));
 
         var strip = t.Doc.All<TerminalStrip>().Single();
-        strip.Tag.Should().Be("-X1");
+        strip.Tag.Should().Be("X1", "règles du projet : gabarit {L}{N}");
         var terms = t.Doc.All<Terminal>().Where(x => x.StripId == strip.Id).OrderBy(x => x.Order).ToList();
         terms.Select(x => x.Number).Should().Equal("1", "2", "3");
-        terms.Select(x => t.Doc.Get<SymbolInstance>(x.Levels[0].Symbol!.Symbol)!.Tag).Where(tag => tag.Length > 0).Should().Equal("-X1");
+        terms.Select(x => t.Doc.Get<SymbolInstance>(x.Levels[0].Symbol!.Symbol)!.Tag).Where(tag => tag.Length > 0).Should().Equal("X1");
 
         var cable = t.Doc.All<Cable>().Single();
-        cable.Tag.Should().Be("-W1");
+        cable.Tag.Should().Be("W1");
         cable.From.Should().Be(strip.Id);
         cable.To.Should().Be(t.Doc.All<Component>().Single(c => c.Tag == "M1").Id);
         var cores = t.Doc.All<CableCore>().Where(k => k.CableId == cable.Id).OrderBy(k => k.Index).ToList();
         cores.Should().HaveCount(4);
         cores.Take(3).Should().OnlyContain(k => k.Wire != null && t.Doc.Get<Wire>(k.Wire.Value) != null, "âmes reliées aux nouveaux fils");
-        t.Doc.All<TextItem>().Select(x => x.Text).Should().Contain(new[] { "Moteur", "1,5 kW", "4G2,5 mm²" });
+        t.Doc.All<TextItem>().Select(x => x.Text).Should().Contain(new[] { "Moteur", "1,5 kW", "W1 H07RN-F 4G2,5 mm²" });
     }
 
     [Fact]
@@ -136,14 +139,14 @@ public class MacroServiceTests
         var r = t.Svc.Insert(Direct, t.Folio, new Vector2(130, 40), 0, false);
         r.Ok.Should().BeTrue(r.Message);
         t.Doc.UndoHistory.Should().HaveCount(2);
-        t.ComponentTags().Should().Equal("K1", "K2", "M1", "M2", "Q1", "Q2", "S1", "S2", "S3", "S4");
+        t.ComponentTags().Should().Equal("KM1", "KM2", "M1", "M2", "Q1", "Q2", "S1", "S2", "S3", "S4");
         TagEngine.Plan(t.Doc.Entities, t.Catalog).Issues.Where(i => i.Kind == TagIssueKind.DuplicateTag).Should().BeEmpty();
         var strip = t.Doc.All<TerminalStrip>().Single();
         t.Doc.All<Terminal>().OrderBy(x => x.Order).Select(x => x.Number).Should().Equal("1", "2", "3", "4", "5", "6");
         t.Doc.All<Terminal>().Should().OnlyContain(x => x.StripId == strip.Id);
-        t.Doc.All<Cable>().Select(c => c.Tag).Order(StringComparer.Ordinal).Should().Equal("-W1", "-W2");
-        var k2 = t.Doc.All<Component>().Single(c => c.Tag == "K2");
-        t.Doc.All<SymbolInstance>().Where(s => s.ComponentId == k2.Id).Should().HaveCount(3).And.OnlyContain(s => s.Tag == "K2");
+        t.Doc.All<Cable>().Select(c => c.Tag).Order(StringComparer.Ordinal).Should().Equal("W1", "W2");
+        var k2 = t.Doc.All<Component>().Single(c => c.Tag == "KM2");
+        t.Doc.All<SymbolInstance>().Where(s => s.ComponentId == k2.Id).Should().HaveCount(3).And.OnlyContain(s => s.Tag == "KM2");
     }
 
     [Fact]
@@ -187,7 +190,7 @@ public class MacroServiceTests
         var values = new Dictionary<string, string> { ["PUISSANCE"] = "7,5", ["DEPART"] = "Pompe P1", ["ART_KM"] = "DEMO-CT-3P-18-24DC" };
         t.Svc.Insert(Direct, t.Folio, new Vector2(60, 40), 0, false, values).Ok.Should().BeTrue();
         t.Doc.All<TextItem>().Select(x => x.Text).Should().Contain(new[] { "Pompe P1", "7,5 kW" });
-        t.Doc.All<Component>().Single(c => c.Tag == "K1").ArticleRef.Should().Be("DEMO-CT-3P-18-24DC");
+        t.Doc.All<Component>().Single(c => c.Tag == "KM1").ArticleRef.Should().Be("DEMO-CT-3P-18-24DC");
         t.Doc.All<Component>().Single(c => c.Tag == "M1").Attributes["power"].Should().Be("7,5 kW");
     }
 
@@ -234,9 +237,9 @@ public class MacroServiceTests
         m.Header.Name.Should().Be("Mon départ");
         m.Header.RenumberTags.Should().BeFalse();
         m.Header.Variables.Select(v => v.Name).Should().Equal("REPERE");
-        m.Logic.Strips.Should().ContainSingle(s => s.Tag == "-X1");
+        m.Logic.Strips.Should().ContainSingle(s => s.Tag == "X1");
         m.Logic.Terminals.Should().HaveCount(3);
-        m.Logic.Cables.Should().ContainSingle(c => c.Tag == "-W1");
+        m.Logic.Cables.Should().ContainSingle(c => c.Tag == "W1");
         m.Logic.Cores.Should().HaveCount(4);
         m.Fragment.Components.Should().Contain(c => c.ArticleRef == "DEMO-DM-4A");
         m.Header.InsertionPoint.X.Should().Be(Math.Round(m.Header.InsertionPoint.X / 5) * 5, "accroché à la grille");
@@ -249,16 +252,16 @@ public class MacroServiceTests
     public void Free_manual_tags_are_kept_when_renumbering_is_off_and_conflicts_get_the_next_free_tag()
     {
         var t = new MacroEnv();
-        t.Svc.Insert(Direct, t.Folio, new Vector2(60, 40), 0, false).Ok.Should().BeTrue();   // Q1, K1, M1, S1, S2
+        t.Svc.Insert(Direct, t.Folio, new Vector2(60, 40), 0, false).Ok.Should().BeTrue();   // Q1, KM1, M1, S1, S2
         var selection = t.Doc.All<FolioEntity>().Select(e => e.Id).ToList();
         var copy = t.Svc.Create(t.Folio, selection, new MacroDraft("copie", RenumberTags: false)).Value!;
         var fresh = new MacroEnv();
         fresh.Svc.Insert(copy, fresh.Folio, new Vector2(60, 40), 0, false).Ok.Should().BeTrue();
-        fresh.ComponentTags().Should().Equal(new[] { "K1", "M1", "Q1", "S1", "S2" }, "repères libres conservés");
+        fresh.ComponentTags().Should().Equal(new[] { "KM1", "M1", "Q1", "S1", "S2" }, "repères libres conservés");
         fresh.Svc.Insert(copy, fresh.Folio, new Vector2(160, 40), 0, false).Ok.Should().BeTrue();
-        fresh.ComponentTags().Should().Equal("K1", "K2", "M1", "M2", "Q1", "Q2", "S1", "S2", "S3", "S4");
+        fresh.ComponentTags().Should().Equal("KM1", "KM2", "M1", "M2", "Q1", "Q2", "S1", "S2", "S3", "S4");
         fresh.Doc.All<Terminal>().Select(x => x.Number).Order(StringComparer.Ordinal).Should().Equal("1", "2", "3", "4", "5", "6");
-        fresh.Doc.All<Cable>().Select(c => c.Tag).Order(StringComparer.Ordinal).Should().Equal(new[] { "-W1", "-W2" }, "repère de câble pris : prochain libre");
+        fresh.Doc.All<Cable>().Select(c => c.Tag).Order(StringComparer.Ordinal).Should().Equal(new[] { "W1", "W2" }, "repère de câble pris : prochain libre");
     }
 
     [Fact]
@@ -268,9 +271,88 @@ public class MacroServiceTests
         var m = Direct with { Logic = Direct.Logic with { Strips = Direct.Logic.Strips.Select(s => s with { Tag = "-X?" }).ToValueList() } };
         t.Svc.Insert(m, t.Folio, new Vector2(30, 40), 0, false).Ok.Should().BeTrue();
         t.Svc.Insert(m, t.Folio, new Vector2(130, 40), 0, false).Ok.Should().BeTrue();
-        t.Doc.All<TerminalStrip>().Select(s => s.Tag).Order(StringComparer.Ordinal).Should().Equal("-X1", "-X2");
+        t.Doc.All<TerminalStrip>().Select(s => s.Tag).Order(StringComparer.Ordinal).Should().Equal("X1", "X2");
         foreach (var s in t.Doc.All<TerminalStrip>())
             t.Doc.All<Terminal>().Where(x => x.StripId == s.Id).Select(x => x.Number).Order(StringComparer.Ordinal).Should().Equal("1", "2", "3");
-        t.Doc.All<SymbolInstance>().Where(s => s.SymbolKey == "iec.term.single" && s.Tag.Length > 0).Select(s => s.Tag).Distinct().Order(StringComparer.Ordinal).Should().Equal("-X1", "-X2");
+        t.Doc.All<SymbolInstance>().Where(s => s.SymbolKey == "iec.term.single" && s.Tag.Length > 0).Select(s => s.Tag).Distinct().Order(StringComparer.Ordinal).Should().Equal("X1", "X2");
+    }
+
+    private static void UseTemplate(MacroEnv t, string template)
+    {
+        using var tx = t.Doc.Begin("gabarit");
+        tx.Update(t.Doc.Info! with { Settings = t.Doc.Info!.Settings.With(TagSettings.TemplateKey, template) });
+        tx.Commit();
+    }
+
+    [Fact]
+    public void Strips_and_cables_follow_the_same_template_as_the_devices()
+    {
+        var t = new MacroEnv();
+        UseTemplate(t, TagSettings.NewProjectTemplate);
+        t.Svc.Insert(Direct, t.Folio, new Vector2(60, 40), 0, false).Ok.Should().BeTrue();
+        t.ComponentTags().Should().Equal("-KM1", "-M1", "-Q1", "-S1", "-S2");
+        t.Doc.All<TerminalStrip>().Single().Tag.Should().Be("-X1");
+        t.Doc.All<Cable>().Single().Tag.Should().Be("-W1");
+        t.Doc.All<TextItem>().Select(x => x.Text).Should().Contain("-W1 H07RN-F 4G2,5 mm²");
+    }
+
+    [Fact]
+    public void Section_variable_sets_the_cable_cross_section_and_its_generated_label()
+    {
+        var t = new MacroEnv();
+        t.Svc.Insert(Direct, t.Folio, new Vector2(60, 40), 0, false, new Dictionary<string, string> { ["SECTION"] = "16" }).Ok.Should().BeTrue();
+        var cable = t.Doc.All<Cable>().Single();
+        cable.CrossSection.Should().Be(16);
+        cable.Attributes.ContainsKey(MacroRules.CrossSectionAttribute).Should().BeFalse();
+        t.Doc.All<TextItem>().Select(x => x.Text).Should().Contain("W1 H07RN-F 4G16 mm²");
+        var bad = new MacroEnv();
+        var r = bad.Svc.Insert(Direct, bad.Folio, new Vector2(60, 40), 0, false, new Dictionary<string, string> { ["SECTION"] = "seize" });
+        r.Ok.Should().BeFalse();
+        bad.Doc.UndoHistory.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Terminals_never_join_a_connector_of_the_same_tag()
+    {
+        var t = new MacroEnv();
+        var connector = new TerminalStrip { Id = EntityId.New(), Tag = "X1", Kind = TerminalStripKind.Connector, Gender = ConnectorGender.Male };
+        using (var tx = t.Doc.Begin("connecteur")) { tx.Add(connector); tx.Commit(); }
+        var r = t.Svc.Insert(Direct, t.Folio, new Vector2(60, 40), 0, false);
+        r.Ok.Should().BeTrue(r.Message);
+        r.Warnings.Should().Contain(w => w.Contains("X1") && w.Contains("X2"));
+        t.Doc.All<Terminal>().Should().OnlyContain(x => x.StripId != connector.Id);
+        t.Doc.All<TerminalStrip>().Single(s => s.Id != connector.Id).Should().Match<TerminalStrip>(s => s.Tag == "X2" && s.Kind == TerminalStripKind.TerminalBlock);
+    }
+
+    [Fact]
+    public void Structural_mutations_of_the_logic_are_refused_or_insert_cleanly()
+    {
+        var json = JsonNode.Parse(MacroCodec.Encode(Direct))!;
+        var values = new JsonNode?[] { null, 7, -1, 1e300, "", "⁠x", "a\u0000b", "‮x", new string('x', 70), true,
+            new JsonArray(), new JsonObject(), "Connector", "Bogus" };
+        int accepted = 0, refused = 0;
+        foreach (var list in new[] { "strips", "terminals", "cables", "cores" })
+        {
+            var items = json["logic"]![list]!.AsArray();
+            for (int i = 0; i < Math.Min(items.Count, 2); i++)
+                foreach (var prop in items[i]!.AsObject().Select(kv => kv.Key).ToList())
+                    foreach (var v in values)
+                    {
+                        var copy = JsonNode.Parse(json.ToJsonString())!;
+                        copy["logic"]![list]![i]![prop] = v?.DeepClone();
+                        Result<Macro, string> d = default;
+                        var decode = () => { d = MacroCodec.TryDecode(Encoding.UTF8.GetBytes(copy.ToJsonString())); };
+                        decode.Should().NotThrow($"{list}[{i}].{prop}");
+                        if (!d.IsOk) { refused++; d.Error.Should().NotBeNullOrWhiteSpace(); continue; }
+                        accepted++;
+                        var t = new MacroEnv();
+                        PasteResult? r = null;
+                        var insert = () => { r = t.Svc.Insert(d.Value!, t.Folio, new Vector2(60, 40), 0, false); };
+                        insert.Should().NotThrow($"{list}[{i}].{prop} = {v?.ToJsonString()}");
+                        if (!r!.Ok) t.Doc.UndoHistory.Should().BeEmpty("refus sans ChangeSet");
+                    }
+        }
+        refused.Should().BeGreaterThan(0);
+        accepted.Should().BeGreaterThan(0);
     }
 }

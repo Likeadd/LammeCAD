@@ -50,12 +50,12 @@ public class TaggingUiTests
         int steps = vm.Doc.UndoHistory.Count;
         var coil = Place(vm, f1, RealSymbols.Coil, 50, 100);
         vm.Doc.UndoHistory.Count.Should().Be(steps + 1);
-        vm.Doc.Get<SymbolInstance>(coil.Id)!.Tag.Should().Be("K1", "repérage à l'insertion");
+        vm.Doc.Get<SymbolInstance>(coil.Id)!.Tag.Should().Be("-K1", "repérage à l'insertion (projet neuf : gabarit -{L}{N})");
         var no1 = Place(vm, f1, RealSymbols.ContactNo, 200, 100);
         var nc1 = Place(vm, f1, RealSymbols.ContactNc, 250, 100);
         var no2 = Place(vm, f2, RealSymbols.ContactNo, 100, 100);
         vm.Doc.UndoHistory.Count.Should().Be(steps + 4);
-        new[] { coil, no1, nc1, no2 }.Select(s => vm.Doc.Get<SymbolInstance>(s.Id)!.Tag).Should().Equal(new[] { "K1", "K2", "K3", "K4" }, "chaque pose repère son équipement sans toucher aux autres");
+        new[] { coil, no1, nc1, no2 }.Select(s => vm.Doc.Get<SymbolInstance>(s.Id)!.Tag).Should().Equal(new[] { "-K1", "-K2", "-K3", "-K4" }, "chaque pose repère son équipement sans toucher aux autres");
 
         // rattachement au composant KM1 (sélection par folio)
         vm.ActiveFolio = f1;
@@ -127,8 +127,8 @@ public class TaggingUiTests
         int steps = vm.Doc.UndoHistory.Count;
         vm.Registry.Execute("tag.auto", true);
         vm.Doc.UndoHistory.Count.Should().Be(steps + 1);
-        vm.Doc.Get<SymbolInstance>(a.Id)!.Tag.Should().Be("K1");
-        vm.Doc.Get<SymbolInstance>(b.Id)!.Tag.Should().Be("K2");
+        vm.Doc.Get<SymbolInstance>(a.Id)!.Tag.Should().Be("-K1");
+        vm.Doc.Get<SymbolInstance>(b.Id)!.Tag.Should().Be("-K2");
         vm.Doc.Undo();
         vm.Doc.Get<SymbolInstance>(a.Id)!.Tag.Should().Be("Z9");
         vm.Doc.Get<SymbolInstance>(b.Id)!.Tag.Should().Be("Z8");
@@ -188,7 +188,7 @@ public class TaggingUiTests
         vm.Registry.Execute("tag.clear");
         vm.Doc.Get<SymbolInstance>(a.Id)!.Tag.Should().BeEmpty();
         vm.Registry.Execute("tag.auto.selection");
-        vm.Doc.Get<SymbolInstance>(a.Id)!.Tag.Should().Be("K1");
+        vm.Doc.Get<SymbolInstance>(a.Id)!.Tag.Should().Be("-K1");
     }
 
     [Fact]
@@ -270,7 +270,7 @@ public class TaggingUiTests
         vm.Registry.Execute("tag.settings");
         vm.Doc.UndoHistory.Count.Should().Be(steps);
         ui.Messages.Should().ContainSingle(m => m.StartsWith("warn: ") && m.Contains("tag.template"));
-        vm.Doc.Info!.Settings.ContainsKey("tag.template").Should().BeFalse();
+        vm.Doc.Info!.Settings["tag.template"].Should().Be(TagSettings.NewProjectTemplate, "gabarit du projet neuf inchangé");
     }
 
     [Fact]

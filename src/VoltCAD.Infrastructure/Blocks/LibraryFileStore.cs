@@ -6,7 +6,12 @@ using VoltCAD.Domain;
 namespace VoltCAD.Infrastructure.Blocks;
 
 /// <summary>Élément d'une bibliothèque de fichiers : en-tête (faisant foi pour le nom) et nom du fichier dans le dossier de la bibliothèque.</summary>
-public sealed record LibraryEntry<THeader>(THeader Header, string FileName);
+public sealed record LibraryEntry<THeader>(THeader Header, string FileName)
+{
+    /// <summary>Taille et date d'écriture (UTC, ticks) du fichier au moment du balayage : clé de cache des contenus décodés (vignettes, macros).</summary>
+    public long Length { get; init; }
+    public long Ticks { get; init; }
+}
 
 /// <summary>
 /// Format d'une bibliothèque de fichiers (blocs <c>.vblock</c>, macros <c>.vmacro</c>) : extension, taille maximale, codec (entrée non fiable),
@@ -92,7 +97,8 @@ public sealed class LibraryFileStore<T, THeader> where T : class where THeader :
                     _log(Text.Format(Key("store.log.capped"), MaxListed));
                     break;
                 }
-                entries.Add(new LibraryEntry<THeader>(h, file));
+                var stamp = _index.GetValueOrDefault(path);
+                entries.Add(new LibraryEntry<THeader>(h, file) { Length = stamp?.Length ?? 0, Ticks = stamp?.Ticks ?? 0 });
             }
             foreach (var k in _index.Keys.Where(k => !seen.Contains(k)).ToList()) _index.Remove(k);
             return entries.OrderBy(e => _f.NameOf(e.Header), StringComparer.OrdinalIgnoreCase).ThenBy(e => _f.NameOf(e.Header), StringComparer.Ordinal).ToList();
@@ -162,6 +168,13 @@ public sealed class LibraryFileStore<T, THeader> where T : class where THeader :
     {
         var e = Find(name);
         return e == null ? Result<T, string>.Fail(Text.Format(Key("store.unknown"), name)) : ReadFile(Path.Combine(Directory, e.FileName));
+    }
+
+    /// <summary>Élément d'une entrée de <see cref="List"/> (lecture de ce seul fichier, sans nouveau balayage).</summary>
+    public Result<T, string> Load(LibraryEntry<THeader> entry)
+    {
+        ArgumentNullException.ThrowIfNull(entry);
+        return ReadFile(Path.Combine(Directory, entry.FileName));
     }
 
     private LibraryEntry<THeader>? Find(string name) => name == null ? null : List().FirstOrDefault(e => SameName(e.Header, name));
@@ -243,6 +256,9 @@ public sealed class LibraryFileStore<T, THeader> where T : class where THeader :
         byte[] bytes;
         try { bytes = _f.Encode(item); }
         catch (ArgumentException ex) { return Text.Format(Key("header.invalid"), ex.Message); }
+        if (bytes.Length > _f.MaxBytes) return Text.Get(Key("toolarge"));
+        var check = _f.Decode(bytes);   // jamais exporter un fichier que la relecture refuserait (M6)
+        if (!check.IsOk) return Text.Format(Key("header.invalid"), check.Error);
         return WriteAtomic(path!, bytes);
     }
 

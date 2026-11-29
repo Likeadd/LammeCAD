@@ -67,8 +67,21 @@ public static class DrawPlacement
         return new Point2(o.X + (dx * c) - (y * s), o.Y + (dx * s) + (y * c));
     }
 
-    /// <summary>Numéro de fil : milieu du plus long segment ; au-dessus d'un segment horizontal (centré), à droite d'un segment vertical. Nul si moins de 2 points.</summary>
-    public static (Point2 Position, bool Horizontal)? WireNumber(Wire w)
+    /// <summary>Distance minimale (mm) entre le pied d'un numéro de fil et un nœud (jonction, extrémité de fil) : en deçà, le numéro glisse le long du segment.</summary>
+    public const double WireNumberClearance = 3.0;
+
+    /// <summary>Fractions du plus long segment essayées, dans l'ordre, pour poser un numéro de fil loin des nœuds (milieu d'abord).</summary>
+    private static readonly double[] WireNumberSlots = { 0.5, 0.3, 0.7, 0.2, 0.8 };
+
+    /// <summary>Numéro de fil sans connaissance des nœuds voisins : milieu du plus long segment (<see cref="WireNumber(Wire, WireNodes?)"/>).</summary>
+    public static (Point2 Position, bool Horizontal)? WireNumber(Wire w) => WireNumber(w, null);
+
+    /// <summary>
+    /// Numéro de fil : sur le plus long segment, au milieu sauf si un nœud du folio (<paramref name="nodes"/> : extrémités des fils, donc jonctions et dérivations)
+    /// est à moins de <see cref="WireNumberClearance"/> ; il glisse alors au 3/10, 7/10, 2/10 ou 8/10 du segment (premier emplacement dégagé, sinon le plus
+    /// dégagé). Au-dessus d'un segment horizontal (centré), à droite d'un segment vertical. Nul si moins de 2 points. Placement partagé écran / papier.
+    /// </summary>
+    public static (Point2 Position, bool Horizontal)? WireNumber(Wire w, WireNodes? nodes)
     {
         var pts = w.Points;
         int best = 0;
@@ -79,9 +92,43 @@ public static class DrawPlacement
             if (l > len) { len = l; best = k; }
         }
         if (len < 0) return null;
-        double mx = (pts[best].X + pts[best + 1].X) / 2, my = (pts[best].Y + pts[best + 1].Y) / 2;
-        bool horizontal = Math.Abs(pts[best].Y - pts[best + 1].Y) <= Math.Abs(pts[best].X - pts[best + 1].X);
-        return horizontal ? (new Point2(mx, my - 0.8), true) : (new Point2(mx + 0.8, my + 0.8), false);
+        Point2 a = pts[best], z = pts[best + 1];
+        Point2 At(double t) => new(a.X + ((z.X - a.X) * t), a.Y + ((z.Y - a.Y) * t));
+        var foot = At(0.5);
+        if (nodes != null && nodes.Nearest(foot) < WireNumberClearance)
+        {
+            double bestGap = -1;
+            foreach (var t in WireNumberSlots)
+            {
+                var p = At(t);
+                double gap = nodes.Nearest(p);
+                if (gap >= WireNumberClearance) { foot = p; break; }
+                if (gap > bestGap) { bestGap = gap; foot = p; }
+            }
+        }
+        bool horizontal = Math.Abs(a.Y - z.Y) <= Math.Abs(a.X - z.X);
+        return horizontal ? (new Point2(foot.X, foot.Y - 0.8), true) : (new Point2(foot.X + 0.8, foot.Y + 0.8), false);
+    }
+
+    /// <summary>
+    /// Libellés des symboles de borne liés à une borne (P20, M1) : désignation complète (« -X1:1 ») si le symbole porte un repère, sinon le seul numéro
+    /// (« :2 ») pour ne pas répéter le repère du bornier sur chaque borne voisine. Clé = symbole lié (premier niveau qui le vise).
+    /// </summary>
+    public static Dictionary<EntityId, string> TerminalLabels(IEnumerable<Entity> entities)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        var list = entities as IReadOnlyCollection<Entity> ?? entities.ToList();
+        var strips = list.OfType<TerminalStrip>().ToDictionary(s => s.Id);
+        var symbols = list.OfType<SymbolInstance>().ToDictionary(s => s.Id);
+        var map = new Dictionary<EntityId, string>();
+        foreach (var t in list.OfType<Terminal>().OrderBy(t => t.Id.Value))
+            for (int lv = 1; lv <= t.Levels.Count; lv++)
+            {
+                if (t.Levels[lv - 1]?.Symbol is not { } link || map.ContainsKey(link.Symbol) || !symbols.TryGetValue(link.Symbol, out var sym)) continue;
+                var full = Terminals.TerminalNumbering.Designation(strips.GetValueOrDefault(t.StripId), t, lv);
+                map[link.Symbol] = sym.Tag.Trim().Length > 0 ? full : full[full.IndexOf(':')..];
+            }
+        return map;
     }
 
     /// <summary>Repère d'un symbole : à gauche de sa boîte, aligné à droite, centré verticalement sur la boîte.</summary>
@@ -192,3 +239,44 @@ public readonly record struct XrefCell(string Text, Point2 Position, bool AlignR
 
 /// <summary>Tableau de contacts sous une bobine : textes alignés en colonnes et traits des pictogrammes NO/NF.</summary>
 public sealed record CoilXrefTable(IReadOnlyList<XrefCell> Texts, IReadOnlyList<(Point2 A, Point2 B)> Lines);
+
+/// <summary>Nœuds d'un folio (extrémités de tous les fils : jonctions, dérivations, raccordements) indexés par cellule pour <see cref="DrawPlacement.WireNumber(Wire, WireNodes?)"/>.</summary>
+public sealed class WireNodes
+{
+    private const double Cell = 4;
+    private readonly Dictionary<(long, long), List<Point2>> _cells = new();
+
+    public WireNodes(IEnumerable<Wire> wires)
+    {
+        ArgumentNullException.ThrowIfNull(wires);
+        foreach (var w in wires)
+        {
+            if (w.Points.Count < 2) continue;
+            Add(w.Points[0]);
+            Add(w.Points[^1]);
+        }
+    }
+
+    private static (long, long) Key(Point2 p) => ((long)Math.Floor(p.X / Cell), (long)Math.Floor(p.Y / Cell));
+
+    private void Add(Point2 p)
+    {
+        if (!(double.IsFinite(p.X) && double.IsFinite(p.Y))) return;
+        var k = Key(p);
+        if (!_cells.TryGetValue(k, out var l)) _cells[k] = l = new List<Point2>();
+        l.Add(p);
+    }
+
+    /// <summary>Distance au nœud le plus proche dans le voisinage immédiat (au-delà d'une cellule : <see cref="double.PositiveInfinity"/>).</summary>
+    public double Nearest(Point2 p)
+    {
+        if (!(double.IsFinite(p.X) && double.IsFinite(p.Y))) return double.PositiveInfinity;
+        var (cx, cy) = Key(p);
+        double best = double.PositiveInfinity;
+        for (long dx = -1; dx <= 1; dx++)
+            for (long dy = -1; dy <= 1; dy++)
+                if (_cells.TryGetValue((cx + dx, cy + dy), out var l))
+                    foreach (var q in l) best = Math.Min(best, p.DistanceTo(q));
+        return best;
+    }
+}

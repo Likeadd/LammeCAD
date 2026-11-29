@@ -75,4 +75,6 @@
   <data name="p20.menu.rename" xml:space="preserve"><value>Rename…</value></data>
   <data name="p20.menu.delete" xml:space="preserve"><value>Delete</value></data>
   <data name="p20.menu.export" xml:space="preserve"><value>Export…</value></data>
+  <data name="p20.insert.stripkind" xml:space="preserve"><value>Strip "{0}" already exists with another kind (terminal block/connector, male/female): terminals placed in the new strip "{1}".</value></data>
+  <data name="p20.insert.section" xml:space="preserve"><value>Invalid cable cross-section: "{0}" (number &gt; 0 and ≤ 1000 mm²).</value></data>
 </root>

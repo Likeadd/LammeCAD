@@ -75,4 +75,6 @@
   <data name="p20.menu.rename" xml:space="preserve"><value>Renommer…</value></data>
   <data name="p20.menu.delete" xml:space="preserve"><value>Supprimer</value></data>
   <data name="p20.menu.export" xml:space="preserve"><value>Exporter…</value></data>
+  <data name="p20.insert.stripkind" xml:space="preserve"><value>Le bornier « {0} » existe déjà avec un autre genre (bornier/connecteur, mâle/femelle) : bornes placées dans le nouveau bornier « {1} ».</value></data>
+  <data name="p20.insert.section" xml:space="preserve"><value>Section de câble invalide : « {0} » (nombre &gt; 0 et ≤ 1000 mm²).</value></data>
 </root>

@@ -559,7 +559,37 @@ public sealed class SceneRenderer
 
     /// <summary>Repère complet affiché : celui du composant s'il y a un composant, sinon celui du symbole.</summary>
     private string DisplayTag(SymbolInstance i) =>
-        i.ComponentId is { } cid && _doc.Get<Component>(cid) is { } comp && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim() : i.Tag;
+        i.ComponentId is { } cid && _doc.Get<Component>(cid) is { } comp && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim()
+        : TerminalLabels().TryGetValue(i.Id, out var term) ? term : i.Tag;
+
+    private Dictionary<EntityId, string>? _terminalLabels;
+    private int _terminalLabelsRevision = -1;
+
+    /// <summary>Libellés des symboles de borne liés (même calcul que le papier), recalculés à chaque révision du document.</summary>
+    private Dictionary<EntityId, string> TerminalLabels()
+    {
+        if (_terminalLabels == null || _terminalLabelsRevision != _doc.Revision)
+        {
+            _terminalLabels = DrawPlacement.TerminalLabels(_doc.Entities);
+            _terminalLabelsRevision = _doc.Revision;
+        }
+        return _terminalLabels;
+    }
+
+    private WireNodes? _wireNodes;
+    private int _wireNodesRevision = -1;
+    private EntityId _wireNodesFolio;
+
+    /// <summary>Nœuds du folio pour le placement des numéros de fil (même calcul que le papier), recalculés à chaque révision.</summary>
+    private WireNodes NodesOf(EntityId folioId)
+    {
+        if (_wireNodes == null || _wireNodesRevision != _doc.Revision || _wireNodesFolio != folioId)
+        {
+            _wireNodes = new WireNodes(_doc.EntitiesOf(folioId).OfType<Wire>());
+            _wireNodesRevision = _doc.Revision; _wireNodesFolio = folioId;
+        }
+        return _wireNodes;
+    }
 
 
     /// <summary>
@@ -604,7 +634,7 @@ public sealed class SceneRenderer
         var paint = Brush(th.Wire);
         foreach (var w in _numbered)
         {
-            if (DrawPlacement.WireNumber(w) is not { } n) continue;          // placement partagé avec le dessin papier
+            if (DrawPlacement.WireNumber(w, NodesOf(w.FolioId)) is not { } n) continue;          // placement partagé avec le dessin papier
             if (n.Horizontal) Txt(c, w.Number!.Trim(), (float)n.Position.X, (float)n.Position.Y, SKTextAlign.Center, font, paint);
             else c.DrawText(w.Number!.Trim(), (float)n.Position.X, (float)n.Position.Y, font, paint);
         }

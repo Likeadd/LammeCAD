@@ -112,7 +112,7 @@ public sealed class MacroLibraryStoreTests : IDisposable
         ProjectStore.Save(doc, path);
         var back = ProjectStore.Open(path);
         back.Entities.OrderBy(e => e.Id.Value).Should().Equal(doc.Entities.OrderBy(e => e.Id.Value));
-        back.All<Component>().Select(c => c.Tag).Order(StringComparer.Ordinal).Should().Equal("K1", "K2", "M1", "M2", "Q1", "Q2", "S1", "S2", "S3", "S4");
+        back.All<Component>().Select(c => c.Tag).Order(StringComparer.Ordinal).Should().Equal("KM1", "KM2", "M1", "M2", "Q1", "Q2", "S1", "S2", "S3", "S4");
         back.All<Terminal>().Select(t => t.Number).Order(StringComparer.Ordinal).Should().Equal("1", "2", "3", "4", "5", "6");
         var engine = new PotentialEngine(catalog);
         engine.Compute(back.All<FolioEntity>()).Potentials.Should().HaveCount(engine.Compute(doc.All<FolioEntity>()).Potentials.Count);

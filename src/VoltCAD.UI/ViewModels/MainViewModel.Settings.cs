@@ -149,6 +149,7 @@ public sealed partial class MainViewModel
         Put(VoltCAD.Domain.Drawing.TitleBlocks.SettingTemplate, titleBlock is "extended" ? "extended" : "standard", "standard");
         var tag = UiPrefs.PrefText(PrefKeys.TagScheme, nameof(TagScheme.Sequential));
         Put(TagSettings.SchemeKey, Enum.TryParse<TagScheme>(tag, false, out var ts) && Enum.IsDefined(ts) ? ts.ToString() : nameof(TagScheme.Sequential), nameof(TagScheme.Sequential));
+        if (!map.ContainsKey(TagSettings.SchemeKey)) map = map.With(TagSettings.TemplateKey, TagSettings.NewProjectTemplate);   // schéma séquentiel : « -{L}{N} » (projets neufs seulement)
         var wire = UiPrefs.PrefText(PrefKeys.WireScheme, nameof(WireNumberScheme.Sequential));
         Put(WireNumberSettings.SchemeKey, Enum.TryParse<WireNumberScheme>(wire, false, out var ws) && Enum.IsDefined(ws) ? ws.ToString() : nameof(WireNumberScheme.Sequential), nameof(WireNumberScheme.Sequential));
         if (map == info.Settings) return doc;

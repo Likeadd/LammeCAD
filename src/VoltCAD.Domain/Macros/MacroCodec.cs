@@ -226,19 +226,29 @@ public static class MacroCodec
         var strips = logic.Strips.Select(s => s.Id).ToHashSet();
         var cables = logic.Cables.Select(c => c.Id).ToHashSet();
         bool LinkOk(SymbolLink? l) => l == null || (l.Pin != null && symbols.Contains(l.Symbol));
+        // textes de la partie logique : aucun caractère de contrôle ni de format (U+2060 réservé aux repères provisoires), repères bornés (I3)
+        static bool Clean(string? v) => v == null || !v.Any(MacroRules.IsForbidden);
+        static bool CleanMap(ValueMap m) => m.All(kv => Clean(kv.Key) && Clean(kv.Value));
+        static bool TagOk(string tag) => Clean(tag) && tag.Length <= Tagging.ManualWireNumber.MaxLength;
         foreach (var s in logic.Strips)
         {
             if (s.Tag == null || s.Location == null || s.Description == null || s.FirstNumber == null) return $"bornier incomplet : {s.Id}";
             if (s.MateId is { } m && !strips.Contains(m)) return $"connecteur apparié hors macro : {s.Id}";
+            if (!Enum.IsDefined(s.Kind) || !Enum.IsDefined(s.Gender)) return $"bornier : genre inconnu : {s.Id}";
+            if (!TagOk(s.Tag) || !Clean(s.Location) || !Clean(s.Description) || !Clean(s.FirstNumber) || !CleanMap(s.Attributes))
+                return $"bornier : caractère interdit ou repère trop long : {s.Id}";
         }
         foreach (var t in logic.Terminals)
         {
             if (t.Number == null || t.Levels.Count is < 1 or > MaxLevels) return $"borne invalide : {t.Id}";
             if (!strips.Contains(t.StripId)) return $"borne d'un bornier hors macro : {t.Id}";
+            if (!Enum.IsDefined(t.Kind)) return $"borne : type inconnu : {t.Id}";
+            if (!TagOk(t.Number) || !Clean(t.ArticleRef) || !CleanMap(t.Attributes)) return $"borne : caractère interdit ou numéro trop long : {t.Id}";
             foreach (var lv in t.Levels)
             {
                 if (lv?.Name == null || lv.Bridge == null || lv.Jumper == null) return $"niveau de borne incomplet : {t.Id}";
                 if (!LinkOk(lv.Symbol)) return $"niveau de borne lié hors macro : {t.Id}";
+                if (!Clean(lv.Name) || !Clean(lv.Bridge) || !Clean(lv.Jumper) || !Clean(lv.Symbol?.Pin)) return $"niveau de borne : caractère interdit : {t.Id}";
             }
         }
         foreach (var c in logic.Cables)
@@ -247,13 +257,18 @@ public static class MacroCodec
             if (c.CoreCount is < 1 or > MaxCores || c.CrossSection < 0 || c.Length < 0) return $"câble invalide : {c.Id}";
             if (c.From is { } f && !strips.Contains(f) && !comps.Contains(f)) return $"extrémité de câble hors macro : {c.Id}";
             if (c.To is { } to && !strips.Contains(to) && !comps.Contains(to)) return $"extrémité de câble hors macro : {c.Id}";
+            if (!TagOk(c.Tag) || !Clean(c.Reference) || !Clean(c.Type) || !CleanMap(c.Attributes)) return $"câble : caractère interdit ou repère trop long : {c.Id}";
         }
+        var coreCount = logic.Cables.ToDictionary(c => c.Id, c => c.CoreCount);
+        var indices = new HashSet<(EntityId, int)>();
         foreach (var k in logic.Cores)
         {
+            if (coreCount.TryGetValue(k.CableId, out var cc) && (k.Index > cc || !indices.Add((k.CableId, k.Index)))) return $"âme d'indice invalide ou en double : {k.Id}";
             if (k.Color == null || k.Marking == null || k.CrossSection < 0 || k.Index < 1) return $"âme invalide : {k.Id}";
             if (!cables.Contains(k.CableId)) return $"âme d'un câble hors macro : {k.Id}";
             if (k.Wire is { } w && !wires.Contains(w)) return $"âme reliée à un fil hors macro : {k.Id}";
             if (!LinkOk(k.From) || !LinkOk(k.To)) return $"âme raccordée hors macro : {k.Id}";
+            if (!Clean(k.Color) || !Clean(k.Marking) || !Clean(k.From?.Pin) || !Clean(k.To?.Pin)) return $"âme : caractère interdit : {k.Id}";
         }
         return null;
     }

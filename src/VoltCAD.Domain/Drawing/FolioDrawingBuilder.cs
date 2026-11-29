@@ -22,6 +22,7 @@ public static class FolioDrawingBuilder
         ArgumentNullException.ThrowIfNull(inputs);
         var info = entities.OfType<ProjectInfo>().MinBy(p => p.Id.Value);
         var components = entities.OfType<Component>().ToDictionary(c => c.Id);
+        var terminalLabels = DrawPlacement.TerminalLabels(entities);
         var onFolio = entities.OfType<FolioEntity>().Where(e => e.FolioId == folio.Id && e is not LayoutView).OrderBy(e => e.ZOrder).ThenBy(e => e.Id.Value).ToList();
         var items = new List<DrawItem>();
         items.AddRange(DrawPlacement.Frame(folio));
@@ -41,11 +42,12 @@ public static class FolioDrawingBuilder
                     if (w.Points.Count >= 2) items.Add(new DrawPolyline(DrawPlacement.UserLayer(w.Layer), DrawPlacement.WireColor, DrawPlacement.WireWidth, DashStyle.Solid, w.Points, false, false));
                     if (!string.IsNullOrWhiteSpace(w.Number)) numbered.Add(w);
                     break;
-                case SymbolInstance i: Symbol(items, i, symbols, components, inputs); break;
+                case SymbolInstance i: Symbol(items, i, symbols, components, terminalLabels, inputs); break;
             }
         }
+        var nodes = numbered.Count == 0 ? null : new WireNodes(onFolio.OfType<Wire>());
         foreach (var w in numbered)
-            if (DrawPlacement.WireNumber(w) is { } n)
+            if (DrawPlacement.WireNumber(w, nodes) is { } n)
                 items.Add(new DrawText(DrawPlacement.LayerWireNumber, DrawPlacement.WireColor, 0, DashStyle.Solid, n.Position, DrawPlacement.OneLine(w.Number!.Trim()),
                     DrawPlacement.SmallHeight, 0, n.Horizontal ? TextAnchor.BottomCenter : TextAnchor.BottomLeft, false));
 
@@ -118,7 +120,8 @@ public static class FolioDrawingBuilder
                 items.Add(new DrawText(layer, col, 0, DashStyle.Solid, DrawPlacement.TextLinePoint(t, k), lines[k], t.Height, t.Angle, TextAnchor.BottomLeft, false));
     }
 
-    private static void Symbol(List<DrawItem> items, SymbolInstance i, ISymbolCatalog symbols, Dictionary<EntityId, Component> components, DrawingInputs inputs)
+    private static void Symbol(List<DrawItem> items, SymbolInstance i, ISymbolCatalog symbols, Dictionary<EntityId, Component> components,
+        Dictionary<EntityId, string> terminalLabels, DrawingInputs inputs)
     {
         var def = symbols.Find(i.SymbolKey);
         if (def == null) return;
@@ -162,7 +165,8 @@ public static class FolioDrawingBuilder
                     DrawPlacement.PinLabelHeight, deg, TextAnchor.BottomLeft, false));
 
         var b = EntityGeometry.SymbolBounds(i, symbols);
-        var tag = i.ComponentId is { } cid && components.TryGetValue(cid, out var comp) && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim() : i.Tag;
+        var tag = i.ComponentId is { } cid && components.TryGetValue(cid, out var comp) && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim()
+            : terminalLabels.TryGetValue(i.Id, out var term) ? term : i.Tag;
         if (DrawPlacement.OneLine(tag) is { Length: > 0 } tagText)
             items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, DrawPlacement.TagPosition(b), tagText, DrawPlacement.TagHeight, 0, TextAnchor.BottomRight, true));
         if (inputs.CrossRefs is { } xr) CrossRef(items, i, def.Role, xr, b);

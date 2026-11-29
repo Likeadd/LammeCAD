@@ -4,6 +4,7 @@
 
 - **Repérage automatique** (`tag.auto`, fait) : numérotation séquentielle, par folio, folio-colonne, IEC 81346, ANSI et JIC.
 - Réglages du repérage (`tag.settings`) : gabarits de repérage, avec indication des champs non définis. Un gabarit invalide est refusé.
+- **Nouveau projet** (schéma séquentiel) : le gabarit « -{L}{N} » est écrit dans le projet (convention de désignation produit IEC 81346 : -Q1, -KM1, -X1). Un projet existant sans gabarit enregistré garde « {L}{N} » (Q1, K1) ; le gabarit reste modifiable dans `tag.settings` et ne vaut que pour le schéma séquentiel (un autre schéma choisi ensuite reprend son propre gabarit).
 - Repérage d'une sélection (`tag.auto.selection`), effacement (`tag.clear`), verrouillage et déverrouillage (`tag.lock`, `tag.unlock`).
 - Le renommage d'un repère est propagé aux renvois.
 - **Affecter un repère** (`component.tag.assign`) : rattache les symboles sélectionnés à l'équipement d'un repère existant ou nouveau (liste modifiable) ; les composants laissés sans symbole sont supprimés dans la même étape d'annulation.

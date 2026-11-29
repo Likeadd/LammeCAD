@@ -37,6 +37,12 @@ public sealed class MacroLibraryStore
 
     public Result<Macro, string> Load(string name) => _store.Load(name);
 
+    /// <summary>Entrées (en-tête, fichier, taille, date d'écriture) triées par nom ; sert de clé de cache aux macros décodées.</summary>
+    public IReadOnlyList<LibraryEntry<MacroHeader>> Entries() => _store.List();
+
+    /// <summary>Macro d'une entrée de <see cref="Entries"/> (lecture de ce seul fichier).</summary>
+    public Result<Macro, string> Load(LibraryEntry<MacroHeader> entry) => _store.Load(entry);
+
     public string? Save(Macro macro, bool overwrite) => _store.Save(macro, overwrite);
 
     /// <summary>Réécrit la macro de ce nom (modification de l'en-tête : catégorie, description, variables, repérage).</summary>

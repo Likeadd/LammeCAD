@@ -10,6 +10,7 @@ using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Symbols;
+using VoltCAD.Domain.Tagging;
 using VoltCAD.TestSupport;
 using VoltCAD.UI;
 using VoltCAD.UI.ViewModels;
@@ -95,7 +96,9 @@ public class MacroCommandsUiTests
         f.Tool.Should().BeOfType<SelectTool>();
         vm.Doc.UndoHistory.Should().HaveCount(steps + 1);
         vm.Doc.UndoName.Should().Be(MacroService.InsertionName(StarterMacros.Find(StarterMacros.DirectStarter)!));
-        vm.Doc.All<Component>().Select(c => c.Tag).Should().Contain(new[] { "Q1", "K1", "M1" });
+        vm.Doc.All<Component>().Select(c => c.Tag).Should().Contain(new[] { "-Q1", "-KM1", "-M1" }, "projet neuf : gabarit -{L}{N}");
+        vm.Doc.All<TerminalStrip>().Single().Tag.Should().Be("-X1");
+        vm.Doc.All<Cable>().Single().Tag.Should().Be("-W1");
         vm.Doc.All<TextItem>().Select(t => t.Text).Should().Contain("Pompe");
         f.Selection.Count.Should().BeGreaterThan(0, "la sélection devient la macro posée");
         vm.Doc.Undo();
@@ -206,5 +209,18 @@ public class MacroCommandsUiTests
         vm.Macros.Items.Should().Contain(i => i.Name == StarterMacros.Supply24V);
         vm.Registry.Execute("macro.export", new MacroFileArgs(StarterMacros.Supply24V, Path.Combine(rig.Root, "alim.vmacro")));
         File.Exists(Path.Combine(rig.Root, "alim.vmacro")).Should().BeTrue("une macro de départ s'exporte");
+    }
+
+    [Fact]
+    public void New_projects_get_the_iec_template_and_opened_projects_keep_theirs()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        vm.Doc.Info!.Settings[TagSettings.TemplateKey].Should().Be(TagSettings.NewProjectTemplate);
+        var old = VoltCAD.Application.Documents.ProjectDocument.CreateNew("ancien");
+        var path = rig.Project("ancien.vcad");
+        VoltCAD.Infrastructure.Persistence.ProjectStore.Save(old, path);
+        vm.Registry.Execute("file.open", path).Should().BeTrue();
+        vm.Doc.Info!.Settings.ContainsKey(TagSettings.TemplateKey).Should().BeFalse("projet existant inchangé");
     }
 }

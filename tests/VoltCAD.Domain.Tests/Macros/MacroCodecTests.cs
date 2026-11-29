@@ -180,4 +180,61 @@ public class MacroCodecTests
         MacroRules.IsPlaceholderTag("-KM?").Should().BeTrue();
         MacroRules.IsPlaceholderTag("-KM1").Should().BeFalse();
     }
+
+    [Theory]
+    [InlineData("-X\u202E1")]
+    [InlineData("-X1\u0007")]
+    [InlineData("\u2060macro\u20600")]
+    public void Logic_text_with_control_or_format_characters_is_refused(string tag)
+    {
+        var m = Sample();
+        string Refused(Macro x) => MacroCodec.TryDecode(MacroCodec.Encode(x)).Error!;
+        Refused(m with { Logic = m.Logic with { Strips = ValueList.Of(m.Logic.Strips[0] with { Tag = tag }) } }).Should().Contain("caractère interdit");
+        Refused(m with { Logic = m.Logic with { Cables = ValueList.Of(m.Logic.Cables[0] with { Tag = tag }) } }).Should().Contain("caractère interdit");
+        Refused(m with { Logic = m.Logic with { Cables = ValueList.Of(m.Logic.Cables[0] with { Attributes = ValueMap.Empty.With("k", tag) }) } }).Should().Contain("caractère interdit");
+        Refused(m with { Logic = m.Logic with { Terminals = ValueList.Of(m.Logic.Terminals[0] with { Number = tag }) } }).Should().Contain("caractère interdit");
+        Refused(m with { Logic = m.Logic with { Cores = ValueList.Of(m.Logic.Cores[0] with { Marking = tag }, m.Logic.Cores[1]) } }).Should().Contain("caractère interdit");
+    }
+
+    [Fact]
+    public void Long_tags_out_of_range_enums_and_inconsistent_core_indices_are_refused()
+    {
+        var m = Sample();
+        string Refused(Macro x) => MacroCodec.TryDecode(MacroCodec.Encode(x)).Error!;
+        Refused(m with { Logic = m.Logic with { Strips = ValueList.Of(m.Logic.Strips[0] with { Tag = new string('X', 65) }) } }).Should().Contain("trop long");
+        Refused(m with { Logic = m.Logic with { Strips = ValueList.Of(m.Logic.Strips[0] with { Kind = (TerminalStripKind)9 }) } }).Should().Contain("genre inconnu");
+        Refused(m with { Logic = m.Logic with { Terminals = ValueList.Of(m.Logic.Terminals[0] with { Kind = (TerminalKind)42 }) } }).Should().Contain("type inconnu");
+        Refused(m with { Logic = m.Logic with { Cores = ValueList.Of(m.Logic.Cores[0], m.Logic.Cores[1] with { Index = 3 }) } }).Should().Contain("indice");
+        Refused(m with { Logic = m.Logic with { Cores = ValueList.Of(m.Logic.Cores[0], m.Logic.Cores[1] with { Index = 1 }) } }).Should().Contain("indice");
+    }
+
+    [Fact]
+    public void Logical_tags_follow_the_project_rules()
+    {
+        MacroRules.ParseTag("-X1").Should().Be(("X", (int?)1));
+        MacroRules.ParseTag("-KM?").Should().Be(("KM", (int?)null));
+        MacroRules.ParseTag("=A1+B-W12").Should().Be(("W", (int?)12));
+        MacroRules.ParseTag("?").Should().BeNull();
+        MacroRules.ParseTag("-X1a").Should().BeNull();
+        var plain = new VoltCAD.Domain.Tagging.TagSettings();
+        var dash = new VoltCAD.Domain.Tagging.TagSettings { Template = VoltCAD.Domain.Tagging.TagSettings.NewProjectTemplate };
+        var ansi = new VoltCAD.Domain.Tagging.TagSettings { Scheme = VoltCAD.Domain.Tagging.TagScheme.Ansi };
+        MacroRules.LogicalTag(plain, "X", 1).Should().Be("X1");
+        MacroRules.LogicalTag(dash, "X", 2).Should().Be("-X2");
+        MacroRules.LogicalTag(ansi, "X", 3).Should().Be("3TB");
+        MacroRules.NextLogicalTag(dash, "W", new HashSet<string> { "-W1", "-W2" }).Should().Be("-W3");
+    }
+
+    [Fact]
+    public void Cable_labels_and_cross_sections_come_from_the_cable_entity()
+    {
+        var c = new Cable { Id = EntityId.New(), Tag = "-W3", Type = "H07RN-F", CoreCount = 4, HasProtectiveCore = true, CrossSection = 16 };
+        MacroRules.CableLabel(c).Should().Be("-W3 H07RN-F 4G16 mm²");
+        MacroRules.ApplyCableLabels("Câble {{@CABLE}} / {{@CABLE2}}", new[] { c }).Should().Be("Câble -W3 H07RN-F 4G16 mm² / {{@CABLE2}}");
+        MacroRules.ParseCrossSection("2,5").Should().Be(2.5);
+        MacroRules.ParseCrossSection("16").Should().Be(16);
+        MacroRules.ParseCrossSection("0").Should().BeNull();
+        MacroRules.ParseCrossSection("1e9").Should().BeNull();
+        MacroRules.ParseCrossSection("abc").Should().BeNull();
+    }
 }

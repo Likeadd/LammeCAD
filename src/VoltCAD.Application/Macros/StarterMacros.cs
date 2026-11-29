@@ -51,7 +51,7 @@ public static class StarterMacros
         k.Sym("iec.contact.power3p", 10, 60, km);
         k.Wires3(70, 80);
         k.MotorOutput(90, 115, 130);
-        k.StartStopCircuit(50, km);
+        k.StartStopCircuit(65, km);
         return k.Build(DirectStarter, "Départs moteurs",
             "Démarrage direct : disjoncteur moteur, contacteur, bornier, câble 4G, moteur M 3~, commande marche/arrêt avec auto-maintien sur le même contacteur." + Note,
             Var("DEPART", "Libellé du départ", "Moteur"), Var("PUISSANCE", "Puissance (kW)", "1,5"), Var("SECTION", "Section du câble (mm²)", "2,5"),
@@ -83,7 +83,7 @@ public static class StarterMacros
         var k = new Sketch();
         var km = k.Comp("-KM?", "{{ART_KM}}");
         k.StartStopCircuit(0, km);
-        k.Text(20, 82, "{{FONCTION}}", 2.5);
+        k.Text(20, 92, "{{FONCTION}}", 2.5);
         return k.Build(StartStop, "Commande",
             "Arrêt (NF) puis marche (NO) en série, contact auxiliaire 13-14 du contacteur en auto-maintien, bobine A1-A2, entre les renvois 24V et 0V." + Note,
             Var("FONCTION", "Fonction commandée", "Marche moteur"), Var("ART_KM", "Article du contacteur", "DEMO-CT-3P-09-24DC"));
@@ -229,10 +229,11 @@ public static class StarterMacros
             _comps[^1] = m with { Attributes = m.Attributes.With("power", "{{PUISSANCE}} kW") };
             var motor = Sym("iec.motor.3ph", 10, yMotor, m);
             Text(25, yMotor + 2, "{{PUISSANCE}} kW", 2.5);
-            Text(25, yTerm + 18, "4G{{SECTION}} mm²", 2.5);
+            Text(25, yTerm + 18, "{{@CABLE}}", 2.5);
             var cable = new Cable
             {
                 Id = EntityId.New(), Tag = "-W?", Type = "H07RN-F", CoreCount = 4, CrossSection = 2.5, HasProtectiveCore = true, From = strip.Id, To = m.Id,
+                Attributes = ValueMap.Empty.With(MacroRules.CrossSectionAttribute, "{{SECTION}}"),
             };
             _cables.Add(cable);
             string[] colors = { "BN", "BK", "GY", "GNYE" };
@@ -245,21 +246,24 @@ public static class StarterMacros
                 });
         }
 
-        /// <summary>Circuit de commande en x = <paramref name="x"/> : 24V, arrêt NF, marche NO, auto-maintien 13-14 du contacteur en x + 15, bobine, 0V.</summary>
+        /// <summary>
+        /// Circuit de commande en x = <paramref name="x"/> : 24V, arrêt NF, marche NO, auto-maintien 13-14 du contacteur en x + 15, bobine, 0V. Les dérivations
+        /// de l'auto-maintien arrivent hors du milieu des fils (y = 35 sur 30-45, y = 70 sur 65-80) : les numéros de fil ne tombent pas sur les jonctions (I5).
+        /// </summary>
         public void StartStopCircuit(double x, Component km)
         {
             Flag("iec.term.flag_in", x, 0, "24V");
             Wire((x, 0), (x, 10));
             Sym("iec.ctrl.pb_nc", x, 20, Comp("-S?", "DEMO-BP-O-ROUGE"));
-            Wire((x, 30), (x, 40));
-            Sym("iec.ctrl.pb_no", x, 50, Comp("-S?", "DEMO-BP-F-VERT"));
-            Sym("iec.contact.no", x + 15, 50, km);
-            Wire((x, 35), (x + 15, 35), (x + 15, 40));
-            Wire((x + 15, 60), (x + 15, 65), (x, 65));
-            Wire((x, 60), (x, 70));
-            Sym("iec.coil.contactor", x, 80, km);
-            Wire((x, 90), (x, 120));
-            Flag("iec.term.flag_in", x, 120, "0V");
+            Wire((x, 30), (x, 45));
+            Sym("iec.ctrl.pb_no", x, 55, Comp("-S?", "DEMO-BP-F-VERT"));
+            Sym("iec.contact.no", x + 15, 55, km);
+            Wire((x, 35), (x + 15, 35), (x + 15, 45));
+            Wire((x + 15, 65), (x + 15, 70), (x, 70));
+            Wire((x, 65), (x, 80));
+            Sym("iec.coil.contactor", x, 90, km);
+            Wire((x, 100), (x, 125));
+            Flag("iec.term.flag_in", x, 125, "0V");
         }
 
         public Macro Build(string name, string category, string description, params MacroVariable[] vars)

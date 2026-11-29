@@ -148,6 +148,9 @@ public sealed class MacroService
         var map = inst.IdMap;
         var renamed = new List<(string Old, string New)>();
         var warnings = new List<string>();
+        TagSettings settings;
+        try { settings = TagSettings.FromSettings(_doc.Info?.Settings ?? ValueMap.Empty); }
+        catch (FormatException ex) { return PasteResult.Refused(Text.Format("p20.insert.invalid", ex.Message)); }
 
         // ----- équipements : repère provisoire unique par équipement à repérer (sinon il rejoindrait un équipement existant), verrou levé
         var target = DeviceModel.Build(current, _catalog);
@@ -162,7 +165,8 @@ public sealed class MacroService
             bool autoTag = m.Header.RenumberTags || MacroRules.IsPlaceholderTag(d.Tag) || (d.Tag.Length > 0 && !used.Add(d.Tag));
             if (!autoTag) continue;
             var temp = Placeholder + (n++).ToString(CultureInfo.InvariantCulture);
-            if (d.Component is { } c) rewrite[c.Id] = c with { Tag = temp, Attributes = c.Attributes.Without(TagEngine.LockedAttribute) };
+            if (d.Component is { } c)
+                rewrite[c.Id] = c with { Tag = temp, Attributes = c.Attributes.Without(TagEngine.LockedAttribute), FunctionCode = KeptLetters(d, settings) ?? c.FunctionCode };
             foreach (var mb in d.Members) rewrite[mb.Symbol.Id] = mb.Symbol with { Tag = temp, Attributes = mb.Symbol.Attributes.Without(TagEngine.LockedAttribute) };
             auto.Add((d.Tag, temp, d.Members.Select(x => x.Symbol.Id).ToList(), d.Component?.Id ?? d.Members[0].Symbol.Id));
         }
@@ -174,27 +178,38 @@ public sealed class MacroService
             warnings.Add(Text.Format("p20.insert.notag", t));
         }
 
-        // ----- borniers : « ? » = prochain libre ; repère existant = bornes ajoutées à ce bornier ; sinon nouveau bornier
+        // ----- borniers (même convention que les équipements, I1) : « -X? » = prochain libre ; « -X1 » = repère du projet pour X n° 1, rejoint par les bornes
+        // s'il existe avec le même genre (bornier/connecteur, mâle/femelle, I4), sinon prochain libre + avertissement ; sinon nouveau bornier
         var existingStrips = current.OfType<TerminalStrip>().ToList();
         var stripTags = existingStrips.Select(s => s.Tag.Trim()).Where(t => t.Length > 0).ToHashSet(StringComparer.Ordinal);
         var stripMap = new Dictionary<EntityId, EntityId>();
         var stripTag = new Dictionary<EntityId, string>();
         var mergedInto = new HashSet<EntityId>();   // borniers macro dont les bornes rejoignent un bornier déjà présent
-        var createdByTag = new Dictionary<string, EntityId>(StringComparer.Ordinal);
+        var createdByTag = new Dictionary<string, TerminalStrip>(StringComparer.Ordinal);
         var newStrips = new List<TerminalStrip>();
         foreach (var s in m.Logic.Strips)
         {
             var old = s.Tag.Trim();
-            var tag = old;
-            if (MacroRules.IsPlaceholderTag(tag)) tag = MacroRules.NextFreeTag(tag, stripTags);
-            if (existingStrips.FirstOrDefault(x => x.Tag.Trim() == tag && tag.Length > 0) is { } ex) { stripMap[s.Id] = ex.Id; mergedInto.Add(s.Id); }
-            else if (tag.Length > 0 && createdByTag.TryGetValue(tag, out var created)) { stripMap[s.Id] = created; mergedInto.Add(s.Id); }
+            var parsed = MacroRules.ParseTag(old);
+            string Next() => parsed is { } p ? MacroRules.NextLogicalTag(settings, p.Letter, stripTags) : MacroRules.NextFreeTag(old, stripTags);
+            var tag = parsed is { Number: { } num } q ? MacroRules.LogicalTag(settings, q.Letter, num)
+                : parsed != null || MacroRules.IsPlaceholderTag(old) ? Next() : old;
+            TerminalStrip? join = tag.Length == 0 ? null
+                : existingStrips.FirstOrDefault(x => x.Tag.Trim() == tag) ?? createdByTag.GetValueOrDefault(tag);
+            if (join != null && (join.Kind != s.Kind || join.Gender != s.Gender))
+            {
+                var alt = Next();
+                warnings.Add(Text.Format("p20.insert.stripkind", tag, alt));
+                tag = alt;
+                join = null;
+            }
+            if (join != null) { stripMap[s.Id] = join.Id; mergedInto.Add(s.Id); }
             else
             {
-                var id = EntityId.New();
-                stripMap[s.Id] = id;
-                if (tag.Length > 0) { stripTags.Add(tag); createdByTag[tag] = id; }
-                newStrips.Add(s with { Id = id, Tag = tag });
+                var created = s with { Id = EntityId.New(), Tag = tag };
+                stripMap[s.Id] = created.Id;
+                if (tag.Length > 0) { stripTags.Add(tag); createdByTag[tag] = created; }
+                newStrips.Add(created);
             }
             stripTag[s.Id] = tag;
             if (tag != old) renamed.Add((old, tag));
@@ -238,17 +253,30 @@ public sealed class MacroService
         foreach (var c in m.Logic.Cables)
         {
             var old = c.Tag.Trim();
-            var tag = old;
-            if (MacroRules.IsPlaceholderTag(tag) || (tag.Length > 0 && !cableTags.Add(tag)))
+            var parsed = MacroRules.ParseTag(old);
+            string? tag = parsed is { Number: { } num } q ? MacroRules.LogicalTag(settings, q.Letter, num)
+                : parsed != null || MacroRules.IsPlaceholderTag(old) ? null : old;
+            if (tag == null || (tag.Length > 0 && cableTags.Contains(tag)))
+                tag = parsed is { } p ? MacroRules.NextLogicalTag(settings, p.Letter, cableTags) : MacroRules.NextFreeTag(old, cableTags);
+            if (tag.Length > 0) cableTags.Add(tag);
+            if (tag != old) renamed.Add((old, tag));
+            var cable = c with { Id = EntityId.New(), Tag = tag, From = End(c.From), To = End(c.To) };
+            if (cable.Attributes.TryGetValue(MacroRules.CrossSectionAttribute, out var section))   // section venue d'une variable (I2)
             {
-                tag = MacroRules.NextFreeTag(tag, cableTags);
-                cableTags.Add(tag);
-                renamed.Add((old, tag));
+                if (MacroRules.ParseCrossSection(section) is not { } mm2) return PasteResult.Refused(Text.Format("p20.insert.section", section));
+                cable = cable with { CrossSection = mm2, Attributes = cable.Attributes.Without(MacroRules.CrossSectionAttribute) };
             }
-            var id = EntityId.New();
-            cableMap[c.Id] = id;
-            newCables.Add(c with { Id = id, Tag = tag, From = End(c.From), To = End(c.To) });
+            cableMap[c.Id] = cable.Id;
+            newCables.Add(cable);
         }
+        // libellés de câble générés depuis l'entité (repère, type, désignation) : jetons {{@CABLE}}, {{@CABLE2}}… des textes (I2)
+        if (newCables.Count > 0)
+            foreach (var t in inst.Items.OfType<TextItem>())
+            {
+                var cur = (TextItem)rewrite.GetValueOrDefault(t.Id, t);
+                var label = MacroRules.ApplyCableLabels(cur.Text, newCables);
+                if (label != cur.Text) rewrite[t.Id] = cur with { Text = label };
+            }
         var newCores = m.Logic.Cores.Select(k => k with
         {
             Id = EntityId.New(), CableId = cableMap[k.CableId],
@@ -298,6 +326,18 @@ public sealed class MacroService
         }
         var pasted = items.Select(i => i.Id).ToList();
         return new PasteResult(true, Text.Format("p20.insert.done", m.Header.Name, pasted.Count), pasted, renamed, 0, warnings);
+    }
+
+    /// <summary>
+    /// Lettres du repère de la macro conservées comme code fonction (M3, ex. « -KM? » → KM) quand les règles le permettent : composant sans code fonction,
+    /// schéma non ANSI, lettre de la définition non traduite par le projet, et lettres de la macro qui la prolongent (K → KM). Nul sinon.
+    /// </summary>
+    private static string? KeptLetters(Device d, TagSettings settings)
+    {
+        if (d.Component is not { } c || c.FunctionCode.Trim().Length > 0 || settings.Scheme == TagScheme.Ansi) return null;
+        var def = d.DefinitionLetter;
+        if (def.Length == 0 || settings.MapLetter(def) != def || MacroRules.ParseTag(d.Tag) is not { } p) return null;
+        return p.Letter != def && p.Letter.StartsWith(def, StringComparison.Ordinal) ? p.Letter : null;
     }
 
     private static string TagOf(Entity e) => e switch { Component c => c.Tag, SymbolInstance s => s.Tag, _ => "" };

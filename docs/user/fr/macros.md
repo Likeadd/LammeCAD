@@ -30,10 +30,10 @@ Une macro est un morceau de schéma réutilisable, déjà câblé et repéré, q
 
 Règles appliquées à la pose :
 
-- **Repères** : les équipements reçoivent les prochains repères libres selon les règles de repérage du projet (un repère « -Q? » ou « -KM? » est toujours à attribuer). La bobine, les pôles et les contacts d'un même contacteur gardent **le même** repère. Une macro créée sans renumérotation garde ses repères s'ils sont libres.
-- **Borniers** : un bornier de repère existant (ex. -X1) reçoit les bornes à la suite, numérotées après les siennes ; un repère « -X? » crée un nouveau bornier au prochain repère libre.
-- **Câbles** : un repère « -W? » ou déjà pris prend le prochain libre ; les âmes suivent les nouveaux fils.
-- **Fils** : posés sans numéro ; numérotés aussitôt si le réglage « Numéroter les fils automatiquement » est actif. Les potentiels sont recalculés.
+- **Repères** : les équipements reçoivent les prochains repères libres selon les règles de repérage du projet (un repère « -Q? » ou « -KM? » est toujours à attribuer). La bobine, les pôles et les contacts d'un même contacteur gardent **le même** repère. Les lettres écrites dans la macro sont conservées quand elles précisent celle du symbole (« -KM? » sur une bobine K donne KM1, devenu code fonction du composant), sauf en schéma ANSI ou si le projet traduit la lettre. Une macro créée sans renumérotation garde ses repères s'ils sont libres ; un composant sans symbole garde son repère s'il est libre (il n'est pas renuméroté).
+- **Borniers** : leur repère suit le même gabarit que les équipements (« -X1 » dans la macro = bornier X n° 1 du projet : X1 ou -X1 selon le gabarit). Un bornier existant de ce repère et de même genre (bornier ou connecteur, mâle ou femelle) reçoit les bornes à la suite, numérotées après les siennes ; de genre différent, un nouveau bornier est créé au repère libre suivant, avec un avertissement. Un repère « -X? » crée toujours un nouveau bornier. Sur le folio, la première borne liée affiche la désignation complète (« -X1:1 »), les suivantes leur numéro (« :2 »).
+- **Câbles** : repère selon le même gabarit ; « -W? » ou déjà pris prend le prochain libre ; les âmes suivent les nouveaux fils. La section peut venir d'une variable (attribut `macro.crossSection` du câble, ex. `{{SECTION}}` : nombre > 0 et ≤ 1000 mm², sinon refus) ; un texte `{{@CABLE}}` (ou `{{@CABLE2}}`…) devient le libellé du câble généré depuis l'entité (« -W1 H07RN-F 4G2,5 mm² ») au moment de la pose.
+- **Fils** : posés sans numéro ; numérotés aussitôt si le réglage « Numéroter les fils automatiquement » est actif — comme l'outil Fil, ce réglage numérote aussi les autres fils sans numéro du projet, dans la même étape d'annulation. Les numéros de fil s'écartent des jonctions et extrémités (écran et papier). Les potentiels sont recalculés.
 - **Renvois** : leur libellé est conservé, ils rejoignent donc les potentiels de même nom du projet (L1, 24V…).
 - **Articles** : les références sont conservées (ou remplacées par la valeur de la variable).
 
@@ -52,3 +52,4 @@ La macro est enregistrée dans `%APPDATA%\VoltCAD\macros` (fichier `.vmacro`) ; 
 - Les macros ne sont pas stockées dans le projet et les occurrences posées ne sont pas mises à jour quand la macro change.
 - Les automates et voies d'E/S ne sont pas emportés (leur nombre est signalé à la création).
 - La vignette est recalculée à l'affichage (aucune image n'est stockée dans le fichier).
+- Le libellé `{{@CABLE}}` est écrit à la pose : il ne suit pas une modification ultérieure du câble.
