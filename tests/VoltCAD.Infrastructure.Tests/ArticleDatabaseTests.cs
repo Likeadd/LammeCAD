@@ -29,7 +29,7 @@ public class ArticleDatabaseTests
     {
         using var dir = new TempDir();
         var cat = ArticleLibrary.BuildFromFolder(StartFolder(), dir.File("articles.vlib"));
-        cat.Count.Should().Be(41 + 118, "nomenclature utilisateur + références relevées sur les sites des fabricants");
+        cat.Count.Should().Be(41 + 142, "nomenclature utilisateur + références relevées sur les sites des fabricants");
         cat.All.Select(a => a.Key).Should().OnlyHaveUniqueItems();
         var user = cat.All.Where(a => a.Characteristics[ArticleKeys.Source] == "nomenclature utilisateur").ToList();
         user.Should().HaveCount(41);
@@ -52,7 +52,7 @@ public class ArticleDatabaseTests
         var tokens = Tokens(text).Select(Sha256).ToHashSet(StringComparer.Ordinal);
         tokens.Intersect(ForbiddenDigests).Should().BeEmpty("aucune donnée du projet d'origine dans la base de départ");
         Tokens("Société X — projet ÀBC-12").Should().Equal("SOCIETE", "X", "PROJET", "ABC", "12");
-        SqliteArticleCatalog.Open(dir.File("articles.vlib")).Count.Should().Be(41 + 118, "écrit puis relu après integrity_check");
+        SqliteArticleCatalog.Open(dir.File("articles.vlib")).Count.Should().Be(41 + 142, "écrit puis relu après integrity_check");
         var officialTokens = Tokens(File.ReadAllText(Path.Combine(StartFolder(), "fabricants-sites-officiels.json"))).Select(Sha256).ToHashSet(StringComparer.Ordinal);
         officialTokens.Intersect(ForbiddenDigests).Should().BeEmpty();
     }

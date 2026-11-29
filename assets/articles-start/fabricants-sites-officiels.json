@@ -1765,6 +1765,390 @@
     "Type": "S204-C40",
     "Gamme": "System pro M compact S200"
    }
+  },
+  {
+   "reference": "3RV2011-0BA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 0.2A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.14...0.2 A N-release 2.6 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0BA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0BA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.14...0.2 A",
+    "Déclencheur magnétique": "2.6 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-0CA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 0.25A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.18...0.25 A N-release 3.3 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0CA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0CA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.18...0.25 A",
+    "Déclencheur magnétique": "3.3 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-0DA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 0.32A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.22...0.32 A N-release 4.2 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0DA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0DA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.22...0.32 A",
+    "Déclencheur magnétique": "4.2 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-0FA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 0.5A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.35...0.5 A N-release 6.5 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0FA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0FA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.35...0.5 A",
+    "Déclencheur magnétique": "6.5 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-0GA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 0.63A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.45...0.63 A N-release 8.2 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0GA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0GA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.45...0.63 A",
+    "Déclencheur magnétique": "8.2 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-0HA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 0.8A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.55...0.8 A N-release 10 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0HA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0HA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.55...0.8 A",
+    "Déclencheur magnétique": "10 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-0JA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 1A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.7...1 A N-release 13 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0JA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0JA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.7...1 A",
+    "Déclencheur magnétique": "13 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-0KA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 1.25A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 0.9...1.25 A N-release 16 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0KA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-0KA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0.9...1.25 A",
+    "Déclencheur magnétique": "16 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1DA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 3.2A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 2.2...3.2 A N release 42 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1DA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1DA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "2.2...3.2 A",
+    "Déclencheur magnétique": "42 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1FA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 5A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 3.5...5 A N release 65 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1FA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1FA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "3.5...5 A",
+    "Déclencheur magnétique": "65 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1HA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 8A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 5.5...8 A N-release 104 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1HA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1HA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "5.5...8 A",
+    "Déclencheur magnétique": "104 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2011-1KA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 12.5A — Circuit breaker size S00 for motor protection, CLASS 10 A-release 9...12,5 A N-release 163 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1KA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2011-1KA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "9...12.5 A",
+    "Déclencheur magnétique": "163 A",
+    "Taille": "S00",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2021-4AA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 16A — Circuit breaker size S0 for motor protection, CLASS 10 A-release 10...16 A N-release 208 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4AA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4AA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "10...16 A",
+    "Déclencheur magnétique": "208 A",
+    "Taille": "S0",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2021-4CA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 22A — Circuit breaker size S0 for motor protection, CLASS 10 A-release 16...22 A N-release 286 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4CA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4CA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "16...22 A",
+    "Déclencheur magnétique": "286 A",
+    "Taille": "S0",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "3RV2021-4EA10",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur moteur",
+   "designation": "CIRCUIT-BREAKER SCREW CONNECTION 32A — Circuit breaker size S0 for motor protection, CLASS 10 A-release 27...32 A N-release 400 A screw terminal Standard switching capacity",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4EA10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/3RV2021-4EA10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "27...32 A",
+    "Déclencheur magnétique": "400 A",
+    "Taille": "S0",
+    "Classe": "CLASS 10"
+   }
+  },
+  {
+   "reference": "5SL6216-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 2POL C16 — Miniature circuit breaker 400 V 6kA, 2-pole, C, 16A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6216-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6216-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "2P",
+    "Courbe": "C",
+    "Calibre": "16 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6210-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 2POL C10 — Miniature circuit breaker 400 V 6kA, 2-pole, C, 10 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6210-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6210-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "2P",
+    "Courbe": "C",
+    "Calibre": "10 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6220-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 2POL C20 — Miniature circuit breaker 400 V 6kA, 2-pole, C, 20 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6220-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6220-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "2P",
+    "Courbe": "C",
+    "Calibre": "20 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6232-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 2POL C32 — Miniature circuit breaker 400 V 6kA, 2-pole, C, 32 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6232-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6232-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "2P",
+    "Courbe": "C",
+    "Calibre": "32 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6310-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 3POL C10 — Miniature circuit breaker 400 V 6kA, 3-pole, C, 10 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6310-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6310-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Courbe": "C",
+    "Calibre": "10 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6325-7",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 3POL C25 — Miniature circuit breaker 400 V 6kA, 3-pole, C, 25A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6325-7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6325-7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Courbe": "C",
+    "Calibre": "25 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6116-6",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 1POL B16 — Miniature circuit breaker 230/400 V 6kA, 1-pole, B, 16A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6116-6",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6116-6)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Courbe": "B",
+    "Calibre": "16 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6110-6",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 1POL B10 — Miniature circuit breaker 230/400 V 6kA, 1-pole, B, 10 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6110-6",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6110-6)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Courbe": "B",
+    "Calibre": "10 A",
+    "Pouvoir de coupure": "6kA"
+   }
+  },
+  {
+   "reference": "5SL6120-6",
+   "manufacturer": "SIEMENS",
+   "family": "Disjoncteur modulaire",
+   "designation": "CIRCUIT BREAKER 6KA 1POL B20 — Miniature circuit breaker 230/400 V 6kA, 1-pole, B, 20 A",
+   "unit": "Piece",
+   "datasheetUrl": "https://sieportal.siemens.com/en-ww/products-services/detail/5SL6120-6",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://sieportal.siemens.com/en-ww/products-services/detail/5SL6120-6)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Courbe": "B",
+    "Calibre": "20 A",
+    "Pouvoir de coupure": "6kA"
+   }
   }
  ]
 }
