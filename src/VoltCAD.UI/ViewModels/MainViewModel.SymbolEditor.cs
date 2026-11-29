@@ -95,14 +95,19 @@ public sealed partial class MainViewModel
         var blocking = SymbolEditorRules.Check(def, SymbolContext(model)).Where(i => i.IsBlocking).ToList();
         if (blocking.Count > 0) return Text.Format("symed.save.blocked", blocking.Count, blocking[0].Message);
         bool sameKey = string.Equals(model.OriginalKey, def.Key, StringComparison.OrdinalIgnoreCase);
+        bool updatesOccurrences = false;
         if (sameKey && Catalog.Find(def.Key) is { } before && SymbolOccurrences.Count(Doc.Entities, def.Key) > 0)
         {
-            var impact = SymbolOccurrences.Analyze(Doc.Entities, before, def);
+            var impact = SymbolOccurrences.Analyze(Doc.Entities, before, def, Catalog);
             if (!impact.CanUpdate) return BrokenMessage(impact);
             if (!confirmed && !Ui.AskYesNo(Text.Format("symed.save.update", impact.Occurrences, def.Key))) return Text.Get("symed.save.cancelled");
+            updatesOccurrences = true;
         }
+        if (Doc.InTransaction) return Text.Get("symed.save.busy");
         if (SymbolStore.Save(def, overwrite: sameKey) is { } err) return err;
         model.MarkSaved();
+        // Les étapes d'annulation passées ont été calculées avec l'ancien dessin : les rejouer pourrait laisser des fils en l'air (revue P20 I2).
+        if (updatesOccurrences) Doc.ClearHistory();
         RefreshUserSymbols();
         Log(Text.Format("symed.save.done", def.Key));
         return null;
@@ -110,14 +115,15 @@ public sealed partial class MainViewModel
 
     private static string BrokenMessage(OccurrenceImpact impact)
     {
-        var lines = impact.Broken.Take(20).Select(b =>
+        var lines = impact.Broken.Select(b =>
         {
             var wires = b.Wires.Count == 0 ? "" : " — " + Text.Format("symed.broken.wires", string.Join(", ", b.Wires.Select(w => string.IsNullOrEmpty(w.Number) ? w.Id.Value.ToString()[..8] : w.Number)));
             var what = b.Removed ? Text.Get("symed.broken.removed") : Text.Get("symed.broken.moved");
             return Text.Format("symed.broken.line", b.Folio, b.Tag.Length > 0 ? b.Tag : "?", b.Pin, what) + wires + (b.Logical ? " — " + Text.Get("symed.broken.logical") : "");
-        });
-        return Text.Format("symed.save.broken", impact.Broken.Count) + Environment.NewLine + string.Join(Environment.NewLine, lines)
-            + (impact.Broken.Count > 20 ? Environment.NewLine + "…" : "");
+        }).Concat(impact.Changes.Select(c => Text.Format("symed.broken.line", c.Folio, c.Tag.Length > 0 ? c.Tag : "?", c.Pin.Length > 0 ? c.Pin : "—",
+            Text.Get("symed.change." + c.Kind.ToString().ToLowerInvariant())))).ToList();
+        return Text.Format("symed.save.broken", lines.Count) + Environment.NewLine + string.Join(Environment.NewLine, lines.Take(20))
+            + (lines.Count > 20 ? Environment.NewLine + "…" : "");
     }
 
     /// <summary>Recompose le catalogue (livré + utilisateur) : folios, vignettes de la bibliothèque et recherche S sont rafraîchis.</summary>

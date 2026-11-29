@@ -221,13 +221,21 @@ public class SymbolEditorUiTests
         e.Save().Should().BeFalse("A1 raccordée bougerait sous le fil");
 
         e.Execute("edit.undo");
+        e.Save().Should().BeFalse("le rôle d'un symbole utilisé ne change pas (bobine → générique : renvois et potentiels)");
+        e.Status.Should().Contain(Text.Get("symed.change.rolechanged"));
+        e.Role = SymbolRole.Coil;
+
         e.Model.Select(new[] { SymbolItemRef.Pin(1) });
         e.Model.MoveSelection(new Vector2(0, 5));                      // A2 non raccordée
         ui.YesNo = false;
         e.Save().Should().BeFalse("mise à jour refusée par l'utilisateur");
         File.ReadAllBytes(file).Should().Equal(saved);
         ui.YesNo = true;
+        vm.Doc.CanUndo.Should().BeTrue();
+        bool dirty = vm.Doc.IsDirty;
         e.Save().Should().BeTrue(e.Status);
+        vm.Doc.CanUndo.Should().BeFalse("les étapes passées, calculées avec l'ancien dessin, ne sont plus rejouables (revue P20 I2)");
+        vm.Doc.IsDirty.Should().Be(dirty, "vider l'historique ne change pas l'état « modifié »");
         vm.Catalog.Find("user.k")!.Pin("A2")!.Position.Should().Be(new Point2(0, 15));
         SymbolReplace.ConnectedPins(sym, vm.Catalog.Find("user.k"), new[] { wire }, null).Should().Equal("A1");
 

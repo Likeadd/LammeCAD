@@ -58,6 +58,19 @@ public sealed class ProjectDocument
         _savedTop = TopId;
     }
 
+    /// <summary>
+    /// Efface l'historique d'annulation et de rétablissement sans toucher au contenu ni à l'état « modifié » : utilisé quand une
+    /// définition externe au document (symbole utilisateur) change et rendrait les étapes passées incohérentes à rejouer.
+    /// Refusé pendant une transaction.
+    /// </summary>
+    public void ClearHistory()
+    {
+        if (_active != null) throw new InvalidOperationException("transaction en cours");
+        _baseId = TopId;
+        _undo.Clear();
+        _redo.Clear();
+    }
+
     // ---------- lecture ----------
 
     public int Count => _store.Count;

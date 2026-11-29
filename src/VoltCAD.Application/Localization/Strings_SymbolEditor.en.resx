@@ -117,10 +117,15 @@
   <data name="symed.rule.pintext" xml:space="preserve"><value>Pin identifier or label too long (32) or control character.</value></data>
   <data name="symed.rule.pingrid" xml:space="preserve"><value>Pin {0} off the connection grid ({1}; {2}): multiple of {3} mm expected.</value></data>
   <data name="symed.save.blocked" xml:space="preserve"><value>Save refused: {0} blocking error(s). First: {1}</value></data>
-  <data name="symed.save.update" xml:space="preserve"><value>Symbol “{1}” is used {0} times in the open project. All connected pins stay in place. Update the occurrences?</value></data>
+  <data name="symed.save.update" xml:space="preserve"><value>Symbol “{1}” is used {0} times in the open project. Connections and potentials stay identical. Update the occurrences? The project's undo history will be cleared.</value></data>
+  <data name="symed.save.busy" xml:space="preserve"><value>Cannot save while an operation on the project is in progress.</value></data>
+  <data name="symed.change.split" xml:space="preserve"><value>connection broken</value></data>
+  <data name="symed.change.joined" xml:space="preserve"><value>new connection created (short-circuit risk)</value></data>
+  <data name="symed.change.renamed" xml:space="preserve"><value>potential name changed (PE, source)</value></data>
+  <data name="symed.change.rolechanged" xml:space="preserve"><value>symbol role changed (potentials and cross-references)</value></data>
   <data name="symed.save.cancelled" xml:space="preserve"><value>Save cancelled: the occurrences were not updated.</value></data>
   <data name="symed.save.done" xml:space="preserve"><value>Symbol “{0}” saved to the user library.</value></data>
-  <data name="symed.save.broken" xml:space="preserve"><value>Update refused: {0} connection(s) would be lost. Restore the pins or save under a new identifier.</value></data>
+  <data name="symed.save.broken" xml:space="preserve"><value>Update refused: {0} connection(s) would change. Restore the pins or save under a new identifier.</value></data>
   <data name="symed.broken.line" xml:space="preserve"><value>Sheet {0}, {1}, pin {2}: {3}</value></data>
   <data name="symed.broken.removed" xml:space="preserve"><value>pin removed</value></data>
   <data name="symed.broken.moved" xml:space="preserve"><value>pin moved</value></data>

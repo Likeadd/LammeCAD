@@ -231,6 +231,61 @@ public class SymbolEditorModelTests
         impact.Broken.Should().ContainSingle().Which.Logical.Should().BeTrue();
     }
 
+    // ---------- comparaison des potentiels (revue P20 symed B1-B3) ----------
+
+    private static ISymbolCatalog CatalogWith(params SymbolDefinition[] defs) => new InMemorySymbolCatalog(defs);
+
+    private static SymbolDefinition Other() => Coil() with { Key = "iec.other", Role = SymbolRole.Generic };
+
+    [Fact]
+    public void B1_moving_a_pin_that_overlaps_another_symbol_pin_is_refused_as_a_split()
+    {
+        var before = Coil();
+        var s = Instance(before.Key, 100, 100);                    // A2 en (100, 110)
+        var o = Instance("iec.other", 100, 120);                   // A1 de l'autre en (100, 110) : broches superposées, sans fil
+        var entities = Project(s, o);
+        var moved = before with { ConnectionPoints = before.ConnectionPoints.SetItem(1, before.ConnectionPoints[1] with { Position = new Point2(0, 15) }) };
+
+        SymbolOccurrences.Analyze(entities, before, moved).CanUpdate.Should().BeTrue("l'ancienne analyse ne voyait que les fils");
+        var impact = SymbolOccurrences.Analyze(entities, before, moved, CatalogWith(before, Other()));
+        impact.CanUpdate.Should().BeFalse();
+        impact.Changes.Should().Contain(c => c.Kind == PotentialChangeKind.Split && c.Symbol == s.Id && c.Pin == "A2");
+    }
+
+    [Fact]
+    public void B2_moving_a_free_pin_onto_a_waiting_wire_end_is_refused_as_a_new_connection()
+    {
+        var before = Coil();
+        var s = Instance(before.Key, 100, 100);
+        var w = WireTo((100, 115), (100, 140));                     // extrémité en attente en (100, 115)
+        var moved = before with { ConnectionPoints = before.ConnectionPoints.SetItem(1, before.ConnectionPoints[1] with { Position = new Point2(0, 15) }) };
+
+        var impact = SymbolOccurrences.Analyze(Project(s, w), before, moved, CatalogWith(before));
+        impact.CanUpdate.Should().BeFalse();
+        impact.Changes.Should().Contain(c => c.Kind == PotentialChangeKind.Joined && c.Pin == "A2");
+    }
+
+    [Fact]
+    public void B3_changing_the_role_of_a_used_symbol_is_refused()
+    {
+        var before = Coil();
+        var s = Instance(before.Key, 100, 100);
+        var impact = SymbolOccurrences.Analyze(Project(s), before, before with { Role = SymbolRole.Earth }, CatalogWith(before));
+        impact.CanUpdate.Should().BeFalse();
+        impact.Changes.Should().Contain(c => c.Kind == PotentialChangeKind.RoleChanged && c.Symbol == s.Id);
+    }
+
+    [Fact]
+    public void A_drawing_only_change_keeps_identical_potentials_and_is_accepted()
+    {
+        var before = Coil();
+        var s = Instance(before.Key, 100, 100);
+        var o = Instance("iec.other", 100, 120);
+        var w = WireTo((100, 80), (100, 90));
+        var redrawn = before with { Primitives = before.Primitives.Add(Line(-5, -5, 5, 5)) };
+        SymbolOccurrences.Analyze(Project(s, o, w), before, redrawn, CatalogWith(before, Other())).CanUpdate.Should().BeTrue();
+    }
+
     // ---------- fabrique, catalogue, raccourcis ----------
 
     [Fact]
