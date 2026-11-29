@@ -901,6 +901,245 @@
     "Sensibilité": "30 mA",
     "Type": "AC"
    }
+  },
+  {
+   "reference": "ATV320U07N4B",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Machine - variateur - 0,75kW - 380/500V tri - book - CEM - IP20",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV320U07N4B",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV320U07N4B)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "0,75 kW",
+    "Tension": "380/500V tri"
+   }
+  },
+  {
+   "reference": "ATV320U15N4B",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Machine - variateur - 1,5kW - 380/500V tri - book - CEM - IP20",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV320U15N4B",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV320U15N4B)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "1,5 kW",
+    "Tension": "380/500V tri"
+   }
+  },
+  {
+   "reference": "ATV320U22N4B",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Machine - variateur - 2,2kW - 380/500V tri - book - CEM - IP20",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV320U22N4B",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV320U22N4B)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "2,2 kW",
+    "Tension": "380/500V tri"
+   }
+  },
+  {
+   "reference": "ATV320U55N4B",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Machine - variateur - 5,5kW - 380/500V tri - book - CEM - IP20",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV320U55N4B",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV320U55N4B)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "5,5 kW",
+    "Tension": "380/500V tri"
+   }
+  },
+  {
+   "reference": "ATV320D15N4B",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Machine - variateur - 15kW - 380/500V tri - book - CEM - IP20",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV320D15N4B",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV320D15N4B)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "15 kW",
+    "Tension": "380/500V tri"
+   }
+  },
+  {
+   "reference": "ATV630U07N4",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Process - variateur - 0,75Kw - 400/480V - IP21",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV630U07N4",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV630U07N4)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "0,75 kW",
+    "Tension": "400/480V"
+   }
+  },
+  {
+   "reference": "ATV630U15N4",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Process - variateur - 1,5Kw - 400/480V - IP21",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV630U15N4",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV630U15N4)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "1,5 kW",
+    "Tension": "400/480V"
+   }
+  },
+  {
+   "reference": "ATV630U30N4",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Process - variateur - 3Kw - 400/480V - IP21",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV630U30N4",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV630U30N4)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "3 kW",
+    "Tension": "400/480V"
+   }
+  },
+  {
+   "reference": "ATV630U55N4",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Process - variateur - 5,5Kw - 400/480V - IP21",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV630U55N4",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV630U55N4)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "5,5 kW",
+    "Tension": "400/480V"
+   }
+  },
+  {
+   "reference": "ATV630D11N4",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Variateur",
+   "designation": "Altivar Process - variateur - 11Kw - 400/480V - IP21",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/ATV630D11N4",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/ATV630D11N4)",
+    "Statut": "À VALIDER",
+    "Puissance moteur": "11 kW",
+    "Tension": "400/480V"
+   }
+  },
+  {
+   "reference": "TM221CE16T",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Automate",
+   "designation": "Modicon M221, contrôleur 16E/S PNP, port Ethernet+série, 24VCC",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/TM221CE16T",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/TM221CE16T)",
+    "Statut": "À VALIDER",
+    "E/S": "16",
+    "Alimentation": "24VCC"
+   }
+  },
+  {
+   "reference": "TM221CE24T",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Automate",
+   "designation": "Modicon M221, contrôleur 24E/S PNP, port Ethernet+série, 24VCC",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/TM221CE24T",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/TM221CE24T)",
+    "Statut": "À VALIDER",
+    "E/S": "24",
+    "Alimentation": "24VCC"
+   }
+  },
+  {
+   "reference": "TM221CE40T",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Automate",
+   "designation": "Modicon M221, contrôleur 40E/S PNP, port Ethernet+série, 24VCC",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/TM221CE40T",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/TM221CE40T)",
+    "Statut": "À VALIDER",
+    "E/S": "40",
+    "Alimentation": "24VCC"
+   }
+  },
+  {
+   "reference": "BMXP342020",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Automate",
+   "designation": "Modicon M340 - processeur - 1024 E/S TOR 256 E/S ANA - 1Modbus - 1Ethernet",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/BMXP342020",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/BMXP342020)",
+    "Statut": "À VALIDER",
+    "E/S TOR": "1024",
+    "E/S analogiques": "256",
+    "Modbus": "1",
+    "Ethernet": "1"
+   }
+  },
+  {
+   "reference": "BMXDDI1602",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Automate",
+   "designation": "Modicon X80 - module 16 entrées TOR - 24Vcc",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/BMXDDI1602",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/BMXDDI1602)",
+    "Statut": "À VALIDER",
+    "Entrées TOR": "16",
+    "Tension": "24Vcc"
+   }
+  },
+  {
+   "reference": "BMXDDO1602",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Automate",
+   "designation": "Modicon X80 - module 16 sorties TOR - statique - 24Vcc",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/BMXDDO1602",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/BMXDDO1602)",
+    "Statut": "À VALIDER",
+    "Sorties TOR": "16",
+    "Tension": "24Vcc"
+   }
+  },
+  {
+   "reference": "BMXAMI0410",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Automate",
+   "designation": "Modicon X80 - module M340 - 4 entrées analogiques rapides",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/BMXAMI0410",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/BMXAMI0410)",
+    "Statut": "À VALIDER",
+    "Entrées analogiques": "4"
+   }
   }
  ]
 }

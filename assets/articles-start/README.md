@@ -1,4 +1,4 @@
-# Base d'articles de départ
+﻿# Base d'articles de départ
 
 Articles réels (fabricant, référence, désignation) extraits de la nomenclature matériel fournie par l'utilisateur : 41 références dédoublonnées (clé = référence pliée).
 Aucun repère, folio, quantité ni nom de projet/client n'est conservé. Format `voltcad-articles/1`, une seule devise vide (aucun prix).
@@ -8,10 +8,10 @@ Aucun repère, folio, quantité ni nom de projet/client n'est conservé. Format 
 - La famille et les caractéristiques (`In`, `Pôles`, `Contacts`, `Tension bobine`…) sont **déduites de la désignation** : À VALIDER par un électricien/BE avant usage réel.
 - Aucune référence ni caractéristique n'est inventée : un champ absent du texte d'origine est vide.
 
-## `fabricants-sites-officiels.json` (61 références)
+## `fabricants-sites-officiels.json` (78 références)
 
 Références courantes relevées le 2026-11-29 sur les pages produit officielles : Schneider Electric (se.com : TeSys GV2ME, contacteurs LC1D bobines 230 V AC et 24 V DC,
-blocs LADN, relais LRD, Acti9 iC60N, Harmony XB5) et Legrand (legrand.fr : DNX³, DX³ 6000 4P, interrupteurs différentiels DX³-ID).
+blocs LADN, relais LRD, Acti9 iC60N, Harmony XB5, variateurs Altivar ATV320 et ATV630, automates Modicon M221 et M340/X80) et Legrand (legrand.fr : DNX³, DX³ 6000 4P, interrupteurs différentiels DX³-ID).
 
 - Seules les valeurs affichées par la page sont reprises (désignation, plage de réglage, pôles, calibre, courbe, bobine, contacts…) ; aucune n'est déduite ni complétée.
 - `datasheetUrl` et le champ `Source` donnent l'adresse de la page lue ; `Statut` = « À VALIDER » (catalogues susceptibles d'évoluer, à vérifier avant commande).
