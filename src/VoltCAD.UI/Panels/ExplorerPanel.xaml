@@ -17,6 +17,8 @@
                     <TextBlock Text="{Binding Text}" />
                     <TextBlock Text="●" Margin="5,0,0,0" FontSize="{DynamicResource Volt.FontSecondary}" VerticalAlignment="Center" ToolTip="{local:T explorer.modified}"
                                Visibility="{Binding IsModified, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="&#x2699;" Margin="5,0,0,0" FontSize="{DynamicResource Volt.FontSecondary}" VerticalAlignment="Center" ToolTip="{local:T p20b.indicator.tooltip}"
+                               Visibility="{Binding IsGenerated, Converter={StaticResource BoolToVis}}" />
                 </StackPanel>
             </DataTemplate>
             <HierarchicalDataTemplate x:Key="NodeTemplate" DataType="{x:Type vm:ExplorerNode}" ItemsSource="{Binding Children}">

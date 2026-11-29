@@ -30,6 +30,7 @@ public sealed partial class MainViewModel
 
     public ReportService ReportSvc { get; private set; } = null!;
     public ArticleService ArticleSvc { get; private set; } = null!;
+    public EndFolioService EndFolioSvc { get; private set; } = null!;
     public NavigationService NavSvc { get; private set; } = null!;
     public ReportsViewModel ReportPanel { get; private set; } = null!;
     public ExplorerViewModel ExplorerPanel { get; private set; } = null!;
@@ -49,6 +50,7 @@ public sealed partial class MainViewModel
     {
         ReportSvc = new ReportService(Doc, Catalog, Potentials, () => ArticleCatalog);
         ArticleSvc = new ArticleService(Doc, Catalog, () => ArticleCatalog);
+        EndFolioSvc = new EndFolioService(Doc, Catalog, Potentials, () => ArticleCatalog);
         NavSvc = new NavigationService(Doc, Catalog, Potentials, () => ArticleCatalog);
         CreateCatalogVersionServices();
         ReportPanel ??= new ReportsViewModel(this);
@@ -65,6 +67,9 @@ public sealed partial class MainViewModel
         Reg("report.definition.load", "Charger une définition de rapport…", R, "F-23", null, p => Guard(() => LoadReportDefinition(p as string)));
         Reg("report.export", "Exporter le rapport (Excel, CSV, PDF)…", R, "F-23", null, p => Guard(() => ExportReport(p as string)), sep: true);
         Reg("report.insert", "Insérer le rapport dans des folios", R, "F-08", null, p => Guard(() => InsertReport(p is true)));
+        Reg("report.endfolios.generate", "Générer les folios de fin de dossier…", R, "F-08", null, p => Guard(() => GenerateEndFolios(p, update: false)), sep: true);
+        Reg("report.endfolios.update", "Mettre à jour les folios générés", R, "F-08", null, p => Guard(() => GenerateEndFolios(p, update: true)),
+            _ => Doc.Folios.Any(EndFolioGenerator.IsGeneratedFolio));
         Reg("report.bom.reference", "Mémoriser la nomenclature comme référence", R, "F-08", null, _ => Guard(() => { ReportPanel.StoreReference(); Log(ReportPanel.DiffSummary); }), sep: true);
         Reg("report.bom.compare", "Comparer la nomenclature à la référence", R, "F-08", null, _ => Guard(CompareBom));
 
@@ -173,6 +178,57 @@ public sealed partial class MainViewModel
             + Environment.NewLine + Environment.NewLine + ReportTexts.RegenerationWarning, warning: true)) return;
         int n = ReportSvc.GenerateFolios(def);
         Log(Text.Format("mvm-reports.033", def.Title, n, ReportTexts.RegenerationWarning));
+    }
+
+    // ---------- folios de fin de dossier (P20/b) ----------
+
+    private string EndGroupLabel(string group)
+    {
+        var l = EndFolioService.Labels();
+        return EndFolioMarks.KindOf(group) switch
+        {
+            EndFolioKind.Summary => l.Summary,
+            EndFolioKind.Bom => l.Bom,
+            EndFolioKind.Cables => l.Cables,
+            EndFolioKind.Wires => l.Wires,
+            _ => group.StartsWith("terminal:", StringComparison.Ordinal) && Guid.TryParse(group["terminal:".Length..], out var g)
+                 && Doc.Get<TerminalStrip>(new EntityId(g)) is { } strip ? $"{l.TerminalPlan} {strip.Tag}".TrimEnd() : l.TerminalPlan,
+        };
+    }
+
+    /// <summary>Génération (formulaire si aucun paramètre) ou mise à jour ; refus explicite des folios modifiés à la main, détachement sur confirmation.</summary>
+    private void GenerateEndFolios(object? p, bool update)
+    {
+        EndFolioRequest request;
+        if (p is EndFolioRequest given) request = given with { Update = update };
+        else if (update)
+        {
+            if (!Doc.Folios.Any(EndFolioGenerator.IsGeneratedFolio)) { Log(Text.Get("p20b.log.none")); return; }
+            request = new EndFolioRequest(EndFolioRequest.AllKinds, Update: true);
+        }
+        else
+        {
+            var draft = new EndFolioDraft(Doc);
+            if (!Form(Text.Get("p20b.form.title"), draft.Fields, draft.Apply, out request)) return;
+        }
+
+        var outcome = EndFolioSvc.Generate(request);
+        if (outcome.Result.IsRefused)
+        {
+            var lines = string.Join(Environment.NewLine, outcome.Result.Blocked.Select(m =>
+                Text.Format("p20b.modified.line", m.Number, EndGroupLabel(m.Group), Text.Get("p20b.reason." + m.Reason))));
+            if (request.Detach || !Ui.AskYesNo(Text.Format("p20b.detach.ask", lines), warning: true))
+            {
+                Report(Text.Get("p20b.refuse") + Environment.NewLine + lines);
+                return;
+            }
+            outcome = EndFolioSvc.Generate(request with { Detach = true });
+        }
+        if (outcome.Result.Detached.Count > 0) Log(Text.Format("p20b.log.detached", outcome.Result.Detached.Count));
+        if (outcome.Result.Skipped.Count > 0) Log(Text.Format("p20b.log.skipped", string.Join(", ", outcome.Result.Skipped.Select(EndGroupLabel))));
+        Log(outcome.Changes == 0
+            ? Text.Format("p20b.log.uptodate", outcome.Result.Folios.Count)
+            : Text.Format("p20b.log.done", outcome.Changes, outcome.Result.Folios.Count));
     }
 
     private void CompareBom()

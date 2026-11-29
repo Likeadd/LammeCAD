@@ -1882,4 +1882,61 @@ Les retirer ?</value></data>
   <data name="p19.card.article.unknown" xml:space="preserve"><value>Référence {0} absente de la base d'articles</value></data>
   <data name="p19.card.article.nocatalog" xml:space="preserve"><value>Aucune base d'articles ouverte</value></data>
   <data name="p19.card.article.none" xml:space="preserve"><value>Aucune référence affectée</value></data>
+  <data name="p20b.label.summary" xml:space="preserve"><value>Liste des folios</value></data>
+  <data name="p20b.label.terminal" xml:space="preserve"><value>Bornier</value></data>
+  <data name="p20b.label.bom" xml:space="preserve"><value>Nomenclature matériel</value></data>
+  <data name="p20b.label.cables" xml:space="preserve"><value>Liste des câbles</value></data>
+  <data name="p20b.label.wires" xml:space="preserve"><value>Tableau des repères de fils</value></data>
+  <data name="p20b.col.folionumber" xml:space="preserve"><value>N° folio</value></data>
+  <data name="p20b.col.designation" xml:space="preserve"><value>Désignation</value></data>
+  <data name="p20b.col.kind" xml:space="preserve"><value>Type</value></data>
+  <data name="p20b.col.revision" xml:space="preserve"><value>Révision</value></data>
+  <data name="p20b.col.tag" xml:space="preserve"><value>Repère</value></data>
+  <data name="p20b.col.folio" xml:space="preserve"><value>Folio</value></data>
+  <data name="p20b.col.reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="p20b.col.manufacturer" xml:space="preserve"><value>Fabricant</value></data>
+  <data name="p20b.col.quantity" xml:space="preserve"><value>Qté</value></data>
+  <data name="p20b.col.typesection" xml:space="preserve"><value>Type / section</value></data>
+  <data name="p20b.col.cores" xml:space="preserve"><value>Âmes</value></data>
+  <data name="p20b.col.length" xml:space="preserve"><value>Longueur (m)</value></data>
+  <data name="p20b.col.origin" xml:space="preserve"><value>Origine</value></data>
+  <data name="p20b.col.destination" xml:space="preserve"><value>Destination</value></data>
+  <data name="p20b.col.wirenumber" xml:space="preserve"><value>N° de fil</value></data>
+  <data name="p20b.col.sectioncolor" xml:space="preserve"><value>Section / couleur</value></data>
+  <data name="p20b.col.cable" xml:space="preserve"><value>Câble / âme</value></data>
+  <data name="p20b.col.upstream" xml:space="preserve"><value>Amont</value></data>
+  <data name="p20b.col.downstream" xml:space="preserve"><value>Aval</value></data>
+  <data name="p20b.col.reserved" xml:space="preserve"><value>RES.</value></data>
+  <data name="p20b.tx.generate" xml:space="preserve"><value>Générer les folios de fin de dossier</value></data>
+  <data name="p20b.tx.update" xml:space="preserve"><value>Mettre à jour les folios générés</value></data>
+  <data name="p20b.form.title" xml:space="preserve"><value>Générer les folios de fin de dossier</value></data>
+  <data name="p20b.form.yes" xml:space="preserve"><value>oui</value></data>
+  <data name="p20b.form.no" xml:space="preserve"><value>non</value></data>
+  <data name="p20b.form.placement" xml:space="preserve"><value>Emplacement</value></data>
+  <data name="p20b.form.placement.end" xml:space="preserve"><value>En fin de projet</value></data>
+  <data name="p20b.form.placement.after" xml:space="preserve"><value>Après le folio</value></data>
+  <data name="p20b.form.after" xml:space="preserve"><value>N° du folio (emplacement « Après le folio »)</value></data>
+  <data name="p20b.form.format" xml:space="preserve"><value>Format</value></data>
+  <data name="p20b.form.format.a3" xml:space="preserve"><value>A3 paysage</value></data>
+  <data name="p20b.form.format.a4" xml:space="preserve"><value>A4 paysage</value></data>
+  <data name="p20b.form.format.a2" xml:space="preserve"><value>A2 paysage</value></data>
+  <data name="p20b.form.error.none" xml:space="preserve"><value>Choisissez au moins un type de folio.</value></data>
+  <data name="p20b.form.error.after" xml:space="preserve"><value>Le folio « {0} » n'existe pas.</value></data>
+  <data name="p20b.log.done" xml:space="preserve"><value>Folios de fin de dossier : {0} entité(s) écrite(s), {1} folio(s) générés.</value></data>
+  <data name="p20b.log.uptodate" xml:space="preserve"><value>Folios de fin de dossier déjà à jour ({0} folio(s)).</value></data>
+  <data name="p20b.log.none" xml:space="preserve"><value>Aucun folio généré à mettre à jour.</value></data>
+  <data name="p20b.log.skipped" xml:space="preserve"><value>Rien à générer pour : {0}.</value></data>
+  <data name="p20b.log.detached" xml:space="preserve"><value>{0} folio(s) généré(s) détaché(s) : ils restent dans le projet comme folios dessinés.</value></data>
+  <data name="p20b.refuse" xml:space="preserve"><value>Folios générés modifiés à la main, rien n'a été écrit :</value></data>
+  <data name="p20b.detach.ask" xml:space="preserve"><value>Des folios générés ont été modifiés à la main :
+{0}
+
+Les détacher (ils restent dans le projet comme folios dessinés, sans être écrasés) et générer de nouveaux folios ? « Non » annule l'opération.</value></data>
+  <data name="p20b.modified.line" xml:space="preserve"><value>  folio {0} ({1}) : {2}</value></data>
+  <data name="p20b.reason.added" xml:space="preserve"><value>contenu ajouté</value></data>
+  <data name="p20b.reason.modified" xml:space="preserve"><value>contenu modifié</value></data>
+  <data name="p20b.indicator.tooltip" xml:space="preserve"><value>Folio généré : régénéré par « Mettre à jour les folios générés »</value></data>
+  <data name="p20b.indicator.suffix" xml:space="preserve"><value>, folio généré</value></data>
+  <data name="cmd.report.endfolios.generate" xml:space="preserve"><value>Générer les folios de fin de dossier…</value></data>
+  <data name="cmd.report.endfolios.update" xml:space="preserve"><value>Mettre à jour les folios générés</value></data>
 </root>

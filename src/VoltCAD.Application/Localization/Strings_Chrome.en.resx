@@ -84,4 +84,6 @@
   <data name="chrome.card.field.Tag" xml:space="preserve"><value>Tag</value></data>
   <data name="chrome.library.hint" xml:space="preserve"><value>Search a symbol…</value></data>
   <data name="chrome.layout.previous" xml:space="preserve"><value>Previous layout</value></data>
+  <data name="chrome.tile.report.endfolios.generate" xml:space="preserve"><value>End of project</value></data>
+  <data name="chrome.tile.report.endfolios.update" xml:space="preserve"><value>Update</value></data>
 </root>

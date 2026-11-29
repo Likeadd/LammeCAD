@@ -74,10 +74,10 @@ internal sealed class PageBuilder
 
     private EntityId Id(EntityId folio, string slot, string part) => DerivedId.Of(_owner, $"{folio}/{slot}/{part}");
 
-    public void Text(EntityId folio, string slot, string part, double x, double y, string text, double height = 2.5, TextAnchor anchor = TextAnchor.MiddleLeft)
+    public void Text(EntityId folio, string slot, string part, double x, double y, string text, double height = 2.5, TextAnchor anchor = TextAnchor.MiddleLeft, double angle = 0)
     {
         if (string.IsNullOrEmpty(text)) return;
-        Content.Add(new TextItem { Id = Id(folio, slot, part), FolioId = folio, Layer = _layer, Position = new Point2(x, y), Text = text, Height = height, Anchor = anchor });
+        Content.Add(new TextItem { Id = Id(folio, slot, part), FolioId = folio, Layer = _layer, Position = new Point2(x, y), Text = text, Height = height, Anchor = anchor, Angle = angle });
     }
 
     public void Shape(EntityId folio, string slot, string part, ShapeKind kind, double radius, bool filled, params Point2[] pts) =>

@@ -106,7 +106,7 @@ public sealed class ExplorerNodeList : ObservableCollection<ExplorerNode>
 public sealed class ExplorerNode : ObservableObject
 {
     private string _text = "";
-    private bool _modified, _expanded, _selected;
+    private bool _modified, _expanded, _selected, _generated;
 
     internal ExplorerNode(string id, ExplorerKind kind) { Id = id; Kind = kind; }
 
@@ -121,9 +121,12 @@ public sealed class ExplorerNode : ObservableObject
     public string Name { get; internal set; } = "";
     public string Text { get => _text; internal set { if (SetProperty(ref _text, value)) OnPropertyChanged(nameof(AccessibleText)); } }
     public bool IsModified { get => _modified; internal set { if (SetProperty(ref _modified, value)) OnPropertyChanged(nameof(AccessibleText)); } }
+    /// <summary>Folio généré de fin de dossier (régénéré par « Mettre à jour les folios générés »).</summary>
+    public bool IsGenerated { get => _generated; internal set { if (SetProperty(ref _generated, value)) OnPropertyChanged(nameof(AccessibleText)); } }
     public bool IsExpanded { get => _expanded; set => SetProperty(ref _expanded, value); }
     public bool IsSelected { get => _selected; set => SetProperty(ref _selected, value); }
-    public string AccessibleText => IsModified ? Text + VoltCAD.Application.Localization.Text.Get("explorer.modified.suffix") : Text;
+    public string AccessibleText => (IsModified ? Text + VoltCAD.Application.Localization.Text.Get("explorer.modified.suffix") : Text)
+        + (IsGenerated ? VoltCAD.Application.Localization.Text.Get("p20b.indicator.suffix") : "");
     public IReadOnlyList<string> Actions => ExplorerActions.For(Kind);
     internal IReadOnlyList<ExplorerNode> All { get; set; } = Array.Empty<ExplorerNode>();
     public ExplorerNodeList Children { get; } = new();
@@ -164,7 +167,7 @@ public sealed class ExplorerBranch : ObservableObject
 /// </summary>
 public sealed class ProjectExplorerViewModel : ObservableObject
 {
-    private readonly record struct Spec(string Key, ExplorerKind Kind, string Text, bool Modified, EntityId? Entity, EntityId? Target = null, string Name = "", List<Spec>? Children = null);
+    private readonly record struct Spec(string Key, ExplorerKind Kind, string Text, bool Modified, EntityId? Entity, EntityId? Target = null, string Name = "", List<Spec>? Children = null, bool Generated = false);
 
     private readonly MainViewModel _main;
     private readonly ModificationTracker _tracker = new();
@@ -310,7 +313,8 @@ public sealed class ProjectExplorerViewModel : ObservableObject
         ViewBuilds++;
         var titles = _main.Folios.ToDictionary(f => f.FolioId, f => f.Title);
         var folios = doc.Folios.Select(f => (f, Spec: new Spec(f.Id.ToString(), ExplorerKind.Folio,
-            titles.TryGetValue(f.Id, out var t) ? t : $"{f.Number} - {f.Name}", _tracker.IsFolioContentModified(f.Id), f.Id))).ToList();
+            titles.TryGetValue(f.Id, out var t) ? t : $"{f.Number} - {f.Name}", _tracker.IsFolioContentModified(f.Id), f.Id,
+            Generated: VoltCAD.Domain.Reports.EndFolioGenerator.IsGeneratedFolio(f)))).ToList();
 
         Apply(_branches[(int)ExplorerView.Project], folios.GroupBy(x => x.f.Kind).OrderBy(g => g.Key).Select(g =>
         {
@@ -365,6 +369,7 @@ public sealed class ProjectExplorerViewModel : ObservableObject
             next[s.Key] = n;
             n.Text = s.Text;
             n.IsModified = s.Modified;
+            n.IsGenerated = s.Generated;
             n.Entity = s.Entity;
             n.Target = s.Target;
             n.Name = s.Name;

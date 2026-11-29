@@ -450,3 +450,57 @@ public sealed class ArticleDraft
         return a;
     }
 }
+
+/// <summary>Formulaire « Générer les folios de fin de dossier » : types (oui/non), emplacement, numéro du folio, format.</summary>
+public sealed class EndFolioDraft
+{
+    private readonly VoltCAD.Application.Documents.ProjectDocument _doc;
+    private static string Yes => VoltCAD.Application.Localization.Text.Get("p20b.form.yes");
+    private static string No => VoltCAD.Application.Localization.Text.Get("p20b.form.no");
+    private static string T(string key) => VoltCAD.Application.Localization.Text.Get(key);
+
+    private readonly string[] _kinds = { Yes, Yes, Yes, Yes, Yes };
+    private string _placement = T("p20b.form.placement.end"), _after = "";
+    private string _format = T("p20b.form.format.a3");
+
+    public EndFolioDraft(VoltCAD.Application.Documents.ProjectDocument doc) { _doc = doc; }
+
+    private static IReadOnlyList<(string Label, double W, double H)> Formats => new[]
+    {
+        (T("p20b.form.format.a3"), 420.0, 297.0), (T("p20b.form.format.a4"), 297.0, 210.0), (T("p20b.form.format.a2"), 594.0, 420.0),
+    };
+
+    public IReadOnlyList<FormField> Fields
+    {
+        get
+        {
+            var yesNo = new[] { Yes, No };
+            var labels = new[] { "p20b.label.summary", "p20b.label.terminal", "p20b.label.bom", "p20b.label.cables", "p20b.label.wires" };
+            var fields = labels.Select((key, i) => new FormField(T(key), () => _kinds[i], v => _kinds[i] = v, yesNo)).ToList();
+            fields.Add(new FormField(T("p20b.form.placement"), () => _placement, v => _placement = v, new[] { T("p20b.form.placement.end"), T("p20b.form.placement.after") }));
+            fields.Add(new FormField(T("p20b.form.after"), () => _after, v => _after = v));
+            fields.Add(new FormField(T("p20b.form.format"), () => _format, v => _format = v, Formats.Select(f => f.Label).ToList()));
+            return fields;
+        }
+    }
+
+    /// <summary>Requête résultante ; saisie invalide → <see cref="ArgumentException"/>.</summary>
+    public VoltCAD.Application.Reports.EndFolioRequest Apply()
+    {
+        var kinds = new HashSet<VoltCAD.Domain.Reports.EndFolioKind>();
+        var all = new[] { VoltCAD.Domain.Reports.EndFolioKind.Summary, VoltCAD.Domain.Reports.EndFolioKind.TerminalPlan, VoltCAD.Domain.Reports.EndFolioKind.Bom,
+            VoltCAD.Domain.Reports.EndFolioKind.Cables, VoltCAD.Domain.Reports.EndFolioKind.Wires };
+        for (int i = 0; i < all.Length; i++) if (_kinds[i] == Yes) kinds.Add(all[i]);
+        if (kinds.Count == 0) throw new ArgumentException(T("p20b.form.error.none"));
+        VoltCAD.Domain.Entities.EntityId? after = null;
+        if (_placement == T("p20b.form.placement.after"))
+        {
+            var text = _after.Trim();
+            var folio = int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? _doc.Folios.FirstOrDefault(f => f.Number == n) : null;
+            if (folio == null) throw new ArgumentException(VoltCAD.Application.Localization.Text.Format("p20b.form.error.after", text));
+            after = folio.Id;
+        }
+        var format = Formats.First(f => f.Label == _format);
+        return new VoltCAD.Application.Reports.EndFolioRequest(kinds, after, Format: new VoltCAD.Domain.Terminals.GeneratedFolioOptions(format.W, format.H));
+    }
+}

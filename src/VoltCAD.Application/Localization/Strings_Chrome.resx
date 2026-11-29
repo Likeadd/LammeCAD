@@ -84,4 +84,6 @@
   <data name="chrome.card.field.Tag" xml:space="preserve"><value>Repère</value></data>
   <data name="chrome.library.hint" xml:space="preserve"><value>Rechercher un symbole…</value></data>
   <data name="chrome.layout.previous" xml:space="preserve"><value>Disposition précédente</value></data>
+  <data name="chrome.tile.report.endfolios.generate" xml:space="preserve"><value>Fin de dossier</value></data>
+  <data name="chrome.tile.report.endfolios.update" xml:space="preserve"><value>Mettre à jour</value></data>
 </root>
