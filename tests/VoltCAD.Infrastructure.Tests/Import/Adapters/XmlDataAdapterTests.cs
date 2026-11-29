@@ -232,6 +232,39 @@ public class XmlDataAdapterTests
     }
 
     [Fact]
+    public void Several_dense_folios_with_a_connection_stay_within_the_memory_bound()
+    {
+        // revue L7-g, écart mesuré : 3 grands folios denses et une connexion → ≈ 490 Mio au pic (déchets du moteur entre folios)
+        var sb = new StringBuilder();
+        for (int f = 0; f < 3; f++)
+        {
+            sb.Append("<folio id=\"f").Append(f).Append("\"/>");
+            sb.Append($"<placement id=\"a{f}\" folio=\"f{f}\" symbol=\"pe\" x=\"-100\" y=\"0\"/><placement id=\"b{f}\" folio=\"f{f}\" symbol=\"pe\" x=\"-100\" y=\"50\"/>");
+            sb.Append($"<connection id=\"c{f}\" from=\"a{f}\" fromPin=\"1\" to=\"b{f}\" toPin=\"1\"/>");
+            for (int i = 0; i < 34_000; i++)
+            {
+                // fils de 300 mm (≈ 33 cases d'index chacun) : ≈ 1,1 M cases par folio, densité faible
+                int x = (i / 3000) * 400, y = 5 + (i % 3000) * 10;
+                sb.Append($"<wire id=\"w{f}_{i}\" folio=\"f{f}\"><point x=\"{x}\" y=\"{y}\"/><point x=\"{x + 300}\" y=\"{y}\"/></wire>");
+            }
+        }
+        var bytes = Encoding.UTF8.GetBytes(Xml(sb.ToString()));
+        sb.Clear();
+        // départ propre : tas des grands objets compacté (les tests précédents de la collection en laissent de gros fragments)
+        System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(2, GCCollectionMode.Forced, true, true);
+        GC.WaitForPendingFinalizers();
+        long before = GC.GetTotalMemory(true), peak = before;
+        using (var sampler = new Timer(_ => { var m = GC.GetTotalMemory(false); if (m > peak) peak = m; }, null, 0, 20))
+        {
+            var r = Plan(bytes);
+            r.IsOk.Should().BeTrue(r.IsOk ? "" : r.Error!.Items.First(i => i.Outcome == ItemOutcome.Error).Message);
+        }
+        // avant réutilisation des index du moteur entre folios : ≈ 390 Mio ; après : ≈ 250 Mio
+        ((peak - before) / 1048576.0).Should().BeLessThan(300, "pic de mémoire gérée (Mio)");
+    }
+
+    [Fact]
     public void A_large_realistic_project_and_long_separate_wires_on_one_row_are_accepted_within_the_bounds()
     {
         // 2 500 folios : 10 barres de 400 mm, 40 descentes et 40 symboles par folio (≈ 478 000 éléments, mesure du relecteur)

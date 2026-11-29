@@ -41,8 +41,24 @@ public sealed class PotentialEngine
     public PotentialResult Compute(IEnumerable<FolioEntity> entities)
     {
         var next = new Dictionary<EntityId, FolioState>();
-        foreach (var g in entities.GroupBy(e => e.FolioId)) next[g.Key] = ComputeFolio(g.Key, g);
+        using (ReuseScratch()) foreach (var g in entities.GroupBy(e => e.FolioId)) next[g.Key] = ComputeFolio(g.Key, g);
         return Commit(next);
+    }
+
+    /// <summary>Active la réutilisation des index de travail pour la durée d'un calcul, puis les lâche (rien n'est retenu par le moteur).</summary>
+    private ScratchScope ReuseScratch()
+    {
+        _reuseScratch = true;
+        return new ScratchScope(this);
+    }
+
+    private readonly struct ScratchScope(PotentialEngine engine) : IDisposable
+    {
+        public void Dispose()
+        {
+            engine._reuseScratch = false;
+            engine._scratchIndex = engine._scratchJunctions = null;
+        }
     }
 
     /// <summary>
@@ -52,12 +68,13 @@ public sealed class PotentialEngine
     public PotentialResult Update(IEnumerable<EntityId> touchedFolios, Func<EntityId, IEnumerable<FolioEntity>> folioContent)
     {
         var next = new Dictionary<EntityId, FolioState>(_folios);
-        foreach (var id in touchedFolios.Distinct())
-        {
-            var content = folioContent(id).ToList();
-            if (content.Count == 0) next.Remove(id);
-            else next[id] = ComputeFolio(id, content);
-        }
+        using (ReuseScratch())
+            foreach (var id in touchedFolios.Distinct())
+            {
+                var content = folioContent(id).ToList();
+                if (content.Count == 0) next.Remove(id);
+                else next[id] = ComputeFolio(id, content);
+            }
         return Commit(next);
     }
 
@@ -90,6 +107,19 @@ public sealed class PotentialEngine
     private enum FeatureKind : byte { Pin, End, Seg }
 
     private readonly record struct Feature(FeatureKind Kind, int A, int B);
+
+    // Index de travail réutilisés d'un folio à l'autre PENDANT un calcul (Compute/Update), puis lâchés : même contenu qu'un index neuf
+    // (vidé à chaque folio), sans les déchets LOH de plusieurs dizaines de Mio par grand folio ; rien n'est retenu entre deux calculs.
+    private SpatialHash? _scratchIndex, _scratchJunctions;
+    private bool _reuseScratch;
+
+    private SpatialHash Scratch(ref SpatialHash? slot, double tol)
+    {
+        if (!_reuseScratch) return new SpatialHash(tol);
+        slot ??= new SpatialHash(tol);
+        slot.Clear();
+        return slot;
+    }
 
     private FolioState ComputeFolio(EntityId folioId, IEnumerable<FolioEntity> entities)
     {
@@ -166,7 +196,7 @@ public sealed class PotentialEngine
         var uf = new UnionFind(nodes.Count);
         foreach (var (a, b) in links) uf.Union(a, b);
 
-        var index = new SpatialHash(tol);
+        var index = Scratch(ref _scratchIndex, tol);
         for (int i = 0; i < pins.Count; i++) index.AddPoint(pins[i].Pos, new Feature(FeatureKind.Pin, i, 0));
         for (int w = 0; w < wires.Count; w++)
         {
@@ -178,7 +208,7 @@ public sealed class PotentialEngine
 
         var connected = new bool[pins.Count];
         var junctions = new List<Point2>();
-        var junctionIndex = new SpatialHash(tol);
+        var junctionIndex = Scratch(ref _scratchJunctions, tol);
 
         // extrémités de fil : sur broche, sur extrémité ou intérieur d'un autre fil
         for (int w = 0; w < wires.Count; w++)
@@ -473,6 +503,14 @@ public sealed class PotentialEngine
         {
             _tol = tol;
             _size = SpatialCells.SizeOf(tol);
+        }
+
+        /// <summary>Vide l'index en gardant sa capacité : un index réutilisé d'un folio à l'autre ne laisse pas de déchets LOH par folio.</summary>
+        public void Clear()
+        {
+            _head.Clear();
+            _entries.Clear();
+            _layers = 0;
         }
 
         public void AddPoint(Point2 p, Feature f) => AddBox(p, p, f);
