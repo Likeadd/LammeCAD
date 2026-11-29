@@ -58,6 +58,7 @@
             </Button>
             <TextBlock Text="{Binding Owner.StatusBarState.ToolText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
             <TextBlock Text="{Binding Owner.StatusBarState.LayerText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Owner.CurrentWireClassText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="{local:T cmd.wire.class.auto}" />
             <TextBlock Text="{Binding Owner.StatusBarState.SelectionText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
         </StackPanel>
         </Grid>

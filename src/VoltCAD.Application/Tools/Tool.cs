@@ -40,6 +40,12 @@ public sealed class ToolContext
     /// <summary>Couleur IEC 60757 donnée aux fils tracés (forme canonique de <c>WireColors</c> ; vide = non renseignée).</summary>
     public string DefaultWireColor { get; set; } = "";
 
+    /// <summary>Classe de conducteur des fils tracés (<c>Wiring.WireClasses</c>) ; vide = automatique (classe du fil sur lequel on se raccorde).</summary>
+    public string CurrentWireClass { get; set; } = "";
+
+    /// <summary>Couleur IEC 60757 proposée par une classe (utilisée si aucune couleur de fil par défaut n'est réglée) ; nul = aucune.</summary>
+    public Func<string, string?>? WireClassColor { get; set; }
+
     /// <summary>Vrai : chaque fil tracé est numéroté aussitôt (transaction distincte, annulable séparément) selon les réglages de numérotation du projet.</summary>
     public bool AutoNumberWires { get; set; }
 

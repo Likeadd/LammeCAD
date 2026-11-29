@@ -37,6 +37,12 @@ public class ProjectDiffTests
             new DiffSide("revision", RevisionPayload.Hash(RevisionFixtures.R1()), null, RevisionFixtures.R1Id, "R1"),
             new DiffSide("current", RevisionPayload.Hash(RevisionFixtures.Current()), "g3.vcad"),
             new DiffJsonOptions(false, new EntityDescriber(RevisionFixtures.R1()), new EntityDescriber(RevisionFixtures.Current())));
+        if (Environment.GetEnvironmentVariable("VOLTCAD_UPDATE_REFERENCES") == "1")
+        {
+            var root = new DirectoryInfo(AppContext.BaseDirectory);
+            while (root != null && !File.Exists(Path.Combine(root.FullName, "VoltCAD.slnx"))) root = root.Parent;
+            File.WriteAllText(Path.Combine(root!.FullName, "tests", "VoltCAD.Cli.Tests", "references", "g3-diff.json"), json + "\n", new System.Text.UTF8Encoding(false));
+        }
         var reference = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "references", "g3-diff.json"));
         (json + "\n").Should().Be(reference);
     }

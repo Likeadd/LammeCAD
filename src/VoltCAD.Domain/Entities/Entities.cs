@@ -150,6 +150,8 @@ public sealed record Wire : FolioEntity
     public bool NumberLocked { get; init; }
     /// <summary>Couleur IEC 60757 (<c>Cables.WireColors</c>, forme canonique) ; « » = non renseignée (anciens fichiers lus sans ce champ).</summary>
     public string Color { get; init; } = "";
+    /// <summary>Classe de conducteur (<c>Wiring.WireClasses</c> : puissance, commande AC/DC, 0 V, neutre, PE, HT, signal) ; « » = aucune (aspect historique).</summary>
+    public string Class { get; init; } = "";
 
     public static bool IsOrthogonal(IReadOnlyList<Point2> pts)
     {

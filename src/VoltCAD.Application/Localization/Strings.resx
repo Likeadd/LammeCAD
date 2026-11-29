@@ -1527,6 +1527,22 @@ Les retirer ?</value></data>
   <data name="p14.l4b.delete.done" xml:space="preserve"><value>Cartouche « {0} » supprimé du projet.</value></data>
   <data name="cmd.file.save.copy" xml:space="preserve"><value>Enregistrer une copie…</value></data>
   <data name="cmd.file.open.readonly" xml:space="preserve"><value>Ouvrir en lecture seule…</value></data>
+  <data name="cmd.wire.class.auto" xml:space="preserve"><value>Fil : classe automatique</value></data>
+  <data name="cmd.wire.class.power" xml:space="preserve"><value>Fil : Puissance</value></data>
+  <data name="cmd.wire.class.control-ac" xml:space="preserve"><value>Fil : Commande AC</value></data>
+  <data name="cmd.wire.class.control-dc" xml:space="preserve"><value>Fil : Commande DC +</value></data>
+  <data name="cmd.wire.class.zero-volt" xml:space="preserve"><value>Fil : 0 V DC</value></data>
+  <data name="cmd.wire.class.neutral" xml:space="preserve"><value>Fil : Neutre</value></data>
+  <data name="cmd.wire.class.pe" xml:space="preserve"><value>Fil : Protection PE</value></data>
+  <data name="cmd.wire.class.hv" xml:space="preserve"><value>Fil : Haute tension</value></data>
+  <data name="cmd.wire.class.signal" xml:space="preserve"><value>Fil : Signal / bus</value></data>
+  <data name="cmd.wire.class.check" xml:space="preserve"><value>Contrôler les classes de fils</value></data>
+  <data name="wclass.current" xml:space="preserve"><value>Fil : {0} {1}</value></data>
+  <data name="wclass.auto" xml:space="preserve"><value>Fil : classe automatique</value></data>
+  <data name="wclass.tx" xml:space="preserve"><value>Classe de fil</value></data>
+  <data name="wclass.applied" xml:space="preserve"><value>Classe affectée à {0} fil(s) (potentiels complets).</value></data>
+  <data name="wclass.mixed" xml:space="preserve"><value>Potentiel {0} : fils de classes différentes ({1}) — tensions mélangées ?</value></data>
+  <data name="wclass.ok" xml:space="preserve"><value>Classes de fils : aucun potentiel ne mélange plusieurs classes.</value></data>
   <data name="cmd.view.frame.style" xml:space="preserve"><value>Cadre des folios : bande de colonnes / colonnes et rangées</value></data>
   <data name="article.size.width" xml:space="preserve"><value>Largeur (mm)</value></data>
   <data name="article.size.height" xml:space="preserve"><value>Hauteur (mm)</value></data>

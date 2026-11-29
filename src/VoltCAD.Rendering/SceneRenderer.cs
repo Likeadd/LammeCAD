@@ -104,6 +104,26 @@ public sealed class SceneRenderer
     /// <summary>Pinceau d'encre de symbole ou de fil : épaisseur en mm, jamais sous <see cref="MinInkPx"/> pixels.</summary>
     private SKPaint InkPen(SKColor color, double width, double px) => Pen(color, Math.Max(width, MinInkPx * px), px);
 
+    private IReadOnlyList<VoltCAD.Domain.Wiring.WireClass>? _wireClasses;
+    private int _wireClassesRevision = -1;
+
+    /// <summary>
+    /// Pinceau d'un fil selon sa classe (puissance, commande AC/DC, 0 V, neutre, PE, HT, signal) : couleur, épaisseur et trait de la classe ;
+    /// sans classe, couleur de fil du thème. Encre noire = encre du thème ; sur fond sombre, une couleur trop sombre est éclaircie pour rester lisible.
+    /// </summary>
+    private SKPaint WirePen(Wire w, Theme th, double px)
+    {
+        if (w.Class.Length == 0) return InkPen(th.Wire, DrawPlacement.WireWidth, px);
+        if (_wireClasses == null || _wireClassesRevision != _doc.Revision) { _wireClasses = VoltCAD.Domain.Wiring.WireClasses.Of(_doc.Info); _wireClassesRevision = _doc.Revision; }
+        if (VoltCAD.Domain.Wiring.WireClasses.Find(_wireClasses, w.Class) is not { } wc) return InkPen(th.Wire, DrawPlacement.WireWidth, px);
+        var color = DrawingPainter.MapColor(wc.DisplayColor, th);
+        if (Luma(th.Paper) < 0.5 && Luma(color) < 0.4)
+            color = new SKColor((byte)(color.Red + ((255 - color.Red) * 0.55)), (byte)(color.Green + ((255 - color.Green) * 0.55)), (byte)(color.Blue + ((255 - color.Blue) * 0.55)), color.Alpha);
+        return Pen(color, Math.Max(wc.Width, MinInkPx * px), px, wc.Dash);
+    }
+
+    private static double Luma(SKColor c) => ((0.2126 * c.Red) + (0.7152 * c.Green) + (0.0722 * c.Blue)) / 255.0;
+
     private SKPaint Brush(SKColor color)
     {
         var key = (color, 0d, DashStyle.Solid, true);
@@ -425,7 +445,7 @@ public sealed class SceneRenderer
             case GraphicShape s: DrawShape(c, s, th, px, tint); break;
             case TextItem t: DrawText(c, t, th, tint); break;
             case Wire w:
-                c.DrawPoints(SKPointMode.Polygon, ToSk(w.Points), InkPen(tint ?? th.Wire, DrawPlacement.WireWidth, px));
+                c.DrawPoints(SKPointMode.Polygon, ToSk(w.Points), tint is { } wireTint ? InkPen(wireTint, DrawPlacement.WireWidth, px) : WirePen(w, th, px));
                 break;
             case SymbolInstance i: DrawSymbol(c, i, th, px, cam, o, tint, 1f); break;
         }
@@ -437,7 +457,7 @@ public sealed class SceneRenderer
         SKPaint pen;
         switch (e)
         {
-            case Wire w when w.Points.Count >= 2: pen = InkPen(th.Wire, DrawPlacement.WireWidth, px); pts = w.Points; break;
+            case Wire w when w.Points.Count >= 2: pen = WirePen(w, th, px); pts = w.Points; break;
             case GraphicShape { Kind: ShapeKind.Line or ShapeKind.Polyline, Filled: false } s when s.Points.Count >= 2:
                 pen = Pen(s.Stroke.Color == 0xFF000000 ? BlackInk(s, th) : Argb(s.Stroke.Color), s.Stroke.Width, px, s.Stroke.Dash);
                 pts = s.Points; break;

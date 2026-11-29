@@ -31,6 +31,7 @@ public static class FolioDrawingBuilder
         var layers = LayerTable.Build(entities);
         var layerFx = layers.HasEffect;
         var numbered = new List<Wire>();
+        var wireClasses = VoltCAD.Domain.Wiring.WireClasses.Of(info);
         foreach (var e in onFolio)
         {
             if (layerFx && !layers.IsVisible(e)) continue;
@@ -39,7 +40,12 @@ public static class FolioDrawingBuilder
                 case GraphicShape s: Shape(items, s, DrawPlacement.UserLayer(s.Layer), layerFx ? layers.ColorOf(s) : null); break;
                 case TextItem t: Text(items, t, DrawPlacement.UserLayer(t.Layer), layerFx ? layers.ColorOf(t) : null); break;
                 case Wire w:
-                    if (w.Points.Count >= 2) items.Add(new DrawPolyline(DrawPlacement.UserLayer(w.Layer), DrawPlacement.WireColor, DrawPlacement.WireWidth, DashStyle.Solid, w.Points, false, false));
+                    if (w.Points.Count >= 2)
+                    {
+                        var wc = VoltCAD.Domain.Wiring.WireClasses.Find(wireClasses, w.Class);
+                        items.Add(new DrawPolyline(DrawPlacement.UserLayer(w.Layer), wc?.DisplayColor ?? DrawPlacement.WireColor, wc?.Width ?? DrawPlacement.WireWidth,
+                            wc?.Dash ?? DashStyle.Solid, w.Points, false, false));
+                    }
                     if (!string.IsNullOrWhiteSpace(w.Number)) numbered.Add(w);
                     break;
                 case SymbolInstance i: Symbol(items, i, symbols, components, terminalLabels, inputs); break;

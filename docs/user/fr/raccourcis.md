@@ -62,6 +62,15 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
+| Fil : 0 V DC | `wire.class.zero-volt` | `Alt+4` |
+| Fil : Commande AC | `wire.class.control-ac` | `Alt+2` |
+| Fil : Commande DC + | `wire.class.control-dc` | `Alt+3` |
+| Fil : Haute tension | `wire.class.hv` | `Alt+7` |
+| Fil : Neutre | `wire.class.neutral` | `Alt+5` |
+| Fil : Protection PE | `wire.class.pe` | `Alt+6` |
+| Fil : Puissance | `wire.class.power` | `Alt+1` |
+| Fil : Signal / bus | `wire.class.signal` | `Alt+8` |
+| Fil : classe automatique | `wire.class.auto` | `Alt+0` |
 | Nouveau câble… | `cable.new` | `C` |
 | Numéroter les fils automatiquement | `wire.number.auto` | `Shift+N` |
 

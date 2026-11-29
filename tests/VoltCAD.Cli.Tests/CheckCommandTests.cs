@@ -18,6 +18,12 @@ public class CheckCommandTests
         var r = w.Run("check", "g1.vcad", "--format", "json", "--symbols", w.Symbols);
         r.Code.Should().Be(1);
         r.Err.Should().BeEmpty();
+        if (Environment.GetEnvironmentVariable("VOLTCAD_UPDATE_REFERENCES") == "1")
+        {
+            var root = new DirectoryInfo(AppContext.BaseDirectory);
+            while (root != null && !File.Exists(Path.Combine(root.FullName, "VoltCAD.slnx"))) root = root.Parent;
+            File.WriteAllText(Path.Combine(root!.FullName, "tests", "VoltCAD.Cli.Tests", "references", "g1-check.json"), r.Out, new System.Text.UTF8Encoding(false));
+        }
         r.Out.Should().Be(Ref("g1-check.json"));
     }
 

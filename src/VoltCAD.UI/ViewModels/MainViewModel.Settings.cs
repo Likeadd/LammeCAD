@@ -101,6 +101,8 @@ public sealed partial class MainViewModel
     {
         c.DefaultWireColor = DefaultWireColor;
         c.AutoNumberWires = AutoNumberWires;
+        c.CurrentWireClass = _wireClass;
+        c.WireClassColor = id => VoltCAD.Domain.Wiring.WireClasses.Find(VoltCAD.Domain.Wiring.WireClasses.Of(Doc.Info), id)?.ConductorColor;
         if (Math.Abs(c.Style.TextHeight - DefaultTextHeight) > 1e-9) c.Style = c.Style with { TextHeight = DefaultTextHeight };
     }
 
@@ -219,6 +221,7 @@ public sealed partial class MainViewModel
     private void RegisterSettingsCommands()
     {
         Reg("settings.open", "Paramètres…", "Outils", "F-21", "Ctrl+OemComma", _ => Ui.ShowSettingsWindow(this));
+        RegisterWireClassCommands();
         Reg("view.frame.style", "Cadre des folios : bande de colonnes / colonnes et rangées", "Affichage", "F-21", null, p => SetFrameStyle(p as string), _ => Doc.Info != null);
     }
 

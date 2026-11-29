@@ -115,7 +115,10 @@ public sealed class WireTool : Tool
         var pts = Normalize(_pts);
         if (pts != null)
         {
-            Commit("Fil", new Wire { Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Points = new ValueList<Point2>(pts), Color = C.DefaultWireColor });
+            var cls = C.CurrentWireClass.Length > 0 ? C.CurrentWireClass : InheritedClass(pts[0], pts[^1]);
+            var color = C.DefaultWireColor;
+            if (color.Length == 0 && C.WireClassColor?.Invoke(cls) is { Length: > 0 } classColor) color = classColor;
+            Commit("Fil", new Wire { Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Points = new ValueList<Point2>(pts), Color = color, Class = cls });
             if (C.AutoNumberWires && C.Tagging != null)
             {
                 try { C.Tagging.AutoNumberWires(false); }
@@ -126,6 +129,23 @@ public sealed class WireTool : Tool
     }
 
     public override void Cancel() { _pts.Clear(); C.Invalidate(); }
+
+    /// <summary>
+    /// Classe héritée en mode « automatique » (aucune classe courante) : celle d'un fil classé du folio sur lequel aboutit une extrémité du nouveau
+    /// fil (extrémité ou intérieur de segment). Un fil tiré depuis un fil de commande reste un fil de commande, sans rien choisir.
+    /// </summary>
+    private string InheritedClass(Point2 a, Point2 b)
+    {
+        foreach (var w in C.Doc.EntitiesOf(C.FolioId).OfType<Wire>().Where(w => w.Class.Length > 0).OrderBy(w => w.Id.Value))
+            for (int k = 1; k < w.Points.Count; k++)
+                if (OnSegment(a, w.Points[k - 1], w.Points[k]) || OnSegment(b, w.Points[k - 1], w.Points[k])) return w.Class;
+        return "";
+    }
+
+    private static bool OnSegment(Point2 p, Point2 s, Point2 e) =>
+        p.X >= Math.Min(s.X, e.X) - Point2.Tolerance && p.X <= Math.Max(s.X, e.X) + Point2.Tolerance
+        && p.Y >= Math.Min(s.Y, e.Y) - Point2.Tolerance && p.Y <= Math.Max(s.Y, e.Y) + Point2.Tolerance
+        && (Math.Abs(s.X - e.X) < Point2.Tolerance || Math.Abs(s.Y - e.Y) < Point2.Tolerance);
 
     public override IReadOnlyList<PreviewShape> Preview
     {

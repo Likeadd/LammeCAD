@@ -1527,6 +1527,22 @@ Remove them?</value></data>
   <data name="p14.l4b.delete.done" xml:space="preserve"><value>Title block "{0}" removed from the project.</value></data>
   <data name="cmd.file.save.copy" xml:space="preserve"><value>Save a copy…</value></data>
   <data name="cmd.file.open.readonly" xml:space="preserve"><value>Open read-only…</value></data>
+  <data name="cmd.wire.class.auto" xml:space="preserve"><value>Wire: automatic class</value></data>
+  <data name="cmd.wire.class.power" xml:space="preserve"><value>Wire: Power</value></data>
+  <data name="cmd.wire.class.control-ac" xml:space="preserve"><value>Wire: AC control</value></data>
+  <data name="cmd.wire.class.control-dc" xml:space="preserve"><value>Wire: DC control +</value></data>
+  <data name="cmd.wire.class.zero-volt" xml:space="preserve"><value>Wire: 0 V DC</value></data>
+  <data name="cmd.wire.class.neutral" xml:space="preserve"><value>Wire: Neutral</value></data>
+  <data name="cmd.wire.class.pe" xml:space="preserve"><value>Wire: Protective earth</value></data>
+  <data name="cmd.wire.class.hv" xml:space="preserve"><value>Wire: High voltage</value></data>
+  <data name="cmd.wire.class.signal" xml:space="preserve"><value>Wire: Signal / bus</value></data>
+  <data name="cmd.wire.class.check" xml:space="preserve"><value>Check wire classes</value></data>
+  <data name="wclass.current" xml:space="preserve"><value>Wire: {0} {1}</value></data>
+  <data name="wclass.auto" xml:space="preserve"><value>Wire: automatic class</value></data>
+  <data name="wclass.tx" xml:space="preserve"><value>Wire class</value></data>
+  <data name="wclass.applied" xml:space="preserve"><value>Class applied to {0} wire(s) (whole potentials).</value></data>
+  <data name="wclass.mixed" xml:space="preserve"><value>Potential {0}: wires of different classes ({1}) — mixed voltages?</value></data>
+  <data name="wclass.ok" xml:space="preserve"><value>Wire classes: no potential mixes several classes.</value></data>
   <data name="cmd.view.frame.style" xml:space="preserve"><value>Sheet frame: column band / columns and rows</value></data>
   <data name="article.size.width" xml:space="preserve"><value>Width (mm)</value></data>
   <data name="article.size.height" xml:space="preserve"><value>Height (mm)</value></data>
