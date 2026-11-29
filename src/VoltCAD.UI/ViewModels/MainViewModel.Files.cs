@@ -32,6 +32,8 @@ public sealed partial class MainViewModel
     private void RegisterFileCommands()
     {
         const string F = "Fichier", T = "Outils", W = "Fenêtre";
+        Reg("file.open.readonly", "Ouvrir en lecture seule…", F, "F-01", null, p => Open(p as string, readOnly: true));
+        Registry.ReadOnlyRefused += (_, _) => Log(Text.Get("ro.refused"));
         Reg("file.save.copy", "Enregistrer une copie…", F, "F-01", null, _ => SaveCopyAs());
         Reg("file.autosave.toggle", "Enregistrement automatique", F, "F-01", null, _ => ToggleAutosave());
         Reg("file.recovery.list", "Copies de récupération…", F, "F-01", null, _ => RecoveryList());

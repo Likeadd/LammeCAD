@@ -106,6 +106,9 @@
         <Border x:Name="ClassicRow2" DockPanel.Dock="Top" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0,0,0,1" Padding="4,1">
             <panels:OverflowRow x:Name="DomainRow" AutomationProperties.Name="{local:T shell.domains}" />
         </Border>
+        <Border x:Name="ReadOnlyBanner" DockPanel.Dock="Top" Background="{DynamicResource Volt.WarningBg}" BorderBrush="{DynamicResource Volt.WarningText}" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding ReadOnlyBannerVisibility}">
+            <TextBlock Text="{Binding ReadOnlyBannerText}" Foreground="{DynamicResource Volt.WarningText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </Border>
         <Border x:Name="CalcBanner" DockPanel.Dock="Top" Background="{DynamicResource Volt.WarningBg}" BorderBrush="{DynamicResource Volt.WarningText}" BorderThickness="0,0,0,1" Padding="8,3" Visibility="{Binding CalcBannerVisibility}">
             <TextBlock Text="{Binding CalcBannerText}" Foreground="{DynamicResource Volt.WarningText}" FontWeight="SemiBold" TextWrapping="Wrap" />
         </Border>

@@ -158,16 +158,17 @@ public class FileTests
     }
 
     [Fact]
-    public void Open_a_project_already_open_elsewhere_is_refused()
+    public void Open_a_project_already_open_elsewhere_proposes_read_only_and_opens_nothing_when_declined()
     {
         using var rig = new Rig();
         var a = rig.Vm(new FakeUi { SaveFile = rig.Project() });
         a.Save().Should().BeTrue();
-        var ui = new FakeUi();
+        var ui = new FakeUi { YesNo = false };
         var b = rig.Vm(ui);
         b.Open(rig.Project());
-        ui.Messages.Should().ContainSingle(m => m.StartsWith("warn:") && m.Contains("déjà ouvert"));
+        ui.Questions.Should().Be(1, "lecture seule proposée");
         b.CurrentPath.Should().BeNull();
+        b.IsReadOnly.Should().BeFalse();
     }
 
     [Fact]

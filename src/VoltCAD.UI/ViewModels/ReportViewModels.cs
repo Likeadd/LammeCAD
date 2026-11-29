@@ -413,11 +413,15 @@ public sealed class ArticleDraft
 
     public string Reference = "", Manufacturer = "", Family = "", Designation = "", Supplier = "", SupplierReference = "", Unit = L10n.Get("reportvms.010"), Price = "", Weight = "", Url = "", Obsolete = L10n.Get("x.no"), Replacement = "";
 
+    /// <summary>Encombrement (mm) : largeur, hauteur, profondeur — utilisé par l'implantation d'armoire ; les trois vides = aucune dimension.</summary>
+    public string SizeWidth = "", SizeHeight = "", SizeDepth = "";
+
     public static ArticleDraft From(Article? a) => a == null ? new ArticleDraft() : new ArticleDraft
     {
         Reference = a.Reference, Manufacturer = a.Manufacturer, Family = a.Family, Designation = a.Designation, Supplier = a.Supplier, SupplierReference = a.SupplierReference,
         Unit = FormParse.TextOf(a.Unit, Units), Price = a.Price is { } p ? p.ToString(CultureInfo.InvariantCulture) : "", Weight = a.Weight is { } w ? FormParse.Num(w) : "",
         Url = a.DatasheetUrl, Obsolete = a.Obsolete ? L10n.Get("x.yes") : L10n.Get("x.no"), Replacement = a.Replacement,
+        SizeWidth = a.Size is { } s1 ? FormParse.Num(s1.Width) : "", SizeHeight = a.Size is { } s2 ? FormParse.Num(s2.Height) : "", SizeDepth = a.Size is { } s3 ? FormParse.Num(s3.Depth) : "",
     };
 
     public IReadOnlyList<FormField> Fields => new[]
@@ -429,7 +433,19 @@ public sealed class ArticleDraft
         new FormField(L10n.Get("reportvms.008"), () => Price, v => Price = v), new FormField(L10n.Get("reportvms.007"), () => Weight, v => Weight = v),
         new FormField(L10n.Get("reportvms.006"), () => Url, v => Url = v),
         new FormField(L10n.Get("reportvms.002"), () => Obsolete, v => Obsolete = v, YesNo.Select(u => u.Item1).ToList()), new FormField(L10n.Get("reportvms.005"), () => Replacement, v => Replacement = v),
+        new FormField(L10n.Get("article.size.width"), () => SizeWidth, v => SizeWidth = v), new FormField(L10n.Get("article.size.height"), () => SizeHeight, v => SizeHeight = v),
+        new FormField(L10n.Get("article.size.depth"), () => SizeDepth, v => SizeDepth = v),
     };
+
+    /// <summary>Encombrement saisi : les trois vides = aucun ; sinon trois nombres strictement positifs, faute de quoi <see cref="ArgumentException"/>.</summary>
+    private Dimensions? ParseSize()
+    {
+        if (string.IsNullOrWhiteSpace(SizeWidth) && string.IsNullOrWhiteSpace(SizeHeight) && string.IsNullOrWhiteSpace(SizeDepth)) return null;
+        double w = FormParse.OptionalNumber(L10n.Get("article.size.width"), SizeWidth) ?? 0, h = FormParse.OptionalNumber(L10n.Get("article.size.height"), SizeHeight) ?? 0,
+            d = FormParse.OptionalNumber(L10n.Get("article.size.depth"), SizeDepth) ?? 0;
+        if (!(w > 0 && h > 0 && d > 0)) throw new ArgumentException(L10n.Get("article.size.invalid"));
+        return new Dimensions(w, h, d);
+    }
 
     /// <summary>Article résultant ; saisie ou article invalide → <see cref="ArgumentException"/> (message en français).</summary>
     public Article Apply(Article? @base)
@@ -445,6 +461,7 @@ public sealed class ArticleDraft
             Reference = Reference.Trim(), Manufacturer = Manufacturer.Trim(), Family = Family.Trim(), Designation = Designation.Trim(), Supplier = Supplier.Trim(),
             SupplierReference = SupplierReference.Trim(), Unit = FormParse.Choice(L10n.Get("reportwindows.019"), Unit, Units), Price = price, Weight = FormParse.OptionalNumber(L10n.Get("reportvms.003"), Weight),
             DatasheetUrl = Url.Trim(), Obsolete = FormParse.Choice(L10n.Get("reportvms.002"), Obsolete, YesNo), Replacement = Replacement.Trim(),
+            Size = ParseSize(),
         };
         if (ArticleValidator.Error(a) is { } e) throw new ArgumentException(L10n.Format("reportvms.001", e));
         return a;

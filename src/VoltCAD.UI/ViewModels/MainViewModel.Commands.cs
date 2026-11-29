@@ -225,43 +225,65 @@ public sealed partial class MainViewModel
         SetDocument(NewProjectDocument(), null, null, false);
     }
 
-    public void Open(string? path)
+    public void Open(string? path) => Open(path, readOnly: false);
+
+    /// <summary>
+    /// Ouvre un projet. En lecture seule (<paramref name="readOnly"/>, fichier en lecture seule sur disque, ou fichier verrouillé par une autre
+    /// instance et accepté par l'utilisateur) : lecture sur une copie, aucun verrou ni fichier créé à côté du projet, aucune modification possible.
+    /// </summary>
+    public void Open(string? path, bool readOnly)
     {
         path ??= Ui.PickOpenFile(FileFilter, Text.Get("mvm-commands.025"));
         if (path == null) return;
         // Contrôles avant de proposer d'enregistrer : un fichier introuvable ou déjà ouvert ne doit pas poser de question.
         if (!File.Exists(path)) { Ui.Warn(Text.Format("mvm-commands.024", path)); return; }
         if (_path != null && string.Equals(Path.GetFullPath(path), Path.GetFullPath(_path), StringComparison.OrdinalIgnoreCase)) return;
-        if (!ConfirmDiscard()) return;
-        var lk = ProjectFileLock.TryAcquire(path);
-        if (lk == null)
+        string? reason = readOnly ? "ro.reason.user" : null;
+        if (reason == null && IsReadOnlyOnDisk(path)) reason = "ro.reason.disk";
+        ProjectFileLock? lk = null;
+        if (reason == null)
         {
-            Ui.Warn(Text.Format("mvm-commands.023", ProjectFileLock.ReadOwner(path) ?? "autre instance"));
-            return;
+            lk = ProjectFileLock.TryAcquire(path);
+            if (lk == null)
+            {
+                if (!Ui.AskYesNo(Text.Format("ro.ask.locked", ProjectFileLock.ReadOwner(path) ?? "autre instance"))) return;
+                reason = "ro.reason.locked";
+            }
         }
+        if (!ConfirmDiscard()) { lk?.Dispose(); return; }
         try
         {
-            var file = ProjectStore.OpenProject(path);
+            var file = reason == null ? ProjectStore.OpenProject(path) : ProjectStore.OpenReadOnly(path);
             _autosave.Discard(_path);
             SetDocument(file.Document, path, lk, false, file.Revisions);
+            SetReadOnly(reason);
             AddRecent(path);
             Log(Text.Format("mvm-commands.022", path));
+            if (reason != null) Log(Text.Get(reason));
             foreach (var w in file.Warnings) Log(Text.Get("mvm-commands.021") + w);   // révisions corrompues : le projet est ouvert, elles sont isolées
         }
         catch (Exception ex)
         {
-            lk.Dispose();
+            lk?.Dispose();
             Ui.Error(Text.Format("mvm-commands.020", ex.Message));
         }
     }
 
-    public bool Save() => _path == null ? SaveAs() : SaveTo(_path, null);
+    private static bool IsReadOnlyOnDisk(string path)
+    {
+        try { return (File.GetAttributes(path) & FileAttributes.ReadOnly) != 0; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Enregistre ; un projet en lecture seule passe par « Enregistrer sous » (copie modifiable).</summary>
+    public bool Save() => _path == null || Doc.IsReadOnly ? SaveAs() : SaveTo(_path, null);
 
     private bool SaveAs()
     {
         var chosen = Ui.PickSaveFile(FileFilter, Text.Get("mvm-commands.019"), ".vcad", Doc.Info?.Name ?? "projet");
         if (chosen == null) return false;
         bool same = _path != null && string.Equals(Path.GetFullPath(chosen), Path.GetFullPath(_path), StringComparison.OrdinalIgnoreCase);
+        if (same && Doc.IsReadOnly) { Ui.Warn(Text.Get("ro.saveas.same")); return false; }   // le fichier ouvert en lecture seule n'est jamais écrasé
         ProjectFileLock? lk = null;
         if (!same)
         {
@@ -285,6 +307,7 @@ public sealed partial class MainViewModel
         _autosave.Discard(path);
         _path = path;
         _recovered = false;
+        if (Doc.IsReadOnly) SetReadOnly(null);   // la copie enregistrée est modifiable
         AddRecent(path);
         Log(Text.Format("mvm-commands.016", path));
         Refresh();

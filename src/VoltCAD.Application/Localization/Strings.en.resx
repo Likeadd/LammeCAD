@@ -1526,6 +1526,19 @@ Remove them?</value></data>
   <data name="p14.l4b.export.done" xml:space="preserve"><value>Title block "{0}" exported: {1}</value></data>
   <data name="p14.l4b.delete.done" xml:space="preserve"><value>Title block "{0}" removed from the project.</value></data>
   <data name="cmd.file.save.copy" xml:space="preserve"><value>Save a copy…</value></data>
+  <data name="cmd.file.open.readonly" xml:space="preserve"><value>Open read-only…</value></data>
+  <data name="article.size.width" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="article.size.height" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="article.size.depth" xml:space="preserve"><value>Depth (mm)</value></data>
+  <data name="article.size.invalid" xml:space="preserve"><value>Footprint: enter width, height and depth (positive numbers, in mm), or leave all three empty.</value></data>
+  <data name="ro.title" xml:space="preserve"><value>(read-only)</value></data>
+  <data name="ro.reason.user" xml:space="preserve"><value>Project opened read-only.</value></data>
+  <data name="ro.reason.disk" xml:space="preserve"><value>Project opened read-only: the file is read-only on disk.</value></data>
+  <data name="ro.reason.locked" xml:space="preserve"><value>Project opened read-only: it is already open and being edited elsewhere.</value></data>
+  <data name="ro.banner.hint" xml:space="preserve"><value>Navigation, search, export and printing remain available; “Save as” makes an editable copy.</value></data>
+  <data name="ro.ask.locked" xml:space="preserve"><value>This project is already open by {0}. Open it read-only?</value></data>
+  <data name="ro.refused" xml:space="preserve"><value>Change refused: the project is open read-only (“Save as” for an editable copy).</value></data>
+  <data name="ro.saveas.same" xml:space="preserve"><value>The file opened read-only cannot be overwritten: choose another name.</value></data>
   <data name="cmd.file.autosave.toggle" xml:space="preserve"><value>Autosave</value></data>
   <data name="cmd.file.recovery.list" xml:space="preserve"><value>Recovery copies…</value></data>
   <data name="cmd.file.backup.create" xml:space="preserve"><value>Create backup</value></data>

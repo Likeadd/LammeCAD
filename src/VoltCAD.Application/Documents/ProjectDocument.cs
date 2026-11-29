@@ -37,8 +37,8 @@ public sealed class ProjectDocument
     /// <summary>Nombre maximal d'étapes d'annulation conservées (illimité par défaut).</summary>
     public int UndoLimit { get; set; } = int.MaxValue;
 
-    public bool CanUndo => _active == null && _undo.Count > 0;
-    public bool CanRedo => _active == null && _redo.Count > 0;
+    public bool CanUndo => _active == null && !IsReadOnly && _undo.Count > 0;
+    public bool CanRedo => _active == null && !IsReadOnly && _redo.Count > 0;
     public string? UndoName => _undo.Count > 0 ? _undo[^1].Name : null;
     public string? RedoName => _redo.Count > 0 ? _redo[^1].Name : null;
     public IReadOnlyList<ChangeSet> UndoHistory => _undoView;
@@ -214,8 +214,16 @@ public sealed class ProjectDocument
     /// Ouvre une transaction. Imbriquée, elle est fusionnée dans la transaction parente (une seule étape d'annulation).
     /// Discipline de pile : seule la transaction la plus interne est utilisable, et elle doit être terminée avant sa parente.
     /// </summary>
+    /// <summary>
+    /// Projet ouvert en lecture seule (fichier verrouillé par une autre instance, en lecture seule sur disque, ou choix de l'utilisateur) :
+    /// toute transaction est refusée (<see cref="DocumentReadOnlyException"/>) avant la moindre écriture ; navigation, recherche, export et
+    /// impression restent possibles. <see cref="Load"/> n'est pas concerné.
+    /// </summary>
+    public bool IsReadOnly { get; set; }
+
     public Transaction Begin(string name)
     {
+        if (IsReadOnly) throw new DocumentReadOnlyException(name);
         if (_notifying) throw new InvalidOperationException("transaction interdite pendant une notification Changed");
         var tx = new Transaction(this, name, _active);
         _active = tx;
@@ -276,6 +284,7 @@ public sealed class ProjectDocument
 
     public void Undo()
     {
+        if (IsReadOnly) throw new DocumentReadOnlyException("Annuler");
         if (_active != null) throw new InvalidOperationException("transaction en cours");
         if (_notifying) throw new InvalidOperationException("annulation interdite pendant une notification Changed");
         if (_undo.Count == 0) return;
@@ -290,6 +299,7 @@ public sealed class ProjectDocument
 
     public void Redo()
     {
+        if (IsReadOnly) throw new DocumentReadOnlyException("Rétablir");
         if (_active != null) throw new InvalidOperationException("transaction en cours");
         if (_notifying) throw new InvalidOperationException("rétablissement interdit pendant une notification Changed");
         if (_redo.Count == 0) return;

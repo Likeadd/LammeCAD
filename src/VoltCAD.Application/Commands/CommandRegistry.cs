@@ -58,10 +58,18 @@ public sealed class CommandRegistry
         if (!_cmds.TryGetValue(id, out var e)) return false;
         Executing?.Invoke(id);
         if (!(e.Can?.Invoke(parameter) ?? true)) return false;
-        e.Run(parameter);
+        try { e.Run(parameter); }
+        catch (Documents.DocumentReadOnlyException ex)
+        {
+            ReadOnlyRefused?.Invoke(id, ex);   // projet en lecture seule : rien n'a été écrit, la commande est simplement refusée
+            return false;
+        }
         Executed?.Invoke(id);
         return true;
     }
+
+    /// <summary>Commande refusée parce que le projet est en lecture seule (aucune écriture n'a eu lieu).</summary>
+    public event Action<string, Documents.DocumentReadOnlyException>? ReadOnlyRefused;
 
     // ---------- raccourcis ----------
 

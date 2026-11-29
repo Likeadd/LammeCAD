@@ -230,7 +230,8 @@ public sealed partial class MainViewModel : ObservableObject
     }
     public bool IsModified => Doc.IsDirty || Revisions.IsDirty || _recovered;
 
-    public string Title => Text.Format("mainviewmodel.006", (IsModified ? "*" : ""), (_path != null ? Path.GetFileName(_path) : Doc.Info?.Name ?? "Sans titre"));
+    public string Title => Text.Format("mainviewmodel.006", (IsModified ? "*" : ""), (_path != null ? Path.GetFileName(_path) : Doc.Info?.Name ?? "Sans titre")
+        + (Doc.IsReadOnly ? " " + Text.Get("ro.title") : ""));
 
     public FolioViewModel? ActiveFolio
     {
@@ -273,6 +274,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(ProjectPathText));
+        OnPropertyChanged(nameof(ReadOnlyBannerVisibility));
+        OnPropertyChanged(nameof(ReadOnlyBannerText));
         History?.Rebuild();
         _layersVm?.Rebuild();
         CommandManager.InvalidateRequerySuggested();
@@ -291,7 +294,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (Potentials != null) { Potentials.Updated -= OnPotentialsUpdated; Potentials.Dispose(); }
         if (CrossRefs != null) { CrossRefs.Updated -= OnCrossRefsUpdated; CrossRefs.Dispose(); }
         _lock?.Dispose();
-        Doc = doc; _path = path; _lock = lk; _recovered = recovered;
+        Doc = doc; _path = path; _lock = lk; _recovered = recovered; _readOnlyReason = null;
         Index = new SceneIndex(doc, Catalog);
         Snapper = new Snapper(doc, Index) { ObjectSnapEnabled = _objectSnap };
         Potentials = new PotentialService(doc, Catalog);

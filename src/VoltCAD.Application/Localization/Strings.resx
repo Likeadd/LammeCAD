@@ -1526,6 +1526,19 @@ Les retirer ?</value></data>
   <data name="p14.l4b.export.done" xml:space="preserve"><value>Cartouche « {0} » exporté : {1}</value></data>
   <data name="p14.l4b.delete.done" xml:space="preserve"><value>Cartouche « {0} » supprimé du projet.</value></data>
   <data name="cmd.file.save.copy" xml:space="preserve"><value>Enregistrer une copie…</value></data>
+  <data name="cmd.file.open.readonly" xml:space="preserve"><value>Ouvrir en lecture seule…</value></data>
+  <data name="article.size.width" xml:space="preserve"><value>Largeur (mm)</value></data>
+  <data name="article.size.height" xml:space="preserve"><value>Hauteur (mm)</value></data>
+  <data name="article.size.depth" xml:space="preserve"><value>Profondeur (mm)</value></data>
+  <data name="article.size.invalid" xml:space="preserve"><value>Encombrement : saisissez la largeur, la hauteur et la profondeur (nombres positifs, en mm), ou laissez les trois vides.</value></data>
+  <data name="ro.title" xml:space="preserve"><value>(lecture seule)</value></data>
+  <data name="ro.reason.user" xml:space="preserve"><value>Projet ouvert en lecture seule.</value></data>
+  <data name="ro.reason.disk" xml:space="preserve"><value>Projet ouvert en lecture seule : le fichier est en lecture seule sur le disque.</value></data>
+  <data name="ro.reason.locked" xml:space="preserve"><value>Projet ouvert en lecture seule : il est déjà ouvert et modifié ailleurs.</value></data>
+  <data name="ro.banner.hint" xml:space="preserve"><value>Navigation, recherche, export et impression restent possibles ; « Enregistrer sous » en fait une copie modifiable.</value></data>
+  <data name="ro.ask.locked" xml:space="preserve"><value>Ce projet est déjà ouvert par {0}. L’ouvrir en lecture seule ?</value></data>
+  <data name="ro.refused" xml:space="preserve"><value>Modification refusée : le projet est ouvert en lecture seule (« Enregistrer sous » pour une copie modifiable).</value></data>
+  <data name="ro.saveas.same" xml:space="preserve"><value>Le fichier ouvert en lecture seule ne peut pas être écrasé : choisissez un autre nom.</value></data>
   <data name="cmd.file.autosave.toggle" xml:space="preserve"><value>Enregistrement automatique</value></data>
   <data name="cmd.file.recovery.list" xml:space="preserve"><value>Copies de récupération…</value></data>
   <data name="cmd.file.backup.create" xml:space="preserve"><value>Créer une sauvegarde de secours</value></data>

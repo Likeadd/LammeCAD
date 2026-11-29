@@ -4,6 +4,7 @@
 
 - **Nouveau projet** (`file.new`, partiel) et **Ouvrir un projet** (`file.open`, partiel) : un projet est un fichier `.vcad` (base SQLite).
 - **Enregistrer** (`file.save`) et **Enregistrer sous** (`file.save.as`) : écriture atomique (fichier temporaire puis remplacement), vérification de l'intégrité à l'ouverture.
+- **Ouvrir en lecture seule** (`file.open.readonly`) : aucune modification possible (bandeau en haut, « (lecture seule) » dans le titre) ; navigation, recherche, export et impression restent possibles. Un projet déjà ouvert ailleurs est proposé en lecture seule ; un fichier en lecture seule sur le disque s'ouvre ainsi automatiquement. **Enregistrer** passe alors par **Enregistrer sous** : la copie enregistrée est modifiable, l'original n'est jamais écrasé.
 - **Liste des projets récents** (partiel).
 - Le projet ne peut pas encore être fermé par commande dédiée, ni enregistré automatiquement ou sauvegardé en secours (voir [Limites connues](limites.md)).
 

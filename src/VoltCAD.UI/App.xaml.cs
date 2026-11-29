@@ -12,6 +12,13 @@ public partial class App : System.Windows.Application
         Text.Current = Text.ForLanguage(UiSettings.Load().EffectiveLanguage());
         DispatcherUnhandledException += (_, a) =>
         {
+            if (a.Exception is VoltCAD.Application.Documents.DocumentReadOnlyException)
+            {
+                // geste de dessin sur un projet en lecture seule : rien n'a été écrit, le bandeau l'explique déjà
+                (MainWindow?.DataContext as MainViewModel)?.Log(Text.Get("ro.refused"));
+                a.Handled = true;
+                return;
+            }
             try
             {
                 var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "VoltCAD");
