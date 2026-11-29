@@ -1,0 +1,906 @@
+{
+ "format": "voltcad-articles/1",
+ "currency": "",
+ "articles": [
+  {
+   "reference": "GV2ME01",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 0,1..0,16A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME01",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME01)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0,1..0,16A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME02",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 0,16..0,25A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME02",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME02)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0,16..0,25A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME03",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 0,25..0,4A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME03",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME03)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0,25..0,4A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME04",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 0,4..0,63A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME04",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME04)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0,4..0,63A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME05",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 0,63..1A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME05",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME05)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "0,63..1A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME06",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 1..1,6A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME06",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME06)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "1..1,6A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME07",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 1,6..2,5A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME07",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME07)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "1,6..2,5A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME08",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 2,5..4A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME08",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME08)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "2,5..4A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME10",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 4..6,3A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "4..6,3A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME16",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 9..14A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME16",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME16)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "9..14A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME20",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 13..18A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME20",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME20)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "13..18A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME21",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 17..23A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME21",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME21)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "17..23A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME22",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 20..25A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME22",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME22)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "20..25A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "GV2ME32",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur moteur",
+   "designation": "TeSys GV2ME - disj. moteur - 24..32A - 3P 3d - déclencheur magnéto-thermique",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/GV2ME32",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/GV2ME32)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "24..32A",
+    "Pôles": "3P"
+   }
+  },
+  {
+   "reference": "LC1D09P7",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 9A - bobine 230Vca",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D09P7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D09P7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "230Vca",
+    "Courant AC-3": "9A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D12P7",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 12A - bobine 230Vca",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D12P7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D12P7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "230Vca",
+    "Courant AC-3": "12A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D18P7",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 18A - bobine 230Vca",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D18P7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D18P7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "230Vca",
+    "Courant AC-3": "18A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D25P7",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 25A - bobine 230Vca",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D25P7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D25P7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "230Vca",
+    "Courant AC-3": "25A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D32P7",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 32A - bobine 230Vca",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D32P7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D32P7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "230Vca",
+    "Courant AC-3": "32A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D38P7",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 38A - bobine 230Vca",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D38P7",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D38P7)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "230Vca",
+    "Courant AC-3": "38A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D09BD",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 9A - bobine 24Vcc",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D09BD",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D09BD)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "24Vcc",
+    "Courant AC-3": "9A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D12BD",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 12A - bobine 24Vcc",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D12BD",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D12BD)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "24Vcc",
+    "Courant AC-3": "12A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D18BD",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 18A - bobine 24Vcc",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D18BD",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D18BD)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "24Vcc",
+    "Courant AC-3": "18A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LC1D25BD",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Contacteur",
+   "designation": "TeSys LC1D - contacteur - 3P - AC-3 440V - 25A - bobine 24Vcc",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LC1D25BD",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LC1D25BD)",
+    "Statut": "À VALIDER",
+    "Pôles": "3P",
+    "Tension bobine": "24Vcc",
+    "Courant AC-3": "25A",
+    "Tension AC-3": "440V"
+   }
+  },
+  {
+   "reference": "LADN11",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Bloc de contacts auxiliaires",
+   "designation": "TeSys D - bloc contacts auxiliaires frontaux - 1F+1O - bornes vis-étriers",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LADN11",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LADN11)",
+    "Statut": "À VALIDER",
+    "Contacts auxiliaires": "1 NO + 1 NF"
+   }
+  },
+  {
+   "reference": "LADN22",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Bloc de contacts auxiliaires",
+   "designation": "TeSys D - bloc contacts auxiliaires frontaux - 2F+2O - bornes vis-étriers",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LADN22",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LADN22)",
+    "Statut": "À VALIDER",
+    "Contacts auxiliaires": "2 NO + 2 NF"
+   }
+  },
+  {
+   "reference": "LRD06",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 1..1,6A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD06",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD06)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "1..1,6A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "LRD08",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 2,5..4A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD08",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD08)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "2,5..4A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "LRD10",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 4..6A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD10",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD10)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "4..6A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "LRD12",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 5,5..8A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD12",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD12)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "5,5..8A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "LRD14",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 7..10A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD14",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD14)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "7..10A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "LRD16",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 9..13A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD16",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD16)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "9..13A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "LRD21",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 12..18A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD21",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD21)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "12..18A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "LRD22",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 16..24A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD22",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD22)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "16..24A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "LRD32",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Relais thermique",
+   "designation": "TeSys LRD - relais de protection thermique - 23..32A - classe 10A",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/LRD32",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/LRD32)",
+    "Statut": "À VALIDER",
+    "Plage de réglage": "23..32A",
+    "Classe": "10A"
+   }
+  },
+  {
+   "reference": "A9F74102",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iC60N - Disjoncteur - 1P - 2A - Courbe C - 230Vca - 6000A/50kA",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/A9F74102",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/A9F74102)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Calibre": "2 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "6000A/50kA"
+   }
+  },
+  {
+   "reference": "A9F74106",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iC60N - Disjoncteur - 1P - 6A - Courbe C",
+   "unit": "Piece",
+   "datasheetUrl": "https://se.com/my/en/product/A9F74106/ic60n-miniature-circuit-breaker-1p-6a-c-curve",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://se.com/my/en/product/A9F74106/ic60n-miniature-circuit-breaker-1p-6a-c-curve)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Calibre": "6 A",
+    "Courbe": "C"
+   }
+  },
+  {
+   "reference": "A9F74110",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iC60N - Disjoncteur - 1P - 10A - Courbe C",
+   "unit": "Piece",
+   "datasheetUrl": "https://se.com/ph/en/product/A9F74110/ic60n-miniature-circuit-breaker-1p-10a-c-curve",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://se.com/ph/en/product/A9F74110/ic60n-miniature-circuit-breaker-1p-10a-c-curve)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Calibre": "10 A",
+    "Courbe": "C"
+   }
+  },
+  {
+   "reference": "A9F74120",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iC60N - Disjoncteur - 1P - 20A - Courbe C",
+   "unit": "Piece",
+   "datasheetUrl": "https://se.com/id/en/product/A9F74120",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://se.com/id/en/product/A9F74120)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P",
+    "Calibre": "20 A",
+    "Courbe": "C"
+   }
+  },
+  {
+   "reference": "XB5AA31",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Bouton poussoir",
+   "designation": "Harmony XB5 - bouton poussoir à impulsion - Ø22 - vert - 1F - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AA31",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AA31)",
+    "Statut": "À VALIDER",
+    "Couleur": "vert",
+    "Contacts": "1 NO"
+   }
+  },
+  {
+   "reference": "XB5AA42",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Bouton poussoir",
+   "designation": "Harmony XB5 - bouton poussoir à impulsion - Ø22 - rouge - 1O - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AA42",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AA42)",
+    "Statut": "À VALIDER",
+    "Couleur": "rouge",
+    "Contacts": "1 NF"
+   }
+  },
+  {
+   "reference": "XB5AS8445",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Arrêt d'urgence",
+   "designation": "Harmony XB5 - bouton arrêt urgence - Ø40 - pousser tourner - rouge - 1O+1F - vis",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AS8445",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AS8445)",
+    "Statut": "À VALIDER",
+    "Couleur": "rouge",
+    "Contacts": "1 NF + 1 NO",
+    "Déverrouillage": "Tourner pour déverrouiller"
+   }
+  },
+  {
+   "reference": "XB5AVB3",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Voyant",
+   "designation": "Harmony XB5 - voyant lumineux DEL - Ø22 - vert - 24V - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AVB3",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AVB3)",
+    "Statut": "À VALIDER",
+    "Couleur": "vert",
+    "Tension": "24 V"
+   }
+  },
+  {
+   "reference": "XB5AVB4",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Voyant",
+   "designation": "Harmony XB5 - voyant lumineux DEL - Ø22 - rouge - 24V - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AVB4",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AVB4)",
+    "Statut": "À VALIDER",
+    "Couleur": "rouge",
+    "Tension": "24 V"
+   }
+  },
+  {
+   "reference": "XB5AVB5",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Voyant",
+   "designation": "Harmony XB5 - voyant lumineux DEL - Ø22 - orange - 24V - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AVB5",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AVB5)",
+    "Statut": "À VALIDER",
+    "Couleur": "orange",
+    "Tension": "24 V"
+   }
+  },
+  {
+   "reference": "XB5AVM1",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Voyant",
+   "designation": "Harmony XB5 - voyant lumineux DEL - Ø22 - blanc - 230V - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AVM1",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AVM1)",
+    "Statut": "À VALIDER",
+    "Couleur": "blanc",
+    "Tension": "230...240 V"
+   }
+  },
+  {
+   "reference": "XB5AVM3",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Voyant",
+   "designation": "Harmony XB5 - voyant lumineux DEL - Ø22 - vert - 230V - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AVM3",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AVM3)",
+    "Statut": "À VALIDER",
+    "Couleur": "vert",
+    "Tension": "230...240 V"
+   }
+  },
+  {
+   "reference": "XB5AVM4",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Voyant",
+   "designation": "Harmony XB5 - voyant lumineux DEL - Ø22 - rouge - 230V - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AVM4",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AVM4)",
+    "Statut": "À VALIDER",
+    "Couleur": "rouge",
+    "Tension": "230...240 V"
+   }
+  },
+  {
+   "reference": "XB5AD21",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Sélecteur",
+   "designation": "Harmony XB5 - bouton tournant manette - Ø22 - 2 pos fix - noir - 1F - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AD21",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AD21)",
+    "Statut": "À VALIDER",
+    "Positions": "2 fixes",
+    "Contacts": "1 NO"
+   }
+  },
+  {
+   "reference": "XB5AD33",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Sélecteur",
+   "designation": "Harmony XB5 - bouton tournant manette - Ø22 - 3 pos fix - noir - 2F - vis étrier",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/XB5AD33",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/XB5AD33)",
+    "Statut": "À VALIDER",
+    "Positions": "3 fixes ±45°",
+    "Contacts": "2 NO"
+   }
+  },
+  {
+   "reference": "406787",
+   "manufacturer": "LEGRAND",
+   "family": "Disjoncteur modulaire",
+   "designation": "Disjoncteur phase neutre DNX³ arrivée et sortie bornes auto 32A courbe C 4500A/6kA 1 module",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P+N",
+    "Calibre": "32 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500 A/6 kA"
+   }
+  },
+  {
+   "reference": "406786",
+   "manufacturer": "LEGRAND",
+   "family": "Disjoncteur modulaire",
+   "designation": "Disjoncteur phase neutre DNX³ entrée auto sortie à vis 32A courbe C 4500A/6kA 1 module",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P+N",
+    "Calibre": "32 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500 A/6 kA"
+   }
+  },
+  {
+   "reference": "406876",
+   "manufacturer": "LEGRAND",
+   "family": "Disjoncteur modulaire",
+   "designation": "Disjoncteur phase neutre DNX³ entrée auto sortie à vis 2A courbe C 4500A/6kA 1 module",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur)",
+    "Statut": "À VALIDER",
+    "Pôles": "1P+N",
+    "Calibre": "2 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500 A/6 kA"
+   }
+  },
+  {
+   "reference": "407898",
+   "manufacturer": "LEGRAND",
+   "family": "Disjoncteur modulaire",
+   "designation": "Disjoncteur DX³6000 10kA arrivée haute et départ bas à vis 4P 400V 16A courbe C",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur)",
+    "Statut": "À VALIDER",
+    "Pôles": "4P",
+    "Calibre": "16 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "10 kA"
+   }
+  },
+  {
+   "reference": "407900",
+   "manufacturer": "LEGRAND",
+   "family": "Disjoncteur modulaire",
+   "designation": "Disjoncteur DX³6000 10kA arrivée haute et départ bas à vis 4P 400V 25A courbe C",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur)",
+    "Statut": "À VALIDER",
+    "Pôles": "4P",
+    "Calibre": "25 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "10 kA"
+   }
+  },
+  {
+   "reference": "407902",
+   "manufacturer": "LEGRAND",
+   "family": "Disjoncteur modulaire",
+   "designation": "Disjoncteur DX³6000 10kA arrivée haute et départ bas à vis 4P 400V 40A courbe C",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/disjoncteur)",
+    "Statut": "À VALIDER",
+    "Pôles": "4P",
+    "Calibre": "40 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "10 kA"
+   }
+  },
+  {
+   "reference": "411506",
+   "manufacturer": "LEGRAND",
+   "family": "Interrupteur différentiel",
+   "designation": "Interrupteur différentiel DX³-ID arrivée haute et départ bas à vis 2P 230V 40A type AC 30mA 2 modules",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel)",
+    "Statut": "À VALIDER",
+    "Pôles": "2P",
+    "Calibre": "40 A",
+    "Sensibilité": "30 mA",
+    "Type": "AC"
+   }
+  },
+  {
+   "reference": "411632",
+   "manufacturer": "LEGRAND",
+   "family": "Interrupteur différentiel",
+   "designation": "Interrupteur différentiel DX³-ID arrivée haut à vis et départ haut automatique 2P 230V 40A type AC 30mA 2 modules",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel)",
+    "Statut": "À VALIDER",
+    "Pôles": "2P",
+    "Calibre": "40 A",
+    "Sensibilité": "30 mA",
+    "Type": "AC"
+   }
+  },
+  {
+   "reference": "411617",
+   "manufacturer": "LEGRAND",
+   "family": "Interrupteur différentiel",
+   "designation": "Interrupteur différentiel DX³-ID arrivée haute et départ haut à vis 2P 230V 40A type A 30mA 2 modules",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel)",
+    "Statut": "À VALIDER",
+    "Pôles": "2P",
+    "Calibre": "40 A",
+    "Sensibilité": "30 mA",
+    "Type": "A"
+   }
+  },
+  {
+   "reference": "411661",
+   "manufacturer": "LEGRAND",
+   "family": "Interrupteur différentiel",
+   "designation": "Interrupteur différentiel DX³-ID arrivée haute et départ bas à vis 4P 400V 40A type AC 30mA 4 modules",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel)",
+    "Statut": "À VALIDER",
+    "Pôles": "4P",
+    "Calibre": "40 A",
+    "Sensibilité": "30 mA",
+    "Type": "AC"
+   }
+  },
+  {
+   "reference": "411652",
+   "manufacturer": "LEGRAND",
+   "family": "Interrupteur différentiel",
+   "designation": "Interrupteur différentiel DX³-ID arrivée haut à vis et départ haut automatique 4P 400V 40A type AC 30mA 5 modules",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.legrand.fr/pro/catalogue/distribution-protection-et-gestion-de-lenergie/tableau-residentiel-et-petit-tertiaire/interrupteur-differentiel)",
+    "Statut": "À VALIDER",
+    "Pôles": "4P",
+    "Calibre": "40 A",
+    "Sensibilité": "30 mA",
+    "Type": "AC"
+   }
+  }
+ ]
+}

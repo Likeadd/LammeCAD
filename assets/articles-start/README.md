@@ -8,4 +8,17 @@ Aucun repère, folio, quantité ni nom de projet/client n'est conservé. Format 
 - La famille et les caractéristiques (`In`, `Pôles`, `Contacts`, `Tension bobine`…) sont **déduites de la désignation** : À VALIDER par un électricien/BE avant usage réel.
 - Aucune référence ni caractéristique n'est inventée : un champ absent du texte d'origine est vide.
 
+## `fabricants-sites-officiels.json` (61 références)
+
+Références courantes relevées le 2026-11-29 sur les pages produit officielles : Schneider Electric (se.com : TeSys GV2ME, contacteurs LC1D bobines 230 V AC et 24 V DC,
+blocs LADN, relais LRD, Acti9 iC60N, Harmony XB5) et Legrand (legrand.fr : DNX³, DX³ 6000 4P, interrupteurs différentiels DX³-ID).
+
+- Seules les valeurs affichées par la page sont reprises (désignation, plage de réglage, pôles, calibre, courbe, bobine, contacts…) ; aucune n'est déduite ni complétée.
+- `datasheetUrl` et le champ `Source` donnent l'adresse de la page lue ; `Statut` = « À VALIDER » (catalogues susceptibles d'évoluer, à vérifier avant commande).
+- Legrand : désignations relevées sur les pages de catégorie du catalogue en ligne (pas sur chaque fiche produit).
+- Une référence déjà présente dans la nomenclature utilisateur n'est pas dupliquée (XB5AS8442).
+- Aucun prix, aucune dimension : à compléter depuis la fiche du fabricant (champs Largeur/Hauteur/Profondeur de la fiche article pour l'implantation).
+
+Une base déjà construite reçoit les références manquantes par **Charger la base d'articles de départ** (`catalog.starter`), sans modification des articles existants.
+
 Ce dossier est distinct de `assets/articles` (base de démonstration fictive) ; il est chargé au premier démarrage dans `articles.vlib`.

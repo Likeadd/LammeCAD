@@ -1906,6 +1906,8 @@ Les retirer ?</value></data>
   <data name="p19.db.duplicate" xml:space="preserve"><value>Dupliquer</value></data>
   <data name="p19.db.duplicated" xml:space="preserve"><value>Article {0} dupliqué en {1}.</value></data>
   <data name="p19.db.starter.built" xml:space="preserve"><value>Base d'articles de départ chargée : {0} articles. Caractéristiques et familles À VALIDER.</value></data>
+  <data name="p19.db.starter.merged" xml:space="preserve"><value>Base d'articles : {0} référence(s) de départ ajoutée(s) ; les articles existants ne sont pas modifiés.</value></data>
+  <data name="p19.db.starter.merge.label" xml:space="preserve"><value>Ajout des références de départ</value></data>
   <data name="p19.db.starter.missing" xml:space="preserve"><value>Données de départ introuvables : {0}</value></data>
   <data name="p19.db.all" xml:space="preserve"><value>(tous)</value></data>
   <data name="p19.card.article.ok" xml:space="preserve"><value>Référence : {0}</value></data>

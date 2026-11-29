@@ -29,9 +29,18 @@ public class ArticleDatabaseTests
     {
         using var dir = new TempDir();
         var cat = ArticleLibrary.BuildFromFolder(StartFolder(), dir.File("articles.vlib"));
-        cat.Count.Should().Be(41);
+        cat.Count.Should().Be(41 + 61, "nomenclature utilisateur + références relevées sur les sites des fabricants");
         cat.All.Select(a => a.Key).Should().OnlyHaveUniqueItems();
-        cat.All.Should().OnlyContain(a => a.Characteristics[ArticleKeys.Source] == "nomenclature utilisateur" && a.Characteristics[ArticleKeys.Status] == ArticleKeys.ToValidate);
+        var user = cat.All.Where(a => a.Characteristics[ArticleKeys.Source] == "nomenclature utilisateur").ToList();
+        user.Should().HaveCount(41);
+        cat.All.Should().OnlyContain(a => a.Characteristics[ArticleKeys.Status] == ArticleKeys.ToValidate);
+        // références fabricants : chacune porte l'adresse de la page officielle lue (se.com ou legrand.fr), jamais de prix
+        var official = cat.All.Except(user).ToList();
+        official.Should().OnlyContain(a => a.DatasheetUrl.StartsWith("https://", StringComparison.Ordinal)
+            && (a.DatasheetUrl.Contains("se.com/", StringComparison.Ordinal) || a.DatasheetUrl.Contains("legrand.fr/", StringComparison.Ordinal))
+            && a.Characteristics[ArticleKeys.Source].Contains(a.DatasheetUrl, StringComparison.Ordinal));
+        cat.Find("GV2ME10")!.Characteristics["Plage de réglage"].Should().Be("4..6,3A");
+        cat.Find("LC1D18P7")!.Characteristics["Tension bobine"].Should().Be("230Vca");
         cat.All.Should().OnlyContain(a => a.Price == null && a.Supplier == "");
         cat.Find("lc1d09bl")!.Manufacturer.Should().Be("SCHNEIDER ELECTRIC");
         cat.Find("lc1d09bl")!.Family.Should().Be("Contacteur");
@@ -43,7 +52,9 @@ public class ArticleDatabaseTests
         var tokens = Tokens(text).Select(Sha256).ToHashSet(StringComparer.Ordinal);
         tokens.Intersect(ForbiddenDigests).Should().BeEmpty("aucune donnée du projet d'origine dans la base de départ");
         Tokens("Société X — projet ÀBC-12").Should().Equal("SOCIETE", "X", "PROJET", "ABC", "12");
-        SqliteArticleCatalog.Open(dir.File("articles.vlib")).Count.Should().Be(41, "écrit puis relu après integrity_check");
+        SqliteArticleCatalog.Open(dir.File("articles.vlib")).Count.Should().Be(41 + 61, "écrit puis relu après integrity_check");
+        var officialTokens = Tokens(File.ReadAllText(Path.Combine(StartFolder(), "fabricants-sites-officiels.json"))).Select(Sha256).ToHashSet(StringComparer.Ordinal);
+        officialTokens.Intersect(ForbiddenDigests).Should().BeEmpty();
     }
 
     /// <summary>SHA-256 (hexadécimal minuscule) des mots interdits, en majuscules sans accents.</summary>

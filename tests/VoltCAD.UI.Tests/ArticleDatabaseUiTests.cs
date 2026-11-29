@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using VoltCAD.Domain.Articles;
 using VoltCAD.UI.ViewModels;
 using Xunit;
@@ -31,7 +31,7 @@ public class ArticleDatabaseUiTests
         try
         {
             vm.ArticleCatalog.Should().NotBeNull();
-            vm.ArticleCatalog!.Count.Should().Be(41);
+            vm.ArticleCatalog!.Count.Should().Be(102);
             Path.GetFileName(vm.ArticleCatalogPath).Should().Be(MainViewModel.StarterCatalogFile);
             vm.IsDemoCatalog.Should().BeFalse();
             vm.ArticleCatalog.Upsert(new Article { Reference = "PERSO-1", Designation = "ajout utilisateur" });
@@ -52,23 +52,23 @@ public class ArticleDatabaseUiTests
         {
             vm.Registry.Execute("catalog.starter").Should().BeTrue();
             var p = vm.CatalogPanel;
-            p.Articles.Count.Should().Be(41);
+            p.Articles.Count.Should().Be(102);
 
             p.Text = "atv320u04";
             p.Articles.Select(a => a.Reference).Should().Equal("ATV320U04N4B");
             p.Text = "";
             p.Manufacturer = "LEGRAND";
-            p.Articles.Count.Should().Be(3);
+            p.Articles.Count.Should().Be(3 + 11, "3 de la nomenclature + 11 relevées sur legrand.fr");
             p.Manufacturers.Should().Contain("LEGRAND").And.Contain("IFM").And.StartWith("");
             p.Families.Should().Contain("Contacteur");
             p.Family = "Contacteur";
             p.Articles.Should().BeEmpty();
             p.Manufacturer = "";
-            p.Articles.Select(a => a.Reference).Should().Equal("LC1D09BL");
+            p.Articles.Select(a => a.Reference).Should().Contain("LC1D09BL").And.Contain("LC1D18P7").And.HaveCount(11, "LC1D09BL + 10 contacteurs TeSys relevés sur se.com");
 
             vm.DuplicateArticle("LC1D09BL").Should().Be("LC1D09BL-COPIE");
             vm.ArticleCatalog!.Find("LC1D09BL-COPIE")!.Designation.Should().Be(vm.ArticleCatalog.Find("LC1D09BL")!.Designation);
-            p.Articles.Count.Should().Be(2);
+            p.Articles.Count.Should().Be(12);
             vm.DuplicateArticle("LC1D09BL").Should().Be("LC1D09BL-COPIE2");
         }
         finally { vm.Shutdown(); }

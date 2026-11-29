@@ -1906,6 +1906,8 @@ Remove them?</value></data>
   <data name="p19.db.duplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="p19.db.duplicated" xml:space="preserve"><value>Article {0} duplicated as {1}.</value></data>
   <data name="p19.db.starter.built" xml:space="preserve"><value>Starter article database loaded: {0} articles. Families and characteristics TO BE VALIDATED.</value></data>
+  <data name="p19.db.starter.merged" xml:space="preserve"><value>Article database: {0} starter reference(s) added; existing articles are not modified.</value></data>
+  <data name="p19.db.starter.merge.label" xml:space="preserve"><value>Starter references added</value></data>
   <data name="p19.db.starter.missing" xml:space="preserve"><value>Starter data not found: {0}</value></data>
   <data name="p19.db.all" xml:space="preserve"><value>(all)</value></data>
   <data name="p19.card.article.ok" xml:space="preserve"><value>Reference: {0}</value></data>
