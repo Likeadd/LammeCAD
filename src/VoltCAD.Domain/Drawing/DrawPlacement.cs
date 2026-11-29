@@ -2,6 +2,7 @@ using System.Text;
 using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Symbols;
 
 namespace VoltCAD.Domain.Drawing;
 
@@ -181,9 +182,10 @@ public static class DrawPlacement
         double colLoc = colB + (rows.Take(MaxXrefLines).Select(r => r.B.Length).DefaultIfEmpty(0).Max() * cw) + 1.6;
         var texts = new List<XrefCell>();
         var lines = new List<(Point2 A, Point2 B)>();
-        double y = bounds.Bottom + 3.4;
+        double y = bounds.Bottom + 3.4, lastY = y;
         for (int n = 0; n < rows.Count; n++, y += XrefRowPitch)
         {
+            lastY = y;
             if (n == MaxXrefLines) { texts.Add(new XrefCell("…", new Point2(colA, y), true)); break; }
             var (a, b, kind, loc) = rows[n];
             if (a.Length > 0) texts.Add(new XrefCell(a, new Point2(colA, y), true));
@@ -191,7 +193,25 @@ public static class DrawPlacement
             if (b.Length > 0) texts.Add(new XrefCell(b, new Point2(colB, y), false));
             texts.Add(new XrefCell(loc, new Point2(colLoc, y), false));
         }
-        return new CoilXrefTable(texts, lines);
+        if (rows.Count == 0) return new CoilXrefTable(texts, lines);
+        // Zone occupée, conducteur de A2 compris (axe) : un numéro de fil n'y est jamais posé (revue P20 macros, non traité).
+        double right = colLoc + (rows.Take(MaxXrefLines).Select(r => r.Loc.Length).DefaultIfEmpty(1).Max() * cw) + 0.5;
+        double left = axis - 0.5, top = bounds.Bottom;
+        return new CoilXrefTable(texts, lines, new Rect2(left, top, right - left, lastY + 0.8 - top));
+    }
+
+    /// <summary>Zones des tableaux de contacts des bobines d'un folio (évitées par <see cref="WireNumber(Wire, WireNodes?)"/>, écran et papier).</summary>
+    public static IEnumerable<Rect2> CoilXrefZones(IEnumerable<SymbolInstance> onFolio, ISymbolCatalog symbols, CrossReferences xr)
+    {
+        ArgumentNullException.ThrowIfNull(onFolio);
+        ArgumentNullException.ThrowIfNull(symbols);
+        ArgumentNullException.ThrowIfNull(xr);
+        foreach (var i in onFolio)
+        {
+            if (symbols.Find(i.SymbolKey)?.Role != SymbolRole.Coil) continue;
+            if (xr.ForSymbol(i.Id) is not { } e || e.Coil != i.Id || e.Contacts.Count == 0) continue;
+            if (CoilXrefs(e, EntityGeometry.SymbolBounds(i, symbols), xr.Format).Zone is { } z) yield return z;
+        }
     }
 
     /// <summary>Pictogramme horizontal de 4 mm : NO (lame levée), NF (lame croisant le crochet), inverseur (les deux contacts fixes).</summary>
@@ -238,7 +258,7 @@ public static class DrawPlacement
 public readonly record struct XrefCell(string Text, Point2 Position, bool AlignRight);
 
 /// <summary>Tableau de contacts sous une bobine : textes alignés en colonnes et traits des pictogrammes NO/NF.</summary>
-public sealed record CoilXrefTable(IReadOnlyList<XrefCell> Texts, IReadOnlyList<(Point2 A, Point2 B)> Lines);
+public sealed record CoilXrefTable(IReadOnlyList<XrefCell> Texts, IReadOnlyList<(Point2 A, Point2 B)> Lines, Rect2? Zone = null);
 
 /// <summary>Nœuds d'un folio (extrémités de tous les fils : jonctions, dérivations, raccordements) indexés par cellule pour <see cref="DrawPlacement.WireNumber(Wire, WireNodes?)"/>.</summary>
 public sealed class WireNodes
@@ -257,6 +277,16 @@ public sealed class WireNodes
         }
     }
 
+    private readonly List<Rect2> _zones = new();
+
+    /// <summary>Ajoute des zones interdites (tableaux de contacts) : un point à l'intérieur est à distance nulle d'un nœud.</summary>
+    public WireNodes WithZones(IEnumerable<Rect2> zones)
+    {
+        ArgumentNullException.ThrowIfNull(zones);
+        _zones.AddRange(zones);
+        return this;
+    }
+
     private static (long, long) Key(Point2 p) => ((long)Math.Floor(p.X / Cell), (long)Math.Floor(p.Y / Cell));
 
     private void Add(Point2 p)
@@ -271,6 +301,7 @@ public sealed class WireNodes
     public double Nearest(Point2 p)
     {
         if (!(double.IsFinite(p.X) && double.IsFinite(p.Y))) return double.PositiveInfinity;
+        foreach (var z in _zones) if (z.Contains(p)) return 0;
         var (cx, cy) = Key(p);
         double best = double.PositiveInfinity;
         for (long dx = -1; dx <= 1; dx++)

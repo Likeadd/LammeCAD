@@ -246,7 +246,7 @@ public sealed class SceneRenderer
             if (!TryBatch(v.E, th, px)) { FlushBatch(canvas); if (!TryBatch(v.E, th, px)) DrawEntity(canvas, v.E, th, px, cam, options, null); }
         }
         FlushBatch(canvas);
-        if (options.ShowWireNumbers) DrawWireNumbers(canvas, th, cam.Zoom);
+        if (options.ShowWireNumbers) DrawWireNumbers(canvas, th, cam.Zoom, options.ShowCrossRefs ? options.CrossRefs : null);
         _numbered.Clear();
         _visible.Clear();
 
@@ -593,15 +593,19 @@ public sealed class SceneRenderer
     private EntityId _wireNodesFolio;
 
     /// <summary>Nœuds du folio pour le placement des numéros de fil (même calcul que le papier), recalculés à chaque révision.</summary>
-    private WireNodes NodesOf(EntityId folioId)
+    private WireNodes NodesOf(EntityId folioId, CrossReferences? xr)
     {
-        if (_wireNodes == null || _wireNodesRevision != _doc.Revision || _wireNodesFolio != folioId)
+        if (_wireNodes == null || _wireNodesRevision != _doc.Revision || _wireNodesFolio != folioId || !ReferenceEquals(_wireNodesXref, xr))
         {
-            _wireNodes = new WireNodes(_doc.EntitiesOf(folioId).OfType<Wire>());
-            _wireNodesRevision = _doc.Revision; _wireNodesFolio = folioId;
+            var content = _doc.EntitiesOf(folioId).ToList();
+            _wireNodes = new WireNodes(content.OfType<Wire>());
+            if (xr != null) _wireNodes.WithZones(DrawPlacement.CoilXrefZones(content.OfType<SymbolInstance>(), _index.Catalog, xr).ToList());
+            _wireNodesRevision = _doc.Revision; _wireNodesFolio = folioId; _wireNodesXref = xr;
         }
         return _wireNodes;
     }
+
+    private CrossReferences? _wireNodesXref;
 
 
     /// <summary>
@@ -639,14 +643,14 @@ public sealed class SceneRenderer
     }
 
     /// <summary>Numéro de chaque fil, centré sur son plus long segment (au-dessus d'un segment horizontal, à droite d'un segment vertical).</summary>
-    private void DrawWireNumbers(SKCanvas c, Theme th, double zoom)
+    private void DrawWireNumbers(SKCanvas c, Theme th, double zoom, CrossReferences? xr)
     {
         if (_numbered.Count == 0 || DrawPlacement.SmallHeight * zoom < 2.5) return;
         var font = _smallFont ??= new SKFont(_face, (float)DrawPlacement.SmallHeight) { Subpixel = true };
         var paint = Brush(th.Wire);
         foreach (var w in _numbered)
         {
-            if (DrawPlacement.WireNumber(w, NodesOf(w.FolioId)) is not { } n) continue;          // placement partagé avec le dessin papier
+            if (DrawPlacement.WireNumber(w, NodesOf(w.FolioId, xr)) is not { } n) continue;          // placement partagé avec le dessin papier
             if (n.Horizontal) Txt(c, w.Number!.Trim(), (float)n.Position.X, (float)n.Position.Y, SKTextAlign.Center, font, paint);
             else c.DrawText(w.Number!.Trim(), (float)n.Position.X, (float)n.Position.Y, font, paint);
         }

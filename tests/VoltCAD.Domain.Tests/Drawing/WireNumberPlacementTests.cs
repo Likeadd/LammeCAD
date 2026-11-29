@@ -24,6 +24,18 @@ public class WireNumberPlacementTests
     }
 
     [Fact]
+    public void Number_avoids_the_contact_table_under_a_coil()
+    {
+        var w = W((0, 10), (0, 30));                                  // conducteur de A2, milieu (0, 20) sous le tableau
+        var table = new Rect2(-0.5, 10, 25, 14);                       // zone d'un tableau de contacts (axe compris)
+        var nodes = new WireNodes(new[] { w }).WithZones(new[] { table });
+        var n = DrawPlacement.WireNumber(w, nodes)!.Value;
+        var foot = new Point2(n.Position.X - 0.8, n.Position.Y - 0.8);
+        table.Contains(foot).Should().BeFalse("le numéro ne tombe plus sous le tableau de contacts");
+        nodes.Nearest(foot).Should().BeGreaterThan(0);
+    }
+
+    [Fact]
     public void Number_slides_away_from_a_junction_at_the_middle()
     {
         var w = W((0, 30), (0, 45));

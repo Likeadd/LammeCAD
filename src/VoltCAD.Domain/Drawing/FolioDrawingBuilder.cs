@@ -45,7 +45,8 @@ public static class FolioDrawingBuilder
                 case SymbolInstance i: Symbol(items, i, symbols, components, terminalLabels, inputs); break;
             }
         }
-        var nodes = numbered.Count == 0 ? null : new WireNodes(onFolio.OfType<Wire>());
+        var nodes = numbered.Count == 0 ? null : new WireNodes(onFolio.OfType<Wire>())
+            .WithZones(inputs.CrossRefs is { } xrefs ? DrawPlacement.CoilXrefZones(onFolio.OfType<SymbolInstance>(), symbols, xrefs) : Enumerable.Empty<Rect2>());
         foreach (var w in numbered)
             if (DrawPlacement.WireNumber(w, nodes) is { } n)
                 items.Add(new DrawText(DrawPlacement.LayerWireNumber, DrawPlacement.WireColor, 0, DashStyle.Solid, n.Position, DrawPlacement.OneLine(w.Number!.Trim()),
