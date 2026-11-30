@@ -11,10 +11,10 @@ namespace VoltCAD.UI.ViewModels;
 /// <summary>Paramètres des commandes F-12 (le paramètre nul ouvre la saisie ; un paramètre explicite sert aux tests et aux scripts).</summary>
 public sealed record NewEnclosureArgs(Enclosure Template);
 /// <summary>Paramètre de <c>layout.view.place</c> : armoire, faces à afficher (nul : celles sans vue sur le folio actif) et échelle facultative.</summary>
-public sealed record NewViewArgs(EntityId Enclosure, IReadOnlyList<LayoutFace>? Faces = null, int? Scale = null);
+public sealed record NewViewArgs(EntityId Enclosure, IReadOnlyList<LayoutFace>? Faces = null, int? Scale = null, int Sheet = 1);
 public sealed record NewLayoutItemArgs(Dimensions Size, string? Article = null, string Label = "");
 public sealed record MountArgs(EntityId Item, EntityId Rail);
-public sealed record NewDimensionArgs(EntityId Enclosure, LayoutFace Face, Point2 Start, Point2 End, double Offset = 10);
+public sealed record NewDimensionArgs(EntityId Enclosure, LayoutFace Face, Point2 Start, Point2 End, double Offset = 10, int Sheet = 1);
 public sealed record ExportLayoutArgs(string Path, EntityId? Enclosure = null);
 
 /// <summary>
@@ -23,13 +23,14 @@ public sealed record ExportLayoutArgs(string Path, EntityId? Enclosure = null);
 /// </summary>
 public sealed class EnclosureDraft
 {
-    public string Location = "", Description = "", Width = "", Height = "", Depth = "", PlateWidth = "", PlateHeight = "", UsableDepth = "0", Article = "", MinGap = "0", EdgeMargin = "0";
+    public string Location = "", Description = "", Width = "", Height = "", Depth = "", PlateWidth = "", PlateHeight = "", UsableDepth = "0", Article = "", MinGap = "0", EdgeMargin = "0", Plates = "1", Doors = "1";
 
     public static EnclosureDraft From(Enclosure? e) => e == null ? new EnclosureDraft() : new EnclosureDraft
     {
         Location = e.Location, Description = e.Description, Width = FormParse.Num(e.Width), Height = FormParse.Num(e.Height), Depth = FormParse.Num(e.Depth),
         PlateWidth = FormParse.Num(e.PlateWidth), PlateHeight = FormParse.Num(e.PlateHeight), UsableDepth = FormParse.Num(e.UsableDepth), Article = e.ArticleRef ?? "",
         MinGap = FormParse.Num(e.Rules.MinGap), EdgeMargin = FormParse.Num(e.Rules.EdgeMargin),
+        Plates = e.Plates.ToString(System.Globalization.CultureInfo.InvariantCulture), Doors = e.Doors.ToString(System.Globalization.CultureInfo.InvariantCulture),
     };
 
     public IReadOnlyList<FormField> Fields => new[]
@@ -45,7 +46,15 @@ public sealed class EnclosureDraft
         new FormField(Text.Get("layoutvms.029"), () => Article, v => Article = v),
         new FormField(Text.Get("layoutvms.028"), () => MinGap, v => MinGap = v),
         new FormField(Text.Get("layoutvms.027"), () => EdgeMargin, v => EdgeMargin = v),
+        new FormField(Text.Get("lp24.f.plates"), () => Plates, v => Plates = v),
+        new FormField(Text.Get("lp24.f.doors"), () => Doors, v => Doors = v),
     };
+
+    private static int Count(string name, string text)
+    {
+        var v = FormParse.Number(name, text);
+        return v == Math.Floor(v) && v >= 1 && v <= Enclosure.MaxSheets ? (int)v : throw new ArgumentException(Text.Format("lp24.count.invalid", name, Enclosure.MaxSheets));
+    }
 
     /// <summary>Armoire modifiée ; saisie invalide ou armoire incohérente → <see cref="ArgumentException"/> en français.</summary>
     public Enclosure Apply(Enclosure @base)
@@ -56,6 +65,7 @@ public sealed class EnclosureDraft
             Depth = FormParse.Number(Text.Get("layoutvms.014"), Depth), PlateWidth = FormParse.Number(Text.Get("layoutvms.026"), PlateWidth), PlateHeight = FormParse.Number(Text.Get("layoutvms.025"), PlateHeight),
             UsableDepth = FormParse.Number(Text.Get("layoutvms.024"), UsableDepth), ArticleRef = string.IsNullOrWhiteSpace(Article) ? null : Article.Trim(),
             Rules = new LayoutRules(FormParse.Number(Text.Get("layoutvms.023"), MinGap), FormParse.Number(Text.Get("layoutvms.022"), EdgeMargin)),
+            Plates = Count(Text.Get("lp24.f.plates"), Plates), Doors = Count(Text.Get("lp24.f.doors"), Doors),
         };
         if (e.Error() is { } err) throw new ArgumentException(Text.Get("layoutvms.021") + err);
         return e;

@@ -100,7 +100,7 @@ public static class WireLengths
             if (ra != null) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, ra.Value, r.From)); continue; }
             if (rb != null) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, rb.Value, r.To)); continue; }
             if (ia!.EnclosureId != ib!.EnclosureId) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, WireLengthReason.DifferentEnclosures, "")); continue; }
-            if (ia.Face != ib.Face) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, WireLengthReason.DifferentFaces, "")); continue; }
+            if (ia.Face != ib.Face || ia.Sheet != ib.Sheet) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, WireLengthReason.DifferentFaces, "")); continue; }
             var ca = Center(ia);
             var cb = Center(ib);
             double length = Math.Abs(ca.X - cb.X) + Math.Abs(ca.Y - cb.Y) + (2 * endReserve);

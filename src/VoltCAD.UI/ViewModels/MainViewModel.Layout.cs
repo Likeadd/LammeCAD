@@ -2,6 +2,7 @@ using VoltCAD.Application.Localization;
 using VoltCAD.Application.Documents;
 using VoltCAD.Application.Layout;
 using VoltCAD.Application.Tools;
+using VoltCAD.Domain;
 using VoltCAD.Domain.Articles;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
@@ -37,6 +38,8 @@ public sealed partial class MainViewModel
     {
         LayoutSvc = new LayoutService(Doc, () => Catalog, () => ArticleCatalog);
         LayoutCmds = new LayoutCommands(Doc, LayoutSvc);
+        // Taux de remplissage des goulottes : listes de raccordement et réglages du projet, calculés seulement s'il y a une goulotte (voir LayoutService.DuctFill).
+        LayoutSvc.DuctFillSource = ctx => DuctFill.Compute(ctx, TerminalSvc.BuildReport(), DuctFillSettings.FromSettings(Doc.Info?.Settings ?? ValueMap.Empty));
         Index.Layout = LayoutSvc;
         Options.Layout = LayoutSvc;
         LayoutPanel ??= new LayoutPanelViewModel(this);
@@ -57,7 +60,7 @@ public sealed partial class MainViewModel
         Reg("layout.panel.place", "Placer une armoire…", L, "F-12", null, PlaceEnclosure, HasFolio);
         Reg("layout.panel.edit", "Modifier l'armoire…", L, "F-12", null, EditEnclosure, p => EnclosureFor(p) != null);
         Reg("layout.panel.delete", "Supprimer l'armoire", L, "F-12", null, DeleteEnclosure, p => EnclosureFor(p) != null);
-        Reg("layout.view.place", "Afficher l'armoire sur le folio (recréer ses vues)…", L, "F-12", null, PlaceViews, p => ViewsFolio() is { } vf && (p is NewViewArgs || (EnclosureFor(p) is { } ve && MissingFaces(vf.Id, ve).Count > 0)));
+        Reg("layout.view.place", "Afficher l'armoire sur le folio (recréer ses vues)…", L, "F-12", null, PlaceViews, p => ViewsFolio() is { } vf && (p is NewViewArgs || (EnclosureFor(p) is { } ve && MissingViews(vf.Id, ve).Count > 0)));
         Reg("layout.component.place", "Placer un appareil, un bornier ou un automate…", L, "F-12", null, PlaceComponent, _ => HasLayoutViews(), sep: true, isTool: true);
         Reg("layout.rail.add", "Ajouter un rail DIN…", L, "F-12", null, p => PlaceOwn(p, LayoutItemKind.Rail, Text.Get("mvm-layout.033")), _ => HasLayoutViews(), isTool: true);
         Reg("layout.duct.add", "Ajouter une goulotte…", L, "F-12", null, p => PlaceOwn(p, LayoutItemKind.Duct, Text.Get("mvm-layout.032")), _ => HasLayoutViews(), isTool: true);
@@ -104,17 +107,17 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Armoire et face de la vue visée par une cote : élément ou vue sélectionnés, sinon première vue du folio actif.</summary>
-    private (EntityId Enclosure, LayoutFace Face)? ViewTarget()
+    private (EntityId Enclosure, LayoutFace Face, int Sheet)? ViewTarget()
     {
         if (ActiveFolio == null) return null;
         foreach (var id in ActiveFolio.Selection.Ids)
             switch (Doc.Get(id))
             {
-                case LayoutItem i: return (i.EnclosureId, i.Face);
-                case LayoutView v: return (v.EnclosureId, v.Face);
-                case LayoutDimension d: return (d.EnclosureId, d.Face);
+                case LayoutItem i: return (i.EnclosureId, i.Face, i.Sheet);
+                case LayoutView v: return (v.EnclosureId, v.Face, v.Sheet);
+                case LayoutDimension d: return (d.EnclosureId, d.Face, d.Sheet);
             }
-        return Doc.EntitiesOf(ActiveFolio.FolioId).OfType<LayoutView>().OrderBy(v => v.Id.Value).Select(v => ((EntityId, LayoutFace)?)(v.EnclosureId, v.Face)).FirstOrDefault();
+        return Doc.EntitiesOf(ActiveFolio.FolioId).OfType<LayoutView>().OrderBy(v => v.Id.Value).Select(v => ((EntityId, LayoutFace, int)?)(v.EnclosureId, v.Face, v.Sheet)).FirstOrDefault();
     }
 
     // ---------- armoire ----------
@@ -146,10 +149,16 @@ public sealed partial class MainViewModel
 
     private Folio? ViewsFolio() => ActiveFolio == null ? null : Doc.Get<Folio>(ActiveFolio.FolioId) is { Kind: FolioKind.Layout } f ? f : null;
 
-    private IReadOnlyList<LayoutFace> MissingFaces(EntityId folio, EntityId enclosure)
+    /// <summary>Faces (porte, plaque) et indices sans vue sur le folio : une vue par plaque et par porte de l'armoire.</summary>
+    private IReadOnlyList<(LayoutFace Face, int Sheet)> MissingViews(EntityId folio, EntityId enclosure)
     {
-        var shown = Doc.EntitiesOf(folio).OfType<LayoutView>().Where(v => v.EnclosureId == enclosure).Select(v => v.Face).ToHashSet();
-        return new[] { LayoutFace.Front, LayoutFace.MountingPlate }.Where(f => !shown.Contains(f)).ToList();
+        if (Doc.Get<Enclosure>(enclosure) is not { } enc) return Array.Empty<(LayoutFace, int)>();
+        var shown = Doc.EntitiesOf(folio).OfType<LayoutView>().Where(v => v.EnclosureId == enclosure).Select(v => (v.Face, v.Sheet)).ToHashSet();
+        var missing = new List<(LayoutFace, int)>();
+        foreach (var face in new[] { LayoutFace.Front, LayoutFace.MountingPlate })
+            for (int n = 1; n <= enc.SheetCount(face); n++)
+                if (!shown.Contains((face, n))) missing.Add((face, n));
+        return missing;
     }
 
     /// <summary>Recrée les vues d'une armoire existante (faces sans vue sur le folio actif) ; aucun élément n'est modifié.</summary>
@@ -158,22 +167,21 @@ public sealed partial class MainViewModel
         var folio = ViewsFolio() ?? throw new InvalidOperationException(Text.Get("mvm-layout.027"));
         var id = p is NewViewArgs a ? a.Enclosure : EnclosureFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-layout.020"));
         var enc = Doc.Get<Enclosure>(id) ?? throw new InvalidOperationException(Text.Get("mvm-layout.026"));
-        var faces = (p as NewViewArgs)?.Faces ?? MissingFaces(folio.Id, id);
+        var faces = (p as NewViewArgs)?.Faces is { } given ? given.Select(f => (f, (p as NewViewArgs)!.Sheet)).ToList() : MissingViews(folio.Id, id);
         if (faces.Count == 0) throw new InvalidOperationException(Text.Get("mvm-layout.025"));
         var scale = (p as NewViewArgs)?.Scale ?? LayoutCommands.ChooseScale(folio, enc);
         var created = new List<LayoutView>();
         using (var tx = Doc.Begin(Text.Get("mvm-layout.024")))
         {
-            foreach (var face in faces)
+            foreach (var (face, sheet) in faces)
             {
                 Point2? origin = null;
                 if (created.Count > 0)
                 {
                     var prev = created[^1];
-                    var w = prev.Face == LayoutFace.Front ? enc.Width : enc.PlateWidth;
-                    origin = new Point2(prev.Origin.X + (w / prev.ScaleDenominator) + 20, prev.Origin.Y);
+                    origin = new Point2(prev.Origin.X + (enc.FaceWidth(prev.Face) / prev.ScaleDenominator) + 20, prev.Origin.Y);
                 }
-                created.Add(LayoutCmds.AddView(id, face, folio.Id, origin, scale));
+                created.Add(LayoutCmds.AddView(id, face, folio.Id, origin, scale, sheet));
             }
             tx.Commit();
         }
@@ -275,11 +283,11 @@ public sealed partial class MainViewModel
 
     private void AddDimension(object? p) => Guard(() =>
     {
-        if (p is NewDimensionArgs a) { LayoutCmds.AddDimension(a.Enclosure, a.Face, a.Start, a.End, a.Offset); return; }
-        var (enclosure, face) = ViewTarget() ?? throw new InvalidOperationException(Text.Get("mvm-layout.011"));
+        if (p is NewDimensionArgs a) { LayoutCmds.AddDimension(a.Enclosure, a.Face, a.Start, a.End, a.Offset, a.Sheet); return; }
+        var (enclosure, face, sheet) = ViewTarget() ?? throw new InvalidOperationException(Text.Get("mvm-layout.011"));
         var draft = new DimensionDraft();
         if (!Form(Text.Get("mvm-layout.010"), draft.Fields, draft.Apply, out var d)) return;
-        LayoutCmds.AddDimension(enclosure, face, d.Start, d.End, d.Offset);
+        LayoutCmds.AddDimension(enclosure, face, d.Start, d.End, d.Offset, sheet);
     });
 
     private void ToggleLayoutGrid()
@@ -304,6 +312,16 @@ public sealed partial class MainViewModel
             Log(Text.Format("mvm-layout.006", LayoutTable.Label(i), subject, (i.Detail.Length > 0 ? " (" + i.Detail + ")" : "")));
         }
         if (report.Issues.Count > 300) Log(Text.Format("mvm-layout.005", report.Issues.Count - 300));
+        if (LayoutSvc.DuctFill is { Ducts.Count: > 0 } fill)
+        {
+            foreach (var row in fill.Ducts)
+            {
+                var name = names.TryGetValue(row.Duct, out var dn) ? dn : SubjectName(row.Duct);
+                Log(Text.Format("lp24.fill.line", name, FormParse.Num(row.Ratio * 100), FormParse.Num(fill.MaxRatio * 100), row.Wires, row.AssumedSection));
+            }
+            Log(Text.Format("lp24.fill.summary", fill.Routed, fill.Unrouted, fill.UnknownDiameter, FormParse.Num(fill.DefaultSection), fill.Source));
+            Log(DuctFillReport.Disclaimer);
+        }
         Log(Text.Format("mvm-layout.004", report.Issues.Count));
         LayoutPanel.Refresh();
         ResultsTabRequested?.Invoke(JournalTab);

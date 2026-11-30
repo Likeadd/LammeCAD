@@ -56,4 +56,31 @@
   <data name="lp.orphans.none" xml:space="preserve"><value>No orphan element.</value></data>
   <data name="lp.orphans.confirm" xml:space="preserve"><value>Delete {0} layout element(s) whose schematic object no longer exists?</value></data>
   <data name="lp.more" xml:space="preserve"><value>... and {0} more.</value></data>
+  <data name="cmd.layout.zone.assign" xml:space="preserve"><value>Assign the selected devices to the zone</value></data>
+  <data name="cmd.layout.ductfill.settings" xml:space="preserve"><value>Duct fill settings…</value></data>
+  <data name="lp24.f.plates" xml:space="preserve"><value>Number of mounting plates</value></data>
+  <data name="lp24.f.doors" xml:space="preserve"><value>Number of doors</value></data>
+  <data name="lp24.count.invalid" xml:space="preserve"><value>"{0}": an integer from 1 to {1} is expected.</value></data>
+  <data name="lp24.target.plate" xml:space="preserve"><value>Mounting plate</value></data>
+  <data name="lp24.target.front" xml:space="preserve"><value>Front panel (door)</value></data>
+  <data name="lp24.dir.horizontal" xml:space="preserve"><value>Horizontal rails</value></data>
+  <data name="lp24.dir.vertical" xml:space="preserve"><value>Vertical rails</value></data>
+  <data name="lp24.no" xml:space="preserve"><value>no</value></data>
+  <data name="lp24.yes" xml:space="preserve"><value>yes</value></data>
+  <data name="lp24.f.target" xml:space="preserve"><value>Face to arrange</value></data>
+  <data name="lp24.f.sheet" xml:space="preserve"><value>Plate or door (index)</value></data>
+  <data name="lp24.f.direction" xml:space="preserve"><value>Rail direction (plate)</value></data>
+  <data name="lp24.f.zoneonly" xml:space="preserve"><value>Only the devices assigned to the zone</value></data>
+  <data name="lp24.zone.nosel" xml:space="preserve"><value>Select a zone and at least one device (or an item of the "To place" list).</value></data>
+  <data name="lp24.zone.assigned" xml:space="preserve"><value>{0} device(s) assigned to zone "{1}".</value></data>
+  <data name="lp24.zone.removed" xml:space="preserve"><value>{0} device(s) removed from zone "{1}".</value></data>
+  <data name="lp24.f.fillmax" xml:space="preserve"><value>Maximum duct fill (%)</value></data>
+  <data name="lp24.f.fillsection" xml:space="preserve"><value>Assumed section of a wire of unknown section (mm²)</value></data>
+  <data name="lp24.fill.invalid.max" xml:space="preserve"><value>The threshold must be between 0 (excluded) and 100 %.</value></data>
+  <data name="lp24.fill.invalid.section" xml:space="preserve"><value>The section must be between 0 (excluded) and 1,000 mm².</value></data>
+  <data name="lp24.fill.title" xml:space="preserve"><value>Duct fill</value></data>
+  <data name="lp24.fill.set" xml:space="preserve"><value>Duct fill: threshold {0} %, assumed section {1} mm². {2}</value></data>
+  <data name="lp24.fill.disclaimer" xml:space="preserve"><value>Usual non-normative values, to be validated by an electrician/design office.</value></data>
+  <data name="lp24.fill.line" xml:space="preserve"><value>Duct {0}: fill {1} % (threshold {2} %), {3} wire(s) including {4} of assumed section.</value></data>
+  <data name="lp24.fill.summary" xml:space="preserve"><value>Wires attached to a duct: {0}; no duct crossed: {1}; unknown diameter: {2}; assumed section: {3} mm². Source: {4}.</value></data>
 </root>

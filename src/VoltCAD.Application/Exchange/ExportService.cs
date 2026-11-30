@@ -116,15 +116,15 @@ public sealed class ExportService
     }
 
     /// <summary>Face d'armoire à l'échelle 1:1 en DXF (mm réels de face, calque <c>VC_LAYOUT</c>), par le projecteur d'implantation et une vue virtuelle.</summary>
-    public ExportReport ExportLayoutDxf(string path, EntityId enclosure, LayoutFace face, bool overwrite = false)
+    public ExportReport ExportLayoutDxf(string path, EntityId enclosure, LayoutFace face, bool overwrite = false, int sheet = 1)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         var svc = _layout() ?? throw new InvalidOperationException("implantation indisponible");
         var ctx = svc.Context;
         if (ctx.Entities.GetValueOrDefault(enclosure) is not Enclosure enc) throw new InvalidOperationException("armoire introuvable");
-        var view = new LayoutView { Id = EntityId.New(), FolioId = default, EnclosureId = enclosure, Face = face, Origin = new Point2(0, 0), ScaleDenominator = 1 };
+        var view = new LayoutView { Id = EntityId.New(), FolioId = default, EnclosureId = enclosure, Face = face, Sheet = sheet, Origin = new Point2(0, 0), ScaleDenominator = 1 };
         if (view.Error() is { } e) throw new InvalidOperationException(e);
-        var scene = LayoutProjector.Project(view, ctx, null);
+        var scene = LayoutProjector.Project(view, ctx, null, svc.DuctFill);
         if (scene.Primitives.Count == 0) throw new InvalidOperationException($"armoire « {enc.Location} » : face sans contenu à exporter");
         var items = FolioDrawingBuilder.Primitives(scene.Primitives, DrawPlacement.LayerLayout);
         double maxY = scene.Hits.Select(h => h.PaperBounds.Bottom).DefaultIfEmpty(0).Max();

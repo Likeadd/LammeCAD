@@ -47,7 +47,7 @@ public sealed record LayoutTable(ValueList<LayoutRow> Rows)
             string rail = it.MountedOn is { } rid && items.TryGetValue(rid, out var r) ? RailName(r) : "";
             string quantity = it.IsOwn ? OwnQuantity(it, entries, ctx.Articles) : "1";
             var issues = byItem.TryGetValue(it.Id, out var l) ? string.Join("; ", l.Select(Label).Distinct()) : "";
-            var row = new LayoutRow(it.Id, Location(enc), it.Face == LayoutFace.Front ? "Porte" : "Plaque", KindLabel(it.Kind), tag, article,
+            var row = new LayoutRow(it.Id, Location(enc), FaceCell(enc, it), KindLabel(it.Kind), tag, article,
                 first?.Designation.Trim() ?? "",
                 size.IsKnown ? $"{LayoutText.Num(size.Width)} × {LayoutText.Num(size.Height)} × {LayoutText.Num(size.Depth)}" : "?",
                 LayoutText.Num(it.Position.X), LayoutText.Num(it.Position.Y), rail, quantity, issues);
@@ -58,6 +58,7 @@ public sealed record LayoutTable(ValueList<LayoutRow> Rows)
             int c = PowerBalance.CompareNatural(LayoutText.NormalizeLocation(a.Enc.Location), LayoutText.NormalizeLocation(b.Enc.Location));
             if (c == 0) c = a.Enc.Id.Value.CompareTo(b.Enc.Id.Value);
             if (c == 0) c = a.Item.Face.CompareTo(b.Item.Face);
+            if (c == 0) c = a.Item.Sheet.CompareTo(b.Item.Sheet);
             if (c == 0) c = a.Item.Position.Y.CompareTo(b.Item.Position.Y);
             if (c == 0) c = a.Item.Position.X.CompareTo(b.Item.Position.X);
             return c != 0 ? c : a.Item.Id.Value.CompareTo(b.Item.Id.Value);
@@ -92,6 +93,13 @@ public sealed record LayoutTable(ValueList<LayoutRow> Rows)
 
     private static string RailName(LayoutItem rail) =>
         rail.Label.Trim().Length > 0 ? rail.Label.Trim() : (rail.ArticleRef ?? "").Trim().Length > 0 ? rail.ArticleRef!.Trim() : "Rail";
+
+    /// <summary>« Porte » ou « Plaque » suivi de l'indice (« Plaque 2 »).</summary>
+    public static string FaceLabel(LayoutFace face, int sheet) => (face == LayoutFace.Front ? "Porte " : "Plaque ") + sheet.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Libellé de la colonne « Face » : « Porte » / « Plaque » tant que l'armoire n'en a qu'une, sinon avec l'indice (« Plaque 2 »).</summary>
+    private static string FaceCell(Enclosure enc, LayoutItem it) =>
+        enc.SheetCount(it.Face) > 1 ? FaceLabel(it.Face, it.Sheet) : it.Face == LayoutFace.Front ? "Porte" : "Plaque";
 
     /// <summary>Libellé français du type d'élément.</summary>
     public static string KindLabel(LayoutItemKind k) => k switch
@@ -129,6 +137,7 @@ public sealed record LayoutTable(ValueList<LayoutRow> Rows)
         LayoutIssueKind.DuplicateTag => "Repère en double",
         LayoutIssueKind.Unplaced => "Non placé",
         LayoutIssueKind.MissingBoard => "Tableau absent",
+        LayoutIssueKind.DuctFillExceeded => "Goulotte trop remplie",
         _ => k.ToString(),
     };
 }
