@@ -58,6 +58,7 @@ public static partial class SymbolEditorRules
 
         if (s.Primitives.Count > MaxPrimitives) Err(Text.Format("symed.rule.toomanyprimitives", MaxPrimitives));
         if (s.ConnectionPoints.Count > MaxPins) Err(Text.Format("symed.rule.toomanypins", MaxPins));
+        if (issues.Count > 0 && (s.Primitives.Count > MaxPrimitives || s.ConnectionPoints.Count > MaxPins)) return issues;   // entrée hors bornes : aucun parcours détaillé (fichier hostile)
         if (s.Name.Length > MaxName) Err(Text.Format("symed.rule.namelength", MaxName));
         if (s.Attributes.TryGetValue(NameEnAttribute, out var en) && en.Length > MaxName) Err(Text.Format("symed.rule.namelength", MaxName));
         if (s.Category.Length > MaxName) Err(Text.Format("symed.rule.categorylength", MaxName));
@@ -87,6 +88,7 @@ public static partial class SymbolEditorRules
             if (inherited) Warn(msg, SymbolItemRef.Pin(i)); else Err(msg, SymbolItemRef.Pin(i));
         }
 
+        Dictionary<string, int>? lastPin = null;
         foreach (var raw in SymbolValidator.Validate(s))
         {
             var m = PrefixRx().Replace(raw, "");
@@ -97,9 +99,12 @@ public static partial class SymbolEditorRules
                 && pi < s.Primitives.Count) item = SymbolItemRef.Primitive(pi);
             else if (DuplicatePinRx().Match(m) is { Success: true } dm)
             {
-                int last = -1;
-                for (int k = 0; k < s.ConnectionPoints.Count; k++) if (s.ConnectionPoints[k].Id == dm.Groups[1].Value) last = k;
-                if (last >= 0) item = SymbolItemRef.Pin(last);
+                if (lastPin == null)
+                {
+                    lastPin = new Dictionary<string, int>(StringComparer.Ordinal);
+                    for (int k = 0; k < s.ConnectionPoints.Count; k++) lastPin[s.ConnectionPoints[k].Id] = k;
+                }
+                if (lastPin.TryGetValue(dm.Groups[1].Value, out var last)) item = SymbolItemRef.Pin(last);
             }
             Err(m, item);
         }

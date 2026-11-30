@@ -143,6 +143,16 @@ public class SymbolEditorModelTests
     // ---------- règles ----------
 
     [Fact]
+    public void Rules_stop_at_the_size_limits_so_a_hostile_symbol_is_refused_at_once()
+    {
+        var pins = Enumerable.Range(0, 40_000).Select(_ => new ConnectionPoint { Id = "X", Position = new Point2(0, 0) }).ToValueList();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var issues = SymbolEditorRules.Check(Coil() with { ConnectionPoints = pins });
+        sw.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2), "aucun parcours quadratique d'une entrée hors bornes");
+        SymbolEditorRules.HasBlocking(issues).Should().BeTrue();
+    }
+
+    [Fact]
     public void Rules_block_off_grid_pins_duplicates_empty_primitives_size_and_bad_keys_with_the_faulty_item()
     {
         SymbolEditorRules.Check(Coil()).Should().BeEmpty();

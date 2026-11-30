@@ -236,4 +236,18 @@ public class EditAndReplaceServiceTests
         r.Moved.Single(w => w.Id == main.Id).Points.Should().Equal(new Point2(10, 0), new Point2(10, 40));
         r.Moved.Single(w => w.Id == branch.Id).Points.Should().Equal(new[] { new Point2(10, 20), new Point2(30, 20) }, "la dérivation rejoint le fil déplacé");
     }
+
+    [Fact]
+    public void Rubber_band_moves_both_ends_of_a_rung_between_two_rerouted_rails()
+    {
+        var t = new TestEnv();
+        var l = t.Wire(1, (0, 0), (0, 40));
+        var n = t.Wire(2, (50, 0), (50, 40));
+        var rung = t.Wire(3, (0, 20), (50, 20));
+        var r = WireRubberBand.Compute(t.Doc, t.Index, t.Folio, Array.Empty<EntityId>(),
+            new[] { new Point2(0, 0), new Point2(0, 40), new Point2(50, 0), new Point2(50, 40) }, p => new Point2(p.X + 10, p.Y));
+        r.Disconnected.Should().Be(0);
+        r.Moved.Single(w => w.Id == rung.Id).Points.Should().Equal(new[] { new Point2(10, 20), new Point2(60, 20) }, "l'échelon suit les deux rails");
+        r.Moved.Should().Contain(w => w.Id == l.Id).And.Contain(w => w.Id == n.Id);
+    }
 }

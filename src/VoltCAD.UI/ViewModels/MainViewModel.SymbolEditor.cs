@@ -110,7 +110,7 @@ public sealed partial class MainViewModel
         model.MarkSaved();
         // La définition embarquée dans le projet suit ; les étapes d'annulation passées, calculées avec l'ancien dessin, ne sont plus
         // rejouables (elles pourraient laisser des fils en l'air : revue P20 I2).
-        if (updatesOccurrences) { UpdateEmbedded(def); Doc.ClearHistory(); }
+        if (updatesOccurrences) { UpdateEmbedded(def); Doc.ClearHistory(); History.Rebuild(); }   // étapes effacées : le panneau Historique suit
         RefreshUserSymbols();
         Log(Text.Format("symed.save.done", def.Key));
         return null;

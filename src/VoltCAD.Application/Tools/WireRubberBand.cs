@@ -46,21 +46,29 @@ public static class WireRubberBand
                 else lost += (first != null ? 1 : 0) + (last != null ? 1 : 0);
             }
         }
-        foreach (var r in result.ToList())
+        // Dérivations : chaque extrémité est confrontée à TOUS les fils reroutés (un échelon entre deux rails suit des deux côtés), un seul reroutage par fil.
+        var rerouted = result.Select(r => (Before: doc.Get<Wire>(r.Id)!.Points, After: r.Points)).ToList();
+        var candidates = new HashSet<EntityId>();
+        foreach (var (before, _) in rerouted)
         {
-            var before = doc.Get<Wire>(r.Id)!.Points;
             var box = Rect2.FromPoints(new Point2(before.Min(p => p.X) - tol, before.Min(p => p.Y) - tol), new Point2(before.Max(p => p.X) + tol, before.Max(p => p.Y) + tol));
-            foreach (var id in index.Query(folio, box).ToList())
-            {
-                if (skip.Contains(id) || seen.Contains(id) || doc.Get(id) is not Wire b || b.Points.Count < 2) continue;
-                Point2? Follow(Point2 end) => OnPolyline(before, end) && !OnPolyline(r.Points, end) ? Closest(r.Points, end) : null;
-                Point2? first = Follow(b.Points[0]), last = Follow(b.Points[^1]);
-                if (first == null && last == null) continue;
-                seen.Add(id);
-                var rb = Reroute(b, first, last);
-                if (rb != null && Wire.IsOrthogonal(rb.Points)) result.Add(rb);
-                else lost += (first != null ? 1 : 0) + (last != null ? 1 : 0);
-            }
+            foreach (var id in index.Query(folio, box)) if (!skip.Contains(id) && !seen.Contains(id)) candidates.Add(id);
+        }
+        Point2? Follow(Point2 end)
+        {
+            foreach (var (before, after) in rerouted)
+                if (OnPolyline(before, end)) return OnPolyline(after, end) ? null : Closest(after, end);
+            return null;
+        }
+        foreach (var id in candidates.OrderBy(i => i.Value))
+        {
+            if (doc.Get(id) is not Wire b || b.Points.Count < 2) continue;
+            Point2? first = Follow(b.Points[0]), last = Follow(b.Points[^1]);
+            if (first == null && last == null) continue;
+            seen.Add(id);
+            var rb = Reroute(b, first, last);
+            if (rb != null && Wire.IsOrthogonal(rb.Points)) result.Add(rb);
+            else lost += (first != null ? 1 : 0) + (last != null ? 1 : 0);
         }
         return new RubberBandResult(result, lost);
     }
