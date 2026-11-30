@@ -204,7 +204,7 @@ public sealed class TextTool : Tool
 
     public override void PointerDown(PointerInfo p)
     {
-        var s = Snap(p).Point;
+        var s = Snap(p, null, SnapFor.Text).Point;
         var text = C.PromptText?.Invoke("");
         if (string.IsNullOrWhiteSpace(text)) return;
         Commit("Texte", new TextItem

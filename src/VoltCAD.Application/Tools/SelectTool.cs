@@ -51,8 +51,9 @@ public sealed class SelectTool : Tool
                 goto case State.Moving;
             case State.Moving:
                 var ex = C.Selection.Ids;
-                var a = C.Snapper.Snap(_origin, C.FolioId, ex).Point;
-                var b = C.Snapper.Snap(_cur, C.FolioId, ex).Point;
+                var purpose = MovePurpose();
+                var a = C.Snapper.Snap(_origin, C.FolioId, ex, purpose).Point;
+                var b = C.Snapper.Snap(_cur, C.FolioId, ex, purpose).Point;
                 _delta = Ortho(default, new Point2(b.X - a.X, b.Y - a.Y), p.Shift) is var d ? new Vector2(d.X, d.Y) : default;
                 _rubber = RubberBand(_delta);
                 C.Invalidate();
@@ -61,6 +62,13 @@ public sealed class SelectTool : Tool
                 C.Invalidate();
                 break;
         }
+    }
+
+    /// <summary>Grille du matériel si la sélection contient un symbole, des textes si elle n'en contient que, sinon celle des fils (P23).</summary>
+    private SnapFor MovePurpose()
+    {
+        var items = C.Selection.Ids.Select(C.Doc.Get).ToList();
+        return items.Any(e => e is SymbolInstance) ? SnapFor.Symbol : items.Count > 0 && items.All(e => e is TextItem) ? SnapFor.Text : SnapFor.Wire;
     }
 
     public override void PointerUp(PointerInfo p)

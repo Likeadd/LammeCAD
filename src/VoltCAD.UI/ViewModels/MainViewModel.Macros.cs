@@ -10,7 +10,7 @@ namespace VoltCAD.UI.ViewModels;
 
 /// <summary>Paramètre de <c>macro.create</c> (tests, scripts) ; <see cref="Overwrite"/> remplace une macro de même nom sans question.</summary>
 public sealed record MacroCreateArgs(string Name, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
-    bool RenumberTags = true, IReadOnlyList<MacroVariable>? Variables = null, bool Overwrite = false);
+    bool RenumberTags = true, IReadOnlyList<MacroVariable>? Variables = null, bool Overwrite = false, bool InProject = false);
 
 /// <summary>Paramètre de <c>macro.insert</c> : nom de la macro et valeurs des variables (nul : formulaire si la macro a des variables).</summary>
 public sealed record MacroInsertArgs(string Name, IReadOnlyDictionary<string, string>? Values = null);
@@ -70,11 +70,14 @@ public sealed partial class MainViewModel
         Reg("macro.import", "Importer des macros…", I, M, null, p => ImportMacro(p as MacroFileArgs));
         Reg("macro.export", "Exporter une macro…", I, M, null, p => ExportMacro(p as MacroFileArgs));
         RegisterGenerationCommands();
+        RegisterDraftingCommands();
     }
 
     /// <summary>Macro de ce nom : bibliothèque utilisateur d'abord (elle masque une macro de départ homonyme), puis macros de départ.</summary>
     public Result<Macro, string> FindMacro(string name)
     {
+        // source « Projet » (P23) : la macro embarquée fait foi pour ce projet, avant la bibliothèque utilisateur et les macros de départ
+        if (ProjectMacros.Contains(name)) return ProjectMacros.Load(name);
         if (MacroStore.Entries().FirstOrDefault(e => string.Equals(e.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { } entry)
         {
             // cache par fichier (taille + date d'écriture) : vignettes et glisser-déposer ne redécodent pas le fichier (M5, M7)
@@ -91,19 +94,21 @@ public sealed partial class MainViewModel
 
     /// <summary>Clé de version d'une macro de la bibliothèque (fichier, taille, date) ; « départ » pour une macro livrée.</summary>
     internal string MacroStamp(string name) =>
-        MacroStore.Entries().FirstOrDefault(e => string.Equals(e.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { } e
+        Doc.All<VoltCAD.Domain.Entities.ProjectMacro>().FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase)) is { } pm
+            ? "project|" + pm.Data.Length + "|" + pm.GetHashCode()
+        : MacroStore.Entries().FirstOrDefault(e => string.Equals(e.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { } e
             ? string.Join("|", e.FileName, e.Length, e.Ticks) : "starter";
 
     /// <summary>Vrai si le nom désigne une macro de départ non masquée (lecture seule).</summary>
     public bool IsStarterMacro(string name) =>
-        StarterMacros.Find(name) != null && !MacroStore.List().Any(h => string.Equals(h.Name, name, StringComparison.OrdinalIgnoreCase));
+        StarterMacros.Find(name) != null && !ProjectMacros.Contains(name) && !MacroStore.List().Any(h => string.Equals(h.Name, name, StringComparison.OrdinalIgnoreCase));
 
     private string? ChosenMacro(string? given) => !string.IsNullOrWhiteSpace(given) ? given : Macros.Selected?.Name;
 
     private static IReadOnlyList<string> Anchors => new[] { Text.Get("p20.create.anchor.bottomleft"), Text.Get("p20.create.anchor.topleft"), Text.Get("p20.create.anchor.center") };
     private static IReadOnlyList<string> YesNo => new[] { Text.Get("p20.yes"), Text.Get("p20.no") };
 
-    private void CreateMacro(MacroCreateArgs? given)
+    private void CreateMacro(MacroCreateArgs? given, bool toProject = false)
     {
         var f = ActiveFolio!;
         var selection = f.Selection.Ids.ToList();
@@ -134,6 +139,15 @@ public sealed partial class MainViewModel
         if (!r.IsOk) { Refuse(r.Error!); return; }
         var macro = r.Value!;
         var name2 = macro.Header.Name;
+        if (toProject || args.InProject)
+        {
+            bool inProject = ProjectMacros.Contains(name2);
+            if (inProject && !args.Overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", name2), warning: true)) return;
+            if (ProjectMacros.Save(macro, overwrite: inProject) is { } projErr) { Refuse(projErr); return; }
+            Log(Text.Format("p23.macro.saved", name2, macro.Fragment.Items.Count));
+            Macros.Refresh();
+            return;
+        }
         bool exists = MacroStore.List().Any(h => string.Equals(h.Name, name2, StringComparison.OrdinalIgnoreCase));
         if (exists && !args.Overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", name2), warning: true)) return;
         if (MacroStore.Save(macro, overwrite: exists) is { } err) { Refuse(err); return; }
@@ -188,6 +202,7 @@ public sealed partial class MainViewModel
     {
         var name = ChosenMacro(given);
         if (name == null) { Refuse(Text.Get("p20.select.none")); return null; }
+        if (ProjectMacros.Contains(name)) { Refuse(Text.Format("p23.macro.project.readonly", name)); return null; }
         if (IsStarterMacro(name)) { Refuse(Text.Format("p20.starter.readonly", name)); return null; }
         var r = MacroStore.Load(name);
         if (!r.IsOk) { Refuse(r.Error!); return null; }
@@ -248,6 +263,14 @@ public sealed partial class MainViewModel
 
     private void DeleteMacro(MacroFileArgs? args)
     {
+        if (ChosenMacro(args?.Name) is { } projectName && ProjectMacros.Contains(projectName))
+        {
+            if (args?.Confirmed != true && !Ui.AskYesNo(Text.Format("p20.delete.confirm", projectName), warning: true)) return;
+            if (ProjectMacros.Delete(projectName) is { } projErr) { Refuse(projErr); return; }
+            Log(Text.Format("p20.deleted", projectName));
+            Macros.Refresh();
+            return;
+        }
         if (Editable(args?.Name) is not { } chosen) return;
         var name = chosen.Name;
         if (args?.Confirmed != true && !Ui.AskYesNo(Text.Format("p20.delete.confirm", name), warning: true)) return;

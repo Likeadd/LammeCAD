@@ -141,7 +141,27 @@ public sealed class ClipboardService
     /// Colle le fragment sur le folio (miroir puis rotation autour de l'ancre, puis décalage) en une transaction <paramref name="name"/>.
     /// Les symboles collés forment de nouveaux équipements ; repère libre conservé, sinon recalculé dans la même transaction (ADR-0016 § 6).
     /// </summary>
-    public PasteResult Paste(ClipboardFragment f, EntityId folioId, Vector2 offset, int quarterTurns, bool mirror, string? name = null, bool inPlace = false)
+    public PasteResult Paste(ClipboardFragment f, EntityId folioId, Vector2 offset, int quarterTurns, bool mirror, string? name = null, bool inPlace = false) =>
+        PasteCore(f, folioId, new[] { offset }, quarterTurns, mirror, name, inPlace);
+
+    /// <summary>Plafond de copies d'une répétition (P23).</summary>
+    public const int MaxRepeat = 200;
+
+    /// <summary>
+    /// Répétition à pas constant (P23) : <paramref name="count"/> copies de la sélection, la k-ième décalée de k × <paramref name="step"/>, en UNE
+    /// transaction « Répéter ». Les repères en conflit reçoivent les prochains numéros libres (-K1 devient -K2, -K3…), comme au collage.
+    /// </summary>
+    public PasteResult Repeat(EntityId folioId, IEnumerable<EntityId> ids, int count, Vector2 step)
+    {
+        if (count < 1 || count > MaxRepeat) return PasteResult.Refused(Text.Format("p23.repeat.count", MaxRepeat));
+        if (!(double.IsFinite(step.X) && double.IsFinite(step.Y)) || (step.X == 0 && step.Y == 0)) return PasteResult.Refused(Text.Get("p23.repeat.step"));
+        var r = CreateFragment(folioId, ids);
+        if (!r.IsOk) return PasteResult.Refused(r.Error!);
+        var offsets = Enumerable.Range(1, count).Select(k => new Vector2(step.X * k, step.Y * k)).ToList();
+        return PasteCore(r.Value!, folioId, offsets, 0, false, Text.Format("p23.tx.repeat", count), false);
+    }
+
+    private PasteResult PasteCore(ClipboardFragment f, EntityId folioId, IReadOnlyList<Vector2> offsets, int quarterTurns, bool mirror, string? name, bool inPlace)
     {
         ArgumentNullException.ThrowIfNull(f);
         name ??= Text.Get("p12.tx.paste");
@@ -149,7 +169,9 @@ public sealed class ClipboardService
         if (folio == null || _doc.InTransaction) return PasteResult.Refused(Text.Format("p12.paste.invalid", "folio"));
         if (f.Items.Count == 0) return PasteResult.Refused(Text.Get("p12.clipboard.empty"));
         var current = _doc.Entities.ToList();
-        var inst = f.Instantiate(current, folioId, offset, quarterTurns, mirror, EntityId.New);
+        var parts = offsets.Select(o => f.Instantiate(current, folioId, o, quarterTurns, mirror, EntityId.New)).ToList();
+        var inst = parts.Count == 1 ? parts[0] : new PastedContent(parts.SelectMany(x => x.Items).ToValueList(), parts.SelectMany(x => x.Components).ToValueList(),
+            parts.SelectMany(x => x.IdMap).GroupBy(kv => kv.Key).ToDictionary(g => g.Key, g => g.Last().Value));
         try { ProjectDocument.ValidateWhole(current.Concat(inst.Components).Concat(inst.Items).ToList()); }
         catch (InvalidDataException ex) { return PasteResult.Refused(Text.Format("p12.paste.invalid", ex.Message)); }
 
@@ -157,25 +179,29 @@ public sealed class ClipboardService
         var target = DeviceModel.Build(current, _catalog);
         var used = target.Devices.Where(d => d.Tag.Length > 0).Select(d => d.Tag)
             .Concat(target.UnusedComponents.Select(c => c.Tag.Trim()).Where(t => t.Length > 0)).ToHashSet(StringComparer.Ordinal);
-        var pastedModel = DeviceModel.Build(inst.Components.Cast<Entity>().Concat(inst.Items), _catalog);
         var rewrite = new Dictionary<EntityId, Entity>();
         var conflicts = new List<(string Old, string Temp, List<EntityId> Symbols, EntityId Key)>();
         int n = 0;
-        // un repère collé conservé occupe sa place : un second équipement du fragment au même repère est en conflit
-        foreach (var d in pastedModel.Devices.Where(d => d.Tag.Length > 0))
+        // chaque copie est analysée seule : deux copies d'un même équipement sans composant ne forment pas un seul équipement
+        foreach (var part in parts)
         {
-            if (used.Add(d.Tag)) continue;
-            var temp = Placeholder + (n++).ToString(System.Globalization.CultureInfo.InvariantCulture);
-            if (d.Component is { } c) rewrite[c.Id] = c with { Tag = temp, Attributes = c.Attributes.Without(TagEngine.LockedAttribute) };
-            foreach (var m in d.Members) rewrite[m.Symbol.Id] = m.Symbol with { Tag = temp, Attributes = m.Symbol.Attributes.Without(TagEngine.LockedAttribute) };
-            conflicts.Add((d.Tag, temp, d.Members.Select(m => m.Symbol.Id).ToList(), d.Component?.Id ?? d.Members[0].Symbol.Id));
-        }
-        foreach (var c in pastedModel.UnusedComponents.Where(c => c.Tag.Trim().Length > 0))
-        {
-            if (used.Add(c.Tag.Trim())) continue;
-            var temp = Placeholder + (n++).ToString(System.Globalization.CultureInfo.InvariantCulture);
-            rewrite[c.Id] = c with { Tag = temp, Attributes = c.Attributes.Without(TagEngine.LockedAttribute) };
-            conflicts.Add((c.Tag.Trim(), temp, new List<EntityId>(), c.Id));
+            var pastedModel = DeviceModel.Build(part.Components.Cast<Entity>().Concat(part.Items), _catalog);
+            // un repère collé conservé occupe sa place : un second équipement du fragment au même repère est en conflit
+            foreach (var d in pastedModel.Devices.Where(d => d.Tag.Length > 0))
+            {
+                if (used.Add(d.Tag)) continue;
+                var temp = Placeholder + (n++).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (d.Component is { } c) rewrite[c.Id] = c with { Tag = temp, Attributes = c.Attributes.Without(TagEngine.LockedAttribute) };
+                foreach (var m in d.Members) rewrite[m.Symbol.Id] = m.Symbol with { Tag = temp, Attributes = m.Symbol.Attributes.Without(TagEngine.LockedAttribute) };
+                conflicts.Add((d.Tag, temp, d.Members.Select(m => m.Symbol.Id).ToList(), d.Component?.Id ?? d.Members[0].Symbol.Id));
+            }
+            foreach (var c in pastedModel.UnusedComponents.Where(c => c.Tag.Trim().Length > 0))
+            {
+                if (used.Add(c.Tag.Trim())) continue;
+                var temp = Placeholder + (n++).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                rewrite[c.Id] = c with { Tag = temp, Attributes = c.Attributes.Without(TagEngine.LockedAttribute) };
+                conflicts.Add((c.Tag.Trim(), temp, new List<EntityId>(), c.Id));
+            }
         }
 
         var warnings = new List<string>();

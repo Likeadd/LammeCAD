@@ -11,6 +11,9 @@ public enum SnapKind { None, Grid, Endpoint, Midpoint, Center, Pin }
 
 public readonly record struct SnapResult(Point2 Point, SnapKind Kind);
 
+/// <summary>Usage du point accroché : l'accrochage à la grille se règle séparément pour le matériel (symboles) et les textes (P23).</summary>
+public enum SnapFor { Wire, Symbol, Text }
+
 /// <summary>Accrochage : points d'objets (extrémités, milieux, centres, broches de symboles) puis grille.</summary>
 public sealed class Snapper
 {
@@ -22,21 +25,29 @@ public sealed class Snapper
     public bool GridEnabled { get; set; } = true;
     public bool ObjectSnapEnabled { get; set; } = true;
 
+    /// <summary>Accrochage à la grille du matériel (pose et déplacement de symboles) ; sans effet si <see cref="GridEnabled"/> est faux. Les broches restent accrochées.</summary>
+    public bool SymbolGridEnabled { get; set; } = true;
+
+    /// <summary>Accrochage à la grille des textes ; sans effet si <see cref="GridEnabled"/> est faux.</summary>
+    public bool TextGridEnabled { get; set; } = true;
+
+    private bool GridFor(SnapFor purpose) => GridEnabled && purpose switch { SnapFor.Symbol => SymbolGridEnabled, SnapFor.Text => TextGridEnabled, _ => true };
+
     /// <summary>Distance d'accrochage aux objets, en mm (le rendu la dérive du zoom : ~8 px).</summary>
     public double ObjectTolerance { get; set; } = 2;
 
     public static Point2 ToGrid(Point2 p, double spacing) =>
         spacing <= 0 ? p : new Point2(Math.Round(p.X / spacing) * spacing, Math.Round(p.Y / spacing) * spacing);
 
-    public SnapResult Snap(Point2 raw, EntityId folio, IEnumerable<EntityId>? exclude = null)
+    public SnapResult Snap(Point2 raw, EntityId folio, IEnumerable<EntityId>? exclude = null, SnapFor purpose = SnapFor.Wire)
     {
         var f = _doc.Get<Folio>(folio);
         double grid = f?.GridSpacing ?? 0;
         if (ObjectSnapEnabled)
         {
             var skip = exclude?.ToHashSet();
-            double tol = ObjectTolerance, best = tol;
-            SnapResult? found = null;
+            double tol = ObjectTolerance, best = tol, bestPin = tol;
+            SnapResult? found = null, foundPin = null;
             foreach (var id in _index.Query(folio, new Rect2(raw.X - tol, raw.Y - tol, 2 * tol, 2 * tol)))
             {
                 if (skip != null && skip.Contains(id)) continue;
@@ -45,11 +56,14 @@ public sealed class Snapper
                 {
                     double d = pt.DistanceTo(raw);
                     if (d < best) { best = d; found = new SnapResult(pt, kind); }
+                    if (kind == SnapKind.Pin && d < bestPin) { bestPin = d; foundPin = new SnapResult(pt, kind); }
                 }
             }
+            // une broche à portée l'emporte sur tout autre point d'objet, même plus proche (P23)
+            if (foundPin != null) return foundPin.Value;
             if (found != null) return found.Value;
         }
-        return GridEnabled && grid > 0 ? new SnapResult(ToGrid(raw, grid), SnapKind.Grid) : new SnapResult(raw, SnapKind.None);
+        return GridFor(purpose) && grid > 0 ? new SnapResult(ToGrid(raw, grid), SnapKind.Grid) : new SnapResult(raw, SnapKind.None);
     }
 
     private IEnumerable<(Point2, SnapKind)> Candidates(FolioEntity e)

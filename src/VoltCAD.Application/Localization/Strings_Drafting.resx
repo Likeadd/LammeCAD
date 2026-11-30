@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.view.snap.symbols.toggle" xml:space="preserve"><value>Accrochage à la grille du matériel</value></data>
+  <data name="cmd.view.snap.text.toggle" xml:space="preserve"><value>Accrochage à la grille des textes</value></data>
+  <data name="cmd.draw.wire.multi" xml:space="preserve"><value>Fils multiples (L1 L2 L3…)</value></data>
+  <data name="cmd.edit.repeat.array" xml:space="preserve"><value>Répéter à pas constant…</value></data>
+  <data name="cmd.contact.from.coil" xml:space="preserve"><value>Poser un contact de l'équipement…</value></data>
+  <data name="cmd.edit.align.left" xml:space="preserve"><value>Aligner à gauche</value></data>
+  <data name="cmd.edit.align.right" xml:space="preserve"><value>Aligner à droite</value></data>
+  <data name="cmd.edit.align.top" xml:space="preserve"><value>Aligner en haut</value></data>
+  <data name="cmd.edit.align.bottom" xml:space="preserve"><value>Aligner en bas</value></data>
+  <data name="cmd.edit.align.center.h" xml:space="preserve"><value>Centrer horizontalement</value></data>
+  <data name="cmd.edit.align.center.v" xml:space="preserve"><value>Centrer verticalement</value></data>
+  <data name="cmd.edit.distribute.h" xml:space="preserve"><value>Répartir horizontalement</value></data>
+  <data name="cmd.edit.distribute.v" xml:space="preserve"><value>Répartir verticalement</value></data>
+  <data name="cmd.macro.create.project" xml:space="preserve"><value>Créer une macro du projet depuis la sélection…</value></data>
+  <data name="cmd.macro.project.save" xml:space="preserve"><value>Enregistrer la macro dans le projet</value></data>
+  <data name="p23.macro.unknown" xml:space="preserve"><value>Macro du projet introuvable : « {0} ».</value></data>
+  <data name="p23.macro.busy" xml:space="preserve"><value>Une modification est déjà en cours.</value></data>
+  <data name="p23.macro.toolarge" xml:space="preserve"><value>Macro trop volumineuse pour être embarquée dans le projet (maximum {0} Kio).</value></data>
+  <data name="p23.macro.exists" xml:space="preserve"><value>Une macro du projet nommée « {0} » existe déjà.</value></data>
+  <data name="p23.macro.saved" xml:space="preserve"><value>Macro « {0} » enregistrée dans le projet ({1} éléments). Les occurrences déjà posées ne sont pas modifiées.</value></data>
+  <data name="p23.macro.already" xml:space="preserve"><value>La macro « {0} » est déjà dans le projet.</value></data>
+  <data name="p23.macro.project.readonly" xml:space="preserve"><value>La macro « {0} » est embarquée dans le projet : la supprimer puis la recréer pour la modifier.</value></data>
+  <data name="p23.panel.project" xml:space="preserve"><value>Projet</value></data>
+  <data name="p23.tx.macro.save" xml:space="preserve"><value>Enregistrer la macro « {0} » dans le projet</value></data>
+  <data name="p23.tx.macro.delete" xml:space="preserve"><value>Retirer la macro « {0} » du projet</value></data>
+  <data name="p23.mw.l123" xml:space="preserve"><value>Triphasé</value></data>
+  <data name="p23.mw.l123n" xml:space="preserve"><value>Triphasé avec neutre</value></data>
+  <data name="p23.mw.l123npe" xml:space="preserve"><value>Triphasé avec neutre et PE</value></data>
+  <data name="p23.mw.dc" xml:space="preserve"><value>Continu</value></data>
+  <data name="p23.mw.pitch" xml:space="preserve"><value>Pas de {0} à {1} mm.</value></data>
+  <data name="p23.mw.path" xml:space="preserve"><value>Le tracé doit être orthogonal et d'au moins deux points.</value></data>
+  <data name="p23.mw.unknown" xml:space="preserve"><value>Jeu de conducteurs inconnu : « {0} ».</value></data>
+  <data name="p23.mw.hint" xml:space="preserve"><value>Tracez le jeu {0} (pas {1} mm) : clic pour les coudes, clic sur une broche ou Entrée pour terminer, Ctrl = vertical d'abord, Échap pour annuler.</value></data>
+  <data name="p23.mw.field.preset" xml:space="preserve"><value>Jeu de conducteurs</value></data>
+  <data name="p23.mw.field.pitch" xml:space="preserve"><value>Pas entre conducteurs (mm)</value></data>
+  <data name="p23.tx.multiwire" xml:space="preserve"><value>Fils multiples ({0})</value></data>
+  <data name="p23.snap.symbols.on" xml:space="preserve"><value>Accrochage du matériel à la grille : activé.</value></data>
+  <data name="p23.snap.symbols.off" xml:space="preserve"><value>Accrochage du matériel à la grille : désactivé (les broches restent accrochées).</value></data>
+  <data name="p23.snap.text.on" xml:space="preserve"><value>Accrochage des textes à la grille : activé.</value></data>
+  <data name="p23.snap.text.off" xml:space="preserve"><value>Accrochage des textes à la grille : désactivé.</value></data>
+  <data name="p23.repeat.count" xml:space="preserve"><value>Nombre de copies : de 1 à {0}, avec un pas numérique.</value></data>
+  <data name="p23.repeat.step" xml:space="preserve"><value>Le pas ne peut pas être nul.</value></data>
+  <data name="p23.tx.repeat" xml:space="preserve"><value>Répéter ({0} copies)</value></data>
+  <data name="p23.repeat.field.count" xml:space="preserve"><value>Nombre de copies</value></data>
+  <data name="p23.repeat.field.stepx" xml:space="preserve"><value>Pas horizontal (mm)</value></data>
+  <data name="p23.repeat.field.stepy" xml:space="preserve"><value>Pas vertical (mm)</value></data>
+  <data name="p23.contact.kind.Power" xml:space="preserve"><value>Puissance</value></data>
+  <data name="p23.contact.kind.NormallyOpen" xml:space="preserve"><value>NO</value></data>
+  <data name="p23.contact.kind.NormallyClosed" xml:space="preserve"><value>NF</value></data>
+  <data name="p23.contact.kind.Changeover" xml:space="preserve"><value>Inverseur</value></data>
+  <data name="p23.contact.choice" xml:space="preserve"><value>{0} : {1} ({2} posé(s) sur {3}) — broches {4}</value></data>
+  <data name="p23.contact.choice.nocap" xml:space="preserve"><value>{0} : {1} ({2} posé(s), capacité non déclarée) — broches {4}</value></data>
+  <data name="p23.contact.nocoil" xml:space="preserve"><value>Sélectionnez la bobine (ou un contact) d'un équipement à bobine.</value></data>
+  <data name="p23.contact.notag" xml:space="preserve"><value>L'équipement n'a pas de repère : le repérer avant de poser un contact.</value></data>
+  <data name="p23.contact.none" xml:space="preserve"><value>Aucun contact libre pour « {0} » (capacité atteinte ou aucun symbole de contact dans la bibliothèque).</value></data>
+  <data name="p23.contact.unavailable" xml:space="preserve"><value>Contact « {0} » indisponible pour « {1} ».</value></data>
+  <data name="p23.contact.title" xml:space="preserve"><value>Contact de {0}</value></data>
+  <data name="p23.contact.field" xml:space="preserve"><value>Contact à poser</value></data>
+  <data name="p23.contact.hint" xml:space="preserve"><value>Cliquez pour poser le contact « {0} » de {1} (R : pivoter, M : miroir, Échap : terminer).</value></data>
+  <data name="p23.align.min" xml:space="preserve"><value>Sélectionnez au moins deux éléments (symboles, textes ou formes).</value></data>
+  <data name="p23.align.nothing" xml:space="preserve"><value>Les éléments sont déjà alignés.</value></data>
+  <data name="p23.tx.align" xml:space="preserve"><value>Aligner ({0})</value></data>
+  <data name="p23.align.Left" xml:space="preserve"><value>à gauche</value></data>
+  <data name="p23.align.Right" xml:space="preserve"><value>à droite</value></data>
+  <data name="p23.align.Top" xml:space="preserve"><value>en haut</value></data>
+  <data name="p23.align.Bottom" xml:space="preserve"><value>en bas</value></data>
+  <data name="p23.align.CenterHorizontal" xml:space="preserve"><value>centre horizontal</value></data>
+  <data name="p23.align.CenterVertical" xml:space="preserve"><value>centre vertical</value></data>
+  <data name="p23.distribute.min" xml:space="preserve"><value>Sélectionnez au moins trois éléments (symboles, textes ou formes).</value></data>
+  <data name="p23.tx.distribute" xml:space="preserve"><value>Répartir ({0})</value></data>
+  <data name="p23.distribute.Horizontal" xml:space="preserve"><value>horizontalement</value></data>
+  <data name="p23.distribute.Vertical" xml:space="preserve"><value>verticalement</value></data>
+</root>

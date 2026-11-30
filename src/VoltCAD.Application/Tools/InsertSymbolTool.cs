@@ -5,21 +5,27 @@ using VoltCAD.Domain.Geometry;
 namespace VoltCAD.Application.Tools;
 
 /// <summary>
-/// Insertion de symbole : fantôme sous le curseur, broches accrochées aux objets puis à la grille,
-/// Rotation/Miroir transforment le fantôme, un clic insère (l'outil reste actif), Échap termine.
+/// Insertion de symbole : fantôme sous le curseur, broches accrochées aux objets puis à la grille du matériel, Rotation/Miroir transforment le
+/// fantôme, un clic insère (l'outil reste actif), Échap termine. Sur un fil (P23) le symbole prend l'orientation du fil et le coupe en s'y
+/// raccordant (même transaction) ; Alt à la pose l'évite. <c>contactOf</c> : repère de l'équipement dont le symbole posé est un
+/// contact (il rejoint ce composant au lieu d'être repéré automatiquement).
 /// </summary>
 public sealed class InsertSymbolTool : Tool
 {
     private readonly string _key;
+    private readonly string? _contactOf;
     private Rotation90 _rot;
-    private bool _mirror, _hasPos;
+    private bool _mirror, _hasPos, _onWire, _noWire;
     private Point2 _raw, _pos;
 
-    public InsertSymbolTool(ToolContext c, string symbolKey) : base(c) { _key = symbolKey; }
+    public InsertSymbolTool(ToolContext c, string symbolKey, string? contactOf = null) : base(c) { _key = symbolKey; _contactOf = contactOf; }
     public override string Id => "insert.symbol";
     public override string Name => "Insérer symbole";
 
     public string SymbolKey => _key;
+
+    /// <summary>Vrai quand le fantôme survole un fil qu'il coupera à la pose.</summary>
+    public bool OnWire => _onWire;
 
     public override SymbolInstance? GhostSymbol => _hasPos
         ? new SymbolInstance { Id = default, FolioId = C.FolioId, SymbolKey = _key, Position = _pos, Rotation = _rot, Mirror = _mirror }
@@ -35,10 +41,11 @@ public sealed class InsertSymbolTool : Tool
 
     private void Place()
     {
+        _onWire = false;
         var offs = PinOffsets();
         if (offs.Count == 0)
         {
-            var s = C.Snapper.Snap(_raw, C.FolioId);
+            var s = C.Snapper.Snap(_raw, C.FolioId, null, SnapFor.Symbol);
             CurrentSnap = s; _pos = s.Point; return;
         }
         // un accrochage objet sur n'importe quelle broche l'emporte ; sinon la première broche va sur la grille
@@ -48,20 +55,29 @@ public sealed class InsertSymbolTool : Tool
         foreach (var o in offs)
         {
             var want = new Point2(_raw.X + o.X, _raw.Y + o.Y);
-            var s = C.Snapper.Snap(want, C.FolioId);
+            var s = C.Snapper.Snap(want, C.FolioId, null, SnapFor.Symbol);
             if (s.Kind is SnapKind.Grid or SnapKind.None) continue;
-            double d = s.Point.DistanceTo(want);
+            // broche d'un objet existant prioritaire sur les autres points d'objet
+            double d = s.Point.DistanceTo(want) - (s.Kind == SnapKind.Pin ? 1e6 : 0);
             if (d < bestD) { bestD = d; best = s; bestPos = new Point2(s.Point.X - o.X, s.Point.Y - o.Y); }
         }
+        if (best != null && best.Value.Kind == SnapKind.Pin) { CurrentSnap = best; _pos = bestPos; return; }
+        if (C.InsertOnWire && !_noWire && C.Snapper.ObjectSnapEnabled
+            && C.WireInsert.Fit(_key, C.FolioId, _raw, _mirror, _rot, C.Snapper.ObjectTolerance, C.Doc.Get<Folio>(C.FolioId)?.GridSpacing ?? 0) is { } fit)
+        {
+            _rot = fit.Rotation; _pos = fit.Position; _onWire = true;
+            CurrentSnap = new SnapResult(fit.Position, SnapKind.Midpoint);
+            return;
+        }
         if (best != null) { CurrentSnap = best; _pos = bestPos; return; }
-        var g = C.Snapper.Snap(new Point2(_raw.X + offs[0].X, _raw.Y + offs[0].Y), C.FolioId);
+        var g = C.Snapper.Snap(new Point2(_raw.X + offs[0].X, _raw.Y + offs[0].Y), C.FolioId, null, SnapFor.Symbol);
         CurrentSnap = g;
         _pos = new Point2(g.Point.X - offs[0].X, g.Point.Y - offs[0].Y);
     }
 
     public override void PointerMove(PointerInfo p)
     {
-        _raw = p.World; _hasPos = true;
+        _raw = p.World; _hasPos = true; _noWire = p.Alt;
         Place();
         C.Invalidate();
     }
@@ -75,8 +91,16 @@ public sealed class InsertSymbolTool : Tool
         };
         using var tx = C.Doc.Begin("Insérer symbole");
         tx.Add(sym);
-        C.Tagging?.AutoTagInserted(sym.Id);   // même transaction : une seule étape d'annulation
+        int cut = C.InsertOnWire && !p.Alt ? C.WireInsert.Split(tx, sym) : 0;   // même transaction : une seule étape d'annulation
+        if (_contactOf != null && C.Tagging != null) C.Tagging.AssignToComponent(new[] { sym.Id }, _contactOf);
+        else C.Tagging?.AutoTagInserted(sym.Id);
         tx.Commit();
+        if (cut > 0 && C.AutoNumberWires && C.Tagging != null)
+        {
+            // le fil coupé forme deux potentiels : renumérotés aussitôt (étape d'annulation distincte, comme le tracé d'un fil)
+            try { C.Tagging.AutoNumberWires(false); }
+            catch (FormatException) { /* réglages de numérotation invalides : les fils restent sans numéro */ }
+        }
         C.Invalidate();
     }
 

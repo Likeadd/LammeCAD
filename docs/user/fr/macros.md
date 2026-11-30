@@ -56,11 +56,20 @@ La macro est enregistrée dans `%APPDATA%\VoltCAD\macros` (fichier `.vmacro`) ; 
 - Un aperçu liste les folios et repères à créer et les erreurs ligne par ligne (macro inconnue, valeur refusée, macro trop grande, formule Excel refusée). Les lignes en erreur sont ignorées, les autres sont générées.
 - Tout est une seule étape d'annulation. 500 lignes au plus par génération.
 
+## Macros du projet
+
+Une macro peut être **embarquée dans le fichier du projet** : elle voyage avec lui et reste identique sur un autre poste. Dans le panneau Macros, source **Projet** (en tête de liste) ; une macro du projet masque la macro de la bibliothèque ou de départ de même nom.
+
+- `macro.create.project` crée une macro du projet depuis la sélection (mêmes champs que `macro.create`, rien n'est écrit dans la bibliothèque utilisateur).
+- `macro.project.save` copie la macro choisie (bibliothèque ou départ) dans le projet.
+- `macro.delete` retire une macro du projet ; modification et renommage d'une macro du projet sont refusés (la supprimer puis la recréer).
+- Création, ajout et retrait sont des étapes d'annulation du projet. 32 macros au plus, 1 Mio chacune ; le fichier projet les revérifie à l'ouverture comme un fichier de macro importé et refuse un contenu invalide.
+
 ## Limites
 
 
 - Une macro tient sur un seul folio (puissance et commande sur des folios distincts : non pris en charge).
-- Les macros ne sont pas stockées dans le projet et les occurrences posées ne sont pas mises à jour quand la macro change.
+- Les occurrences déjà posées ne sont pas liées à leur macro : modifier ou remplacer une macro (du projet ou de la bibliothèque) ne les met pas à jour.
 - Les automates et voies d'E/S ne sont pas emportés (leur nombre est signalé à la création).
 - La vignette est recalculée à l'affichage (aucune image n'est stockée dans le fichier).
 - Le libellé `{{@CABLE}}` est écrit à la pose : il ne suit pas une modification ultérieure du câble.

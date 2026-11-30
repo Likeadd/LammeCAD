@@ -32,6 +32,7 @@ public sealed partial class MainViewModel
         Snapper.ObjectSnapEnabled = _objectSnap;
         ClipboardSvc = new ClipboardService(Doc, Catalog, Tagging, _clipPort);
         Edits = new EditService(Doc, Index);
+        CreateDraftingServices();
         SymbolReplacer = new SymbolReplaceService(Doc, Index);
         Finder = new FindReplaceService(Doc, Catalog);
         OnPropertyChanged(nameof(SnapStatusText));

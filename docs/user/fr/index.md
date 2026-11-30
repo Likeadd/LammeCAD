@@ -8,6 +8,7 @@ VoltCAD est une application Windows de schémas électriques (CAO électrique) :
 
 - [Prise en main](prise-en-main.md)
 - [Dessin et affichage](dessin.md)
+- [Dessin rapide](dessin-rapide.md)
 - [Symboles](symboles.md)
 - [Macros (schémas types)](macros.md)
 - [Câblage et potentiels](cablage-potentiels.md)

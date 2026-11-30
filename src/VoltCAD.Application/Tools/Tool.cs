@@ -63,6 +63,14 @@ public sealed class ToolContext
     /// <summary>Commandes d'implantation (déplacement des éléments d'armoire par l'outil de sélection) ; nul = désactivé.</summary>
     public VoltCAD.Application.Layout.LayoutCommands? Layout { get; set; }
 
+    /// <summary>Vrai (défaut) : un symbole posé sur un fil le coupe et s'y raccorde (P23) ; Alt à la pose l'évite ponctuellement.</summary>
+    public bool InsertOnWire { get; set; } = true;
+
+    private VoltCAD.Application.Editing.WireInsertService? _wireInsert;
+
+    /// <summary>Service de pose sur fil (créé à la demande sur le document et le catalogue de l'index).</summary>
+    public VoltCAD.Application.Editing.WireInsertService WireInsert => _wireInsert ??= new VoltCAD.Application.Editing.WireInsertService(Doc, Index.Catalog);
+
     public event Action? Invalidated;
     public void Invalidate() => Invalidated?.Invoke();
 
@@ -103,9 +111,9 @@ public abstract class Tool
     /// <summary>Symbole fantôme à dessiner sous le curseur (outil d'insertion).</summary>
     public virtual SymbolInstance? GhostSymbol => null;
 
-    protected SnapResult Snap(PointerInfo p, IEnumerable<EntityId>? exclude = null)
+    protected SnapResult Snap(PointerInfo p, IEnumerable<EntityId>? exclude = null, SnapFor purpose = SnapFor.Wire)
     {
-        var s = C.Snapper.Snap(p.World, C.FolioId, exclude);
+        var s = C.Snapper.Snap(p.World, C.FolioId, exclude, purpose);
         CurrentSnap = s;
         return s;
     }
