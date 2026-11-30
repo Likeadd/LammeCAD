@@ -6,6 +6,7 @@ using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Macros;
 using VoltCAD.Domain.Symbols;
+using VoltCAD.Domain.Tagging;
 
 namespace VoltCAD.Application.Macros;
 
@@ -26,8 +27,9 @@ public sealed record OccurrenceUpdateReport(int Updated, int UpToDate, IReadOnly
 /// macro, rejouée avec les mêmes paramètres de pose (décalage, rotation, miroir, valeurs de variables), en UNE transaction annulable pour l'ensemble.
 /// Conservés quand c'est possible : repères des équipements, borniers et câbles (relus sur les entités, donc aussi les repères modifiés à la main),
 /// article et attributs des composants, numéros de fils de même tracé, cibles d'implantation, fils extérieurs raccordés aux mêmes points.
-/// Une occurrence qui ne peut pas être remplacée sans rien casser (liaisons d'E/S ou de bornes extérieures, équipement partagé avec du contenu
-/// extérieur, folio supprimé, refus de validation) reste intacte et figure au rapport avec son motif.
+/// Les voies d'E/S, bornes et âmes extérieures qui visent le contenu sont reportées sur les nouveaux symboles (clé de macro : équipement, type de symbole,
+/// rang ; fils par tracé) ; une liaison sans correspondance, un équipement partagé avec du contenu extérieur, un folio supprimé ou un refus de validation
+/// laissent l'occurrence intacte, avec son motif au rapport.
 /// </summary>
 public sealed class MacroOccurrenceService
 {
@@ -104,12 +106,17 @@ public sealed class MacroOccurrenceService
             var symbolIds = symbols.Select(s => s.Id).ToHashSet();
             var wireIds = wires.Select(w => w.Id).ToHashSet();
 
-            // liaisons extérieures qui ne survivraient pas au remplacement des symboles : refus (aucune occurrence modifiée à moitié)
+            // liaisons extérieures (voies d'E/S, bornes, âmes) visant le contenu : détachées avant le remplacement, reportées sur les nouveaux symboles
+            // par clé de macro (équipement, type de symbole, rang) ; une liaison sans correspondance fait refuser l'occurrence (rien n'est écrit)
             bool Hit(SymbolLink? l) => l != null && symbolIds.Contains(l.Symbol);
-            bool external = _doc.All<IoPoint>().Any(p => !content.Contains(p.Id) && Hit(p.Symbol))
-                || _doc.All<Terminal>().Any(t => !content.Contains(t.Id) && t.Levels.Any(l => Hit(l?.Symbol)))
-                || _doc.All<CableCore>().Any(k => !content.Contains(k.Id) && (Hit(k.From) || Hit(k.To) || (k.Wire is { } w && wireIds.Contains(w))));
-            if (external) return (Text.Get("p24.update.reason.links"), notes);
+            var extIo = _doc.All<IoPoint>().Where(p => !content.Contains(p.Id) && Hit(p.Symbol)).ToList();
+            var extTerm = _doc.All<Terminal>().Where(t => !content.Contains(t.Id) && t.Levels.Any(l => Hit(l?.Symbol))).ToList();
+            var extCore = _doc.All<CableCore>().Where(k => !content.Contains(k.Id) && (Hit(k.From) || Hit(k.To) || (k.Wire is { } w && wireIds.Contains(w)))).ToList();
+            bool external = extIo.Count + extTerm.Count + extCore.Count > 0;
+            var oldKeys = new Dictionary<string, string>(StringComparer.Ordinal);   // identifiant (texte) → clé « D:… »
+            foreach (var (k, v) in occ.Keys) if (k.StartsWith("D:", StringComparison.Ordinal)) oldKeys[v] = k;
+            var oldSlots = external ? Slots(symbols, DeviceModel.Build(_doc.Entities, _catalog), oldKeys, occ.Folios.ToList()) : [];
+            var oldWireKey = wires.ToDictionary(w => w.Id, w => MacroService.WireKey(occ.Folios.ToList().IndexOf(w.FolioId), w));
 
             // ----- à conserver : repères (relus sur les entités), composants, numéros de fils
             var keepTags = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -134,6 +141,11 @@ public sealed class MacroOccurrenceService
             var before = Anchors(symbols, wires);
             var touching = _doc.All<Wire>().Where(w => !content.Contains(w.Id) && folios.Contains(w.FolioId))
                 .SelectMany(w => new[] { w.Points[0], w.Points[^1] }.Select(p => Quant(w.FolioId, p))).Where(before.Contains).ToHashSet();
+
+            foreach (var p in extIo) sub.Update(p with { Symbol = null });
+            foreach (var t in extTerm) sub.Update(t with { Levels = t.Levels.Select(l => Hit(l?.Symbol) ? l! with { Symbol = null } : l!).ToValueList() });
+            foreach (var k in extCore)
+                sub.Update(k with { From = Hit(k.From) ? null : k.From, To = Hit(k.To) ? null : k.To, Wire = k.Wire is { } kw && wireIds.Contains(kw) ? null : k.Wire });
 
             // ----- retrait de l'ancien contenu (ordre : liaisons, bornes, entités de folio, composants, câbles, borniers sans autre borne)
             foreach (var e in alive.OfType<CableCore>()) sub.Remove(e.Id);
@@ -172,6 +184,41 @@ public sealed class MacroOccurrenceService
             if (lost > 0) notes.Add(Text.Format("p24.update.lostconn", lost));
             int unmatched = keepNumbers.Keys.Count(k => !newContent.OfType<Wire>().Any(w => MacroService.WireKey(outcome.Occurrence.Folios.ToList().IndexOf(w.FolioId), w) == k));
             if (unmatched > 0) notes.Add(Text.Format("p24.update.wirenumbers", unmatched));
+            if (external)
+            {
+                var newSymbols = newContent.OfType<SymbolInstance>().ToList();
+                var newKeys = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var (k, v) in outcome.Keys) if (k.StartsWith("D:", StringComparison.Ordinal)) newKeys[v.ToString()] = k;
+                var newSlots = Slots(newSymbols, DeviceModel.Build(_doc.Entities, _catalog), newKeys, outcome.Occurrence.Folios.ToList());
+                var bySlot = new Dictionary<SymbolSlot, SymbolInstance>();
+                foreach (var s in newSymbols) if (newSlots.TryGetValue(s.Id, out var slot)) bySlot.TryAdd(slot, s);
+                var newWires = new Dictionary<string, EntityId>(StringComparer.Ordinal);
+                foreach (var w in newContent.OfType<Wire>()) newWires.TryAdd(MacroService.WireKey(outcome.Occurrence.Folios.ToList().IndexOf(w.FolioId), w), w.Id);
+                int links = 0, missing = 0;
+                SymbolLink? Map(SymbolLink? l)
+                {
+                    if (!Hit(l)) return l;
+                    links++;
+                    if (oldSlots.TryGetValue(l!.Symbol, out var slot) && bySlot.TryGetValue(slot, out var ns) && PinExists(ns, l.Pin)) return l with { Symbol = ns.Id };
+                    missing++;
+                    return null;
+                }
+                EntityId? MapWire(EntityId? w)
+                {
+                    if (w is not { } id || !wireIds.Contains(id)) return w;
+                    links++;
+                    if (oldWireKey.TryGetValue(id, out var wk) && newWires.TryGetValue(wk, out var nw)) return nw;
+                    missing++;
+                    return null;
+                }
+                var relinked = new List<Entity>();
+                foreach (var p in extIo) relinked.Add(p with { Symbol = Map(p.Symbol) });
+                foreach (var t in extTerm) relinked.Add(t with { Levels = t.Levels.Select(l => Hit(l?.Symbol) ? l! with { Symbol = Map(l!.Symbol) } : l!).ToValueList() });
+                foreach (var k in extCore) relinked.Add(k with { From = Map(k.From), To = Map(k.To), Wire = MapWire(k.Wire) });
+                if (missing > 0) return (Text.Format("p26.update.reason.nomatch", missing), notes);   // sub annulée : l'occurrence reste intacte
+                foreach (var e in relinked) sub.Update(e);
+                notes.Add(Text.Format("p26.update.relinked", links));
+            }
             int newPages = macro.IsMultiFolio ? macro.Pages.Count : 1;
             if (occ.Folios.Count > newPages) notes.Add(Text.Format("p24.update.emptyfolios", occ.Folios.Count - newPages));
             sub.Commit();
@@ -182,6 +229,27 @@ public sealed class MacroOccurrenceService
             return (Text.Format("p24.update.reason.refused", ex.Message), notes);   // ex. équipement encore utilisé par du contenu extérieur : sub est annulée par Dispose
         }
     }
+
+    /// <summary>Emplacement d'un symbole dans une occurrence : clé de macro de son équipement (vide si non repéré), type de symbole et rang (page, Y, X).</summary>
+    private sealed record SymbolSlot(string Device, string SymbolKey, int Rank);
+
+    private static Dictionary<EntityId, SymbolSlot> Slots(IReadOnlyList<SymbolInstance> symbols, DeviceModel model, IReadOnlyDictionary<string, string> deviceKeyById, List<EntityId> folios)
+    {
+        string Device(SymbolInstance s) =>
+            model.DeviceOf(s.Id) is { } d && deviceKeyById.TryGetValue((d.Component?.Id ?? d.Members[0].Symbol.Id).ToString(), out var k) ? k : "";
+        var result = new Dictionary<EntityId, SymbolSlot>();
+        foreach (var g in symbols.GroupBy(s => (Device: Device(s), s.SymbolKey)))
+        {
+            int rank = 0;
+            foreach (var s in g.OrderBy(s => folios.IndexOf(s.FolioId)).ThenBy(s => Math.Round(s.Position.Y, 3)).ThenBy(s => Math.Round(s.Position.X, 3)).ThenBy(s => s.Id.Value))
+                result[s.Id] = new SymbolSlot(g.Key.Device, g.Key.SymbolKey, ++rank);
+        }
+        return result;
+    }
+
+    /// <summary>Une broche vide convient toujours ; sinon elle doit exister sur le nouveau symbole (définition connue).</summary>
+    private bool PinExists(SymbolInstance s, string pin) =>
+        pin.Length == 0 || _catalog.Find(s.SymbolKey) is not { } def || def.ConnectionPoints.Any(p => p.Id == pin);
 
     private static (EntityId, long, long) Quant(EntityId folio, Point2 p) =>
         (folio, (long)Math.Round(p.X * 1000, MidpointRounding.AwayFromZero), (long)Math.Round(p.Y * 1000, MidpointRounding.AwayFromZero));

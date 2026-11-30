@@ -432,9 +432,13 @@ public sealed class DossierServiceTests
         p.Doc.Folios.Count(f => EndFolioMarks.GroupOf(f) == "cover").Should().Be(0, "la garde détachée devient un folio ordinaire : la mise à jour ne la touche plus");
         p.Doc.Get<Folio>(cover.Id)!.Kind.Should().Be(FolioKind.Cover);
         p.Doc.All<TextItem>().Should().Contain(t => t.Text == "Ajout manuel");
-        svc.Generate(All());
+        FluentActions.Invoking(() => svc.Generate(All())).Should().Throw<InvalidOperationException>("pas de doublon silencieux : il faut choisir");
+        svc.Generate(All() with { Cover = CoverChoice.Keep });
+        p.Doc.Folios.Count(f => FolioSections.Of(f) == FolioSections.Cover).Should().Be(1, "garde détachée gardée, aucune nouvelle garde");
+        svc.Generate(All() with { Cover = CoverChoice.Replace });
         p.Doc.Folios.Count(f => EndFolioMarks.GroupOf(f) is { } g && EndFolioMarks.KindOf(g) == EndFolioKind.Cover).Should().Be(1, "« Générer le dossier » recrée une garde générée");
-        p.Doc.Folios.Count(f => FolioSections.Of(f) == FolioSections.Cover).Should().Be(2);
+        p.Doc.Folios.Count(f => FolioSections.Of(f) == FolioSections.Cover).Should().Be(1, "la garde détachée est remplacée");
+        p.Doc.All<TextItem>().Should().NotContain(t => t.Text == "Ajout manuel");
     }
 
     [Fact]

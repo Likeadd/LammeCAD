@@ -1,6 +1,7 @@
 using FluentAssertions;
 using VoltCAD.Application.Documents;
 using VoltCAD.Application.Dossier;
+using VoltCAD.Application.Reports;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Dossier;
 using VoltCAD.Domain.Entities;
@@ -171,6 +172,77 @@ public sealed class FolioDragAndSortTests
         var once = p.Doc.Folios.Select(f => $"{f.Number}:{f.Name}").ToList();
         new DossierService(p.Service).Generate(request with { Update = true });
         p.Doc.Folios.Select(f => $"{f.Number}:{f.Name}").Should().Equal(once, "relancer ne change rien");
+    }
+
+    [Fact]
+    public void The_sort_option_is_a_persisted_project_setting_applied_to_generation_and_update_in_the_same_undo_step()
+    {
+        var p = WithTwoLabelled();
+        var svc = new DossierService(p.Service);
+        svc.SortSectionsSetting.Should().BeFalse();
+        int steps = p.Doc.UndoHistory.Count;
+        svc.Generate(new DossierRequest(DossierRequest.AllKinds, Today: "2026-11-30", SortSections: true));
+        p.Doc.UndoHistory.Count.Should().Be(steps + 1, "réglage et dossier : une seule étape");
+        svc.SortSectionsSetting.Should().BeTrue();
+        p.Doc.Info!.Settings[EndFolioService.SortSectionsKey].Should().Be("1");
+        DrawnOrder(p).Should().Equal("T-B", "T-A");
+
+        using (var tx = p.Doc.Begin("folio")) { tx.Add(new Folio { Id = EntityId.New(), Name = "T-C", Number = 99 }.With(label: "1")); tx.Commit(); }
+        svc.Generate(new DossierRequest(DossierRequest.AllKinds, Update: true, Today: "2026-11-30"));   // pas d'option : le réglage du projet s'applique
+        DrawnOrder(p).Should().Equal("T-C", "T-B", "T-A");
+
+        p.Doc.Undo();
+        svc.Generate(new DossierRequest(DossierRequest.AllKinds, Update: true, Today: "2026-11-30", SortSections: false));
+        svc.SortSectionsSetting.Should().BeFalse("une valeur explicite remplace le réglage");
+    }
+
+    private static int Covers(EndFolioProject p, bool generated) =>
+        p.Doc.Folios.Count(f => f.Kind == FolioKind.Cover && EndFolioGenerator.IsGeneratedFolio(f) == generated);
+
+    private static EndFolioProject WithDetachedCover()
+    {
+        var p = new EndFolioProject();
+        using (var tx = p.Doc.Begin("garde")) { tx.Add(new Folio { Id = EntityId.New(), Name = "Garde perso", Number = 50, Kind = FolioKind.Cover }); tx.Commit(); }
+        return p;
+    }
+
+    [Fact]
+    public void A_detached_cover_makes_the_generation_ask_and_nothing_is_written_until_the_choice_is_made()
+    {
+        var p = WithDetachedCover();
+        var svc = new DossierService(p.Service);
+        var request = new DossierRequest(DossierRequest.AllKinds, Today: "2026-11-30");
+        svc.PendingCovers(request).Should().ContainSingle();
+        var before = Snap(p.Doc);
+        int steps = p.Doc.UndoHistory.Count;
+        FluentActions.Invoking(() => svc.Generate(request)).Should().Throw<InvalidOperationException>().WithMessage("*garde*");
+        p.Doc.UndoHistory.Count.Should().Be(steps);
+        Snap(p.Doc).Should().BeEquivalentTo(before);
+        svc.PendingCovers(request with { Update = true }).Should().BeEmpty("la mise à jour ne crée jamais de garde");
+    }
+
+    [Fact]
+    public void Keep_leaves_the_detached_cover_alone_and_generates_no_second_cover()
+    {
+        var p = WithDetachedCover();
+        new DossierService(p.Service).Generate(new DossierRequest(DossierRequest.AllKinds, Today: "2026-11-30", Cover: CoverChoice.Keep));
+        Covers(p, generated: false).Should().Be(1);
+        Covers(p, generated: true).Should().Be(0);
+        p.Doc.Folios.Should().Contain(f => f.Name == "Garde perso");
+    }
+
+    [Fact]
+    public void Replace_removes_the_detached_cover_and_generates_one_in_a_single_undo_step()
+    {
+        var p = WithDetachedCover();
+        int steps = p.Doc.UndoHistory.Count;
+        new DossierService(p.Service).Generate(new DossierRequest(DossierRequest.AllKinds, Today: "2026-11-30", Cover: CoverChoice.Replace));
+        Covers(p, generated: false).Should().Be(0);
+        Covers(p, generated: true).Should().Be(1);
+        p.Doc.UndoHistory.Count.Should().Be(steps + 1);
+        p.Doc.Undo();
+        p.Doc.Folios.Should().Contain(f => f.Name == "Garde perso");
+        Covers(p, generated: true).Should().Be(0);
     }
 }
 

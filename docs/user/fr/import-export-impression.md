@@ -15,7 +15,8 @@
 - **Exporter les données** (`file.export.data`, fait) : listes en Excel ou CSV. Les cellules sont protégées contre l'injection de formules.
 - **Exporter en PDF** (`file.export.pdf`, fait) : format vectoriel, dimensions de page exactes.
 - **Exporter le plan d'implantation** (DXF, `layout.export.dxf`, fait) : DXF R12.
-- Non disponibles : DXF binaire ou version R2000 et plus, PDF/A, liens et signets PDF, SVG et PNG par lot.
+- Options PDF : signets, liens de renvois et **PDF/A-2b** (SkiaSharp). **PDF/A-3b n'est pas proposé** : SkiaSharp ne produit que du PDF/A-2b, et l'identification du fichier n'est pas réécrite. Un contrôle interne minimal est couvert par les tests (métadonnées XMP, polices incorporées, pas de chiffrement, liens `/F 4`) ; il **ne remplace pas** une validation par veraPDF.
+- Non disponibles : DXF binaire ou version R2000 et plus, SVG et PNG par lot.
 
 ## Impression
 

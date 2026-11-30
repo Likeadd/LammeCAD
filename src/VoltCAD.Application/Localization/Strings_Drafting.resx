@@ -101,6 +101,8 @@
   <data name="p24.update.where.unknown" xml:space="preserve"><value>folio inconnu</value></data>
   <data name="p24.update.reason.folio" xml:space="preserve"><value>un folio de l'occurrence a été supprimé</value></data>
   <data name="p24.update.reason.links" xml:space="preserve"><value>des voies d'E/S, bornes ou âmes extérieures sont liées à son contenu</value></data>
+  <data name="p26.update.reason.nomatch" xml:space="preserve"><value>{0} liaison(s) extérieure(s) (voies d'E/S, bornes, âmes) sans correspondance dans la nouvelle version de la macro</value></data>
+  <data name="p26.update.relinked" xml:space="preserve"><value>{0} liaison(s) extérieure(s) (voies d'E/S, bornes, âmes) reportée(s) sur la nouvelle version</value></data>
   <data name="p24.update.reason.empty" xml:space="preserve"><value>son contenu a été supprimé</value></data>
   <data name="p24.update.reason.refused" xml:space="preserve"><value>remplacement refusé : {0}</value></data>
   <data name="p24.update.dropped" xml:space="preserve"><value>lien retiré : le contenu de l'occurrence n'existe plus.</value></data>

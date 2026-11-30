@@ -178,22 +178,57 @@ public class MacroP24Tests
     }
 
     [Fact]
-    public void Occurrence_with_external_links_is_reported_and_left_untouched()
+    public void Occurrence_with_external_links_without_match_is_reported_and_left_untouched()
     {
         var (t, _, occ) = LinkedOccurrence();
         var placedCoil = t.Doc.All<SymbolInstance>().Single(s => s.Position.X == 200);
         var strip = new TerminalStrip { Id = EntityId.New(), Tag = "X9" };
         var term = new Terminal { Id = EntityId.New(), StripId = strip.Id, Number = "1", Levels = ValueList.Of(new TerminalLevel { Symbol = new SymbolLink(placedCoil.Id, "A1") }) };
         using (var tx = t.Doc.Begin("borne")) { tx.Add(strip); tx.Add(term); tx.Commit(); }
-        var v2 = t.Svc.Create(t.Folio, t.Doc.All<SymbolInstance>().Where(s => s.Position.X == 100).Select(s => s.Id).ToList(), new MacroDraft("bloc")).Value!;
+        // nouvelle version sans la bobine : aucune correspondance pour la liaison de la borne
+        var text = new TextItem { Id = EntityId.New(), FolioId = t.Folio, Position = new Point2(110, 140), Text = "seul" };
+        using (var tx = t.Doc.Begin("texte")) { tx.Add(text); tx.Commit(); }
+        var v2 = t.Svc.Create(t.Folio, new List<EntityId> { text.Id }, new MacroDraft("bloc")).Value!;
         var before = t.Snapshot();
         int steps = t.Doc.UndoHistory.Count;
         var report = new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2);
         report.Updated.Should().Be(0);
         report.Skipped.Should().ContainSingle().Which.Occurrence.Should().Be(occ.Id);
-        report.Skipped[0].Reason.Should().Contain("extérieur");
+        report.Skipped[0].Reason.Should().Contain("sans correspondance");
         t.Doc.UndoHistory.Count.Should().Be(steps);
         t.Snapshot().Should().Equal(before);
+    }
+
+    [Fact]
+    public void Occurrence_with_external_terminal_and_core_links_is_remapped_by_macro_key()
+    {
+        var (t, _, _) = LinkedOccurrence();
+        var placedCoil = t.Doc.All<SymbolInstance>().Single(s => s.Position.X == 200);
+        var placedWire = t.Doc.All<Wire>().Single(w => w.Points[0].X == 200);
+        var strip = new TerminalStrip { Id = EntityId.New(), Tag = "X9" };
+        var term = new Terminal { Id = EntityId.New(), StripId = strip.Id, Number = "1", Levels = ValueList.Of(new TerminalLevel { Symbol = new SymbolLink(placedCoil.Id, "A1") }) };
+        var cable = new Cable { Id = EntityId.New(), Tag = "W9" };
+        var core = new CableCore { Id = EntityId.New(), CableId = cable.Id, From = new SymbolLink(placedCoil.Id, "A2"), Wire = placedWire.Id };
+        using (var tx = t.Doc.Begin("liaisons")) { tx.Add(strip); tx.Add(term); tx.Add(cable); tx.Add(core); tx.Commit(); }
+        var text = new TextItem { Id = EntityId.New(), FolioId = t.Folio, Position = new Point2(110, 140), Text = "nouveau" };
+        using (var tx = t.Doc.Begin("texte")) { tx.Add(text); tx.Commit(); }
+        var ids = t.Doc.All<FolioEntity>().Where(e => e.Id == text.Id || (e is SymbolInstance s && s.Position.X == 100) || (e is Wire w && w.Points[0].X == 100)).Select(e => e.Id).ToList();
+        var v2 = t.Svc.Create(t.Folio, ids, new MacroDraft("bloc")).Value!;
+        int steps = t.Doc.UndoHistory.Count;
+        var report = new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2);
+        report.Skipped.Should().BeEmpty();
+        report.Updated.Should().Be(1);
+        report.Warnings.Should().Contain(w => w.Contains("reportée"));
+        t.Doc.UndoHistory.Count.Should().Be(steps + 1);
+        var newCoil = t.Doc.All<SymbolInstance>().Single(s => s.Position.X == 200);
+        newCoil.Id.Should().NotBe(placedCoil.Id);
+        t.Doc.Get<Terminal>(term.Id)!.Levels[0]!.Symbol.Should().Be(new SymbolLink(newCoil.Id, "A1"));
+        var newWire = t.Doc.All<Wire>().Single(w => w.Points[0].X == 200);
+        var movedCore = t.Doc.Get<CableCore>(core.Id)!;
+        movedCore.From.Should().Be(new SymbolLink(newCoil.Id, "A2"));
+        movedCore.Wire.Should().Be(newWire.Id);
+        t.Doc.Undo();
+        t.Doc.Get<Terminal>(term.Id)!.Levels[0]!.Symbol!.Symbol.Should().Be(placedCoil.Id);
     }
 
     [Fact]

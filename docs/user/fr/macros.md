@@ -92,7 +92,9 @@ Une macro posée depuis l'interface (outil de pose, glisser-déposer, `macro.ins
 - les **raccordements extérieurs** : les fils extérieurs qui touchaient une broche ou une extrémité de fil de l'occurrence restent raccordés si la nouvelle version a une broche ou une extrémité au même point ; sinon ils sont signalés comme perdus ;
 - les cibles d'implantation (`LayoutItem`) des équipements retrouvés.
 
-Le **rapport** (panneau Résultats) donne, par occurrence, la mise à jour ou le motif du refus. Une occurrence reste intacte et figure au rapport quand : un de ses folios a été supprimé ; des voies d'E/S, bornes ou âmes extérieures sont liées à son contenu ; un équipement est partagé avec du contenu extérieur ; la validation refuse le résultat. Une occurrence dont tout le contenu a été supprimé voit son lien retiré. Si la nouvelle version a moins de pages, les folios en trop restent, vides, et c'est signalé.
+Les **voies d'E/S, bornes et âmes extérieures** qui visent le contenu d'une occurrence sont **reportées** sur les nouveaux symboles : correspondance par clé de macro (équipement de la macro, type de symbole, rang par page, Y, X), broche conservée si elle existe sur le nouveau symbole, fil d'âme retrouvé par son tracé ; le nombre de liaisons reportées figure au rapport. Une seule liaison sans correspondance suffit à refuser l'occurrence (rien n'est modifié).
+
+Le **rapport** (panneau Résultats) donne, par occurrence, la mise à jour ou le motif du refus. Une occurrence reste intacte et figure au rapport quand : un de ses folios a été supprimé ; une voie d'E/S, une borne ou une âme extérieure liée à son contenu n'a **aucune correspondance** dans la nouvelle version ; un équipement est partagé avec du contenu extérieur ; la validation refuse le résultat. Une occurrence dont tout le contenu a été supprimé voit son lien retiré. Si la nouvelle version a moins de pages, les folios en trop restent, vides, et c'est signalé.
 
 ## Libellés de broches par instance
 

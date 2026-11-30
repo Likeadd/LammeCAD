@@ -176,6 +176,53 @@ public class PdfNavigationTests
         Links(pdf).Should().NotBeEmpty().And.OnlyContain(l => l.Obj.Contains("/F 4"));
     }
 
+    /// <summary>
+    /// Contrôle INTERNE minimal de structure (pas une validation PDF/A : veraPDF ou équivalent reste nécessaire) : métadonnées XMP référencées par le catalogue
+    /// et déclarant pdfaid, chaque descripteur de police avec un fichier de police incorporé (et au moins une police), pas de chiffrement, /F 4 sur les liens.
+    /// Retourne les écarts constatés.
+    /// </summary>
+    private static List<string> PdfAStructureProblems(string pdf)
+    {
+        var problems = new List<string>();
+        var objs = Objects(pdf);
+        var catalog = objs.Values.Single(v => Regex.IsMatch(v, @"/Type\s*/Catalog"));
+        var meta = Regex.Match(catalog, @"/Metadata\s+(\d+) 0 R");
+        if (!meta.Success) problems.Add("catalogue sans /Metadata");
+        else if (!objs.TryGetValue(int.Parse(meta.Groups[1].Value, CultureInfo.InvariantCulture), out var xmp) || !xmp.Contains("pdfaid:part") || !xmp.Contains("pdfaid:conformance"))
+            problems.Add("flux XMP absent ou sans identification pdfaid");
+        var descriptors = objs.Values.Where(v => Regex.IsMatch(v, @"/Type\s*/FontDescriptor")).ToList();
+        if (descriptors.Count == 0) problems.Add("aucune police");
+        problems.AddRange(descriptors.Where(d => !Regex.IsMatch(d, @"/FontFile[23]?\s+\d+ 0 R")).Select(_ => "police non incorporée"));
+        if (Regex.IsMatch(pdf, @"/Encrypt\b")) problems.Add("PDF chiffré");
+        problems.AddRange(Links(pdf).Where(l => !Regex.IsMatch(l.Obj, @"/F\s+4\b")).Select(_ => "lien sans /F 4"));
+        return problems;
+    }
+
+    [Fact]
+    public void PdfA_option_passes_the_minimal_internal_structure_check()
+    {
+        var (pages, folios) = Scene(n => [Xref(10, 50, "/2.1"), Xref(10, 70, "texte incorporé")]);
+        PdfAStructureProblems(Write(pages, Nav(folios, new PdfExportOptions(true, true, true)))).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Structure_check_detects_a_missing_xmp_stream_so_it_is_not_vacuous()
+    {
+        var (pages, folios) = Scene(n => [Xref(10, 50, "/2.1")]);
+        PdfAStructureProblems(Write(pages, Nav(folios, new PdfExportOptions(true, true, false)))).Should().Contain("catalogue sans /Metadata");
+    }
+
+    [Fact]
+    public void PdfA_3b_is_not_offered_because_skia_only_produces_part_2_conformance_B()
+    {
+        // SkiaSharp 2.88 n'expose qu'un booléen PdfA ; le flux XMP déclare la partie 2, niveau B : aucune réécriture de l'identification en 3b (ce serait un faux)
+        typeof(SkiaSharp.SKDocumentPdfMetadata).GetProperties().Select(p => p.Name).Where(n => n.Contains("PdfA", StringComparison.OrdinalIgnoreCase)).Should().Equal("PdfA");
+        var (pages, folios) = Scene(n => [Xref(10, 50, "/2.1")]);
+        var pdf = Write(pages, Nav(folios, new PdfExportOptions(true, true, true)));
+        Regex.Match(pdf, @"pdfaid:part>\s*(\d)\s*<|pdfaid:part=""(\d)""").Groups.Cast<Group>().Skip(1).First(g => g.Success).Value.Should().Be("2");
+        Regex.Match(pdf, @"pdfaid:conformance>\s*(\w)\s*<|pdfaid:conformance=""(\w)""").Groups.Cast<Group>().Skip(1).First(g => g.Success).Value.Should().Be("B");
+    }
+
     [Fact]
     public void Folio_without_exported_target_keeps_valid_pdf_and_bookmarks_only_for_exported_folios()
     {
