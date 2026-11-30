@@ -71,7 +71,8 @@ public class RecoveryListUiTests
         {
             FormEdit = f =>
             {
-                f[0].Text = f[0].Choices!.Single(i => i.Contains("p.vcad"));
+                if (f[0].Choices is not { } choices) return;   // propriétés du nouveau projet : laissées telles quelles
+                f[0].Text = choices.Single(i => i.Contains("p.vcad"));
                 f[1].Text = Text.Get("p14.f.rec.open");
             },
         };

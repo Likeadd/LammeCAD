@@ -28,3 +28,23 @@ public class TextSizeSettingTests
         finally { vm.Shutdown(); }
     }
 }
+
+/// <summary>Nouveau projet : nom et client saisis d'emblée, sans étape d'annulation.</summary>
+public class NewProjectPropertiesTests
+{
+    [Fact]
+    public void New_project_asks_for_name_and_client_and_leaves_an_empty_history()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi { FormEdit = f => { f[0].Text = "Station de pompage"; f[1].Text = "Client A"; } };
+        var vm = rig.Vm(ui);
+        try
+        {
+            vm.Registry.Execute("file.new");
+            vm.Doc.Info!.Name.Should().Be("Station de pompage");
+            vm.Doc.Info.Client.Should().Be("Client A");
+            vm.Doc.CanUndo.Should().BeFalse("la saisie initiale n'est pas une étape d'annulation");
+        }
+        finally { vm.Shutdown(); }
+    }
+}

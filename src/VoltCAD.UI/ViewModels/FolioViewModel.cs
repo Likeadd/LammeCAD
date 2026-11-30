@@ -19,6 +19,9 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     private bool _zoomPreview;
     private double _panRestX, _panRestY;
     private bool _needsFit = true;
+    /// <summary>Recadrage automatique tant que l'utilisateur n'a ni zoomé ni déplacé la vue : la feuille reste centrée quand la zone de dessin change de taille (ouverture, panneaux, fenêtre).</summary>
+    private bool _autoFit = true, _fitting;
+    private double _fitW, _fitH;
     private Rect2? _focus;
     private string _title = "";
     private int _number;
@@ -267,7 +270,11 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     /// <summary>Zoom étendu : cadre toute la feuille.</summary>
     public void ZoomExtents()
     {
-        if (_owner.Doc.Get<Folio>(FolioId) is { } f) Camera.Fit(new Rect2(0, 0, f.Width, f.Height), ViewWidth, ViewHeight);
+        if (_owner.Doc.Get<Folio>(FolioId) is not { } f) return;
+        _fitting = true;
+        try { Camera.Fit(new Rect2(0, 0, f.Width, f.Height), ViewWidth, ViewHeight); }
+        finally { _fitting = false; }
+        _autoFit = true; _fitW = ViewWidth; _fitH = ViewHeight;
     }
 
     /// <summary>Cadre une entité (navigation depuis le panneau Résultats). Différé au prochain rendu si la vue n'a pas encore de taille.</summary>
@@ -283,7 +290,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
 
     private void ApplyFocus()
     {
-        if (_focus is { } r) Camera.Fit(r, ViewWidth, ViewHeight);
+        if (_focus is { } r) { _autoFit = false; Camera.Fit(r, ViewWidth, ViewHeight); }
         _focus = null;
         _needsFit = false;
     }
@@ -294,6 +301,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         ViewWidth = w; ViewHeight = h;
         if (_focus != null && w > 0 && h > 0) ApplyFocus();
         if (_needsFit && w > 0 && h > 0) { _needsFit = false; ZoomExtents(); }
+        else if (_autoFit && w > 0 && h > 0 && (w != _fitW || h != _fitH)) ZoomExtents();
         var opt = _owner.Options;
         var palette = opt.Theme;
         opt.Theme = display ?? palette;   // palette rétablie après le dessin
@@ -323,7 +331,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         _renderer.RenderRulers(canvas, w, h, FolioId, Camera, opt);
     }
 
-    private void OnCamera(object? s, EventArgs e) { Context.Zoom = Camera.Zoom; Repaint(); }
+    private void OnCamera(object? s, EventArgs e) { if (!_fitting) _autoFit = false; Context.Zoom = Camera.Zoom; Repaint(); }
     private void OnRedraw(object? s, EventArgs e) => Repaint();
     private void OnDocChanged(object? s, VoltCAD.Application.Documents.DocumentChangedEventArgs e) => Repaint();   // la révision invalide l'image
 

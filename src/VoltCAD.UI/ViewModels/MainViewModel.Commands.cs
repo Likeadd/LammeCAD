@@ -223,6 +223,13 @@ public sealed partial class MainViewModel
         if (!ConfirmDiscard()) return;
         _autosave.Discard(_path);
         SetDocument(NewProjectDocument(), null, null, false);
+        // Nom du projet, client, affaire… saisis d'emblée (cartouche, page de garde, export) ; annuler garde les valeurs par défaut.
+        if (Doc.Info != null)
+        {
+            EditProjectProperties(null);
+            Doc.ClearHistory();
+            History.Rebuild();
+        }
     }
 
     public void Open(string? path) => Open(path, readOnly: false);
