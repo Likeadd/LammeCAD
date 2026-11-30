@@ -109,6 +109,8 @@ public class AppearancePersistenceTests
             "  \"Language\": \"en\",",
             "  \"ShowGrid\": true,",
             "  \"SnapToGrid\": true,",
+            "  \"SnapSymbolsToGrid\": true,",
+            "  \"SnapTextToGrid\": true,",
             "  \"ShowRulers\": false,",
             "  \"Workspace\": null,",
             "  \"AppearanceVersion\": 2,",
