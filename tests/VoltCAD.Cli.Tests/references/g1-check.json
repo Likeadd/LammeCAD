@@ -3,7 +3,7 @@
   "input": {
     "path": "g1.vcad",
     "contentSha256": "ffcd55a521666ecca6a0a4ef6d07a78bebf03fe3b5e41ac419a507546a53c892",
-    "schemaVersion": 3
+    "schemaVersion": 4
   },
   "summary": {
     "error": 4,
