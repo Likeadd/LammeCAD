@@ -23,6 +23,8 @@ public static class TitleBlocks
     public const string SettingLogo = "titleblock.logo";
     /// <summary>Champ d'une cellule image : la cellule (<c>Box</c> = X, Y, largeur, hauteur) reçoit le logo du projet.</summary>
     public const string ImageLogoField = "image.logo";
+    /// <summary>Préfixe d'un champ image : <c>image.logo</c> (logo du projet) ou <c>image.&lt;nom&gt;</c> (image embarquée de ce nom, voir <see cref="IsImageName"/>).</summary>
+    public const string ImagePrefix = "image.";
     public static readonly string[] UserFields = { "titleblock.company", "titleblock.drawnBy", "titleblock.checkedBy", "titleblock.date", "titleblock.projectNumber" };
 
     private static TitleBlockCell L(double x, double y, string label, double h = 2.2) => new(new Rect2(x, y, 0, 0), label, "", h, false, TextAnchor.BottomLeft, 0);
@@ -102,6 +104,32 @@ public static class TitleBlocks
         yield return "project.revision"; yield return "revision.current"; yield return "revision.date"; yield return "revision.author"; yield return "revision.description";
         for (int r = 1; r <= DrawingRevisions.TableRows; r++)
             foreach (var c in new[] { "index", "date", "author", "description" }) yield return $"revision.{r}.{c}";
+    }
+
+    /// <summary>Champ d'une cellule image (<c>image.logo</c> ou <c>image.&lt;nom&gt;</c> au nom valide).</summary>
+    public static bool IsImageField(string? field) =>
+        field != null && field.StartsWith(ImagePrefix, StringComparison.Ordinal) && (field == ImageLogoField || IsImageName(field[ImagePrefix.Length..]));
+
+    /// <summary>Nom d'image adressable par un champ : <c>[A-Za-z0-9_]{1,32}</c> (même alphabet que les variables).</summary>
+    public static bool IsImageName(string? name) => IsVariableName(name);
+
+    /// <summary>Image désignée par un champ : <c>image.logo</c> → <paramref name="logo"/> ; <c>image.X</c> → image de nom X (insensible à la casse) ; sinon nul.</summary>
+    public static ImageAsset? ResolveImage(string field, ImageAsset? logo, IReadOnlyList<ImageAsset>? images)
+    {
+        if (field == ImageLogoField) return logo;
+        if (images == null || !IsImageField(field)) return null;
+        var n = field[ImagePrefix.Length..];
+        foreach (var a in images) if (a.Name.Equals(n, StringComparison.OrdinalIgnoreCase)) return a;
+        return null;
+    }
+
+    /// <summary>Nom valide dérivé d'un nom de fichier : sans extension, caractères hors alphabet remplacés par « _ », 32 au plus ; vide → « image ».</summary>
+    public static string SuggestImageName(string? fileName)
+    {
+        var stem = Path.GetFileNameWithoutExtension(fileName ?? "");
+        var chars = stem.Select(c => c < 128 && (char.IsAsciiLetterOrDigit(c) || c == '_') ? c : '_').Take(32).ToArray();
+        var n = new string(chars).Trim('_');
+        return n.Length == 0 ? "image" : n;
     }
 
     /// <summary>Nom de variable valide : <c>[A-Za-z0-9_]{1,32}</c>.</summary>
@@ -228,14 +256,14 @@ public static class TitleBlocks
             i++;
             if (c == null) { e.Add($"cellule {i} nulle"); continue; }
             if (!In(c.Box.X, c.Box.Y)) e.Add($"cellule {i} : ancre hors du gabarit");
-            if (c.Field == ImageLogoField && !(Fin(c.Box.Width) && Fin(c.Box.Height) && c.Box.Width > 0 && c.Box.Height > 0 && In(c.Box.X + c.Box.Width, c.Box.Y + c.Box.Height)))
-                e.Add($"cellule {i} : cadre du logo vide ou hors du gabarit");
+            if (IsImageField(c.Field) && !(Fin(c.Box.Width) && Fin(c.Box.Height) && c.Box.Width > 0 && c.Box.Height > 0 && In(c.Box.X + c.Box.Width, c.Box.Y + c.Box.Height)))
+                e.Add($"cellule {i} : cadre de l'image (ou du logo) vide ou hors du gabarit");
             if (!(Fin(c.TextHeight) && c.TextHeight > 0 && c.TextHeight <= 50)) e.Add($"cellule {i} : hauteur de texte hors ]0, 50] mm");
             if (c.MaxChars is < 0 or > 256) e.Add($"cellule {i} : nombre de caractères hors [0, 256]");
             if (!Enum.IsDefined(c.Anchor)) e.Add($"cellule {i} : ancrage inconnu");
             if (c.Label == null || c.Label.Length > 128 || c.Label.Any(char.IsControl)) e.Add($"cellule {i} : libellé de 128 caractères au plus, sans caractère de contrôle");
             if (c.Field == null) e.Add($"cellule {i} : champ nul");
-            else if (c.Field.Length > 0 && !KnownFields.Contains(c.Field)
+            else if (c.Field.Length > 0 && !KnownFields.Contains(c.Field) && !IsImageField(c.Field)
                 && !(c.Field.StartsWith(VariablePrefix, StringComparison.Ordinal) && IsVariableName(c.Field[VariablePrefix.Length..])))
                 e.Add($"cellule {i} : champ inconnu « {c.Field} »");
         }
@@ -295,7 +323,7 @@ public static class TitleBlocks
     public static string Fit(string s, int max) => max <= 0 || s.Length <= max ? s : s[..(max - 1)] + "…";
 
     /// <summary>Éléments du cartouche en coordonnées papier du folio (coin haut-gauche du cartouche à (W − droite − largeur, H − bas − hauteur)).</summary>
-    public static ValueList<DrawItem> Draw(TitleBlockTemplate t, ValueMap fields, double folioW, double folioH, ImageAsset? logo = null)
+    public static ValueList<DrawItem> Draw(TitleBlockTemplate t, ValueMap fields, double folioW, double folioH, ImageAsset? logo = null, IReadOnlyList<ImageAsset>? images = null)
     {
         ArgumentNullException.ThrowIfNull(t);
         double x = folioW - t.RightOffset - t.Width, y = folioH - t.BottomOffset - t.Height;
@@ -307,10 +335,10 @@ public static class TitleBlocks
             items.Add(new DrawLine(Layer, DrawPlacement.InkColor, w, DashStyle.Solid, new Point2(x + l.X, y + l.Y), new Point2(x + l.X + l.Width, y + l.Y + l.Height)));
         foreach (var c in t.Cells)
         {
-            if (c.Field == ImageLogoField)
+            if (IsImageField(c.Field))
             {
-                if (logo != null && c.Box.Width > 0 && c.Box.Height > 0)
-                    items.Add(new DrawImage(Layer, DrawPlacement.InkColor, 0, DashStyle.Solid, new Rect2(x + c.Box.X, y + c.Box.Y, c.Box.Width, c.Box.Height), logo));
+                if (ResolveImage(c.Field, logo, images) is { } img && c.Box.Width > 0 && c.Box.Height > 0)
+                    items.Add(new DrawImage(Layer, DrawPlacement.InkColor, 0, DashStyle.Solid, new Rect2(x + c.Box.X, y + c.Box.Y, c.Box.Width, c.Box.Height), img));
                 continue;
             }
             string text = c.Field.Length == 0 ? c.Label : c.Label + Fit(fields.TryGetValue(c.Field, out var v) ? v : "", c.MaxChars);
