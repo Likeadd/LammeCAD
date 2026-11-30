@@ -101,6 +101,8 @@
   <data name="p24.update.where.unknown" xml:space="preserve"><value>unknown sheet</value></data>
   <data name="p24.update.reason.folio" xml:space="preserve"><value>a sheet of the occurrence was deleted</value></data>
   <data name="p24.update.reason.links" xml:space="preserve"><value>external I/O channels, terminals or cores are linked to its content</value></data>
+  <data name="p26.update.reason.nomatch" xml:space="preserve"><value>{0} external link(s) (I/O channels, terminals, cores) have no match in the new macro version</value></data>
+  <data name="p26.update.relinked" xml:space="preserve"><value>{0} external link(s) (I/O channels, terminals, cores) carried over to the new version</value></data>
   <data name="p24.update.reason.empty" xml:space="preserve"><value>its content was deleted</value></data>
   <data name="p24.update.reason.refused" xml:space="preserve"><value>replacement refused: {0}</value></data>
   <data name="p24.update.dropped" xml:space="preserve"><value>link removed: the occurrence content no longer exists.</value></data>

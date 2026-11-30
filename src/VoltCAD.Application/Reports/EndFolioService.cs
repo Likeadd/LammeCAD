@@ -14,7 +14,8 @@ namespace VoltCAD.Application.Reports;
 
 /// <summary>Demande de génération des folios de fin de dossier (types, emplacement, format, mise à jour, détachement).</summary>
 public sealed record EndFolioRequest(IReadOnlySet<EndFolioKind> Kinds, EntityId? After = null, bool Update = false, bool Detach = false, GeneratedFolioOptions? Format = null,
-    bool Renumber = false, string? Today = null, string? TransactionKey = null, bool SortSections = false)
+    bool Renumber = false, string? Today = null, string? TransactionKey = null, bool SortSections = false,
+    IReadOnlyList<EntityId>? RemoveFolios = null, bool? StoreSortSections = null)
 {
     public static readonly IReadOnlySet<EndFolioKind> AllKinds = new HashSet<EndFolioKind>
         { EndFolioKind.Summary, EndFolioKind.TerminalPlan, EndFolioKind.Bom, EndFolioKind.Cables, EndFolioKind.Wires };
@@ -91,12 +92,51 @@ public sealed class EndFolioService
         Today = r.Today ?? _clock.GetLocalNow().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
     };
 
-    /// <summary>Plan sans écriture (aperçu, refus éventuel).</summary>
+    /// <summary>Réglage projet : classer les folios de chaque section par numéro affiché (<see cref="EndFolioRequest.SortSections"/>). Faux si absent.</summary>
+    public const string SortSectionsKey = "dossier.sort.sections";
+
+    public bool SortSectionsSetting => _doc.Info?.Settings.TryGetValue(SortSectionsKey, out var v) == true && v == "1";
+
+    /// <summary>
+    /// Folios de type page de garde qui ne sont plus des folios générés (détachés ou dessinés à la main) ; avec <paramref name="includeModified"/>,
+    /// aussi la garde générée modifiée à la main (qui serait détachée par cette génération). Une nouvelle garde les doublerait.
+    /// </summary>
+    public IReadOnlyList<Folio> DetachedCovers(bool includeModified)
+    {
+        var list = _doc.Folios.Where(f => f.Kind == FolioKind.Cover && !EndFolioGenerator.IsGeneratedFolio(f)).ToList();
+        if (includeModified)
+        {
+            var modified = Modified().Where(m => EndFolioMarks.KindOf(m.Group) == EndFolioKind.Cover).Select(m => m.Folio).ToHashSet();
+            list.AddRange(_doc.Folios.Where(f => modified.Contains(f.Id)));
+        }
+        return list;
+    }
+
+    /// <summary>Plan sans écriture (aperçu, refus éventuel). Avec des folios à retirer, le plan est calculé après leur retrait (annulé ensuite).</summary>
     public EndFolioResult Preview(EndFolioRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (request.RemoveFolios is { Count: > 0 } && !_doc.InTransaction)
+        {
+            using var tx = _doc.Begin("aperçu");
+            RemoveAll(tx, request.RemoveFolios);
+            return PlanNow(request);   // tx non validée : retrait annulé
+        }
+        return PlanNow(request);
+    }
+
+    private EndFolioResult PlanNow(EndFolioRequest request)
+    {
         var snapshot = ElectricalSnapshot.Take(_doc, _symbols, _potentials);
         return EndFolioGenerator.Plan(snapshot.Entities, Options(request), new Source(this, snapshot));
+    }
+
+    private int RemoveAll(Transaction tx, IReadOnlyList<EntityId> ids)
+    {
+        int n = 0;
+        foreach (var id in ids.Distinct())
+            if (_doc.Get<Folio>(id) != null) { tx.RemoveCascade(id); n++; }
+        return n;
     }
 
     /// <summary>Folios générés modifiés à la main (empreinte ou contenu ajouté).</summary>
@@ -111,9 +151,27 @@ public sealed class EndFolioService
     /// </summary>
     public EndFolioOutcome Generate(EndFolioRequest request)
     {
-        var result = Preview(request);
-        if (result.IsRefused) return new EndFolioOutcome(0, result);
         var name = Text.Get(request.TransactionKey ?? (request.Update ? "p20b.tx.update" : "p20b.tx.generate"));
-        return new EndFolioOutcome(FolioPlanApplier.Apply(_doc, result.Plan, name), result);
+        bool store = request.StoreSortSections is { } want && want != SortSectionsSetting && _doc.Info != null;
+        if (request.RemoveFolios is not { Count: > 0 } && !store)
+        {
+            var plain = PlanNow(request);
+            if (plain.IsRefused) return new EndFolioOutcome(0, plain);
+            return new EndFolioOutcome(FolioPlanApplier.Apply(_doc, plain.Plan, name), plain);
+        }
+        // retrait de folios et/ou réglage projet : même étape d'annulation que la génération ; refus = rien d'écrit (la transaction est annulée)
+        using var tx = _doc.Begin(name);
+        int changes = request.RemoveFolios is { Count: > 0 } r ? RemoveAll(tx, r) : 0;
+        var result = PlanNow(request);
+        if (result.IsRefused) return new EndFolioOutcome(0, result);
+        if (store)
+        {
+            var info = _doc.Info!;
+            tx.Update(info with { Settings = info.Settings.With(SortSectionsKey, request.StoreSortSections == true ? "1" : "0") });
+            changes++;
+        }
+        changes += FolioPlanApplier.Apply(_doc, result.Plan, name);
+        tx.Commit();
+        return new EndFolioOutcome(changes, result);
     }
 }

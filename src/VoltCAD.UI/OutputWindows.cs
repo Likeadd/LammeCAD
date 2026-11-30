@@ -46,7 +46,7 @@ public sealed class ExportWindow : Window
         var overwrite = new CheckBox { Content = Text.Get("outputwindows.042"), Margin = new Thickness(0, 4, 0, 4) };
         var bookmarks = new CheckBox { Content = Text.Get("pdf.bookmarks"), IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
         var links = new CheckBox { Content = Text.Get("pdf.links"), IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
-        var pdfA = new CheckBox { Content = Text.Get("pdf.pdfa"), Margin = new Thickness(0, 4, 0, 4) };
+        var pdfA = new CheckBox { Content = Text.Get("pdf.pdfa"), Margin = new Thickness(0, 4, 0, 4), ToolTip = Text.Get("p26.pdf.pdfa.note") };
         if (mode == ExportMode.Lists)
         {
             foreach (var (label, k) in new[] { (Text.Get("importwindow.037"), ExchangeKind.Components), (Text.Get("importwindow.036"), ExchangeKind.Terminals), (Text.Get("importwindow.035"), ExchangeKind.Cables), (Text.Get("outputwindows.041"), ExchangeKind.Articles) })

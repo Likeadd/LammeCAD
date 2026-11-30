@@ -10,10 +10,11 @@ namespace VoltCAD.Infrastructure.Articles;
 /// <summary>
 /// Options de lecture BMEcat. <see cref="MaxBytes"/> : taille maximale du fichier ; <see cref="MaxArticles"/> : au-delà, la lecture s'arrête (avertissement) ;
 /// <see cref="Mapping"/> : table classe ETIM → famille (nulle : aucune famille déduite) ; <see cref="SourceName"/> : nom de fichier (sans chemin) porté par la caractéristique « Source » ;
-/// <see cref="ResolveExternal"/> : référence du catalogue pour un identifiant fournisseur absent du fichier (articles associés), nul si inconnu.
+/// <see cref="ResolveExternal"/> : référence du catalogue pour un identifiant fournisseur absent du fichier (articles associés), nul si inconnu ;
+/// <see cref="Currency"/> : devise du catalogue cible (vide : non précisée ; un prix d'une autre devise est alors ignoré, jamais converti).
 /// </summary>
 public sealed record BmecatOptions(long MaxBytes = BmecatReader.DefaultMaxBytes, int MaxArticles = BmecatReader.DefaultMaxArticles, EtimMapping? Mapping = null,
-    string SourceName = "", Func<string, string?>? ResolveExternal = null);
+    string SourceName = "", Func<string, string?>? ResolveExternal = null, string Currency = "");
 
 /// <summary>Résultat de lecture : articles valides, lignes refusées (<see cref="MergeLine"/> ignorées avec raison), avertissements (champs tronqués, classes sans famille…).</summary>
 public sealed record BmecatRead(IReadOnlyList<Article> Articles, IReadOnlyList<MergeLine> Rejected, IReadOnlyList<string> Warnings, string Version, string Supplier, int Products, bool Truncated);
@@ -21,7 +22,10 @@ public sealed record BmecatRead(IReadOnlyList<Article> Articles, IReadOnlyList<M
 /// <summary>
 /// Lecteur BMEcat 1.2 et 2005 (ETIM compris) EN FLUX : <see cref="XmlReader"/> sans DTD ni résolveur, un seul produit à la fois en mémoire (le fichier n'est
 /// jamais chargé en entier). Entrée non fiable : taille bornée, aucune entité externe, tout défaut de forme → <see cref="InvalidDataException"/>.
-/// Rien n'est inventé : référence = MANUFACTURER_AID/PID sinon SUPPLIER_AID/PID ; prix, poids et dimensions ne sont pas lus (ETIM les décrit en caractéristiques).
+/// Rien n'est inventé : référence = MANUFACTURER_AID/PID sinon SUPPLIER_AID/PID. Prix : ARTICLE_PRICE/PRODUCT_PRICE (type net_customer, net_list, gros_list, nrp dans cet ordre ;
+/// palier sans borne inférieure ou ≤ 1) ÷ PRICE_QUANTITY, devise vérifiée, jamais convertie. Poids et dimensions : ARTICLE_LOGISTIC_DETAILS/ARTICLE_DIMENSIONS
+/// (WEIGHT, WIDTH, HEIGHT, DEPTH ; mètres et kilogrammes selon la norme BMEcat, attribut <c>unit</c> facultatif : mm, cm, m, in ; g, kg, t, lb), convertis en mm/kg ;
+/// dimensions retenues seulement si les trois sont valides (LENGTH jamais attribuée à une autre cote). Valeur absente, illisible ou hors bornes : ignorée avec avertissement.
 /// Chaque article porte « Source » et « Statut = À VALIDER » (<see cref="ArticleKeys"/>).
 /// </summary>
 public static class BmecatReader
@@ -219,8 +223,13 @@ public static class BmecatReader
             }
 
             var unitCode = Text(Child(el, "ARTICLE_ORDER_DETAILS") ?? Child(el, "PRODUCT_ORDER_DETAILS"), "ORDER_UNIT").Trim();
+            var price = ReadPrice(el);
+            var (weight, size) = ReadLogistics(el);
             var article = new Article
             {
+                Price = price,
+                Weight = weight,
+                Size = size,
                 Reference = reference,
                 Manufacturer = manufacturer,
                 Family = family,
@@ -236,8 +245,95 @@ public static class BmecatReader
             if (supplierId.Length > 0) _supplierToRef.TryAdd(supplierId, reference);
         }
 
+        private static readonly string[] PriceTypes = ["net_customer", "net_list", "gros_list", "nrp"];
+        private int _priceBad, _priceCurrency, _logisticBad, _sizeIncomplete, _priced;
+        private readonly SortedSet<string> _currencies = new(StringComparer.Ordinal);
+
+        private static bool TryNumber(string s, out decimal v) =>
+            decimal.TryParse(s.Trim(), NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v);
+
+        /// <summary>Prix unitaire = PRICE_AMOUNT ÷ PRICE_QUANTITY (quantité de base, défaut 1), 6 décimales ; nul si absent, illisible, hors bornes ou d'une autre devise.</summary>
+        private decimal? ReadPrice(XElement el)
+        {
+            var block = Child(el, "ARTICLE_PRICE_DETAILS") ?? Child(el, "PRODUCT_PRICE_DETAILS");
+            if (block == null) return null;
+            var prices = block.Elements().Where(e => e.Name.LocalName is "ARTICLE_PRICE" or "PRODUCT_PRICE").ToList();
+            XElement? chosen = null;
+            foreach (var t in PriceTypes)
+            {
+                chosen = prices.FirstOrDefault(p => string.Equals((string?)p.Attribute("price_type"), t, StringComparison.OrdinalIgnoreCase) && FirstTier(p));
+                if (chosen != null) break;
+            }
+            if (chosen == null) return null;
+            var order = Child(el, "ARTICLE_ORDER_DETAILS") ?? Child(el, "PRODUCT_ORDER_DETAILS");
+            decimal baseQty = 1;
+            var bq = Text(order, "PRICE_QUANTITY").Trim();
+            if (bq.Length > 0 && !(TryNumber(bq, out baseQty) && baseQty > 0 && baseQty <= ArticleRefText.MaxQuantity)) { _priceBad++; return null; }
+            if (!TryNumber(Text(chosen, "PRICE_AMOUNT"), out var amount) || amount < 0 || amount > ArticleValidator.MaxPrice) { _priceBad++; return null; }
+            var cur = Clean(Text(chosen, "PRICE_CURRENCY"), 8).ToUpperInvariant();
+            if (O.Currency.Length > 0 && cur.Length > 0 && !string.Equals(cur, O.Currency, StringComparison.OrdinalIgnoreCase)) { _priceCurrency++; return null; }
+            if (cur.Length > 0) _currencies.Add(cur);
+            _priced++;
+            return Math.Round(amount / baseQty, 6, MidpointRounding.AwayFromZero);
+        }
+
+        private static bool FirstTier(XElement p)
+        {
+            var lb = Text(p, "LOWER_BOUND").Trim();
+            return lb.Length == 0 || (TryNumber(lb, out var v) && v <= 1);
+        }
+
+        private static double? ToMm(double v, string unit) => unit.ToUpperInvariant() switch
+        {
+            "" or "M" or "MTR" => v * 1000,
+            "MM" or "MMT" => v,
+            "CM" or "CMT" => v * 10,
+            "IN" or "INCH" or "INH" => v * 25.4,
+            _ => null,
+        };
+
+        private static double? ToKg(double v, string unit) => unit.ToUpperInvariant() switch
+        {
+            "" or "KG" or "KGM" => v,
+            "G" or "GRM" => v / 1000,
+            "T" or "TNE" => v * 1000,
+            "LB" or "LBR" => v * 0.45359237,
+            _ => null,
+        };
+
+        private (double? Weight, Dimensions? Size) ReadLogistics(XElement el)
+        {
+            var dims = Child(Child(el, "ARTICLE_LOGISTIC_DETAILS") ?? Child(el, "PRODUCT_LOGISTIC_DETAILS"), "ARTICLE_DIMENSIONS")
+                ?? Child(Child(el, "ARTICLE_LOGISTIC_DETAILS") ?? Child(el, "PRODUCT_LOGISTIC_DETAILS"), "PRODUCT_DIMENSIONS");
+            if (dims == null) return (null, null);
+            double? Read(string name, Func<double, string, double?> conv, double min, double max, out bool present)
+            {
+                var c = Child(dims, name);
+                var txt = c?.Value.Trim() ?? "";
+                present = txt.Length > 0;
+                if (!present) return null;
+                var unit = Clean((string?)c!.Attribute("unit") ?? "", 16);
+                if (!(TryNumber(txt, out var d) && conv((double)d, unit) is { } v && double.IsFinite(v) && v >= min && v <= max)) { _logisticBad++; return null; }
+                return v;
+            }
+            var weight = Read("WEIGHT", ToKg, 0, ArticleValidator.MaxWeight, out _);
+            var w = Read("WIDTH", ToMm, 0.001, ArticleValidator.MaxDimension, out var pw);
+            var h = Read("HEIGHT", ToMm, 0.001, ArticleValidator.MaxDimension, out var ph);
+            var d3 = Read("DEPTH", ToMm, 0.001, ArticleValidator.MaxDimension, out var pd);
+            Dimensions? size = null;
+            if (w != null && h != null && d3 != null) size = new Dimensions(Math.Round(w.Value, 3), Math.Round(h.Value, 3), Math.Round(d3.Value, 3));
+            else if (pw || ph || pd) _sizeIncomplete++;
+            return (weight is { } kg ? Math.Round(kg, 3) : null, size);
+        }
+
         public BmecatRead Finish()
         {
+            if (_priceBad > 0) Warn($"{_priceBad} prix ignoré(s) : montant ou quantité de base illisible ou hors bornes");
+            if (_priceCurrency > 0) Warn($"{_priceCurrency} prix ignoré(s) : devise différente de celle du catalogue ({O.Currency}), aucune conversion");
+            if (_priced > 0 && O.Currency.Length == 0)
+                Warn($"{_priced} prix lu(s) {(_currencies.Count > 0 ? "en " + string.Join(", ", _currencies) : "sans devise")} (devise du catalogue non précisée : à vérifier)");
+            if (_logisticBad > 0) Warn($"{_logisticBad} poids ou dimension(s) ignoré(s) : valeur ou unité illisible, ou hors bornes");
+            if (_sizeIncomplete > 0) Warn($"{_sizeIncomplete} article(s) : dimensions incomplètes (largeur, hauteur et profondeur requises), ignorées");
             // associés : identifiant fournisseur → référence de l'article (fichier, sinon catalogue) ; sinon ignoré (jamais de référence devinée)
             var assoc = new Dictionary<int, List<ArticleAccessory>>();
             int dropped = 0;

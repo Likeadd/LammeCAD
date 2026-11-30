@@ -38,7 +38,7 @@ public sealed partial class MainViewModel
     {
         var cat = RequireCatalog();
         var mapping = LoadEtimMapping(etimPath);
-        var read = BmecatReader.Read(path, new BmecatOptions(Mapping: mapping, SourceName: System.IO.Path.GetFileName(path), ResolveExternal: id => cat.Find(id)?.Reference));
+        var read = BmecatReader.Read(path, new BmecatOptions(Mapping: mapping, SourceName: System.IO.Path.GetFileName(path), ResolveExternal: id => cat.Find(id)?.Reference, Currency: cat.Currency));
         var warnings = read.Warnings.ToList();
         if (mapping == null) warnings.Insert(0, Text.Get("p22.etim.none"));
         else if (mapping.Classes.Count == 0) warnings.Insert(0, Text.Format("p22.etim.status", mapping.Source.Length > 0 ? System.IO.Path.GetFileName(etimPath ?? DefaultEtimMappingPath) : "", 0, mapping.Status));

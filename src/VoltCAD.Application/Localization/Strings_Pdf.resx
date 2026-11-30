@@ -6,5 +6,6 @@
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="pdf.bookmarks" xml:space="preserve"><value>Signets : un par folio (plan du document)</value></data>
   <data name="pdf.links" xml:space="preserve"><value>Renvois croisés cliquables vers le folio cible</value></data>
+  <data name="p26.pdf.pdfa.note" xml:space="preserve"><value>PDF/A-3b n'est pas proposé : SkiaSharp ne produit que du PDF/A-2b. Le fichier subit un contrôle interne minimal (métadonnées XMP, polices incorporées, pas de chiffrement, liens imprimables) qui ne remplace pas une validation par un outil dédié (veraPDF).</value></data>
   <data name="pdf.pdfa" xml:space="preserve"><value>PDF/A-2b (archivage ; conformité non validée par un outil externe)</value></data>
 </root>

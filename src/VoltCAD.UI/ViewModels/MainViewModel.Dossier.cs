@@ -25,6 +25,9 @@ public sealed class DossierDraft
     private string _format = T("p20b.form.format.a3");
     private string _sort = No;
 
+    /// <summary>Le tri par section démarre à la valeur du réglage du projet (enregistré à la validation).</summary>
+    public DossierDraft(bool sortSetting = false) => _sort = sortSetting ? Yes : No;
+
     private static readonly EndFolioKind[] Kinds = { EndFolioKind.TerminalPlan, EndFolioKind.Bom, EndFolioKind.Cables, EndFolioKind.Wires };
     private static readonly string[] Labels = { "p20b.label.terminal", "p20b.label.bom", "p20b.label.cables", "p20b.label.wires" };
 
@@ -155,6 +158,20 @@ public sealed partial class MainViewModel
         Log(Text.Get(FolioSvc.SetNumber(args.Folio, args.Label, args.Index) ? "dossier.log.number" : "dossier.log.nochange"));
     }
 
+    /// <summary>Gardes détachées existantes : propose de les remplacer (Oui), de les garder (Non) ou d'annuler. Faux = annulé. Choix déjà fait : rien n'est demandé.</summary>
+    private bool ResolveCover(ref DossierRequest request)
+    {
+        if (request.Cover != CoverChoice.Ask) return true;
+        var pending = DossierSvc.PendingCovers(request);
+        if (pending.Count == 0) return true;
+        switch (Ui.AskYesNoCancel(Text.Format("p26.dossier.cover.prompt", pending.Count)))
+        {
+            case true: request = request with { Cover = CoverChoice.Replace }; Log(Text.Format("p26.dossier.cover.replaced", pending.Count)); return true;
+            case false: request = request with { Cover = CoverChoice.Keep }; Log(Text.Get("p26.dossier.cover.kept")); return true;
+            default: return false;
+        }
+    }
+
     /// <summary>Génération (formulaire puis confirmation si aucun paramètre) ou mise à jour du dossier ; refus des folios modifiés à la main, détachement sur confirmation.</summary>
     private void GenerateDossier(object? p, bool update)
     {
@@ -167,10 +184,11 @@ public sealed partial class MainViewModel
         }
         else
         {
-            var draft = new DossierDraft();
+            var draft = new DossierDraft(DossierSvc.SortSectionsSetting);
             if (!Form(Text.Get("dossier.form.title"), draft.Fields, draft.Apply, out request)) return;
             if (!Ui.AskYesNo(Text.Get("dossier.form.confirm"))) return;
         }
+        if (!ResolveCover(ref request)) return;
 
         var outcome = DossierSvc.Generate(request);
         if (outcome.Result.IsRefused)
@@ -182,7 +200,9 @@ public sealed partial class MainViewModel
                 Report(Text.Get("p20b.refuse") + Environment.NewLine + lines);
                 return;
             }
-            outcome = DossierSvc.Generate(request with { Detach = true });
+            request = request with { Detach = true };
+            if (!ResolveCover(ref request)) return;
+            outcome = DossierSvc.Generate(request);
         }
         if (outcome.Result.Detached.Count > 0) Log(Text.Format("p20b.log.detached", outcome.Result.Detached.Count));
         if (outcome.Result.Skipped.Count > 0) Log(Text.Format("p20b.log.skipped", string.Join(", ", outcome.Result.Skipped.Select(EndGroupLabel))));

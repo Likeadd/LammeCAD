@@ -38,6 +38,10 @@
   <data name="dossier.tx.move.down" xml:space="preserve"><value>Descendre le folio</value></data>
   <data name="dossier.tx.move.drag" xml:space="preserve"><value>Déplacer le folio</value></data>
   <data name="p24.form.sort" xml:space="preserve"><value>Trier les folios de chaque section par numéro affiché</value></data>
+  <data name="p26.dossier.cover.ask" xml:space="preserve"><value>{0} page(s) de garde détachée(s) existent : choisir de les remplacer ou de les garder avant de générer le dossier</value></data>
+  <data name="p26.dossier.cover.prompt" xml:space="preserve"><value>{0} page(s) de garde détachée(s) (ou modifiée(s) à la main) existent déjà. Oui = les remplacer par une nouvelle page de garde générée (supprimées avec leur contenu) ; Non = les garder, sans nouvelle page de garde ; Annuler = ne rien faire.</value></data>
+  <data name="p26.dossier.cover.kept" xml:space="preserve"><value>Page de garde détachée conservée : aucune nouvelle page de garde générée.</value></data>
+  <data name="p26.dossier.cover.replaced" xml:space="preserve"><value>{0} page(s) de garde détachée(s) remplacée(s) par la page de garde générée.</value></data>
   <data name="p24.tp.stage" xml:space="preserve"><value>Étage</value></data>
   <data name="dossier.tx.section" xml:space="preserve"><value>Section du folio</value></data>
   <data name="dossier.tx.number" xml:space="preserve"><value>Numéro du folio</value></data>
