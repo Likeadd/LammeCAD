@@ -73,6 +73,7 @@ public static class LayoutChecker
         }
 
         var elems = new List<Elem>();
+        var zones = new List<Elem>();
         var placed = new List<(LayoutItem Item, Enclosure Enc, LayoutTargetInfo Info)>();
         foreach (var (it, enc) in live)
         {
@@ -91,7 +92,14 @@ public static class LayoutChecker
                     if (!size.IsKnown) Add(enc.Id, LayoutIssueKind.UnknownSize, it.Id, it.Target, size.Detail);
                 }
             }
-            if (size.IsKnown) elems.Add(new Elem(it, enc, size, LayoutSizes.Footprint(it, size)));
+            // Une zone est un repère de dessin : ni chevauchement, ni écart, ni rail ; seul son dépassement de la face est signalé.
+            if (size.IsKnown) (it.Kind == LayoutItemKind.Zone ? zones : elems).Add(new Elem(it, enc, size, LayoutSizes.Footprint(it, size)));
+        }
+        foreach (var z in zones)
+        {
+            double zw = z.Item.Face == LayoutFace.Front ? z.Enc.Width : z.Enc.PlateWidth, zh = z.Item.Face == LayoutFace.Front ? z.Enc.Height : z.Enc.PlateHeight;
+            double zover = Math.Max(Math.Max(-z.Rect.X, z.Rect.Right - zw), Math.Max(-z.Rect.Y, z.Rect.Bottom - zh));
+            if (zover > Eps) Add(z.Enc.Id, LayoutIssueKind.OutsideFace, z.Id, null, LayoutText.Fixed(zover, 1));
         }
 
         // ---- cohérence de placement ----

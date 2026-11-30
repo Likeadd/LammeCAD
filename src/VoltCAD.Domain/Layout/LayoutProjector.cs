@@ -60,7 +60,7 @@ public static class LayoutProjector
 
         // éléments : goulottes, rails, puis les autres ; à égalité, Id (le contexte est déjà trié par Id)
         var items = ctx.Items.Where(i => i.EnclosureId == view.EnclosureId && i.Face == view.Face && i.Error() == null).ToList();
-        foreach (var kind in new[] { LayoutItemKind.Duct, LayoutItemKind.Rail, LayoutItemKind.Device, LayoutItemKind.TerminalStrip, LayoutItemKind.Plc, LayoutItemKind.Accessory })
+        foreach (var kind in new[] { LayoutItemKind.Zone, LayoutItemKind.Duct, LayoutItemKind.Rail, LayoutItemKind.Device, LayoutItemKind.TerminalStrip, LayoutItemKind.Plc, LayoutItemKind.Accessory })
             foreach (var it in items.Where(i => i.Kind == kind))
             {
                 var size = LayoutSizes.Resolve(it, ctx);
@@ -74,6 +74,21 @@ public static class LayoutProjector
                     paper = Rect2.FromPoints(p0, p1);
                     b.Rect(it.Id, "box", p0, p1, ItemStroke, color, DashStyle.Dash);
                     b.Text(it.Id, "mark", paper.Center, "?", Math.Min(MaxTextHeight, Math.Max(paper.Height * 0.8, 0.5)), color, TextAnchor.Center);
+                    // Encombrement inconnu (jamais de valeur inventée) : repère sous le marqueur pour retrouver l'appareil.
+                    if (label.Length > 0) b.Text(it.Id, "tag", new Point2(paper.Center.X, paper.Bottom + 0.5), label, MinTextHeight, color, TextAnchor.TopCenter);
+                }
+                else if (kind == LayoutItemKind.Zone)
+                {
+                    var f = LayoutSizes.Footprint(it, size);
+                    var p0 = ToPaper(view, new Point2(f.X, f.Y));
+                    var p1 = ToPaper(view, new Point2(f.Right, f.Bottom));
+                    paper = Rect2.FromPoints(p0, p1);
+                    b.Rect(it.Id, "box", p0, p1, ItemStroke, color, DashStyle.DashDot);
+                    // Seule la bande du titre est sélectionnable : les appareils posés dans la zone restent atteignables.
+                    var strip = new Rect2(paper.X, paper.Y, paper.Width, Math.Min(paper.Height, MaxTextHeight + 1));
+                    if (label.Length > 0) b.Text(it.Id, "tag", new Point2(paper.X + 1, paper.Y + 0.6), label, Math.Min(MaxTextHeight, Math.Max(MinTextHeight, strip.Height - 1.2)), color, TextAnchor.TopLeft);
+                    hits.Add(new LayoutHit(it.Id, strip));
+                    continue;
                 }
                 else
                 {
@@ -84,6 +99,7 @@ public static class LayoutProjector
                     b.Rect(it.Id, "box", p0, p1, ItemStroke, color);
                     if (kind == LayoutItemKind.Rail) b.Hatch(it.Id, paper, color);
                     else if (kind == LayoutItemKind.Duct) b.Comb(it.Id, paper, f, n, color);
+                    else if (!it.IsOwn) b.Glyph(it.Id, LayoutGlyphs.FamilyOf(it, ctx), paper, color);
                     if (label.Length > 0 && FitText(label, paper) is { } th)
                         b.Text(it.Id, "tag", paper.Center, label, th, color, TextAnchor.Center);
                 }
@@ -98,6 +114,109 @@ public static class LayoutProjector
             if (!bounds.IsEmpty) hits.Add(new LayoutHit(d.Id, bounds));
         }
         return new LayoutScene(prims.ToValueList(), hits.ToValueList());
+    }
+
+    // ---------- nomenclature d'implantation du folio ----------
+
+    private const double ListRowHeight = 4, ListTextHeight = 2.2, ListGap = 6, ListReserve = 32, ListMargin = 12;
+    private static readonly double[] ListColumns = { 22, 20, 44, 34 };
+    private static readonly string[] ListHeaders = { "Repère", "Type", "Article", "L × H × P (mm)" };
+
+    /// <summary>
+    /// Nomenclature d'implantation d'un folio : un tableau des éléments (repère, type, article, encombrement) des faces affichées par
+    /// <paramref name="views"/>, posé à droite des vues ou, à défaut, dessous, dans la zone libre du cadre (au-dessus du cartouche).
+    /// Un tableau qui ne tient pas est tronqué par une ligne qui le dit ; faute de place pour au moins deux lignes, rien n'est dessiné.
+    /// Lecture seule : repère, article et encombrement sont lus à chaque projection, aucune vérité n'est stockée sur le folio.
+    /// </summary>
+    public static ValueList<FolioEntity> ProjectList(Folio folio, IReadOnlyList<LayoutView> views, LayoutContext ctx)
+    {
+        ArgumentNullException.ThrowIfNull(folio);
+        ArgumentNullException.ThrowIfNull(views);
+        ArgumentNullException.ThrowIfNull(ctx);
+        var empty = new List<FolioEntity>().ToValueList();
+        var shown = views.Where(v => v.FolioId == folio.Id && v.Error() == null && ctx.Entities.GetValueOrDefault(v.EnclosureId) is Enclosure { } e && e.Error() == null).OrderBy(v => v.Id.Value).ToList();
+        if (shown.Count == 0) return empty;
+
+        var faces = shown.Select(v => (v.EnclosureId, v.Face)).ToHashSet();
+        var items = ctx.Items.ToDictionary(i => i.Id);
+        var table = LayoutTable.Build(ctx, new LayoutReport(ValueList<LayoutIssue>.Empty));
+        var lines = new List<(bool Heading, string[] Cells)>();
+        foreach (var encId in shown.Select(v => v.EnclosureId).Distinct())
+        {
+            var rows = table.Rows.Where(r => items.TryGetValue(r.Item, out var it) && it.EnclosureId == encId && it.Kind != LayoutItemKind.Zone && faces.Contains((encId, it.Face))).ToList();
+            if (rows.Count == 0) continue;
+            lines.Add((true, new[] { rows[0].Enclosure.Length > 0 ? rows[0].Enclosure : "—" }));
+            foreach (var r in rows) lines.Add((false, new[] { r.Tag, r.Kind, r.Article, r.Size }));
+        }
+        if (lines.Count == 0) return empty;
+
+        // zone libre : à droite des vues (cotes hors-tout comprises), sinon dessous
+        var inner = FolioFrame.Of(folio).Inner;
+        double totalW = ListColumns.Sum(), viewsRight = double.MinValue, viewsBottom = double.MinValue;
+        foreach (var v in shown)
+        {
+            var enc = (Enclosure)ctx.Entities[v.EnclosureId];
+            double w = v.Face == LayoutFace.Front ? enc.Width : enc.PlateWidth, h = v.Face == LayoutFace.Front ? enc.Height : enc.PlateHeight;
+            viewsRight = Math.Max(viewsRight, v.Origin.X + (w / v.ScaleDenominator) + 14);
+            viewsBottom = Math.Max(viewsBottom, v.Origin.Y + (h / v.ScaleDenominator));
+        }
+        double bottom = inner.Bottom - ListReserve;
+        Point2 at;
+        if (viewsRight + ListGap + totalW <= inner.Right) at = new Point2(viewsRight + ListGap, inner.Y + ListMargin);
+        else if (inner.X + ListMargin + totalW <= inner.Right) at = new Point2(inner.X + ListMargin, viewsBottom + ListGap + 6);
+        else return empty;
+        int capacity = (int)Math.Floor((bottom - at.Y) / ListRowHeight) - 2;       // titre + en-tête
+        if (capacity < 2) return empty;
+        int hidden = 0;
+        if (lines.Count > capacity)
+        {
+            hidden = lines.Count - (capacity - 1);
+            lines = lines.Take(capacity - 1).ToList();
+        }
+
+        var prims = new List<FolioEntity>();
+        var b = new Builder(shown[0], prims);
+        var src = shown[0].Id;
+        double top = at.Y + ListRowHeight;                                         // sous le titre
+        b.Text(src, "list/title", new Point2(at.X, at.Y + (ListRowHeight / 2)), "Nomenclature d'implantation", 3, Ink, TextAnchor.MiddleLeft);
+        int rowCount = lines.Count + 1 + (hidden > 0 ? 1 : 0);
+        double height = rowCount * ListRowHeight;
+        b.Rect(src, "list/frame", new Point2(at.X, top), new Point2(at.X + totalW, top + height), ItemStroke, Ink);
+        double x = at.X;
+        for (int c = 0; c < ListColumns.Length; c++)
+        {
+            if (c > 0) b.Line(src, $"list/col{c}", new Point2(x, top), new Point2(x, top + height), ThinStroke, Ink);
+            b.Text(src, $"list/h{c}", new Point2(x + 1, top + (ListRowHeight / 2)), Clip(ListHeaders[c], ListColumns[c]), ListTextHeight, Ink, TextAnchor.MiddleLeft);
+            x += ListColumns[c];
+        }
+        b.Line(src, "list/hline", new Point2(at.X, top + ListRowHeight), new Point2(at.X + totalW, top + ListRowHeight), ItemStroke, Ink);
+        for (int i = 0; i < lines.Count; i++)
+        {
+            double y = top + ((i + 1) * ListRowHeight);
+            var (heading, cells) = lines[i];
+            if (heading)
+            {
+                b.Line(src, $"list/r{i}", new Point2(at.X, y), new Point2(at.X + totalW, y), ThinStroke, Ink);
+                b.Text(src, $"list/c{i}/0", new Point2(at.X + 1, y + (ListRowHeight / 2)), Clip(cells[0], totalW), ListTextHeight, Ink, TextAnchor.MiddleLeft);
+                continue;
+            }
+            x = at.X;
+            for (int c = 0; c < ListColumns.Length; c++)
+            {
+                b.Text(src, $"list/c{i}/{c}", new Point2(x + 1, y + (ListRowHeight / 2)), Clip(cells[c], ListColumns[c]), ListTextHeight, Ink, TextAnchor.MiddleLeft);
+                x += ListColumns[c];
+            }
+        }
+        if (hidden > 0)
+            b.Text(src, "list/more", new Point2(at.X + 1, top + ((lines.Count + 1.5) * ListRowHeight)), $"… + {hidden} ligne(s) non imprimée(s) : voir l'export de la liste d'implantation", ListTextHeight, Ink, TextAnchor.MiddleLeft);
+        return prims.ToValueList();
+    }
+
+    /// <summary>Texte tronqué (avec « … ») pour tenir dans une colonne de <paramref name="width"/> mm.</summary>
+    private static string Clip(string text, double width)
+    {
+        int max = Math.Max(1, (int)Math.Floor((width - 2) / (ListTextHeight * 0.6)));
+        return text.Length <= max ? text : text[..Math.Max(0, max - 1)] + "…";
     }
 
     private static IEnumerable<Point2> PointsOf(FolioEntity e) => e switch
@@ -142,6 +261,82 @@ public static class LayoutProjector
                 Id = Id(src, part), FolioId = _view.FolioId, Layer = Layer, ZOrder = _out.Count, Position = at, Text = text, Height = height,
                 Anchor = anchor, Color = color, Angle = angle,
             });
+
+        private void Circle(EntityId src, string part, Point2 center, double radius, uint color) =>
+            _out.Add(new GraphicShape
+            {
+                Id = Id(src, part), FolioId = _view.FolioId, Layer = Layer, ZOrder = _out.Count, Kind = ShapeKind.Circle, Points = new[] { center }.ToValueList(),
+                Radius = radius, Stroke = new Stroke(ThinStroke, color, DashStyle.Solid),
+            });
+
+        /// <summary>
+        /// Graphisme générique d'une famille d'appareil dans l'emprise <paramref name="r"/> (mm papier) : primitives simples placées en bandes haute
+        /// et basse, le repère reste libre au centre. Omis si l'emprise est trop petite pour rester lisible. Aucun graphisme de constructeur.
+        /// </summary>
+        public void Glyph(EntityId src, LayoutFamily family, Rect2 r, uint color)
+        {
+            if (family == LayoutFamily.Generic || r.Width < 4 || r.Height < 10) return;
+            double screw = Math.Min(Math.Max(r.Width * 0.08, 0.4), 0.9);
+            Point2 At(double fx, double fy) => new(r.X + (r.Width * fx), r.Y + (r.Height * fy));
+            switch (family)
+            {
+                case LayoutFamily.Breaker:
+                    Circle(src, "glyph/s0", At(0.5, 0.07), screw, color);
+                    Circle(src, "glyph/s1", At(0.5, 0.93), screw, color);
+                    Rect(src, "glyph/lever", At(0.3, 0.15), At(0.7, 0.27), ThinStroke, color);
+                    Line(src, "glyph/toggle", At(0.5, 0.15), At(0.5, 0.27), ThinStroke, color);
+                    break;
+                case LayoutFamily.Contactor:
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double fx = 0.2 + (0.3 * k);
+                        Circle(src, $"glyph/t{k}", At(fx, 0.07), screw, color);
+                        Circle(src, $"glyph/b{k}", At(fx, 0.93), screw, color);
+                    }
+                    Rect(src, "glyph/coil", At(0.2, 0.15), At(0.8, 0.25), ThinStroke, color);
+                    Line(src, "glyph/bar", At(0, 0.83), At(1, 0.83), ThinStroke, color);
+                    break;
+                case LayoutFamily.Relay:
+                    Rect(src, "glyph/coil", At(0.3, 0.1), At(0.7, 0.22), ThinStroke, color);
+                    Line(src, "glyph/diag", At(0.3, 0.22), At(0.7, 0.1), ThinStroke, color);
+                    Circle(src, "glyph/b0", At(0.3, 0.93), screw, color);
+                    Circle(src, "glyph/b1", At(0.7, 0.93), screw, color);
+                    break;
+                case LayoutFamily.TerminalBlock:
+                {
+                    bool horizontal = r.Width >= r.Height;
+                    double length = horizontal ? r.Width : r.Height;
+                    int cells = (int)Math.Clamp(Math.Floor(length / 2.5), 1, 40);
+                    double step = length / cells;
+                    for (int i = 0; i < cells; i++)
+                    {
+                        double a = (horizontal ? r.X : r.Y) + (i * step);
+                        if (i > 0)
+                            Line(src, $"glyph/sep{i}", horizontal ? new Point2(a, r.Y) : new Point2(r.X, a), horizontal ? new Point2(a, r.Bottom) : new Point2(r.Right, a), ThinStroke, color);
+                        Circle(src, $"glyph/screw{i}", horizontal ? new Point2(a + (step / 2), r.Y + (r.Height * 0.12)) : new Point2(r.X + (r.Width * 0.12), a + (step / 2)),
+                            Math.Min(step * 0.22, 0.9), color);
+                    }
+                    break;
+                }
+                case LayoutFamily.PowerSupply:
+                    Line(src, "glyph/sep", At(0, 0.26), At(1, 0.26), ThinStroke, color);
+                    Text(src, "glyph/ac", At(0.25, 0.13), "~", Math.Min(MaxTextHeight, r.Height * 0.14), color, TextAnchor.Center);
+                    Text(src, "glyph/dc", At(0.75, 0.13), "=", Math.Min(MaxTextHeight, r.Height * 0.14), color, TextAnchor.Center);
+                    break;
+                case LayoutFamily.Plc:
+                {
+                    int leds = (int)Math.Clamp(Math.Floor(r.Width / 3), 1, 8);
+                    double side = Math.Min(1.2, r.Width / (leds * 2));
+                    for (int i = 0; i < leds; i++)
+                    {
+                        double x = r.X + (r.Width * (i + 0.5) / leds), y = r.Y + (r.Height * 0.06);
+                        Rect(src, $"glyph/led{i}", new Point2(x - (side / 2), y), new Point2(x + (side / 2), y + side), ThinStroke, color);
+                    }
+                    Rect(src, "glyph/port", At(0.15, 0.8), At(0.85, 0.92), ThinStroke, color);
+                    break;
+                }
+            }
+        }
 
         /// <summary>Hachure à 45° (au plus ~100 traits) clippée au rectangle.</summary>
         public void Hatch(EntityId src, Rect2 r, uint color)

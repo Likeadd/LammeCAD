@@ -7,8 +7,11 @@ namespace VoltCAD.Domain.Entities;
 /// <summary>Face d'une armoire : porte (vue de face) ou plaque de montage (vue de fond).</summary>
 public enum LayoutFace { Front, MountingPlate }
 
-/// <summary>Nature d'un élément placé. Rail, goulotte et accessoire sont propres à l'implantation (aucune cible).</summary>
-public enum LayoutItemKind { Device, TerminalStrip, Plc, Rail, Duct, Accessory }
+/// <summary>
+/// Nature d'un élément placé. Rail, goulotte, accessoire et zone sont propres à l'implantation (aucune cible). Une zone (<see cref="Zone"/>) est un
+/// rectangle nommé (ex. « Puissance ») : elle ne produit ni nomenclature ni chevauchement, sa profondeur peut être nulle.
+/// </summary>
+public enum LayoutItemKind { Device, TerminalStrip, Plc, Rail, Duct, Accessory, Zone }
 
 /// <summary>Bornes communes de validation des entités d'implantation (spec phase 8 § Intégrité) : tout résultat géométrique reste fini.</summary>
 internal static class LayoutLimits
@@ -89,7 +92,7 @@ public sealed record LayoutItem : Entity
 
     /// <summary>Rail, goulotte ou accessoire : élément propre à l'implantation.</summary>
     [JsonIgnore]
-    public bool IsOwn => Kind is LayoutItemKind.Rail or LayoutItemKind.Duct or LayoutItemKind.Accessory;
+    public bool IsOwn => Kind is LayoutItemKind.Rail or LayoutItemKind.Duct or LayoutItemKind.Accessory or LayoutItemKind.Zone;
 
     /// <summary>Message d'erreur, ou nul si l'élément est valide (hors références : armoire, cible, rail).</summary>
     public string? Error()
@@ -100,11 +103,12 @@ public sealed record LayoutItem : Entity
         if (LayoutLimits.Point(Position, LayoutLimits.MaxCoordinate, "position") is { } p) return p;
         if (Size is { } s)
             foreach (var (v, n) in new[] { (s.Width, "longueur"), (s.Height, "hauteur"), (s.Depth, "profondeur") })
-                if (LayoutLimits.Finite(v, 0, LayoutLimits.MaxSize, n, true) is { } e) return $"dimension : {e}";
+                if (LayoutLimits.Finite(v, 0, LayoutLimits.MaxSize, n, !(Kind == LayoutItemKind.Zone && n == "profondeur")) is { } e) return $"dimension : {e}";
         if (IsOwn)
         {
             if (Target != null) return "un rail, une goulotte ou un accessoire n'a pas de cible";
             if (Size == null) return "un rail, une goulotte ou un accessoire exige des dimensions";
+            if (Kind == LayoutItemKind.Zone && ArticleRef != null) return "une zone ne porte pas d'article";
         }
         else
         {

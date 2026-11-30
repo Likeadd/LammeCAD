@@ -161,7 +161,7 @@ public static class BomBuilder
         }
         foreach (var li in ctx.All.Values.OfType<LayoutItem>())
         {
-            if (li.Target != null) continue;
+            if (li.Target != null || li.Kind == LayoutItemKind.Zone) continue;   // une zone est un repère de dessin : aucune nomenclature
             var loc = ctx.All.GetValueOrDefault(li.EnclosureId) is Enclosure en ? LayoutText.NormalizeLocation(en.Location) : "";
             Add(li.Id, li.Label ?? "", Parse(li.ArticleRef), "", loc, "", (li.Size?.Width ?? 0) / 1000.0, own: true);
         }

@@ -27,7 +27,7 @@ public static class LayoutSizes
         ArgumentNullException.ThrowIfNull(ctx);
         if (item.Size is { } s)
         {
-            if (!Positive(s.Width) || !Positive(s.Height) || !Positive(s.Depth)) return ResolvedSize.Unknown("dimensions de l'élément invalides");
+            if (!Positive(s.Width) || !Positive(s.Height) || !(Positive(s.Depth) || (item.Kind == LayoutItemKind.Zone && s.Depth == 0))) return ResolvedSize.Unknown("dimensions de l'élément invalides");
             return new ResolvedSize(s.Width, s.Height, s.Depth, SizeSource.Override, "dimensions saisies");
         }
         if (item.Target is not { } id) return ResolvedSize.Unknown("dimensions absentes");

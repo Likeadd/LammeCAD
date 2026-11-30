@@ -235,4 +235,33 @@ public class LayoutRenderTests
         Count(second, new Rect2(39, 60, 2, 10), c => c.Green < 200).Should().BeGreaterThan(5);
         Count(second, new Rect2(129, 60, 2, 10), IsDark).Should().Be(0, "la vue du fond n'est pas sur ce folio");
     }
+    /// <summary>P23 : graphisme générique par famille, zone, repère d'un encombrement inconnu et nomenclature d'implantation sur le folio (Skia raster).</summary>
+    [Fact]
+    public void P23_family_glyphs_zone_unknown_marker_and_the_layout_list_are_ink_on_the_folio()
+    {
+        var rig = new Rig(es =>
+        {
+            var enc = es.OfType<Enclosure>().Single();
+            es.Add(Comp(31, "F1", "DEMO-BRK"));
+            es.Add(Dev(131, enc, (Component)es.Last(), 300, 450, null));
+            es.Add(Comp(32, "U1", NoSize));
+            es.Add(Dev(132, enc, (Component)es.Last(), 400, 450, null));
+            es.Add(Item(133, enc, LayoutItemKind.Zone, null, 250, 400, new Dimensions(250, 200, 0), label: "Zone A"));
+            return es;
+        });
+        rig.Articles = new InMemoryArticleCatalog(ArticleCatalog().All.Append(new Article { Reference = "DEMO-BRK", Family = "Disjoncteur modulaire", Size = new Dimensions(18, 90, 60) }));
+        rig.Service.InvalidateCatalog();
+        var png = rig.Png();
+        Save("layout-p23-glyphs-zone-list", png);
+        // disjoncteur F1 (300 ; 450) 18 × 90 à 1:5 : l'emprise de 3,6 × 18 mm papier contient le repère et le graphisme (vis, levier)
+        Count(png, new Rect2(20 + (300 / 5.0), 20 + (450 / 5.0), 3.6, 18), c => c.Green < 200).Should().BeGreaterThan(30, "graphisme de disjoncteur");
+        // zone : trait mixte sur le bord haut, intérieur vide hors titre
+        Count(png, new Rect2(20 + (250 / 5.0), 20 + (400 / 5.0) - 0.3, 50, 0.6), c => c.Green < 200).Should().BeGreaterThan(20, "bord de zone");
+        Count(png, new Rect2(20 + (440 / 5.0), 20 + (550 / 5.0), 8, 8), c => c.Green < 200).Should().Be(0, "l'intérieur de la zone n'est pas rempli");
+        // encombrement inconnu : marqueur pointillé de 20 mm de face (4 mm papier) et repère dessous
+        Count(png, new Rect2(20 + (400 / 5.0), 20 + (450 / 5.0), 4, 6), c => c.Green < 200).Should().BeGreaterThan(10, "marqueur « ? » et repère de l'appareil inconnu");
+        // nomenclature : à droite de la vue du fond (x ≥ 20 + 110 + 14 + 6 = 150 mm papier), sous le haut du cadre
+        var list = new Rect2(150, 40, 120, 40);
+        Count(png, list, c => c.Green < 200).Should().BeGreaterThan(150, "tableau et textes de la nomenclature");
+    }
 }

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.layout.bom.sync" xml:space="preserve"><value>Synchronize with the schematic (to place, orphans)</value></data>
+  <data name="cmd.layout.auto.arrange" xml:space="preserve"><value>Automatic layout of the plate…</value></data>
+  <data name="cmd.layout.component.autoplace" xml:space="preserve"><value>Place the selected device on the plate (one click)</value></data>
+  <data name="cmd.layout.zone.create" xml:space="preserve"><value>Create a zone…</value></data>
+  <data name="cmd.layout.orphans.remove" xml:space="preserve"><value>Delete orphan elements…</value></data>
+  <data name="lp.btn.sync" xml:space="preserve"><value>Synchronize</value></data>
+  <data name="lp.btn.arrange" xml:space="preserve"><value>Auto layout…</value></data>
+  <data name="lp.btn.autoplace" xml:space="preserve"><value>Place (1 click)</value></data>
+  <data name="lp.btn.zone" xml:space="preserve"><value>Create a zone…</value></data>
+  <data name="lp.btn.orphans" xml:space="preserve"><value>Delete orphans…</value></data>
+  <data name="lp.row.noarticle" xml:space="preserve"><value>no article</value></data>
+  <data name="lp.status.orphans" xml:space="preserve"><value>{0} orphan element(s): schematic object deleted (see "Missing target").</value></data>
+  <data name="lp.order.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="lp.order.function" xml:space="preserve"><value>Function (letter) then tag</value></data>
+  <data name="lp.f.gap" xml:space="preserve"><value>Spacing between devices and rows (mm)</value></data>
+  <data name="lp.f.railh" xml:space="preserve"><value>Rail: section height (mm)</value></data>
+  <data name="lp.f.raild" xml:space="preserve"><value>Rail: depth (mm)</value></data>
+  <data name="lp.f.railart" xml:space="preserve"><value>Rail: article (optional)</value></data>
+  <data name="lp.f.ducth" xml:space="preserve"><value>Duct: height (mm) - empty = no duct</value></data>
+  <data name="lp.f.ductd" xml:space="preserve"><value>Duct: depth (mm)</value></data>
+  <data name="lp.f.ductart" xml:space="preserve"><value>Duct: article (optional)</value></data>
+  <data name="lp.f.order" xml:space="preserve"><value>Arrangement order</value></data>
+  <data name="lp.f.zone" xml:space="preserve"><value>Plate zone (name, optional)</value></data>
+  <data name="lp.invalid" xml:space="preserve"><value>Invalid layout: </value></data>
+  <data name="lp.z.x" xml:space="preserve"><value>Zone: X of top-left corner (mm)</value></data>
+  <data name="lp.z.y" xml:space="preserve"><value>Zone: Y of top-left corner (mm)</value></data>
+  <data name="lp.z.w" xml:space="preserve"><value>Zone: width (mm)</value></data>
+  <data name="lp.z.h" xml:space="preserve"><value>Zone: height (mm)</value></data>
+  <data name="lp.z.label" xml:space="preserve"><value>Zone: name</value></data>
+  <data name="lp.z.positive" xml:space="preserve"><value>The zone width and height must be positive.</value></data>
+  <data name="lp.notag" xml:space="preserve"><value>(no tag)</value></data>
+  <data name="lp.sync.summary" xml:space="preserve"><value>Synchronization: {0} schematic object(s) to place ({1} with article, {2} without), {3} unknown size(s), {4} orphan element(s).</value></data>
+  <data name="lp.sync.unknown" xml:space="preserve"><value>Unknown size: {0} ({1}) - the element is drawn as a "?" marker until the article dimensions are entered.</value></data>
+  <data name="lp.sync.orphan" xml:space="preserve"><value>Orphan element (schematic object deleted): {0}</value></data>
+  <data name="lp.sync.orphan.hint" xml:space="preserve"><value>Orphans are never deleted silently: "Delete orphan elements" removes them after confirmation.</value></data>
+  <data name="lp.reason.unknownsize" xml:space="preserve"><value>unknown size</value></data>
+  <data name="lp.reason.toowide" xml:space="preserve"><value>wider than the plate</value></data>
+  <data name="lp.reason.tootall" xml:space="preserve"><value>taller than the plate</value></data>
+  <data name="lp.reason.toodeep" xml:space="preserve"><value>exceeds the usable depth</value></data>
+  <data name="lp.reason.noroom" xml:space="preserve"><value>no room left</value></data>
+  <data name="lp.arrange.summary" xml:space="preserve"><value>Automatic layout: {0} device(s) placed on {1} new rail(s) with {2} duct(s); {3} not placed.</value></data>
+  <data name="lp.arrange.notplaced" xml:space="preserve"><value>  Not placed: {0} - {1} ({2})</value></data>
+  <data name="lp.arrange.title" xml:space="preserve"><value>Automatic layout of the plate</value></data>
+  <data name="lp.arrange.nothing" xml:space="preserve"><value>No device can be placed: nothing was written.</value></data>
+  <data name="lp.arrange.confirm" xml:space="preserve"><value>Apply this layout (a single undo step)?</value></data>
+  <data name="lp.label.rail" xml:space="preserve"><value>Rail</value></data>
+  <data name="lp.label.duct" xml:space="preserve"><value>Duct</value></data>
+  <data name="lp.zone.unknown" xml:space="preserve"><value>Zone not found or ambiguous on the plate: "{0}".</value></data>
+  <data name="lp.zone.title" xml:space="preserve"><value>Create a zone</value></data>
+  <data name="lp.orphans.none" xml:space="preserve"><value>No orphan element.</value></data>
+  <data name="lp.orphans.confirm" xml:space="preserve"><value>Delete {0} layout element(s) whose schematic object no longer exists?</value></data>
+  <data name="lp.more" xml:space="preserve"><value>... and {0} more.</value></data>
+</root>
