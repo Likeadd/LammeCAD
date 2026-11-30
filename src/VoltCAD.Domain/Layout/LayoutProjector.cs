@@ -29,7 +29,8 @@ public static class LayoutProjector
 
     public static Point2 ToFace(LayoutView v, Point2 paper) => new((paper.X - v.Origin.X) * v.ScaleDenominator, (paper.Y - v.Origin.Y) * v.ScaleDenominator);
 
-    public static LayoutScene Project(LayoutView view, LayoutContext ctx, LayoutReport? report = null)
+    /// <summary>Projette une vue. <paramref name="fill"/> : taux de remplissage des goulottes (<see cref="DuctFill.Compute"/>), affiché sous chaque goulotte ; nul = non affiché.</summary>
+    public static LayoutScene Project(LayoutView view, LayoutContext ctx, LayoutReport? report = null, DuctFillReport? fill = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ctx);
@@ -39,13 +40,16 @@ public static class LayoutProjector
             return new LayoutScene(prims.ToValueList(), hits.ToValueList());
 
         var b = new Builder(view, prims);
-        double fw = view.Face == LayoutFace.Front ? enc.Width : enc.PlateWidth, fh = view.Face == LayoutFace.Front ? enc.Height : enc.PlateHeight;
+        double fw = enc.FaceWidth(view.Face), fh = enc.FaceHeight(view.Face);
         double n = view.ScaleDenominator;
 
         // contour de la face + cotes hors-tout (générées, jamais persistées)
         var origin = ToPaper(view, new Point2(0, 0));
         var corner = ToPaper(view, new Point2(fw, fh));
         b.Rect(view.Id, "face", origin, corner, FaceStroke, Ink);
+        // plusieurs plaques ou portes : le titre de la vue dit laquelle (une armoire à une seule plaque et une seule porte garde le dessin historique)
+        if (enc.SheetCount(view.Face) > 1)
+            b.Text(view.Id, "sheet", new Point2(origin.X, origin.Y - 1), LayoutTable.FaceLabel(view.Face, view.Sheet), MaxTextHeight, Ink, TextAnchor.BottomLeft);
         hits.Add(new LayoutHit(view.Id, Rect2.FromPoints(origin, corner)));
         b.Dimension(view.Id, "width", new Point2(0, 0), new Point2(fw, 0), -8 * n, Ink);
         b.Dimension(view.Id, "height", new Point2(0, 0), new Point2(0, fh), 8 * n, Ink);
@@ -59,7 +63,7 @@ public static class LayoutProjector
             }
 
         // éléments : goulottes, rails, puis les autres ; à égalité, Id (le contexte est déjà trié par Id)
-        var items = ctx.Items.Where(i => i.EnclosureId == view.EnclosureId && i.Face == view.Face && i.Error() == null).ToList();
+        var items = ctx.Items.Where(i => i.EnclosureId == view.EnclosureId && i.Face == view.Face && i.Sheet == view.Sheet && i.Error() == null).ToList();
         foreach (var kind in new[] { LayoutItemKind.Zone, LayoutItemKind.Duct, LayoutItemKind.Rail, LayoutItemKind.Device, LayoutItemKind.TerminalStrip, LayoutItemKind.Plc, LayoutItemKind.Accessory })
             foreach (var it in items.Where(i => i.Kind == kind))
             {
@@ -98,7 +102,13 @@ public static class LayoutProjector
                     paper = Rect2.FromPoints(p0, p1);
                     b.Rect(it.Id, "box", p0, p1, ItemStroke, color);
                     if (kind == LayoutItemKind.Rail) b.Hatch(it.Id, paper, color);
-                    else if (kind == LayoutItemKind.Duct) b.Comb(it.Id, paper, f, n, color);
+                    else if (kind == LayoutItemKind.Duct)
+                    {
+                        b.Comb(it.Id, paper, f, n, color);
+                        // taux de remplissage sous la goulotte (calculé, jamais stocké)
+                        if (fill?.Of(it.Id) is { } row)
+                            b.Text(it.Id, "fill", new Point2(paper.Center.X, paper.Bottom + 0.4), LayoutText.Fixed(row.Ratio * 100, 1) + " %", MinTextHeight, row.Exceeded ? IssueColor : color, TextAnchor.TopCenter);
+                    }
                     else if (!it.IsOwn) b.Glyph(it.Id, LayoutGlyphs.FamilyOf(it, ctx), paper, color);
                     if (label.Length > 0 && FitText(label, paper) is { } th)
                         b.Text(it.Id, "tag", paper.Center, label, th, color, TextAnchor.Center);
@@ -106,7 +116,7 @@ public static class LayoutProjector
                 hits.Add(new LayoutHit(it.Id, paper));
             }
 
-        foreach (var d in ctx.Dimensions.Where(d => d.EnclosureId == view.EnclosureId && d.Face == view.Face && d.Error() == null))
+        foreach (var d in ctx.Dimensions.Where(d => d.EnclosureId == view.EnclosureId && d.Face == view.Face && d.Sheet == view.Sheet && d.Error() == null))
         {
             int first = prims.Count;
             b.Dimension(d.Id, "dim", d.Start, d.End, d.Offset, Ink);
@@ -137,13 +147,13 @@ public static class LayoutProjector
         var shown = views.Where(v => v.FolioId == folio.Id && v.Error() == null && ctx.Entities.GetValueOrDefault(v.EnclosureId) is Enclosure { } e && e.Error() == null).OrderBy(v => v.Id.Value).ToList();
         if (shown.Count == 0) return empty;
 
-        var faces = shown.Select(v => (v.EnclosureId, v.Face)).ToHashSet();
+        var faces = shown.Select(v => (v.EnclosureId, v.Face, v.Sheet)).ToHashSet();
         var items = ctx.Items.ToDictionary(i => i.Id);
         var table = LayoutTable.Build(ctx, new LayoutReport(ValueList<LayoutIssue>.Empty));
         var lines = new List<(bool Heading, string[] Cells)>();
         foreach (var encId in shown.Select(v => v.EnclosureId).Distinct())
         {
-            var rows = table.Rows.Where(r => items.TryGetValue(r.Item, out var it) && it.EnclosureId == encId && it.Kind != LayoutItemKind.Zone && faces.Contains((encId, it.Face))).ToList();
+            var rows = table.Rows.Where(r => items.TryGetValue(r.Item, out var it) && it.EnclosureId == encId && it.Kind != LayoutItemKind.Zone && faces.Contains((encId, it.Face, it.Sheet))).ToList();
             if (rows.Count == 0) continue;
             lines.Add((true, new[] { rows[0].Enclosure.Length > 0 ? rows[0].Enclosure : "—" }));
             foreach (var r in rows) lines.Add((false, new[] { r.Tag, r.Kind, r.Article, r.Size }));
@@ -156,7 +166,7 @@ public static class LayoutProjector
         foreach (var v in shown)
         {
             var enc = (Enclosure)ctx.Entities[v.EnclosureId];
-            double w = v.Face == LayoutFace.Front ? enc.Width : enc.PlateWidth, h = v.Face == LayoutFace.Front ? enc.Height : enc.PlateHeight;
+            double w = enc.FaceWidth(v.Face), h = enc.FaceHeight(v.Face);
             viewsRight = Math.Max(viewsRight, v.Origin.X + (w / v.ScaleDenominator) + 14);
             viewsBottom = Math.Max(viewsBottom, v.Origin.Y + (h / v.ScaleDenominator));
         }
@@ -322,6 +332,18 @@ public static class LayoutProjector
                     Line(src, "glyph/sep", At(0, 0.26), At(1, 0.26), ThinStroke, color);
                     Text(src, "glyph/ac", At(0.25, 0.13), "~", Math.Min(MaxTextHeight, r.Height * 0.14), color, TextAnchor.Center);
                     Text(src, "glyph/dc", At(0.75, 0.13), "=", Math.Min(MaxTextHeight, r.Height * 0.14), color, TextAnchor.Center);
+                    break;
+                case LayoutFamily.Pushbutton:
+                case LayoutFamily.Pilot:
+                    Circle(src, "glyph/ring", At(0.5, 0.5), Math.Min(r.Width, r.Height) * 0.3, color);
+                    if (family == LayoutFamily.Pilot)
+                    {
+                        Line(src, "glyph/x1", At(0.35, 0.35), At(0.65, 0.65), ThinStroke, color);
+                        Line(src, "glyph/x2", At(0.65, 0.35), At(0.35, 0.65), ThinStroke, color);
+                    }
+                    break;
+                case LayoutFamily.Hmi:
+                    Rect(src, "glyph/screen", At(0.12, 0.12), At(0.88, 0.75), ThinStroke, color);
                     break;
                 case LayoutFamily.Plc:
                 {

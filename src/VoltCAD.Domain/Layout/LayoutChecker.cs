@@ -8,6 +8,8 @@ public enum LayoutIssueKind
     MissingEnclosure, InvalidEnclosure, InvalidItem, MissingTarget, InvalidTarget, UnknownSize,
     OutsideFace, Overlap, GapViolation, EdgeMarginViolation, DepthExceeded, MissingRail, NotOnRail,
     DuplicatePlacement, LocationConflict, DuplicateEnclosureLocation, DuplicateTag, Unplaced, MissingBoard,
+    /// <summary>Taux de remplissage d'une goulotte au-dessus du seuil (<see cref="DuctFillReport"/>) ; ajouté en dernier : l'ordre des anomalies ne change pas.</summary>
+    DuctFillExceeded,
 }
 
 /// <summary>Anomalie d'implantation. <see cref="Other"/> : second sujet (paire, rail, cible, armoire), nul sinon.</summary>
@@ -30,17 +32,18 @@ public static class LayoutChecker
 
     /// <param name="ctx">Instantané de l'implantation.</param>
     /// <param name="enclosure">Armoire à contrôler (nul = toutes) ; les anomalies de ses éléments, de ses vues et de ses cotes sont rendues.</param>
-    public static LayoutReport Check(LayoutContext ctx, EntityId? enclosure = null) => Run(ctx, enclosure, false);
+    /// <param name="fill">Taux de remplissage des goulottes déjà calculé (<see cref="DuctFill.Compute"/>), nul = non contrôlé.</param>
+    public static LayoutReport Check(LayoutContext ctx, EntityId? enclosure = null, DuctFillReport? fill = null) => Run(ctx, enclosure, false, fill);
 
     /// <summary>Même résultat par recherche exhaustive des paires O(n²) (version de référence des tests de propriété).</summary>
-    public static LayoutReport CheckExhaustive(LayoutContext ctx, EntityId? enclosure = null) => Run(ctx, enclosure, true);
+    public static LayoutReport CheckExhaustive(LayoutContext ctx, EntityId? enclosure = null) => Run(ctx, enclosure, true, null);
 
     private sealed record Elem(LayoutItem Item, Enclosure Enc, ResolvedSize Size, Rect2 Rect)
     {
         public EntityId Id => Item.Id;
     }
 
-    private static LayoutReport Run(LayoutContext ctx, EntityId? only, bool exhaustive)
+    private static LayoutReport Run(LayoutContext ctx, EntityId? only, bool exhaustive, DuctFillReport? fill)
     {
         ArgumentNullException.ThrowIfNull(ctx);
         var all = new List<(EntityId? Enc, LayoutIssue Issue)>();
@@ -69,6 +72,11 @@ public static class LayoutChecker
             if (it.Error() is { } ie) { Add(it.EnclosureId, LayoutIssueKind.InvalidItem, it.Id, null, ie); continue; }
             if (ctx.Entities.GetValueOrDefault(it.EnclosureId) is not Enclosure enc) { Add(null, LayoutIssueKind.MissingEnclosure, it.Id, it.EnclosureId, it.EnclosureId.ToString()); continue; }
             if (!valid.ContainsKey(enc.Id)) continue;   // armoire invalide : déjà signalée
+            if (it.Sheet > enc.SheetCount(it.Face))
+            {
+                Add(enc.Id, LayoutIssueKind.InvalidItem, it.Id, null, $"{(it.Face == LayoutFace.Front ? "porte" : "plaque")} {it.Sheet} absente de l'armoire ({enc.SheetCount(it.Face)})");
+                continue;
+            }
             live.Add((it, enc));
         }
 
@@ -137,10 +145,10 @@ public static class LayoutChecker
         foreach (var (it, enc) in live)
         {
             if (it.MountedOn is not { } rid) continue;
-            if (!(liveRails.TryGetValue(rid, out var rail) && rail.EnclosureId == it.EnclosureId && rail.Face == it.Face))
+            if (!(liveRails.TryGetValue(rid, out var rail) && rail.EnclosureId == it.EnclosureId && rail.Face == it.Face && rail.Sheet == it.Sheet))
                 Add(enc.Id, LayoutIssueKind.MissingRail, it.Id, rid, rid.ToString());
         }
-        foreach (var grp in elems.GroupBy(e => (e.Enc.Id, e.Item.Face)))
+        foreach (var grp in elems.GroupBy(e => (e.Enc.Id, e.Item.Face, e.Item.Sheet)))
         {
             var enc = grp.First().Enc;
             var face = grp.Key.Face;
@@ -163,10 +171,10 @@ public static class LayoutChecker
                 if (face == LayoutFace.MountingPlate && enc.UsableDepth > 0)
                 {
                     double total = e.Size.Depth;
-                    if (e.Item.MountedOn is { } mid && rails.TryGetValue(mid, out var rl) && rl.Item.EnclosureId == e.Item.EnclosureId && rl.Item.Face == face) total += rl.Size.Depth;
+                    if (e.Item.MountedOn is { } mid && rails.TryGetValue(mid, out var rl) && rl.Item.EnclosureId == e.Item.EnclosureId && rl.Item.Face == face && rl.Item.Sheet == e.Item.Sheet) total += rl.Size.Depth;
                     if (total > enc.UsableDepth + Eps) Add(enc.Id, LayoutIssueKind.DepthExceeded, e.Id, null, $"{LayoutText.Num(total, 3)} > {LayoutText.Num(enc.UsableDepth, 3)}");
                 }
-                if (e.Item.MountedOn is { } rid && rails.TryGetValue(rid, out var rail) && rail.Item.EnclosureId == e.Item.EnclosureId && rail.Item.Face == face
+                if (e.Item.MountedOn is { } rid && rails.TryGetValue(rid, out var rail) && rail.Item.EnclosureId == e.Item.EnclosureId && rail.Item.Face == face && rail.Item.Sheet == e.Item.Sheet
                     && NotOnRail(e.Rect, rail.Rect, rail.Item.Rotation))
                     Add(enc.Id, LayoutIssueKind.NotOnRail, e.Id, rid, "l'appareil n'est pas sur l'axe du rail ou dépasse ses extrémités");
             }
@@ -188,6 +196,11 @@ public static class LayoutChecker
                 if (dist < gap - Eps) Add(enc.Id, LayoutIssueKind.GapViolation, lo.Id, hi.Id, LayoutText.Fixed(dist, 3));
             });
         }
+
+        // ---- taux de remplissage des goulottes (calculé hors du contrôleur : il faut les listes de raccordement) ----
+        if (fill != null)
+            foreach (var d in fill.Ducts.Where(d => d.Exceeded && valid.ContainsKey(d.Enclosure)))
+                Add(d.Enclosure, LayoutIssueKind.DuctFillExceeded, d.Duct, null, $"{LayoutText.Fixed(d.Ratio * 100, 1)} % > {LayoutText.Fixed(fill.MaxRatio * 100, 1)} %");
 
         var issues = all.Where(x => only == null || x.Enc == only).Select(x => x.Issue).ToList();
         issues.Sort(Compare);

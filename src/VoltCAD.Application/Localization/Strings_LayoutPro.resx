@@ -56,4 +56,31 @@
   <data name="lp.orphans.none" xml:space="preserve"><value>Aucun élément orphelin.</value></data>
   <data name="lp.orphans.confirm" xml:space="preserve"><value>Supprimer {0} élément(s) d'implantation dont l'objet du schéma n'existe plus ?</value></data>
   <data name="lp.more" xml:space="preserve"><value>… et {0} autre(s).</value></data>
+  <data name="cmd.layout.zone.assign" xml:space="preserve"><value>Affecter les appareils sélectionnés à la zone</value></data>
+  <data name="cmd.layout.ductfill.settings" xml:space="preserve"><value>Réglages du remplissage des goulottes…</value></data>
+  <data name="lp24.f.plates" xml:space="preserve"><value>Nombre de plaques de montage</value></data>
+  <data name="lp24.f.doors" xml:space="preserve"><value>Nombre de portes</value></data>
+  <data name="lp24.count.invalid" xml:space="preserve"><value>« {0} » : entier de 1 à {1} attendu.</value></data>
+  <data name="lp24.target.plate" xml:space="preserve"><value>Plaque de montage</value></data>
+  <data name="lp24.target.front" xml:space="preserve"><value>Face avant (porte)</value></data>
+  <data name="lp24.dir.horizontal" xml:space="preserve"><value>Rails horizontaux</value></data>
+  <data name="lp24.dir.vertical" xml:space="preserve"><value>Rails verticaux</value></data>
+  <data name="lp24.no" xml:space="preserve"><value>non</value></data>
+  <data name="lp24.yes" xml:space="preserve"><value>oui</value></data>
+  <data name="lp24.f.target" xml:space="preserve"><value>Face à disposer</value></data>
+  <data name="lp24.f.sheet" xml:space="preserve"><value>Plaque ou porte (indice)</value></data>
+  <data name="lp24.f.direction" xml:space="preserve"><value>Sens des rails (plaque)</value></data>
+  <data name="lp24.f.zoneonly" xml:space="preserve"><value>Seulement les appareils affectés à la zone</value></data>
+  <data name="lp24.zone.nosel" xml:space="preserve"><value>Sélectionner une zone et au moins un appareil (ou un objet de la liste « À placer »).</value></data>
+  <data name="lp24.zone.assigned" xml:space="preserve"><value>{0} appareil(s) affecté(s) à la zone « {1} ».</value></data>
+  <data name="lp24.zone.removed" xml:space="preserve"><value>{0} appareil(s) retiré(s) de la zone « {1} ».</value></data>
+  <data name="lp24.f.fillmax" xml:space="preserve"><value>Taux de remplissage maximal des goulottes (%)</value></data>
+  <data name="lp24.f.fillsection" xml:space="preserve"><value>Section supposée d'un fil de section inconnue (mm²)</value></data>
+  <data name="lp24.fill.invalid.max" xml:space="preserve"><value>Le seuil doit être compris entre 0 (exclu) et 100 %.</value></data>
+  <data name="lp24.fill.invalid.section" xml:space="preserve"><value>La section doit être comprise entre 0 (exclu) et 1 000 mm².</value></data>
+  <data name="lp24.fill.title" xml:space="preserve"><value>Remplissage des goulottes</value></data>
+  <data name="lp24.fill.set" xml:space="preserve"><value>Remplissage des goulottes : seuil {0} %, section supposée {1} mm². {2}</value></data>
+  <data name="lp24.fill.disclaimer" xml:space="preserve"><value>Valeurs usuelles non normatives, à valider par un électricien/BE.</value></data>
+  <data name="lp24.fill.line" xml:space="preserve"><value>Goulotte {0} : remplissage {1} % (seuil {2} %), {3} fil(s) dont {4} de section supposée.</value></data>
+  <data name="lp24.fill.summary" xml:space="preserve"><value>Fils rattachés à une goulotte : {0} ; sans goulotte traversée : {1} ; diamètre inconnu : {2} ; section supposée : {3} mm². Source : {4}.</value></data>
 </root>

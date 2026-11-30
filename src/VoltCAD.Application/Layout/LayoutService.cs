@@ -52,18 +52,44 @@ public sealed class LayoutService
         var key = (_doc.Revision, _catalogRevision, articles, symbols);
         if (!_doc.InTransaction && _key.HasValue && _key.Value.Equals(key) && _context != null) return;
         _context = LayoutContext.Create(_doc.Entities.ToList(), symbols, articles ?? new InMemoryArticleCatalog());
-        _report = null; _table = null; _toPlace = null;
+        _report = null; _table = null; _toPlace = null; _fill = null; _fillDone = false;
         _key = _doc.InTransaction ? null : key;
+    }
+
+    private DuctFillReport? _fill;
+    private bool _fillDone;
+
+    /// <summary>
+    /// Source du taux de remplissage des goulottes (listes de raccordement et réglages du projet, fournis par l'application) : nulle = non calculé.
+    /// Un réglage illisible (<see cref="FormatException"/>) donne « non calculé » plutôt qu'un contrôle en échec.
+    /// </summary>
+    public Func<LayoutContext, DuctFillReport?>? DuctFillSource { get; set; }
+
+    /// <summary>
+    /// Taux de remplissage des goulottes de l'état courant (mis en cache comme le contexte) ; nul sans source ou sans goulotte dans le projet
+    /// (le calcul passe par les potentiels et n'est lancé que s'il y a quelque chose à contrôler).
+    /// </summary>
+    public DuctFillReport? DuctFill
+    {
+        get
+        {
+            Ensure();
+            if (_fillDone) return _fill;
+            _fillDone = true;
+            if (DuctFillSource == null || !_context!.Items.Any(i => i.Kind == LayoutItemKind.Duct)) return _fill = null;
+            try { return _fill = DuctFillSource(_context!); }
+            catch (FormatException) { return _fill = null; }
+        }
     }
 
     /// <summary>Instantané indexé de l'état courant.</summary>
     public LayoutContext Context { get { Ensure(); return _context!; } }
 
     /// <summary>Anomalies de toutes les armoires.</summary>
-    public LayoutReport Report { get { Ensure(); return _report ??= LayoutChecker.Check(_context!); } }
+    public LayoutReport Report { get { Ensure(); return _report ??= LayoutChecker.Check(_context!, null, DuctFill); } }
 
     /// <summary>Anomalies d'une armoire (contrôle à la demande, non mis en cache).</summary>
-    public LayoutReport ReportFor(EntityId enclosure) => LayoutChecker.Check(Context, enclosure);
+    public LayoutReport ReportFor(EntityId enclosure) => LayoutChecker.Check(Context, enclosure, DuctFill);
 
     /// <summary>Liste d'implantation de toutes les armoires.</summary>
     public LayoutTable Table { get { Ensure(); return _table ??= LayoutTable.Build(_context!, Report); } }

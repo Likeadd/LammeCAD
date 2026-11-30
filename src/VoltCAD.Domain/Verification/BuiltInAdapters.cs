@@ -80,7 +80,12 @@ internal static class BuiltInAdapters
     /// <summary>Anomalies relayées sous potential.* : leurs doublons tag.wire-number-* ne sont pas exposés.</summary>
     private static readonly HashSet<string> HiddenTagKinds = new() { nameof(TagIssueKind.WireNumberConflict), nameof(TagIssueKind.WireNumberDuplicate) };
 
-    public static bool IsHidden(string module, string kindName) => module == Tag && HiddenTagKinds.Contains(kindName);
+    /// <summary>
+    /// Masquées : doublons tag.wire-number-* ; layout.duct-fill-exceeded (le taux de remplissage des goulottes exige les listes de raccordement,
+    /// il est donné par <c>layout.check</c> et la vue d'implantation, pas par ce contrôle de projet).
+    /// </summary>
+    public static bool IsHidden(string module, string kindName) =>
+        (module == Tag && HiddenTagKinds.Contains(kindName)) || (module == Layout && kindName == nameof(LayoutIssueKind.DuctFillExceeded));
 
     /// <summary>Anomalie de borne réservée raccordée : évaluée par la règle d'intégrité terminal.reserved-terminal-wired (potentiels), pas par le contrôle de numérotation.</summary>
     private static bool IsOwnedByIntegrity(string module, string kindName) => module == Terminal && kindName == nameof(TerminalIssueKind.ReservedTerminalWired);

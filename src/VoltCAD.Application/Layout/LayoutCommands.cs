@@ -95,13 +95,14 @@ public sealed class LayoutCommands
     /// dont les vues ou le folio ont été supprimés. <paramref name="scale"/> nul : <see cref="ChooseScale"/> pour cette face seule ; sinon une
     /// des <see cref="Scales"/>. <paramref name="origin"/> nul : coin du cadre intérieur + marges.
     /// </summary>
-    public LayoutView AddView(EntityId enclosure, LayoutFace face, EntityId folio, Point2? origin = null, int? scale = null)
+    public LayoutView AddView(EntityId enclosure, LayoutFace face, EntityId folio, Point2? origin = null, int? scale = null, int sheet = 1)
     {
         var enc = _doc.Get<Enclosure>(enclosure) ?? throw new InvalidOperationException("armoire introuvable");
         var f = _doc.Get<Folio>(folio) ?? throw new InvalidOperationException("folio introuvable");
         if (f.Kind != FolioKind.Layout) throw new InvalidOperationException($"le folio « {f.Name} » n'est pas un folio d'implantation");
+        RequireSheet(enc, face, sheet);
         var inner = FolioFrame.Of(f).Inner;
-        double w = face == LayoutFace.Front ? enc.Width : enc.PlateWidth, h = face == LayoutFace.Front ? enc.Height : enc.PlateHeight;
+        double w = enc.FaceWidth(face), h = enc.FaceHeight(face);
         int n;
         if (scale is { } given)
         {
@@ -113,7 +114,7 @@ public sealed class LayoutCommands
                 ?? throw new InvalidOperationException($"aucune échelle (1:{Scales[0]} à 1:{Scales[^1]}) ne fait tenir cette face sur le folio « {f.Name} »");
         var view = new LayoutView
         {
-            Id = EntityId.New(), FolioId = folio, EnclosureId = enclosure, Face = face, ScaleDenominator = n,
+            Id = EntityId.New(), FolioId = folio, EnclosureId = enclosure, Face = face, Sheet = sheet, ScaleDenominator = n,
             Origin = origin ?? new Point2(inner.X + LeftMargin, inner.Y + TopMargin),
         };
         if (view.Error() is { } err) throw new ArgumentException("vue invalide : " + err);
@@ -129,6 +130,7 @@ public sealed class LayoutCommands
         ArgumentNullException.ThrowIfNull(updated);
         if (_doc.Get<Enclosure>(updated.Id) == null) throw new InvalidOperationException("armoire introuvable");
         if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
+        RequireSheetsFree(updated);
         using var tx = _doc.Begin("Modifier l'armoire");
         tx.Update(updated);
         tx.Commit();
@@ -147,21 +149,21 @@ public sealed class LayoutCommands
 
     /// <summary>Place un équipement, un bornier ou un automate (lien faible vers sa cible). <paramref name="size"/> : surcharge facultative de l'encombrement.</summary>
     public LayoutItem PlaceItem(EntityId enclosure, LayoutFace face, LayoutItemKind kind, EntityId target, Point2 position,
-        Rotation90 rotation = Rotation90.R0, EntityId? mountedOn = null, Dimensions? size = null)
+        Rotation90 rotation = Rotation90.R0, EntityId? mountedOn = null, Dimensions? size = null, int sheet = 1)
     {
         if (kind is LayoutItemKind.Rail or LayoutItemKind.Duct or LayoutItemKind.Accessory)
             throw new ArgumentException("un rail, une goulotte ou un accessoire se place par AddRail / AddDuct / AddAccessory");
-        RequireEnclosure(enclosure);
+        RequireSheet(RequireEnclosure(enclosure), face, sheet);
         var item = new LayoutItem
         {
-            Id = EntityId.New(), EnclosureId = enclosure, Face = face, Kind = kind, Target = target, Position = position, Rotation = rotation,
+            Id = EntityId.New(), EnclosureId = enclosure, Face = face, Sheet = sheet, Kind = kind, Target = target, Position = position, Rotation = rotation,
             Size = size, MountedOn = mountedOn,
         };
         if (item.Error() is { } err) throw new ArgumentException("élément invalide : " + err);
         var info = _svc.Context.Target(item);
         if (!info.Valid)
             throw new InvalidOperationException(info.Status == LayoutTargetStatus.Missing ? "objet à placer introuvable" : "cet objet ne peut pas être placé comme " + LayoutTable.KindLabel(kind).ToLowerInvariant());
-        if (mountedOn is { } rail) RequireRail(enclosure, face, rail);
+        if (mountedOn is { } rail) RequireRail(enclosure, face, sheet, rail);
         // Un équipement sans composant n'a pas d'identité stable (Device.Id = plus petit Id de symbole) : un composant est créé et
         // les symboles du groupe y sont rattachés dans la même transaction ; l'élément cible le composant. L'article reste porté par les symboles.
         var implicitDevice = kind == LayoutItemKind.Device ? _svc.Context.ImplicitDevice(target) : null;
@@ -178,22 +180,22 @@ public sealed class LayoutCommands
         return item;
     }
 
-    public LayoutItem AddRail(EntityId enclosure, LayoutFace face, Point2 position, Dimensions size, string? article = null, string label = "", Rotation90 rotation = Rotation90.R0) =>
-        AddOwn("Ajouter un rail", LayoutItemKind.Rail, enclosure, face, position, size, article, label, rotation);
+    public LayoutItem AddRail(EntityId enclosure, LayoutFace face, Point2 position, Dimensions size, string? article = null, string label = "", Rotation90 rotation = Rotation90.R0, int sheet = 1) =>
+        AddOwn("Ajouter un rail", LayoutItemKind.Rail, enclosure, face, position, size, article, label, rotation, sheet);
 
-    public LayoutItem AddDuct(EntityId enclosure, LayoutFace face, Point2 position, Dimensions size, string? article = null, string label = "", Rotation90 rotation = Rotation90.R0) =>
-        AddOwn("Ajouter une goulotte", LayoutItemKind.Duct, enclosure, face, position, size, article, label, rotation);
+    public LayoutItem AddDuct(EntityId enclosure, LayoutFace face, Point2 position, Dimensions size, string? article = null, string label = "", Rotation90 rotation = Rotation90.R0, int sheet = 1) =>
+        AddOwn("Ajouter une goulotte", LayoutItemKind.Duct, enclosure, face, position, size, article, label, rotation, sheet);
 
-    public LayoutItem AddAccessory(EntityId enclosure, LayoutFace face, Point2 position, Dimensions size, string? article = null, string label = "", Rotation90 rotation = Rotation90.R0) =>
-        AddOwn("Ajouter un accessoire", LayoutItemKind.Accessory, enclosure, face, position, size, article, label, rotation);
+    public LayoutItem AddAccessory(EntityId enclosure, LayoutFace face, Point2 position, Dimensions size, string? article = null, string label = "", Rotation90 rotation = Rotation90.R0, int sheet = 1) =>
+        AddOwn("Ajouter un accessoire", LayoutItemKind.Accessory, enclosure, face, position, size, article, label, rotation, sheet);
 
-    private LayoutItem AddOwn(string name, LayoutItemKind kind, EntityId enclosure, LayoutFace face, Point2 position, Dimensions size, string? article, string label, Rotation90 rotation)
+    private LayoutItem AddOwn(string name, LayoutItemKind kind, EntityId enclosure, LayoutFace face, Point2 position, Dimensions size, string? article, string label, Rotation90 rotation, int sheet)
     {
         ArgumentNullException.ThrowIfNull(size);
-        RequireEnclosure(enclosure);
+        RequireSheet(RequireEnclosure(enclosure), face, sheet);
         var item = new LayoutItem
         {
-            Id = EntityId.New(), EnclosureId = enclosure, Face = face, Kind = kind, Position = position, Rotation = rotation, Size = size,
+            Id = EntityId.New(), EnclosureId = enclosure, Face = face, Sheet = sheet, Kind = kind, Position = position, Rotation = rotation, Size = size,
             ArticleRef = string.IsNullOrWhiteSpace(article) ? null : article.Trim(), Label = label ?? "",
         };
         if (item.Error() is { } err) throw new ArgumentException("élément invalide : " + err);
@@ -246,7 +248,7 @@ public sealed class LayoutCommands
         if (!size.IsKnown) return moved.MountedOn;
         var rect = LayoutSizes.Footprint(moved, size);
         var candidates = new List<(LayoutItem Rail, Rect2 Rect)>();
-        foreach (var rail in ctx.Items.Where(r => r.Kind == LayoutItemKind.Rail && r.EnclosureId == moved.EnclosureId && r.Face == moved.Face && r.Error() == null))
+        foreach (var rail in ctx.Items.Where(r => r.Kind == LayoutItemKind.Rail && r.EnclosureId == moved.EnclosureId && r.Face == moved.Face && r.Sheet == moved.Sheet && r.Error() == null))
         {
             var at = newPos.TryGetValue(rail.Id, out var p) ? rail with { Position = p } : rail;
             candidates.Add((at, LayoutSizes.Footprint(at, LayoutSizes.Resolve(at, ctx))));
@@ -287,7 +289,7 @@ public sealed class LayoutCommands
     {
         var it = _doc.Get<LayoutItem>(item) ?? throw new InvalidOperationException("élément d'implantation introuvable");
         if (it.IsOwn) throw new InvalidOperationException("seuls un appareil, un bornier ou un automate se posent sur un rail");
-        RequireRail(it.EnclosureId, it.Face, rail);
+        RequireRail(it.EnclosureId, it.Face, it.Sheet, rail);
         using var tx = _doc.Begin("Poser sur un rail");
         tx.Update(it with { MountedOn = rail });
         tx.Commit();
@@ -302,10 +304,10 @@ public sealed class LayoutCommands
         tx.Commit();
     }
 
-    public LayoutDimension AddDimension(EntityId enclosure, LayoutFace face, Point2 start, Point2 end, double offset = 10)
+    public LayoutDimension AddDimension(EntityId enclosure, LayoutFace face, Point2 start, Point2 end, double offset = 10, int sheet = 1)
     {
-        RequireEnclosure(enclosure);
-        var d = new LayoutDimension { Id = EntityId.New(), EnclosureId = enclosure, Face = face, Start = start, End = end, Offset = offset };
+        RequireSheet(RequireEnclosure(enclosure), face, sheet);
+        var d = new LayoutDimension { Id = EntityId.New(), EnclosureId = enclosure, Face = face, Sheet = sheet, Start = start, End = end, Offset = offset };
         if (d.Error() is { } err) throw new ArgumentException("cote invalide : " + err);
         using var tx = _doc.Begin("Ajouter une cote");
         tx.Add(d);
@@ -334,13 +336,13 @@ public sealed class LayoutCommands
     // ---------- zones, disposition automatique, orphelins ----------
 
     /// <summary>Zone nommée (rectangle de face, mm) : repère de dessin sans nomenclature ni chevauchement. Profondeur nulle.</summary>
-    public LayoutItem AddZone(EntityId enclosure, LayoutFace face, Point2 position, double width, double height, string label)
+    public LayoutItem AddZone(EntityId enclosure, LayoutFace face, Point2 position, double width, double height, string label, int sheet = 1)
     {
         ArgumentNullException.ThrowIfNull(label);
-        RequireEnclosure(enclosure);
+        RequireSheet(RequireEnclosure(enclosure), face, sheet);
         var item = new LayoutItem
         {
-            Id = EntityId.New(), EnclosureId = enclosure, Face = face, Kind = LayoutItemKind.Zone, Position = position,
+            Id = EntityId.New(), EnclosureId = enclosure, Face = face, Sheet = sheet, Kind = LayoutItemKind.Zone, Position = position,
             Size = new Dimensions(width, height, 0), Label = label.Trim(),
         };
         if (item.Error() is { } err) throw new ArgumentException("zone invalide : " + err);
@@ -366,15 +368,15 @@ public sealed class LayoutCommands
         var railIds = plan.Rails.Select(_ => EntityId.New()).ToList();
         var entities = new List<LayoutItem>();
         foreach (var r in plan.Rails)
-            entities.Add(Own(LayoutItemKind.Rail, enclosure, r.Position, new Dimensions(r.Length, options.RailHeight, options.RailDepth), options.RailArticle, $"{options.RailLabel} {r.Index + 1}", railIds[r.Index]));
+            entities.Add(Own(LayoutItemKind.Rail, enclosure, plan, r.Position, new Dimensions(r.Length, options.RailHeight, options.RailDepth), options.RailArticle, $"{options.RailLabel} {r.Index + 1}", railIds[r.Index], r.Vertical));
         for (int i = 0; i < plan.Ducts.Count; i++)
-            entities.Add(Own(LayoutItemKind.Duct, enclosure, plan.Ducts[i].Position, new Dimensions(plan.Ducts[i].Length, options.DuctHeight, options.DuctDepth), options.DuctArticle, $"{options.DuctLabel} {i + 1}", EntityId.New()));
+            entities.Add(Own(LayoutItemKind.Duct, enclosure, plan, plan.Ducts[i].Position, new Dimensions(plan.Ducts[i].Length, options.DuctHeight, options.DuctDepth), options.DuctArticle, $"{options.DuctLabel} {i + 1}", EntityId.New(), plan.Ducts[i].Vertical));
         var components = new List<(Device Device, Component Component)>();
         foreach (var d in plan.Devices)
         {
             var item = new LayoutItem
             {
-                Id = EntityId.New(), EnclosureId = enclosure, Face = LayoutFace.MountingPlate, Kind = d.Placeable.Kind, Target = d.Placeable.Target, Position = d.Position,
+                Id = EntityId.New(), EnclosureId = enclosure, Face = plan.Face, Sheet = plan.Sheet, Kind = d.Placeable.Kind, Target = d.Placeable.Target, Position = d.Position,
                 MountedOn = d.NewRail is { } n ? railIds[n] : d.ExistingRail,
             };
             if (d.Placeable.Kind == LayoutItemKind.Device && ctx.ImplicitDevice(d.Placeable.Target) is { } implicitDevice)
@@ -397,15 +399,91 @@ public sealed class LayoutCommands
         return plan;
     }
 
-    private static LayoutItem Own(LayoutItemKind kind, EntityId enclosure, Point2 position, Dimensions size, string? article, string label, EntityId id)
+    private static LayoutItem Own(LayoutItemKind kind, EntityId enclosure, ArrangePlan plan, Point2 position, Dimensions size, string? article, string label, EntityId id, bool vertical)
     {
         var item = new LayoutItem
         {
-            Id = id, EnclosureId = enclosure, Face = LayoutFace.MountingPlate, Kind = kind, Position = position, Size = size,
+            Id = id, EnclosureId = enclosure, Face = plan.Face, Sheet = plan.Sheet, Kind = kind, Position = position, Size = size,
+            Rotation = vertical ? Rotation90.R90 : Rotation90.R0,
             ArticleRef = string.IsNullOrWhiteSpace(article) ? null : article.Trim(), Label = label,
         };
         if (item.Error() is { } err) throw new ArgumentException("élément invalide : " + err);
         return item;
+    }
+
+    // ---------- plaques, portes et zones ----------
+
+    /// <summary>
+    /// Fixe le nombre de plaques de montage et de portes d'une armoire (une transaction). Refus si une plaque ou une porte retirée porte encore un
+    /// élément, une vue ou une cote (rien n'est supprimé en silence) ou si le nombre sort de [1, 16]. Valeur nulle : inchangé.
+    /// </summary>
+    public Enclosure SetSheetCount(EntityId enclosure, int? plates = null, int? doors = null)
+    {
+        var enc = RequireEnclosure(enclosure);
+        var updated = enc with { Plates = plates ?? enc.Plates, Doors = doors ?? enc.Doors };
+        if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
+        if (updated == enc) return enc;
+        RequireSheetsFree(updated);
+        using var tx = _doc.Begin("Nombre de plaques et de portes");
+        tx.Update(updated);
+        tx.Commit();
+        return updated;
+    }
+
+    /// <summary>Refus si une plaque ou une porte au-delà du nombre de l'armoire porte encore un élément, une vue ou une cote.</summary>
+    private void RequireSheetsFree(Enclosure updated)
+    {
+        int Used(LayoutFace f) => Math.Max(
+            _doc.All<LayoutItem>().Where(i => i.EnclosureId == updated.Id && i.Face == f).Select(i => i.Sheet).DefaultIfEmpty(0).Max(),
+            Math.Max(_doc.All<LayoutView>().Where(v => v.EnclosureId == updated.Id && v.Face == f).Select(v => v.Sheet).DefaultIfEmpty(0).Max(),
+                _doc.All<LayoutDimension>().Where(d => d.EnclosureId == updated.Id && d.Face == f).Select(d => d.Sheet).DefaultIfEmpty(0).Max()));
+        if (Used(LayoutFace.MountingPlate) > updated.Plates)
+            throw new InvalidOperationException($"la plaque {Used(LayoutFace.MountingPlate)} porte encore des éléments, des vues ou des cotes : les déplacer ou les supprimer d'abord");
+        if (Used(LayoutFace.Front) > updated.Doors)
+            throw new InvalidOperationException($"la porte {Used(LayoutFace.Front)} porte encore des éléments, des vues ou des cotes : les déplacer ou les supprimer d'abord");
+    }
+
+    /// <summary>
+    /// Réglages du remplissage des goulottes (seuil en % et section supposée en mm²) dans les réglages du projet, en une transaction ;
+    /// valeurs hors bornes → <see cref="ArgumentOutOfRangeException"/>. Rend faux si rien ne change. Aucune migration : clés absentes = défauts.
+    /// // À VALIDER par un électricien/BE avant usage réel
+    /// </summary>
+    public bool SetDuctFillSettings(DuctFillSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        if (!DuctFillSettings.TryParse(settings.MaxPercent.ToString(System.Globalization.CultureInfo.InvariantCulture), 100, out _))
+            throw new ArgumentOutOfRangeException(nameof(settings), settings.MaxPercent, "seuil hors ]0, 100] %");
+        if (!DuctFillSettings.TryParse(settings.DefaultSection.ToString(System.Globalization.CultureInfo.InvariantCulture), 1000, out _))
+            throw new ArgumentOutOfRangeException(nameof(settings), settings.DefaultSection, "section hors ]0, 1 000] mm²");
+        var info = _doc.Info ?? throw new InvalidOperationException("informations du projet absentes");
+        string max = settings.MaxPercent.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture), section = settings.DefaultSection.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+        DuctFillSettings current;
+        try { current = DuctFillSettings.FromSettings(info.Settings); } catch (FormatException) { current = new DuctFillSettings(0, 0); }
+        if (current == settings) return false;
+        using var tx = _doc.Begin("Réglages du remplissage des goulottes");
+        tx.Update(info with { Settings = info.Settings.With(DuctFillSettings.MaxKey, max).With(DuctFillSettings.SectionKey, section) });
+        tx.Commit();
+        return true;
+    }
+
+    /// <summary>
+    /// Affecte exactement <paramref name="devices"/> (objets <see cref="LayoutPlaceable.DeviceId"/>) à la zone, en plus de l'appartenance calculée
+    /// par la géométrie (<see cref="LayoutZones"/>) ; liste vide : affectation retirée. Une transaction.
+    /// </summary>
+    public LayoutItem AssignZone(EntityId zone, IEnumerable<EntityId> devices)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        var z = _doc.Get<LayoutItem>(zone) is { Kind: LayoutItemKind.Zone } found ? found : throw new InvalidOperationException("zone introuvable");
+        var known = _svc.Context.Placeables.Select(p => p.DeviceId).ToHashSet();
+        var list = devices.Distinct().ToList();
+        var unknown = list.Where(d => !known.Contains(d)).ToList();
+        if (unknown.Count > 0) throw new InvalidOperationException($"objet inconnu du schéma : {unknown[0]}");
+        var updated = z with { Attributes = LayoutZones.WithAssigned(z.Attributes, list) };
+        if (updated == z) return z;
+        using var tx = _doc.Begin("Affecter des appareils à la zone");
+        tx.Update(updated);
+        tx.Commit();
+        return updated;
     }
 
     /// <summary>
@@ -421,14 +499,17 @@ public sealed class LayoutCommands
 
     // ---------- contrôles communs ----------
 
-    private void RequireEnclosure(EntityId id)
+    private Enclosure RequireEnclosure(EntityId id) => _doc.Get<Enclosure>(id) ?? throw new InvalidOperationException("armoire introuvable");
+
+    private static void RequireSheet(Enclosure enc, LayoutFace face, int sheet)
     {
-        if (_doc.Get<Enclosure>(id) == null) throw new InvalidOperationException("armoire introuvable");
+        if (sheet < 1 || sheet > enc.SheetCount(face))
+            throw new InvalidOperationException($"{(face == LayoutFace.Front ? "porte" : "plaque")} {sheet} absente de l'armoire (elle en compte {enc.SheetCount(face)})");
     }
 
-    private void RequireRail(EntityId enclosure, LayoutFace face, EntityId rail)
+    private void RequireRail(EntityId enclosure, LayoutFace face, int sheet, EntityId rail)
     {
-        if (!(_doc.Get<LayoutItem>(rail) is { Kind: LayoutItemKind.Rail } r && r.EnclosureId == enclosure && r.Face == face))
-            throw new InvalidOperationException("le rail doit appartenir à la même armoire et à la même face");
+        if (!(_doc.Get<LayoutItem>(rail) is { Kind: LayoutItemKind.Rail } r && r.EnclosureId == enclosure && r.Face == face && r.Sheet == sheet))
+            throw new InvalidOperationException("le rail doit appartenir à la même armoire, à la même face et à la même plaque ou porte");
     }
 }

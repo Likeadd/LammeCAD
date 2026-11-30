@@ -87,11 +87,11 @@ public sealed class LayoutPlaceTool : Tool
         {
             Placed = _req.Kind switch
             {
-                LayoutItemKind.Rail => C.Layout.AddRail(_view.EnclosureId, _view.Face, _pos, Own(), _req.Article, _req.Label, _rot),
-                LayoutItemKind.Duct => C.Layout.AddDuct(_view.EnclosureId, _view.Face, _pos, Own(), _req.Article, _req.Label, _rot),
-                LayoutItemKind.Accessory => C.Layout.AddAccessory(_view.EnclosureId, _view.Face, _pos, Own(), _req.Article, _req.Label, _rot),
+                LayoutItemKind.Rail => C.Layout.AddRail(_view.EnclosureId, _view.Face, _pos, Own(), _req.Article, _req.Label, _rot, _view.Sheet),
+                LayoutItemKind.Duct => C.Layout.AddDuct(_view.EnclosureId, _view.Face, _pos, Own(), _req.Article, _req.Label, _rot, _view.Sheet),
+                LayoutItemKind.Accessory => C.Layout.AddAccessory(_view.EnclosureId, _view.Face, _pos, Own(), _req.Article, _req.Label, _rot, _view.Sheet),
                 _ => C.Layout.PlaceItem(_view.EnclosureId, _view.Face, _req.Kind, _req.Target ?? throw new InvalidOperationException("objet à placer non précisé"),
-                    _pos, _rot, _rail, _req.Size),
+                    _pos, _rot, _rail, _req.Size, _view.Sheet),
             };
             LastError = "";
             C.Selection.Set(new[] { Placed.Id });
@@ -144,7 +144,7 @@ public sealed class LayoutPlaceTool : Tool
         if (ctx != null)
             foreach (var it in ctx.Items)
             {
-                if (it.EnclosureId != _view.EnclosureId || it.Face != _view.Face || it.Error() != null) continue;
+                if (it.EnclosureId != _view.EnclosureId || it.Face != _view.Face || it.Sheet != _view.Sheet || it.Error() != null) continue;
                 var size = LayoutSizes.Resolve(it, ctx);
                 if (size.IsKnown) others.Add((it, LayoutSizes.Footprint(it, size)));
             }

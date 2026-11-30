@@ -47,9 +47,35 @@
 
 - Une vue d'implantation posée sur un folio s'imprime et s'exporte en PDF avec ses cotes (cotes hors-tout et cotes saisies) et une **nomenclature d'implantation** (repère, type, article, encombrement) placée à droite des vues, dans la zone libre du cadre. Un tableau qui ne tient pas est tronqué par une ligne qui l'indique ; l'export de la liste d'implantation donne la liste complète.
 
+## Plusieurs plaques et plusieurs portes
+
+- Une armoire compte **1 à 16 plaques de montage** et **1 à 16 portes** (champs « Nombre de plaques de montage » et « Nombre de portes » du formulaire d'armoire). Toutes les plaques ont les dimensions de plaque de l'armoire, toutes les portes ses dimensions extérieures.
+- Chaque élément, chaque vue et chaque cote porte l'**indice** de sa plaque ou de sa porte. Une vue d'implantation montre une seule plaque ou porte ; le titre de la vue la nomme (« Plaque 2 ») dès que l'armoire en compte plusieurs. **Afficher l'armoire sur le folio** (`layout.view.place`) crée une vue pour chaque plaque et chaque porte qui n'en a pas.
+- Les contrôles (chevauchement, écart, marge, profondeur utile, rail) s'appliquent **plaque par plaque** : deux éléments à la même position sur deux plaques ne se chevauchent pas, et un rail d'une autre plaque ne porte pas l'appareil. Un élément qui désigne une plaque ou une porte absente est signalé « Élément invalide ». La liste d'implantation indique « Plaque 2 » ou « Porte 2 » quand l'armoire en compte plusieurs.
+- On ne peut pas réduire le nombre de plaques ou de portes tant que celle qu'on retire porte un élément, une vue ou une cote : rien n'est supprimé en silence.
+- **Fichiers existants** : un projet créé avant cette version se lit comme une armoire à une plaque et une porte ; aucun élément n'est modifié à l'ouverture. Le fichier n'écrit les nouveaux champs qu'à l'enregistrement suivant.
+
+## Disposition automatique : rails verticaux et face avant
+
+- Le formulaire de **disposition automatique** choisit la **face** (plaque de montage ou face avant), l'**indice** de la plaque ou de la porte, le **sens des rails** (horizontaux ou verticaux) et, avec une zone, de ne disposer que les **appareils affectés à la zone**.
+- **Rails verticaux** : les appareils sont empilés le long de rails posés à la verticale, rangés en colonnes à la suite de l'existant ; les rails verticaux déjà posés sont complétés avant d'en créer. Même algorithme que les rails horizontaux (écarts, marges, profondeur utile, goulottes verticales).
+- **Face avant** : les boutons, voyants et IHM (famille lue sur la clé de vue de l'article, sinon sur sa famille ou sa désignation) sont rangés en grille sur la porte choisie, sans rail ni goulotte ni contrôle de profondeur ; ceux qui ne tiennent pas sont listés avec la raison. Sans choix explicite des objets, la disposition de la plaque ne reprend plus ces appareils de face avant (ils attendent leur disposition de porte).
+
+## Zones liées aux appareils
+
+- L'appartenance à une zone est **affectée** (commande `layout.zone.assign` : sélectionner la zone et des appareils posés, ou un objet de la liste « À placer », puis lancer la commande ; la relancer retire les appareils déjà affectés) ou **calculée** (le centre de l'emprise d'un appareil posé est dans la zone). L'appartenance est l'union des deux ; l'affectation, qui peut viser un appareil pas encore posé, est stockée dans l'attribut « zone.members » de la zone (aucune migration).
+- Utilisée comme **filtre** : « Seulement les appareils affectés à la zone » dans la disposition automatique place ces appareils dans la zone et laisse les autres.
+
+## Remplissage des goulottes
+
+- Le **taux de remplissage** de chaque goulotte est affiché sous elle dans la vue (rouge au-dessus du seuil), donné dans le journal par **Contrôler l'implantation** (`layout.check`) et signalé « Goulotte trop remplie » au-dessus du seuil.
+- **Rattachement des fils** : pour chaque liaison entre deux appareils (ou borniers) posés sur la même plaque, un chemin orthogonal en L relie les centres d'emprise (deux variantes, celle qui traverse le plus de goulottes est retenue) ; le fil est compté dans **toutes les goulottes que ce chemin traverse**. Deux appareils alignés sans goulotte entre eux : fil non rattaché (compté dans le résumé). Il n'existe pas de rattachement manuel d'un fil à une goulotte (report).
+- **Section du fil** : celle de la ligne de raccordement quand elle est connue (âme de câble) ; sinon la **section supposée** des réglages (1,5 mm² par défaut), signalée dans le journal (« dont N de section supposée »). Le **diamètre extérieur** vient de la table `assets/wires/conductor-outer-diameters.json` (champ `source`, mention « À VALIDER par un électricien/BE avant usage réel »). La section tabulée immédiatement supérieure est prise pour une section intermédiaire ; au-delà de la table, le fil est ignoré et compté « diamètre inconnu ».
+- Taux = Σ π·d²/4 des fils / (hauteur × profondeur de la goulotte, parois ignorées). **Réglages du remplissage des goulottes** (`layout.ductfill.settings`) : seuil (70 % par défaut, valeur usuelle à valider) et section supposée, enregistrés dans les réglages du projet. **Aucun taux n'est présenté comme conforme à une norme** : calcul indicatif à valider par un électricien ou un bureau d'études.
+- Les longueurs de fils estimées existent par ailleurs (`wire.length.calc`) : elles refusent désormais deux extrémités sur deux plaques ou deux portes différentes ; le cheminement par les goulottes n'y est pas pris en compte.
+
 ## Limites
 
 - Contrôle des distances d'isolement (`layout.clearance.check`) non disponible ; les contrôles restent géométriques sur des seuils saisis, **ni IEC 61439 ni distance d'isolement**.
-- Plusieurs plaques ou portes par armoire : une face avant et une plaque de fond par armoire (report).
-- Taux de remplissage des goulottes : non calculé. Le projet ne rattache pas les fils à une goulotte (pas de cheminement) et ne connaît que la section du conducteur, pas le diamètre extérieur (report).
-- La disposition automatique range des rails horizontaux sur la plaque de fond ; elle ne fait aucun calcul thermique et n'optimise pas l'accessibilité.
+- Reports : déplacer un élément d'une plaque à une autre ; rattachement manuel d'un fil à une goulotte ; taux de remplissage sur le folio imprimé et exporté en PDF (affiché à l'écran et dans `layout.check`) ; plaques de dimensions différentes dans une même armoire.
+- La disposition automatique ne fait aucun calcul thermique et n'optimise pas l'accessibilité.

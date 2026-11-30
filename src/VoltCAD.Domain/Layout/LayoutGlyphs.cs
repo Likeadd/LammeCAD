@@ -4,7 +4,7 @@ using VoltCAD.Domain.Entities;
 namespace VoltCAD.Domain.Layout;
 
 /// <summary>Famille d'un appareil pour le graphisme générique d'implantation (primitives simples dessinées dans l'emprise, aucun graphisme de constructeur).</summary>
-public enum LayoutFamily { Generic, Breaker, Contactor, Relay, TerminalBlock, PowerSupply, Plc }
+public enum LayoutFamily { Generic, Breaker, Contactor, Relay, TerminalBlock, PowerSupply, Plc, Pushbutton, Pilot, Hmi }
 
 /// <summary>
 /// Détermination de la famille graphique d'un élément placé. Ordre : nature de l'élément (bornier, automate), puis clé de vue de l'article
@@ -35,6 +35,7 @@ public static class LayoutGlyphs
     {
         ("BREAKER", LayoutFamily.Breaker), ("CONTACTOR", LayoutFamily.Contactor), ("RELAY", LayoutFamily.Relay),
         ("TERMINAL", LayoutFamily.TerminalBlock), ("POWERSUPPLY", LayoutFamily.PowerSupply), ("PLC", LayoutFamily.Plc),
+        ("PUSHBUTTON", LayoutFamily.Pushbutton), ("PILOT", LayoutFamily.Pilot), ("HMI", LayoutFamily.Hmi),
     };
 
     private static readonly (string Prefix, LayoutFamily Family)[] Words =
@@ -45,7 +46,13 @@ public static class LayoutGlyphs
         ("BORNE", LayoutFamily.TerminalBlock), ("BORNIER", LayoutFamily.TerminalBlock), ("TERMINAL", LayoutFamily.TerminalBlock),
         ("ALIMENTATION", LayoutFamily.PowerSupply), ("POWER", LayoutFamily.PowerSupply),
         ("AUTOMATE", LayoutFamily.Plc), ("PLC", LayoutFamily.Plc), ("API", LayoutFamily.Plc),
+        ("BOUTON", LayoutFamily.Pushbutton), ("POUSSOIR", LayoutFamily.Pushbutton), ("PUSHBUTTON", LayoutFamily.Pushbutton),
+        ("VOYANT", LayoutFamily.Pilot), ("PILOT", LayoutFamily.Pilot),
+        ("IHM", LayoutFamily.Hmi), ("HMI", LayoutFamily.Hmi), ("AFFICHEUR", LayoutFamily.Hmi),
     };
+
+    /// <summary>Famille posée en face avant (porte) par la disposition automatique : boutons, voyants, IHM.</summary>
+    public static bool IsFrontPanel(LayoutFamily f) => f is LayoutFamily.Pushbutton or LayoutFamily.Pilot or LayoutFamily.Hmi;
 
     private static LayoutFamily FromText(string? text, bool exact)
     {

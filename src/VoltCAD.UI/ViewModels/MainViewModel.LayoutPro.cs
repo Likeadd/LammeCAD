@@ -1,4 +1,5 @@
 using VoltCAD.Application.Localization;
+using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Layout;
@@ -8,7 +9,11 @@ namespace VoltCAD.UI.ViewModels;
 /// <summary>Paramètre de <c>layout.auto.arrange</c> : réglages explicites (tests, scripts) ; l'armoire par défaut est celle du panneau. Pas de saisie ni de confirmation.</summary>
 public sealed record ArrangeLayoutArgs(ArrangeOptions Options, EntityId? Enclosure = null);
 /// <summary>Paramètre de <c>layout.zone.create</c>.</summary>
-public sealed record NewZoneArgs(EntityId Enclosure, LayoutFace Face, Point2 Position, double Width, double Height, string Label);
+public sealed record NewZoneArgs(EntityId Enclosure, LayoutFace Face, Point2 Position, double Width, double Height, string Label, int Sheet = 1);
+/// <summary>Paramètre de <c>layout.zone.assign</c> : zone et objets affectés (liste vide : affectation retirée) ; sans paramètre, bascule des objets sélectionnés.</summary>
+public sealed record ZoneAssignArgs(EntityId Zone, IReadOnlyList<EntityId> Devices);
+/// <summary>Paramètre de <c>layout.ductfill.settings</c> : seuil (%) et section supposée (mm²).</summary>
+public sealed record DuctFillSettingsArgs(DuctFillSettings Settings);
 
 /// <summary>
 /// Brouillon de disposition automatique (formulaire, mm). Aucune dimension n'est inventée : le formulaire est pré-rempli avec la dernière
@@ -17,15 +22,19 @@ public sealed record NewZoneArgs(EntityId Enclosure, LayoutFace Face, Point2 Pos
 /// </summary>
 public sealed class ArrangeDraft
 {
-    public string Gap = "0", RailHeight = "", RailDepth = "", RailArticle = "", DuctHeight = "", DuctDepth = "", DuctArticle = "", Order = "", Zone = "";
+    public string Gap = "0", RailHeight = "", RailDepth = "", RailArticle = "", DuctHeight = "", DuctDepth = "", DuctArticle = "", Order = "", Zone = "", Target = "", Sheet = "1", Direction = "", ZoneOnly = "";
 
     public static string[] OrderChoices => new[] { Text.Get("lp.order.tag"), Text.Get("lp.order.function") };
+    public static string[] TargetChoices => new[] { Text.Get("lp24.target.plate"), Text.Get("lp24.target.front") };
+    public static string[] DirectionChoices => new[] { Text.Get("lp24.dir.horizontal"), Text.Get("lp24.dir.vertical") };
+    public static string[] YesNoChoices => new[] { Text.Get("lp24.no"), Text.Get("lp24.yes") };
 
     public static ArrangeDraft From(ArrangeOptions? last, Enclosure enc, IEnumerable<LayoutItem> plateItems)
     {
-        var d = new ArrangeDraft { Gap = FormParse.Num(Math.Max(enc.Rules.MinGap, 0)), Order = OrderChoices[0] };
+        var d = new ArrangeDraft { Gap = FormParse.Num(Math.Max(enc.Rules.MinGap, 0)), Order = OrderChoices[0], Target = TargetChoices[0], Direction = DirectionChoices[0], ZoneOnly = YesNoChoices[0] };
         if (last != null)
         {
+            d.Target = TargetChoices[last.FrontPanel ? 1 : 0]; d.Sheet = last.Sheet.ToString(System.Globalization.CultureInfo.InvariantCulture); d.Direction = DirectionChoices[last.Direction == ArrangeDirection.Vertical ? 1 : 0];
             d.Gap = FormParse.Num(last.Gap); d.RailHeight = FormParse.Num(last.RailHeight); d.RailDepth = FormParse.Num(last.RailDepth);
             d.RailArticle = last.RailArticle ?? ""; d.DuctHeight = last.DuctHeight > 0 ? FormParse.Num(last.DuctHeight) : ""; d.DuctDepth = last.DuctHeight > 0 ? FormParse.Num(last.DuctDepth) : "";
             d.DuctArticle = last.DuctArticle ?? ""; d.Order = OrderChoices[last.Order == ArrangeOrder.Function ? 1 : 0];
@@ -54,16 +63,27 @@ public sealed class ArrangeDraft
         new FormField(Text.Get("lp.f.ductart"), () => DuctArticle, v => DuctArticle = v),
         new FormField(Text.Get("lp.f.order"), () => Order, v => Order = v, OrderChoices),
         new FormField(Text.Get("lp.f.zone"), () => Zone, v => Zone = v),
+        new FormField(Text.Get("lp24.f.target"), () => Target, v => Target = v, TargetChoices),
+        new FormField(Text.Get("lp24.f.sheet"), () => Sheet, v => Sheet = v),
+        new FormField(Text.Get("lp24.f.direction"), () => Direction, v => Direction = v, DirectionChoices),
+        new FormField(Text.Get("lp24.f.zoneonly"), () => ZoneOnly, v => ZoneOnly = v, YesNoChoices),
     };
 
     /// <summary>Réglages validés ; saisie invalide → <see cref="ArgumentException"/> en français. La zone nommée est résolue par l'appelant (<see cref="Zone"/>).</summary>
     public ArrangeOptions Apply(string railLabel, string ductLabel)
     {
-        bool ducts = !string.IsNullOrWhiteSpace(DuctHeight);
+        bool front = string.Equals(Target.Trim(), TargetChoices[1], StringComparison.OrdinalIgnoreCase);
+        bool ducts = !front && !string.IsNullOrWhiteSpace(DuctHeight);
+        var sheet = FormParse.Number(Text.Get("lp24.f.sheet"), Sheet);
+        if (sheet != Math.Floor(sheet) || sheet < 1 || sheet > Enclosure.MaxSheets) throw new ArgumentException(Text.Format("lp24.count.invalid", Text.Get("lp24.f.sheet"), Enclosure.MaxSheets));
         var o = new ArrangeOptions
         {
             Gap = FormParse.Number(Text.Get("lp.f.gap"), Gap),
-            RailHeight = FormParse.Number(Text.Get("lp.f.railh"), RailHeight), RailDepth = FormParse.Number(Text.Get("lp.f.raild"), RailDepth),
+            FrontPanel = front, Sheet = (int)sheet,
+            Direction = string.Equals(Direction.Trim(), DirectionChoices[1], StringComparison.OrdinalIgnoreCase) ? ArrangeDirection.Vertical : ArrangeDirection.Horizontal,
+            ZoneMembersOnly = string.Equals(ZoneOnly.Trim(), YesNoChoices[1], StringComparison.OrdinalIgnoreCase),
+            RailHeight = front && string.IsNullOrWhiteSpace(RailHeight) ? 0 : FormParse.Number(Text.Get("lp.f.railh"), RailHeight),
+            RailDepth = front && string.IsNullOrWhiteSpace(RailDepth) ? 0 : FormParse.Number(Text.Get("lp.f.raild"), RailDepth),
             RailArticle = string.IsNullOrWhiteSpace(RailArticle) ? null : RailArticle.Trim(), RailLabel = railLabel,
             DuctHeight = ducts ? FormParse.Number(Text.Get("lp.f.ducth"), DuctHeight) : 0, DuctDepth = ducts ? FormParse.Number(Text.Get("lp.f.ductd"), DuctDepth) : 0,
             DuctArticle = string.IsNullOrWhiteSpace(DuctArticle) ? null : DuctArticle.Trim(), DuctLabel = ductLabel,
@@ -106,6 +126,8 @@ public sealed partial class MainViewModel
         Reg("layout.auto.arrange", "Disposition automatique de la plaque…", L, "F-22", null, p => ArrangeLayout(p, null, false), p => p is ArrangeLayoutArgs || EnclosureFor(p) != null);
         Reg("layout.component.autoplace", "Placer l'appareil sélectionné sur la plaque (un clic)", L, "F-12", null, AutoPlaceComponent, p => EnclosureFor(null) != null || p is EntityId or LayoutPlaceable);
         Reg("layout.zone.create", "Créer une zone…", L, "F-12", null, CreateZone, p => p is NewZoneArgs || ViewTarget() != null);
+        Reg("layout.zone.assign", "Affecter les appareils sélectionnés à la zone", L, "F-22", null, AssignZone, p => p is ZoneAssignArgs || ZoneSelection() != null);
+        Reg("layout.ductfill.settings", "Réglages du remplissage des goulottes…", L, "F-22", null, SetDuctFill, _ => Doc.Info != null);
         Reg("layout.orphans.remove", "Supprimer les éléments orphelins…", L, "F-12", null, RemoveOrphans, _ => LayoutSvc.Orphans.Count > 0);
     }
 
@@ -169,7 +191,8 @@ public sealed partial class MainViewModel
             if (!Form(Text.Get("lp.arrange.title"), draft.Fields, () => draft.Apply(Text.Get("lp.label.rail"), Text.Get("lp.label.duct")), out options!)) return;
             if (draft.Zone.Trim().Length > 0)
             {
-                var zones = Doc.All<LayoutItem>().Where(i => i.EnclosureId == id && i.Kind == LayoutItemKind.Zone && i.Face == LayoutFace.MountingPlate
+                var zoneFace = options.FrontPanel ? LayoutFace.Front : LayoutFace.MountingPlate;
+                var zones = Doc.All<LayoutItem>().Where(i => i.EnclosureId == id && i.Kind == LayoutItemKind.Zone && i.Face == zoneFace && i.Sheet == options.Sheet
                     && string.Equals(i.Label.Trim(), draft.Zone.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
                 if (zones.Count != 1) throw new InvalidOperationException(Text.Format("lp.zone.unknown", draft.Zone.Trim()));
                 options = options with { Zone = zones[0].Id };
@@ -184,18 +207,80 @@ public sealed partial class MainViewModel
         }
         if (!explicitArgs && !oneClick && !Ui.AskYesNo(ArrangeSummary(plan, 8) + Environment.NewLine + Text.Get("lp.arrange.confirm"))) return;
         LayoutCmds.AutoArrange(id, options);
-        _lastArrange = options with { Only = null, Zone = null };
+        _lastArrange = options with { Only = null, Zone = null, ZoneMembersOnly = false };
         foreach (var line in ArrangeSummary(plan, 300).Split(Environment.NewLine)) Log(line);
         Log(Text.Get("x.disclaimer.layout"));
     });
 
     private void CreateZone(object? p) => Guard(() =>
     {
-        if (p is NewZoneArgs a) { LayoutCmds.AddZone(a.Enclosure, a.Face, a.Position, a.Width, a.Height, a.Label); return; }
-        var (enclosure, face) = ViewTarget() ?? throw new InvalidOperationException(Text.Get("mvm-layout.011"));
+        if (p is NewZoneArgs a) { LayoutCmds.AddZone(a.Enclosure, a.Face, a.Position, a.Width, a.Height, a.Label, a.Sheet); return; }
+        var (enclosure, face, sheet) = ViewTarget() ?? throw new InvalidOperationException(Text.Get("mvm-layout.011"));
         var draft = new ZoneDraft();
         if (!Form(Text.Get("lp.zone.title"), draft.Fields, draft.Apply, out var z)) return;
-        LayoutCmds.AddZone(enclosure, face, z.Position, z.Width, z.Height, z.Label);
+        LayoutCmds.AddZone(enclosure, face, z.Position, z.Width, z.Height, z.Label, sheet);
+    });
+
+    /// <summary>Zone sélectionnée sur le folio actif et objets sélectionnés (éléments placés et objet du panneau « À placer »).</summary>
+    private (LayoutItem Zone, List<EntityId> Devices)? ZoneSelection()
+    {
+        if (ActiveFolio == null) return null;
+        var selected = ActiveFolio.Selection.Ids.Select(i => Doc.Get(i)).OfType<LayoutItem>().ToList();
+        if (selected.FirstOrDefault(i => i.Kind == LayoutItemKind.Zone) is not { } zone) return null;
+        var devices = new List<EntityId>();
+        var ctx = LayoutSvc.Context;
+        foreach (var it in selected.Where(i => !i.IsOwn))
+            if (ctx.Target(it) is { Valid: true, DeviceId: { } d }) devices.Add(d);
+        if (LayoutPanel.SelectedPlaceable?.Item is { } pl) devices.Add(pl.DeviceId);
+        return devices.Count == 0 ? null : (zone, devices.Distinct().ToList());
+    }
+
+    /// <summary>Affecte les objets choisis à la zone ; s'ils y sont déjà tous, l'affectation est retirée (bascule). Une étape d'annulation.</summary>
+    private void AssignZone(object? p) => Guard(() =>
+    {
+        if (p is ZoneAssignArgs a) { LayoutCmds.AssignZone(a.Zone, a.Devices); return; }
+        var (zone, devices) = ZoneSelection() ?? throw new InvalidOperationException(Text.Get("lp24.zone.nosel"));
+        var current = LayoutZones.Assigned(zone);
+        bool remove = devices.All(current.Contains);
+        var next = remove ? current.Where(c => !devices.Contains(c)) : current.Concat(devices);
+        LayoutCmds.AssignZone(zone.Id, next);
+        Log(Text.Format(remove ? "lp24.zone.removed" : "lp24.zone.assigned", devices.Count, zone.Label.Trim()));
+    });
+
+    private sealed class DuctFillDraft
+    {
+        public string Max = "", Section = "";
+
+        public IReadOnlyList<FormField> Fields => new[]
+        {
+            new FormField(Text.Get("lp24.f.fillmax"), () => Max, v => Max = v),
+            new FormField(Text.Get("lp24.f.fillsection"), () => Section, v => Section = v),
+        };
+
+        public DuctFillSettings Apply()
+        {
+            var max = FormParse.Number(Text.Get("lp24.f.fillmax"), Max);
+            var section = FormParse.Number(Text.Get("lp24.f.fillsection"), Section);
+            if (!(max > 0 && max <= 100)) throw new ArgumentException(Text.Get("lp24.fill.invalid.max"));
+            if (!(section > 0 && section <= 1000)) throw new ArgumentException(Text.Get("lp24.fill.invalid.section"));
+            return new DuctFillSettings(max, section);
+        }
+    }
+
+    /// <summary>Réglages du remplissage des goulottes (seuil et section supposée), enregistrés dans les réglages du projet.</summary>
+    private void SetDuctFill(object? p) => Guard(() =>
+    {
+        DuctFillSettings settings;
+        if (p is DuctFillSettingsArgs a) settings = a.Settings;
+        else
+        {
+            DuctFillSettings current;
+            try { current = DuctFillSettings.FromSettings(Doc.Info?.Settings ?? ValueMap.Empty); } catch (FormatException) { current = new DuctFillSettings(); }
+            var draft = new DuctFillDraft { Max = FormParse.Num(current.MaxPercent), Section = FormParse.Num(current.DefaultSection) };
+            if (!Form(Text.Get("lp24.fill.title"), draft.Fields, draft.Apply, out settings!)) return;
+        }
+        LayoutCmds.SetDuctFillSettings(settings);
+        Log(Text.Format("lp24.fill.set", FormParse.Num(settings.MaxPercent), FormParse.Num(settings.DefaultSection), Text.Get("lp24.fill.disclaimer")));
     });
 
     private void RemoveOrphans(object? p) => Guard(() =>

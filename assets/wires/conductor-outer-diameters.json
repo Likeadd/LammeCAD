@@ -1,0 +1,24 @@
+{
+  "format": "voltcad-conductor-diameters/1",
+  "conductor": "Fil de câblage souple (classe 5), isolation PVC, un conducteur, type H07V-K (450/750 V)",
+  "unit": "mm",
+  "source": "Valeurs indicatives usuelles de fiches techniques de fils de câblage H07V-K, arrondies au dixième et non reprises d'un texte de norme : les diamètres extérieurs maximaux de la série NF EN 50525-2-31 (ex. IEC 60227-3) ne sont pas recopiés ici. Aucune valeur n'est présentée comme conforme.",
+  "validation": "À VALIDER par un électricien/BE avant usage réel",
+  "entries": [
+    { "section": 0.5, "outerDiameter": 2.1 },
+    { "section": 0.75, "outerDiameter": 2.4 },
+    { "section": 1, "outerDiameter": 2.6 },
+    { "section": 1.5, "outerDiameter": 3.0 },
+    { "section": 2.5, "outerDiameter": 3.7 },
+    { "section": 4, "outerDiameter": 4.3 },
+    { "section": 6, "outerDiameter": 4.9 },
+    { "section": 10, "outerDiameter": 6.4 },
+    { "section": 16, "outerDiameter": 7.8 },
+    { "section": 25, "outerDiameter": 9.8 },
+    { "section": 35, "outerDiameter": 11.0 },
+    { "section": 50, "outerDiameter": 13.0 },
+    { "section": 70, "outerDiameter": 15.0 },
+    { "section": 95, "outerDiameter": 17.5 },
+    { "section": 120, "outerDiameter": 19.5 }
+  ]
+}

@@ -17,6 +17,8 @@ public enum LayoutItemKind { Device, TerminalStrip, Plc, Rail, Duct, Accessory, 
 internal static class LayoutLimits
 {
     public const double MaxRule = 1_000, MaxSize = 100_000, MaxCoordinate = 1_000_000, MinLength = 1e-6;
+    /// <summary>Nombre maximal de plaques de montage (ou de portes) par armoire ; un indice vaut 1 à cette borne.</summary>
+    public const int MaxSheets = 16;
     public static readonly int[] Scales = { 1, 2, 5, 10, 20, 25, 50 };
 
     public static string? Finite(double v, double min, double max, string what, bool minExclusive = false) =>
@@ -54,10 +56,34 @@ public sealed record Enclosure : Entity
     public required double PlateWidth { get; init; }
     public required double PlateHeight { get; init; }
     public double UsableDepth { get; init; }
+    /// <summary>Nombre de plaques de montage (indices 1 à n, toutes de <see cref="PlateWidth"/> × <see cref="PlateHeight"/>). Fichiers anciens : 1.</summary>
+    [JsonIgnore]
+    public int Plates { get => ExtraPlates + 1; init => ExtraPlates = value - 1; }
+    /// <summary>Forme persistée de <see cref="Plates"/> (plaques en plus de la première) : omise quand elle vaut 0, un fichier d'armoire à une plaque est donc octet pour octet celui d'avant.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int ExtraPlates { get; init; }
+    /// <summary>Nombre de portes (indices 1 à n, toutes de <see cref="Width"/> × <see cref="Height"/>). Fichiers anciens : 1.</summary>
+    [JsonIgnore]
+    public int Doors { get => ExtraDoors + 1; init => ExtraDoors = value - 1; }
+    /// <summary>Forme persistée de <see cref="Doors"/> (portes en plus de la première), omise quand elle vaut 0.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int ExtraDoors { get; init; }
     public string? ArticleRef { get; init; }
     public EntityId? BoardId { get; init; }
     public LayoutRules Rules { get; init; } = new();
     public ValueMap Attributes { get; init; } = ValueMap.Empty;
+
+    /// <summary>Nombre maximal de plaques, et de portes, par armoire.</summary>
+    public const int MaxSheets = LayoutLimits.MaxSheets;
+
+    /// <summary>Nombre de plaques (face de fond) ou de portes (face avant).</summary>
+    public int SheetCount(LayoutFace face) => face == LayoutFace.Front ? Doors : Plates;
+
+    /// <summary>Largeur de la face en mm : porte = largeur extérieure, plaque = largeur de plaque.</summary>
+    public double FaceWidth(LayoutFace face) => face == LayoutFace.Front ? Width : PlateWidth;
+
+    /// <summary>Hauteur de la face en mm.</summary>
+    public double FaceHeight(LayoutFace face) => face == LayoutFace.Front ? Height : PlateHeight;
 
     /// <summary>Message d'erreur, ou nul si l'armoire est valide (hors références).</summary>
     public string? Error() =>
@@ -68,6 +94,8 @@ public sealed record Enclosure : Entity
         ?? (double.IsFinite(PlateWidth) && PlateWidth > 0 && PlateWidth <= Width ? null : $"largeur de plaque hors ]0, largeur] : {PlateWidth}")
         ?? (double.IsFinite(PlateHeight) && PlateHeight > 0 && PlateHeight <= Height ? null : $"hauteur de plaque hors ]0, hauteur] : {PlateHeight}")
         ?? (double.IsFinite(UsableDepth) && UsableDepth >= 0 && UsableDepth <= Depth ? null : $"profondeur utile hors [0, profondeur] : {UsableDepth}")
+        ?? (Plates >= 1 && Plates <= LayoutLimits.MaxSheets ? null : $"nombre de plaques hors [1, {LayoutLimits.MaxSheets}] : {Plates}")
+        ?? (Doors >= 1 && Doors <= LayoutLimits.MaxSheets ? null : $"nombre de portes hors [1, {LayoutLimits.MaxSheets}] : {Doors}")
         ?? (Rules == null ? "règles nulles" : Rules.Error());
 }
 
@@ -80,6 +108,12 @@ public sealed record LayoutItem : Entity
 {
     public required EntityId EnclosureId { get; init; }
     public LayoutFace Face { get; init; }
+    /// <summary>Indice (1 à n) de la plaque ou de la porte portant l'élément (<see cref="Face"/>). Fichiers anciens : 1.</summary>
+    [JsonIgnore]
+    public int Sheet { get => SheetOffset + 1; init => SheetOffset = value - 1; }
+    /// <summary>Forme persistée de <see cref="Sheet"/> (indice moins un), omise quand elle vaut 0 : un fichier sans autre plaque ni porte que la première est octet pour octet celui d'avant.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int SheetOffset { get; init; }
     public LayoutItemKind Kind { get; init; }
     public EntityId? Target { get; init; }
     public Point2 Position { get; init; }
@@ -98,6 +132,7 @@ public sealed record LayoutItem : Entity
     public string? Error()
     {
         if (!Enum.IsDefined(Face)) return $"face invalide : {(int)Face}";
+        if (Sheet < 1 || Sheet > LayoutLimits.MaxSheets) return $"indice de plaque ou de porte hors [1, {LayoutLimits.MaxSheets}] : {Sheet}";
         if (!Enum.IsDefined(Kind)) return $"type d'élément invalide : {(int)Kind}";
         if (!Enum.IsDefined(Rotation)) return $"rotation invalide : {(int)Rotation}";
         if (LayoutLimits.Point(Position, LayoutLimits.MaxCoordinate, "position") is { } p) return p;
@@ -132,11 +167,18 @@ public sealed record LayoutView : FolioEntity
 {
     public required EntityId EnclosureId { get; init; }
     public LayoutFace Face { get; init; }
+    /// <summary>Indice (1 à n) de la plaque ou de la porte présentée. Fichiers anciens : 1.</summary>
+    [JsonIgnore]
+    public int Sheet { get => SheetOffset + 1; init => SheetOffset = value - 1; }
+    /// <summary>Forme persistée de <see cref="Sheet"/> (indice moins un), omise quand elle vaut 0 : un fichier sans autre plaque ni porte que la première est octet pour octet celui d'avant.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int SheetOffset { get; init; }
     public Point2 Origin { get; init; }
     public int ScaleDenominator { get; init; } = 10;
 
     public string? Error() =>
         (Enum.IsDefined(Face) ? null : $"face invalide : {(int)Face}")
+        ?? (Sheet >= 1 && Sheet <= LayoutLimits.MaxSheets ? null : $"indice de plaque ou de porte hors [1, {LayoutLimits.MaxSheets}] : {Sheet}")
         ?? LayoutLimits.Point(Origin, LayoutLimits.MaxCoordinate, "origine")
         ?? (Array.IndexOf(LayoutLimits.Scales, ScaleDenominator) >= 0 ? null : $"échelle 1:{ScaleDenominator} non admise");
 }
@@ -146,6 +188,12 @@ public sealed record LayoutDimension : Entity
 {
     public required EntityId EnclosureId { get; init; }
     public LayoutFace Face { get; init; }
+    /// <summary>Indice (1 à n) de la plaque ou de la porte cotée. Fichiers anciens : 1.</summary>
+    [JsonIgnore]
+    public int Sheet { get => SheetOffset + 1; init => SheetOffset = value - 1; }
+    /// <summary>Forme persistée de <see cref="Sheet"/> (indice moins un), omise quand elle vaut 0 : un fichier sans autre plaque ni porte que la première est octet pour octet celui d'avant.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int SheetOffset { get; init; }
     public Point2 Start { get; init; }
     public Point2 End { get; init; }
     /// <summary>Décalage signé (mm de face), perpendiculaire à Start→End.</summary>
@@ -154,6 +202,7 @@ public sealed record LayoutDimension : Entity
     public string? Error()
     {
         if (!Enum.IsDefined(Face)) return $"face invalide : {(int)Face}";
+        if (Sheet < 1 || Sheet > LayoutLimits.MaxSheets) return $"indice de plaque ou de porte hors [1, {LayoutLimits.MaxSheets}] : {Sheet}";
         if (LayoutLimits.Point(Start, LayoutLimits.MaxCoordinate, "point de départ de la cote") is { } ps) return ps;
         if (LayoutLimits.Point(End, LayoutLimits.MaxCoordinate, "point d'arrivée de la cote") is { } pe) return pe;
         if (!(Start.DistanceTo(End) > LayoutLimits.MinLength)) return "une cote a deux points distincts";

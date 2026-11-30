@@ -800,7 +800,7 @@ public sealed class SceneRenderer
         foreach (var v in views)
         {
             if (!_layoutScenes.TryGetValue(v.Id, out var cached) || !ReferenceEquals(cached.Ctx, ctx) || !ReferenceEquals(cached.Report, report) || cached.View != v)
-                _layoutScenes[v.Id] = cached = (ctx, report, v, LayoutProjector.Project(v, ctx, report));
+                _layoutScenes[v.Id] = cached = (ctx, report, v, LayoutProjector.Project(v, ctx, report, svc.DuctFill));
             var face = cached.Scene.Hits.Where(h => h.Source == v.Id).Select(h => h.PaperBounds).DefaultIfEmpty(Rect2.Empty).First();
             if (!face.IsEmpty && !face.Inflate(20).Intersects(visible)) continue;      // hors du champ (cotes hors-tout à moins de 20 mm de la face)
             foreach (var p in cached.Scene.Primitives)

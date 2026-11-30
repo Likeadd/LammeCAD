@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><RootNamespace>VoltCAD.Domain</RootNamespace></PropertyGroup>
   <ItemGroup><InternalsVisibleTo Include="VoltCAD.Domain.Tests" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="..\..\assets\wires\conductor-outer-diameters.json" LogicalName="VoltCAD.Domain.conductor-outer-diameters.json" /></ItemGroup>
 </Project>
