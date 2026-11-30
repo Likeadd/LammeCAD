@@ -160,6 +160,45 @@ public class TitleBlockLogoRevisionTests
         DrawingRevisions.Fingerprint(f, new Entity[] { t1 with { FolioId = EntityId.New() } }).Should().NotBe(a, "une entité d'un autre folio est ignorée");
     }
 
+    /// <summary>JPEG : SOI, <paramref name="app1"/> segments APP1 de <paramref name="payload"/> octets, puis le SOF0 de <see cref="ImageKit.JpegHeader"/>.</summary>
+    private static byte[] JpegWithSegments(int app1, int payload, int width = 64, int height = 48)
+    {
+        var ms = new MemoryStream();
+        ms.Write(new byte[] { 0xFF, 0xD8 });
+        for (int i = 0; i < app1; i++)
+        {
+            int len = payload + 2;
+            ms.Write(new byte[] { 0xFF, 0xE1, (byte)(len >> 8), (byte)len });
+            ms.Write(new byte[payload]);
+        }
+        ms.Write(ImageKit.JpegHeader(width, height).AsSpan(2));
+        return ms.ToArray();
+    }
+
+    [Theory]
+    [InlineData(70, 16)]
+    [InlineData(1000, 4)]
+    [InlineData(30, 60_000)]
+    public void Jpeg_with_many_segments_before_the_SOF_is_accepted(int segments, int payload)
+    {
+        var data = JpegWithSegments(segments, payload);
+        ImageFormats.Inspect(data).Value.Should().Be(new ImageFormats.Info(ImageFormats.Jpeg, 64, 48));
+        ImageFormats.Create(data, "logo.jpg").IsOk.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Jpeg_refusals_give_the_exact_reason()
+    {
+        ImageFormats.Inspect(new byte[] { 0xFF, 0xD8, 0xFF, 0xD9, 0, 0 }).Error.Should().Be("JPEG illisible : aucun en-tête de dimensions (SOF) avant les données d'image");
+        ImageFormats.Inspect(new byte[] { 0xFF, 0xD8, 0xFF, 0xDA, 0, 2 }).Error.Should().Contain("aucun en-tête de dimensions (SOF)");
+        var noSof = JpegWithSegments(3, 10)[..^19];   // SOF retiré : les données s'arrêtent après les segments APP1
+        ImageFormats.Inspect(noSof).Error.Should().Be("JPEG illisible : fin des données avant l'en-tête de dimensions (SOF)");
+        var cut = JpegWithSegments(2, 100)[..60];
+        ImageFormats.Inspect(cut).Error.Should().Be("JPEG illisible : segment tronqué");
+        // au-delà de 2 Mo : refus par la taille avant tout parcours
+        ImageFormats.Inspect(JpegWithSegments(40, 60_000)).Error.Should().Contain("trop volumineuse");
+    }
+
     [Fact]
     public void Revision_rows_are_validated()
     {

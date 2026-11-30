@@ -22,7 +22,14 @@ public sealed record PdfExportOptions(bool Bookmarks = true, bool Links = true, 
 public sealed record PdfFolioRef(EntityId Id, int Number, string Label, int Columns, string Section = "");
 
 /// <summary>Navigation PDF : options, folios du projet (cibles possibles) et format d'affichage des renvois (réglage du projet).</summary>
-public sealed record PdfNavigation(PdfExportOptions Options, IReadOnlyList<PdfFolioRef> Folios, CrossRefFormat Format);
+public sealed record PdfNavigation(PdfExportOptions Options, IReadOnlyList<PdfFolioRef> Folios, CrossRefFormat Format)
+{
+    /// <summary>
+    /// Avertissement non bloquant de l'écrivain (ex. structure du PDF non reconnue : PDF écrit sans signets ni liens). L'export ne doit jamais
+    /// échouer pour la seule navigation ; l'appelant reprend le message dans son rapport.
+    /// </summary>
+    public Action<string>? Warn { get; init; }
+}
 
 /// <summary>Renvoi trouvé dans un texte : position (indices dans la chaîne), folio et colonne cités.</summary>
 public readonly record struct XrefToken(int Start, int Length, int FolioNumber, int Column);

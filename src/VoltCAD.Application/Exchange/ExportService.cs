@@ -74,9 +74,10 @@ public sealed class ExportService
             var refs = VoltCAD.Domain.Dossier.FolioSections.Sorted(exported)
                 .Select(f => new PdfFolioRef(f.Id, f.Number, $"{numbering.Label(f)} – {(f.Title.Trim().Length > 0 ? f.Title.Trim() : f.Name)}", f.Columns,
                     VoltCAD.Application.Reports.EndFolioService.SectionName(VoltCAD.Domain.Dossier.FolioSections.Of(f)))).ToList();
-            var nav = new PdfNavigation(options, refs, CrossRefFormats.Of(_doc.Entities));
+            var navWarnings = new List<string>();
+            var nav = new PdfNavigation(options, refs, CrossRefFormats.Of(_doc.Entities)) { Warn = navWarnings.Add };
             _files.Write(path, s => _pdf.Write(s, plan.Pages, meta, cancel, settings.Monochrome, nav), overwrite);
-            return new ExportReport([path], [], plan.Warnings);
+            return new ExportReport([path], [], plan.Warnings.Concat(navWarnings).ToList());
         }
         _files.Write(path, s => _pdf.Write(s, plan.Pages, meta, cancel, settings.Monochrome), overwrite);
         return new ExportReport([path], [], plan.Warnings);

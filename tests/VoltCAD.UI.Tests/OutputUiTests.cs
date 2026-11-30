@@ -202,6 +202,40 @@ public class OutputUiTests
         });
     }
 
+    [Fact]
+    public void Paginator_decodes_the_logo_once_per_print_not_once_per_page()
+    {
+        Sta(() =>
+        {
+            var src = BitmapSource.Create(4, 2, 96, 96, PixelFormats.Bgra32, null, new byte[4 * 2 * 4], 4 * 4);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(src));
+            using var ms = new MemoryStream();
+            enc.Save(ms);
+            var logo = ImageFormats.Create(ms.ToArray(), "logo.png").Value!;
+            var folios = Enumerable.Range(1, 3).Select(n => new Folio { Id = EntityId.New(), Width = 210, Height = 297, Number = n, Name = "F" + n }).ToList();
+            var job = PrintLayout.Plan(folios, new PrintSettings { Paper = PaperKind.FolioSize }, "P");
+            var item = new VoltCAD.Domain.Drawing.DrawImage("logo", DrawPlacement.InkColor, 0, VoltCAD.Domain.Entities.DashStyle.Solid, new Rect2(10, 10, 40, 20), logo);
+            var pages = job.Pages.Select(p => (new FolioDrawing(p.FolioId, 210, 297, ValueList.Of<DrawItem>(item)), p)).ToList();
+
+            var pag = new FolioPaginator(pages, monochrome: false);
+            for (int i = 0; i < pag.PageCount; i++) pag.GetPage(i);
+            pag.GetPage(0);
+            pag.Images.Decoded.Should().Be(1, "trois pages et une page redemandée : un seul décodage");
+            pag.Images.Get(logo).Should().NotBeNull().And.BeSameAs(pag.Images.Get(logo));
+
+            // même identifiant, octets remplacés : redécodé ; octets illisibles : nul mémorisé, aucune exception
+            var cache = new WpfImageCache();
+            cache.Get(logo with { Data = (byte[])logo.Data.Clone() });
+            cache.Get(logo);
+            cache.Decoded.Should().Be(2);
+            var broken = logo with { Id = EntityId.New(), Data = new byte[] { 1, 2, 3 } };
+            cache.Get(broken).Should().BeNull();
+            cache.Get(broken).Should().BeNull();
+            cache.Decoded.Should().Be(3);
+        });
+    }
+
     private static System.Windows.Documents.DocumentPage DocumentPageMissing() => System.Windows.Documents.DocumentPage.Missing;
 }
 

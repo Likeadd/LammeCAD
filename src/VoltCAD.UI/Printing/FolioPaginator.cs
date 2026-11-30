@@ -15,6 +15,11 @@ public sealed class FolioPaginator : DocumentPaginator
 {
     private readonly IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> _pages;
     private readonly bool _monochrome;
+    /// <summary>Logo et images décodés une fois pour toute l'impression, pas à chaque page.</summary>
+    private readonly WpfImageCache _images = new();
+
+    /// <summary>Cache d'images de cette impression (diagnostic/tests).</summary>
+    public WpfImageCache Images => _images;
 
     public FolioPaginator(IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, bool monochrome)
     {
@@ -35,7 +40,7 @@ public sealed class FolioPaginator : DocumentPaginator
         if (pageNumber < 0 || pageNumber >= _pages.Count) return DocumentPage.Missing;
         var (drawing, page) = _pages[pageNumber];
         var visual = new DrawingVisual();
-        using (var dc = visual.RenderOpen()) WpfDrawingPainter.PaintPage(dc, drawing, page, _monochrome);
+        using (var dc = visual.RenderOpen()) WpfDrawingPainter.PaintPage(dc, drawing, page, _monochrome, _images);
         var size = SizeOf(page);
         return new DocumentPage(visual, size, new Rect(size), new Rect(size));
     }

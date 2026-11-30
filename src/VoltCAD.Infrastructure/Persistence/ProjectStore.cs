@@ -73,6 +73,19 @@ public sealed class MigrationV1ToV2 : IMigration
     public void Apply(SqliteConnection c) => ProjectStore.CreateRevisionsTable(c);
 }
 
+/// <summary>
+/// v2 vers v3 : <b>aucun changement de schéma SQL</b>. La v3 marque le contenu JSON des entités : types ajoutés après la v2 (<c>embeddedSymbol</c>,
+/// <c>imageAsset</c>, <c>projectMacro</c>, <c>networkSettings</c>, <c>titleBlockDefinition</c>, <c>layerDefinition</c>…) et membres ajoutés
+/// (<c>Wire.Class</c>, <c>ProjectInfo.Revisions</c>…). Un lecteur v2 refuse un fichier v3 (« version plus récente ») au lieu de refuser une entité
+/// inconnue ou, pire, d'ignorer un membre inconnu puis de l'effacer au réenregistrement. Un fichier v2 est lu tel quel.
+/// </summary>
+public sealed class MigrationV2ToV3 : IMigration
+{
+    public int From => 2;
+
+    public void Apply(SqliteConnection c) { }
+}
+
 /// <summary>Projet ouvert : document, journal des révisions et avertissements (révisions corrompues…).</summary>
 public sealed record ProjectFile(ProjectDocument Document, RevisionLog Revisions, IReadOnlyList<string> Warnings)
 {
@@ -81,15 +94,22 @@ public sealed record ProjectFile(ProjectDocument Document, RevisionLog Revisions
 }
 
 /// <summary>Fichier projet <c>.vcad</c> (SQLite). Écriture atomique, contrôle d'intégrité, migrations ordonnées.</summary>
+/// <remarks>
+/// Versions (<c>PRAGMA user_version</c>) : 0 (sans meta), 1 (meta, folio_id), 2 (révisions nommées), 3 (contenu JSON postérieur à la v2, schéma SQL
+/// identique). L'écriture produit <b>toujours</b> <see cref="CurrentVersion"/> : une version « minimale selon le contenu » supposerait une liste
+/// exhaustive des types et membres inconnus des anciens lecteurs, et tout oubli ferait perdre des données en silence à un ancien lecteur qui
+/// réenregistre. Lecture : version inférieure = migrations sur une copie temporaire (fichier d'origine intact) ; version supérieure =
+/// <see cref="UnsupportedVersionException"/> (« version plus récente »), rien n'est lu ni écrit.
+/// </remarks>
 public static class ProjectStore
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
     /// <summary>Entités au plus dans un fichier ouvert en lecture seule (CLI).</summary>
     public const int MaxReadOnlyEntities = 2_000_000;
     public const string FormatName = "voltcad-project";
     public const int MaxEntityJsonBytes = 16 * 1024 * 1024;
 
-    public static IReadOnlyList<IMigration> DefaultMigrations { get; } = new IMigration[] { new MigrationV0ToV1(), new MigrationV1ToV2() };
+    public static IReadOnlyList<IMigration> DefaultMigrations { get; } = new IMigration[] { new MigrationV0ToV1(), new MigrationV1ToV2(), new MigrationV2ToV3() };
 
     internal static void CreateSchemaObjects(SqliteConnection c)
     {

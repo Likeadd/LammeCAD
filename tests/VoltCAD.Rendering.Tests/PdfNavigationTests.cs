@@ -185,4 +185,51 @@ public class PdfNavigationTests
         Objects(pdf).Values.Count(v => v.Contains("/Title") && v.Contains("/Parent")).Should().Be(1);
         Links(pdf).Should().BeEmpty();
     }
+
+    [Fact]
+    public void Bookmarks_follow_page_order_with_one_section_node_per_contiguous_run()
+    {
+        // sections (vide, A, A, B, vide, A) : plan 1, A(2, 3), B(4), 5, A(6) — jamais 1, 5, A(2, 3, 6), B(4)
+        var sections = new[] { "", "A", "A", "B", "", "A" };
+        var (pages, folios) = Scene(n => [], 6);
+        var nav = new PdfNavigation(new PdfExportOptions(),
+            folios.Select((f, i) => new PdfFolioRef(f.Id, f.Number, f.Number.ToString(CultureInfo.InvariantCulture), f.Columns, sections[i])).ToList(), CrossRefFormat.SlashDot);
+        static string Flat(PdfBookmark b) => b.Children is { } c ? $"{b.Title}@{b.Page}({string.Join(",", c.Select(Flat))})" : $"{b.Title}@{b.Page}";
+        PdfFolioExport.Bookmarks(pages, nav).Select(Flat).Should().Equal("1@0", "A@1(2@1,3@2)", "B@3(4@3)", "5@4", "A@5(6@5)");
+
+        // ordre des folios fournis différent de l'ordre des pages : le plan suit les pages
+        var reversed = nav with { Folios = nav.Folios.Reverse().ToList() };
+        PdfFolioExport.Bookmarks(pages, reversed).Select(Flat).Should().Equal("1@0", "A@1(2@1,3@2)", "B@3(4@3)", "5@4", "A@5(6@5)");
+    }
+
+    [Fact]
+    public void Unrecognised_pdf_structure_falls_back_to_the_plain_pdf_with_a_warning()
+    {
+        var (pages, _) = Scene(n => [Xref(10, 50, "/2.1")]);
+        var plain = Encoding.Latin1.GetBytes(Write(pages, null));
+        var bookmarks = new List<PdfBookmark> { new("1", 0) };
+        var links = new List<PdfLinkAnnotation> { new(0, 10, 10, 20, 20, 1) };
+
+        // xref en flux / sections multiples : le mot-clé « xref » n'est plus à l'offset annoncé
+        var text = Encoding.Latin1.GetString(plain);
+        int sx = text.LastIndexOf("startxref", StringComparison.Ordinal);
+        int xref = int.Parse(Regex.Match(text[sx..], @"startxref\s+(\d+)").Groups[1].Value, CultureInfo.InvariantCulture);
+        var forged = Encoding.Latin1.GetBytes(text[..xref] + "XREF" + text[(xref + 4)..]);
+        var warnings = new List<string>();
+        PdfFolioExport.WithNavigation(forged, bookmarks, links, warnings.Add).Should().Equal(forged);
+        warnings.Should().ContainSingle().Which.Should().Be("PDF exporté sans navigation : structure PDF inattendue (xref) : signets et liens non ajoutés");
+
+        // offset hors du fichier (erreur d'analyse non prévue) : même repli, jamais d'exception
+        var outOfRange = Encoding.Latin1.GetBytes(text[..sx] + "startxref\n999999999\n%%EOF\n");
+        warnings.Clear();
+        PdfFolioExport.WithNavigation(outOfRange, bookmarks, links, warnings.Add).Should().Equal(outOfRange);
+        warnings.Should().ContainSingle().Which.Should().StartWith("PDF exporté sans navigation : structure PDF inattendue (");
+
+        // sans destinataire d'avertissement : repli silencieux pour l'appelant, mais jamais d'échec
+        PdfFolioExport.WithNavigation(forged, bookmarks, links, null).Should().Equal(forged);
+        // structure reconnue : navigation ajoutée, aucun avertissement
+        warnings.Clear();
+        PdfFolioExport.WithNavigation(plain, bookmarks, links, warnings.Add).Length.Should().BeGreaterThan(plain.Length);
+        warnings.Should().BeEmpty();
+    }
 }

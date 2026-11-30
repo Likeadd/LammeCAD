@@ -61,17 +61,19 @@ public sealed class TitleBlockEditor
         ArgumentNullException.ThrowIfNull(request);
         var info = _doc.Info ?? throw new InvalidOperationException("projet sans informations");
         var index = string.IsNullOrWhiteSpace(request.Index) ? DrawingRevisions.NextIndex(DrawingRevisions.Current(info)) : request.Index.Trim();
-        var entities = _doc.Entities.ToList();
         var folios = _doc.Folios.ToList();
         var previous = info.Revisions.Count > 0 ? info.Revisions[^1].Fingerprints : ValueMap.Empty;
+        var computed = DrawingRevisions.Fingerprints(folios, _doc.Entities);
         var prints = ValueMap.Empty;
-        foreach (var f in folios) prints = prints.With(f.Id.ToString(), DrawingRevisions.Fingerprint(f, entities));
+        foreach (var f in folios) prints = prints.With(f.Id.ToString(), computed[f.Id]);
         var row = new DrawingRevision(index, request.Date ?? "", (request.Author ?? "").Trim(), (request.Description ?? "").Trim(), prints);
         if (DrawingRevisions.Check(row) is { } bad) throw new ArgumentException(bad);
         if (info.Revisions.Any(r => r.Index.Equals(index, StringComparison.OrdinalIgnoreCase))) throw new ArgumentException($"l'indice « {index} » existe déjà");
         if (info.Revisions.Count >= DrawingRevisions.MaxRevisions) throw new ArgumentException($"plus de {DrawingRevisions.MaxRevisions} révisions");
+        // seules les empreintes de la dernière ligne servent : celles des lignes précédentes sont vidées (volume borné, revue P23 m3)
+        var rows = info.Revisions.Select(r => r.Fingerprints.Count == 0 ? r : r with { Fingerprints = ValueMap.Empty }).ToValueList().Add(row);
         using var tx = _doc.Begin("Nouvelle révision " + index);
-        tx.Update(info with { Revisions = info.Revisions.Add(row) });
+        tx.Update(info with { Revisions = rows });
         if (request.PerFolio)
             foreach (var f in folios)
                 if (!previous.TryGetValue(f.Id.ToString(), out var before) || before != prints[f.Id.ToString()])
@@ -84,8 +86,9 @@ public sealed class TitleBlockEditor
     public IReadOnlyList<Folio> ModifiedSinceLastRevision()
     {
         var info = _doc.Info;
-        var entities = _doc.Entities.ToList();
         var previous = info is { Revisions.Count: > 0 } ? info.Revisions[^1].Fingerprints : ValueMap.Empty;
-        return _doc.Folios.Where(f => !previous.TryGetValue(f.Id.ToString(), out var p) || p != DrawingRevisions.Fingerprint(f, entities)).ToList();
+        var folios = _doc.Folios.ToList();
+        var now = DrawingRevisions.Fingerprints(folios, _doc.Entities);
+        return folios.Where(f => !previous.TryGetValue(f.Id.ToString(), out var p) || p != now[f.Id]).ToList();
     }
 }

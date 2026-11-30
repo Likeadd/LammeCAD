@@ -4,5 +4,6 @@
     <ProjectReference Include="..\VoltCAD.Domain\VoltCAD.Domain.csproj" />
     <ProjectReference Include="..\VoltCAD.Application\VoltCAD.Application.csproj" />
     <PackageReference Include="SkiaSharp" />
+    <InternalsVisibleTo Include="VoltCAD.Rendering.Tests" />
   </ItemGroup>
 </Project>
