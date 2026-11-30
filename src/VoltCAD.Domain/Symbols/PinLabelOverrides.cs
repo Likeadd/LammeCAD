@@ -5,7 +5,7 @@ namespace VoltCAD.Domain.Symbols;
 /// <summary>
 /// Libellés de broches propres à une occurrence de symbole (P24) : l'instance porte des attributs <c>pin.label.&lt;id de broche&gt;</c> qui l'emportent sur
 /// le libellé de la définition à l'affichage, au tracé papier et dans les tableaux de contacts. La définition du symbole n'est jamais modifiée.
-/// Usage : contacts successifs d'une bobine (13-14, 23-24, 31-32… selon IEC 60445 / EN 50005).
+/// Usage : contacts successifs d'une bobine (13-14, 23-24, 31-32… : convention usuelle, À VALIDER par le BE).
 /// </summary>
 public static class PinLabelOverrides
 {

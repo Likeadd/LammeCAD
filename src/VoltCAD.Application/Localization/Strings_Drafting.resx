@@ -112,4 +112,5 @@
   <data name="p24.update.skip" xml:space="preserve"><value>Non mise à jour ({0}) : {1}.</value></data>
   <data name="p24.update.confirm" xml:space="preserve"><value>Remplacer {0} occurrence(s) de la macro « {1} » par sa version actuelle ? Repères, numéros de fils et raccordements extérieurs sont conservés quand c'est possible.</value></data>
   <data name="p24.repeat.terminals.unnumbered" xml:space="preserve"><value>{0} borne(s) copiée(s) sans numéro (numéro sans chiffre final) : à numéroter ensuite.</value></data>
+  <data name="p24.update.layoutorphans" xml:space="preserve"><value>{0} élément(s) d'implantation sans cible après la mise à jour (à replacer ou supprimer)</value></data>
 </root>

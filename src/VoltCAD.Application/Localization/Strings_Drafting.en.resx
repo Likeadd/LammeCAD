@@ -112,4 +112,5 @@
   <data name="p24.update.skip" xml:space="preserve"><value>Not updated ({0}): {1}.</value></data>
   <data name="p24.update.confirm" xml:space="preserve"><value>Replace {0} occurrence(s) of macro “{1}” with its current version? Tags, wire numbers and external connections are kept when possible.</value></data>
   <data name="p24.repeat.terminals.unnumbered" xml:space="preserve"><value>{0} terminal(s) copied without number (number has no trailing digit): number them afterwards.</value></data>
+  <data name="p24.update.layoutorphans" xml:space="preserve"><value>{0} layout item(s) without target after the update (re-place or delete)</value></data>
 </root>

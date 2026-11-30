@@ -121,7 +121,8 @@ public sealed class MacroOccurrenceService
                 var id = new EntityId(g);
                 var tag = _doc.Get(id) switch { Component c => c.Tag, SymbolInstance s => s.Tag, TerminalStrip t => t.Tag, Cable c => c.Tag, _ => "" };
                 if (tag.Trim().Length > 0) keepTags[key] = tag.Trim();
-                if (_doc.Get(id) is Component comp) { keepComponents[key] = comp; oldKeyOf[id] = key; }
+                if (_doc.Get(id) is Component comp) keepComponents[key] = comp;
+                if (_doc.Get(id) is Component or TerminalStrip or Terminal or Cable) oldKeyOf[id] = key;   // cibles possibles d'un élément d'implantation
             }
             var keepNumbers = new Dictionary<string, (string, bool)>(StringComparer.Ordinal);
             foreach (var w in wires.Where(w => !string.IsNullOrWhiteSpace(w.Number)))
@@ -154,9 +155,17 @@ public sealed class MacroOccurrenceService
             notes.AddRange(outcome.Result.Warnings);
 
             // ----- contrôles et reports après remplacement
+            int orphaned = 0;
             foreach (var item in layout)
-                if (oldKeyOf.TryGetValue(item.Target!.Value, out var key) && outcome.Keys.TryGetValue(key, out var fresh) && _doc.Get(fresh) is Component)
+            {
+                var old = item.Target!.Value;
+                if (_doc.Get(old) != null) continue;   // cible conservée (bornier partagé…) : rien à recibler
+                if (oldKeyOf.TryGetValue(old, out var key) && outcome.Keys.TryGetValue(key, out var fresh) && _doc.Get(fresh) is { } target
+                    && target.GetType() == (alive.FirstOrDefault(e => e.Id == old)?.GetType() ?? target.GetType()))
                     sub.Update(item with { Target = fresh });
+                else orphaned++;
+            }
+            if (orphaned > 0) notes.Add(Text.Format("p24.update.layoutorphans", orphaned));
             var newContent = outcome.Occurrence.Content.Select(_doc.Get).Where(e => e != null).Select(e => e!).ToList();
             var after = Anchors(newContent.OfType<SymbolInstance>().ToList(), newContent.OfType<Wire>().ToList());
             int lost = touching.Count(p => !after.Contains(p));

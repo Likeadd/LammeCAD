@@ -309,6 +309,24 @@ public class MacroP24Tests
     }
 
     [Fact]
+    public void A_contact_added_after_deleting_a_middle_one_takes_the_free_rank_never_a_duplicate()
+    {
+        var t = new MacroEnv();
+        var coil = AddSymbol(t, t.Folio, "iec.coil.contactor", 20, 20, "K1");
+        var tag = t.Doc.Get<Component>(coil.ComponentId!.Value)!.Tag;
+        var ctx = Ctx(t, out _);
+        Click(new InsertSymbolTool(ctx, "iec.contact.no", tag), 100, 100);
+        Click(new InsertSymbolTool(ctx, "iec.contact.no", tag), 140, 100);
+        Click(new InsertSymbolTool(ctx, "iec.contact.no", tag), 180, 100);
+        var middle = t.Doc.All<SymbolInstance>().Where(s => s.SymbolKey == "iec.contact.no").OrderBy(s => s.Position.X).ElementAt(1);
+        using (var tx = t.Doc.Begin("suppr")) { tx.Remove(middle.Id); tx.Commit(); }
+        Click(new InsertSymbolTool(ctx, "iec.contact.no", tag), 220, 100);
+        var labels = t.Doc.All<SymbolInstance>().Where(s => s.SymbolKey == "iec.contact.no")
+            .Select(s => string.Join("-", PinLabelOverrides.Apply(t.Catalog.Find(s.SymbolKey)!, s).ConnectionPoints.Select(p => p.Label))).ToList();
+        labels.Should().OnlyHaveUniqueItems().And.Contain("23-24", "le rang libéré est repris");
+    }
+
+    [Fact]
     public void Power_contacts_follow_each_other_by_pole_pairs()
     {
         var t = new MacroEnv();
