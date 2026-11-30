@@ -172,6 +172,14 @@ public sealed class FolioGenerationService
         var known = headers.Where((h, i) => i != cMacro && h.Length > 0).Where(h => !cache.Values.Any(r => r.IsOk && r.Value!.Header.Variables.Any(v => Fold(v.Name) == h))).ToList();
         if (known.Count > 0)
             messages.Add(new GenerationMessage(0, Text.Format("gen.info.ignoredcolumns", string.Join(", ", table.Header.Where(h => known.Contains(Fold(h)) && h.Trim().Length > 0)))));
+        // Lignes écartées à la lecture (formule, valeur d'erreur…) : comptées en erreur, jamais perdues en silence.
+        foreach (var m in table.Source.ReadMessages.Where(m => m.Severity == ImportSeverity.Error))
+        {
+            var text = m.Column.Length > 0 ? $"{m.Column} : {m.Text}" : m.Text;
+            if (m.Line > 0) rows.Add(new GenerationRow(m.Line, "", new Dictionary<string, string>(), -1, default, text));
+            else messages.Add(new GenerationMessage(0, text));
+        }
+        rows.Sort((x, y) => x.Line.CompareTo(y.Line));
         return new GenerationPlan(rows, messages);
     }
 

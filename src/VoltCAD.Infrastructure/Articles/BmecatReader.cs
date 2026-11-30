@@ -26,7 +26,9 @@ public sealed record BmecatRead(IReadOnlyList<Article> Articles, IReadOnlyList<M
 /// </summary>
 public static class BmecatReader
 {
-    public const long DefaultMaxBytes = 2L * 1024 * 1024 * 1024;
+    public const long DefaultMaxBytes = 512L * 1024 * 1024;
+    /// <summary>Taille maximale d'un produit (octets lus pendant sa lecture, tampon du lecteur XML compris) : un produit géant n'est jamais chargé en mémoire.</summary>
+    public const long MaxProductBytes = 4L * 1024 * 1024;
     public const int DefaultMaxArticles = 200_000;
     public const string EtimClassKey = "Classe ETIM", EtimSystemKey = "Système de caractéristiques";
     private const int MaxWarnings = 200, MaxFeatures = ArticleValidator.MaxCharacteristics - 6;
@@ -66,7 +68,9 @@ public static class BmecatReader
         var st = new State(o);
         try
         {
-            using var r = XmlReader.Create(new LimitedStream(stream, o.MaxBytes), settings);
+            var limited = new LimitedStream(stream, o.MaxBytes);
+            st.Stream = limited;
+            using var r = XmlReader.Create(limited, settings);
             Run(r, st);
         }
         catch (XmlException e)
@@ -99,7 +103,9 @@ public static class BmecatReader
                 if (st.Products >= st.O.MaxArticles) { st.Truncated = true; st.Warn($"lecture arrêtée : plus de {st.O.MaxArticles} produits"); return; }
                 int line = info.LineNumber;
                 XElement el;
-                using (var sub = r.ReadSubtree()) el = XElement.Load(sub, LoadOptions.None);
+                st.Stream?.OpenWindow(MaxProductBytes);
+                try { using (var sub = r.ReadSubtree()) el = XElement.Load(sub, LoadOptions.None); }
+                finally { st.Stream?.CloseWindow(); }
                 st.Products++;
                 st.Add(el, line);
             }
@@ -118,6 +124,7 @@ public static class BmecatReader
     private sealed class State(BmecatOptions o)
     {
         public readonly BmecatOptions O = o;
+        public LimitedStream? Stream;
         public string Version = "", Supplier = "";
         public bool InProducts, Truncated;
         public int Products;
@@ -315,7 +322,10 @@ public static class BmecatReader
     /// <summary>Flux borné : lève <see cref="InvalidDataException"/> au-delà de la taille permise (fichier qui grossit pendant la lecture, flux sans taille).</summary>
     private sealed class LimitedStream(Stream inner, long max) : Stream
     {
-        private long _read;
+        private long _read, _windowEnd = long.MaxValue;
+        /// <summary>Budget d'un élément : au-delà de <paramref name="bytes"/> octets lus à partir de maintenant, lecture refusée.</summary>
+        public void OpenWindow(long bytes) => _windowEnd = _read + bytes;
+        public void CloseWindow() => _windowEnd = long.MaxValue;
         public override bool CanRead => true;
         public override bool CanSeek => false;
         public override bool CanWrite => false;
@@ -328,6 +338,7 @@ public static class BmecatReader
         {
             _read += n;
             if (_read > max) throw new InvalidDataException($"fichier trop volumineux (> {max} octets)");
+            if (_read > _windowEnd) throw new InvalidDataException($"produit trop volumineux (> {MaxProductBytes} octets)");
             return n;
         }
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();

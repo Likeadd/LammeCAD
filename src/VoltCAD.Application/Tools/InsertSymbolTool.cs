@@ -102,6 +102,7 @@ public sealed class InsertSymbolTool : Tool
             catch (FormatException) { /* réglages de numérotation invalides : les fils restent sans numéro */ }
         }
         C.Invalidate();
+        if (_contactOf != null) { _hasPos = false; Completed = true; }   // contact choisi d'après la capacité de la bobine : une seule pose, jamais au-delà
     }
 
     public override void KeyDown(ToolKey key)

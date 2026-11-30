@@ -88,7 +88,7 @@ public static class ImageFormats
         var r = Inspect(data);
         if (!r.IsOk) return Result<ImageAsset, string>.Fail(r.Error!);
         name = new string((name ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim();
-        if (name.Length > 128) name = name[..128];
+        if (name.Length > 128) name = name[..(char.IsHighSurrogate(name[127]) ? 127 : 128)];   // jamais une moitié de paire de substitution
         return Result<ImageAsset, string>.Ok(new ImageAsset
         {
             Id = EntityId.New(), Name = name, MediaType = r.Value.MediaType, Data = (byte[])data.Clone(), PixelWidth = r.Value.Width, PixelHeight = r.Value.Height,

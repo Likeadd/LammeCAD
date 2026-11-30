@@ -26,6 +26,21 @@ public class FolioGenerationServiceTests
     private static readonly string[] Header = { "Macro", "{DEPART}", "Puissance", "Section" };
 
     [Fact]
+    public void Rows_dropped_while_reading_are_counted_as_errors_never_lost_silently()
+    {
+        var t = new MacroEnv();
+        var table = Table(Header, Row(Direct, "M1"), Row(Direct, "M3")) with
+        {
+            Source = new TabularSource("t.xlsx", "xlsx", "", null, "Feuil1", ValueList.Of(new ImportMessage(3, "Puissance", ImportSeverity.Error, "formula", "formule refusée"))),
+        };
+        var plan = Svc(t).Plan(table);
+        plan.Rows.Select(r => r.Line).Should().Equal(2, 3, 3);
+        var result = Svc(t).Preview(plan);
+        result.Errors.Should().Be(1, "la ligne à formule est signalée");
+        result.Describe().Should().Contain("formule refusée");
+    }
+
+    [Fact]
     public void Variables_come_from_columns_and_empty_cells_keep_the_macro_default()
     {
         var t = new MacroEnv();

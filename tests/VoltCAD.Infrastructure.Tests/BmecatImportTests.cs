@@ -196,6 +196,15 @@ public class BmecatImportTests
         new Action(() => Read(xml)).Should().Throw<InvalidDataException>().WithMessage($"*{message}*");
 
     [Fact]
+    public void A_giant_product_is_refused_without_being_loaded_in_memory()
+    {
+        var filler = new string('x', (int)BmecatReader.MaxProductBytes * 2);
+        var xml = "<?xml version=\"1.0\"?><BMECAT version=\"1.2\"><T_NEW_CATALOG><ARTICLE><SUPPLIER_AID>TEST-G</SUPPLIER_AID><ARTICLE_DETAILS><DESCRIPTION_LONG>"
+            + filler + "</DESCRIPTION_LONG></ARTICLE_DETAILS></ARTICLE></T_NEW_CATALOG></BMECAT>";
+        new Action(() => Read(xml)).Should().Throw<InvalidDataException>().WithMessage("*produit trop volumineux*");
+    }
+
+    [Fact]
     public void File_larger_than_the_limit_is_refused_before_and_while_reading()
     {
         using var dir = new TempDir();
