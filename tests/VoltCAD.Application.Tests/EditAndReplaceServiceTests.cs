@@ -223,4 +223,17 @@ public class EditAndReplaceServiceTests
         r.Disconnected.Should().Be(2);
         t.Doc.Get<Wire>(w.Id).Should().Be(w);
     }
+
+    [Fact]
+    public void Rubber_band_carries_a_t_branch_along_with_the_rerouted_wire()
+    {
+        var t = new TestEnv();
+        var main = t.Wire(1, (0, 0), (0, 40));
+        var branch = t.Wire(2, (0, 20), (30, 20));
+        var r = WireRubberBand.Compute(t.Doc, t.Index, t.Folio, Array.Empty<EntityId>(), new[] { new Point2(0, 0), new Point2(0, 40) },
+            p => new Point2(p.X + 10, p.Y));
+        r.Disconnected.Should().Be(0);
+        r.Moved.Single(w => w.Id == main.Id).Points.Should().Equal(new Point2(10, 0), new Point2(10, 40));
+        r.Moved.Single(w => w.Id == branch.Id).Points.Should().Equal(new[] { new Point2(10, 20), new Point2(30, 20) }, "la dérivation rejoint le fil déplacé");
+    }
 }

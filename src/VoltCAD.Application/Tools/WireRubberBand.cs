@@ -13,7 +13,8 @@ public sealed record RubberBandResult(IReadOnlyList<Wire> Moved, int Disconnecte
 /// Retenue de câblage (spec P12 § 4) : fils non concernés dont une extrémité est posée sur une broche qui bouge. Le déplacement est
 /// donné <b>par extrémité</b> (<c>position de broche avant → après</c>), ce qui couvre translation, rotation, miroir et remplacement de
 /// symbole. Un coude est inséré là où le segment adjacent cesserait d'être orthogonal ; si le fil ne peut pas rester orthogonal, il
-/// reste en place et ses extrémités mobiles sont comptées comme déconnectées.
+/// reste en place et ses extrémités mobiles sont comptées comme déconnectées. Dérivations en T : un fil dont une extrémité était posée
+/// sur un fil rerouté (et qui n'y est plus) suit en rejoignant le point le plus proche du nouveau tracé (un niveau, mêmes règles).
 /// </summary>
 public static class WireRubberBand
 {
@@ -45,7 +46,51 @@ public static class WireRubberBand
                 else lost += (first != null ? 1 : 0) + (last != null ? 1 : 0);
             }
         }
+        foreach (var r in result.ToList())
+        {
+            var before = doc.Get<Wire>(r.Id)!.Points;
+            var box = Rect2.FromPoints(new Point2(before.Min(p => p.X) - tol, before.Min(p => p.Y) - tol), new Point2(before.Max(p => p.X) + tol, before.Max(p => p.Y) + tol));
+            foreach (var id in index.Query(folio, box).ToList())
+            {
+                if (skip.Contains(id) || seen.Contains(id) || doc.Get(id) is not Wire b || b.Points.Count < 2) continue;
+                Point2? Follow(Point2 end) => OnPolyline(before, end) && !OnPolyline(r.Points, end) ? Closest(r.Points, end) : null;
+                Point2? first = Follow(b.Points[0]), last = Follow(b.Points[^1]);
+                if (first == null && last == null) continue;
+                seen.Add(id);
+                var rb = Reroute(b, first, last);
+                if (rb != null && Wire.IsOrthogonal(rb.Points)) result.Add(rb);
+                else lost += (first != null ? 1 : 0) + (last != null ? 1 : 0);
+            }
+        }
         return new RubberBandResult(result, lost);
+    }
+
+    private static bool OnPolyline(IReadOnlyList<Point2> pts, Point2 p)
+    {
+        for (int i = 1; i < pts.Count; i++)
+            if (Closest(pts[i - 1], pts[i], p).Near(p)) return true;
+        return false;
+    }
+
+    private static Point2 Closest(IReadOnlyList<Point2> pts, Point2 p)
+    {
+        var best = pts[0];
+        double bd = double.MaxValue;
+        for (int i = 1; i < pts.Count; i++)
+        {
+            var c = Closest(pts[i - 1], pts[i], p);
+            double d = ((c.X - p.X) * (c.X - p.X)) + ((c.Y - p.Y) * (c.Y - p.Y));
+            if (d < bd) { bd = d; best = c; }
+        }
+        return best;
+    }
+
+    private static Point2 Closest(Point2 a, Point2 b, Point2 p)
+    {
+        double dx = b.X - a.X, dy = b.Y - a.Y, l2 = (dx * dx) + (dy * dy);
+        if (l2 < 1e-12) return a;
+        double t = Math.Clamp((((p.X - a.X) * dx) + ((p.Y - a.Y) * dy)) / l2, 0, 1);
+        return new Point2(a.X + (t * dx), a.Y + (t * dy));
     }
 
     /// <summary>Paires (avant, après) → fonction de déplacement (tolérance de connexion).</summary>
