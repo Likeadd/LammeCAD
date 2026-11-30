@@ -106,6 +106,7 @@ public static class ExchangeFields
         "datasheet" => a.DatasheetUrl,
         "obsolete" => YesNo(a.Obsolete),
         "replacement" => a.Replacement,
+        "associated" => ArticleRefText.Display(a.Associated.Select(x => new ArticleRefEntry(x.Reference, x.Quantity))),
         _ => "",
     };
 
@@ -130,6 +131,7 @@ public static class ExchangeFields
             "datasheet" => a with { DatasheetUrl = value },
             "obsolete" => a with { Obsolete = value == Yes },
             "replacement" => a with { Replacement = value },
+            "associated" => a with { Associated = ArticleRefText.Parse(value).Entries.Select(e => new ArticleAccessory(e.Reference, e.Quantity)).ToValueList() },
             _ => a,
         };
     }

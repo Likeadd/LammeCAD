@@ -309,7 +309,10 @@ public sealed class CatalogViewModel : ObservableObject
     public ObservableCollection<string> Families { get; } = new();
     public ObservableCollection<string> Manufacturers { get; } = new();
     public ObservableCollection<ArticleRow> Articles { get; } = new();
-    public ArticleRow? Selected { get; set; }
+    private ArticleRow? _selected;
+    public ArticleRow? Selected { get => _selected; set { _selected = value; OnPropertyChanged(nameof(Detail)); } }
+    /// <summary>Fiche de l'article sélectionné : caractéristiques, accessoires, articles associés.</summary>
+    public string Detail => _selected == null ? "" : ArticleSheet.Describe(_main.ArticleCatalog?.Find(_selected.Reference), _main.ArticleCatalog);
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public string Notice => _main.IsDemoCatalog ? ReportTexts.DemoNotice : _main.ArticleCatalog == null ? ReportTexts.NoCatalog : ReportTexts.CatalogChangeNotice;
 

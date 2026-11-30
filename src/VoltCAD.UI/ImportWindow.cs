@@ -239,6 +239,9 @@ public sealed class ImportWindow : Window
             int fi = Enumerable.Range(0, cols.Count).FirstOrDefault(j => map.FieldToColumn[j] == i, -1);
             combo.SelectedIndex = fi >= 0 ? fi + 1 : 0;
             if (fi < 0 && map.Attributes.Any(a => a.Column == i)) { combo.Items.Add(ExchangeSchema.AttributeHeaderPrefix + map.Attributes.First(a => a.Column == i).Name); combo.SelectedIndex = combo.Items.Count - 1; }
+            // catalogue d'articles : toute colonne peut devenir une caractéristique libre (nom = en-tête du fichier)
+            if (p.Options.Kind == ExchangeKind.Articles && combo.Items.Count <= cols.Count + 1 && ExchangeSchema.AttributeName("attr." + h.Trim()) is { } free)
+                combo.Items.Add(ExchangeSchema.AttributeHeaderPrefix + free);
             combo.SelectionChanged += (_, _) =>
             {
                 if (_loading) return;

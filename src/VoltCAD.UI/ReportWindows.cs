@@ -247,8 +247,13 @@ public sealed class CatalogWindow : Window
         DockPanel.SetDock(listHead, Dock.Top);
         var listStatus = GridKit.Bound(nameof(CatalogViewModel.Status));
         DockPanel.SetDock(listStatus, Dock.Bottom);
+        var sheet = new TextBox { IsReadOnly = true, TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Height = 170 };
+        sheet.SetBinding(TextBox.TextProperty, new Binding(nameof(CatalogViewModel.Detail)) { Mode = BindingMode.OneWay });
+        var sheetBox = new GroupBox { Header = Text.Get("p22.sheet.label"), Content = sheet };
+        DockPanel.SetDock(sheetBox, Dock.Bottom);
         list.Children.Add(listHead);
         list.Children.Add(listStatus);
+        list.Children.Add(sheetBox);
         list.Children.Add(articles);
 
         var issues = GridKit.Grid(p.Issues);

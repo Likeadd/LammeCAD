@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.catalog.import.bmecat" xml:space="preserve"><value>Importer un catalogue fabricant (BMEcat)…</value></data>
+  <data name="p22.win.title" xml:space="preserve"><value>Import d'un catalogue fabricant (BMEcat)</value></data>
+  <data name="p22.file" xml:space="preserve"><value>Fichier BMEcat</value></data>
+  <data name="p22.browse" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="p22.etim" xml:space="preserve"><value>Table ETIM → familles</value></data>
+  <data name="p22.etim.none" xml:space="preserve"><value>(aucune table : familles non déterminées)</value></data>
+  <data name="p22.etim.status" xml:space="preserve"><value>Table ETIM « {0} » : {1} classe(s), statut « {2} ».</value></data>
+  <data name="p22.mode" xml:space="preserve"><value>Règle de fusion</value></data>
+  <data name="p22.mode.add" xml:space="preserve"><value>Ajouter seulement</value></data>
+  <data name="p22.mode.update" xml:space="preserve"><value>Mettre à jour (ajoute et fusionne)</value></data>
+  <data name="p22.mode.replace" xml:space="preserve"><value>Remplacer (écrase les articles existants)</value></data>
+  <data name="p22.analyse" xml:space="preserve"><value>Analyser</value></data>
+  <data name="p22.apply" xml:space="preserve"><value>Importer</value></data>
+  <data name="p22.close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="p22.col.ref" xml:space="preserve"><value>Référence</value></data>
+  <data name="p22.col.result" xml:space="preserve"><value>Résultat</value></data>
+  <data name="p22.col.reason" xml:space="preserve"><value>Raison</value></data>
+  <data name="p22.out.added" xml:space="preserve"><value>Ajouté</value></data>
+  <data name="p22.out.updated" xml:space="preserve"><value>Mis à jour</value></data>
+  <data name="p22.out.replaced" xml:space="preserve"><value>Remplacé</value></data>
+  <data name="p22.out.unchanged" xml:space="preserve"><value>Inchangé</value></data>
+  <data name="p22.out.ignored" xml:space="preserve"><value>Ignoré</value></data>
+  <data name="p22.summary" xml:space="preserve"><value>{0} (BMEcat {1}) : {2} produit(s) lu(s) — {3} ajouté(s), {4} mis à jour, {5} inchangé(s), {6} ignoré(s).</value></data>
+  <data name="p22.note" xml:space="preserve"><value>Les articles importés sont marqués « À VALIDER ». L'import est une version du catalogue : réversible par « Revenir à une version du catalogue » (fichier sauvegardé avant écriture), pas par Ctrl+Z.</value></data>
+  <data name="p22.replace.warning" xml:space="preserve"><value>« Remplacer » écrase en entier les articles existants (symboles, canaux, prix, implantation locaux perdus).</value></data>
+  <data name="p22.replace.confirm" xml:space="preserve"><value>Remplacer en entier {0} article(s) existant(s) ? Les données locales (symboles, canaux, prix, implantation) seront perdues ; la version du catalogue permet de revenir en arrière.</value></data>
+  <data name="p22.done" xml:space="preserve"><value>Import terminé : {0} article(s) écrit(s) dans le catalogue (une version enregistrée).</value></data>
+  <data name="p22.nothing" xml:space="preserve"><value>Rien à importer : aucun article nouveau ni modifié.</value></data>
+  <data name="p22.error" xml:space="preserve"><value>Import refusé : {0}</value></data>
+  <data name="p22.pick.title" xml:space="preserve"><value>Choisir un catalogue BMEcat</value></data>
+  <data name="p22.pick.filter" xml:space="preserve"><value>Catalogues BMEcat (*.xml)|*.xml|Tous les fichiers (*.*)|*.*</value></data>
+  <data name="p22.pick.etim.title" xml:space="preserve"><value>Choisir une table ETIM → familles</value></data>
+  <data name="p22.pick.etim.filter" xml:space="preserve"><value>Tables ETIM (*.json)|*.json|Tous les fichiers (*.*)|*.*</value></data>
+  <data name="p22.warn.head" xml:space="preserve"><value>Avertissements de lecture :</value></data>
+  <data name="p22.sheet.label" xml:space="preserve"><value>Fiche article</value></data>
+  <data name="p22.sheet.head" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="p22.sheet.family" xml:space="preserve"><value>Famille : {0}</value></data>
+  <data name="p22.sheet.supplier" xml:space="preserve"><value>Fournisseur : {0} ({1})</value></data>
+  <data name="p22.sheet.datasheet" xml:space="preserve"><value>Fiche technique : {0}</value></data>
+  <data name="p22.sheet.characteristics" xml:space="preserve"><value>Caractéristiques</value></data>
+  <data name="p22.sheet.accessories" xml:space="preserve"><value>Accessoires (comptés d'office dans la nomenclature)</value></data>
+  <data name="p22.sheet.associated" xml:space="preserve"><value>Articles associés (proposés à l'affectation)</value></data>
+  <data name="p22.sheet.none" xml:space="preserve"><value>(aucun)</value></data>
+  <data name="p22.sheet.item" xml:space="preserve"><value>{0} × {1}</value></data>
+  <data name="p22.sheet.unknown" xml:space="preserve"><value>{0} × {1} (absent du catalogue)</value></data>
+  <data name="p22.assign.prompt" xml:space="preserve"><value>Articles associés suggérés pour « {0} » :{1}Les ajouter à la nomenclature de la sélection ?</value></data>
+  <data name="p22.assign.added" xml:space="preserve"><value>{0} article(s) associé(s) ajouté(s) à la référence du composant.</value></data>
+  <data name="p22.card.associated" xml:space="preserve"><value>Associés suggérés : {0}</value></data>
+</root>

@@ -97,6 +97,7 @@ public static class ExchangeSchema
         C("datasheet", "Fiche technique", ExchangeValueKind.Url, ArticleValidator.MaxUrl, aliases: new[] { "Datasheet", "URL" }),
         C("obsolete", "Obsolète", ExchangeValueKind.Bool, aliases: new[] { "Obsolete" }),
         C("replacement", "Remplacement", ExchangeValueKind.Identifier, ArticleValidator.MaxText, aliases: new[] { "Replacement" }),
+        C("associated", "Articles associés", ExchangeValueKind.ArticleRef, ArticleRefText.MaxText, aliases: new[] { "Articles associes", "Associes", "Associated" }),
     }.ToValueList();
 
     /// <summary>Colonnes fixes de la nature (hors colonnes d'attributs, dynamiques).</summary>
@@ -109,7 +110,10 @@ public static class ExchangeSchema
         _ => throw new ArgumentOutOfRangeException(nameof(k)),
     };
 
-    /// <summary>Vrai si la nature porte des attributs (colonnes <c>Attribut:&lt;nom&gt;</c>).</summary>
+    /// <summary>
+    /// Vrai si la nature porte des attributs EXPORTÉS (colonnes <c>Attribut:&lt;nom&gt;</c>). À l'import, toute nature accepte ces colonnes ;
+    /// pour les articles elles deviennent des caractéristiques libres (<see cref="Article.Characteristics"/>).
+    /// </summary>
     public static bool HasAttributes(ExchangeKind k) => k != ExchangeKind.Articles;
 
     public static string SheetName(ExchangeKind k) => k switch
@@ -167,7 +171,7 @@ public static class ExchangeSchema
             if (overrides.TryGetValue(folded, out var target))
             {
                 if (target.Length == 0) { ignored.Add(i); continue; }
-                if (target.StartsWith("attr.", StringComparison.Ordinal) && HasAttributes(k) && AttributeName(target) is { } on) { attrs.Add(new AttributeColumn(i, on)); continue; }
+                if (target.StartsWith("attr.", StringComparison.Ordinal) && AttributeName(target) is { } on) { attrs.Add(new AttributeColumn(i, on)); continue; }
                 int fi = IndexOf(cols, target);
                 if (fi >= 0) { all[fi].Add(i); continue; }
                 ignored.Add(i);
@@ -175,7 +179,7 @@ public static class ExchangeSchema
                 continue;
             }
             if (byName.TryGetValue(folded, out var idx)) { all[idx].Add(i); continue; }
-            if (HasAttributes(k) && AttributeName(raw) is { } an) { attrs.Add(new AttributeColumn(i, an)); continue; }
+            if (AttributeName(raw) is { } an) { attrs.Add(new AttributeColumn(i, an)); continue; }
             ignored.Add(i);
             msgs.Add(new ImportMessage(0, raw.Trim(), ImportSeverity.Warning, "header.unknown", $"colonne « {raw.Trim()} » inconnue, ignorée"));
         }

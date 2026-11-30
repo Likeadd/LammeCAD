@@ -35,6 +35,10 @@ Espace « Rapports » du rail (tuiles « Fin de dossier » et « Mettre à jour 
 
 - Le catalogue est un fichier `.vlib`. Il contient 342 articles **fictifs** (préfixe `DEMO-`) fournis à titre d'exemple. Ils ne sont pas des références réelles de fabricant.
 - **Mettre à jour la bibliothèque** (`library.update`, partiel) : met à jour les références du projet depuis le catalogue, après aperçu ; un plan périmé est refusé. La bibliothèque de symboles n'est pas concernée.
+- **Importer un catalogue fabricant (BMEcat)** (`catalog.import.bmecat`) : lit un fichier BMEcat 1.2 ou 2005 (ETIM compris) en flux, sans DTD ni entité externe, taille bornée. Choisir la règle de fusion : *ajouter seulement*, *mettre à jour* (ajoute et fusionne, en gardant symboles, canaux, prix et implantation locaux) ou *remplacer* (écrase en entier). « Analyser » affiche le rapport (ajoutés, mis à jour, inchangés, ignorés avec la raison, avertissements). Les articles importés portent `Statut = À VALIDER` et la classe ETIM, les caractéristiques (nom, valeur, unité) et la fiche technique http(s). La famille vient de la table `assets/etim/etim-classes-familles.json` (**livrée vide, à compléter et à valider** ; une classe absente de la table laisse la famille vide).
+- L'import est une **version du catalogue** : fichier sauvegardé avant écriture, réversible par « Revenir à une version du catalogue » (pas par Ctrl+Z).
+- **Import CSV/Excel** : toute colonne peut devenir une caractéristique libre (choix « Attribut:… » dans l'assistant) ; colonne « Articles associés » au format `[n*]RÉF; …`.
+- **Articles associés** : articles *suggérés* (ex. contacteur → bloc auxiliaire), distincts des accessoires comptés d'office. Ils figurent dans la fiche de l'article (fenêtre du catalogue) et dans la carte de propriétés ; à l'affectation d'un article, VoltCAD propose de les ajouter à la référence du composant (donc à la nomenclature), dans la même étape d'annulation.
 - Les écritures du catalogue ne passent pas par l'historique d'annulation du projet.
 
 ## Limites
