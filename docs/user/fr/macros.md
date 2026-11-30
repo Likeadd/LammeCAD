@@ -46,7 +46,18 @@ Règles appliquées à la pose :
 
 La macro est enregistrée dans `%APPDATA%\VoltCAD\macros` (fichier `.vmacro`) ; le projet n'est pas modifié. `macro.import` et `macro.export` échangent des fichiers `.vmacro` ; un fichier importé est entièrement vérifié (taille, structure, références) et refusé avec un message s'il est invalide.
 
+## Générer des folios depuis un tableau
+
+**Insertion › Générer des folios depuis un tableau…** (`folio.generate.table`) crée des départs en série depuis un fichier Excel (.xlsx) ou CSV.
+
+- Une ligne = une macro posée. La colonne **macro** donne le nom de la macro (bibliothèque ou macros de départ) ; sans cette colonne, le nom est demandé et vaut pour toutes les lignes.
+- Les autres colonnes dont l'en-tête est le nom d'une variable de la macro la renseignent (`DEPART`, `PUISSANCE`, `SECTION`… ; accolades, casse et accents ignorés). Une cellule vide garde la valeur par défaut de la macro.
+- Placement automatique, non configurable : les macros sont posées côte à côte dans la zone libre du folio (hors cadre et cartouche) ; un nouveau folio est créé quand la suivante ne tient plus. Le repérage suit les règles du projet.
+- Un aperçu liste les folios et repères à créer et les erreurs ligne par ligne (macro inconnue, valeur refusée, macro trop grande, formule Excel refusée). Les lignes en erreur sont ignorées, les autres sont générées.
+- Tout est une seule étape d'annulation. 500 lignes au plus par génération.
+
 ## Limites
+
 
 - Une macro tient sur un seul folio (puissance et commande sur des folios distincts : non pris en charge).
 - Les macros ne sont pas stockées dans le projet et les occurrences posées ne sont pas mises à jour quand la macro change.

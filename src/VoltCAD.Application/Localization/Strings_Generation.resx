@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.folio.generate.table" xml:space="preserve"><value>Générer des folios depuis un tableau…</value></data>
+  <data name="gen.tx" xml:space="preserve"><value>Générer des folios depuis un tableau</value></data>
+  <data name="gen.folio.name" xml:space="preserve"><value>Départs {0}</value></data>
+  <data name="gen.summary" xml:space="preserve"><value>Génération : {0} folio(s), {1} macro(s) à insérer, {2} erreur(s).</value></data>
+  <data name="gen.preview.folio" xml:space="preserve"><value>Folio « {0} »</value></data>
+  <data name="gen.preview.row" xml:space="preserve"><value>  ligne {0} : {1} — repères {2}</value></data>
+  <data name="gen.preview.error" xml:space="preserve"><value>  ligne {0} : {1}</value></data>
+  <data name="gen.err.toomany" xml:space="preserve"><value>{0} lignes : maximum {1} par génération.</value></data>
+  <data name="gen.err.nomacrocolumn" xml:space="preserve"><value>Colonne « macro » absente : indiquer la macro à utiliser pour toutes les lignes.</value></data>
+  <data name="gen.err.nomacro" xml:space="preserve"><value>macro non précisée (colonne « macro » vide)</value></data>
+  <data name="gen.err.unknownmacro" xml:space="preserve"><value>macro inconnue : {0}</value></data>
+  <data name="gen.err.toolarge" xml:space="preserve"><value>la macro ({0} x {1} mm) ne tient pas dans la zone libre du folio ({2} x {3} mm)</value></data>
+  <data name="gen.info.ignoredcolumns" xml:space="preserve"><value>Colonnes ignorées (aucune variable de ce nom) : {0}.</value></data>
+  <data name="gen.pick.title" xml:space="preserve"><value>Générer des folios depuis un tableau</value></data>
+  <data name="gen.macro.prompt" xml:space="preserve"><value>Nom de la macro à utiliser pour toutes les lignes</value></data>
+  <data name="gen.nothing" xml:space="preserve"><value>Génération annulée : aucune macro ne peut être insérée.</value></data>
+  <data name="gen.confirm" xml:space="preserve"><value>Générer ces folios ?</value></data>
+  <data name="gen.done" xml:space="preserve"><value>Folios générés : {0} folio(s), {1} macro(s) insérée(s), {2} ligne(s) refusée(s).</value></data>
+  <data name="gen.more" xml:space="preserve"><value>… {0} ligne(s) de plus (voir le journal).</value></data>
+  <data name="gen.io.conflict" xml:space="preserve"><value>Import E/S, ligne {0} : conflit signalé — {1}</value></data>
+  <data name="gen.io.conflicts" xml:space="preserve"><value>Import E/S : {0} conflit(s) relevé(s).</value></data>
+</root>
