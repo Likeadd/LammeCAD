@@ -53,6 +53,7 @@ public sealed partial class MainViewModel
         EndFolioSvc = new EndFolioService(Doc, Catalog, Potentials, () => ArticleCatalog);
         NavSvc = new NavigationService(Doc, Catalog, Potentials, () => ArticleCatalog);
         CreateCatalogVersionServices();
+        CreateCatalogImportServices();
         ReportPanel ??= new ReportsViewModel(this);
         ExplorerPanel ??= new ExplorerViewModel(this);
         GoToPanel ??= new GoToViewModel(this);
@@ -93,6 +94,7 @@ public sealed partial class MainViewModel
         Reg("window.data.explorer", "Explorateur de données…", W, "F-20", null, _ => Guard(() => { ExplorerPanel.Refresh(); Ui.ShowExplorerWindow(this); }), null, sep: true);
         Reg("window.goto", "Aller à…", W, "F-20", "Ctrl+G", p => Guard(() => GoTo(p as string)));
         RegisterCatalogVersionCommands();
+        RegisterCatalogImportCommands();
     }
 
     // ---------- erreurs ----------
@@ -455,6 +457,7 @@ public sealed partial class MainViewModel
             initial = compatible[0].Reference;
         reference ??= Ui.PromptText(Text.Get("mvm-reports.011"), Text.Get("mvm-reports.010"), initial);
         if (reference == null) return;
+        reference = OfferAssociates(reference);
         var plan = NavSvc.PlanBulkEdit(rows, BulkEdit.Article, reference);
         foreach (var w in plan.Warnings) Log(Text.Get("mvm-reports.009") + w);
         foreach (var r in plan.Rejected) Log(Text.Format("mvm-reports.008", SubjectName(r.Entity), ReportTexts.Reason(r.Reason), r.Detail).TrimEnd());

@@ -46,6 +46,11 @@ public sealed record Article
     public string LayoutKey { get; init; } = "";
     public ValueList<ArticleChannel> Channels { get; init; }
     public ValueList<ArticleAccessory> Accessories { get; init; }
+    /// <summary>
+    /// Articles associés SUGGÉRÉS (ex. contacteur → bloc de contacts auxiliaires) : jamais comptés d'office dans la nomenclature
+    /// (contrairement à <see cref="Accessories"/>) ; proposés à l'affectation de l'article à un composant.
+    /// </summary>
+    public ValueList<ArticleAccessory> Associated { get; init; }
     public bool Obsolete { get; init; }
     /// <summary>Référence de remplacement d'un article obsolète (vide : aucune).</summary>
     public string Replacement { get; init; } = "";

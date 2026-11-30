@@ -23,6 +23,8 @@ public sealed record ArticleIndicator(ArticleIndicatorState State, string Messag
             var text = a.Designation.Trim().Length > 0 ? head + " — " + a.Designation.Trim() : head;
             lines.Add(Text.Format("p19.card.article.ok", e.Quantity == 1 ? text : ArticleRefText.Quantity(e.Quantity) + " × " + text));
         }
+        var associated = ArticleAssociates.Suggest(entries, catalog);
+        if (associated.Count > 0) lines.Add(Text.Format("p22.card.associated", string.Join(", ", associated.Take(6).Select(s => s.Reference)) + (associated.Count > 6 ? ", …" : "")));
         return new(unknown ? ArticleIndicatorState.Unknown : ArticleIndicatorState.Known, string.Join(Environment.NewLine, lines));
     }
 }

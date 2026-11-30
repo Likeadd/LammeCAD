@@ -174,6 +174,15 @@ public static class ArticleValidator
             if (CatalogText.Key(x.Reference) == a.Key) return "un article ne peut pas être son propre accessoire";
             if (x.Quantity <= 0 || x.Quantity > ArticleRefText.MaxQuantity) return $"quantité d'accessoire hors ]0, {ArticleRefText.MaxQuantity}] : {x.Quantity}";
         }
+        if (a.Associated.Count > MaxAccessories) return $"plus de {MaxAccessories} articles associés";
+        foreach (var x in a.Associated)
+        {
+            if (x == null) return "article associé nul";
+            if (Text(x.Reference, MaxReference, "article associé") is { } e) return e;
+            if (ArticleRefText.ReferenceError(x.Reference.Trim()) is { } xe) return $"article associé invalide : {xe}";
+            if (CatalogText.Key(x.Reference) == a.Key) return "un article ne peut pas être son propre article associé";
+            if (x.Quantity <= 0 || x.Quantity > ArticleRefText.MaxQuantity) return $"quantité d'article associé hors ]0, {ArticleRefText.MaxQuantity}] : {x.Quantity}";
+        }
         if (a.Replacement.Trim().Length > 0 && ArticleRefText.ReferenceError(a.Replacement.Trim()) is { } rr) return $"remplacement invalide : {rr}";
         if (a.Replacement.Trim().Length > 0 && CatalogText.Key(a.Replacement) == a.Key) return "un article ne peut pas se remplacer lui-même";
         return null;

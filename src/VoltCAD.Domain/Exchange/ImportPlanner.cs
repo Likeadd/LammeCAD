@@ -872,6 +872,14 @@ public static class ImportPlanner
                     merged = ExchangeFields.WriteArticle(merged, col.Field, nv);
                     changes.Add(new FieldChange(col.Field, isNew ? "" : old, nv));
                 }
+                foreach (var (name, val) in p.Attr.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+                {
+                    var oldKey = merged.Characteristics.Keys.FirstOrDefault(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase));
+                    var old = oldKey != null ? merged.Characteristics[oldKey] : "";
+                    if (oldKey != null && Canon("", old) == Canon("", val)) continue;
+                    merged = merged with { Characteristics = (oldKey != null ? merged.Characteristics.Without(oldKey) : merged.Characteristics).With(oldKey ?? name, val) };
+                    changes.Add(new FieldChange("attr." + name, old, val));
+                }
                 if (merged.Size is { } sz)
                 {
                     int given = new[] { sz.Width, sz.Height, sz.Depth }.Count(x => x > 0);

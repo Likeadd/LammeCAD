@@ -1,0 +1,6 @@
+{
+  "format": "voltcad-etim-mapping/1",
+  "status": "À VALIDER",
+  "source": "Table livrée VIDE : aucune classe ETIM n'est devinée. À compléter par un électricien/BE à partir du dictionnaire ETIM officiel (etim-international.com), puis relire avant usage réel. Format : \"EC000000\": \"Famille VoltCAD\" (ex. \"Contacteur\", \"Disjoncteur\").",
+  "classes": {}
+}
