@@ -4,11 +4,12 @@ using VoltCAD.Domain.Terminals;
 namespace VoltCAD.Domain.Reports;
 
 /// <summary>Types de folios de fin de dossier (P20/b).</summary>
-public enum EndFolioKind { Summary, TerminalPlan, Bom, Cables, Wires }
+public enum EndFolioKind { Summary, TerminalPlan, Bom, Cables, Wires, Cover }
 
 /// <summary>Libellés des folios générés (le domaine n'a pas de ressources : l'application les fournit, ici le français par défaut).</summary>
 public sealed record EndFolioLabels
 {
+    public string Cover { get; init; } = "Page de garde";
     public string Summary { get; init; } = "Liste des folios";
     public string TerminalPlan { get; init; } = "Bornier";
     public string Bom { get; init; } = "Nomenclature";
@@ -19,6 +20,16 @@ public sealed record EndFolioLabels
     public string Designation { get; init; } = "Désignation";
     public string Kind { get; init; } = "Type";
     public string Revision { get; init; } = "Révision";
+    public string Section { get; init; } = "Section";
+    public string Client { get; init; } = "Client";
+    public string Job { get; init; } = "Affaire";
+    public string Address { get; init; } = "Adresse";
+    public string Author { get; init; } = "Auteur";
+    public string Date { get; init; } = "Date";
+    public string Description { get; init; } = "Description";
+    public string Unknown { get; init; } = "(article inconnu)";
+    /// <summary>Nom lisible d'une section de folios (clé intégrée ou nom libre).</summary>
+    public Func<string, string> SectionName { get; init; } = k => k;
     public string Tag { get; init; } = "Repère";
     public string Folio { get; init; } = "Folio";
     public string Reference { get; init; } = "Référence";
@@ -68,6 +79,13 @@ public sealed record EndFolioOptions
     /// <summary>Format des folios ; nul = celui des folios déjà générés (mise à jour), sinon A3 paysage.</summary>
     public GeneratedFolioOptions? Format { get; init; }
     public EndFolioLabels Labels { get; init; } = new();
+    /// <summary>Date de la page de garde (<c>aaaa-mm-jj</c>), fournie par l'application : le domaine ne lit jamais l'horloge.</summary>
+    public string Today { get; init; } = "";
+    /// <summary>
+    /// Dossier complet : tous les folios (dessinés compris) sont classés par section dans l'ordre d'un dossier (garde, sommaire, schémas,
+    /// borniers, câbles, implantation, nomenclature) et numérotés 1…n ; sinon les folios dessinés ne sont jamais renumérotés.
+    /// </summary>
+    public bool Renumber { get; init; }
 }
 
 /// <summary>Folio généré modifié à la main : son groupe, son numéro et la raison.</summary>
@@ -104,6 +122,7 @@ public static class EndFolioMarks
         "bom" => EndFolioKind.Bom,
         "cables" => EndFolioKind.Cables,
         "wires" => EndFolioKind.Wires,
+        "cover" => EndFolioKind.Cover,
         _ => EndFolioKind.TerminalPlan,
     };
 }

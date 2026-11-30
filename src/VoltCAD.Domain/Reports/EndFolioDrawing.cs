@@ -251,4 +251,66 @@ internal static class EndFolioDrawing
     }
 
     private static string CableCheck(Cable c) => VoltCAD.Domain.Cables.CableCheck.Designation(c);
+
+    // ---------------------------------------------------------------- page de garde
+
+    /// <summary>Coupe un texte aux mots en au plus <paramref name="lines"/> lignes de <paramref name="width"/> caractères (« … » si tronqué).</summary>
+    internal static List<string> WrapWords(string text, int width, int lines)
+    {
+        var result = new List<string>();
+        var current = "";
+        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var w = word.Length > width ? word[..(width - 1)] + "…" : word;
+            if (current.Length > 0 && current.Length + 1 + w.Length > width) { result.Add(current); current = w; }
+            else current = current.Length == 0 ? w : current + " " + w;
+        }
+        if (current.Length > 0) result.Add(current);
+        if (result.Count > lines)
+        {
+            result = result.Take(lines).ToList();
+            result[^1] = Fit(result[^1] + "…", width);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Page de garde : nom du projet en grand, puis client, affaire, adresse, auteur, date, indice de révision et description ; le logo du
+    /// projet est celui du cartouche (rendu de tout folio, aucun logo n'est redessiné ici). Toujours une page ; date vide : ligne omise.
+    /// </summary>
+    public static int DrawCover(PageBuilder b, ProjectInfo? info, string label, EndFolioLabels l, string today)
+    {
+        var f = b.NewPage(label, label);
+        double w = b.UsableWidth, x0 = b.X0, h = b.Options.Height, cx = x0 + (w / 2);
+        string Setting(string key) => info != null && info.Settings.TryGetValue(key, out var v) ? v.Trim() : "";
+        double y = FolioFrame.InnerMargin + (h * 0.18);
+        int titleChars = Math.Max(10, (int)(w * 0.8 / (12 * 0.6)));
+        var title = WrapWords(info?.Name ?? "", titleChars, 2);
+        for (int i = 0; i < title.Count; i++) b.Text(f, "t", $"name{i}", cx - (w * 0.3), y + (i * 16), title[i], 12);
+        y += (title.Count * 16) + 8;
+        b.Shape(f, "t", "rule", ShapeKind.Line, 0, false, new Point2(cx - (w * 0.3), y), new Point2(cx + (w * 0.3), y));
+        y += 16;
+        var rows = new (string Key, string Label, string Value)[]
+        {
+            ("client", l.Client, info?.Client.Trim() ?? ""), ("job", l.Job, info?.Job.Trim() ?? ""), ("address", l.Address, Setting("project.address")),
+            ("author", l.Author, Setting("project.author")), ("date", l.Date, today),
+            ("rev", l.Revision, info is { Revisions.Count: > 0 } ? DrawingRevisions.Current(info) : ""),
+        };
+        double labelX = cx - (w * 0.22), valueX = cx - (w * 0.22) + 45;
+        int valueChars = Math.Max(10, (int)((w * 0.22 + (w * 0.22) - 45) / (5 * 0.6)));
+        foreach (var r in rows.Where(r => r.Value.Length > 0))
+        {
+            b.Text(f, "r", "l" + r.Key, labelX, y, r.Label.ToUpperInvariant(), 3.5);
+            b.Text(f, "r", "v" + r.Key, valueX, y, Fit(r.Value, valueChars), 5);
+            y += 11;
+        }
+        var description = Setting("project.description");
+        if (description.Length > 0)
+        {
+            y += 6;
+            var lines = WrapWords(description, valueChars + 12, 4);
+            for (int i = 0; i < lines.Count; i++) b.Text(f, "d", "line" + i, labelX, y + (i * 6), lines[i], 4);
+        }
+        return 1;
+    }
 }

@@ -62,12 +62,18 @@ public sealed class ExportService
         ArgumentException.ThrowIfNullOrEmpty(path);
         var settings = usePrintLayout ? _print.Settings.Settings : new PrintSettings { Paper = PaperKind.FolioSize };
         var plan = _print.Plan(selection, settings);
-        var meta = new PdfMetadata(_doc.Info?.Name ?? "VoltCAD", "VoltCAD", _clock.GetUtcNow());
+        var info = _doc.Info;
+        string Setting(string key) => info != null && info.Settings.TryGetValue(key, out var v) ? v.Trim() : "";
+        var meta = new PdfMetadata(info?.Name ?? "VoltCAD", "VoltCAD", _clock.GetUtcNow(), Setting("project.author"),
+            string.Join(" – ", new[] { info?.Client.Trim() ?? "", info?.Job.Trim() ?? "" }.Where(t => t.Length > 0)));
         if (options is { IsPlain: false })
         {
             var byId = _doc.Folios.ToDictionary(f => f.Id);
-            var refs = plan.Pages.Select(p => p.Page.FolioId).Distinct().Where(byId.ContainsKey).Select(id => byId[id])
-                .Select(f => new PdfFolioRef(f.Id, f.Number, $"{f.Number} – {(f.Title.Trim().Length > 0 ? f.Title.Trim() : f.Name)}", f.Columns)).ToList();
+            var numbering = VoltCAD.Domain.Dossier.FolioNumbering.Of(info);
+            var exported = plan.Pages.Select(p => p.Page.FolioId).Distinct().Where(byId.ContainsKey).Select(id => byId[id]).ToList();
+            var refs = VoltCAD.Domain.Dossier.FolioSections.Sorted(exported)
+                .Select(f => new PdfFolioRef(f.Id, f.Number, $"{numbering.Label(f)} – {(f.Title.Trim().Length > 0 ? f.Title.Trim() : f.Name)}", f.Columns,
+                    VoltCAD.Application.Reports.EndFolioService.SectionName(VoltCAD.Domain.Dossier.FolioSections.Of(f)))).ToList();
             var nav = new PdfNavigation(options, refs, CrossRefFormats.Of(_doc.Entities));
             _files.Write(path, s => _pdf.Write(s, plan.Pages, meta, cancel, settings.Monochrome, nav), overwrite);
             return new ExportReport([path], [], plan.Warnings);

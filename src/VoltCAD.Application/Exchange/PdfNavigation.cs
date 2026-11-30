@@ -15,8 +15,11 @@ public sealed record PdfExportOptions(bool Bookmarks = true, bool Links = true, 
     public bool IsPlain => this is { Bookmarks: false, Links: false, PdfA: false };
 }
 
-/// <summary>Folio exporté : repère de signet « n – titre » et nombre de colonnes (une colonne hors grille n'est jamais liée).</summary>
-public sealed record PdfFolioRef(EntityId Id, int Number, string Label, int Columns);
+/// <summary>
+/// Folio exporté : repère de signet « n – titre » et nombre de colonnes (une colonne hors grille n'est jamais liée). <see cref="Section"/> non vide :
+/// le signet est rangé sous le signet de sa section ; les sections sont créées dans l'ordre de la liste des folios (ordre du dossier).
+/// </summary>
+public sealed record PdfFolioRef(EntityId Id, int Number, string Label, int Columns, string Section = "");
 
 /// <summary>Navigation PDF : options, folios du projet (cibles possibles) et format d'affichage des renvois (réglage du projet).</summary>
 public sealed record PdfNavigation(PdfExportOptions Options, IReadOnlyList<PdfFolioRef> Folios, CrossRefFormat Format);

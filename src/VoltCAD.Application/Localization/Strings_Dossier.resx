@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.folio.insert.before" xml:space="preserve"><value>Insérer un folio avant</value></data>
+  <data name="cmd.folio.insert.after" xml:space="preserve"><value>Insérer un folio après</value></data>
+  <data name="cmd.folio.duplicate" xml:space="preserve"><value>Dupliquer le folio</value></data>
+  <data name="cmd.folio.move.up" xml:space="preserve"><value>Monter le folio</value></data>
+  <data name="cmd.folio.move.down" xml:space="preserve"><value>Descendre le folio</value></data>
+  <data name="cmd.folio.section.set" xml:space="preserve"><value>Section du folio…</value></data>
+  <data name="cmd.folio.number.set" xml:space="preserve"><value>Numéro du folio…</value></data>
+  <data name="cmd.report.dossier.generate" xml:space="preserve"><value>Générer le dossier…</value></data>
+  <data name="cmd.report.dossier.update" xml:space="preserve"><value>Mettre à jour le dossier</value></data>
+  <data name="chrome.tile.report.dossier.generate" xml:space="preserve"><value>Dossier complet</value></data>
+  <data name="chrome.tile.report.dossier.update" xml:space="preserve"><value>Mettre à jour le dossier</value></data>
+  <data name="dossier.label.cover" xml:space="preserve"><value>Page de garde</value></data>
+  <data name="dossier.col.section" xml:space="preserve"><value>Section</value></data>
+  <data name="dossier.cover.client" xml:space="preserve"><value>Client</value></data>
+  <data name="dossier.cover.job" xml:space="preserve"><value>Affaire</value></data>
+  <data name="dossier.cover.address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="dossier.cover.author" xml:space="preserve"><value>Auteur</value></data>
+  <data name="dossier.cover.date" xml:space="preserve"><value>Date</value></data>
+  <data name="dossier.cover.description" xml:space="preserve"><value>Description</value></data>
+  <data name="dossier.bom.unknown" xml:space="preserve"><value>(article inconnu)</value></data>
+  <data name="dossier.section.cover" xml:space="preserve"><value>Page de garde</value></data>
+  <data name="dossier.section.summary" xml:space="preserve"><value>Sommaire</value></data>
+  <data name="dossier.section.schematic" xml:space="preserve"><value>Schémas</value></data>
+  <data name="dossier.section.terminal" xml:space="preserve"><value>Borniers</value></data>
+  <data name="dossier.section.cable" xml:space="preserve"><value>Câbles et fils</value></data>
+  <data name="dossier.section.layout" xml:space="preserve"><value>Implantation</value></data>
+  <data name="dossier.section.bom" xml:space="preserve"><value>Nomenclature</value></data>
+  <data name="dossier.tx.insert.after" xml:space="preserve"><value>Insérer un folio après</value></data>
+  <data name="dossier.tx.insert.before" xml:space="preserve"><value>Insérer un folio avant</value></data>
+  <data name="dossier.tx.duplicate" xml:space="preserve"><value>Dupliquer le folio</value></data>
+  <data name="dossier.tx.move.up" xml:space="preserve"><value>Monter le folio</value></data>
+  <data name="dossier.tx.move.down" xml:space="preserve"><value>Descendre le folio</value></data>
+  <data name="dossier.tx.section" xml:space="preserve"><value>Section du folio</value></data>
+  <data name="dossier.tx.number" xml:space="preserve"><value>Numéro du folio</value></data>
+  <data name="dossier.tx.generate" xml:space="preserve"><value>Générer le dossier</value></data>
+  <data name="dossier.tx.update" xml:space="preserve"><value>Mettre à jour le dossier</value></data>
+  <data name="dossier.err.nofolio" xml:space="preserve"><value>Folio introuvable.</value></data>
+  <data name="dossier.err.dup.generated" xml:space="preserve"><value>Un folio généré (dossier, tableaux) ne se duplique pas : le régénérer.</value></data>
+  <data name="dossier.err.dup.noclip" xml:space="preserve"><value>Duplication indisponible : copier-coller non initialisé.</value></data>
+  <data name="dossier.err.last" xml:space="preserve"><value>Le dernier folio du projet ne peut pas être supprimé.</value></data>
+  <data name="dossier.dup.name" xml:space="preserve"><value>{0} (copie)</value></data>
+  <data name="dossier.form.title" xml:space="preserve"><value>Générer le dossier</value></data>
+  <data name="dossier.form.confirm" xml:space="preserve"><value>Le dossier classe tous les folios par section (garde, sommaire, schémas, borniers, câbles, implantation, nomenclature) et les renumérote de 1 à n. L'opération s'annule en une étape.
+
+Continuer ?</value></data>
+  <data name="dossier.log.done" xml:space="preserve"><value>Dossier : {0} modification(s), {1} folio(s) générés, folios renumérotés.</value></data>
+  <data name="dossier.log.uptodate" xml:space="preserve"><value>Dossier à jour : {0} folio(s) générés, aucun changement.</value></data>
+  <data name="dossier.log.none" xml:space="preserve"><value>Aucun dossier à mettre à jour : générer le dossier d'abord.</value></data>
+  <data name="dossier.log.inserted" xml:space="preserve"><value>Folio {0} inséré.</value></data>
+  <data name="dossier.log.duplicated" xml:space="preserve"><value>Folio {0} dupliqué : folio {1}.</value></data>
+  <data name="dossier.log.moved" xml:space="preserve"><value>Folio déplacé.</value></data>
+  <data name="dossier.log.edge" xml:space="preserve"><value>Déplacement impossible : le folio est déjà en bout de liste.</value></data>
+  <data name="dossier.log.renumbered" xml:space="preserve"><value>Folios renumérotés : {0} modifié(s).</value></data>
+  <data name="dossier.log.section" xml:space="preserve"><value>Section « {1} » appliquée à {0} folio(s).</value></data>
+  <data name="dossier.log.section.auto" xml:space="preserve"><value>Section automatique rétablie pour {0} folio(s).</value></data>
+  <data name="dossier.log.number" xml:space="preserve"><value>Numéro du folio mis à jour.</value></data>
+  <data name="dossier.log.nochange" xml:space="preserve"><value>Aucun changement.</value></data>
+  <data name="dossier.section.prompt.title" xml:space="preserve"><value>Section du folio</value></data>
+  <data name="dossier.section.prompt" xml:space="preserve"><value>Section : garde, sommaire, schémas, borniers, câbles, implantation, nomenclature, ou un nom libre (vide = automatique)</value></data>
+  <data name="dossier.number.title" xml:space="preserve"><value>Numéro du folio</value></data>
+  <data name="dossier.number.label" xml:space="preserve"><value>Numéro affiché libre (vide = numéro calculé)</value></data>
+  <data name="dossier.number.index" xml:space="preserve"><value>Indice (a, b…)</value></data>
+  <data name="dossier.props.prefix" xml:space="preserve"><value>Préfixe de numérotation des folios</value></data>
+  <data name="dossier.props.digits" xml:space="preserve"><value>Chiffres du numéro de folio (0 à 4)</value></data>
+  <data name="dossier.props.mode" xml:space="preserve"><value>Numérotation des folios</value></data>
+  <data name="dossier.props.mode.free" xml:space="preserve"><value>libre</value></data>
+  <data name="dossier.props.mode.auto" xml:space="preserve"><value>automatique</value></data>
+</root>

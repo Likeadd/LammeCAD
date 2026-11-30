@@ -91,7 +91,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     {
         _name = f.Name;
         Number = f.Number;
-        Title = $"{f.Number} - {f.Name}";
+        Title = $"{VoltCAD.Domain.Dossier.FolioNumbering.Of(_owner.Doc.Info).Label(f)} - {f.Name}";
         OnPropertyChanged(nameof(Name));
     }
 

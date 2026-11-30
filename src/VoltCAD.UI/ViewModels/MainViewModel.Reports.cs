@@ -51,6 +51,7 @@ public sealed partial class MainViewModel
         ReportSvc = new ReportService(Doc, Catalog, Potentials, () => ArticleCatalog);
         ArticleSvc = new ArticleService(Doc, Catalog, () => ArticleCatalog);
         EndFolioSvc = new EndFolioService(Doc, Catalog, Potentials, () => ArticleCatalog);
+        CreateDossierServices();
         NavSvc = new NavigationService(Doc, Catalog, Potentials, () => ArticleCatalog);
         CreateCatalogVersionServices();
         CreateCatalogImportServices();
@@ -189,6 +190,7 @@ public sealed partial class MainViewModel
         var l = EndFolioService.Labels();
         return EndFolioMarks.KindOf(group) switch
         {
+            EndFolioKind.Cover => l.Cover,
             EndFolioKind.Summary => l.Summary,
             EndFolioKind.Bom => l.Bom,
             EndFolioKind.Cables => l.Cables,

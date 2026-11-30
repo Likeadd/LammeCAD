@@ -28,7 +28,7 @@ public static class ExplorerActions
     private static readonly Dictionary<ExplorerKind, string[]> Map = new()
     {
         [ExplorerKind.FolioGroup] = new[] { "folio.add" },
-        [ExplorerKind.Folio] = new[] { "folio.rename", "folio.delete", "folio.add", "folio.renumber" },
+        [ExplorerKind.Folio] = new[] { "folio.rename", "folio.delete", "folio.add", "folio.renumber", "folio.insert.before", "folio.insert.after", "folio.duplicate", "folio.move.up", "folio.move.down", "folio.section.set", "folio.number.set" },
         [ExplorerKind.Device] = new[] { "component.rename", "component.edit.properties", "component.attribute.edit" },
         [ExplorerKind.Symbol] = new[] { "component.rename", "component.edit.properties", "component.attribute.edit", "edit.delete" },
         [ExplorerKind.Strip] = new[] { "terminal.add", "terminal.strip.generate", "terminal.strip.report", "terminal.strip.delete" },
@@ -316,10 +316,12 @@ public sealed class ProjectExplorerViewModel : ObservableObject
             titles.TryGetValue(f.Id, out var t) ? t : $"{f.Number} - {f.Name}", _tracker.IsFolioContentModified(f.Id), f.Id,
             Generated: VoltCAD.Domain.Reports.EndFolioGenerator.IsGeneratedFolio(f)))).ToList();
 
-        Apply(_branches[(int)ExplorerView.Project], folios.GroupBy(x => x.f.Kind).OrderBy(g => g.Key).Select(g =>
+        // sections du dossier (garde, sommaire, schémas, borniers, câbles, implantation, nomenclature ; sections libres parmi les schémas)
+        var bySection = folios.GroupBy(x => VoltCAD.Domain.Dossier.FolioSections.Of(x.f)).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+        Apply(_branches[(int)ExplorerView.Project], VoltCAD.Domain.Dossier.FolioSections.Order(folios.Select(x => x.f)).Select(key =>
         {
-            var children = g.Select(x => x.Spec).ToList();
-            return new Spec("group:" + g.Key, ExplorerKind.FolioGroup, Text.Format("explorer.count", Text.Get("explorer.kind." + g.Key), children.Count),
+            var children = bySection[key].Select(x => x.Spec).ToList();
+            return new Spec("group:" + key, ExplorerKind.FolioGroup, Text.Format("explorer.count", VoltCAD.Application.Reports.EndFolioService.SectionName(key), children.Count),
                 children.Any(c => c.Modified), null, Children: children);
         }).ToList(), folios.Count);
         Apply(_branches[(int)ExplorerView.Folios], folios.Select(x => x.Spec).ToList(), folios.Count);

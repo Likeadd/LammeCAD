@@ -143,6 +143,9 @@ public sealed partial class MainViewModel
             string description = Setting(info, ProjectKeys.Description), address = Setting(info, ProjectKeys.Address), author = Setting(info, ProjectKeys.Author);
             string width = Setting(info, ProjectKeys.FolioWidth), height = Setting(info, ProjectKeys.FolioHeight), grid = Setting(info, ProjectKeys.FolioGrid);
             string columns = Setting(info, ProjectKeys.FolioColumns), rows = Setting(info, ProjectKeys.FolioRows);
+            string numPrefix = Setting(info, ProjectKeys.FolioNumPrefix), numDigits = Setting(info, ProjectKeys.FolioNumDigits);
+            string modeFree = Text.Get("dossier.props.mode.free"), modeAuto = Text.Get("dossier.props.mode.auto");
+            string numMode = Setting(info, ProjectKeys.FolioNumAuto) == "auto" ? modeAuto : modeFree;
             var standards = ProjectKeys.Standards.Contains(standard) ? ProjectKeys.Standards.ToList() : ProjectKeys.Standards.Append(standard).ToList();
             var languages = ProjectKeys.Languages.Contains(language) ? ProjectKeys.Languages.ToList() : ProjectKeys.Languages.Append(language).ToList();
             var fields = new List<FormField>
@@ -160,6 +163,9 @@ public sealed partial class MainViewModel
                 new(Text.Get("p14.l4a.props.grid"), () => grid, v => grid = v),
                 new(Text.Get("p14.l4a.props.columns"), () => columns, v => columns = v),
                 new(Text.Get("p14.l4a.props.rows"), () => rows, v => rows = v),
+                new(Text.Get("dossier.props.prefix"), () => numPrefix, v => numPrefix = v),
+                new(Text.Get("dossier.props.digits"), () => numDigits, v => numDigits = v),
+                new(Text.Get("dossier.props.mode"), () => numMode, v => numMode = v, new[] { modeFree, modeAuto }),
             };
             // saisie à la française : la virgule décimale est acceptée dans la boîte de dialogue, stockée avec un point
             static string Dot(string s) => (s ?? "").Trim().Replace(',', '.');
@@ -168,6 +174,8 @@ public sealed partial class MainViewModel
                 [ProjectKeys.Description] = description, [ProjectKeys.Address] = address, [ProjectKeys.Author] = author,
                 [ProjectKeys.FolioWidth] = Dot(width), [ProjectKeys.FolioHeight] = Dot(height), [ProjectKeys.FolioGrid] = Dot(grid),
                 [ProjectKeys.FolioColumns] = Dot(columns), [ProjectKeys.FolioRows] = Dot(rows),
+                [ProjectKeys.FolioNumPrefix] = numPrefix ?? "", [ProjectKeys.FolioNumDigits] = (numDigits ?? "").Trim(),
+                [ProjectKeys.FolioNumAuto] = numMode == modeAuto ? "auto" : "",
             }));
             string? Check() { var pl = svc.Plan(Build()); return pl.IsRefused ? string.Join(Environment.NewLine, pl.Refusals) : null; }
             if (!Ui.EditForm(Text.Get("cmd.file.project.properties"), fields, Check)) return;

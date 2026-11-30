@@ -118,6 +118,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterExchangeCommands();
         RegisterPowerCommands();
         RegisterReportCommands();
+        RegisterDossierCommands();
         RegisterLayoutCommands();
         RegisterVerificationCommands();
         RegisterOutputCommands();
@@ -321,7 +322,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OnDocChanged(object? sender, DocumentChangedEventArgs e)
     {
-        bool folioChange = e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => (c.After ?? c.Before) is Folio);
+        bool folioChange = e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => (c.After ?? c.Before) is Folio or ProjectInfo);
         if (folioChange) { SyncFolios(); RefreshIssues(); }
         OnElectricalDocChanged(e);
         OnLayoutDocChanged(e);

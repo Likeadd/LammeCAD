@@ -27,7 +27,7 @@ public static class RailCatalog
         new("cables", new[] { "cable.new", "cable.wire.assign", "cable.list.report" }, RailLists.Cables),
         new("plcs", new[] { "plc.module.add", "plc.address.auto", "plc.io.list.report" }, RailLists.Plcs),
         new("layout", new[] { "layout.panel.place", "layout.component.place", "layout.rail.add", "layout.duct.add", "layout.dimension.add", "layout.check" }, null),
-        new("reports", new[] { "report.bom", "report.run", "report.insert", "report.endfolios.generate", "report.endfolios.update", "file.export.pdf" }, null),
+        new("reports", new[] { "report.bom", "report.run", "report.insert", "report.endfolios.generate", "report.endfolios.update", "report.dossier.generate", "report.dossier.update", "file.export.pdf" }, null),
         new("check", new[] { "check.project", "check.duplicate.tags" }, RailLists.Diagnostics),
     };
 

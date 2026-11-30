@@ -9,13 +9,15 @@ public static class ProjectKeys
     public const string Description = "project.description", Address = "project.address", Author = "project.author";
     public const string FolioWidth = "defaults.folio.width", FolioHeight = "defaults.folio.height", FolioGrid = "defaults.folio.grid",
                         FolioColumns = "defaults.folio.columns", FolioRows = "defaults.folio.rows";
+    /// <summary>Numérotation du dossier : préfixe, nombre de chiffres, mode (<c>auto</c> : renumérotation continue ; <c>free</c> : numéros libres).</summary>
+    public const string FolioNumPrefix = "folio.num.prefix", FolioNumDigits = "folio.num.digits", FolioNumAuto = "folio.num.mode";
 
     /// <summary>Référentiel proposé en saisie : simple étiquette, aucune conformité n'en est déduite.</summary>
     public static readonly ValueList<string> Standards = ValueList.Of("IEC", "ANSI", "JIC");
     public static readonly ValueList<string> Languages = ValueList.Of("fr", "en", "de", "es");
 
     internal static readonly string[] Texts = { Description, Address, Author };
-    internal static readonly string[] All = { Description, Address, Author, FolioWidth, FolioHeight, FolioGrid, FolioColumns, FolioRows };
+    internal static readonly string[] All = { Description, Address, Author, FolioWidth, FolioHeight, FolioGrid, FolioColumns, FolioRows, FolioNumPrefix, FolioNumDigits, FolioNumAuto };
 }
 
 /// <summary>Propriétés souhaitées ; seules les clés de <see cref="ProjectKeys"/> de <see cref="Settings"/> sont prises en compte.</summary>
@@ -83,6 +85,15 @@ public static class ProjectPropertiesRules
                 break;
             case ProjectKeys.FolioColumns or ProjectKeys.FolioRows:
                 if (!TryCount(value, out _)) refusals.Add($"{key} : entier entre {MinCount} et {MaxCount} attendu");
+                break;
+            case ProjectKeys.FolioNumPrefix:
+                if (VoltCAD.Domain.Dossier.FolioNumbering.Check(value, "", "") is { } badPrefix) refusals.Add(badPrefix);
+                break;
+            case ProjectKeys.FolioNumDigits:
+                if (VoltCAD.Domain.Dossier.FolioNumbering.Check("", value, "") is { } badDigits) refusals.Add(badDigits);
+                break;
+            case ProjectKeys.FolioNumAuto:
+                if (VoltCAD.Domain.Dossier.FolioNumbering.Check("", "", value) is { } badMode) refusals.Add(badMode);
                 break;
         }
     }

@@ -152,8 +152,8 @@ public static class TitleBlocks
             .With("project.description", S("project.description")).With("project.author", S("project.author"))
             .With("folio.title", folio.Title.Length > 0 ? folio.Title : folio.Name)
             .With("folio.name", folio.Name).With("folio.kind", folio.Kind.ToString())
-            .With("folio.number", folio.Number.ToString(inv)).With("folio.count", folioCount.ToString(inv))
-            .With("folio.of", folio.Number.ToString(inv) + "/" + folioCount.ToString(inv))
+            .With("folio.number", VoltCAD.Domain.Dossier.FolioNumbering.Of(info).Label(folio)).With("folio.count", folioCount.ToString(inv))
+            .With("folio.of", VoltCAD.Domain.Dossier.FolioNumbering.Of(info).Label(folio) + "/" + folioCount.ToString(inv))
             .With("folio.revision", string.IsNullOrEmpty(folio.Revision) ? "-" : folio.Revision);
         foreach (var k in UserFields) m = m.With(k, S(k));
         m = AddRevisionFields(m, info);
