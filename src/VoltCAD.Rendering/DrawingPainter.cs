@@ -20,6 +20,8 @@ public sealed class DrawingPainter : IDisposable
     private readonly Dictionary<(uint, double, DashStyle, bool), SKPaint> _paints = new();
     private readonly Dictionary<(double, bool, bool), SKFont> _fonts = new();
     private readonly SKPaint _measure = new();
+    private readonly Dictionary<EntityId, SKImage?> _images = new();
+    private readonly SKPaint _imagePaint = new() { IsAntialias = true };
 
     public DrawingPainter(bool monochrome = false, Theme? theme = null, SKTypeface? face = null)
     {
@@ -33,6 +35,9 @@ public sealed class DrawingPainter : IDisposable
         foreach (var p in _paints.Values) p.Dispose();
         foreach (var f in _fonts.Values) f.Dispose();
         _measure.Dispose();
+        foreach (var i in _images.Values) i?.Dispose();
+        _images.Clear();
+        _imagePaint.Dispose();
         _paints.Clear();
         _fonts.Clear();
     }
@@ -99,7 +104,25 @@ public sealed class DrawingPainter : IDisposable
                         (float)a.StartDeg, (float)a.SweepDeg, false, Pen(a.Color, a.Width, a.Dash, px));
                     break;
                 case DrawText t: Text(c, t); break;
+                case DrawImage im: Image(c, im); break;
             }
+    }
+
+    /// <summary>Image du logo : décodée une fois par painter, ajustée dans le cadre sans déformation (centrée) ; octets illisibles = rien (jamais d'exception).</summary>
+    private void Image(SKCanvas c, DrawImage im)
+    {
+        if (!_images.TryGetValue(im.Image.Id, out var img))
+        {
+            try { img = SKImage.FromEncodedData(im.Image.Data); }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { img = null; }
+            _images[im.Image.Id] = img;
+        }
+        if (img == null || im.Box.Width <= 0 || im.Box.Height <= 0) return;
+        double k = Math.Min(im.Box.Width / img.Width, im.Box.Height / img.Height);
+        double w = img.Width * k, h = img.Height * k;
+        var dest = SKRect.Create((float)(im.Box.X + ((im.Box.Width - w) / 2)), (float)(im.Box.Y + ((im.Box.Height - h) / 2)), (float)w, (float)h);
+        _imagePaint.FilterQuality = SKFilterQuality.High;
+        c.DrawImage(img, dest, _imagePaint);
     }
 
     private void Polyline(SKCanvas c, DrawPolyline pl, double px)

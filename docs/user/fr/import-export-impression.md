@@ -23,4 +23,10 @@
 - **Aperçu avant impression** (`file.print.preview`, fait).
 - **Imprimer** (`file.print`, partiel) : l'impression vectorielle n'a pas été vérifiée sur une imprimante réelle. Les pages de tailles différentes ne sont pas vérifiées en impression physique.
 - **Réglages du cartouche** (`titleblock.settings`, fait) : 2 modèles intégrés.
-- Non disponibles : cartouches utilisateur et logo, impression XPS.
+- Logo et révisions : voir « Logo et révisions du cartouche » ci-dessous. Non disponibles : éditeur graphique de cartouche, impression XPS.
+
+## Logo et révisions du cartouche
+
+- **Logo** : `titleblock.logo.set` (menu Insertion) enregistre une image PNG ou JPEG (2 Mio et 8192 px au plus) **dans le projet** ; `titleblock.logo.remove` la retire. Le logo s'affiche dans le cartouche intégré `full` (choisi par `titleblock.settings` ou `titleblock.insert`) et dans tout cartouche importé qui contient une cellule image `image.logo`. Il figure à l'écran, au PDF et à l'impression ; le DXF reçoit un cadre vide et le texte « logo ».
+- **Nouvelle révision** : `titleblock.revision.new` ajoute une ligne (indice A, B, C…, date `aaaa-mm-jj`, auteur, description). Option « Reporter l'indice sur les folios modifiés » : seuls les folios dont le contenu a changé depuis la révision précédente prennent le nouvel indice (tous la première fois). Le cartouche `full` montre l'indice du folio et les 3 dernières révisions ; les champs `revision.N.index|date|author|description` (N = 1 à 6) sont disponibles pour un cartouche importé.
+- Tout est annulable en une étape (Ctrl+Z).

@@ -127,7 +127,7 @@ public sealed class PageSetupWindow : Window
         TextBox Box(string key, string text) => _t[key] = new TextBox { Text = text };
         var info = vm.Doc.Info;
         var tbDefs = vm.PrintSvc.Definitions;
-        var template = new ComboBox { ItemsSource = new[] { "standard", "extended" }.Concat(tbDefs.Select(d => d.Template.Id)).ToList(), SelectedItem = (info != null && info.Settings.TryGetValue(TitleBlocks.SettingTemplate, out var tbId) ? TitleBlocks.Find(tbId, tbDefs) : null)?.Id ?? TitleBlocks.Standard.Id };
+        var template = new ComboBox { ItemsSource = new[] { "standard", "extended", "full" }.Concat(tbDefs.Select(d => d.Template.Id)).ToList(), SelectedItem = (info != null && info.Settings.TryGetValue(TitleBlocks.SettingTemplate, out var tbId) ? TitleBlocks.Find(tbId, tbDefs) : null)?.Id ?? TitleBlocks.Standard.Id };
 
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(210) });

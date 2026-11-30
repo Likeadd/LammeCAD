@@ -28,6 +28,9 @@ public sealed record DrawArc(string Layer, uint Color, double Width, DashStyle D
 public sealed record DrawText(string Layer, uint Color, double Width, DashStyle Dash, Point2 Position, string Text, double Height, double AngleDeg, TextAnchor Anchor, bool Bold)
     : DrawItem(Layer, Color, Width, Dash);
 
+/// <summary>Image (logo de cartouche) dessinée dans <see cref="Box"/> (mm papier) en conservant ses proportions, centrée ; <see cref="DrawItem.Color"/> et <see cref="DrawItem.Width"/> sans effet.</summary>
+public sealed record DrawImage(string Layer, uint Color, double Width, DashStyle Dash, Rect2 Box, ImageAsset Image) : DrawItem(Layer, Color, Width, Dash);
+
 public sealed record FolioDrawing(EntityId FolioId, double Width, double Height, ValueList<DrawItem> Items);
 
 /// <summary>Résultats calculés fournis par l'Application (à jour pour la révision courante) ; nuls : ni jonctions, ni renvois, ni vues.</summary>
