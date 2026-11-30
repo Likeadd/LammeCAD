@@ -60,13 +60,15 @@ public static class FolioDrawingBuilder
                     sizes.WireNumber, 0, n.Horizontal ? TextAnchor.BottomCenter : TextAnchor.BottomLeft, false));
 
         if (inputs.Layout is { } ctx)
-            foreach (var v in entities.OfType<LayoutView>().Where(v => v.FolioId == folio.Id).OrderBy(v => v.Id.Value))
-                foreach (var p in LayoutProjector.Project(v, ctx, null).Primitives)
-                    switch (p)
-                    {
-                        case GraphicShape s: Shape(items, s, DrawPlacement.LayerLayout); break;
-                        case TextItem t: Text(items, t, DrawPlacement.LayerLayout); break;
-                    }
+        {
+            var layoutViews = entities.OfType<LayoutView>().Where(v => v.FolioId == folio.Id).OrderBy(v => v.Id.Value).ToList();
+            foreach (var p in layoutViews.SelectMany(v => LayoutProjector.Project(v, ctx, null).Primitives).Concat(LayoutProjector.ProjectList(folio, layoutViews, ctx)))
+                switch (p)
+                {
+                    case GraphicShape s: Shape(items, s, DrawPlacement.LayerLayout); break;
+                    case TextItem t: Text(items, t, DrawPlacement.LayerLayout); break;
+                }
+        }
 
         if (inputs.Potentials is { } pr)
             foreach (var j in pr.JunctionsOf(folio.Id))

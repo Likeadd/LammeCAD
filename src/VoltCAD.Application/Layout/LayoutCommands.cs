@@ -4,6 +4,7 @@ using VoltCAD.Domain.Articles;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Layout;
+using VoltCAD.Domain.Tagging;
 
 namespace VoltCAD.Application.Layout;
 
@@ -328,6 +329,94 @@ public sealed class LayoutCommands
         foreach (var id in doomed) tx.Remove(id);
         tx.Commit();
         return doomed.Count;
+    }
+
+    // ---------- zones, disposition automatique, orphelins ----------
+
+    /// <summary>Zone nommée (rectangle de face, mm) : repère de dessin sans nomenclature ni chevauchement. Profondeur nulle.</summary>
+    public LayoutItem AddZone(EntityId enclosure, LayoutFace face, Point2 position, double width, double height, string label)
+    {
+        ArgumentNullException.ThrowIfNull(label);
+        RequireEnclosure(enclosure);
+        var item = new LayoutItem
+        {
+            Id = EntityId.New(), EnclosureId = enclosure, Face = face, Kind = LayoutItemKind.Zone, Position = position,
+            Size = new Dimensions(width, height, 0), Label = label.Trim(),
+        };
+        if (item.Error() is { } err) throw new ArgumentException("zone invalide : " + err);
+        using var tx = _doc.Begin("Créer une zone");
+        tx.Add(item);
+        tx.Commit();
+        return item;
+    }
+
+    /// <summary>Aperçu de la disposition automatique de la plaque : ce qui serait créé et ce qui n'a pas tenu, sans rien écrire.</summary>
+    public ArrangePlan PlanArrangement(EntityId enclosure, ArrangeOptions options) => LayoutArranger.Plan(_svc.Context, enclosure, options);
+
+    /// <summary>
+    /// Applique la disposition automatique en UNE transaction (une étape d'annulation) : rails et goulottes neufs, appareils posés sur leur rail.
+    /// Un équipement sans composant reçoit son composant dans la même transaction (comme <see cref="PlaceItem"/>). Rien n'est écrit si aucun
+    /// appareil ne peut être placé ; le plan rendu dit alors pourquoi (<see cref="ArrangePlan.NotPlaced"/>).
+    /// </summary>
+    public ArrangePlan AutoArrange(EntityId enclosure, ArrangeOptions options)
+    {
+        var ctx = _svc.Context;
+        var plan = LayoutArranger.Plan(ctx, enclosure, options);
+        if (plan.IsEmpty) return plan;
+        var railIds = plan.Rails.Select(_ => EntityId.New()).ToList();
+        var entities = new List<LayoutItem>();
+        foreach (var r in plan.Rails)
+            entities.Add(Own(LayoutItemKind.Rail, enclosure, r.Position, new Dimensions(r.Length, options.RailHeight, options.RailDepth), options.RailArticle, $"{options.RailLabel} {r.Index + 1}", railIds[r.Index]));
+        for (int i = 0; i < plan.Ducts.Count; i++)
+            entities.Add(Own(LayoutItemKind.Duct, enclosure, plan.Ducts[i].Position, new Dimensions(plan.Ducts[i].Length, options.DuctHeight, options.DuctDepth), options.DuctArticle, $"{options.DuctLabel} {i + 1}", EntityId.New()));
+        var components = new List<(Device Device, Component Component)>();
+        foreach (var d in plan.Devices)
+        {
+            var item = new LayoutItem
+            {
+                Id = EntityId.New(), EnclosureId = enclosure, Face = LayoutFace.MountingPlate, Kind = d.Placeable.Kind, Target = d.Placeable.Target, Position = d.Position,
+                MountedOn = d.NewRail is { } n ? railIds[n] : d.ExistingRail,
+            };
+            if (d.Placeable.Kind == LayoutItemKind.Device && ctx.ImplicitDevice(d.Placeable.Target) is { } implicitDevice)
+            {
+                var component = new Component { Id = EntityId.New(), Tag = implicitDevice.Tag };
+                components.Add((implicitDevice, component));
+                item = item with { Target = component.Id };
+            }
+            if (item.Error() is { } err) throw new ArgumentException("élément invalide : " + err);
+            entities.Add(item);
+        }
+        using var tx = _doc.Begin("Disposition automatique");
+        foreach (var (device, component) in components)
+        {
+            tx.Add(component);
+            foreach (var m in device.Members) tx.Update(m.Symbol with { ComponentId = component.Id });
+        }
+        foreach (var e in entities) tx.Add(e);
+        tx.Commit();
+        return plan;
+    }
+
+    private static LayoutItem Own(LayoutItemKind kind, EntityId enclosure, Point2 position, Dimensions size, string? article, string label, EntityId id)
+    {
+        var item = new LayoutItem
+        {
+            Id = id, EnclosureId = enclosure, Face = LayoutFace.MountingPlate, Kind = kind, Position = position, Size = size,
+            ArticleRef = string.IsNullOrWhiteSpace(article) ? null : article.Trim(), Label = label,
+        };
+        if (item.Error() is { } err) throw new ArgumentException("élément invalide : " + err);
+        return item;
+    }
+
+    /// <summary>
+    /// Supprime, sur demande explicite, les éléments d'implantation dont l'objet du schéma n'existe plus (anomalie « Cible absente »), en une
+    /// transaction. <paramref name="enclosure"/> nul : toutes les armoires. Rend le nombre d'éléments supprimés (0 : rien n'est écrit).
+    /// </summary>
+    public int RemoveOrphans(EntityId? enclosure = null)
+    {
+        var orphans = _svc.Orphans.Where(i => enclosure == null || i.EnclosureId == enclosure).Select(i => i.Id).ToList();
+        if (orphans.Count == 0) return 0;
+        return DeleteItems(orphans);
     }
 
     // ---------- contrôles communs ----------

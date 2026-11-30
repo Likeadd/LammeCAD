@@ -223,10 +223,12 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Supprimer un élément d'implantation | `layout.item.delete` | F-12 | fait | `LayoutCommandsTests.DeleteItems_clears_the_links_to_a_deleted_rail_in_the_same_transaction` |
 | Contrôler l'implantation (géométrique, indicatif) | `layout.check` | F-12 | fait | `LayoutCheckerTests.G2_eight_hand_placed_devices_give_exactly_the_expected_issues` |
 | Exporter la liste d'implantation (Excel, CSV, PDF, PNG) | `layout.export` | F-12 | fait | `LayoutExportTests.G6_excel_has_headers_rows_cells_and_the_disclaimer_as_last_row` |
-| Créer une zone | `layout.zone.create` | F-12 | à faire | report (PROGRESS.md P8) |
-| Disposition automatique | `layout.auto.arrange` | F-22 | à faire | report (PROGRESS.md P8) |
+| Créer une zone | `layout.zone.create` | F-12 | fait | `LayoutProUiTests.Zone_create_is_one_undo_step` ; `LayoutProTests.Zone_bounds_the_arrangement_and_creates_no_overlap_nor_bill_of_materials_line` |
+| Disposition automatique (rails, goulottes, nouvelle rangée, rapport des non placés) | `layout.auto.arrange` | F-22 | fait | `LayoutProTests.AutoArrange_fills_rows_with_new_rails_and_ducts_in_one_undo_step_and_the_check_is_clean` ; `LayoutProUiTests.AutoArrange_form_has_no_default_rail_section_asks_for_confirmation_and_remembers_the_settings` |
+| Placer un appareil sur la plaque en un clic | `layout.component.autoplace` | F-12 | fait | `LayoutProUiTests.AutoArrange_form_has_no_default_rail_section_asks_for_confirmation_and_remembers_the_settings` |
+| Supprimer les éléments orphelins (objet du schéma supprimé) | `layout.orphans.remove` | F-12 | fait | `LayoutProTests.Deleting_a_schematic_component_leaves_a_flagged_orphan_removed_only_on_request` |
 | Contrôle des distances d'isolement | `layout.clearance.check` | F-22 | à faire | report (PROGRESS.md P8) : le contrôle P8 est géométrique sur seuils saisis, sans valeur normative |
-| Synchroniser avec la nomenclature | `layout.bom.sync` | F-22 | à faire | report (PROGRESS.md P8) : synchronisation automatique non faite ; seules la liste « À placer » et l'anomalie `Unplaced` sont livrées (`LayoutCommandsTests.ToPlace_lists_unplaced_targets_first_then_the_other_unplaced_by_natural_tag`) |
+| Synchroniser avec le schéma (À placer avec ou sans article, encombrements inconnus, orphelins) | `layout.bom.sync` | F-22 | fait | `LayoutProTests.Sync_lists_every_schematic_object_with_or_without_article_and_the_unknown_sizes` ; `LayoutProUiTests.Sync_logs_the_state_and_opens_the_window_and_orphans_are_removed_only_after_confirmation` |
 | Exporter le plan d'implantation (DXF) | `layout.export.dxf` | F-22 | fait | `OutputUiTests.The_nine_commands_are_registered_and_open_their_windows_without_parameters` ; `DxfExportTests.G5_matches_the_versioned_reference_byte_for_byte` |
 | Afficher / masquer la grille d'implantation | `layout.grid.toggle` | F-12 | fait | `LayoutUiTests.Tools_are_refused_on_a_folio_without_enclosure_view_and_the_grid_toggle_works` |
 

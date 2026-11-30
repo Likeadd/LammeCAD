@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.layout.bom.sync" xml:space="preserve"><value>Synchroniser avec le schéma (À placer, orphelins)</value></data>
+  <data name="cmd.layout.auto.arrange" xml:space="preserve"><value>Disposition automatique de la plaque…</value></data>
+  <data name="cmd.layout.component.autoplace" xml:space="preserve"><value>Placer l'appareil sélectionné sur la plaque (un clic)</value></data>
+  <data name="cmd.layout.zone.create" xml:space="preserve"><value>Créer une zone…</value></data>
+  <data name="cmd.layout.orphans.remove" xml:space="preserve"><value>Supprimer les éléments orphelins…</value></data>
+  <data name="lp.btn.sync" xml:space="preserve"><value>Synchroniser</value></data>
+  <data name="lp.btn.arrange" xml:space="preserve"><value>Disposition auto…</value></data>
+  <data name="lp.btn.autoplace" xml:space="preserve"><value>Placer (1 clic)</value></data>
+  <data name="lp.btn.zone" xml:space="preserve"><value>Créer une zone…</value></data>
+  <data name="lp.btn.orphans" xml:space="preserve"><value>Supprimer les orphelins…</value></data>
+  <data name="lp.row.noarticle" xml:space="preserve"><value>sans article</value></data>
+  <data name="lp.status.orphans" xml:space="preserve"><value>{0} élément(s) orphelin(s) : objet du schéma supprimé (voir « Cible absente »).</value></data>
+  <data name="lp.order.tag" xml:space="preserve"><value>Repère</value></data>
+  <data name="lp.order.function" xml:space="preserve"><value>Fonction (lettre) puis repère</value></data>
+  <data name="lp.f.gap" xml:space="preserve"><value>Espacement entre appareils et rangées (mm)</value></data>
+  <data name="lp.f.railh" xml:space="preserve"><value>Rail : hauteur de la section (mm)</value></data>
+  <data name="lp.f.raild" xml:space="preserve"><value>Rail : profondeur (mm)</value></data>
+  <data name="lp.f.railart" xml:space="preserve"><value>Rail : article (facultatif)</value></data>
+  <data name="lp.f.ducth" xml:space="preserve"><value>Goulotte : hauteur (mm) — vide = sans goulotte</value></data>
+  <data name="lp.f.ductd" xml:space="preserve"><value>Goulotte : profondeur (mm)</value></data>
+  <data name="lp.f.ductart" xml:space="preserve"><value>Goulotte : article (facultatif)</value></data>
+  <data name="lp.f.order" xml:space="preserve"><value>Ordre de rangement</value></data>
+  <data name="lp.f.zone" xml:space="preserve"><value>Zone de la plaque (nom, facultatif)</value></data>
+  <data name="lp.invalid" xml:space="preserve"><value>Disposition invalide : </value></data>
+  <data name="lp.z.x" xml:space="preserve"><value>Zone : X du coin haut-gauche (mm)</value></data>
+  <data name="lp.z.y" xml:space="preserve"><value>Zone : Y du coin haut-gauche (mm)</value></data>
+  <data name="lp.z.w" xml:space="preserve"><value>Zone : largeur (mm)</value></data>
+  <data name="lp.z.h" xml:space="preserve"><value>Zone : hauteur (mm)</value></data>
+  <data name="lp.z.label" xml:space="preserve"><value>Zone : nom</value></data>
+  <data name="lp.z.positive" xml:space="preserve"><value>La largeur et la hauteur de la zone doivent être positives.</value></data>
+  <data name="lp.notag" xml:space="preserve"><value>(sans repère)</value></data>
+  <data name="lp.sync.summary" xml:space="preserve"><value>Synchronisation : {0} objet(s) du schéma à placer ({1} avec article, {2} sans article), {3} encombrement(s) inconnu(s), {4} élément(s) orphelin(s).</value></data>
+  <data name="lp.sync.unknown" xml:space="preserve"><value>Encombrement inconnu : {0} ({1}) — l'élément sera dessiné par un marqueur « ? » jusqu'à saisie des dimensions de l'article.</value></data>
+  <data name="lp.sync.orphan" xml:space="preserve"><value>Élément orphelin (objet du schéma supprimé) : {0}</value></data>
+  <data name="lp.sync.orphan.hint" xml:space="preserve"><value>Les orphelins ne sont jamais supprimés en silence : « Supprimer les éléments orphelins » les retire après confirmation.</value></data>
+  <data name="lp.reason.unknownsize" xml:space="preserve"><value>encombrement inconnu</value></data>
+  <data name="lp.reason.toowide" xml:space="preserve"><value>plus large que la plaque</value></data>
+  <data name="lp.reason.tootall" xml:space="preserve"><value>plus haut que la plaque</value></data>
+  <data name="lp.reason.toodeep" xml:space="preserve"><value>dépasse la profondeur utile</value></data>
+  <data name="lp.reason.noroom" xml:space="preserve"><value>plus de place</value></data>
+  <data name="lp.arrange.summary" xml:space="preserve"><value>Disposition automatique : {0} appareil(s) posé(s) sur {1} rail(s) neuf(s) avec {2} goulotte(s) ; {3} non placé(s).</value></data>
+  <data name="lp.arrange.notplaced" xml:space="preserve"><value>  Non placé : {0} — {1} ({2})</value></data>
+  <data name="lp.arrange.title" xml:space="preserve"><value>Disposition automatique de la plaque</value></data>
+  <data name="lp.arrange.nothing" xml:space="preserve"><value>Aucun appareil ne peut être placé : rien n'est écrit.</value></data>
+  <data name="lp.arrange.confirm" xml:space="preserve"><value>Appliquer cette disposition (une seule étape d'annulation) ?</value></data>
+  <data name="lp.label.rail" xml:space="preserve"><value>Rail</value></data>
+  <data name="lp.label.duct" xml:space="preserve"><value>Goulotte</value></data>
+  <data name="lp.zone.unknown" xml:space="preserve"><value>Zone introuvable ou ambiguë sur la plaque : « {0} ».</value></data>
+  <data name="lp.zone.title" xml:space="preserve"><value>Créer une zone</value></data>
+  <data name="lp.orphans.none" xml:space="preserve"><value>Aucun élément orphelin.</value></data>
+  <data name="lp.orphans.confirm" xml:space="preserve"><value>Supprimer {0} élément(s) d'implantation dont l'objet du schéma n'existe plus ?</value></data>
+  <data name="lp.more" xml:space="preserve"><value>… et {0} autre(s).</value></data>
+</root>

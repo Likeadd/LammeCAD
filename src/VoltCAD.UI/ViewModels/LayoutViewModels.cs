@@ -152,7 +152,7 @@ public sealed class LayoutPanelViewModel : ObservableObject
 
         ToPlace.Clear();
         foreach (var p in svc.ToPlace)
-            ToPlace.Add(new PlaceRow(p, $"{(p.Tag.Length > 0 ? p.Tag : "(sans repère)")} — {LayoutTable.KindLabel(p.Kind)}{(p.Location.Length > 0 ? " — +" + p.Location : "")}"));
+            ToPlace.Add(new PlaceRow(p, $"{(p.Tag.Length > 0 ? p.Tag : "(sans repère)")} — {LayoutTable.KindLabel(p.Kind)}{(p.Location.Length > 0 ? " — +" + p.Location : "")}{(p.ArticleText.Length == 0 ? " — " + Text.Get("lp.row.noarticle") : "")}"));
         SelectedPlaceable = null;
 
         var table = SelectedEnclosure is { } sel ? svc.TableFor(sel) : svc.Table;
@@ -164,7 +164,8 @@ public sealed class LayoutPanelViewModel : ObservableObject
         var report = SelectedEnclosure is { } se ? svc.ReportFor(se) : svc.Report;
         foreach (var i in report.Issues)
             Issues.Add(new LayoutIssueRow(i.Kind, LayoutTable.Label(i), SubjectText(i.Subject, names), i.Detail, i.Subject));
-        Status = Text.Format("layoutvms.001", svc.Enclosures.Count, table.Rows.Count, ToPlace.Count, Issues.Count, Text.Get("x.disclaimer.layout"));
+        Status = Text.Format("layoutvms.001", svc.Enclosures.Count, table.Rows.Count, ToPlace.Count, Issues.Count, Text.Get("x.disclaimer.layout"))
+            + (svc.Orphans.Count > 0 ? " " + Text.Format("lp.status.orphans", svc.Orphans.Count) : "");
     }
 
     private string SubjectText(EntityId id, IReadOnlyDictionary<EntityId, string> names)

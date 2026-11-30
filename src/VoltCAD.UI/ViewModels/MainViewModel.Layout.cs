@@ -69,6 +69,7 @@ public sealed partial class MainViewModel
         Reg("layout.grid.toggle", "Accrochage à la grille de face (5 mm)", L, "F-12", null, _ => ToggleLayoutGrid());
         Reg("layout.check", "Contrôler l'implantation (indicatif)", L, "F-12", null, CheckLayout, _ => LayoutSvc.Enclosures.Count > 0, sep: true);
         Reg("layout.export", "Exporter la liste d'implantation…", L, "F-12", null, ExportLayout, _ => LayoutSvc.Enclosures.Count > 0);
+        RegisterLayoutProCommands();
         Reg("window.layout", "Implantation d'armoire…", W, "F-12", null, _ => { LayoutPanel.Refresh(); Ui.ShowLayoutWindow(this); });
     }
 

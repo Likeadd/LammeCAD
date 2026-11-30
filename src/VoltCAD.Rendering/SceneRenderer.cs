@@ -806,7 +806,17 @@ public sealed class SceneRenderer
             foreach (var p in cached.Scene.Primitives)
                 DrawEntity(c, p, th, px, cam, o, p is GraphicShape { Stroke.Color: LayoutProjector.IssueColor } or TextItem { Color: LayoutProjector.IssueColor } ? th.Pin : null);
         }
+        // nomenclature d'implantation du folio (même tableau qu'à l'impression), mémorisée tant que le contexte et les vues ne changent pas
+        if (_doc.Get<Folio>(folioId) is { } folio)
+        {
+            if (!_layoutLists.TryGetValue(folioId, out var list) || !ReferenceEquals(list.Ctx, ctx) || !list.Views.SequenceEqual(views))
+                _layoutLists[folioId] = list = (ctx, views, LayoutProjector.ProjectList(folio, views, ctx));
+            foreach (var p in list.Scene)
+                DrawEntity(c, p, th, px, cam, o, null);
+        }
     }
+
+    private readonly Dictionary<EntityId, (LayoutContext Ctx, List<LayoutView> Views, ValueList<FolioEntity> Scene)> _layoutLists = new();
 
     private void DrawLayoutSelection(SKCanvas c, EntityId folioId, EntityId id, Theme th, double px)
     {

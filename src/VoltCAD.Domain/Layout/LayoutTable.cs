@@ -101,6 +101,7 @@ public sealed record LayoutTable(ValueList<LayoutRow> Rows)
         LayoutItemKind.Plc => "Automate",
         LayoutItemKind.Rail => "Rail",
         LayoutItemKind.Duct => "Goulotte",
+        LayoutItemKind.Zone => "Zone",
         _ => "Accessoire",
     };
 

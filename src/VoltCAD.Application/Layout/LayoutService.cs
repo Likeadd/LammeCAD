@@ -73,6 +73,38 @@ public sealed class LayoutService
     public IReadOnlyList<Enclosure> Enclosures => Context.Enclosures;
 
     /// <summary>
+    /// Éléments d'implantation orphelins : leur objet du schéma (composant, bornier, automate) n'existe plus ou n'est plus du bon type. Ils ne sont
+    /// jamais supprimés en silence : ils restent dessinés (marqueur « ? », couleur d'anomalie) et signalés « Cible absente » jusqu'à une suppression explicite.
+    /// </summary>
+    public IReadOnlyList<LayoutItem> Orphans
+    {
+        get
+        {
+            var ctx = Context;
+            return ctx.Items.Where(i => !i.IsOwn && i.Error() == null && !ctx.Target(i).Valid).ToList().AsReadOnly();
+        }
+    }
+
+    /// <summary>
+    /// Synchronisation avec le schéma (<c>layout.bom.sync</c>) : l'implantation lit toujours le schéma en direct (repère, article, encombrement),
+    /// la synchronisation n'écrit donc rien ; elle dresse l'état : tout objet du schéma non placé (avec ou sans article), les encombrements inconnus
+    /// (article absent du catalogue ou sans dimension) et les orphelins.
+    /// </summary>
+    public LayoutSyncReport Sync()
+    {
+        var ctx = Context;
+        var toPlace = ToPlace;
+        int withArticle = toPlace.Count(p => p.ArticleText.Length > 0);
+        var unknown = new List<(LayoutPlaceable Placeable, string Detail)>();
+        foreach (var p in toPlace)
+        {
+            var size = LayoutSizes.Resolve(new LayoutItem { Id = default, EnclosureId = default, Kind = p.Kind, Target = p.Target }, ctx);
+            if (!size.IsKnown) unknown.Add((p, size.Detail));
+        }
+        return new LayoutSyncReport(toPlace, withArticle, toPlace.Count - withArticle, unknown, Orphans);
+    }
+
+    /// <summary>
     /// Liste « À placer » : équipements, borniers et automates non placés dans une armoire ; ceux dont la localisation vaut celle d'une
     /// armoire (anomalie <see cref="LayoutIssueKind.Unplaced"/>) d'abord, puis les autres ; chaque groupe trié par repère naturel.
     /// </summary>
@@ -90,3 +122,7 @@ public sealed class LayoutService
         }
     }
 }
+
+/// <summary>État de la synchronisation implantation / schéma (lecture seule) : objets à placer, avec ou sans article, encombrements inconnus, orphelins.</summary>
+public sealed record LayoutSyncReport(IReadOnlyList<LayoutPlaceable> ToPlace, int WithArticle, int WithoutArticle,
+    IReadOnlyList<(LayoutPlaceable Placeable, string Detail)> UnknownSize, IReadOnlyList<LayoutItem> Orphans);
