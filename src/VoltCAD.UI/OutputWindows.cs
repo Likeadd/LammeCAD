@@ -44,6 +44,9 @@ public sealed class ExportWindow : Window
         var layout = new CheckBox { Content = Text.Get("outputwindows.043"), Margin = new Thickness(0, 4, 0, 4) };
         var mono = new CheckBox { Content = Text.Get("outputwindows.032"), Margin = new Thickness(0, 4, 0, 4) };
         var overwrite = new CheckBox { Content = Text.Get("outputwindows.042"), Margin = new Thickness(0, 4, 0, 4) };
+        var bookmarks = new CheckBox { Content = Text.Get("pdf.bookmarks"), IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
+        var links = new CheckBox { Content = Text.Get("pdf.links"), IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
+        var pdfA = new CheckBox { Content = Text.Get("pdf.pdfa"), Margin = new Thickness(0, 4, 0, 4) };
         if (mode == ExportMode.Lists)
         {
             foreach (var (label, k) in new[] { (Text.Get("importwindow.037"), ExchangeKind.Components), (Text.Get("importwindow.036"), ExchangeKind.Terminals), (Text.Get("importwindow.035"), ExchangeKind.Cables), (Text.Get("outputwindows.041"), ExchangeKind.Articles) })
@@ -59,6 +62,12 @@ public sealed class ExportWindow : Window
             panel.Children.Add(new TextBlock { Text = Text.Get("outputwindows.040") });
             panel.Children.Add(selection);
             panel.Children.Add(mode == ExportMode.Pdf ? layout : mono);
+            if (mode == ExportMode.Pdf)
+            {
+                panel.Children.Add(bookmarks);
+                panel.Children.Add(links);
+                panel.Children.Add(pdfA);
+            }
         }
         panel.Children.Add(overwrite);
         panel.Children.Add(error);
@@ -80,7 +89,7 @@ public sealed class ExportWindow : Window
                     case ExportMode.Pdf:
                         var pdf = vm.Ui.PickSaveFile(Text.Get("outputwindows.036"), Text.Get("outputwindows.035"), ".pdf", vm.Doc.Info?.Name ?? "projet");
                         if (pdf == null) return;
-                        vm.Registry.Execute("file.export.pdf", new ExportPdfArgs(pdf, selection.Text, layout.IsChecked == true, true));
+                        vm.Registry.Execute("file.export.pdf", new ExportPdfArgs(pdf, selection.Text, layout.IsChecked == true, true, bookmarks.IsChecked == true, links.IsChecked == true, pdfA.IsChecked == true));
                         break;
                     default:
                         var dlg = new OpenFolderDialog { Title = Text.Get("outputwindows.034") };

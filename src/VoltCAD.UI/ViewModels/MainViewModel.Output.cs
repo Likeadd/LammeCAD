@@ -13,7 +13,7 @@ namespace VoltCAD.UI.ViewModels;
 
 /// <summary>Paramètres des commandes de sortie (les tests et l'automatisation passent ces valeurs ; sans paramètre, la fenêtre correspondante s'ouvre).</summary>
 public sealed record ExportListsArgs(string Path, IReadOnlyCollection<ExchangeKind> Kinds, ListFormat Format, bool Overwrite = true);
-public sealed record ExportPdfArgs(string Path, string Selection = "tous", bool UsePrintLayout = false, bool Overwrite = true);
+public sealed record ExportPdfArgs(string Path, string Selection = "tous", bool UsePrintLayout = false, bool Overwrite = true, bool Bookmarks = true, bool Links = true, bool PdfA = false);
 public sealed record ExportDxfArgs(string Folder, string Selection = "tous", bool Monochrome = false, bool Overwrite = false);
 public sealed record LayoutDxfArgs(string Path, EntityId? Enclosure = null, LayoutFace Face = LayoutFace.MountingPlate, bool Overwrite = true);
 
@@ -79,7 +79,7 @@ public sealed partial class MainViewModel
             Ui.ShowExportWindow(this, ExportMode.Pdf);
             return;
         }
-        var r = ExportSvc.ExportPdf(a.Path, ParseSelection(a.Selection), a.UsePrintLayout, default, a.Overwrite);
+        var r = ExportSvc.ExportPdf(a.Path, ParseSelection(a.Selection), a.UsePrintLayout, default, a.Overwrite, new PdfExportOptions(a.Bookmarks, a.Links, a.PdfA));
         foreach (var w in r.Notes) Log(Text.Format("mvm-output.012", w));
         Log(Text.Format("mvm-output.012", a.Path));
     }
