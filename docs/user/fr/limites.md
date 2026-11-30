@@ -35,7 +35,7 @@
 
 - Interface en français et en anglais. Les messages de calcul, d'exceptions et d'exports restent en français.
 - La traduction anglaise n'a pas été relue par un relecteur natif.
-- La documentation n'existe qu'en français.
+- La documentation existe en français et en anglais (`docs/user/en`) ; allemand et espagnol prévus.
 - L'allemand et l'espagnol ne sont pas disponibles.
 - Le changement de langue prend effet au redémarrage.
 

@@ -23,15 +23,15 @@ The three settings are stored in the interface preferences (never in the project
 
 **Multiple wires** (`draw.wire.multi`, `Shift+W`) draws a set of parallel conductors in one gesture: **L1 L2 L3**, **L1 L2 L3 N**, **L1 L2 L3 N PE** or **L+ M**. The form asks for the set and the **pitch** (1 to 100 mm, 5 mm by default; 10 mm to match the poles of a three-pole contactor).
 
-The gesture is that of the Wire tool (L-shaped bends, `Ctrl` = vertical first, click on a pin or `Entrée` to finish, `Esc` to cancel). The first conductor follows the cursor, the others are offset **to the left of the drawing direction**, and bends stay parallel. Each conductor receives the wire class of its role (power, neutral, PE, DC + control, 0 V) and the IEC 60757 colour of that class; the created conductors are selected. Classes and colours are drawing conventions: **À VALIDER** by the design office.
+The gesture is that of the Wire tool (L-shaped bends, `Ctrl` = vertical first, click on a pin or `Enter` to finish, `Esc` to cancel). The first conductor follows the cursor, the others are offset **to the left of the drawing direction**, and bends stay parallel. Each conductor receives the wire class of its role (power, neutral, PE, DC + control, 0 V) and the IEC 60757 colour of that class; the created conductors are selected. Classes and colours are drawing conventions: **À VALIDER** by the design office.
 
 ## Repeat at constant step
 
-**Repeat at constant step…** (`edit.repeat.array`, `Ctrl+Maj+D`) copies the selection N times (1 to 200) with a horizontal and vertical step in mm (suggested: selection width plus one grid step). Conflicting device tags receive the next free numbers according to the project rules (`-K1` → `-K2`, `-K3`…), as with paste. **Terminals** whose level targets a repeated symbol are reproduced for each copy, in the same terminal strip, with the **incremented number** (`5` → `6`, `7`…: the final number, at the first free number of the strip; `X-9` → `X-10`). A number without a final digit (`PE`, `N`) gives a copy without a number, flagged. The copies are selected. For a simple offset copy, use `edit.duplicate` (`Ctrl+D`); to reinsert the last symbol, use `symbol.last` (`Maj+S`).
+**Repeat at constant step…** (`edit.repeat.array`, `Ctrl+Shift+D`) copies the selection N times (1 to 200) with a horizontal and vertical step in mm (suggested: selection width plus one grid step). Conflicting device tags receive the next free numbers according to the project rules (`-K1` → `-K2`, `-K3`…), as with paste. **Terminals** whose level targets a repeated symbol are reproduced for each copy, in the same terminal strip, with the **incremented number** (`5` → `6`, `7`…: the final number, at the first free number of the strip; `X-9` → `X-10`). A number without a final digit (`PE`, `N`) gives a copy without a number, flagged. The copies are selected. For a simple offset copy, use `edit.duplicate` (`Ctrl+D`); to reinsert the last symbol, use `symbol.last` (`Shift+S`).
 
 ## Contact from a coil
 
-Select the coil (or one of the contacts) of a tagged device, then **Place a contact of the device…** (`contact.from.coil`, `Maj+C`). The list offers one contact per kind (NO, NF, changeover, power) taken from the library of the coil's standard, with the number already placed and the declared capacity (attribute `contacts`, e.g. `2NO+1NF`); a kind whose capacity is reached is no longer offered, a kind without declared capacity remains offered. The contact is placed like an ordinary symbol (rotation `R`, mirror `M`, cutting a hovered wire) but it **joins the device**: device tag taken over, coil/contact cross-reference updated.
+Select the coil (or one of the contacts) of a tagged device, then **Place a contact of the device…** (`contact.from.coil`, `Shift+C`). The list offers one contact per kind (NO, NF, changeover, power) taken from the library of the coil's standard, with the number already placed and the declared capacity (attribute `contacts`, e.g. `2NO+1NF`); a kind whose capacity is reached is no longer offered, a kind without declared capacity remains offered. The contact is placed like an ordinary symbol (rotation `R`, mirror `M`, cutting a hovered wire) but it **joins the device**: device tag taken over, coil/contact cross-reference updated.
 
 **Pin labels of successive contacts** (IEC 60445 / EN 50005): the rank digit (order of the contact among the device's auxiliary contacts) precedes the function digit of the definition: first NO `13-14`, second NO `23-24`, then NF `31-32`, changeover `41-42-44`…; power contacts: the poles follow each other (`1-2`, `3-4`, `5-6`…). The labels are carried by the **placed symbol** (attributes `pin.label.<pin>`); the library definition is never modified; they are shown on screen, on paper, in the contact table under the coil and in the connection lists. The first contact keeps the labels of its definition. Numbering convention: **À VALIDER** by the design office.
 
@@ -41,14 +41,14 @@ On a selection of symbols, texts and shapes (wires connected to pins follow):
 
 | Command | Shortcut |
 |---|---|
-| Align left (`edit.align.left`) | `Alt+Maj+Gauche` |
-| Align right (`edit.align.right`) | `Alt+Maj+Droite` |
-| Align top (`edit.align.top`) | `Alt+Maj+Haut` |
-| Align bottom (`edit.align.bottom`) | `Alt+Maj+Bas` |
-| Center horizontally (`edit.align.center.h`) | `Alt+Maj+H` |
-| Center vertically (`edit.align.center.v`) | `Alt+Maj+V` |
-| Distribute horizontally (`edit.distribute.h`) | `Alt+Maj+J` |
-| Distribute vertically (`edit.distribute.v`) | `Alt+Maj+K` |
+| Align left (`edit.align.left`) | `Alt+Shift+Left` |
+| Align right (`edit.align.right`) | `Alt+Shift+Right` |
+| Align top (`edit.align.top`) | `Alt+Shift+Up` |
+| Align bottom (`edit.align.bottom`) | `Alt+Shift+Down` |
+| Center horizontally (`edit.align.center.h`) | `Alt+Shift+H` |
+| Center vertically (`edit.align.center.v`) | `Alt+Shift+V` |
+| Distribute horizontally (`edit.distribute.h`) | `Alt+Shift+J` |
+| Distribute vertically (`edit.distribute.v`) | `Alt+Shift+K` |
 
 Alignment uses the bounding box of the selection; distribution equalises the gaps between bounding boxes (at least three elements; the extreme ones do not move). Generated content is refused.
 

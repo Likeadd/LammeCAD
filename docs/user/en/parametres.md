@@ -21,22 +21,22 @@ These keys are active when the focus is neither in a text field nor in a list or
 | Key | Command |
 |---|---|
 | W | Wire (`draw.wire`) |
-| S | Symbol: search at the cursor (`symbol.insert`), Entrée places the chosen symbol |
-| Maj+S | Insert the last symbol (`symbol.last`) |
+| S | Symbol: search at the cursor (`symbol.insert`), Enter places the chosen symbol |
+| Shift+S | Insert the last symbol (`symbol.last`) |
 | Ctrl+1 to Ctrl+9 | Insert recent symbol no. 1 to 9 (`symbol.recent.1` to `symbol.recent.9`) |
 | C | New cable (`cable.new`) |
 | T | Text (`draw.text`) |
 | N | Tag the whole project (`tag.auto`) |
 | B | Add terminals (`terminal.add`, requires a terminal strip) |
 | Esc | Selection tool (`draw.select`): cancels the current tool, then clears the selection |
-| Entrée | Repeat the last command (`edit.repeat`): only on an empty canvas (selection tool, nothing selected); otherwise Entrée validates the current tool |
-| R, Maj+R, M | Rotate, rotate counter-clockwise, mirror: on the selection, or on the symbol being placed |
+| Enter | Repeat the last command (`edit.repeat`): only on an empty canvas (selection tool, nothing selected); otherwise Enter validates the current tool |
+| R, Shift+R, M | Rotate, rotate counter-clockwise, mirror: on the selection, or on the symbol being placed |
 | F8 | Orthogonal mode (`view.ortho.toggle`) for Line and Polyline; wires are always orthogonal |
 | F7, F9 | Grid, snap to grid |
 | Z | Zoom to selection (`view.zoom.selection`); without selection: zoom to extents |
 | Ctrl+0 | Zoom to extents (`view.zoom.fit`) |
 | Ctrl+D | Duplicate, offset copy of two grid steps (`edit.duplicate`) |
-| Maj+F1 | Printable quick reference (`help.shortcuts.sheet`) |
+| Shift+F1 | Printable quick reference (`help.shortcuts.sheet`) |
 
 Holding the space bar always serves to pan the view (with the left button); it is therefore not a command. "Cross-reference" has no key: cross-references are calculated, there is no placement tool.
 

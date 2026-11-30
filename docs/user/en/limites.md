@@ -35,7 +35,7 @@
 
 - Interface in French and English. Calculation, exception and export messages remain in French.
 - The English translation has not been reviewed by a native reader.
-- The documentation exists only in French.
+- The documentation exists in French and English (`docs/user/en`); German and Spanish are planned.
 - German and Spanish are not available.
 - The language change takes effect on restart.
 

@@ -7,8 +7,8 @@ A macro is a reusable piece of schematic, already wired and tagged, placed in on
 ## Macros space
 
 - Streamlined interface: **Macros** button of the rail (under Symbols). The panel shows thumbnails, a search field (name, category, description; accents and case ignored) and the ★ button that keeps only favourites.
-- Classic interface: **Insert › Insert a macro** (`macro.insert`, **Ctrl+Maj+M**); without a macro chosen, opens the panel in a window.
-- Double-click or Entrée: inserts the macro; **dragging** a thumbnail onto the sheet places it at the drop point (default values of the variables).
+- Classic interface: **Insert › Insert a macro** (`macro.insert`, **Ctrl+Shift+M**); without a macro chosen, opens the panel in a window.
+- Double-click or Enter: inserts the macro; **dragging** a thumbnail onto the sheet places it at the drop point (default values of the variables).
 - Right-click: insert, add/remove favourites, edit, rename, delete, export. **Starter macros** are read-only (they can be exported, then the copy reimported to modify it).
 
 ## Starter macros
@@ -25,7 +25,7 @@ A macro is a reusable piece of schematic, already wired and tagged, placed in on
 ## Inserting a macro
 
 1. Choose the macro; if it has variables (power, label, parts…), a form proposes their default values.
-2. The ghost follows the cursor, snapped to the grid: **R** / **Maj+R** rotates, **M** flips (mirror), **Esc** cancels.
+2. The ghost follows the cursor, snapped to the grid: **R** / **Shift+R** rotates, **M** flips (mirror), **Esc** cancels.
 3. A click places the macro in **a single undo step** (Ctrl+Z removes it entirely).
 
 Rules applied at placement:

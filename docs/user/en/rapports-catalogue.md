@@ -31,7 +31,7 @@ For a complete dossier (cover page, contents, classification by section, numberi
 
 - **Data explorer** (`window.data.explorer`, done): lists, search, sort, double-click to open, bulk editing with preview.
 - **Go to an element** (`window.goto`, Ctrl+G, done): by sheet number or by element.
-- **Go to the linked element** (`window.goto.related`, Ctrl+Maj+G): from a symbol, a terminal, a terminal strip, a cable or a panel layout element, opens the other view of the same object (schematic, terminal strip, panel layout); a choice in a list if there are several.
+- **Go to the linked element** (`window.goto.related`, Ctrl+Shift+G): from a symbol, a terminal, a terminal strip, a cable or a panel layout element, opens the other view of the same object (schematic, terminal strip, panel layout); a choice in a list if there are several.
 
 ## Parts catalogue
 

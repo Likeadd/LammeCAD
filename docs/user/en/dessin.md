@@ -6,7 +6,7 @@
 - **Draw a polyline** (`draw.polyline`, partial).
 - **Select all** (`edit.select.all`, partial) and **Delete selection** (`edit.delete`, partial, Delete key).
 - **Pan the view**: hold the middle mouse button. Panning the view does not change the project.
-- **Draw quickly**: tool keys (W, S, C, T, N…), repeat last command (Entrée), last symbols (Maj+S, Ctrl+1 to 9), orthogonal mode (F8), zoom to selection (Z): see [Settings and drawing shortcuts](parametres.md).
+- **Draw quickly**: tool keys (W, S, C, T, N…), repeat last command (Enter), last symbols (Shift+S, Ctrl+1 to 9), orthogonal mode (F8), zoom to selection (Z): see [Settings and drawing shortcuts](parametres.md).
 
 ## Grid and snapping
 
@@ -15,11 +15,11 @@
 
 ## Editing
 
-- **Cut**, **Copy**, **Paste** (Ctrl+X, Ctrl+C, Ctrl+V): the pasted content follows the cursor; R and Maj+R rotate, M mirrors, a click places, Esc cancels. **Paste in place** (Ctrl+Maj+V) keeps the coordinates. **Duplicate** (Ctrl+D) pastes a copy offset by two grid steps without touching the clipboard.
+- **Cut**, **Copy**, **Paste** (Ctrl+X, Ctrl+C, Ctrl+V): the pasted content follows the cursor; R and Shift+R rotate, M mirrors, a click places, Esc cancels. **Paste in place** (Ctrl+Shift+V) keeps the coordinates. **Duplicate** (Ctrl+D) pastes a copy offset by two grid steps without touching the clipboard.
 - Pasted symbols always form a **new device**: a contact copied alone is not attached to the original coil. A free device tag is kept (cut-paste), otherwise it is recalculated. Wire numbers are not copied. Terminals, cables and PLCs are not copied: the number of lost links is displayed.
-- **Rotate** (R, Maj+R) and **Mirror** (M) transform the selection; connected wires follow the pins.
+- **Rotate** (R, Shift+R) and **Mirror** (M) transform the selection; connected wires follow the pins.
 - **Rename** (F2): device tag, text content, or sheet name if nothing is selected.
-- **Invert selection** (Ctrl+Maj+I), **Find** (Ctrl+F), **Find and replace** (Ctrl+H, preview before applying, a single undo step).
+- **Invert selection** (Ctrl+Shift+I), **Find** (Ctrl+F), **Find and replace** (Ctrl+H, preview before applying, a single undo step).
 
 ## Graphic outputs
 
