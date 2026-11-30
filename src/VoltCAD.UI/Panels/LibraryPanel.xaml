@@ -14,7 +14,7 @@
         </Grid>
         <TextBlock x:Name="LibStatus" DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" Foreground="{DynamicResource Volt.TextMuted}"
                    FontSize="{DynamicResource Volt.FontSecondary}" />
-        <TreeView x:Name="LibTree" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged"
+        <TreeView x:Name="LibTree" AutomationProperties.Name="{local:T a11y.library.tree}" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged"
                   PreviewMouseLeftButtonDown="LibTree_MouseDown" PreviewMouseMove="LibTree_MouseMove" PreviewKeyDown="LibTree_KeyDown"
                   PreviewMouseRightButtonDown="LibTree_RightButtonDown" BorderThickness="0" VirtualizingPanel.IsVirtualizing="True"
                   VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">

@@ -124,4 +124,9 @@
   <data name="p25.pin.label" xml:space="preserve"><value>Libellé broche {0}</value></data>
   <data name="p25.pin.label.invalid" xml:space="preserve"><value>Libellé de broche : {0} caractères au plus, sans caractère de contrôle.</value></data>
   <data name="p25.tx.pin.label" xml:space="preserve"><value>Libellé de la broche {0}</value></data>
+  <data name="a11y.macros.list" xml:space="preserve"><value>Liste des macros</value></data>
+  <data name="a11y.project.tree" xml:space="preserve"><value>Arbre du projet</value></data>
+  <data name="a11y.history.list" xml:space="preserve"><value>Historique des modifications</value></data>
+  <data name="a11y.issues.list" xml:space="preserve"><value>Liste des anomalies</value></data>
+  <data name="a11y.library.tree" xml:space="preserve"><value>Bibliothèque de symboles</value></data>
 </root>

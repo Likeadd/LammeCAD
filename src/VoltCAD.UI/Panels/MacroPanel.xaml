@@ -22,7 +22,7 @@
         </Grid>
         <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="4" Text="{Binding Macros.StatusText}" Foreground="{DynamicResource Volt.TextMuted}"
                    FontSize="{DynamicResource Volt.FontSecondary}" TextTrimming="CharacterEllipsis" />
-        <ListBox x:Name="List" ItemsSource="{Binding Macros.Items}" SelectedItem="{Binding Macros.Selected}" BorderThickness="0"
+        <ListBox x:Name="List" AutomationProperties.Name="{local:T a11y.macros.list}" ItemsSource="{Binding Macros.Items}" SelectedItem="{Binding Macros.Selected}" BorderThickness="0"
                  Background="Transparent" Foreground="{DynamicResource Volt.Text}" HorizontalContentAlignment="Stretch"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
                  MouseDoubleClick="List_DoubleClick" PreviewKeyDown="List_KeyDown" PreviewMouseLeftButtonDown="List_MouseDown" PreviewMouseMove="List_MouseMove"

@@ -30,7 +30,7 @@
                     <Border Tag="Badge" Style="{StaticResource Badge}" DataContext="{Binding Issues.Count, Mode=OneWay}"><TextBlock Style="{StaticResource BadgeText}" Text="{Binding Mode=OneWay}" /></Border>
                 </StackPanel>
             </TabItem.Header>
-            <ListView x:Name="IssuesList" ItemsSource="{Binding Issues}" ToolTip="{local:T diag.tip.navigate}">
+            <ListView x:Name="IssuesList" AutomationProperties.Name="{local:T a11y.issues.list}" ItemsSource="{Binding Issues}" ToolTip="{local:T diag.tip.navigate}">
                 <ListView.View>
                     <GridView>
                         <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding KindText}" Width="190" />

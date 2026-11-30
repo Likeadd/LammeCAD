@@ -24,7 +24,7 @@
             <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[edit.undo]}" Content="{local:T cmd.edit.undo}" />
             <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[edit.redo]}" Content="{local:T cmd.edit.redo}" />
         </WrapPanel>
-        <ListView x:Name="HistoryList" Style="{StaticResource HistoryView}" ItemsSource="{Binding History.Rows}" MouseDoubleClick="HistoryList_DoubleClick" ToolTip="{local:T mainwindowui.037}">
+        <ListView x:Name="HistoryList" AutomationProperties.Name="{local:T a11y.history.list}" Style="{StaticResource HistoryView}" ItemsSource="{Binding History.Rows}" MouseDoubleClick="HistoryList_DoubleClick" ToolTip="{local:T mainwindowui.037}">
             <ListView.View>
                 <GridView>
                     <GridViewColumn Header="{local:T mainwindowui.035}" DisplayMemberBinding="{Binding Number}" Width="40" />

@@ -207,25 +207,7 @@ public class P26WindowShotsTests
     /// Défauts relevés mais non corrigés ici : fichier modifié en parallèle par un autre lot (Panels/MacroPanel.xaml, lot macros), consignés dans PROGRESS (P26 interface).
     /// Le test échoue dès qu'un nouveau défaut apparaît ; retirer la ligne une fois corrigé.
     /// </summary>
-    private static readonly (string Window, string Finding)[] Reported =
-    {
-        ("macros", "sans nom d'automatisation : ListBox#List"),
-    };
-
-    [Fact]
-    public void Reported_findings_are_still_present_so_the_list_stays_honest()
-    {
-        using var rig = new Rig();
-        var ui = new FakeUi { YesNoCancel = false };
-        var findings = StaHost.Run(() =>
-        {
-            var vm = Vm(rig, ui, ThemeMode.Light, 1.0);
-            var (win, root) = Open("macros", vm, ui);
-            try { return Findings(win, root, vm.Tokens); }
-            finally { Close(win); }
-        });
-        findings.Should().Contain(Reported.Select(r => r.Finding), "un défaut corrigé est retiré de la liste des défauts consignés");
-    }
+    private static readonly (string Window, string Finding)[] Reported = Array.Empty<(string, string)>();
 
     [ScreenTheory]
     [MemberData(nameof(Cases))]

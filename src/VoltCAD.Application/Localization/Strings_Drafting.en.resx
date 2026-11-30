@@ -124,4 +124,9 @@
   <data name="p25.pin.label" xml:space="preserve"><value>Pin {0} label</value></data>
   <data name="p25.pin.label.invalid" xml:space="preserve"><value>Pin label: at most {0} characters, no control characters.</value></data>
   <data name="p25.tx.pin.label" xml:space="preserve"><value>Label of pin {0}</value></data>
+  <data name="a11y.macros.list" xml:space="preserve"><value>Macro list</value></data>
+  <data name="a11y.project.tree" xml:space="preserve"><value>Project tree</value></data>
+  <data name="a11y.history.list" xml:space="preserve"><value>Change history</value></data>
+  <data name="a11y.issues.list" xml:space="preserve"><value>Issue list</value></data>
+  <data name="a11y.library.tree" xml:space="preserve"><value>Symbol library</value></data>
 </root>

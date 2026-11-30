@@ -153,7 +153,7 @@
                 <DockPanel Background="{DynamicResource Volt.Field}">
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Project.Header}" />
                     <Grid>
-                        <TreeView x:Name="ProjectTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Project.Roots}" />
+                        <TreeView x:Name="ProjectTree" AutomationProperties.Name="{local:T a11y.project.tree}" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Project.Roots}" />
                         <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Project.EmptyText}" Visibility="{Binding ProjectExplorer.Project.IsEmpty, Converter={StaticResource BoolToVis}}" />
                     </Grid>
                 </DockPanel>
