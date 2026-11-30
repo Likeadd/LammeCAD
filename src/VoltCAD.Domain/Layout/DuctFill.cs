@@ -164,18 +164,9 @@ public static class DuctFill
         table ??= ConductorDiameterTable.Default;
         double maxRatio = settings.MaxPercent / 100;
 
-        // goulottes valides, par (armoire, face, plaque)
-        var ducts = new Dictionary<(EntityId, LayoutFace, int), List<(LayoutItem Item, Rect2 Rect)>>();
-        foreach (var d in layout.Items.Where(i => i.Kind == LayoutItemKind.Duct && i.Error() == null && layout.Entities.GetValueOrDefault(i.EnclosureId) is Enclosure { } e && e.Error() == null))
-        {
-            var size = LayoutSizes.Resolve(d, layout);
-            if (!size.IsKnown) continue;
-            var key = (d.EnclosureId, d.Face, d.Sheet);
-            if (!ducts.TryGetValue(key, out var l)) ducts[key] = l = new List<(LayoutItem, Rect2)>();
-            l.Add((d, LayoutSizes.Footprint(d, size)));
-        }
+        var index = DuctIndex.Build(layout);
         var area = new Dictionary<EntityId, (int Wires, int Assumed, double Area)>();
-        foreach (var l in ducts.Values) foreach (var (it, _) in l) area[it.Id] = (0, 0, 0);
+        foreach (var it in index.All) area[it.Id] = (0, 0, 0);
 
         var stripOfSymbol = new Dictionary<EntityId, EntityId>();
         foreach (var t in layout.Entities.Values.OfType<Terminal>().OrderBy(t => t.Id.Value))
@@ -203,7 +194,7 @@ public static class DuctFill
             if (diameter is not { } dia) { unknown++; continue; }
             var ca = LayoutSizes.Footprint(ia, LayoutSizes.Resolve(ia, layout)).Center;
             var cb = LayoutSizes.Footprint(ib, LayoutSizes.Resolve(ib, layout)).Center;
-            var hit = ducts.TryGetValue((ia.EnclosureId, ia.Face, ia.Sheet), out var candidates) ? Cross(ca, cb, candidates) : new List<EntityId>();
+            var hit = index.Route(ia, ca, cb, r.WireNumber, out _).Select(h => h.Item.Id).ToList();
             if (hit.Count == 0) { unrouted++; continue; }
             routed++;
             double wireArea = Math.PI * dia * dia / 4;
@@ -215,7 +206,7 @@ public static class DuctFill
         }
 
         var rows = new List<DuctFillRow>();
-        foreach (var l in ducts.Values) foreach (var (it, _) in l)
+        foreach (var it in index.All)
         {
             var size = LayoutSizes.Resolve(it, layout);
             double capacity = size.Height * size.Depth;

@@ -83,4 +83,22 @@
   <data name="lp24.fill.disclaimer" xml:space="preserve"><value>Valeurs usuelles non normatives, à valider par un électricien/BE.</value></data>
   <data name="lp24.fill.line" xml:space="preserve"><value>Goulotte {0} : remplissage {1} % (seuil {2} %), {3} fil(s) dont {4} de section supposée.</value></data>
   <data name="lp24.fill.summary" xml:space="preserve"><value>Fils rattachés à une goulotte : {0} ; sans goulotte traversée : {1} ; diamètre inconnu : {2} ; section supposée : {3} mm². Source : {4}.</value></data>
+  <data name="cmd.layout.item.sheet" xml:space="preserve"><value>Déplacer vers une autre plaque ou porte…</value></data>
+  <data name="cmd.layout.duct.attach" xml:space="preserve"><value>Rattacher un fil à la goulotte…</value></data>
+  <data name="lp25.btn.zoneassign" xml:space="preserve"><value>Affecter à la zone</value></data>
+  <data name="lp25.btn.sheet" xml:space="preserve"><value>Changer de plaque/porte…</value></data>
+  <data name="lp25.btn.attach" xml:space="preserve"><value>Fil → goulotte…</value></data>
+  <data name="lp25.btn.fill" xml:space="preserve"><value>Remplissage goulottes…</value></data>
+  <data name="lp25.plate" xml:space="preserve"><value>plaque</value></data>
+  <data name="lp25.door" xml:space="preserve"><value>porte</value></data>
+  <data name="lp25.move.title" xml:space="preserve"><value>Déplacer vers une autre plaque ou porte</value></data>
+  <data name="lp25.move.nosel" xml:space="preserve"><value>Sélectionner au moins un élément d'implantation à déplacer.</value></data>
+  <data name="lp25.move.done" xml:space="preserve"><value>{0} élément(s) déplacé(s) vers la {1} {2}. Contrôler l'implantation pour vérifier débordements et chevauchements.</value></data>
+  <data name="lp25.move.none" xml:space="preserve"><value>Aucun élément à déplacer : ils sont déjà sur la {1} {2}.</value></data>
+  <data name="lp25.attach.title" xml:space="preserve"><value>Rattacher un fil à la goulotte</value></data>
+  <data name="lp25.attach.number" xml:space="preserve"><value>Numéro du fil (déjà rattaché : détaché)</value></data>
+  <data name="lp25.attach.nosel" xml:space="preserve"><value>Sélectionner une goulotte.</value></data>
+  <data name="lp25.attach.added" xml:space="preserve"><value>Fil « {0} » rattaché à la goulotte : il n'emprunte plus que les goulottes qui lui sont rattachées sur sa plaque/porte.</value></data>
+  <data name="lp25.attach.removed" xml:space="preserve"><value>Fil « {0} » détaché de la goulotte.</value></data>
+  <data name="lp25.length.estimated" xml:space="preserve"><value>(estimée via {0} goulotte(s))</value></data>
 </root>

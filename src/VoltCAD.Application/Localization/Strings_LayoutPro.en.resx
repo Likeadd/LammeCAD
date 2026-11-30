@@ -83,4 +83,22 @@
   <data name="lp24.fill.disclaimer" xml:space="preserve"><value>Usual non-normative values, to be validated by an electrician/design office.</value></data>
   <data name="lp24.fill.line" xml:space="preserve"><value>Duct {0}: fill {1} % (threshold {2} %), {3} wire(s) including {4} of assumed section.</value></data>
   <data name="lp24.fill.summary" xml:space="preserve"><value>Wires attached to a duct: {0}; no duct crossed: {1}; unknown diameter: {2}; assumed section: {3} mm². Source: {4}.</value></data>
+  <data name="cmd.layout.item.sheet" xml:space="preserve"><value>Move to another plate or door...</value></data>
+  <data name="cmd.layout.duct.attach" xml:space="preserve"><value>Attach a wire to the duct...</value></data>
+  <data name="lp25.btn.zoneassign" xml:space="preserve"><value>Assign to zone</value></data>
+  <data name="lp25.btn.sheet" xml:space="preserve"><value>Change plate/door...</value></data>
+  <data name="lp25.btn.attach" xml:space="preserve"><value>Wire to duct...</value></data>
+  <data name="lp25.btn.fill" xml:space="preserve"><value>Duct fill settings...</value></data>
+  <data name="lp25.plate" xml:space="preserve"><value>plate</value></data>
+  <data name="lp25.door" xml:space="preserve"><value>door</value></data>
+  <data name="lp25.move.title" xml:space="preserve"><value>Move to another plate or door</value></data>
+  <data name="lp25.move.nosel" xml:space="preserve"><value>Select at least one layout element to move.</value></data>
+  <data name="lp25.move.done" xml:space="preserve"><value>{0} element(s) moved to {1} {2}. Run the layout check to verify overflows and overlaps.</value></data>
+  <data name="lp25.move.none" xml:space="preserve"><value>Nothing to move: the elements are already on {1} {2}.</value></data>
+  <data name="lp25.attach.title" xml:space="preserve"><value>Attach a wire to the duct</value></data>
+  <data name="lp25.attach.number" xml:space="preserve"><value>Wire number (already attached: detached)</value></data>
+  <data name="lp25.attach.nosel" xml:space="preserve"><value>Select a duct.</value></data>
+  <data name="lp25.attach.added" xml:space="preserve"><value>Wire "{0}" attached to the duct: it now only uses the ducts attached to it on its plate/door.</value></data>
+  <data name="lp25.attach.removed" xml:space="preserve"><value>Wire "{0}" detached from the duct.</value></data>
+  <data name="lp25.length.estimated" xml:space="preserve"><value>(estimated via {0} duct(s))</value></data>
 </root>

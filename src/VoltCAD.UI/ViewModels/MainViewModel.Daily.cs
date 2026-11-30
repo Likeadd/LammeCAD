@@ -205,6 +205,7 @@ public sealed partial class MainViewModel
             var head = $"  {r.From} → {r.To}{(r.WireNumber.Length > 0 ? $" ({r.WireNumber})" : "")} : ";
             Log(head + (r.Length is { } mm
                 ? Text.Format("p12.l2.length.mm", Math.Round(mm, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.CurrentCulture))
+                    + (r.Estimated ? " " + Text.Format("lp25.length.estimated", r.ViaDucts) : "")
                 : Text.Format("p12.l2.length.reason." + r.Reason.ToString().ToLowerInvariant(), r.Detail)));
         }
         Log(Text.Format("p12.l2.length.done", report.Computed, report.Rows.Count));

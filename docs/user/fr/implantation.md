@@ -69,13 +69,22 @@
 ## Remplissage des goulottes
 
 - Le **taux de remplissage** de chaque goulotte est affiché sous elle dans la vue (rouge au-dessus du seuil), donné dans le journal par **Contrôler l'implantation** (`layout.check`) et signalé « Goulotte trop remplie » au-dessus du seuil.
-- **Rattachement des fils** : pour chaque liaison entre deux appareils (ou borniers) posés sur la même plaque, un chemin orthogonal en L relie les centres d'emprise (deux variantes, celle qui traverse le plus de goulottes est retenue) ; le fil est compté dans **toutes les goulottes que ce chemin traverse**. Deux appareils alignés sans goulotte entre eux : fil non rattaché (compté dans le résumé). Il n'existe pas de rattachement manuel d'un fil à une goulotte (report).
+- **Rattachement des fils** : pour chaque liaison entre deux appareils (ou borniers) posés sur la même plaque, un chemin orthogonal en L relie les centres d'emprise (deux variantes, celle qui traverse le plus de goulottes est retenue) ; le fil est compté dans **toutes les goulottes que ce chemin traverse**. Deux appareils alignés sans goulotte entre eux : fil non rattaché (compté dans le résumé). **Rattachement manuel** : sélectionner une goulotte puis **Fil → goulotte…** (`layout.duct.attach`), saisir le numéro de fil tel qu'affiché sur le schéma (le relancer avec le même numéro détache le fil). Un fil rattaché à au moins une goulotte de sa plaque ou porte emprunte **uniquement** celles-ci (le chemin en L ne s'applique plus à lui) ; un fil sans numéro ne peut pas être rattaché. Le rattachement est stocké dans l'attribut « duct.wires » de la goulotte (aucune migration).
+- Le taux de remplissage est aussi **imprimé et exporté en PDF** sous chaque goulotte, avec la même valeur qu'à l'écran.
 - **Section du fil** : celle de la ligne de raccordement quand elle est connue (âme de câble) ; sinon la **section supposée** des réglages (1,5 mm² par défaut), signalée dans le journal (« dont N de section supposée »). Le **diamètre extérieur** vient de la table `assets/wires/conductor-outer-diameters.json` (champ `source`, mention « À VALIDER par un électricien/BE avant usage réel »). La section tabulée immédiatement supérieure est prise pour une section intermédiaire ; au-delà de la table, le fil est ignoré et compté « diamètre inconnu ».
 - Taux = Σ π·d²/4 des fils / (hauteur × profondeur de la goulotte, parois ignorées). **Réglages du remplissage des goulottes** (`layout.ductfill.settings`) : seuil (70 % par défaut, valeur usuelle à valider) et section supposée, enregistrés dans les réglages du projet. **Aucun taux n'est présenté comme conforme à une norme** : calcul indicatif à valider par un électricien ou un bureau d'études.
-- Les longueurs de fils estimées existent par ailleurs (`wire.length.calc`) : elles refusent désormais deux extrémités sur deux plaques ou deux portes différentes ; le cheminement par les goulottes n'y est pas pris en compte.
+- Les longueurs de fils estimées existent par ailleurs (`wire.length.calc`) : elles refusent deux extrémités sur deux plaques ou deux portes différentes. Quand le fil emprunte une goulotte (rattachement manuel ou chemin en L), la longueur suit le trajet extrémité → goulotte → extrémité (distances de Manhattan, + la réserve par extrémité) et la ligne du journal est marquée « estimée via N goulotte(s) » : valeur indicative, jamais inférieure au trajet direct.
+
+## Changer un élément de plaque ou de porte
+
+- **Changer de plaque/porte…** (`layout.item.sheet`) : sélectionner un ou plusieurs éléments de la vue, choisir la plaque ou la porte d'arrivée (de la même armoire, qui doit exister). La position en mm de face est conservée ; un rail entraîne les appareils posés dessus, un appareil laissé sans son rail est détaché. Une seule étape d'annulation ; les contrôles et les taux de remplissage sont recalculés (vérifier débordements et chevauchements sur la face d'arrivée). Les cotes ne sont pas déplacées.
+
+## Panneau d'implantation
+
+- Les commandes **Affecter à la zone**, **Remplissage goulottes…**, **Changer de plaque/porte…** et **Fil → goulotte…** ont leur bouton dans la fenêtre d'implantation, en plus du menu.
 
 ## Limites
 
 - Contrôle des distances d'isolement (`layout.clearance.check`) non disponible ; les contrôles restent géométriques sur des seuils saisis, **ni IEC 61439 ni distance d'isolement**.
-- Reports : déplacer un élément d'une plaque à une autre ; rattachement manuel d'un fil à une goulotte ; taux de remplissage sur le folio imprimé et exporté en PDF (affiché à l'écran et dans `layout.check`) ; plaques de dimensions différentes dans une même armoire.
+- Reports : plaques de dimensions différentes dans une même armoire ; rattachement manuel d'un fil sans numéro ; longueur de fil entre deux plaques ou portes.
 - La disposition automatique ne fait aucun calcul thermique et n'optimise pas l'accessibilité.
