@@ -19,6 +19,10 @@ public static class TitleBlocks
 {
     public const string Layer = "VC_TITLEBLOCK";
     public const string SettingTemplate = "titleblock.template";
+    /// <summary>Réglage du projet : identifiant (<see cref="EntityId"/>) de l'<see cref="ImageAsset"/> utilisée comme logo.</summary>
+    public const string SettingLogo = "titleblock.logo";
+    /// <summary>Champ d'une cellule image : la cellule (<c>Box</c> = X, Y, largeur, hauteur) reçoit le logo du projet.</summary>
+    public const string ImageLogoField = "image.logo";
     public static readonly string[] UserFields = { "titleblock.company", "titleblock.drawnBy", "titleblock.checkedBy", "titleblock.date", "titleblock.projectNumber" };
 
     private static TitleBlockCell L(double x, double y, string label, double h = 2.2) => new(new Rect2(x, y, 0, 0), label, "", h, false, TextAnchor.BottomLeft, 0);
@@ -52,6 +56,28 @@ public static class TitleBlocks
             V(136.5, 37, "Folio ", "folio.of", 3.4, false, TextAnchor.BottomLeft, 12),
         }).ToValueList());
 
+    private static IEnumerable<TitleBlockCell> RevisionCells()
+    {
+        yield return L(31.5, 44.3, "Ind."); yield return L(43.5, 44.3, "Date"); yield return L(73.5, 44.3, "Auteur"); yield return L(103.5, 44.3, "Modification");
+        for (int r = 1; r <= 3; r++)
+        {
+            double y = 44.6 + (6 * r);
+            yield return V(31.5, y, "", $"revision.{r}.index", 2.8, true, TextAnchor.BottomLeft, 6);
+            yield return V(43.5, y, "", $"revision.{r}.date", 2.8, false, TextAnchor.BottomLeft, 10);
+            yield return V(73.5, y, "", $"revision.{r}.author", 2.8, false, TextAnchor.BottomLeft, 14);
+            yield return V(103.5, y, "", $"revision.{r}.description", 2.8, false, TextAnchor.BottomLeft, 48);
+        }
+    }
+
+    /// <summary>180 × 64 : « extended » + logo du projet (28 × 22 mm) et tableau des 3 dernières révisions.</summary>
+    public static TitleBlockTemplate Full { get; } = new("full", 180, 64, 15, 15,
+        Extended.Lines.Concat(new Rect2[]
+        {
+            new(0, 40, 180, 0), new(30, 40, 0, 24), new(42, 40, 0, 24), new(72, 40, 0, 24), new(102, 40, 0, 24),
+            new(30, 46, 150, 0), new(30, 52, 150, 0), new(30, 58, 150, 0),
+        }).ToValueList(),
+        Extended.Cells.Concat(new[] { new TitleBlockCell(new Rect2(1, 41, 28, 22), "", ImageLogoField, 1, false, TextAnchor.BottomLeft, 0) }).Concat(RevisionCells()).ToValueList());
+
     /// <summary>Modèle choisi par <c>titleblock.template</c> (<c>standard</c> / <c>extended</c>) ; valeur absente ou illisible → <see cref="Standard"/>.</summary>
     public static TitleBlockTemplate Resolve(ProjectInfo? info) =>
         // (conservé : ≡ Resolve(info, folio sans propriété, []) pour les cartouches intégrés)
@@ -69,7 +95,14 @@ public static class TitleBlocks
     {
         "project.name", "project.client", "project.job", "project.standard", "project.description", "project.author",
         "folio.title", "folio.name", "folio.kind", "folio.number", "folio.count", "folio.of", "folio.revision",
-    }.Concat(UserFields).ToArray();
+    }.Concat(UserFields).Concat(RevisionFieldNames()).Append(ImageLogoField).ToArray();
+
+    private static IEnumerable<string> RevisionFieldNames()
+    {
+        yield return "project.revision"; yield return "revision.current"; yield return "revision.date"; yield return "revision.author"; yield return "revision.description";
+        for (int r = 1; r <= DrawingRevisions.TableRows; r++)
+            foreach (var c in new[] { "index", "date", "author", "description" }) yield return $"revision.{r}.{c}";
+    }
 
     /// <summary>Nom de variable valide : <c>[A-Za-z0-9_]{1,32}</c>.</summary>
     public static bool IsVariableName(string? name) =>
@@ -99,6 +132,7 @@ public static class TitleBlocks
         id = id.Trim();
         if (id.Equals(Standard.Id, StringComparison.OrdinalIgnoreCase)) return Standard;
         if (id.Equals(Extended.Id, StringComparison.OrdinalIgnoreCase)) return Extended;
+        if (id.Equals(Full.Id, StringComparison.OrdinalIgnoreCase)) return Full;
         foreach (var d in definitions) if (d.Template.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) return d.Template;
         return null;
     }
@@ -122,10 +156,39 @@ public static class TitleBlocks
             .With("folio.of", folio.Number.ToString(inv) + "/" + folioCount.ToString(inv))
             .With("folio.revision", string.IsNullOrEmpty(folio.Revision) ? "-" : folio.Revision);
         foreach (var k in UserFields) m = m.With(k, S(k));
+        m = AddRevisionFields(m, info);
         if (info != null)
             foreach (var kv in info.Settings) if (kv.Key.StartsWith(VariablePrefix, StringComparison.Ordinal)) m = m.With(kv.Key, kv.Value);
         foreach (var kv in folio.Properties) if (kv.Key.StartsWith(VariablePrefix, StringComparison.Ordinal)) m = m.With(kv.Key, kv.Value);
         return m;
+    }
+
+    /// <summary>
+    /// Champs de révision : <c>project.revision</c> / <c>revision.current</c> (indice courant, « - » sans révision), <c>revision.date|author|description</c> (dernière ligne),
+    /// <c>revision.N.index|date|author|description</c> (N = 1 : la plus récente, jusqu'à 6 ; vides au-delà).
+    /// </summary>
+    private static ValueMap AddRevisionFields(ValueMap m, ProjectInfo? info)
+    {
+        var rows = info?.Revisions ?? default;
+        var last = rows.Count > 0 ? rows[^1] : null;
+        m = m.With("project.revision", DrawingRevisions.Current(info)).With("revision.current", DrawingRevisions.Current(info))
+            .With("revision.date", last?.Date ?? "").With("revision.author", last?.Author ?? "").With("revision.description", last?.Description ?? "");
+        for (int r = 1; r <= DrawingRevisions.TableRows; r++)
+        {
+            var row = r <= rows.Count ? rows[rows.Count - r] : null;
+            m = m.With($"revision.{r}.index", row?.Index ?? "").With($"revision.{r}.date", row?.Date ?? "")
+                .With($"revision.{r}.author", row?.Author ?? "").With($"revision.{r}.description", row?.Description ?? "");
+        }
+        return m;
+    }
+
+    /// <summary>Logo du projet : l'image désignée par <c>titleblock.logo</c>, sinon nul (absente ou identifiant inconnu : cellule vide).</summary>
+    public static ImageAsset? Logo(IEnumerable<ImageAsset> images, ProjectInfo? info)
+    {
+        ArgumentNullException.ThrowIfNull(images);
+        if (info == null || !info.Settings.TryGetValue(SettingLogo, out var v) || !Guid.TryParse(v, out var g)) return null;
+        var id = new EntityId(g);
+        return images.FirstOrDefault(a => a.Id == id);
     }
 
     // ---------- validation et codec (entrée non fiable) ----------
@@ -143,7 +206,7 @@ public static class TitleBlocks
         if (t == null) return ValueList.Of("gabarit nul");
         if (t.Id == null || t.Id.Length is < 1 or > 32 || !t.Id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-'))
             e.Add("identifiant : 1 à 32 caractères parmi a-z, 0-9 et « - »");
-        else if (t.Id is "standard" or "extended") e.Add($"identifiant « {t.Id} » réservé à un cartouche intégré");
+        else if (t.Id is "standard" or "extended" or "full") e.Add($"identifiant « {t.Id} » réservé à un cartouche intégré");
         if (!(Fin(t.Width) && t.Width > 0 && t.Width <= 1000)) e.Add("largeur hors ]0, 1000] mm");
         if (!(Fin(t.Height) && t.Height > 0 && t.Height <= 1000)) e.Add("hauteur hors ]0, 1000] mm");
         if (!(Fin(t.RightOffset) && t.RightOffset is >= 0 and <= 1000)) e.Add("décalage droit hors [0, 1000] mm");
@@ -165,6 +228,8 @@ public static class TitleBlocks
             i++;
             if (c == null) { e.Add($"cellule {i} nulle"); continue; }
             if (!In(c.Box.X, c.Box.Y)) e.Add($"cellule {i} : ancre hors du gabarit");
+            if (c.Field == ImageLogoField && !(Fin(c.Box.Width) && Fin(c.Box.Height) && c.Box.Width > 0 && c.Box.Height > 0 && In(c.Box.X + c.Box.Width, c.Box.Y + c.Box.Height)))
+                e.Add($"cellule {i} : cadre du logo vide ou hors du gabarit");
             if (!(Fin(c.TextHeight) && c.TextHeight > 0 && c.TextHeight <= 50)) e.Add($"cellule {i} : hauteur de texte hors ]0, 50] mm");
             if (c.MaxChars is < 0 or > 256) e.Add($"cellule {i} : nombre de caractères hors [0, 256]");
             if (!Enum.IsDefined(c.Anchor)) e.Add($"cellule {i} : ancrage inconnu");
@@ -230,7 +295,7 @@ public static class TitleBlocks
     public static string Fit(string s, int max) => max <= 0 || s.Length <= max ? s : s[..(max - 1)] + "…";
 
     /// <summary>Éléments du cartouche en coordonnées papier du folio (coin haut-gauche du cartouche à (W − droite − largeur, H − bas − hauteur)).</summary>
-    public static ValueList<DrawItem> Draw(TitleBlockTemplate t, ValueMap fields, double folioW, double folioH)
+    public static ValueList<DrawItem> Draw(TitleBlockTemplate t, ValueMap fields, double folioW, double folioH, ImageAsset? logo = null)
     {
         ArgumentNullException.ThrowIfNull(t);
         double x = folioW - t.RightOffset - t.Width, y = folioH - t.BottomOffset - t.Height;
@@ -242,6 +307,12 @@ public static class TitleBlocks
             items.Add(new DrawLine(Layer, DrawPlacement.InkColor, w, DashStyle.Solid, new Point2(x + l.X, y + l.Y), new Point2(x + l.X + l.Width, y + l.Y + l.Height)));
         foreach (var c in t.Cells)
         {
+            if (c.Field == ImageLogoField)
+            {
+                if (logo != null && c.Box.Width > 0 && c.Box.Height > 0)
+                    items.Add(new DrawImage(Layer, DrawPlacement.InkColor, 0, DashStyle.Solid, new Rect2(x + c.Box.X, y + c.Box.Y, c.Box.Width, c.Box.Height), logo));
+                continue;
+            }
             string text = c.Field.Length == 0 ? c.Label : c.Label + Fit(fields.TryGetValue(c.Field, out var v) ? v : "", c.MaxChars);
             text = DrawPlacement.OneLine(text);
             if (text.Length == 0) continue;

@@ -29,9 +29,10 @@ public sealed partial class MainViewModel
         Reg("titleblock.export", "Exporter le cartouche", F, "F-14", null, p => RunExchange(() => ExportTitleBlock(p as TitleBlockExportArgs)));
         Reg("titleblock.delete", "Supprimer un cartouche du projet", F, "F-14", null, p => RunExchange(() => DeleteTitleBlock(p as string)),
             _ => PrintSvc.Definitions.Count > 0);
+        RegisterTitleBlockEditingCommands();
     }
 
-    private static readonly string[] BuiltInTitleBlocks = { TitleBlocks.Standard.Id, TitleBlocks.Extended.Id };
+    private static readonly string[] BuiltInTitleBlocks = { TitleBlocks.Standard.Id, TitleBlocks.Extended.Id, TitleBlocks.Full.Id };
 
     private List<string> TitleBlockIds() => BuiltInTitleBlocks.Concat(PrintSvc.Definitions.Select(d => d.Template.Id)).ToList();
 

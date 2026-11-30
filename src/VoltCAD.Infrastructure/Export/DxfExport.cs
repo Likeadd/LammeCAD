@@ -24,6 +24,7 @@ public static class DxfExport
 
     private const string Eol = "\r\n";
     private const string NoteTruncated = "texte tronqué à 250 caractères";
+    private const string NoteImage = "image du logo non transmise (cadre vide et texte « logo »)";
     private const string NoteNonBmp = "caractères hors plan multilingue de base remplacés par « ? »";
 
     // Table publique des 9 couleurs de base de l'index ACI (« À VALIDER » : valeurs d'usage courant, aucune donnée d'éditeur recopiée).
@@ -243,6 +244,27 @@ public static class DxfExport
                         ext.Add(t.Position.X, Y(t.Position.Y));
                         break;
                     }
+                case DrawImage im:
+                    {
+                        // DXF R12 n'a pas d'image : cadre vide + texte « logo » (perte signalée)
+                        var b = im.Box;
+                        var corners = new[] { (b.X, b.Y), (b.X + b.Width, b.Y), (b.X + b.Width, b.Y + b.Height), (b.X, b.Y + b.Height) };
+                        for (int k = 0; k < 4; k++)
+                        {
+                            var (ax, ay) = corners[k]; var (bx, by) = corners[(k + 1) % 4];
+                            Head("LINE");
+                            Pt(body, 10, ax, Y(ay)); Pt(body, 11, bx, Y(by));
+                            ext.Add(ax, Y(ay)); ext.Add(bx, Y(by));
+                        }
+                        Head("TEXT");
+                        Pt(body, 10, b.X + (b.Width / 2), Y(b.Y + (b.Height / 2)));
+                        P(body, 40, Num(Math.Min(2.5, b.Height / 3) * CapHeightRatio)); P(body, 1, "logo");
+                        P(body, 7, TextStyle);
+                        P(body, 72, "1"); P(body, 73, "2");
+                        Pt(body, 11, b.X + (b.Width / 2), Y(b.Y + (b.Height / 2)));
+                        if (!notes.Contains(NoteImage)) notes.Add(NoteImage);
+                        break;
+                    }
             }
         }
         if (widths) notes.Add("épaisseurs de trait non transmises (DXF R12)");
@@ -354,6 +376,7 @@ public static class DxfExport
                 case DrawCircle c: F(c.Center.X, "X"); F(c.Center.Y, "Y"); F(c.Radius, "rayon"); break;
                 case DrawArc a: F(a.Center.X, "X"); F(a.Center.Y, "Y"); F(a.Radius, "rayon"); F(a.StartDeg, "angle"); F(a.SweepDeg, "angle"); break;
                 case DrawText t: F(t.Position.X, "X"); F(t.Position.Y, "Y"); F(t.Height, "hauteur de texte"); F(t.AngleDeg, "angle"); break;
+                case DrawImage im: F(im.Box.X, "X"); F(im.Box.Y, "Y"); F(im.Box.Width, "largeur"); F(im.Box.Height, "hauteur"); break;
             }
         }
     }

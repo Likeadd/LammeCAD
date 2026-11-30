@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.titleblock.logo.set" xml:space="preserve"><value>Choose the title block logo…</value></data>
+  <data name="cmd.titleblock.logo.remove" xml:space="preserve"><value>Remove the title block logo</value></data>
+  <data name="cmd.titleblock.revision.new" xml:space="preserve"><value>New revision…</value></data>
+  <data name="tb.filter.image" xml:space="preserve"><value>PNG or JPEG image (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg</value></data>
+  <data name="tb.logo.pick" xml:space="preserve"><value>Choose the title block logo</value></data>
+  <data name="tb.logo.missing" xml:space="preserve"><value>Image file not found: {0}</value></data>
+  <data name="tb.logo.toobig" xml:space="preserve"><value>Image too large ({0} bytes, maximum {1}).</value></data>
+  <data name="tb.logo.done" xml:space="preserve"><value>Logo "{0}" ({1} × {2} px) stored in the project. Pick the "full" title block to display it.</value></data>
+  <data name="tb.logo.removed" xml:space="preserve"><value>Logo removed from the project.</value></data>
+  <data name="tb.rev.f.index" xml:space="preserve"><value>Index (empty = next)</value></data>
+  <data name="tb.rev.f.date" xml:space="preserve"><value>Date (yyyy-mm-dd)</value></data>
+  <data name="tb.rev.f.author" xml:space="preserve"><value>Author</value></data>
+  <data name="tb.rev.f.description" xml:space="preserve"><value>Description</value></data>
+  <data name="tb.rev.f.perfolio" xml:space="preserve"><value>Carry the index to modified folios</value></data>
+  <data name="tb.rev.yes" xml:space="preserve"><value>yes</value></data>
+  <data name="tb.rev.no" xml:space="preserve"><value>no</value></data>
+  <data name="tb.rev.bad" xml:space="preserve"><value>Invalid revision value.</value></data>
+  <data name="tb.rev.done" xml:space="preserve"><value>Revision {0} added ({1} folio(s) carry the new index).</value></data>
+</root>

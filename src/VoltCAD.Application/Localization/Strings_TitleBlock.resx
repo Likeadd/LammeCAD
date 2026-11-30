@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.titleblock.logo.set" xml:space="preserve"><value>Choisir le logo du cartouche…</value></data>
+  <data name="cmd.titleblock.logo.remove" xml:space="preserve"><value>Retirer le logo du cartouche</value></data>
+  <data name="cmd.titleblock.revision.new" xml:space="preserve"><value>Nouvelle révision…</value></data>
+  <data name="tb.filter.image" xml:space="preserve"><value>Image PNG ou JPEG (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg</value></data>
+  <data name="tb.logo.pick" xml:space="preserve"><value>Choisir le logo du cartouche</value></data>
+  <data name="tb.logo.missing" xml:space="preserve"><value>Fichier image introuvable : {0}</value></data>
+  <data name="tb.logo.toobig" xml:space="preserve"><value>Image trop volumineuse ({0} octets, maximum {1}).</value></data>
+  <data name="tb.logo.done" xml:space="preserve"><value>Logo « {0} » ({1} × {2} px) enregistré dans le projet. Choisissez le cartouche « full » pour l'afficher.</value></data>
+  <data name="tb.logo.removed" xml:space="preserve"><value>Logo retiré du projet.</value></data>
+  <data name="tb.rev.f.index" xml:space="preserve"><value>Indice (vide = suivant)</value></data>
+  <data name="tb.rev.f.date" xml:space="preserve"><value>Date (aaaa-mm-jj)</value></data>
+  <data name="tb.rev.f.author" xml:space="preserve"><value>Auteur</value></data>
+  <data name="tb.rev.f.description" xml:space="preserve"><value>Description</value></data>
+  <data name="tb.rev.f.perfolio" xml:space="preserve"><value>Reporter l'indice sur les folios modifiés</value></data>
+  <data name="tb.rev.yes" xml:space="preserve"><value>oui</value></data>
+  <data name="tb.rev.no" xml:space="preserve"><value>non</value></data>
+  <data name="tb.rev.bad" xml:space="preserve"><value>Valeur de révision invalide.</value></data>
+  <data name="tb.rev.done" xml:space="preserve"><value>Révision {0} ajoutée ({1} folio(s) portent le nouvel indice).</value></data>
+</root>

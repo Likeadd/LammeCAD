@@ -53,6 +53,7 @@ internal sealed class EntityIdConverter : JsonConverter<EntityId>
 [JsonDerivedType(typeof(TitleBlockDefinition), "titleBlockDefinition")]
 [JsonDerivedType(typeof(LayerDefinition), "layerDefinition")]
 [JsonDerivedType(typeof(EmbeddedSymbol), "embeddedSymbol")]
+[JsonDerivedType(typeof(ImageAsset), "imageAsset")]
 public abstract record Entity
 {
     public required EntityId Id { get; init; }
@@ -74,6 +75,9 @@ public sealed record ProjectInfo : Entity
     public string Standard { get; init; } = "IEC";
     public string Language { get; init; } = "fr";
     public ValueMap Settings { get; init; } = ValueMap.Empty;
+    /// <summary>Tableau de révisions (ancienne → récente). Absent d'un fichier ancien = vide ; vide = non écrit (octets des projets existants inchangés).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ValueList<DrawingRevision> Revisions { get; init; }
 }
 
 public enum FolioKind { Multiwire, SingleLine, Synoptic, Terminal, Plc, Layout, Fluid, Cover, Bom, Other }

@@ -129,6 +129,8 @@ public sealed class ProjectDocument
     /// </summary>
     /// <summary>Plafond du nombre de définitions de cartouche (et de calques) d'un projet : borne le coût de validation d'un fichier hostile.</summary>
     public const int MaxDefinitions = 1000;
+    /// <summary>Images embarquées (logos) : au plus 8 de 2 Mio.</summary>
+    public const int MaxImages = 8;
 
     public void Load(IEnumerable<Entity> entities)
     {
@@ -164,6 +166,8 @@ public sealed class ProjectDocument
         if (list.Count(e => e is NetworkSettings) > 1) throw new InvalidDataException("plusieurs NetworkSettings");
         var tbCount = list.Count(e => e is TitleBlockDefinition);
         if (tbCount > MaxDefinitions) throw new InvalidDataException($"trop de définitions de cartouche : {tbCount} (maximum {MaxDefinitions})");
+        var imgCount = list.Count(e => e is ImageAsset);
+        if (imgCount > MaxImages) throw new InvalidDataException($"trop d'images embarquées : {imgCount} (maximum {MaxImages})");
         var layerCount = list.Count(e => e is LayerDefinition);
         if (layerCount > MaxDefinitions) throw new InvalidDataException($"trop de définitions de calque : {layerCount} (maximum {MaxDefinitions})");
         var symCount = list.Count(e => e is EmbeddedSymbol);
@@ -362,6 +366,8 @@ public sealed class ProjectDocument
             throw new ArgumentException(badName);
         if (before == null && e is TitleBlockDefinition && _store.Values.Count(v => v is TitleBlockDefinition) >= MaxDefinitions)
             throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de cartouche");
+        if (before == null && e is ImageAsset && _store.Values.Count(v => v is ImageAsset) >= MaxImages)
+            throw new InvalidOperationException($"plus de {MaxImages} images embarquées");
         if (before == null && e is LayerDefinition && _store.Values.Count(v => v is LayerDefinition) >= MaxDefinitions)
             throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de calque");
         if (before == null && e is EmbeddedSymbol && _store.Values.Count(v => v is EmbeddedSymbol) >= MaxDefinitions)
@@ -450,6 +456,13 @@ public sealed class ProjectDocument
                 if (SymbolEditing.SymbolEditorRules.Check(sd, ctx).FirstOrDefault(i => i.IsBlocking) is { } issue) throw new ArgumentException("symbole embarqué invalide : " + issue.Message);
                 if (!whole && _store.Values.Any(v => v is EmbeddedSymbol o && o.Id != es.Id && o.Definition.Key == sd.Key))
                     throw new InvalidOperationException($"symbole déjà embarqué : {sd.Key}");
+                break;
+            case ImageAsset img:
+                // contenu de fichier non fiable : format, dimensions et taille revérifiés sur les octets
+                if (ImageFormats.Check(img) is { } badImage) throw new ArgumentException(badImage);
+                break;
+            case ProjectInfo pi:
+                if (DrawingRevisions.Check(pi.Revisions) is { } badRev) throw new ArgumentException(badRev);
                 break;
             case TitleBlockDefinition tb:
                 if (tb.Template == null) throw new ArgumentException("gabarit de cartouche nul");

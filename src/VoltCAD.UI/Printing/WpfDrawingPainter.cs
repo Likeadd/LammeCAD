@@ -86,7 +86,33 @@ public static class WpfDrawingPainter
                         break;
                     }
                 case DrawText t when t.Text.Length > 0: Text(dc, t, monochrome); break;
+                case VoltCAD.Domain.Drawing.DrawImage im: Image(dc, im); break;
             }
+    }
+
+    /// <summary>Logo : décodé depuis les octets du projet (déjà contrôlés), ajusté sans déformation dans le cadre ; illisible = rien.</summary>
+    private static void Image(DrawingContext dc, VoltCAD.Domain.Drawing.DrawImage im)
+    {
+        System.Windows.Media.Imaging.BitmapSource? bmp;
+        try
+        {
+            using var ms = new MemoryStream(im.Image.Data);
+            var b = new System.Windows.Media.Imaging.BitmapImage();
+            b.BeginInit();
+            b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            b.StreamSource = ms;
+            b.EndInit();
+            b.Freeze();
+            bmp = b;
+        }
+        catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or IOException or FileFormatException)
+        {
+            return;
+        }
+        if (im.Box.Width <= 0 || im.Box.Height <= 0 || bmp.PixelWidth == 0 || bmp.PixelHeight == 0) return;
+        double k = Math.Min(im.Box.Width / bmp.PixelWidth, im.Box.Height / bmp.PixelHeight);
+        double w = bmp.PixelWidth * k, h = bmp.PixelHeight * k;
+        dc.DrawImage(bmp, new Rect(im.Box.X + ((im.Box.Width - w) / 2), im.Box.Y + ((im.Box.Height - h) / 2), w, h));
     }
 
     private static void Text(DrawingContext dc, DrawText t, bool mono)
