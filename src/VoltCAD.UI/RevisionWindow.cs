@@ -29,6 +29,7 @@ public sealed class RevisionWindow : Window
         GridKit.Columns(_list, (Text.Get("pluginwindow.012"), nameof(RevisionRow.Name)), (Text.Get("revisionwindow.019"), nameof(RevisionRow.CreatedText)), (Text.Get("revisionwindow.018"), nameof(RevisionRow.CountText)),
             (Text.Get("revisionwindow.017"), nameof(RevisionRow.Note)), (Text.Get("pluginwindow.009"), nameof(RevisionRow.StateText)));
         _list.MaxHeight = 220;
+        System.Windows.Automation.AutomationProperties.SetName(_list, Text.Get("revisionwindow.020"));
         _list.SelectionChanged += (_, _) => vm.RevisionPanel.SelectedId = (_list.SelectedItem as RevisionRow)?.Id;
 
         var bar = new WrapPanel
@@ -52,12 +53,14 @@ public sealed class RevisionWindow : Window
         var filter = GridKit.Field(nameof(RevisionsViewModel.FilterText), 260);
         var hide = new CheckBox { Content = Text.Get("revisionwindow.009"), Margin = new Thickness(8, 4, 0, 0), IsChecked = true };
         hide.SetBinding(System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, new Binding(nameof(RevisionsViewModel.HideGenerated)) { Mode = BindingMode.TwoWay });
+        System.Windows.Automation.AutomationProperties.SetName(filter, Text.Get("revisionwindow.008").TrimEnd(' ', ':'));
         var filterBar = new WrapPanel { Children = { new TextBlock { Text = Text.Get("revisionwindow.008"), Margin = new Thickness(6, 5, 2, 0) }, filter, hide } };
 
         _diff.ItemsSource = vm.RevisionPanel.DiffRows;
         GridKit.Columns(_diff, (Text.Get("revisionwindow.007"), nameof(EntityDiffRow.KindText)), (Text.Get("powerwindow.008"), nameof(EntityDiffRow.TypeText)), (Text.Get("reportwindows.023"), nameof(EntityDiffRow.Designation)),
             (Text.Get("revisionwindow.006"), nameof(EntityDiffRow.FolioText)), (Text.Get("revisionwindow.005"), nameof(EntityDiffRow.PropertiesText)));
         _diff.ToolTip = Text.Get("revisionwindow.004");
+        System.Windows.Automation.AutomationProperties.SetName(_diff, Text.Get("revisionwindow.014"));
         _diff.MouseDoubleClick += (_, _) =>
         {
             if (_diff.SelectedItem is EntityDiffRow row && !vm.RevisionPanel.NavigateTo(row)) vm.Ui.Warn(Text.Get("revisionwindow.003"));

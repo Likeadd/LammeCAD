@@ -146,7 +146,9 @@ public class PerformanceTests
                     rendered.Add(watch.Elapsed.TotalMilliseconds);
                 }))), 100, "ms"));
                 _output.WriteLine($"panneau rendu à l'écran : médiane {Median(rendered):0} ms");
-                foreach (var pid in new[] { "library", "results" })   // décomposition indicative : Hide / Show d'AvalonDock seuls (le Show reconstruit le volet, ≈ 200 ms quel que soit le contenu)
+                // décomposition indicative : Hide / Show d'AvalonDock seuls, que la commande n'emploie plus pour un panneau seul dans son volet (P26, DockCollapse) :
+                // le Show rend le volet visible et AvalonDock reconstruit les grilles jusqu'à la racine (≈ 200 ms quel que soit le contenu)
+                foreach (var pid in new[] { "library", "results" })
                 {
                     var lib = win!.Dock.Layout.Descendents().OfType<LayoutAnchorable>().SingleOrDefault(a => a.ContentId == pid);
                     if (lib == null) { _output.WriteLine("panneau " + pid + " absent"); continue; }
