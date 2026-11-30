@@ -192,7 +192,7 @@ public class LayoutExportTests
         back.All<LayoutItem>().Should().HaveCountGreaterThan(5);
         back.All<LayoutView>().Should().ContainSingle();
         back.All<LayoutDimension>().Should().ContainSingle();
-        ProjectStore.CurrentVersion.Should().Be(3, "P24 : format v3 (nouvelles entités) ; la table entities reste générique");
+        ProjectStore.CurrentVersion.Should().Be(4, "P26 : format v4 (LayoutView.Projection) ; la table entities reste générique");
 
         var rows = Rows(path);
         rows.Where(r => r.Kind == "enclosure" || r.Kind == "layoutItem" || r.Kind == "layoutDimension").Should().OnlyContain(r => r.Folio == null);

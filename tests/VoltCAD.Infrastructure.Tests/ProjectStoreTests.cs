@@ -202,6 +202,7 @@ public class ProjectStoreTests
         using var t = new TempDir();
         var path = t.File("a.vcad");
         ProjectStore.Save(Samples.FullDocument(), path);
+        using (var c = SqliteFile.Connect(path, SqliteOpenMode.ReadWrite)) SqliteFile.Exec(c, "PRAGMA user_version = 2");   // fichier tel qu'écrit en v2 (schéma et contenu inchangés)
 
         var doc = ProjectStore.Open(path, new IMigration[] { new SyntheticV2ToV3() }, targetVersion: 3);
         doc.Count.Should().BeGreaterThan(0);

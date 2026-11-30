@@ -37,6 +37,9 @@ public sealed class LayoutWindow : Window
             ("layout.zone.create", Text.Get("lp.btn.zone")), ("layout.orphans.remove", Text.Get("lp.btn.orphans")),
             ("layout.zone.assign", Text.Get("lp25.btn.zoneassign")), ("layout.item.sheet", Text.Get("lp25.btn.sheet")),
             ("layout.duct.attach", Text.Get("lp25.btn.attach")), ("layout.ductfill.settings", Text.Get("lp25.btn.fill")),
+            ("layout.plate.size", Text.Get("lp26.btn.plate")), ("layout.sheet.link", Text.Get("lp26.btn.link")),
+            ("layout.view.side", Text.Get("lp26.btn.side")), ("layout.view.drilling", Text.Get("lp26.btn.drill")), ("layout.drilling.export", Text.Get("lp26.btn.drillexport")),
+            ("layout.thermal", Text.Get("lp26.btn.thermal")), ("layout.thermal.settings", Text.Get("lp26.btn.thermalsettings")), ("layout.thermal.export", Text.Get("lp26.btn.thermalexport")),
         })
             tools.Children.Add(new Button { Content = text, Command = vm.Cmd[id], Margin = new Thickness(2), Padding = new Thickness(8, 2, 8, 2) });
 

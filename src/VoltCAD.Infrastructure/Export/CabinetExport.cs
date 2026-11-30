@@ -1,0 +1,72 @@
+using System.Globalization;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Layout;
+using VoltCAD.Infrastructure.Reports;
+
+namespace VoltCAD.Infrastructure.Export;
+
+/// <summary>
+/// Exports d'armoire (P26) : liste de perçage de porte et estimation thermique, en <see cref="ExportTable"/> prête pour <see cref="LayoutExport.WriteCsv"/>,
+/// <see cref="LayoutExport.WriteExcel"/> et <see cref="LayoutExport.WritePdf"/> (plan de perçage en page 1). Les bandeaux
+/// (source et avertissement) sont obligatoires dans chaque format. Cellules en texte, neutralisées contre l'injection de formules par <see cref="ReportExport"/>.
+/// </summary>
+public static class CabinetExport
+{
+    public const string DrillingTitle = "Perçage de porte";
+    public const string ThermalTitle = "Estimation thermique simplifiée";
+
+    private static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static string Location(IReadOnlyDictionary<EntityId, string> locations, EntityId id) => locations.TryGetValue(id, out var l) ? l : "";
+
+    public static string DrillingStatusText(DrillingStatus s) => s switch
+    {
+        DrillingStatus.Known => "Connue",
+        DrillingStatus.Missing => "Absente",
+        DrillingStatus.Unreadable => "Illisible",
+        _ => "Centre indéterminé",
+    };
+
+    public static ExportTable Drilling(DrillingReport report, IReadOnlyDictionary<EntityId, string> locations)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        ArgumentNullException.ThrowIfNull(locations);
+        var headers = new[] { "Armoire", "Porte", "Repère", "Article", "Centre X (mm)", "Centre Y (mm)", "Forme", "Découpe (mm)", "État", "Détail" };
+        var rows = report.Rows.Select(r => new ExportRow(new[]
+        {
+            new ExportCell(Location(locations, r.Enclosure)), new ExportCell(r.Door.ToString(CultureInfo.InvariantCulture)), new ExportCell(r.Tag), new ExportCell(r.Article),
+            new ExportCell(N(r.Center.X)), new ExportCell(N(r.Center.Y)),
+            new ExportCell(r.Shape == null ? "" : r.Shape == CutoutShape.Round ? "Ronde" : "Rectangulaire"), new ExportCell(r.CutoutText),
+            new ExportCell(DrillingStatusText(r.Status)), new ExportCell(r.Detail),
+        }, ExportRowKind.Data, Error: false, Warning: r.Status != DrillingStatus.Known)).ToList();
+        var banners = new List<string> { "Source : " + DoorDrilling.Source };
+        if (report.Unknown > 0) banners.Add($"{report.Unknown} appareil(s) sans découpe connue : aucune valeur par défaut, à compléter dans l'article (caractéristique « Perçage » ou « Découpe »).");
+        banners.Add(LayoutReport.Disclaimer);
+        return new ExportTable(DrillingTitle, headers, rows, Banners: banners);
+    }
+
+    public static ExportTable Thermal(ThermalReport report, IReadOnlyDictionary<EntityId, string> locations)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        ArgumentNullException.ThrowIfNull(locations);
+        var headers = new[] { "Armoire", "Repère", "Article", "Puissance dissipée (W)", "Articles sans valeur", "Détail" };
+        var rows = new List<ExportRow>();
+        foreach (var r in report.Rows)
+            rows.Add(new ExportRow(new[]
+            {
+                new ExportCell(Location(locations, r.Enclosure)), new ExportCell(r.Tag), new ExportCell(r.Article), new ExportCell(N(r.Power)),
+                new ExportCell(r.MissingArticles.ToString(CultureInfo.InvariantCulture)), new ExportCell(r.Detail),
+            }, ExportRowKind.Data, Error: false, Warning: !r.Complete));
+        foreach (var s in report.Summaries)
+        {
+            string rise = s.Rise is { } dt ? (s.LowerBound ? "≥ " : "") + N(Math.Round(dt, 1)) + " K" : "non estimé";
+            rows.Add(new ExportRow(new[]
+            {
+                new ExportCell(s.Location), new ExportCell("Total" + (s.LowerBound ? " (borne inférieure)" : "")), new ExportCell(""),
+                new ExportCell(N(s.Power)), new ExportCell(s.Unknown.ToString(CultureInfo.InvariantCulture)),
+                new ExportCell($"Échauffement estimé : {rise}" + (s.Area is { } a ? $" ; surface d'échange {N(Math.Round(a, 2))} m² ; k = {N(s.K ?? 0)} W/(m²·K)" : "") + (s.Note.Length > 0 ? " ; " + s.Note : "")),
+            }, ExportRowKind.Total, Warning: s.LowerBound));
+        }
+        return new ExportTable(ThermalTitle, headers, rows, Banners: new[] { ThermalReport.Disclaimer, "Source : " + ThermalEstimate.Source });
+    }
+}

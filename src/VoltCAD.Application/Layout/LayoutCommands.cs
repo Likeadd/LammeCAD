@@ -18,7 +18,7 @@ public sealed class LayoutCommands
     /// <summary>Échelles admises (1:n).</summary>
     public static readonly IReadOnlyList<int> Scales = new[] { 1, 2, 5, 10, 20, 25, 50 };
 
-    private const double LeftMargin = 12, TopMargin = 12, ViewGap = 20, TitleBlockReserve = 32;
+    private const double LeftMargin = 12, TopMargin = 12, ViewGap = 20, TitleBlockReserve = 32, LegendReserve = 14;
 
     private readonly ProjectDocument _doc;
     private readonly LayoutService _svc;
@@ -102,7 +102,7 @@ public sealed class LayoutCommands
         if (f.Kind != FolioKind.Layout) throw new InvalidOperationException($"le folio « {f.Name} » n'est pas un folio d'implantation");
         RequireSheet(enc, face, sheet);
         var inner = FolioFrame.Of(f).Inner;
-        double w = enc.FaceWidth(face), h = enc.FaceHeight(face);
+        double w = enc.FaceWidth(face, sheet), h = enc.FaceHeight(face, sheet);
         int n;
         if (scale is { } given)
         {
@@ -464,6 +464,63 @@ public sealed class LayoutCommands
     }
 
     // ---------- plaques, portes et zones ----------
+    /// <summary>
+    /// Pose sur un folio d'implantation des vues de côté (<see cref="LayoutProjection.Left"/>, <see cref="LayoutProjection.Right"/>, <see cref="LayoutProjection.Top"/>)
+    /// ou le plan de perçage de la porte <paramref name="sheet"/> (<see cref="LayoutProjection.Drilling"/>), côte à côte, à la plus petite échelle qui les fait tenir
+    /// (légende comprise). Une transaction. Les vues sont des présentations : aucune donnée d'implantation n'est créée ni modifiée.
+    /// </summary>
+    public IReadOnlyList<LayoutView> PlaceProjectionViews(EntityId enclosure, IReadOnlyList<LayoutProjection> projections, EntityId folio, int sheet = 1, int? scale = null)
+    {
+        ArgumentNullException.ThrowIfNull(projections);
+        var enc = RequireEnclosure(enclosure);
+        var f = _doc.Get<Folio>(folio) ?? throw new InvalidOperationException("folio introuvable");
+        if (f.Kind != FolioKind.Layout) throw new InvalidOperationException($"le folio « {f.Name} » n'est pas un folio d'implantation");
+        var list = projections.Distinct().Where(p => p != LayoutProjection.Face).ToList();
+        if (list.Count == 0) throw new ArgumentException("aucune vue de côté ni plan de perçage demandé");
+        if (list.Contains(LayoutProjection.Drilling)) RequireSheet(enc, LayoutFace.Front, sheet);
+        var inner = FolioFrame.Of(f).Inner;
+        var probes = list.Select(p => LayoutProjector.ViewExtent(new LayoutView { Id = default, FolioId = folio, EnclosureId = enclosure, Face = LayoutFace.Front, Sheet = sheet, Projection = p }, enc)).ToList();
+        int n;
+        if (scale is { } given)
+        {
+            if (!Scales.Contains(given)) throw new ArgumentException($"échelle 1:{given} non admise");
+            n = given;
+        }
+        else
+            n = Scales.Cast<int?>().FirstOrDefault(c => LeftMargin + probes.Sum(p => p.Width / c!.Value) + (ViewGap * (probes.Count - 1)) <= inner.Width
+                    && TopMargin + (probes.Max(p => p.Height) / c!.Value) + LegendReserve + TitleBlockReserve <= inner.Height)
+                ?? throw new InvalidOperationException($"aucune échelle (1:{Scales[0]} à 1:{Scales[^1]}) ne fait tenir ces vues sur le folio « {f.Name} »");
+        var created = new List<LayoutView>();
+        double x = inner.X + LeftMargin;
+        using var tx = _doc.Begin("Ajouter des vues de côté ou un plan de perçage");
+        for (int i = 0; i < list.Count; i++)
+        {
+            var view = new LayoutView
+            {
+                Id = EntityId.New(), FolioId = folio, EnclosureId = enclosure, Face = LayoutFace.Front, Sheet = list[i] == LayoutProjection.Drilling ? sheet : 1,
+                Projection = list[i], ScaleDenominator = n, Origin = new Point2(x, inner.Y + TopMargin),
+            };
+            if (view.Error() is { } err) throw new ArgumentException("vue invalide : " + err);
+            tx.Add(view);
+            created.Add(view);
+            x += (probes[i].Width / n) + ViewGap;
+        }
+        tx.Commit();
+        return created;
+    }
+
+    /// <summary>Règle l'estimation thermique d'une armoire : coefficient d'échange k (W/(m²·K), nul = réglage retiré) et mode de pose, dans les attributs de l'armoire (aucun membre persisté). Une transaction.</summary>
+    public Enclosure SetThermalSettings(EntityId enclosure, double? k, EnclosureInstall install)
+    {
+        var enc = RequireEnclosure(enclosure);
+        var updated = enc with { Attributes = ThermalEstimate.WithSettings(enc, k, install) };
+        if (updated == enc) return enc;
+        using var tx = _doc.Begin("Réglages thermiques de l'armoire");
+        tx.Update(updated);
+        tx.Commit();
+        return updated;
+    }
+
 
     /// <summary>
     /// Fixe le nombre de plaques de montage et de portes d'une armoire (une transaction). Refus si une plaque ou une porte retirée porte encore un
@@ -473,10 +530,47 @@ public sealed class LayoutCommands
     {
         var enc = RequireEnclosure(enclosure);
         var updated = enc with { Plates = plates ?? enc.Plates, Doors = doors ?? enc.Doors };
+        updated = updated with { Attributes = SheetLinks.Prune(updated) };   // dimensions et points de liaison des plaques/portes retirées
         if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
         if (updated == enc) return enc;
         RequireSheetsFree(updated);
         using var tx = _doc.Begin("Nombre de plaques et de portes");
+        tx.Update(updated);
+        tx.Commit();
+        return updated;
+    }
+
+    /// <summary>
+    /// Dimensions propres de la plaque <paramref name="sheet"/> (≥ 2) : stockées dans les attributs de l'armoire (<see cref="Enclosure.PlateSizeKey"/>), sans
+    /// nouveau membre persisté ni migration. Mêmes dimensions que la plaque 1 : attribut retiré. Refus si la plaque dépasse l'armoire ou n'existe pas ;
+    /// un élément qui dépasserait de la nouvelle plaque est signalé par le contrôle <c>OutsideFace</c>. Une transaction.
+    /// </summary>
+    public Enclosure SetPlateSize(EntityId enclosure, int sheet, double width, double height)
+    {
+        var enc = RequireEnclosure(enclosure);
+        if (sheet < 2 || sheet > enc.Plates) throw new ArgumentOutOfRangeException(nameof(sheet), sheet, "plaque 2 à n attendue (la plaque 1 a les dimensions de l'armoire)");
+        if (!(double.IsFinite(width) && double.IsFinite(height) && width > 0 && height > 0)) throw new ArgumentException("dimensions de plaque : nombres finis > 0 attendus");
+        var updated = enc with { Attributes = enc.WithPlateSize(sheet, width, height) };
+        if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
+        if (updated == enc) return enc;
+        using var tx = _doc.Begin("Dimensions de la plaque");
+        tx.Update(updated);
+        tx.Commit();
+        return updated;
+    }
+
+    /// <summary>
+    /// Règle (ou retire, <paramref name="point"/> nul) le point de liaison d'une plaque/porte (charnière, passe-câbles) et la longueur de passage
+    /// (<paramref name="gap"/>, nulle = inchangée) : attributs de l'armoire (<see cref="SheetLinks"/>), aucun nouveau membre persisté. Une transaction.
+    /// </summary>
+    public Enclosure SetSheetLink(EntityId enclosure, LayoutFace face, int sheet, Point2? point, double? gap = null)
+    {
+        var enc = RequireEnclosure(enclosure);
+        RequireSheet(enc, face, sheet);
+        var updated = enc with { Attributes = SheetLinks.With(enc, face, sheet, point) };
+        if (gap is { } g) updated = updated with { Attributes = SheetLinks.WithGap(updated, g) };
+        if (updated == enc) return enc;
+        using var tx = _doc.Begin("Point de liaison de plaque");
         tx.Update(updated);
         tx.Commit();
         return updated;

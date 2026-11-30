@@ -5,7 +5,9 @@ namespace VoltCAD.Domain.Layout;
 
 /// <summary>
 /// Rattachement manuel d'un fil à une goulotte, sans changement de schéma : attribut <see cref="Key"/> de la goulotte (numéros de fil séparés par « ; »,
-/// numéro tel qu'affiché sur le schéma, comparaison insensible à la casse). Un fil rattaché à au moins une goulotte de sa plaque/porte emprunte
+/// numéro tel qu'affiché sur le schéma, comparaison insensible à la casse). Un fil sans numéro est désigné par son identifiant de liaison
+/// (<see cref="KeyOf"/> : « @ » + broches d'extrémité, stable tant que les broches sont reliées), accepté comme un numéro et lisible par les anciens
+/// lecteurs (ignoré). Un fil rattaché à au moins une goulotte de sa plaque/porte emprunte
 /// <b>uniquement</b> celles-ci ; sinon le chemin orthogonal en L automatique s'applique (<see cref="DuctFill"/>).
 /// </summary>
 public static class DuctWires
@@ -13,14 +15,30 @@ public static class DuctWires
     public const string Key = "duct.wires";
 
     /// <summary>Nombre maximal de fils rattachés à une goulotte, longueur maximale d'un numéro.</summary>
-    public const int MaxWires = 500, MaxNumberLength = 64;
+    public const int MaxWires = 500, MaxNumberLength = 64, MaxIdLength = 160;
+
+    /// <summary>
+    /// Clé de rattachement d'un fil : son numéro s'il en a un, sinon l'identifiant de liaison « @entité:broche~entité:broche » (extrémités ordonnées,
+    /// « ; » et caractères de contrôle des broches remplacés par « _ »).
+    /// </summary>
+    public static string KeyOf(string? number, Potentials.NodeRef a, Potentials.NodeRef b)
+    {
+        var n = number?.Trim() ?? "";
+        if (n.Length > 0) return n;
+        static string Part(Potentials.NodeRef r) => r.Entity + ":" + new string(r.Pin.Select(c => c == ';' || char.IsControl(c) ? '_' : c).ToArray());
+        var (x, y) = a.CompareTo(b) <= 0 ? (a, b) : (b, a);
+        return "@" + Part(x) + "~" + Part(y);
+    }
+
+    /// <summary>Vrai si la clé est un identifiant de liaison (fil sans numéro).</summary>
+    public static bool IsId(string key) => key.StartsWith('@');
 
     /// <summary>Numéro utilisable : non vide, au plus <see cref="MaxNumberLength"/> caractères, sans « ; » ni caractère de contrôle.</summary>
     public static string? NumberError(string? number)
     {
         var n = number?.Trim() ?? "";
         if (n.Length == 0) return "numéro de fil vide";
-        if (n.Length > MaxNumberLength) return $"numéro de fil trop long (au plus {MaxNumberLength} caractères)";
+        if (n.Length > (IsId(n) ? MaxIdLength : MaxNumberLength)) return $"numéro de fil trop long (au plus {(IsId(n) ? MaxIdLength : MaxNumberLength)} caractères)";
         if (n.Any(c => c == ';' || char.IsControl(c))) return "numéro de fil : « ; » et caractères de contrôle interdits";
         return null;
     }

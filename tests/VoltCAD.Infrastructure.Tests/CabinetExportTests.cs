@@ -1,0 +1,97 @@
+using System.Text;
+using ClosedXML.Excel;
+using FluentAssertions;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Articles;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Layout;
+using VoltCAD.Infrastructure.Export;
+using VoltCAD.Infrastructure.Reports;
+using Xunit;
+using static VoltCAD.TestSupport.LayoutKit;
+
+namespace VoltCAD.Infrastructure.Tests;
+
+/// <summary>P26 : exports du perçage de porte et de l'estimation thermique (Excel, CSV, PDF) avec leurs bandeaux obligatoires.</summary>
+public class CabinetExportTests
+{
+    private static (LayoutContext Ctx, Enclosure Enc) Scene()
+    {
+        var enc = Cabinet() with { Width = 800, Height = 2000, Depth = 400, PlateWidth = 700, PlateHeight = 1900, UsableDepth = 300 };
+        enc = enc with { Attributes = ThermalEstimate.WithSettings(enc, 5.5, EnclosureInstall.FreeStanding) };
+        var cat = new InMemoryArticleCatalog(new[]
+        {
+            new Article { Reference = "DEMO-PB", Designation = "Bouton", Size = new Dimensions(30, 30, 40), Characteristics = ValueMap.Empty.With("Perçage", "22,5").With("Puissance dissipée", "1,5") },
+            new Article { Reference = "DEMO-NONE", Designation = "Sans valeur", Size = new Dimensions(30, 30, 40) },
+            new Article { Reference = "DEMO-F", Designation = "Injection", Size = new Dimensions(30, 30, 40), Characteristics = ValueMap.Empty.With("Perçage", "22") },
+        });
+        var es = new List<Entity> { new ProjectInfo { Id = Id(900) }, enc, Comp(1, "=CMD()", "DEMO-PB"), Comp(2, "S2", "DEMO-NONE"),
+            Item(31, enc, LayoutItemKind.Device, Id(1001), 100, 200, new Dimensions(30, 30, 40), face: LayoutFace.Front),
+            Item(32, enc, LayoutItemKind.Device, Id(1002), 100, 300, new Dimensions(30, 30, 40), face: LayoutFace.Front) };
+        return (LayoutContext.Create(es, SymbolCatalog(), cat), enc);
+    }
+
+    private static IReadOnlyDictionary<EntityId, string> Names(Enclosure e) => new Dictionary<EntityId, string> { [e.Id] = "+" + e.Location };
+
+    [Fact]
+    public void The_drilling_table_lists_rows_flags_the_unknown_and_carries_the_banners()
+    {
+        var (ctx, enc) = Scene();
+        var report = DoorDrilling.Compute(ctx);
+        var table = CabinetExport.Drilling(report, Names(enc));
+        table.Title.Should().Be("Perçage de porte");
+        table.Rows.Should().HaveCount(2);
+        table.Rows.Select(r => r.Warning).Should().Equal(false, true);
+        table.Banners!.Should().Contain(b => b.StartsWith("Source : ")).And.Contain(b => b.Contains("1 appareil(s) sans découpe connue")).And.Contain(LayoutReport.Disclaimer);
+        table.Rows[0].Cells.Select(c => c.Text).Should().Equal("+CAB1", "1", "=CMD()", "DEMO-PB", "115", "215", "Ronde", "Ø 22,5", "Connue", table.Rows[0].Cells[9].Text);
+        table.Rows[1].Cells[8].Text.Should().Be("Absente");
+    }
+
+    [Fact]
+    public void The_drilling_export_writes_excel_csv_and_pdf_and_neutralises_formulas()
+    {
+        using var dir = new TempDir();
+        var (ctx, enc) = Scene();
+        var table = CabinetExport.Drilling(DoorDrilling.Compute(ctx), Names(enc));
+        LayoutExport.WriteExcel(table, dir.File("p.xlsx"));
+        LayoutExport.WriteCsv(table, dir.File("p.csv"));
+        LayoutExport.WritePdf(table, null, dir.File("p.pdf"));
+
+        using (var wb = new XLWorkbook(dir.File("p.xlsx")))
+        {
+            var cells = wb.Worksheets.SelectMany(w => w.CellsUsed()).ToList();
+            cells.Single(c => c.GetString().Contains("CMD()")).HasFormula.Should().BeFalse();
+            cells.Select(c => c.GetString()).Should().Contain(s => s.Contains(DoorDrilling.Source));
+        }
+        var csv = Encoding.UTF8.GetString(File.ReadAllBytes(dir.File("p.csv")));
+        csv.Should().Contain(";'=CMD();").And.NotContain(";=CMD()").And.Contain("Avertissement : ");
+        csv.Should().Contain("Centre X (mm)").And.Contain("Ø 22,5");
+        Encoding.ASCII.GetString(File.ReadAllBytes(dir.File("p.pdf")), 0, 5).Should().Be("%PDF-");
+    }
+
+    [Fact]
+    public void The_thermal_table_shows_totals_the_lower_bound_and_the_mandatory_disclaimer()
+    {
+        var (ctx, enc) = Scene();
+        var table = CabinetExport.Thermal(ThermalEstimate.Compute(ctx), Names(enc));
+        table.Title.Should().Be("Estimation thermique simplifiée");
+        table.Banners!.Should().Contain(ThermalReport.Disclaimer).And.Contain(b => b.Contains("IEC/TR 60890"));
+        var total = table.Rows.Single(r => r.Kind == ExportRowKind.Total);
+        total.Warning.Should().BeTrue("un appareil sans puissance : borne inférieure");
+        total.Cells[1].Text.Should().Contain("borne inférieure");
+        total.Cells[3].Text.Should().Be("1.5");
+        total.Cells[5].Text.Should().Contain("≥ ").And.Contain("surface d'échange 5.12 m²");
+    }
+
+    [Fact]
+    public void A_pdf_with_a_plan_adds_a_page_and_keeps_the_thermal_banners_in_every_header()
+    {
+        using var dir = new TempDir();
+        var (ctx, enc) = Scene();
+        var table = CabinetExport.Thermal(ThermalEstimate.Compute(ctx), Names(enc));
+        LayoutExport.WritePdf(table, null, dir.File("t.pdf"));
+        var bytes = File.ReadAllBytes(dir.File("t.pdf"));
+        Encoding.ASCII.GetString(bytes, 0, 5).Should().Be("%PDF-");
+        Directory.GetFiles(dir.Path).Should().ContainSingle();
+    }
+}

@@ -106,7 +106,7 @@ public static class LayoutArranger
         if (sheet > enc.SheetCount(face)) throw new InvalidOperationException($"{(front ? "porte" : "plaque")} {sheet} absente de l'armoire ({enc.SheetCount(face)})");
         bool vertical = !front && options.Direction == ArrangeDirection.Vertical;
         double margin = enc.Rules.EdgeMargin, gap = Math.Max(options.Gap, enc.Rules.MinGap);
-        var area = new Rect2(margin, margin, Math.Max(0, enc.FaceWidth(face) - (2 * margin)), Math.Max(0, enc.FaceHeight(face) - (2 * margin)));
+        var area = new Rect2(margin, margin, Math.Max(0, enc.FaceWidth(face, sheet) - (2 * margin)), Math.Max(0, enc.FaceHeight(face, sheet) - (2 * margin)));
 
         var onFace = ctx.Items.Where(i => i.EnclosureId == enclosure && i.Face == face && i.Sheet == sheet && i.Error() == null).ToList();
         IReadOnlyList<EntityId>? zoneOnly = null;

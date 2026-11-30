@@ -1,0 +1,248 @@
+using VoltCAD.Application.Localization;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Layout;
+using VoltCAD.Infrastructure.Export;
+using VoltCAD.Rendering;
+
+namespace VoltCAD.UI.ViewModels;
+
+/// <summary>Paramètre de <c>layout.view.side</c> : armoire, vues demandées (gauche, droite, dessus), échelle facultative.</summary>
+public sealed record SideViewsArgs(EntityId Enclosure, IReadOnlyList<LayoutProjection>? Projections = null, int? Scale = null);
+/// <summary>Paramètre de <c>layout.view.drilling</c> : armoire et porte (nul = une vue par porte).</summary>
+public sealed record DrillingViewArgs(EntityId Enclosure, int? Door = null, int? Scale = null);
+/// <summary>Paramètre de <c>layout.plate.size</c> : plaque (≥ 2) et dimensions en mm.</summary>
+public sealed record PlateSizeArgs(EntityId Enclosure, int Sheet, double Width, double Height);
+/// <summary>Paramètre de <c>layout.sheet.link</c> : point de liaison d'une plaque/porte (nul = retiré) et longueur de passage facultative.</summary>
+public sealed record SheetLinkArgs(EntityId Enclosure, LayoutFace Face, int Sheet, Point2? Point, double? Gap = null);
+/// <summary>Paramètre de <c>layout.thermal.settings</c> : coefficient d'échange k (W/(m²·K), nul = réglage retiré) et mode de pose.</summary>
+public sealed record ThermalSettingsArgs(EntityId Enclosure, double? K, EnclosureInstall Install);
+/// <summary>Paramètre de <c>layout.drilling.export</c> et <c>layout.thermal.export</c> : fichier (.xlsx, .csv ou .pdf) et armoire facultative.</summary>
+public sealed record CabinetExportArgs(string Path, EntityId? Enclosure = null);
+
+public sealed partial class MainViewModel
+{
+    private void RegisterCabinetCommands()
+    {
+        const string L = "Implantation";
+        Reg("layout.plate.size", "Dimensions d'une plaque de montage…", L, "F-22", null, SetPlateSize, p => p is PlateSizeArgs || EnclosureFor(p) != null, sep: true);
+        Reg("layout.sheet.link", "Point de liaison plaque/porte (charnière, passe-câbles)…", L, "F-22", null, SetSheetLink, p => p is SheetLinkArgs || EnclosureFor(p) != null);
+        Reg("layout.view.side", "Poser les vues de côté (gauche, droite, dessus)", L, "F-22", null, PlaceSideViews, p => p is SideViewsArgs || (ViewsFolio() != null && EnclosureFor(p) != null));
+        Reg("layout.view.drilling", "Poser le plan de perçage de la porte", L, "F-22", null, PlaceDrillingViews, p => p is DrillingViewArgs || (ViewsFolio() != null && EnclosureFor(p) != null));
+        Reg("layout.drilling.export", "Exporter le perçage de porte (Excel, CSV, PDF)…", L, "F-22", null, ExportDrilling, _ => LayoutSvc.Enclosures.Count > 0);
+        Reg("layout.thermal.settings", "Réglages thermiques de l'armoire (k, pose)…", L, "F-22", null, SetThermalSettings, p => p is ThermalSettingsArgs || EnclosureFor(p) != null);
+        Reg("layout.thermal", "Estimation thermique de l'armoire (simplifiée)", L, "F-22", null, ShowThermal, _ => LayoutSvc.Enclosures.Count > 0);
+        Reg("layout.thermal.export", "Exporter l'estimation thermique (Excel, CSV, PDF)…", L, "F-22", null, ExportThermal, _ => LayoutSvc.Enclosures.Count > 0);
+    }
+
+    private static string CabinetFilter => Text.Get("lp26.filter.table");
+
+    private Enclosure EnclosureOrThrow(object? p, EntityId? given = null) =>
+        Doc.Get<Enclosure>(given ?? EnclosureFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-layout.020"))) ?? throw new InvalidOperationException(Text.Get("mvm-layout.026"));
+
+    private string EnclosureName(Enclosure e) => e.Location.Length > 0 ? "+" + e.Location : Text.Get("layoutvms.002");
+
+    private IReadOnlyDictionary<EntityId, string> EnclosureNames() => Doc.All<Enclosure>().ToDictionary(e => e.Id, EnclosureName);
+
+    // ---------- plaques de dimensions différentes, points de liaison ----------
+
+    private sealed class PlateSizeDraft
+    {
+        public string Sheet = "2", Width = "", Height = "";
+
+        public IReadOnlyList<FormField> Fields => new[]
+        {
+            new FormField(Text.Get("lp24.f.sheet"), () => Sheet, v => Sheet = v),
+            new FormField(Text.Get("lp26.f.width"), () => Width, v => Width = v),
+            new FormField(Text.Get("lp26.f.height"), () => Height, v => Height = v),
+        };
+
+        public (int Sheet, double Width, double Height) Apply()
+        {
+            var n = FormParse.Number(Text.Get("lp24.f.sheet"), Sheet);
+            if (n != Math.Floor(n) || n < 2 || n > Enclosure.MaxSheets) throw new ArgumentException(Text.Get("lp26.plate.sheet.invalid"));
+            var w = FormParse.Number(Text.Get("lp26.f.width"), Width);
+            var h = FormParse.Number(Text.Get("lp26.f.height"), Height);
+            if (!(w > 0 && h > 0)) throw new ArgumentException(Text.Get("lp.z.positive"));
+            return ((int)n, w, h);
+        }
+    }
+
+    private void SetPlateSize(object? p) => Guard(() =>
+    {
+        var enc = EnclosureOrThrow(p, (p as PlateSizeArgs)?.Enclosure);
+        if (p is PlateSizeArgs a) { LayoutCmds.SetPlateSize(enc.Id, a.Sheet, a.Width, a.Height); return; }
+        if (enc.Plates < 2) throw new InvalidOperationException(Text.Get("lp26.plate.single"));
+        var draft = new PlateSizeDraft { Width = FormParse.Num(enc.PlateWidth), Height = FormParse.Num(enc.PlateHeight) };
+        if (!Form(Text.Get("lp26.plate.title"), draft.Fields, draft.Apply, out var r)) return;
+        LayoutCmds.SetPlateSize(enc.Id, r.Sheet, r.Width, r.Height);
+        Log(Text.Format("lp26.plate.done", EnclosureName(enc), r.Sheet, FormParse.Num(r.Width), FormParse.Num(r.Height)));
+        Log(Text.Get("x.disclaimer.layout"));
+    });
+
+    private sealed class LinkDraft
+    {
+        public string Target = "", Sheet = "1", X = "", Y = "", Gap = "";
+
+        public IReadOnlyList<FormField> Fields => new[]
+        {
+            new FormField(Text.Get("lp24.f.target"), () => Target, v => Target = v, ArrangeDraft.TargetChoices),
+            new FormField(Text.Get("lp24.f.sheet"), () => Sheet, v => Sheet = v),
+            new FormField(Text.Get("lp26.f.linkx"), () => X, v => X = v),
+            new FormField(Text.Get("lp26.f.linky"), () => Y, v => Y = v),
+            new FormField(Text.Get("lp26.f.gap"), () => Gap, v => Gap = v),
+        };
+
+        public (LayoutFace Face, int Sheet, Point2? Point, double? Gap) Apply()
+        {
+            var n = FormParse.Number(Text.Get("lp24.f.sheet"), Sheet);
+            if (n != Math.Floor(n) || n < 1 || n > Enclosure.MaxSheets) throw new ArgumentException(Text.Format("lp24.count.invalid", Text.Get("lp24.f.sheet"), Enclosure.MaxSheets));
+            var face = string.Equals(Target.Trim(), ArrangeDraft.TargetChoices[1], StringComparison.OrdinalIgnoreCase) ? LayoutFace.Front : LayoutFace.MountingPlate;
+            Point2? point = X.Trim().Length == 0 && Y.Trim().Length == 0 ? null : new Point2(FormParse.Number(Text.Get("lp26.f.linkx"), X), FormParse.Number(Text.Get("lp26.f.linky"), Y));
+            double? gap = Gap.Trim().Length == 0 ? null : FormParse.Number(Text.Get("lp26.f.gap"), Gap);
+            return (face, (int)n, point, gap);
+        }
+    }
+
+    private void SetSheetLink(object? p) => Guard(() =>
+    {
+        var enc = EnclosureOrThrow(p, (p as SheetLinkArgs)?.Enclosure);
+        if (p is SheetLinkArgs a) { LayoutCmds.SetSheetLink(enc.Id, a.Face, a.Sheet, a.Point, a.Gap); return; }
+        var draft = new LinkDraft { Target = ArrangeDraft.TargetChoices[0], Gap = FormParse.Num(SheetLinks.Gap(enc)) };
+        if (!Form(Text.Get("lp26.link.title"), draft.Fields, draft.Apply, out var r)) return;
+        LayoutCmds.SetSheetLink(enc.Id, r.Face, r.Sheet, r.Point, r.Gap);
+        Log(Text.Format(r.Point == null ? "lp26.link.removed" : "lp26.link.done", EnclosureName(enc), Text.Get(r.Face == LayoutFace.Front ? "lp25.door" : "lp25.plate"), r.Sheet));
+        Log(Text.Get("lp26.link.disclaimer"));
+    });
+
+    // ---------- vues de côté, plan de perçage ----------
+
+    private void PlaceSideViews(object? p) => Guard(() =>
+    {
+        var enc = EnclosureOrThrow(p, (p as SideViewsArgs)?.Enclosure);
+        var folio = ViewsFolio() ?? throw new InvalidOperationException(Text.Get("mvm-layout.027"));
+        var args = p as SideViewsArgs;
+        var projections = args?.Projections ?? new[] { LayoutProjection.Left, LayoutProjection.Right, LayoutProjection.Top };
+        var created = LayoutCmds.PlaceProjectionViews(enc.Id, projections, folio.Id, 1, args?.Scale);
+        Log(Text.Format("lp26.side.done", created.Count, created[0].ScaleDenominator));
+        Log(Text.Get("lp26.side.unknown"));
+    });
+
+    private void PlaceDrillingViews(object? p) => Guard(() =>
+    {
+        var enc = EnclosureOrThrow(p, (p as DrillingViewArgs)?.Enclosure);
+        var folio = ViewsFolio() ?? throw new InvalidOperationException(Text.Get("mvm-layout.027"));
+        var args = p as DrillingViewArgs;
+        var doors = args?.Door is { } d ? new[] { d } : Enumerable.Range(1, enc.Doors).ToArray();
+        int count = 0, scale = 0;
+        using (var tx = Doc.Begin(Text.Get("cmd.layout.view.drilling")))
+        {
+            foreach (var door in doors)
+            {
+                var v = LayoutCmds.PlaceProjectionViews(enc.Id, new[] { LayoutProjection.Drilling }, folio.Id, door, args?.Scale);
+                count += v.Count; scale = v[0].ScaleDenominator;
+            }
+            tx.Commit();
+        }
+        var report = DoorDrilling.Compute(LayoutSvc.Context, enc.Id);
+        Log(Text.Format("lp26.drill.done", count, scale, report.Rows.Count, report.Unknown));
+        Log(Text.Get("x.disclaimer.layout"));
+    });
+
+    // ---------- exports ----------
+
+    private string? PickCabinetFile(object? p, string titleKey, string fileName) =>
+        (p as CabinetExportArgs)?.Path ?? p as string ?? Ui.PickSaveFile(CabinetFilter, Text.Get(titleKey), ".xlsx", fileName);
+
+    private static void WriteCabinetTable(VoltCAD.Infrastructure.Reports.ExportTable table, byte[]? plan, string path)
+    {
+        if (path.EndsWith(".csv", StringComparison.OrdinalIgnoreCase)) LayoutExport.WriteCsv(table, path);
+        else if (path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)) LayoutExport.WritePdf(table, plan, path);
+        else LayoutExport.WriteExcel(table, path);
+    }
+
+    private void ExportDrilling(object? p) => Guard(() =>
+    {
+        var path = PickCabinetFile(p, "lp26.drill.export.title", "percage");
+        if (path == null) return;
+        var enclosure = (p as CabinetExportArgs)?.Enclosure;
+        var report = DoorDrilling.Compute(LayoutSvc.Context, enclosure);
+        var table = CabinetExport.Drilling(report, EnclosureNames());
+        WriteCabinetTable(table, path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? DrillingPlanPng() : null, path);
+        Log(Text.Format("lp26.drill.exported", path, report.Rows.Count, report.Unknown));
+    });
+
+    /// <summary>PNG du premier folio d'implantation portant un plan de perçage (page 1 du PDF) ; nul s'il n'y en a pas.</summary>
+    private byte[]? DrillingPlanPng()
+    {
+        var folio = Doc.Folios.Where(f => f.Kind == FolioKind.Layout && Doc.EntitiesOf(f.Id).OfType<LayoutView>().Any(v => v.Projection == LayoutProjection.Drilling))
+            .Select(f => (EntityId?)f.Id).FirstOrDefault();
+        return folio is { } id ? new SceneRenderer(Doc, Index).RenderPng(id, PlanWidthPx, PlanHeightPx, null, new RenderOptions { Theme = Theme.Light, ShowGrid = false, Layout = LayoutSvc }) : null;
+    }
+
+    private void ExportThermal(object? p) => Guard(() =>
+    {
+        var path = PickCabinetFile(p, "lp26.thermal.export.title", "thermique");
+        if (path == null) return;
+        var report = ThermalEstimate.Compute(LayoutSvc.Context, (p as CabinetExportArgs)?.Enclosure);
+        WriteCabinetTable(CabinetExport.Thermal(report, EnclosureNames()), null, path);
+        Log(Text.Format("lp26.thermal.exported", path, Text.Get("lp26.thermal.disclaimer")));
+    });
+
+    // ---------- estimation thermique ----------
+
+    private static string[] InstallChoices => new[] { Text.Get("lp26.install.free"), Text.Get("lp26.install.wall") };
+
+    private sealed class ThermalDraft
+    {
+        public string K = "", Install = "";
+
+        public IReadOnlyList<FormField> Fields => new[]
+        {
+            new FormField(Text.Get("lp26.f.k"), () => K, v => K = v),
+            new FormField(Text.Get("lp26.f.install"), () => Install, v => Install = v, InstallChoices),
+        };
+
+        public (double? K, EnclosureInstall Install) Apply()
+        {
+            var install = string.Equals(Install.Trim(), InstallChoices[1], StringComparison.OrdinalIgnoreCase) ? EnclosureInstall.WallMounted : EnclosureInstall.FreeStanding;
+            if (K.Trim().Length == 0) return (null, install);
+            var k = FormParse.Number(Text.Get("lp26.f.k"), K);
+            if (!(k > 0 && k <= ThermalEstimate.MaxK)) throw new ArgumentException(Text.Format("lp26.thermal.k.invalid", ThermalEstimate.MaxK));
+            return (k, install);
+        }
+    }
+
+    private void SetThermalSettings(object? p) => Guard(() =>
+    {
+        var enc = EnclosureOrThrow(p, (p as ThermalSettingsArgs)?.Enclosure);
+        if (p is ThermalSettingsArgs a) { LayoutCmds.SetThermalSettings(enc.Id, a.K, a.Install); return; }
+        var draft = new ThermalDraft
+        {
+            K = ThermalEstimate.KOf(enc) is { } k ? FormParse.Num(k) : "",
+            Install = InstallChoices[ThermalEstimate.InstallOf(enc) == EnclosureInstall.WallMounted ? 1 : 0],
+        };
+        if (!Form(Text.Get("lp26.thermal.settings.title"), draft.Fields, draft.Apply, out var r)) return;
+        LayoutCmds.SetThermalSettings(enc.Id, r.K, r.Install);
+        Log(Text.Get(r.K == null ? "lp26.thermal.settings.removed" : "lp26.thermal.settings.done"));
+    });
+
+    private void ShowThermal(object? p) => Guard(() =>
+    {
+        var enclosure = p is CabinetExportArgs c ? c.Enclosure : EnclosureFor(p);
+        var report = ThermalEstimate.Compute(LayoutSvc.Context, enclosure);
+        if (report.Summaries.Count == 0) throw new InvalidOperationException(Text.Get("mvm-layout.020"));
+        Log(Text.Get("lp26.thermal.disclaimer"));
+        foreach (var s in report.Summaries)
+        {
+            var name = s.Location.Length > 0 ? "+" + s.Location : Text.Get("layoutvms.002");
+            Log(Text.Format(s.LowerBound ? "lp26.thermal.power.lower" : "lp26.thermal.power", name, FormParse.Num(s.Power), s.Devices, s.Unknown));
+            Log(s.Rise is { } dt
+                ? Text.Format("lp26.thermal.rise", FormParse.Num(Math.Round(dt, 1)), FormParse.Num(Math.Round(s.Area ?? 0, 2)), FormParse.Num(s.K ?? 0), s.LowerBound ? Text.Get("lp26.thermal.minimum") : "")
+                : Text.Get("lp26.thermal.norise"));
+            foreach (var r in report.Rows.Where(r => r.Enclosure == s.Enclosure && !r.Complete).Take(30)) Log(Text.Format("lp26.thermal.missing", r.Tag.Length > 0 ? r.Tag : Text.Get("lp.notag"), r.Detail));
+        }
+        Log(Text.Get("lp26.thermal.source"));
+    });
+}
