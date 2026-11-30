@@ -41,7 +41,7 @@ public static class ReportTemplates
         new[] { "kind", "tag", "from", "to", "detail" });
 
     public static readonly ReportDefinition Folios = Def("folios", "Liste des folios", ReportSource.Folios,
-        new[] { "number", "name", "title", "kind", "revision" });
+        new[] { "label", "name", "title", "kind", "revision" });
 
     public static readonly ReportDefinition Untagged = Def("untagged", "Symboles non repérés", ReportSource.Symbols,
         new[] { "folio", "position", "symbol", "name" },

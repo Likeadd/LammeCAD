@@ -18,7 +18,7 @@ public static class PrintLayout
 {
     public const int MaxPages = 2000;
 
-    public static PrintJob Plan(IReadOnlyList<Folio> folios, PrintSettings s, string projectName)
+    public static PrintJob Plan(IReadOnlyList<Folio> folios, PrintSettings s, string projectName, VoltCAD.Domain.Dossier.FolioNumbering? numbering = null)
     {
         ArgumentNullException.ThrowIfNull(folios);
         ArgumentNullException.ThrowIfNull(s);
@@ -70,7 +70,7 @@ public static class PrintLayout
             {
                 var f = byId[p.FolioId];
                 var part = p.TileRows * p.TileColumns > 1 ? $" — partie {(p.TileRow * p.TileColumns) + p.TileColumn + 1}/{p.TileRows * p.TileColumns}" : "";
-                p = p with { Footer = $"{projectName} — folio {f.Number.ToString(CultureInfo.InvariantCulture)}{part} — page {p.Index}/{p.Count}" };
+                p = p with { Footer = $"{projectName} — folio {(numbering?.Label(f) ?? f.Number.ToString(CultureInfo.InvariantCulture))}{part} — page {p.Index}/{p.Count}" };
             }
             final.Add(p);
         }

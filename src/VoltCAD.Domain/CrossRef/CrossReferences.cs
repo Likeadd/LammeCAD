@@ -113,6 +113,9 @@ public sealed class CrossReferences
     /// <summary>Format d'affichage des emplacements (réglage du projet de l'instantané).</summary>
     public CrossRefFormat Format { get; init; }
 
+    /// <summary>Numéros affichés des folios (textes de renvoi) ; vide : numéros d'ordre.</summary>
+    public VoltCAD.Domain.Dossier.FolioLabels Labels { get; init; } = VoltCAD.Domain.Dossier.FolioLabels.Empty;
+
     /// <summary>Triés par (repère ordinal, emplacement de la bobine, Id de bobine).</summary>
     public IReadOnlyList<CoilEntry> Coils { get; }
     /// <summary>Triés par label ordinal.</summary>
@@ -205,7 +208,7 @@ public static class CrossReferenceEngine
         }).ToList();
 
         DeviceModel.SortIssues(issues);
-        return new CrossReferences(coils, offPages, issues, otherCoils) { Format = CrossRefFormats.Of(list) };
+        return new CrossReferences(coils, offPages, issues, otherCoils) { Format = CrossRefFormats.Of(list), Labels = VoltCAD.Domain.Dossier.FolioNumbering.LabelsOf(list) };
     }
 
     /// <summary>Attribut de définition donnant le nombre de pôles d'un contact de puissance.</summary>
@@ -274,20 +277,23 @@ public static class CrossRefText
     public static string Contact(ContactEntry c) => Contact(c, CrossRefFormat.SlashDot);
     public static string Ends(IEnumerable<OffPageEnd> ends) => Ends(ends, CrossRefFormat.SlashDot);
 
-    /// <summary>Selon le format : <c>/3.5</c> (défaut), <c>3-5</c> ou <c>3.5</c>.</summary>
-    public static string Location(GridLocation l, CrossRefFormat format)
+    /// <summary>
+    /// Selon le format : <c>/3.5</c> (défaut), <c>3-5</c> ou <c>3.5</c>. <paramref name="labels"/> : numéro <b>affiché</b> du folio
+    /// (préfixe, indice, libre) au lieu du numéro d'ordre ; nul : numéro d'ordre.
+    /// </summary>
+    public static string Location(GridLocation l, CrossRefFormat format, VoltCAD.Domain.Dossier.FolioLabels? labels = null)
     {
-        var f = l.FolioNumber.ToString(CultureInfo.InvariantCulture);
+        var f = labels?.Of(l) ?? l.FolioNumber.ToString(CultureInfo.InvariantCulture);
         var c = l.Column.ToString(CultureInfo.InvariantCulture);
         return format switch { CrossRefFormat.Dash => f + "-" + c, CrossRefFormat.Dot => f + "." + c, _ => "/" + f + "." + c };
     }
 
     /// <summary>Broches jointes par « - », espace, emplacement : <c>13-14 /3.5</c> ; sans broche : l'emplacement seul.</summary>
-    public static string Contact(ContactEntry c, CrossRefFormat format) =>
-        c.Pins.Count == 0 ? Location(c.Location, format) : string.Join("-", c.Pins) + " " + Location(c.Location, format);
+    public static string Contact(ContactEntry c, CrossRefFormat format, VoltCAD.Domain.Dossier.FolioLabels? labels = null) =>
+        c.Pins.Count == 0 ? Location(c.Location, format, labels) : string.Join("-", c.Pins) + " " + Location(c.Location, format, labels);
 
     /// <summary>Emplacements distincts triés par (folio, colonne), joints par une espace : <c>/4.2 /5.1</c>.</summary>
-    public static string Ends(IEnumerable<OffPageEnd> ends, CrossRefFormat format) =>
-        string.Join(" ", ends.Select(e => (e.Location.FolioNumber, e.Location.Column)).Distinct().Order()
-            .Select(k => Location(new GridLocation(default, k.FolioNumber, k.Column, 1), format)));
+    public static string Ends(IEnumerable<OffPageEnd> ends, CrossRefFormat format, VoltCAD.Domain.Dossier.FolioLabels? labels = null) =>
+        string.Join(" ", ends.GroupBy(e => (e.Location.FolioNumber, e.Location.Column)).OrderBy(g => g.Key)
+            .Select(g => Location(new GridLocation(g.First().Location.FolioId, g.Key.FolioNumber, g.Key.Column, 1), format, labels)));
 }

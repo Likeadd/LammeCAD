@@ -124,6 +124,63 @@ public sealed class FolioService
         return true;
     }
 
+    /// <summary>
+    /// Glisser-déposer : place le folio juste avant ou après <paramref name="target"/> et le range dans la section du folio cible (UNE
+    /// transaction, même logique de numéros que <see cref="Move"/> : les numéros restent ceux des positions). Faux, rien écrit, si
+    /// ni la position ni la section ne changent.
+    /// </summary>
+    public bool MoveTo(EntityId id, EntityId target, bool after)
+    {
+        var t = Require(target);
+        if (id == target) return false;
+        return Place(id, f => f.FindIndex(x => x.Id == target) + (after ? 1 : 0), FolioSections.Of(t));
+    }
+
+    /// <summary>Glisser-déposer sur une section : le folio passe en fin de la section (clé intégrée ou nom libre) et en prend la section.</summary>
+    public bool MoveToSection(EntityId id, string section)
+    {
+        var text = (section ?? "").Trim();
+        if (text.Length == 0) throw new ArgumentException("section vide", nameof(section));
+        if (FolioSections.Check(text) is { } bad) throw new ArgumentException(bad, nameof(section));
+        var key = FolioSections.Canonical(text);
+        return Place(id, rest =>
+        {
+            int last = rest.FindLastIndex(x => FolioSections.Of(x) == key);
+            return last < 0 ? rest.Count : last + 1;
+        }, key);
+    }
+
+    // index : position d'insertion dans la liste privée du folio déplacé
+    private bool Place(EntityId id, Func<List<Folio>, int> index, string section)
+    {
+        var moved = Require(id);
+        var list = _doc.Folios.ToList();
+        int from = list.FindIndex(f => f.Id == id);
+        var numbers = list.Select(f => f.Number).ToList();
+        if (numbers.Distinct().Count() != numbers.Count) numbers = Enumerable.Range(1, list.Count).ToList();
+        list.RemoveAt(from);
+        int to = Math.Clamp(index(list), 0, list.Count);
+        list.Insert(to, moved);
+        var props = moved.Properties;
+        if (FolioSections.Of(moved) != section)
+        {
+            var plain = FolioSections.Of(moved with { Properties = props.Without(FolioProps.Section) });
+            props = plain == section ? props.Without(FolioProps.Section) : props.With(FolioProps.Section, section);
+        }
+        bool sectionChanged = !props.Equals(moved.Properties);
+        if (to == from && !sectionChanged) return false;
+        using var tx = _doc.Begin(Text.Get("dossier.tx.move.drag"));
+        for (int k = 0; k < list.Count; k++)
+        {
+            var f = list[k] with { Number = numbers[k] };
+            if (list[k].Id == id) f = f with { Properties = props };
+            if (f != list[k]) tx.Update(f);
+        }
+        if (Numbering.Auto) RenumberCore(tx);
+        tx.Commit();
+        return true;
+    }
+
     /// <summary>Supprime le folio et son contenu (jamais le dernier folio du projet).</summary>
     public void Delete(EntityId id)
     {

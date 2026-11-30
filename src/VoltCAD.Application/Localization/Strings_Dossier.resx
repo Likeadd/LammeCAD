@@ -36,6 +36,9 @@
   <data name="dossier.tx.duplicate" xml:space="preserve"><value>Dupliquer le folio</value></data>
   <data name="dossier.tx.move.up" xml:space="preserve"><value>Monter le folio</value></data>
   <data name="dossier.tx.move.down" xml:space="preserve"><value>Descendre le folio</value></data>
+  <data name="dossier.tx.move.drag" xml:space="preserve"><value>Déplacer le folio</value></data>
+  <data name="p24.form.sort" xml:space="preserve"><value>Trier les folios de chaque section par numéro affiché</value></data>
+  <data name="p24.tp.stage" xml:space="preserve"><value>Étage</value></data>
   <data name="dossier.tx.section" xml:space="preserve"><value>Section du folio</value></data>
   <data name="dossier.tx.number" xml:space="preserve"><value>Numéro du folio</value></data>
   <data name="dossier.tx.generate" xml:space="preserve"><value>Générer le dossier</value></data>

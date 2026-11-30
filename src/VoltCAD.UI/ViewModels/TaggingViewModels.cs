@@ -35,6 +35,7 @@ public sealed class ComponentTreeViewModel
         var open = Nodes.Where(n => n.IsExpanded).Select(n => n.Id).ToHashSet();
         Nodes.Clear();
         var xfmt = CrossRefFormats.From(_main.Doc.Info?.Settings);
+        var flabels = VoltCAD.Domain.Dossier.FolioNumbering.LabelsOf(_main.Doc.Entities);
         var items = new List<(string Tag, ComponentNode Node)>();
         foreach (var d in model.Devices)
         {
@@ -47,7 +48,7 @@ public sealed class ComponentTreeViewModel
                 node.Children.Add(new ComponentNode
                 {
                     Id = m.Symbol.Id, Target = m.Symbol.Id,
-                    Text = $"{(catalog.Find(m.Symbol.SymbolKey)?.Name is { Length: > 0 } n ? n : m.Symbol.SymbolKey)}  {CrossRefText.Location(m.Location, xfmt)}",
+                    Text = $"{(catalog.Find(m.Symbol.SymbolKey)?.Name is { Length: > 0 } n ? n : m.Symbol.SymbolKey)}  {CrossRefText.Location(m.Location, xfmt, flabels)}",
                 });
             items.Add((d.Tag, node));
         }

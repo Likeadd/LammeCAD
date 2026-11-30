@@ -91,19 +91,21 @@ internal static class EndFolioDrawing
 
     // ---------------------------------------------------------------- plan de bornier
 
-    private const double Pitch = 6, LevelH = 8, LabelZone = 26, TagBox = 18;
+    private const double Pitch = 6, LevelH = 8, LabelZone = 26, TagBox = 18, StageRow = 4;
     private const double WireBand = 18, CoreBand = 12, CableBand = 8, TargetBand = 44, SideHeight = WireBand + CoreBand + CableBand + TargetBand;
 
     /// <summary>Désignation affichable : un repère inconnu (« ?:1 ») devient « —:1 », jamais « ? ».</summary>
     internal static string Clean(string designation) => designation.StartsWith('?') ? "—" + designation[1..] : designation;
 
-    /// <summary>Bornes par folio d'un plan de bornier à cette largeur (au moins 1).</summary>
+    /// <summary>Bornes par folio d'un plan de bornier à cette largeur pour des bornes à un seul étage (au moins 1).</summary>
     public static int TerminalsPerPage(GeneratedFolioOptions o) => Math.Max(1, (int)((o.Width - (2 * FolioFrame.InnerMargin) - LabelZone) / Pitch));
 
     /// <summary>
     /// Plan d'un bornier au pas de 6 mm : réglette (une boîte par niveau, numéro, « RES. » des réserves, ponts), au-dessus (amont, côté A) et
     /// en dessous (aval, côté B) quatre bandes à partir de la réglette — n° de fil, âme (n° + couleur), câble (accolade : repère, type, section),
-    /// renvoi (cible et « /folio.colonne », texte vertical de 2,5 mm). Les niveaux d'une borne partagent ses raccordements.
+    /// renvoi (cible et « /folio.colonne », texte vertical de 2,5 mm). Une borne à étages (plusieurs niveaux) occupe une colonne de 6 mm PAR
+    /// ÉTAGE : fils, âmes, câbles et cibles de chaque étage sont lus dans leur colonne, sous une ligne « Étage » qui nomme l'étage. Un pont
+    /// qui franchit un changement de page est dessiné jusqu'au bord de la page (trait et renvoi de page) puis repris sur la page suivante.
     /// </summary>
     public static int DrawTerminalPlan(PageBuilder b, Dictionary<EntityId, Entity> all, TerminalStrip strip, ConnectionList? connections, EndFolioLabels l)
     {
@@ -111,9 +113,30 @@ internal static class EndFolioDrawing
         if (terms.Count == 0) return 0;
         double w = b.UsableWidth, x0 = b.X0, height = b.Options.Height;
         double left = x0 + LabelZone;
-        int perPage = TerminalsPerPage(b.Options);
-        int pages = ((terms.Count - 1) / perPage) + 1;
         int levels = Math.Clamp(terms.Max(t => t.Levels.Count), 1, 4);
+        bool multi = levels > 1;
+        double hdr = multi ? StageRow : 0;
+        int Stages(Terminal t) => Math.Clamp(t.Levels.Count, 1, levels);
+
+        // pages : bornes remplies tant que la largeur le permet (au moins une borne par page) ; xOff = décalage de la borne dans sa page
+        var pageSpans = new List<(int First, int Count)>();
+        var pageOf = new int[terms.Count];
+        var xOff = new double[terms.Count];
+        for (int i = 0; i < terms.Count;)
+        {
+            double used = 0;
+            int j = i;
+            while (j < terms.Count)
+            {
+                double tw = Stages(terms[j]) * Pitch;
+                if (j > i && used + tw > w - LabelZone + 1e-9) break;
+                xOff[j] = used; pageOf[j] = pageSpans.Count;
+                used += tw; j++;
+            }
+            pageSpans.Add((i, j - i));
+            i = j;
+        }
+        int pages = pageSpans.Count;
         double bottomLimit = height - 45, top = FolioFrame.InnerMargin + 10;
         double mid = (top + bottomLimit) / 2, stripTop = mid - (LevelH * levels / 2), stripBottom = stripTop + (LevelH * levels);
         var byTerm = (connections?.Rows ?? default).GroupBy(r => r.Item).ToDictionary(g => g.Key, g => g.ToList());
@@ -121,21 +144,28 @@ internal static class EndFolioDrawing
         var cables = all.Values.OfType<Cable>().GroupBy(c => c.Tag.Trim(), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.OrderBy(c => c.Id.Value).First(), StringComparer.Ordinal);
 
         var xfmt = CrossRefFormats.Of(all.Values);
+        var flabels = VoltCAD.Domain.Dossier.FolioNumbering.LabelsOf(all.Values);
         string Where(ConnectionRow r)
         {
             if (r.Target is not { } node || all.GetValueOrDefault(node.Entity) is not SymbolInstance s) return "";
-            return CrossRefText.Location(FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position), xfmt);
+            return CrossRefText.Location(FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position), xfmt, flabels);
         }
 
         for (int p = 0; p < pages; p++)
         {
             var f = b.NewPage($"{strip.Tag} {p + 1}/{pages}", EndFolioGenerator.PageTitle($"{l.TerminalPlan} {strip.Tag}".TrimEnd(), p + 1, pages));
-            int first = p * perPage, count = Math.Min(perPage, terms.Count - first);
-            double right = left + (count * Pitch);
+            var (first, count) = pageSpans[p];
+            double pageW = xOff[first + count - 1] + (Stages(terms[first + count - 1]) * Pitch);
+            double right = left + pageW;
             var sub = $"{strip.Location}  {strip.Description}".Trim();
             if (sub.Length > 0) b.Text(f, "h", "sub", x0 + 2, FolioFrame.InnerMargin + 6, sub, 3.5);
             b.Shape(f, "tag", "box", ShapeKind.Rect, 0, false, new Point2(x0, stripTop), new Point2(x0 + TagBox, stripBottom));
             b.Text(f, "tag", "text", x0 + (TagBox / 2), (stripTop + stripBottom) / 2, strip.Tag, Math.Clamp((TagBox - 2) / Math.Max(1, strip.Tag.Length) / 0.6, 2.5, 4), TextAnchor.Center);
+
+            // colonnes de données : une par étage de chaque borne (6 mm)
+            var cells = new List<(int Term, int Stage, double X)>();
+            for (int i = first; i < first + count; i++)
+                for (int s = 1; s <= Stages(terms[i]); s++) cells.Add((i, s, left + xOff[i] + ((s - 1) * Pitch)));
 
             // bandes : (nom, début, fin) à partir de la réglette, côté amont (−1) et aval (+1)
             var bands = new (string Name, string Label, double From, double To)[]
@@ -153,65 +183,93 @@ internal static class EndFolioDrawing
                     b.Text(f, "lbl", side + name, x0 + 1, Y(dir, (from + to) / 2), label, 2.5);
                     b.Shape(f, "band", side + name + "e", ShapeKind.Line, 0, false, new Point2(left, Y(dir, to)), new Point2(right, Y(dir, to)));
                     if (name != "cable")
-                        for (int i = 0; i <= count; i++)
-                            b.Shape(f, "band", $"{side}{name}v{i}", ShapeKind.Line, 0, false, new Point2(left + (i * Pitch), Y(dir, from)), new Point2(left + (i * Pitch), Y(dir, to)));
+                        for (int i = 0; i <= cells.Count; i++)
+                        {
+                            double vx = i < cells.Count ? cells[i].X : right;
+                            b.Shape(f, "band", $"{side}{name}v{i}", ShapeKind.Line, 0, false, new Point2(vx, Y(dir, from)), new Point2(vx, Y(dir, to)));
+                        }
+                }
+                if (multi)
+                {
+                    // ligne d'étage : nom de l'étage de chaque colonne, en tête de la bande des fils
+                    b.Text(f, "lbl", side + "stage", x0 + 1, Y(dir, StageRow / 2), l.Stage, 2.5);
+                    b.Shape(f, "band", side + "stagee", ShapeKind.Line, 0, false, new Point2(left, Y(dir, StageRow)), new Point2(right, Y(dir, StageRow)));
+                    for (int k = 0; k < cells.Count; k++)
+                    {
+                        var t = terms[cells[k].Term];
+                        if (cells[k].Stage <= t.Levels.Count)
+                            b.Text(f, $"c{k}", "stage." + side, cells[k].X + (Pitch / 2), Y(dir, StageRow / 2), TerminalNumbering.LevelName(t, cells[k].Stage), 2.5, TextAnchor.Center);
+                    }
                 }
             }
 
             for (int i = 0; i < count; i++)
             {
                 var t = terms[first + i];
-                double x = left + (i * Pitch), cx = x + (Pitch / 2);
+                int st = Stages(t);
+                double x = left + xOff[first + i], tw = st * Pitch, cxT = x + (tw / 2);
                 var slot = $"t{i}";
                 for (int lv = 1; lv <= t.Levels.Count && lv <= levels; lv++)
                 {
                     double ry = stripTop + ((lv - 1) * LevelH);
                     var label = TerminalNumbering.Designation(strip, t, lv);
                     label = label[(label.IndexOf(':') + 1)..];
-                    b.Shape(f, slot, $"box{lv}", ShapeKind.Rect, 0, false, new Point2(x, ry), new Point2(x + Pitch, ry + LevelH));
-                    b.Text(f, slot, $"num{lv}", cx, ry + 3.6, label, label.Length > 3 ? 2.5 : 3.2, TextAnchor.Center);
+                    b.Shape(f, slot, $"box{lv}", ShapeKind.Rect, 0, false, new Point2(x, ry), new Point2(x + tw, ry + LevelH));
+                    b.Text(f, slot, $"num{lv}", cxT, ry + 3.6, label, label.Length > 3 ? 2.5 : 3.2, TextAnchor.Center);
                 }
-                if (t.Reserved) b.Text(f, slot, "res", cx, stripTop + (LevelH * Math.Min(t.Levels.Count, levels)) - 1.6, l.Reserved, 2.5, TextAnchor.Center);
+                if (t.Reserved) b.Text(f, slot, "res", cxT, stripTop + (LevelH * Math.Min(t.Levels.Count, levels)) - 1.6, l.Reserved, 2.5, TextAnchor.Center);
 
-                var rows = byTerm.GetValueOrDefault(t.Id) ?? new List<ConnectionRow>();
-                foreach (var dir in new[] { -1, 1 })
+                var all0 = byTerm.GetValueOrDefault(t.Id) ?? new List<ConnectionRow>();
+                for (int s = 1; s <= st; s++)
                 {
-                    var side = dir < 0 ? "a" : "b";
-                    var sr = rows.Where(r => r.Side == (dir < 0 ? "A" : "B")).ToList();
-                    if (sr.Count == 0) continue;
-                    double angle = dir < 0 ? 270 : 90;
-                    void Vertical(string part, double xx, double from, double to, string text)
+                    // un étage lit ses propres raccordements ; les niveaux au-delà du 4e se lisent dans la dernière colonne
+                    var rows = all0.Where(r => Math.Clamp(r.Level, 1, st) == s).ToList();
+                    double cx = x + ((s - 1) * Pitch) + (Pitch / 2);
+                    var cell = st == 1 ? slot : $"{slot}s{s}";
+                    foreach (var dir in new[] { -1, 1 })
                     {
-                        if (text.Length == 0) return;
-                        b.Text(f, slot, part, xx, Y(dir, from + 1.2), Fit(text, (int)((to - from - 1.5) / CharWidth)), 2.5, TextAnchor.MiddleLeft, angle);
-                    }
-                    Vertical($"wire.{side}", cx, 0, WireBand, sr.Select(r => r.WireNumber).FirstOrDefault(n => n.Length > 0) ?? "");
-                    if (sr.FirstOrDefault(r => r.Cable.Length > 0) is { } c) Vertical($"core.{side}", cx, WireBand, WireBand + CoreBand, $"{c.Core} {c.Color}".Trim());
-                    var targets = sr.Select(r => Clean(r.To) + (Where(r) is { Length: > 0 } loc ? " " + loc : "")).Distinct().ToList();
-                    double from0 = WireBand + CoreBand + CableBand;
-                    if (targets.Count == 1) Vertical($"to1.{side}", cx, from0, SideHeight, targets[0]);
-                    else
-                    {
-                        Vertical($"to1.{side}", cx - 1.4, from0, SideHeight, targets[0]);
-                        Vertical($"to2.{side}", cx + 1.4, from0, SideHeight, targets.Count == 2 ? targets[1] : $"{targets[1]} +{targets.Count - 2}");
+                        var side = dir < 0 ? "a" : "b";
+                        var sr = rows.Where(r => r.Side == (dir < 0 ? "A" : "B")).ToList();
+                        if (sr.Count == 0) continue;
+                        double angle = dir < 0 ? 270 : 90;
+                        void Vertical(string part, double xx, double from, double to, string text)
+                        {
+                            if (text.Length == 0) return;
+                            b.Text(f, cell, part, xx, Y(dir, from + 1.2), Fit(text, (int)((to - from - 1.5) / CharWidth)), 2.5, TextAnchor.MiddleLeft, angle);
+                        }
+                        Vertical($"wire.{side}", cx, hdr, WireBand, sr.Select(r => r.WireNumber).FirstOrDefault(n => n.Length > 0) ?? "");
+                        if (sr.FirstOrDefault(r => r.Cable.Length > 0) is { } c) Vertical($"core.{side}", cx, WireBand, WireBand + CoreBand, $"{c.Core} {c.Color}".Trim());
+                        var targets = sr.Select(r => Clean(r.To) + (Where(r) is { Length: > 0 } loc ? " " + loc : "")).Distinct().ToList();
+                        double from0 = WireBand + CoreBand + CableBand;
+                        if (targets.Count == 1) Vertical($"to1.{side}", cx, from0, SideHeight, targets[0]);
+                        else
+                        {
+                            Vertical($"to1.{side}", cx - 1.4, from0, SideHeight, targets[0]);
+                            Vertical($"to2.{side}", cx + 1.4, from0, SideHeight, targets.Count == 2 ? targets[1] : $"{targets[1]} +{targets.Count - 2}");
+                        }
                     }
                 }
             }
 
-            // accolades de câble : suites de bornes consécutives du même câble, repère + type + section
+            // accolades de câble : suites de colonnes (étages compris) du même câble, repère + type + section
             foreach (var dir in new[] { -1, 1 })
             {
                 var side = dir < 0 ? "A" : "B";
-                string? Cable(int i) => (byTerm.GetValueOrDefault(terms[first + i].Id) ?? new List<ConnectionRow>()).Where(r => r.Side == side)
-                    .Select(r => r.Cable).FirstOrDefault(c => c.Length > 0);
-                for (int i = 0; i < count;)
+                string? Cable(int k)
+                {
+                    var (ti, s, _) = cells[k];
+                    int st = Stages(terms[ti]);
+                    return (byTerm.GetValueOrDefault(terms[ti].Id) ?? new List<ConnectionRow>()).Where(r => r.Side == side && Math.Clamp(r.Level, 1, st) == s)
+                        .Select(r => r.Cable).FirstOrDefault(c => c.Length > 0);
+                }
+                for (int i = 0; i < cells.Count;)
                 {
                     var tag = Cable(i);
                     int j = i + 1;
-                    while (tag != null && j < count && Cable(j) == tag) j++;
+                    while (tag != null && j < cells.Count && Cable(j) == tag) j++;
                     if (tag != null)
                     {
-                        double xa = left + (i * Pitch) + 0.6, xb = left + (j * Pitch) - 0.6;
+                        double xa = cells[i].X + 0.6, xb = cells[j - 1].X + Pitch - 0.6;
                         double yl = Y(dir, WireBand + CoreBand + 2.2);
                         var slot = $"c{dir}.{i}";
                         b.Shape(f, "brace", slot + "l", ShapeKind.Line, 0, false, new Point2(xa, yl), new Point2(xb, yl));
@@ -224,27 +282,51 @@ internal static class EndFolioDrawing
                 }
             }
 
+            // ponts : points et traits sur la page ; un trait qui franchit la limite de page va jusqu'au bord, avec le numéro de la page voisine
+            double BoxCx(int pos) => left + xOff[pos] + (Stages(terms[pos]) * Pitch / 2);
+            double BoxY(int level) => stripTop + ((level - 1) * LevelH) + 1.2;
             foreach (var (label, members) in bridges)
             {
-                var onPage = members.Where(m => m.Pos >= first && m.Pos < first + count).OrderBy(m => m.Pos).ThenBy(m => m.Level).ToList();
-                for (int k = 0; k < onPage.Count; k++)
+                var ordered = members.OrderBy(m => m.Pos).ThenBy(m => m.Level).ToList();
+                bool labelled = false;
+                for (int k = 0; k < ordered.Count; k++)
                 {
-                    var m = onPage[k];
-                    double mx = left + ((m.Pos - first) * Pitch) + (Pitch / 2), my = stripTop + ((m.Level - 1) * LevelH) + 1.2;
+                    var m = ordered[k];
+                    int pm = pageOf[m.Pos];
                     var slot = $"t{m.Pos - first}";
-                    b.Shape(f, slot, $"dot.{label}.{m.Level}", ShapeKind.Circle, 0.6, true, new Point2(mx, my));
-                    if (k == 0) b.Text(f, slot, $"lbl.{label}.{m.Level}", mx + 1.2, my, label, 2.5);
-                    if (k + 1 < onPage.Count)
+                    if (pm == p)
                     {
-                        var nx = onPage[k + 1];
-                        b.Shape(f, slot, $"bridge.{label}.{m.Level}", ShapeKind.Line, 0, false, new Point2(mx, my),
-                            new Point2(left + ((nx.Pos - first) * Pitch) + (Pitch / 2), stripTop + ((nx.Level - 1) * LevelH) + 1.2));
+                        double mx = BoxCx(m.Pos), my = BoxY(m.Level);
+                        b.Shape(f, slot, $"dot.{label}.{m.Level}", ShapeKind.Circle, 0.6, true, new Point2(mx, my));
+                        if (!labelled) { b.Text(f, slot, $"lbl.{label}.{m.Level}", mx + 1.2, my, label, 2.5); labelled = true; }
+                    }
+                    if (k + 1 >= ordered.Count) continue;
+                    var nx = ordered[k + 1];
+                    int pn = pageOf[nx.Pos];
+                    if (pm == p && pn == p)
+                        b.Shape(f, slot, $"bridge.{label}.{m.Level}", ShapeKind.Line, 0, false, new Point2(BoxCx(m.Pos), BoxY(m.Level)), new Point2(BoxCx(nx.Pos), BoxY(nx.Level)));
+                    else if (pm == p)
+                    {
+                        // le pont continue sur la page suivante
+                        double y = BoxY(m.Level);
+                        b.Shape(f, slot, $"bridge.{label}.{m.Level}", ShapeKind.Line, 0, false, new Point2(BoxCx(m.Pos), y), new Point2(right, y));
+                        b.Text(f, "bridgepage", $"{label}.{k}.r", right - 0.5, y - 1.8, $"{label} → {pn + 1}", 2.5, TextAnchor.MiddleRight);
+                    }
+                    else if (pn == p)
+                    {
+                        // le pont vient de la page précédente
+                        double y = BoxY(nx.Level);
+                        b.Shape(f, $"t{nx.Pos - first}", $"bridgein.{label}.{nx.Level}", ShapeKind.Line, 0, false, new Point2(left, y), new Point2(BoxCx(nx.Pos), y));
+                        b.Text(f, "bridgepage", $"{label}.{k}.l", left + 0.5, y - 1.8, $"← {pm + 1} {label}", 2.5, TextAnchor.MiddleLeft);
+                    }
+                    else if (pm < p && pn > p)
+                    {
+                        // le pont traverse toute la page
+                        double y = BoxY(m.Level);
+                        b.Shape(f, "bridgethru", $"{label}.{k}", ShapeKind.Line, 0, false, new Point2(left, y), new Point2(right, y));
+                        b.Text(f, "bridgepage", $"{label}.{k}.t", (left + right) / 2, y - 1.8, $"← {pm + 1}  {label}  → {pn + 1}", 2.5, TextAnchor.Center);
                     }
                 }
-                // pont qui se poursuit sur une autre page : renvoi de page
-                var elsewhere = members.Where(m => m.Pos < first || m.Pos >= first + count).Select(m => m.Pos / perPage + 1).Distinct().Order().ToList();
-                if (onPage.Count > 0 && elsewhere.Count > 0)
-                    b.Text(f, "bridgepage", label, left + ((onPage[0].Pos - first) * Pitch) + (Pitch / 2), stripTop - 2, $"{label} → {string.Join(",", elsewhere)}", 2.5, TextAnchor.Center);
             }
         }
         return pages;

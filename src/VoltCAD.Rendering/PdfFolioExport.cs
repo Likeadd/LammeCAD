@@ -101,8 +101,9 @@ public sealed class PdfFolioExport : IFolioPdfWriter
     private static List<PdfLinkAnnotation> Links(IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfNavigation nav)
     {
         var first = FirstPages(pages);
-        var target = new Dictionary<int, (int Page, int Columns)>();   // numéro de folio → (première page, colonnes) ; en cas de doublon, le premier
-        foreach (var f in nav.Folios.Where(f => first.ContainsKey(f.Id)).OrderBy(f => first[f.Id])) target.TryAdd(f.Number, (first[f.Id], f.Columns));
+        var target = new Dictionary<string, (int Page, int Columns)>(StringComparer.Ordinal);   // numéro affiché du folio → (première page, colonnes) ; en cas de doublon, le premier
+        foreach (var f in nav.Folios.Where(f => first.ContainsKey(f.Id)).OrderBy(f => first[f.Id]))
+            target.TryAdd(f.Display.Length > 0 ? f.Display : f.Number.ToString(System.Globalization.CultureInfo.InvariantCulture), (first[f.Id], f.Columns));
         var result = new List<PdfLinkAnnotation>();
         var face = SKTypeface.FromFamilyName("Arial") ?? SKTypeface.Default;
         var fonts = new Dictionary<double, SKPaint>();
@@ -118,7 +119,7 @@ public sealed class PdfFolioExport : IFolioPdfWriter
                 {
                     // colonne des emplacements d'un tableau de contacts : seul le texte le plus à droite d'une ligne peut être un renvoi (bornes « 13-14 » exclues)
                     if (xrefs.Any(o => !ReferenceEquals(o, t) && Math.Abs(o.Position.Y - t.Position.Y) < 0.05 && o.Position.X > t.Position.X)) continue;
-                    var tokens = PdfXrefTokens.Find(t.Text, nav.Format);
+                    var tokens = PdfXrefTokens.FindLabeled(t.Text, nav.Format);
                     if (tokens.Count == 0) continue;
                     if (!fonts.TryGetValue(t.Height, out var font)) fonts[t.Height] = font = new SKPaint { Typeface = face, TextSize = (float)t.Height };
                     double total = font.MeasureText(t.Text);
@@ -128,7 +129,7 @@ public sealed class PdfFolioExport : IFolioPdfWriter
                         : t.Anchor is TextAnchor.MiddleLeft or TextAnchor.Center or TextAnchor.MiddleRight ? t.Height * 0.358 : 0;
                     foreach (var k in tokens)
                     {
-                        if (!target.TryGetValue(k.FolioNumber, out var dest) || k.Column < 1 || k.Column > dest.Columns) continue;
+                        if (!target.TryGetValue(k.Folio, out var dest) || k.Column < 1 || k.Column > dest.Columns) continue;
                         double left = x0 + font.MeasureText(t.Text[..k.Start]);
                         double right = left + font.MeasureText(t.Text.Substring(k.Start, k.Length));
                         // rectangle folio (mm) : ligne de base y + dy, hauteur de ligne 1,0 × corps (0,8 au-dessus, 0,2 au-dessous)

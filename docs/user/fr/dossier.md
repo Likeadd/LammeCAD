@@ -9,7 +9,8 @@ Commandes du menu Insertion et Édition, et du menu contextuel d'un folio dans l
 - **Nouveau folio** (`folio.add`) : ajoute un folio en fin de projet.
 - **Insérer un folio avant / après** (`folio.insert.before`, `folio.insert.after`) : insère à côté du folio courant. Le numéro voisin est pris s'il est libre ; sinon les folios suivants sont décalés de 1. Le nouveau folio reste dans la section explicite de son voisin.
 - **Dupliquer le folio** (`folio.duplicate`) : copie format, cartouche, section et contenu juste après le folio. Les équipements copiés sont de nouveaux équipements (repères recalculés en cas de conflit, comme au collage). Un folio **généré** (dossier, tableaux) ne se duplique pas : il se régénère.
-- **Monter / Descendre le folio** (`folio.move.up`, `folio.move.down`) : échange le folio avec son voisin ; les numéros libres (trous) sont conservés. Le glisser-déposer dans l'arbre n'est pas disponible.
+- **Monter / Descendre le folio** (`folio.move.up`, `folio.move.down`) : échange le folio avec son voisin ; les numéros libres (trous) sont conservés.
+- **Glisser-déposer dans l'explorateur** : glisser un folio sur un autre folio le place à cet endroit (après la cible en descendant, avant en montant) **et le range dans la section de la cible** ; le glisser sur le nom d'une section le met **en fin de cette section**. Même logique de numéros que monter / descendre (les numéros restent ceux des positions ; en mode automatique, renumérotation immédiate), **une seule étape d'annulation**. Un dépôt qui ne change ni la place ni la section n'écrit rien.
 - **Supprimer le folio** (`folio.delete`) : supprime le folio et son contenu (jamais le dernier folio du projet).
 - **Renuméroter les folios** (`folio.renumber`) : numéros de 1 à n dans l'ordre actuel.
 
@@ -22,7 +23,9 @@ Le **numéro** d'un folio est un entier (il sert à l'ordre, aux renvois et à l
 - **Numéro libre** : le même dialogue accepte un numéro affiché libre (« Annexe 1 ») qui remplace le numéro calculé.
 - **Mode** : « libre » (défaut, comportement historique : les trous sont conservés, `folio.renumber` renumérote à la demande) ou « automatique » (insertion, duplication, déplacement et suppression renumérotent aussitôt de 1 à n dans la même étape d'annulation).
 
-Les numéros de fils, les repères et les renvois croisés utilisent toujours le numéro entier.
+Le numéro affiché est repris **partout** : cartouche, explorateur, sommaire, signets PDF, rapport « Liste des folios » (colonne « N° » ; le numéro d'ordre reste disponible, colonne « N° d'ordre »), **pied de page d'impression**, **textes des renvois croisés** (sous la bobine, sous les contacts, tableaux de contacts, renvois de potentiel, rapports, listes d'E/S, plans de borniers) et liens PDF des renvois. « Aller à » accepte le numéro affiché (`E-02`, `2a`) et l'emplacement `/E-02.3`, ainsi que le numéro d'ordre (`2`, `/2.3`). Le **calcul** des renvois (folio et colonne de la case) ne change pas : seul le texte change. Avec la numérotation par défaut, les textes sont identiques à ceux d'avant.
+
+Les numéros de fils et les repères ne dépendent pas du numéro affiché.
 
 ## Sections
 
@@ -35,6 +38,8 @@ L'explorateur de projet regroupe les folios par section, dans l'ordre du dossier
 Espace « Rapports » du rail (tuiles « Dossier complet » et « Mettre à jour le dossier ») et menu Rapports.
 
 - **Générer le dossier** (`report.dossier.generate`) : choisir les folios de fin voulus (plans de borniers, nomenclature, liste des câbles, repères de fils) et le format. La **page de garde** et le **sommaire** sont toujours produits. Une confirmation rappelle que **tous** les folios sont classés par section et renumérotés de 1 à n. Les folios d'implantation et les schémas existants sont repris dans le sommaire. Le tout est **une seule étape d'annulation**.
+- **Trier les folios de chaque section par numéro affiché** (option du formulaire, « Non » par défaut) : avant la numérotation 1 à n, les folios dessinés d'une même section sont classés par numéro affiché en **ordre naturel** (2 avant 10, `E-2` avant `E-10`) ; les folios générés restent après. Le tri lit le numéro affiché **avant** la renumérotation : un numéro dérivé de l'ordre (sans numéro libre) change à chaque renumérotation, donc relancer le tri peut réordonner un mélange de numéros libres et calculés ; avec des numéros libres, le résultat est stable.
+- **Plan de bornier à étages** : une borne à plusieurs niveaux occupe une **colonne de 6 mm par étage** ; fils, âmes, câbles et cibles de chaque étage se lisent dans leur colonne, sous une ligne « Étage » qui donne le nom de l'étage. Un **pont qui change de page** est dessiné jusqu'au bord de la page (trait et renvoi `P1 → 2`), repris au bord de la page suivante (`← 1 P1`) et traversant les pages intermédiaires.
 - **Mettre à jour le dossier** (`report.dossier.update`) : régénère les folios déjà générés (pages ajoutées ou retirées, nouveaux folios dessinés, nouveau client, nouvelle date), reclasse et renumérote. Aucune écriture si le dossier est à jour.
 - **Page de garde** : nom du projet, client, affaire, adresse, auteur, date du jour de la génération, indice de révision courant (si le tableau de révisions n'est pas vide) et description du projet, d'après les propriétés du projet. Le **logo** est celui du cartouche (le cartouche « complet » en affiche un) ; la garde ne redessine pas de logo.
 - **Nomenclature** : une ligne par article, regroupée par fabricant puis référence, avec repères complets, folios, désignation de la base d'articles, quantité (avec « m » pour les articles au mètre). Un article absent de la base est listé avec « (article inconnu) » ; rien n'est omis (équipements, bornes, câbles, automates, éléments d'implantation, accessoires). Un symbole sans article n'est pas du matériel et n'y figure pas.
@@ -49,6 +54,7 @@ Métadonnées du PDF : **titre** = nom du projet, **auteur** = auteur du projet,
 
 ## Limites
 
-- Le glisser-déposer des folios dans l'arbre n'existe pas (utiliser monter / descendre).
-- La numérotation affichée n'est pas reprise par la liste des folios des rapports, les renvois, l'impression (pied de page) ni la recherche « Aller à » : ils gardent le numéro entier.
-- La génération d'un dossier ne trie pas les folios d'une même section : l'ordre actuel est conservé (monter / descendre pour le changer).
+- Les colonnes « Folio » des autres rapports (fils, anomalies, renvois croisés) restent le numéro d'ordre entier (tri et filtres numériques).
+- Un lien PDF de renvoi n'est reconnu que si le numéro affiché cité est celui d'un folio exporté ; deux folios de même numéro affiché mènent au premier.
+- Le tri par numéro affiché ne concerne pas les folios générés, qui suivent les folios dessinés de leur section.
+- Un plan de bornier à étages tient moins de bornes par page (6 mm × nombre d'étages par borne) ; au-delà de 4 étages, les niveaux suivants sont lus dans la 4e colonne.

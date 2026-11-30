@@ -19,7 +19,7 @@ public sealed record PdfExportOptions(bool Bookmarks = true, bool Links = true, 
 /// Folio exporté : repère de signet « n – titre » et nombre de colonnes (une colonne hors grille n'est jamais liée). <see cref="Section"/> non vide :
 /// le signet est rangé sous le signet de sa section ; les sections sont créées dans l'ordre de la liste des folios (ordre du dossier).
 /// </summary>
-public sealed record PdfFolioRef(EntityId Id, int Number, string Label, int Columns, string Section = "");
+public sealed record PdfFolioRef(EntityId Id, int Number, string Label, int Columns, string Section = "", string Display = "");
 
 /// <summary>Navigation PDF : options, folios du projet (cibles possibles) et format d'affichage des renvois (réglage du projet).</summary>
 public sealed record PdfNavigation(PdfExportOptions Options, IReadOnlyList<PdfFolioRef> Folios, CrossRefFormat Format);
@@ -38,6 +38,30 @@ public static partial class PdfXrefTokens
     private static partial Regex Dash();
     [GeneratedRegex(@"^(\d{1,6})\.(\d{1,6})$", RegexOptions.CultureInvariant)]
     private static partial Regex Dot();
+
+    [GeneratedRegex(@"^/(\S+)\.(\d{1,6})$", RegexOptions.CultureInvariant)]
+    private static partial Regex LabeledSlashDot();
+    [GeneratedRegex(@"^(\S+)-(\d{1,6})$", RegexOptions.CultureInvariant)]
+    private static partial Regex LabeledDash();
+    [GeneratedRegex(@"^(\S+)\.(\d{1,6})$", RegexOptions.CultureInvariant)]
+    private static partial Regex LabeledDot();
+
+    /// <summary>
+    /// Comme <see cref="Find"/>, mais le folio cité est son numéro <b>affiché</b> (« A-03 », « 2a ») : dernière coupure (colonne en chiffres) ;
+    /// le texte du folio est rendu tel quel, à rapprocher de <see cref="PdfFolioRef.Display"/>.
+    /// </summary>
+    public static IReadOnlyList<(int Start, int Length, string Folio, int Column)> FindLabeled(string text, CrossRefFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var re = format switch { CrossRefFormat.Dash => LabeledDash(), CrossRefFormat.Dot => LabeledDot(), _ => LabeledSlashDot() };
+        var list = new List<(int, int, string, int)>();
+        foreach (Match w in Word().Matches(text))
+        {
+            var m = re.Match(w.Value);
+            if (m.Success) list.Add((w.Index, w.Length, m.Groups[1].Value, int.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture)));
+        }
+        return list;
+    }
 
     /// <summary>Mots du texte (séparés par des blancs) qui ont exactement la forme d'un emplacement dans <paramref name="format"/> ; les autres sont ignorés.</summary>
     public static IReadOnlyList<XrefToken> Find(string text, CrossRefFormat format)

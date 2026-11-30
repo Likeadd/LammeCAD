@@ -50,6 +50,8 @@ public sealed record EndFolioLabels
     public string Core { get; init; } = "Âme";
     public string CableBand { get; init; } = "Câble";
     public string Target { get; init; } = "Renvoi";
+    /// <summary>Titre de la ligne d'étage d'un plan de bornier à bornes à étages.</summary>
+    public string Stage { get; init; } = "Étage";
 
     /// <summary>Nom lisible d'un type de folio (colonne « Type » du sommaire).</summary>
     public Func<FolioKind, string> KindName { get; init; } = k => k.ToString();
@@ -86,6 +88,8 @@ public sealed record EndFolioOptions
     /// borniers, câbles, implantation, nomenclature) et numérotés 1…n ; sinon les folios dessinés ne sont jamais renumérotés.
     /// </summary>
     public bool Renumber { get; init; }
+    /// <summary>Avec <see cref="Renumber"/> : dans chaque section, les folios dessinés sont classés par numéro affiché (ordre naturel) avant la numérotation 1…n.</summary>
+    public bool SortSections { get; init; }
 }
 
 /// <summary>Folio généré modifié à la main : son groupe, son numéro et la raison.</summary>

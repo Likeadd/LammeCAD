@@ -59,11 +59,14 @@ internal sealed class ReportContext
 
     public GridLocation Locate(EntityId folio, Point2 p) => FolioGrid.Locate(Folios.GetValueOrDefault(folio), folio, p);
 
-    /// <summary>Numéro du folio (« » si absent de l'instantané).</summary>
-    public string FolioNumber(EntityId folio) =>
-        Folios.TryGetValue(folio, out var f) ? f.Number.ToString(CultureInfo.InvariantCulture) : "";
+    private VoltCAD.Domain.Dossier.FolioLabels? _labels;
+    /// <summary>Numéros affichés des folios (préfixe, indice, libre).</summary>
+    public VoltCAD.Domain.Dossier.FolioLabels FolioLabels => _labels ??= VoltCAD.Domain.Dossier.FolioNumbering.LabelsOf(All.Values);
 
-    public string Position(SymbolInstance s) => Folios.ContainsKey(s.FolioId) ? CrossRefText.Location(Locate(s.FolioId, s.Position), XrefFormat) : "";
+    /// <summary>Numéro affiché du folio (« » si absent de l'instantané).</summary>
+    public string FolioNumber(EntityId folio) => Folios.ContainsKey(folio) ? FolioLabels.Of(folio) : "";
+
+    public string Position(SymbolInstance s) => Folios.ContainsKey(s.FolioId) ? CrossRefText.Location(Locate(s.FolioId, s.Position), XrefFormat, FolioLabels) : "";
 
     /// <summary>
     /// Aspects IEC 81346 (sans préfixe) : attribut <c>function</c>/<c>location</c> du composant puis du symbole, sinon segment
