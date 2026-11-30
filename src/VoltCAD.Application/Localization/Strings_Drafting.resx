@@ -113,4 +113,13 @@
   <data name="p24.update.confirm" xml:space="preserve"><value>Remplacer {0} occurrence(s) de la macro « {1} » par sa version actuelle ? Repères, numéros de fils et raccordements extérieurs sont conservés quand c'est possible.</value></data>
   <data name="p24.repeat.terminals.unnumbered" xml:space="preserve"><value>{0} borne(s) copiée(s) sans numéro (numéro sans chiffre final) : à numéroter ensuite.</value></data>
   <data name="p24.update.layoutorphans" xml:space="preserve"><value>{0} élément(s) d'implantation sans cible après la mise à jour (à replacer ou supprimer)</value></data>
+  <data name="cmd.macro.sources.add" xml:space="preserve"><value>Ajouter la sélection du folio à la macro en cours</value></data>
+  <data name="cmd.macro.sources.clear" xml:space="preserve"><value>Vider les sélections de la macro en cours</value></data>
+  <data name="cmd.macro.create.sources" xml:space="preserve"><value>Créer une macro depuis les sélections mémorisées…</value></data>
+  <data name="p25.sources.added" xml:space="preserve"><value>{0} élément(s) du folio {1} mémorisé(s) pour la macro en cours ({2} folio(s)). « Créer une macro depuis les sélections mémorisées » termine.</value></data>
+  <data name="p25.sources.cleared" xml:space="preserve"><value>Sélections de la macro en cours vidées.</value></data>
+  <data name="p25.ghost.more" xml:space="preserve"><value>+{0} folio(s)</value></data>
+  <data name="p25.pin.label" xml:space="preserve"><value>Libellé broche {0}</value></data>
+  <data name="p25.pin.label.invalid" xml:space="preserve"><value>Libellé de broche : {0} caractères au plus, sans caractère de contrôle.</value></data>
+  <data name="p25.tx.pin.label" xml:space="preserve"><value>Libellé de la broche {0}</value></data>
 </root>

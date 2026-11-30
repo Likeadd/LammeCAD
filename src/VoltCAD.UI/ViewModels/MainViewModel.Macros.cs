@@ -16,6 +16,10 @@ public sealed record MacroCreateArgs(string Name, string Category = "", string D
 public sealed record MacroFoliosArgs(string Name, string Folios, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
     bool RenumberTags = true, bool Overwrite = false, bool InProject = false);
 
+/// <summary>Paramètre de <c>macro.create.sources</c> : sélections mémorisées par <c>macro.sources.add</c> ; mêmes champs que <see cref="MacroCreateArgs"/>.</summary>
+public sealed record MacroSourcesArgs(string Name, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
+    bool RenumberTags = true, bool Overwrite = false, bool InProject = false);
+
 /// <summary>Paramètre de <c>macro.insert</c> : nom de la macro et valeurs des variables (nul : formulaire si la macro a des variables).</summary>
 public sealed record MacroInsertArgs(string Name, IReadOnlyDictionary<string, string>? Values = null);
 
@@ -72,6 +76,9 @@ public sealed partial class MainViewModel
         Reg("macro.rename", "Renommer une macro…", I, M, null, p => RenameMacro(p as MacroFileArgs));
         Reg("macro.delete", "Supprimer une macro", I, M, null, p => DeleteMacro(p as MacroFileArgs));
         Reg("macro.create.folios", "Créer une macro depuis des folios entiers…", I, M, null, p => CreateMacroFromFolios(p as MacroFoliosArgs), HasFolio);
+        Reg("macro.sources.add", "Ajouter la sélection du folio à la macro en cours", I, M, null, _ => AddMacroSource(), HasSelection);
+        Reg("macro.sources.clear", "Vider les sélections de la macro en cours", I, M, null, _ => ClearMacroSources(), _ => _macroSources.Count > 0);
+        Reg("macro.create.sources", "Créer une macro depuis les sélections mémorisées…", I, M, null, p => CreateMacroFromSources(p as MacroSourcesArgs), _ => _macroSources.Count > 0);
         Reg("macro.replace", "Remplacer le contenu de la macro depuis la sélection", I, M, null, p => ReplaceMacro(p as MacroFileArgs), HasSelection);
         Reg("macro.occurrences.update", "Mettre à jour les occurrences de la macro", I, M, null, p => UpdateMacroOccurrences(p as MacroFileArgs));
         Reg("macro.import", "Importer des macros…", I, M, null, p => ImportMacro(p as MacroFileArgs));
@@ -200,9 +207,17 @@ public sealed partial class MainViewModel
         // fantôme avec les variables remplacées (M4) ; la pose réelle repasse par MacroService.Insert
         var shown = MacroRules.ApplyVariables(macro, values) is { IsOk: true } a ? a.Value! : macro;
         var fragment = shown.Fragment with { Anchor = macro.Header.InsertionPoint };
+        // macro multi-folios : le fantôme montre la page 1 seule (la pose crée les suivantes) et le libellé « +N folios »
+        string? hint = null;
+        if (macro.IsMultiFolio)
+        {
+            var first = macro.Pages[0].Folio;
+            fragment = fragment with { Items = fragment.Items.Where(i => i.FolioId == first).ToValueList() };
+            hint = Text.Format("p25.ghost.more", macro.Pages.Count - 1);
+        }
         var folio = f.FolioId;
         // pose depuis l'interface : l'occurrence est liée à la macro (mise à jour possible, P24)
-        return new PasteTool(f.Context, fragment, (offset, quarter, mirror) => MacroSvc.Insert(macro, folio, offset, quarter, mirror, values, AutoNumberWires, link: true), ReportPaste);
+        return new PasteTool(f.Context, fragment, (offset, quarter, mirror) => MacroSvc.Insert(macro, folio, offset, quarter, mirror, values, AutoNumberWires, link: true), ReportPaste) { Hint = hint };
     }
 
     /// <summary>Macro modifiable (macro du projet ou bibliothèque utilisateur) ou nul après refus (aucune choisie, macro de départ, introuvable).</summary>
@@ -359,19 +374,77 @@ public sealed partial class MainViewModel
         if (!r.IsOk) { Refuse(r.Error!); return; }
         var macro = r.Value!;
         var pages = Math.Max(1, macro.Pages.Count);
-        if (args.InProject)
-        {
-            bool exists = ProjectMacros.Contains(macro.Header.Name);
-            if (exists && !args.Overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", macro.Header.Name), warning: true)) return;
-            if (ProjectMacros.Save(macro, overwrite: exists) is { } projErr) { Refuse(projErr); return; }
-        }
+        if (!StoreNewMacro(macro, args.InProject, args.Overwrite)) return;
+        Log(Text.Format("p24.create.folios.done", macro.Header.Name, pages, macro.Fragment.Items.Count));
+        Macros.Refresh();
+    }
+
+    /// <summary>Enregistre une macro neuve (projet ou bibliothèque) après confirmation d'un remplacement éventuel ; faux si refus ou annulation.</summary>
+    private bool StoreNewMacro(Macro macro, bool inProject, bool overwrite)
+    {
+        var name = macro.Header.Name;
+        bool exists = inProject ? ProjectMacros.Contains(name) : MacroStore.List().Any(h => string.Equals(h.Name, name, StringComparison.OrdinalIgnoreCase));
+        if (exists && !overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", name), warning: true)) return false;
+        if ((inProject ? ProjectMacros.Save(macro, overwrite: exists) : MacroStore.Save(macro, overwrite: exists)) is { } err) { Refuse(err); return false; }
+        return true;
+    }
+
+    // ---------- P25 : macro multi-folios depuis une sélection par folio ----------
+
+    // sélections mémorisées, dans l'ordre d'ajout (la première est la page posée sur le folio de pose) ; non persistées
+    private readonly List<MacroSource> _macroSources = new();
+
+    /// <summary>Sélections mémorisées pour la macro en cours (un élément par folio, dans l'ordre d'ajout).</summary>
+    public IReadOnlyList<MacroSource> MacroSources => _macroSources;
+
+    private void AddMacroSource()
+    {
+        var f = ActiveFolio!;
+        var ids = f.Selection.Ids.ToList();
+        int at = _macroSources.FindIndex(s => s.Folio == f.FolioId);
+        if (at >= 0) _macroSources[at] = new MacroSource(f.FolioId, ids);   // même folio : sa sélection est remplacée, sa place conservée
         else
         {
-            bool exists = MacroStore.List().Any(h => string.Equals(h.Name, macro.Header.Name, StringComparison.OrdinalIgnoreCase));
-            if (exists && !args.Overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", macro.Header.Name), warning: true)) return;
-            if (MacroStore.Save(macro, overwrite: exists) is { } err) { Refuse(err); return; }
+            if (_macroSources.Count >= MacroRules.MaxPages) { Refuse(Text.Format("p24.create.toomany", MacroRules.MaxPages)); return; }
+            _macroSources.Add(new MacroSource(f.FolioId, ids));
         }
-        Log(Text.Format("p24.create.folios.done", macro.Header.Name, pages, macro.Fragment.Items.Count));
+        Log(Text.Format("p25.sources.added", ids.Count, Doc.Get<VoltCAD.Domain.Entities.Folio>(f.FolioId)?.Number ?? 0, _macroSources.Count));
+        System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void ClearMacroSources()
+    {
+        _macroSources.Clear();
+        Log(Text.Get("p25.sources.cleared"));
+        System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void CreateMacroFromSources(MacroSourcesArgs? given)
+    {
+        var args = given;
+        if (args == null)
+        {
+            string name = "", category = "", description = "", anchor = Anchors[0], renumber = YesNo[0], inProject = YesNo[0];
+            var fields = new List<FormField>
+            {
+                new(Text.Get("p20.create.name"), () => name, v => name = v.Trim()),
+                new(Text.Get("p20.create.category"), () => category, v => category = v.Trim()),
+                new(Text.Get("p20.create.description"), () => description, v => description = v.Trim()),
+                new(Text.Get("p20.create.anchor"), () => anchor, v => anchor = v, Anchors),
+                new(Text.Get("p20.create.renumber"), () => renumber, v => renumber = v, YesNo),
+                new(Text.Get("p23.panel.project"), () => inProject, v => inProject = v, YesNo),
+            };
+            if (!Ui.EditForm(Text.Get("cmd.macro.create.sources"), fields, () =>
+                    MacroRules.ValidateHeader(new MacroHeader(name, description, category, DateTimeOffset.UtcNow, default, true, ValueList<MacroVariable>.Empty)))) return;
+            args = new MacroSourcesArgs(name, category, description, (MacroAnchor)Math.Max(0, Anchors.ToList().IndexOf(anchor)), renumber == YesNo[0], InProject: inProject == YesNo[0]);
+        }
+        var r = MacroSvc.Create(_macroSources.ToList(), new MacroDraft(args.Name, args.Category, args.Description, args.Anchor, args.RenumberTags));
+        if (!r.IsOk) { Refuse(r.Error!); return; }
+        var macro = r.Value!;
+        if (!StoreNewMacro(macro, args.InProject, args.Overwrite)) return;
+        Log(Text.Format("p24.create.folios.done", macro.Header.Name, Math.Max(1, macro.Pages.Count), macro.Fragment.Items.Count));
+        _macroSources.Clear();
+        System.Windows.Input.CommandManager.InvalidateRequerySuggested();
         Macros.Refresh();
     }
 

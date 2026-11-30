@@ -38,6 +38,14 @@ public sealed class PasteTool : Tool
         _fragment = fragment; _commit = commit; _done = done;
     }
 
+    /// <summary>Libellé affiché près du curseur pendant la pose (ex. « +2 folios » d'une macro multi-folios) ; nul = aucun. Sans effet sur la pose.</summary>
+    public string? Hint { get; init; }
+
+    public override string? PreviewLabel => _hasPos && !Completed ? Hint : null;
+
+    /// <summary>Sous et à droite du curseur (décalage constant à l'écran), hors du chemin du pointeur.</summary>
+    public override Point2? PreviewLabelAt => _hasPos ? new Point2(_pos.X + (10 / Math.Max(C.Zoom, 1e-6)), _pos.Y + (22 / Math.Max(C.Zoom, 1e-6))) : null;
+
     public override string Id => "paste";
     public override string Name => Text.Get("tool.paste");
 

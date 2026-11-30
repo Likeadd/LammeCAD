@@ -71,7 +71,15 @@ Une macro peut être **embarquée dans le fichier du projet** : elle voyage avec
 
 **Insertion › Créer une macro depuis des folios entiers…** (`macro.create.folios`) crée une macro depuis tout le contenu copiable (hors contenu généré) de plusieurs folios : saisir les numéros (`3-5` ou `2,4`), le nom, la destination (projet ou bibliothèque). Un folio sans contenu copiable est ignoré. Les équipements répartis sur plusieurs folios (bobine sur un folio, contacts sur un autre) restent **un seul équipement**. Le point d'insertion se règle sur le premier folio ; les autres folios gardent les mêmes coordonnées.
 
-À l'insertion, la première page se pose sur le folio actif ; les suivantes sont **créées à la suite** (numéros décalés au minimum, même format et même pas de grille que le folio de pose, nom et titre repris de la macro). Renvois de folio, renvois croisés, repères et numéros de fils sont recalculés ; tout est **une seule étape d'annulation**. Le service accepte aussi des sélections réparties sur plusieurs folios (une sélection par folio) ; l'interface ne propose que des folios entiers, la sélection de l'éditeur étant propre à un folio.
+À l'insertion, la première page se pose sur le folio actif ; les suivantes sont **créées à la suite** (numéros décalés au minimum, même format et même pas de grille que le folio de pose, nom et titre repris de la macro). Renvois de folio, renvois croisés, repères et numéros de fils sont recalculés ; tout est **une seule étape d'annulation**. **Macro depuis une sélection par folio.** Quand seule une partie de chaque folio doit entrer dans la macro :
+
+1. sur le premier folio, sélectionner les éléments puis **Insertion › Ajouter la sélection du folio à la macro en cours** (`macro.sources.add`) ; le premier folio ajouté est la **page 1** ;
+2. passer au folio suivant, sélectionner, ajouter de nouveau (jusqu'à 32 folios). Ajouter une seconde fois le même folio **remplace** sa sélection sans changer sa place ; **Vider les sélections de la macro en cours** (`macro.sources.clear`) repart de zéro ;
+3. **Insertion › Créer une macro depuis les sélections mémorisées…** (`macro.create.sources`) demande le nom, la catégorie, la description, le point d'insertion, le repérage et la destination (projet ou bibliothèque).
+
+Les sélections mémorisées ne sont pas enregistrées : elles disparaissent à la fermeture du projet, et une fois la macro créée. Un refus (nom invalide, contenu généré, folio supprimé) les conserve.
+
+**Fantôme de pose.** Pour une macro multi-folios, le fantôme montre la **page 1** et un libellé « +N folio(s) » près du curseur (les pages suivantes sont créées au clic). Le libellé n'a aucun effet sur la pose.
 
 ## Mettre à jour les occurrences
 
@@ -86,7 +94,12 @@ Une macro posée depuis l'interface (outil de pose, glisser-déposer, `macro.ins
 
 Le **rapport** (panneau Résultats) donne, par occurrence, la mise à jour ou le motif du refus. Une occurrence reste intacte et figure au rapport quand : un de ses folios a été supprimé ; des voies d'E/S, bornes ou âmes extérieures sont liées à son contenu ; un équipement est partagé avec du contenu extérieur ; la validation refuse le résultat. Une occurrence dont tout le contenu a été supprimé voit son lien retiré. Si la nouvelle version a moins de pages, les folios en trop restent, vides, et c'est signalé.
 
+## Libellés de broches par instance
+
+Un symbole posé peut porter ses propres libellés de broches (contacts successifs 13-14, 23-24…). Dans l'**Inspecteur**, section **Connexions**, chaque broche a une ligne « Libellé broche X » modifiable : un libellé de 16 caractères au plus remplace celui de la définition pour cet exemplaire seulement (une étape d'annulation) ; le vider rétablit celui de la définition. Le libellé de l'instance apparaît aussi dans la ligne « Broche … » de l'inspecteur et dans les lignes d'anomalies du panneau Résultats (« broche non raccordée »…). La définition du symbole n'est jamais modifiée.
+
 ## Limites
+
 
 - Le lien d'une occurrence est une entité du projet (`macroOccurrence`) : un projet qui en contient ne s'ouvre plus dans une version antérieure du logiciel (type d'entité inconnu). 4 000 occurrences au plus par projet.
 - Une macro multi-folios posée par une version antérieure du logiciel se lit comme une macro à un folio (toutes les entités sur le folio de pose).

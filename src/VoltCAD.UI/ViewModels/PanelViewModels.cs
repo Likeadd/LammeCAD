@@ -10,6 +10,7 @@ using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
 using VoltCAD.Domain.Potentials;
+using VoltCAD.Domain.Symbols;
 using VoltCAD.Domain.Tagging;
 using Component = VoltCAD.Domain.Entities.Component;
 
@@ -335,6 +336,9 @@ public sealed class PropertiesViewModel : ObservableObject
         foreach (var kv in map.OrderBy(k => k.Key, StringComparer.Ordinal))
         {
             if (e is SymbolInstance or Component && ManagedAttributes.Contains(kv.Key)) continue;   // gérés par le repérage
+            // libellés de broches propres à l'instance : lignes dédiées de la section Connexions (une clé de broche inconnue reste visible)
+            if (e is SymbolInstance owner && kv.Key.StartsWith(PinLabelOverrides.Prefix, StringComparison.Ordinal)
+                && _main.Catalog.Find(owner.SymbolKey)?.Pin(kv.Key[PinLabelOverrides.Prefix.Length..]) != null) continue;
             var id = e.Id; var key = kv.Key; var prop = p;
             b.Add(InspectorSectionIds.Attributes, new PropertyRow(key + suffix, kv.Value, locked != null ? null : s => Write(doc, key, () =>
             {
@@ -377,15 +381,36 @@ public sealed class PropertiesViewModel : ObservableObject
 
         if (_main.Catalog.Find(sym.SymbolKey) is not { } def) return;
         b.Add(InspectorSectionIds.Electrical, new PropertyRow(Localized("inspector.role"), def.Role.ToString(), null));
-        foreach (var pin in def.ConnectionPoints)
+        var shown = PinLabelOverrides.Apply(def, sym);   // libellés propres à l'instance (pin.label.*, P24)
+        foreach (var pin in shown.ConnectionPoints)
         {
             var potential = _main.Potentials.Result.OfPin(sym.Id, pin.Id);
             b.Add(InspectorSectionIds.Connections, new PropertyRow(VoltCAD.Application.Localization.Text.Format("inspector.pin", pin.Label.Length > 0 ? pin.Label : pin.Id),
                 PotentialText(potential), null));
+            var pinId = pin.Id; var symId = sym.Id;
+            var rowName = VoltCAD.Application.Localization.Text.Format("p25.pin.label", pinId);
+            b.Add(InspectorSectionIds.Connections, new PropertyRow(rowName, pin.Label,
+                locked != null ? null : t => Write(doc, rowName, () => SetPinLabel(doc, symId, pinId, t)), locked));
         }
         var bounds = def.Bounds();
         b.Add(InspectorSectionIds.Position, new PropertyRow(Localized("inspector.dimensions"),
             string.Format(CultureInfo.InvariantCulture, "{0:0.###} × {1:0.###} mm", bounds.Width, bounds.Height), null));
+    }
+
+    /// <summary>Libellé de broche propre à l'instance : vide ou égal à celui de la définition = surcharge retirée ; refus au-delà de <see cref="PinLabelOverrides.MaxLabel"/> ou avec un caractère de contrôle. Une étape d'annulation.</summary>
+    private void SetPinLabel(ProjectDocument doc, EntityId id, string pinId, string text)
+    {
+        var current = doc.Get<SymbolInstance>(id) ?? throw Gone();
+        var label = (text ?? "").Trim();
+        if (label.Length > PinLabelOverrides.MaxLabel || label.Any(char.IsControl))
+            throw new ArgumentException(VoltCAD.Application.Localization.Text.Format("p25.pin.label.invalid", PinLabelOverrides.MaxLabel));
+        var key = PinLabelOverrides.Prefix + pinId;
+        var defLabel = _main.Catalog.Find(current.SymbolKey)?.Pin(pinId)?.Label ?? "";
+        var attrs = label.Length == 0 || label == defLabel ? current.Attributes.Without(key) : current.Attributes.With(key, label);
+        if (attrs.Equals(current.Attributes)) return;
+        using var tx = doc.Begin(VoltCAD.Application.Localization.Text.Format("p25.tx.pin.label", pinId));
+        tx.Update(current with { Attributes = attrs });
+        tx.Commit();
     }
 
     private static string PotentialText(Potential? p)

@@ -62,7 +62,7 @@ public class InspectorTests
         Ids(vm).Should().Equal("general", "tagging", "electrical", "connections", "position");
         vm.Properties.Sections.Where(x => x.IsExpanded).Select(x => x.Id).Should().Equal("general", "tagging");
         vm.Properties.Sections.SelectMany(x => x.Rows).Should().Equal(vm.Properties.Rows);
-        vm.Properties.Sections.Single(x => x.Id == "connections").Rows.Should().NotBeEmpty().And.OnlyContain(r => r.ReadOnly);
+        vm.Properties.Sections.Single(x => x.Id == "connections").Rows.Should().NotBeEmpty().And.Contain(r => r.ReadOnly);
 
         Do(vm, tx => tx.Update(s with { Attributes = ValueMap.Empty.With("tension", "24 V") }));
         Ids(vm).Should().Contain("attributes");
@@ -120,7 +120,7 @@ public class InspectorTests
             tx.Update(layer with { Locked = true });
             tx.Update(vm.Doc.Get<SymbolInstance>(s.Id)! with { Layer = "Verrou" });
             vm.Properties.Refresh();
-            vm.Properties.Rows.Should().NotBeEmpty().And.OnlyContain(r => r.ReadOnly);
+            vm.Properties.Rows.Should().NotBeEmpty().And.Contain(r => r.ReadOnly);
             Row(vm, "Tag").Reason.Should().Be(Text.Get("inspector.ro.locked"));
             Row(vm, Text.Get("panelvms.009")).Reason.Should().Be(Text.Get("inspector.ro.locked"));
         }

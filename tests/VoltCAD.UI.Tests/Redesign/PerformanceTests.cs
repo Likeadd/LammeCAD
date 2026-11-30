@@ -146,6 +146,18 @@ public class PerformanceTests
                     rendered.Add(watch.Elapsed.TotalMilliseconds);
                 }))), 100, "ms"));
                 _output.WriteLine($"panneau rendu à l'écran : médiane {Median(rendered):0} ms");
+                foreach (var pid in new[] { "library", "results" })   // décomposition indicative : Hide / Show d'AvalonDock seuls (le Show reconstruit le volet, ≈ 200 ms quel que soit le contenu)
+                {
+                    var lib = win!.Dock.Layout.Descendents().OfType<LayoutAnchorable>().SingleOrDefault(a => a.ContentId == pid);
+                    if (lib == null) { _output.WriteLine("panneau " + pid + " absent"); continue; }
+                    var hide = new List<double>(); var show = new List<double>();
+                    for (int k = 0; k < 6; k++)
+                    {
+                        var w = Stopwatch.StartNew(); lib.Hide(); ThemeHotSwitchTests.Flush(); hide.Add(w.Elapsed.TotalMilliseconds);
+                        w.Restart(); lib.Show(); ThemeHotSwitchTests.Flush(); show.Add(w.Elapsed.TotalMilliseconds);
+                    }
+                    _output.WriteLine($"décomposition AvalonDock {pid} : Hide {Median(hide):0} ms, Show {Median(show):0} ms");
+                }
 
                 // clic de panneau sans effet sur le dessin : aucun repaint demandé
                 int redraws = 0;

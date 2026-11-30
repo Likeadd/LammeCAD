@@ -36,7 +36,9 @@ public sealed record IssueRow(IssueKind Kind, string KindText, string Subject, s
             case SymbolInstance s:
                 var name = s.Tag.Length > 0 ? s.Tag : s.SymbolKey;
                 if (n.IsWire) return name;
-                var label = catalog.Find(s.SymbolKey)?.Pin(n.Pin)?.Label;
+                // libellé de broche propre à l'instance (pin.label.*, P24) avant celui de la définition
+                var def = catalog.Find(s.SymbolKey);
+                var label = (def == null ? null : PinLabelOverrides.Apply(def, s).Pin(n.Pin))?.Label;
                 return Text.Format("issuerow.002", name, (string.IsNullOrEmpty(label) ? n.Pin : label));
             case Wire w:
                 return string.IsNullOrWhiteSpace(w.Number) ? Text.Get("electricalvms.002") : Text.Format("electricalvms.001", w.Number);

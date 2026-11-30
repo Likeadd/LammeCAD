@@ -913,6 +913,13 @@ public sealed class SceneRenderer
             };
             DrawShape(c, g, th, px, th.Accent);
         }
+        if (tool.PreviewLabel is { Length: > 0 } label && tool.PreviewLabelAt is { } at)
+        {
+            var font = new SKFont(_face, (float)(11 * px)) { Subpixel = true };
+            using var paint = Fill(th.Accent);
+            Txt(c, label, (float)at.X, (float)at.Y, SKTextAlign.Left, font, paint);
+            font.Dispose();
+        }
         if (tool.GhostSymbol is { } ghost)
             DrawSymbol(c, ghost, th, px, new Camera(), new RenderOptions { ShowPinLabels = false, ShowTags = false }, th.Accent, 0.7f);
         if (tool.Marquee is { } m)
