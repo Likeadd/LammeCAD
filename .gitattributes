@@ -1,2 +1,4 @@
 # Fichiers de référence comparés octet pour octet : jamais de conversion des fins de ligne
 tests/**/references/** -text
+# DXF : CRLF (format écrit en CRLF), stocké normalisé dans l index
+tests/**/references/*.dxf text eol=crlf
