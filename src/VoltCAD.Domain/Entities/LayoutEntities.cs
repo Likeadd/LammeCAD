@@ -8,6 +8,13 @@ namespace VoltCAD.Domain.Entities;
 public enum LayoutFace { Front, MountingPlate }
 
 /// <summary>
+/// Projection d'une vue d'implantation : <see cref="Face"/> = vue de face (porte ou plaque, historique) ; <see cref="Left"/>, <see cref="Right"/>, <see cref="Top"/> =
+/// vues de côté de l'armoire et des appareils, à partir des profondeurs connues (jamais inventées) ; <see cref="Drilling"/> = plan de perçage de la porte
+/// (découpes des appareils de face avant lues sur leur article). Valeur 0 = vue de face : omise du fichier (format v4).
+/// </summary>
+public enum LayoutProjection { Face, Left, Right, Top, Drilling }
+
+/// <summary>
 /// Nature d'un élément placé. Rail, goulotte, accessoire et zone sont propres à l'implantation (aucune cible). Une zone (<see cref="Zone"/>) est un
 /// rectangle nommé (ex. « Puissance ») : elle ne produit ni nomenclature ni chevauchement, sa profondeur peut être nulle.
 /// </summary>
@@ -79,11 +86,55 @@ public sealed record Enclosure : Entity
     /// <summary>Nombre de plaques (face de fond) ou de portes (face avant).</summary>
     public int SheetCount(LayoutFace face) => face == LayoutFace.Front ? Doors : Plates;
 
-    /// <summary>Largeur de la face en mm : porte = largeur extérieure, plaque = largeur de plaque.</summary>
-    public double FaceWidth(LayoutFace face) => face == LayoutFace.Front ? Width : PlateWidth;
+    /// <summary>Préfixe de l'attribut de dimensions propres à une plaque (« plate.size.N » = « largeur;hauteur » en mm, N ≥ 2) ; sans attribut, la plaque a <see cref="PlateWidth"/> × <see cref="PlateHeight"/>. Aucun membre persisté nouveau.</summary>
+    public const string PlateSizeKey = "plate.size.";
+
+    /// <summary>Dimensions (mm) de la plaque <paramref name="sheet"/> ; la plaque 1 et toute plaque sans attribut valide ont celles de l'armoire.</summary>
+    public (double Width, double Height) PlateSize(int sheet) =>
+        sheet >= 2 && TryParseSize(Attributes, sheet, out var w, out var h) ? (w, h) : (PlateWidth, PlateHeight);
+
+    /// <summary>Vrai si la plaque porte des dimensions propres (attribut lisible).</summary>
+    public bool HasOwnPlateSize(int sheet) => sheet >= 2 && TryParseSize(Attributes, sheet, out _, out _);
+
+    /// <summary>Attributs portant les dimensions de la plaque <paramref name="sheet"/> (≥ 2) ; mêmes dimensions que la plaque 1 : attribut retiré.</summary>
+    public ValueMap WithPlateSize(int sheet, double width, double height)
+    {
+        if (sheet < 2) throw new ArgumentOutOfRangeException(nameof(sheet), "la plaque 1 a les dimensions de l'armoire");
+        var key = PlateSizeKey + sheet.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (Math.Abs(width - PlateWidth) < 1e-9 && Math.Abs(height - PlateHeight) < 1e-9) return Attributes.Without(key);
+        return Attributes.With(key, width.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ";" + height.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    private static bool TryParseSize(ValueMap attributes, int sheet, out double w, out double h)
+    {
+        w = h = 0;
+        if (!attributes.TryGetValue(PlateSizeKey + sheet.ToString(System.Globalization.CultureInfo.InvariantCulture), out var raw) || raw == null || raw.Length > 64) return false;
+        var parts = raw.Split(';');
+        return parts.Length == 2
+            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out w)
+            && double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out h)
+            && double.IsFinite(w) && double.IsFinite(h) && w > 0 && h > 0;
+    }
+
+    /// <summary>Largeur de la face en mm : porte = largeur extérieure, plaque = largeur de la plaque <paramref name="sheet"/> (celle de l'armoire par défaut).</summary>
+    public double FaceWidth(LayoutFace face, int sheet = 1) => face == LayoutFace.Front ? Width : PlateSize(sheet).Width;
 
     /// <summary>Hauteur de la face en mm.</summary>
-    public double FaceHeight(LayoutFace face) => face == LayoutFace.Front ? Height : PlateHeight;
+    public double FaceHeight(LayoutFace face, int sheet = 1) => face == LayoutFace.Front ? Height : PlateSize(sheet).Height;
+
+    /// <summary>Erreur des attributs « plate.size.N » : indice hors des plaques, valeur illisible ou plus grande que l'armoire ; nul si valides.</summary>
+    private string? PlateSizeError()
+    {
+        foreach (var (k, v) in Attributes)
+        {
+            if (!k.StartsWith(PlateSizeKey, StringComparison.Ordinal)) continue;
+            if (!int.TryParse(k.AsSpan(PlateSizeKey.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) || n < 2 || n > Plates)
+                return $"dimensions de plaque : indice hors [2, nombre de plaques] ({k})";
+            if (!TryParseSize(Attributes, n, out var w, out var h)) return $"dimensions de la plaque {n} illisibles : « {v} »";
+            if (w > Width || h > Height) return $"la plaque {n} dépasse l'armoire : {w} × {h}";
+        }
+        return null;
+    }
 
     /// <summary>Message d'erreur, ou nul si l'armoire est valide (hors références).</summary>
     public string? Error() =>
@@ -96,7 +147,8 @@ public sealed record Enclosure : Entity
         ?? (double.IsFinite(UsableDepth) && UsableDepth >= 0 && UsableDepth <= Depth ? null : $"profondeur utile hors [0, profondeur] : {UsableDepth}")
         ?? (Plates >= 1 && Plates <= LayoutLimits.MaxSheets ? null : $"nombre de plaques hors [1, {LayoutLimits.MaxSheets}] : {Plates}")
         ?? (Doors >= 1 && Doors <= LayoutLimits.MaxSheets ? null : $"nombre de portes hors [1, {LayoutLimits.MaxSheets}] : {Doors}")
-        ?? (Rules == null ? "règles nulles" : Rules.Error());
+        ?? (Rules == null ? "règles nulles" : Rules.Error())
+        ?? PlateSizeError();
 }
 
 /// <summary>
@@ -175,9 +227,18 @@ public sealed record LayoutView : FolioEntity
     public int SheetOffset { get; init; }
     public Point2 Origin { get; init; }
     public int ScaleDenominator { get; init; } = 10;
+    /// <summary>
+    /// Projection de la vue (<see cref="LayoutProjection.Face"/> par défaut). Membre ajouté au format v4 : omis tant qu'il vaut la vue de face, de sorte qu'un
+    /// projet sans vue de côté ni plan de perçage s'écrit octet pour octet comme en v3. Vue de côté : <see cref="Face"/> et <see cref="Sheet"/> sans effet ;
+    /// plan de perçage : <see cref="Face"/> = porte, <see cref="Sheet"/> = indice de porte.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public LayoutProjection Projection { get; init; }
 
     public string? Error() =>
         (Enum.IsDefined(Face) ? null : $"face invalide : {(int)Face}")
+        ?? (Enum.IsDefined(Projection) ? null : $"projection invalide : {(int)Projection}")
+        ?? (Projection == LayoutProjection.Drilling && Face != LayoutFace.Front ? "un plan de perçage est celui d'une porte" : null)
         ?? (Sheet >= 1 && Sheet <= LayoutLimits.MaxSheets ? null : $"indice de plaque ou de porte hors [1, {LayoutLimits.MaxSheets}] : {Sheet}")
         ?? LayoutLimits.Point(Origin, LayoutLimits.MaxCoordinate, "origine")
         ?? (Array.IndexOf(LayoutLimits.Scales, ScaleDenominator) >= 0 ? null : $"échelle 1:{ScaleDenominator} non admise");

@@ -115,7 +115,7 @@ public static class LayoutExport
         p.Header().Column(h =>
         {
             h.Item().Text(t.Title).FontSize(12).Bold();
-            h.Item().Background(Colors.Yellow.Lighten3).Padding(3).Text(LayoutReport.Disclaimer).Bold();
+            foreach (var banner in t.Banners is { Count: > 0 } ? t.Banners : new[] { LayoutReport.Disclaimer }) h.Item().Background(Colors.Yellow.Lighten3).Padding(3).Text(banner).Bold();
         });
         p.Footer().AlignCenter().Text(x => { x.Span("Page "); x.CurrentPageNumber(); x.Span(" / "); x.TotalPages(); });
     }

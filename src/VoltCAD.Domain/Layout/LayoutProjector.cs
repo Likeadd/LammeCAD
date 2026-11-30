@@ -15,7 +15,7 @@ public sealed record LayoutScene(ValueList<FolioEntity> Primitives, ValueList<La
 /// chaque projection sur les cibles, rien n'est recopié. Primitives : <see cref="GraphicShape"/> et <see cref="TextItem"/> à Id dérivés
 /// de (vue, source, partie), calque <see cref="Layer"/>. Les éléments en anomalie portent <see cref="IssueColor"/> (le rendu y substitue la couleur « Pin » du thème).
 /// </summary>
-public static class LayoutProjector
+public static partial class LayoutProjector
 {
     public const string Layer = "layout.view";
 
@@ -39,8 +39,10 @@ public static class LayoutProjector
         if (view.Error() != null || ctx.Entities.GetValueOrDefault(view.EnclosureId) is not Enclosure enc || enc.Error() != null)
             return new LayoutScene(prims.ToValueList(), hits.ToValueList());
 
+        if (view.Projection != LayoutProjection.Face) return ProjectSpecial(view, ctx, enc);
+
         var b = new Builder(view, prims);
-        double fw = enc.FaceWidth(view.Face), fh = enc.FaceHeight(view.Face);
+        double fw = enc.FaceWidth(view.Face, view.Sheet), fh = enc.FaceHeight(view.Face, view.Sheet);
         double n = view.ScaleDenominator;
 
         // contour de la face + cotes hors-tout (générées, jamais persistées)
@@ -147,7 +149,7 @@ public static class LayoutProjector
         var shown = views.Where(v => v.FolioId == folio.Id && v.Error() == null && ctx.Entities.GetValueOrDefault(v.EnclosureId) is Enclosure { } e && e.Error() == null).OrderBy(v => v.Id.Value).ToList();
         if (shown.Count == 0) return empty;
 
-        var faces = shown.Select(v => (v.EnclosureId, v.Face, v.Sheet)).ToHashSet();
+        var faces = shown.Where(v => v.Projection == LayoutProjection.Face).Select(v => (v.EnclosureId, v.Face, v.Sheet)).ToHashSet();
         var items = ctx.Items.ToDictionary(i => i.Id);
         var table = LayoutTable.Build(ctx, new LayoutReport(ValueList<LayoutIssue>.Empty));
         var lines = new List<(bool Heading, string[] Cells)>();
@@ -166,7 +168,7 @@ public static class LayoutProjector
         foreach (var v in shown)
         {
             var enc = (Enclosure)ctx.Entities[v.EnclosureId];
-            double w = enc.FaceWidth(v.Face), h = enc.FaceHeight(v.Face);
+            var (w, h) = ViewExtent(v, enc);
             viewsRight = Math.Max(viewsRight, v.Origin.X + (w / v.ScaleDenominator) + 14);
             viewsBottom = Math.Max(viewsBottom, v.Origin.Y + (h / v.ScaleDenominator));
         }
@@ -272,7 +274,7 @@ public static class LayoutProjector
                 Anchor = anchor, Color = color, Angle = angle,
             });
 
-        private void Circle(EntityId src, string part, Point2 center, double radius, uint color) =>
+        public void Circle(EntityId src, string part, Point2 center, double radius, uint color) =>
             _out.Add(new GraphicShape
             {
                 Id = Id(src, part), FolioId = _view.FolioId, Layer = Layer, ZOrder = _out.Count, Kind = ShapeKind.Circle, Points = new[] { center }.ToValueList(),

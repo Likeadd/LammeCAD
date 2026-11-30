@@ -26,10 +26,10 @@ public enum WireLengthReason
 /// Ligne de l'estimation : <see cref="Length"/> en mm (nulle si non calculable), <see cref="Detail"/> = extrémité en cause.
 /// <see cref="ViaDucts"/> : nombre de goulottes empruntées (0 = trajet direct) ; au-delà de 0 la valeur est <b>estimée</b> (<see cref="Estimated"/>).
 /// </summary>
-public sealed record WireLengthRow(string From, string To, string WireNumber, double? Length, WireLengthReason Reason, string Detail, int ViaDucts = 0)
+public sealed record WireLengthRow(string From, string To, string WireNumber, double? Length, WireLengthReason Reason, string Detail, int ViaDucts = 0, bool ViaLink = false, string WireKey = "")
 {
-    /// <summary>Longueur estimée par un cheminement dans des goulottes (rattachement automatique ou manuel), non mesurée sur le trajet réel.</summary>
-    public bool Estimated => Length != null && ViaDucts > 0;
+    /// <summary>Longueur estimée par un cheminement dans des goulottes ou par un point de liaison entre plaques/portes, non mesurée sur le trajet réel.</summary>
+    public bool Estimated => Length != null && (ViaDucts > 0 || ViaLink);
 }
 
 /// <summary>Estimation complète (jamais stockée) et la réserve par extrémité utilisée (mm).</summary>
@@ -109,14 +109,24 @@ public static class WireLengths
             if (ra != null) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, ra.Value, r.From)); continue; }
             if (rb != null) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, rb.Value, r.To)); continue; }
             if (ia!.EnclosureId != ib!.EnclosureId) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, WireLengthReason.DifferentEnclosures, "")); continue; }
-            if (ia.Face != ib.Face || ia.Sheet != ib.Sheet) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, WireLengthReason.DifferentFaces, "")); continue; }
+            var key = DuctWires.KeyOf(r.WireNumber, a, b);
             var ca = Center(ia);
             var cb = Center(ib);
-            var route = index.Route(ia, ca, cb, r.WireNumber, out _);
+            if (ia.Face != ib.Face || ia.Sheet != ib.Sheet)
+            {
+                // entre deux plaques/portes : par les points de liaison réglés de l'armoire (charnière, passe-câbles), sinon non calculable
+                var enc = (Enclosure)layout.Entities[ia.EnclosureId];
+                if (SheetLinks.Get(enc, ia.Face, ia.Sheet) is not { } la || SheetLinks.Get(enc, ib.Face, ib.Sheet) is not { } lb)
+                    rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, WireLengthReason.DifferentFaces, "", 0, false, key));
+                else
+                    rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, Manhattan(ca, la) + SheetLinks.Gap(enc) + Manhattan(lb, cb) + (2 * endReserve), WireLengthReason.None, "", 0, true, key));
+                continue;
+            }
+            var route = index.Route(ia, ca, cb, key, out _);
             if (route.Count == 0)
             {
                 double direct = Math.Abs(ca.X - cb.X) + Math.Abs(ca.Y - cb.Y) + (2 * endReserve);
-                rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, direct, WireLengthReason.None, ""));
+                rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, direct, WireLengthReason.None, "", 0, false, key));
                 continue;
             }
             // goulottes dans l'ordre de parcours (de A vers B), entrée = point le plus proche de la position courante, sortie = point le plus proche de B
@@ -130,7 +140,7 @@ public static class WireLengths
                 cur = exit;
             }
             length += Manhattan(cur, cb);
-            rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, length, WireLengthReason.None, "", route.Count));
+            rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, length, WireLengthReason.None, "", route.Count, false, key));
         }
         return new WireLengthReport(rows.ToValueList(), endReserve);
 

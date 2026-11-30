@@ -105,7 +105,7 @@ public static class LayoutChecker
         }
         foreach (var z in zones)
         {
-            double zw = z.Item.Face == LayoutFace.Front ? z.Enc.Width : z.Enc.PlateWidth, zh = z.Item.Face == LayoutFace.Front ? z.Enc.Height : z.Enc.PlateHeight;
+            double zw = z.Enc.FaceWidth(z.Item.Face, z.Item.Sheet), zh = z.Enc.FaceHeight(z.Item.Face, z.Item.Sheet);
             double zover = Math.Max(Math.Max(-z.Rect.X, z.Rect.Right - zw), Math.Max(-z.Rect.Y, z.Rect.Bottom - zh));
             if (zover > Eps) Add(z.Enc.Id, LayoutIssueKind.OutsideFace, z.Id, null, LayoutText.Fixed(zover, 1));
         }
@@ -152,7 +152,7 @@ public static class LayoutChecker
         {
             var enc = grp.First().Enc;
             var face = grp.Key.Face;
-            double fw = face == LayoutFace.Front ? enc.Width : enc.PlateWidth, fh = face == LayoutFace.Front ? enc.Height : enc.PlateHeight;
+            double fw = enc.FaceWidth(face, grp.Key.Sheet), fh = enc.FaceHeight(face, grp.Key.Sheet);
             // Balayage sur l'axe de plus grande étendue des éléments de la face (colonne d'éléments empilés : Y, pas X).
             bool alongY = grp.Max(e => e.Rect.Y + (e.Rect.Height / 2)) - grp.Min(e => e.Rect.Y + (e.Rect.Height / 2))
                 > grp.Max(e => e.Rect.X + (e.Rect.Width / 2)) - grp.Min(e => e.Rect.X + (e.Rect.Width / 2));

@@ -96,9 +96,64 @@
   <data name="lp25.move.done" xml:space="preserve"><value>{0} élément(s) déplacé(s) vers la {1} {2}. Contrôler l'implantation pour vérifier débordements et chevauchements.</value></data>
   <data name="lp25.move.none" xml:space="preserve"><value>Aucun élément à déplacer : ils sont déjà sur la {1} {2}.</value></data>
   <data name="lp25.attach.title" xml:space="preserve"><value>Rattacher un fil à la goulotte</value></data>
-  <data name="lp25.attach.number" xml:space="preserve"><value>Numéro du fil (déjà rattaché : détaché)</value></data>
+  <data name="lp25.attach.number" xml:space="preserve"><value>Numéro du fil, ou identifiant « @… » d'un fil sans numéro affiché par le calcul des longueurs (déjà rattaché : détaché)</value></data>
   <data name="lp25.attach.nosel" xml:space="preserve"><value>Sélectionner une goulotte.</value></data>
   <data name="lp25.attach.added" xml:space="preserve"><value>Fil « {0} » rattaché à la goulotte : il n'emprunte plus que les goulottes qui lui sont rattachées sur sa plaque/porte.</value></data>
   <data name="lp25.attach.removed" xml:space="preserve"><value>Fil « {0} » détaché de la goulotte.</value></data>
   <data name="lp25.length.estimated" xml:space="preserve"><value>(estimée via {0} goulotte(s))</value></data>
+  <data name="cmd.layout.plate.size" xml:space="preserve"><value>Dimensions d'une plaque de montage…</value></data>
+  <data name="cmd.layout.sheet.link" xml:space="preserve"><value>Point de liaison plaque/porte (charnière, passe-câbles)…</value></data>
+  <data name="cmd.layout.view.side" xml:space="preserve"><value>Poser les vues de côté (gauche, droite, dessus)</value></data>
+  <data name="cmd.layout.view.drilling" xml:space="preserve"><value>Poser le plan de perçage de la porte</value></data>
+  <data name="cmd.layout.drilling.export" xml:space="preserve"><value>Exporter le perçage de porte (Excel, CSV, PDF)…</value></data>
+  <data name="cmd.layout.thermal.settings" xml:space="preserve"><value>Réglages thermiques de l'armoire (k, pose)…</value></data>
+  <data name="cmd.layout.thermal" xml:space="preserve"><value>Estimation thermique de l'armoire (simplifiée)</value></data>
+  <data name="cmd.layout.thermal.export" xml:space="preserve"><value>Exporter l'estimation thermique (Excel, CSV, PDF)…</value></data>
+  <data name="lp26.filter.table" xml:space="preserve"><value>Classeur Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Document PDF (*.pdf)|*.pdf</value></data>
+  <data name="lp26.f.width" xml:space="preserve"><value>Largeur de la plaque (mm)</value></data>
+  <data name="lp26.f.height" xml:space="preserve"><value>Hauteur de la plaque (mm)</value></data>
+  <data name="lp26.plate.title" xml:space="preserve"><value>Dimensions d'une plaque de montage</value></data>
+  <data name="lp26.plate.sheet.invalid" xml:space="preserve"><value>Plaque 2 à 16 attendue (la plaque 1 a les dimensions de l'armoire).</value></data>
+  <data name="lp26.plate.single" xml:space="preserve"><value>L'armoire n'a qu'une plaque : augmenter d'abord le nombre de plaques.</value></data>
+  <data name="lp26.plate.done" xml:space="preserve"><value>Armoire {0} : plaque {1} = {2} × {3} mm (les éléments qui dépassent sont signalés par le contrôle).</value></data>
+  <data name="lp26.f.linkx" xml:space="preserve"><value>Point de liaison : X (mm de face, vide = retirer)</value></data>
+  <data name="lp26.f.linky" xml:space="preserve"><value>Point de liaison : Y (mm de face, vide = retirer)</value></data>
+  <data name="lp26.f.gap" xml:space="preserve"><value>Longueur de passage ajoutée (mm, charnière / passe-câbles)</value></data>
+  <data name="lp26.link.title" xml:space="preserve"><value>Point de liaison plaque/porte</value></data>
+  <data name="lp26.link.done" xml:space="preserve"><value>Armoire {0} : point de liaison de la {1} {2} réglé ; les fils entre plaques/portes passent par ces points (longueur estimée).</value></data>
+  <data name="lp26.link.removed" xml:space="preserve"><value>Armoire {0} : point de liaison de la {1} {2} retiré (les fils qui en dépendent ne sont plus calculables).</value></data>
+  <data name="lp26.link.disclaimer" xml:space="preserve"><value>Valeurs saisies par l'utilisateur, sans source normative : à valider par un électricien/BE avant usage réel.</value></data>
+  <data name="lp26.length.link" xml:space="preserve"><value>(estimée via le point de liaison des plaques/portes)</value></data>
+  <data name="lp26.length.nolink" xml:space="preserve"><value>non calculable : plaques/portes différentes sans point de liaison réglé sur chacune (layout.sheet.link)</value></data>
+  <data name="lp26.side.done" xml:space="preserve"><value>{0} vue(s) de côté posée(s) à l'échelle 1:{1}.</value></data>
+  <data name="lp26.side.unknown" xml:space="preserve"><value>Les profondeurs viennent des articles : un élément de profondeur inconnue n'est pas dessiné, il est repéré par « ? ».</value></data>
+  <data name="lp26.drill.done" xml:space="preserve"><value>{0} plan(s) de perçage posé(s) à l'échelle 1:{1} : {2} appareil(s) de face avant, {3} sans découpe connue.</value></data>
+  <data name="lp26.drill.export.title" xml:space="preserve"><value>Exporter le perçage de porte</value></data>
+  <data name="lp26.drill.exported" xml:space="preserve"><value>Perçage de porte exporté : {0} ({1} ligne(s), {2} sans découpe connue).</value></data>
+  <data name="lp26.thermal.export.title" xml:space="preserve"><value>Exporter l'estimation thermique</value></data>
+  <data name="lp26.thermal.exported" xml:space="preserve"><value>Estimation thermique exportée : {0}. {1}</value></data>
+  <data name="lp26.install.free" xml:space="preserve"><value>Au sol</value></data>
+  <data name="lp26.install.wall" xml:space="preserve"><value>Murale</value></data>
+  <data name="lp26.f.k" xml:space="preserve"><value>k : coefficient d'échange (W/(m²·K), vide = retirer)</value></data>
+  <data name="lp26.f.install" xml:space="preserve"><value>Mode de pose</value></data>
+  <data name="lp26.thermal.k.invalid" xml:space="preserve"><value>k doit être un nombre strictement positif d'au plus {0} W/(m²·K).</value></data>
+  <data name="lp26.thermal.settings.title" xml:space="preserve"><value>Réglages thermiques de l'armoire</value></data>
+  <data name="lp26.thermal.settings.done" xml:space="preserve"><value>Réglages thermiques enregistrés (k : à reprendre de la documentation du fabricant d'armoire).</value></data>
+  <data name="lp26.thermal.settings.removed" xml:space="preserve"><value>Réglages thermiques retirés : l'échauffement n'est plus estimé, seul le bilan de puissance reste.</value></data>
+  <data name="lp26.thermal.disclaimer" xml:space="preserve"><value>ESTIMATION SIMPLIFIEE NON CONFORME : ni IEC/TR 60890 ni IEC 61439-1 § 10.10 — À VALIDER par un électricien/BE avant usage réel.</value></data>
+  <data name="lp26.thermal.power" xml:space="preserve"><value>Armoire {0} : puissance dissipée {1} W ({2} appareil(s), {3} sans valeur).</value></data>
+  <data name="lp26.thermal.power.lower" xml:space="preserve"><value>Armoire {0} : puissance dissipée ≥ {1} W (borne inférieure : {3} appareil(s) sur {2} sans valeur).</value></data>
+  <data name="lp26.thermal.rise" xml:space="preserve"><value>  Échauffement estimé {3}{0} K (surface d'échange {1} m², k = {2} W/(m²·K)) : ΔT = P / (k × A).</value></data>
+  <data name="lp26.thermal.minimum" xml:space="preserve"><value>≥ </value></data>
+  <data name="lp26.thermal.norise" xml:space="preserve"><value>  Échauffement non estimé : renseigner k et le mode de pose (layout.thermal.settings).</value></data>
+  <data name="lp26.thermal.missing" xml:space="preserve"><value>  {0} : {1}</value></data>
+  <data name="lp26.thermal.source" xml:space="preserve"><value>Source : bilan simplifié ΔT = P / (k × A), régime établi, convection naturelle ; P lue sur les articles (caractéristique « Puissance dissipée »), k saisi par l'utilisateur.</value></data>
+  <data name="lp26.btn.plate" xml:space="preserve"><value>Taille plaque</value></data>
+  <data name="lp26.btn.link" xml:space="preserve"><value>Point de liaison</value></data>
+  <data name="lp26.btn.side" xml:space="preserve"><value>Vues de côté</value></data>
+  <data name="lp26.btn.drill" xml:space="preserve"><value>Plan de perçage</value></data>
+  <data name="lp26.btn.drillexport" xml:space="preserve"><value>Exporter perçage</value></data>
+  <data name="lp26.btn.thermal" xml:space="preserve"><value>Thermique</value></data>
+  <data name="lp26.btn.thermalsettings" xml:space="preserve"><value>Réglages thermiques</value></data>
+  <data name="lp26.btn.thermalexport" xml:space="preserve"><value>Exporter thermique</value></data>
 </root>

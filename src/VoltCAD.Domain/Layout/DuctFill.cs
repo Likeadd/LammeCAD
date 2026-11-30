@@ -194,7 +194,7 @@ public static class DuctFill
             if (diameter is not { } dia) { unknown++; continue; }
             var ca = LayoutSizes.Footprint(ia, LayoutSizes.Resolve(ia, layout)).Center;
             var cb = LayoutSizes.Footprint(ib, LayoutSizes.Resolve(ib, layout)).Center;
-            var hit = index.Route(ia, ca, cb, r.WireNumber, out _).Select(h => h.Item.Id).ToList();
+            var hit = index.Route(ia, ca, cb, DuctWires.KeyOf(r.WireNumber, a, b), out _).Select(h => h.Item.Id).ToList();
             if (hit.Count == 0) { unrouted++; continue; }
             routed++;
             double wireArea = Math.PI * dia * dia / 4;

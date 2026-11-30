@@ -124,8 +124,8 @@ public sealed class LayoutPlaceTool : Tool
         CurrentSnap = null;
         foreach (var v in C.Doc.EntitiesOf(C.FolioId).OfType<LayoutView>().OrderBy(v => v.Id.Value))
         {
-            if (v.Error() != null || C.Doc.Get<Enclosure>(v.EnclosureId) is not { } enc || enc.Error() != null) continue;
-            double fw = v.Face == LayoutFace.Front ? enc.Width : enc.PlateWidth, fh = v.Face == LayoutFace.Front ? enc.Height : enc.PlateHeight;
+            if (v.Projection != LayoutProjection.Face || v.Error() != null || C.Doc.Get<Enclosure>(v.EnclosureId) is not { } enc || enc.Error() != null) continue;
+            double fw = enc.FaceWidth(v.Face, v.Sheet), fh = enc.FaceHeight(v.Face, v.Sheet);
             var a = LayoutProjector.ToPaper(v, new Point2(0, 0));
             var b = LayoutProjector.ToPaper(v, new Point2(fw, fh));
             if (!Rect2.FromPoints(a, b).Contains(_raw)) continue;

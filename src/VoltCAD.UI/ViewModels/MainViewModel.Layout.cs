@@ -73,6 +73,7 @@ public sealed partial class MainViewModel
         Reg("layout.check", "Contrôler l'implantation (indicatif)", L, "F-12", null, CheckLayout, _ => LayoutSvc.Enclosures.Count > 0, sep: true);
         Reg("layout.export", "Exporter la liste d'implantation…", L, "F-12", null, ExportLayout, _ => LayoutSvc.Enclosures.Count > 0);
         RegisterLayoutProCommands();
+        RegisterCabinetCommands();
         Reg("window.layout", "Implantation d'armoire…", W, "F-12", null, _ => { LayoutPanel.Refresh(); Ui.ShowLayoutWindow(this); });
     }
 
@@ -117,7 +118,7 @@ public sealed partial class MainViewModel
                 case LayoutView v: return (v.EnclosureId, v.Face, v.Sheet);
                 case LayoutDimension d: return (d.EnclosureId, d.Face, d.Sheet);
             }
-        return Doc.EntitiesOf(ActiveFolio.FolioId).OfType<LayoutView>().OrderBy(v => v.Id.Value).Select(v => ((EntityId, LayoutFace, int)?)(v.EnclosureId, v.Face, v.Sheet)).FirstOrDefault();
+        return Doc.EntitiesOf(ActiveFolio.FolioId).OfType<LayoutView>().Where(v => v.Projection == LayoutProjection.Face).OrderBy(v => v.Id.Value).Select(v => ((EntityId, LayoutFace, int)?)(v.EnclosureId, v.Face, v.Sheet)).FirstOrDefault();
     }
 
     // ---------- armoire ----------
@@ -153,7 +154,7 @@ public sealed partial class MainViewModel
     private IReadOnlyList<(LayoutFace Face, int Sheet)> MissingViews(EntityId folio, EntityId enclosure)
     {
         if (Doc.Get<Enclosure>(enclosure) is not { } enc) return Array.Empty<(LayoutFace, int)>();
-        var shown = Doc.EntitiesOf(folio).OfType<LayoutView>().Where(v => v.EnclosureId == enclosure).Select(v => (v.Face, v.Sheet)).ToHashSet();
+        var shown = Doc.EntitiesOf(folio).OfType<LayoutView>().Where(v => v.EnclosureId == enclosure && v.Projection == LayoutProjection.Face).Select(v => (v.Face, v.Sheet)).ToHashSet();
         var missing = new List<(LayoutFace, int)>();
         foreach (var face in new[] { LayoutFace.Front, LayoutFace.MountingPlate })
             for (int n = 1; n <= enc.SheetCount(face); n++)
@@ -179,7 +180,7 @@ public sealed partial class MainViewModel
                 if (created.Count > 0)
                 {
                     var prev = created[^1];
-                    origin = new Point2(prev.Origin.X + (enc.FaceWidth(prev.Face) / prev.ScaleDenominator) + 20, prev.Origin.Y);
+                    origin = new Point2(prev.Origin.X + (enc.FaceWidth(prev.Face, prev.Sheet) / prev.ScaleDenominator) + 20, prev.Origin.Y);
                 }
                 created.Add(LayoutCmds.AddView(id, face, folio.Id, origin, scale, sheet));
             }
