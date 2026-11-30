@@ -22,4 +22,81 @@
   <data name="tb.rev.no" xml:space="preserve"><value>no</value></data>
   <data name="tb.rev.bad" xml:space="preserve"><value>Invalid revision value.</value></data>
   <data name="tb.rev.done" xml:space="preserve"><value>Revision {0} added ({1} folio(s) carry the new index).</value></data>
+  <data name="cmd.titleblock.design" xml:space="preserve"><value>Title block editor…</value></data>
+  <data name="cmd.titleblock.images" xml:space="preserve"><value>Project images…</value></data>
+  <data name="cmd.titleblock.image.add" xml:space="preserve"><value>Add an image to the project…</value></data>
+  <data name="cmd.titleblock.image.rename" xml:space="preserve"><value>Rename a project image</value></data>
+  <data name="cmd.titleblock.image.replace" xml:space="preserve"><value>Replace a project image…</value></data>
+  <data name="cmd.titleblock.image.remove" xml:space="preserve"><value>Delete a project image</value></data>
+  <data name="tb.design.blank" xml:space="preserve"><value>(new blank title block)</value></data>
+  <data name="tb.design.source" xml:space="preserve"><value>Title block to edit (a built-in one is copied under a new identifier)</value></data>
+  <data name="tb.design.saved" xml:space="preserve"><value>Title block "{0}" saved in the project.</value></data>
+  <data name="tb.image.pick" xml:space="preserve"><value>Choose an image (PNG or JPEG)</value></data>
+  <data name="tb.image.added" xml:space="preserve"><value>Image "{0}" ({1} × {2} px) added to the project: field image.{0}</value></data>
+  <data name="tb.image.renamed" xml:space="preserve"><value>Image renamed "{0}" (title block cells in the project follow).</value></data>
+  <data name="tb.image.replaced" xml:space="preserve"><value>Image "{0}" replaced ({1} × {2} px).</value></data>
+  <data name="tb.image.removed" xml:space="preserve"><value>Image "{0}" removed from the project.</value></data>
+  <data name="tb.image.noid" xml:space="preserve"><value>No image specified.</value></data>
+  <data name="tbd.title" xml:space="preserve"><value>Title block editor</value></data>
+  <data name="tbd.canvas" xml:space="preserve"><value>Title block preview</value></data>
+  <data name="tbd.tool.select" xml:space="preserve"><value>Select</value></data>
+  <data name="tbd.tool.select.hint" xml:space="preserve"><value>Select, move, resize (handles). Arrow keys: 1 mm, Shift: 5 mm.</value></data>
+  <data name="tbd.tool.label" xml:space="preserve"><value>Label</value></data>
+  <data name="tbd.tool.label.hint" xml:space="preserve"><value>Click to place a fixed text.</value></data>
+  <data name="tbd.tool.field" xml:space="preserve"><value>Field</value></data>
+  <data name="tbd.tool.field.hint" xml:space="preserve"><value>Click to place a project value (chosen in the properties).</value></data>
+  <data name="tbd.tool.image" xml:space="preserve"><value>Image</value></data>
+  <data name="tbd.tool.image.hint" xml:space="preserve"><value>Click to place an image frame (logo, certification…).</value></data>
+  <data name="tbd.tool.line" xml:space="preserve"><value>Line</value></data>
+  <data name="tbd.tool.line.hint" xml:space="preserve"><value>Drag to draw a segment.</value></data>
+  <data name="tbd.tool.frame" xml:space="preserve"><value>Frame</value></data>
+  <data name="tbd.tool.frame.hint" xml:space="preserve"><value>Drag to draw a rectangle (4 segments).</value></data>
+  <data name="tbd.undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="tbd.redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="tbd.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="tbd.fit" xml:space="preserve"><value>Fit</value></data>
+  <data name="tbd.images" xml:space="preserve"><value>Project images…</value></data>
+  <data name="tbd.save" xml:space="preserve"><value>Save</value></data>
+  <data name="tbd.export" xml:space="preserve"><value>Export (.vtb)…</value></data>
+  <data name="tbd.exported" xml:space="preserve"><value>Title block exported.</value></data>
+  <data name="tbd.saved" xml:space="preserve"><value>Title block saved in the project.</value></data>
+  <data name="tbd.close" xml:space="preserve"><value>Close</value></data>
+  <data name="tbd.close.ask" xml:space="preserve"><value>The title block has been modified. Save it in the project before closing?</value></data>
+  <data name="tbd.group.template" xml:space="preserve"><value>Title block</value></data>
+  <data name="tbd.group.cell" xml:space="preserve"><value>Selected cell</value></data>
+  <data name="tbd.id" xml:space="preserve"><value>Identifier (a-z, 0-9, -)</value></data>
+  <data name="tbd.name" xml:space="preserve"><value>Name</value></data>
+  <data name="tbd.width" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="tbd.height" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="tbd.right" xml:space="preserve"><value>Distance to the sheet's right edge (mm)</value></data>
+  <data name="tbd.bottom" xml:space="preserve"><value>Distance to the sheet's bottom edge (mm)</value></data>
+  <data name="tbd.label" xml:space="preserve"><value>Label</value></data>
+  <data name="tbd.field" xml:space="preserve"><value>Field (project value)</value></data>
+  <data name="tbd.field.none" xml:space="preserve"><value>(none: label only)</value></data>
+  <data name="tbd.value" xml:space="preserve"><value>Displayed value:</value></data>
+  <data name="tbd.image.empty" xml:space="preserve"><value>(no image of that name in the project)</value></data>
+  <data name="tbd.textheight" xml:space="preserve"><value>Text height (mm)</value></data>
+  <data name="tbd.bold" xml:space="preserve"><value>Bold</value></data>
+  <data name="tbd.anchor" xml:space="preserve"><value>Alignment (anchor)</value></data>
+  <data name="tbd.maxchars" xml:space="preserve"><value>Maximum length (0 = unlimited)</value></data>
+  <data name="tbd.x" xml:space="preserve"><value>Position X (mm)</value></data>
+  <data name="tbd.y" xml:space="preserve"><value>Position Y (mm)</value></data>
+  <data name="tbd.ix" xml:space="preserve"><value>Frame: X (mm)</value></data>
+  <data name="tbd.iy" xml:space="preserve"><value>Frame: Y (mm)</value></data>
+  <data name="tbd.iw" xml:space="preserve"><value>Frame: width (mm)</value></data>
+  <data name="tbd.ih" xml:space="preserve"><value>Frame: height (mm)</value></data>
+  <data name="tbd.images.title" xml:space="preserve"><value>Project images</value></data>
+  <data name="tbd.images.col.name" xml:space="preserve"><value>Name</value></data>
+  <data name="tbd.images.col.field" xml:space="preserve"><value>Cell field</value></data>
+  <data name="tbd.images.col.size" xml:space="preserve"><value>Size</value></data>
+  <data name="tbd.images.col.usage" xml:space="preserve"><value>Used by</value></data>
+  <data name="tbd.images.add" xml:space="preserve"><value>Add…</value></data>
+  <data name="tbd.images.rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="tbd.images.rename.label" xml:space="preserve"><value>New name (letters, digits, _ ; 32 at most)</value></data>
+  <data name="tbd.images.replace" xml:space="preserve"><value>Replace…</value></data>
+  <data name="tbd.images.remove" xml:space="preserve"><value>Delete</value></data>
+  <data name="tbd.images.count" xml:space="preserve"><value>{0} image(s) out of {1} at most.</value></data>
+  <data name="tbd.images.select" xml:space="preserve"><value>Select an image first.</value></data>
+  <data name="tbd.images.noaddress" xml:space="preserve"><value>(name not addressable: rename)</value></data>
+  <data name="tbd.images.logo" xml:space="preserve"><value>project logo</value></data>
 </root>

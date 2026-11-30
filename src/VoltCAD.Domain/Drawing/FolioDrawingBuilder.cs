@@ -74,7 +74,7 @@ public static class FolioDrawingBuilder
             foreach (var j in pr.JunctionsOf(folio.Id))
                 items.Add(new DrawCircle(DrawPlacement.LayerJunction, DrawPlacement.WireColor, 0, DashStyle.Solid, j, DrawPlacement.JunctionRadius, true));
 
-        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TitleBlocks.Fields(info, folio, inputs.FolioCount), folio.Width, folio.Height, TitleBlocks.Logo(entities.OfType<ImageAsset>(), info)));
+        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TitleBlocks.Fields(info, folio, inputs.FolioCount), folio.Width, folio.Height, TitleBlocks.Logo(entities.OfType<ImageAsset>(), info), entities.OfType<ImageAsset>().ToList()));
         return new FolioDrawing(folio.Id, folio.Width, folio.Height, items.ToValueList());
     }
 

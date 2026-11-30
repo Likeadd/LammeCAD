@@ -22,4 +22,81 @@
   <data name="tb.rev.no" xml:space="preserve"><value>non</value></data>
   <data name="tb.rev.bad" xml:space="preserve"><value>Valeur de révision invalide.</value></data>
   <data name="tb.rev.done" xml:space="preserve"><value>Révision {0} ajoutée ({1} folio(s) portent le nouvel indice).</value></data>
+  <data name="cmd.titleblock.design" xml:space="preserve"><value>Éditeur de cartouche…</value></data>
+  <data name="cmd.titleblock.images" xml:space="preserve"><value>Images du projet…</value></data>
+  <data name="cmd.titleblock.image.add" xml:space="preserve"><value>Ajouter une image au projet…</value></data>
+  <data name="cmd.titleblock.image.rename" xml:space="preserve"><value>Renommer une image du projet</value></data>
+  <data name="cmd.titleblock.image.replace" xml:space="preserve"><value>Remplacer une image du projet…</value></data>
+  <data name="cmd.titleblock.image.remove" xml:space="preserve"><value>Supprimer une image du projet</value></data>
+  <data name="tb.design.blank" xml:space="preserve"><value>(nouveau cartouche vierge)</value></data>
+  <data name="tb.design.source" xml:space="preserve"><value>Cartouche à modifier (un cartouche intégré est copié sous un nouvel identifiant)</value></data>
+  <data name="tb.design.saved" xml:space="preserve"><value>Cartouche « {0} » enregistré dans le projet.</value></data>
+  <data name="tb.image.pick" xml:space="preserve"><value>Choisir une image (PNG ou JPEG)</value></data>
+  <data name="tb.image.added" xml:space="preserve"><value>Image « {0} » ({1} × {2} px) ajoutée au projet : champ image.{0}</value></data>
+  <data name="tb.image.renamed" xml:space="preserve"><value>Image renommée « {0} » (les cellules des cartouches du projet suivent).</value></data>
+  <data name="tb.image.replaced" xml:space="preserve"><value>Image « {0} » remplacée ({1} × {2} px).</value></data>
+  <data name="tb.image.removed" xml:space="preserve"><value>Image « {0} » supprimée du projet.</value></data>
+  <data name="tb.image.noid" xml:space="preserve"><value>Image non précisée.</value></data>
+  <data name="tbd.title" xml:space="preserve"><value>Éditeur de cartouche</value></data>
+  <data name="tbd.canvas" xml:space="preserve"><value>Aperçu du cartouche</value></data>
+  <data name="tbd.tool.select" xml:space="preserve"><value>Sélection</value></data>
+  <data name="tbd.tool.select.hint" xml:space="preserve"><value>Sélectionner, déplacer, redimensionner (poignées). Flèches : 1 mm, Maj : 5 mm.</value></data>
+  <data name="tbd.tool.label" xml:space="preserve"><value>Libellé</value></data>
+  <data name="tbd.tool.label.hint" xml:space="preserve"><value>Cliquer pour poser un texte fixe.</value></data>
+  <data name="tbd.tool.field" xml:space="preserve"><value>Champ</value></data>
+  <data name="tbd.tool.field.hint" xml:space="preserve"><value>Cliquer pour poser une valeur du projet (choisie dans les propriétés).</value></data>
+  <data name="tbd.tool.image" xml:space="preserve"><value>Image</value></data>
+  <data name="tbd.tool.image.hint" xml:space="preserve"><value>Cliquer pour poser un cadre d'image (logo, certification…).</value></data>
+  <data name="tbd.tool.line" xml:space="preserve"><value>Ligne</value></data>
+  <data name="tbd.tool.line.hint" xml:space="preserve"><value>Glisser pour tracer un segment.</value></data>
+  <data name="tbd.tool.frame" xml:space="preserve"><value>Cadre</value></data>
+  <data name="tbd.tool.frame.hint" xml:space="preserve"><value>Glisser pour tracer un rectangle (4 segments).</value></data>
+  <data name="tbd.undo" xml:space="preserve"><value>Annuler</value></data>
+  <data name="tbd.redo" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="tbd.delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="tbd.fit" xml:space="preserve"><value>Ajuster</value></data>
+  <data name="tbd.images" xml:space="preserve"><value>Images du projet…</value></data>
+  <data name="tbd.save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="tbd.export" xml:space="preserve"><value>Exporter (.vtb)…</value></data>
+  <data name="tbd.exported" xml:space="preserve"><value>Cartouche exporté.</value></data>
+  <data name="tbd.saved" xml:space="preserve"><value>Cartouche enregistré dans le projet.</value></data>
+  <data name="tbd.close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="tbd.close.ask" xml:space="preserve"><value>Le cartouche a été modifié. L'enregistrer dans le projet avant de fermer ?</value></data>
+  <data name="tbd.group.template" xml:space="preserve"><value>Cartouche</value></data>
+  <data name="tbd.group.cell" xml:space="preserve"><value>Cellule sélectionnée</value></data>
+  <data name="tbd.id" xml:space="preserve"><value>Identifiant (a-z, 0-9, -)</value></data>
+  <data name="tbd.name" xml:space="preserve"><value>Nom</value></data>
+  <data name="tbd.width" xml:space="preserve"><value>Largeur (mm)</value></data>
+  <data name="tbd.height" xml:space="preserve"><value>Hauteur (mm)</value></data>
+  <data name="tbd.right" xml:space="preserve"><value>Distance au bord droit du folio (mm)</value></data>
+  <data name="tbd.bottom" xml:space="preserve"><value>Distance au bord bas du folio (mm)</value></data>
+  <data name="tbd.label" xml:space="preserve"><value>Libellé</value></data>
+  <data name="tbd.field" xml:space="preserve"><value>Champ (valeur du projet)</value></data>
+  <data name="tbd.field.none" xml:space="preserve"><value>(aucun : libellé seul)</value></data>
+  <data name="tbd.value" xml:space="preserve"><value>Valeur affichée :</value></data>
+  <data name="tbd.image.empty" xml:space="preserve"><value>(aucune image de ce nom dans le projet)</value></data>
+  <data name="tbd.textheight" xml:space="preserve"><value>Hauteur du texte (mm)</value></data>
+  <data name="tbd.bold" xml:space="preserve"><value>Gras</value></data>
+  <data name="tbd.anchor" xml:space="preserve"><value>Alignement (ancrage)</value></data>
+  <data name="tbd.maxchars" xml:space="preserve"><value>Longueur maximale (0 = illimitée)</value></data>
+  <data name="tbd.x" xml:space="preserve"><value>Position X (mm)</value></data>
+  <data name="tbd.y" xml:space="preserve"><value>Position Y (mm)</value></data>
+  <data name="tbd.ix" xml:space="preserve"><value>Cadre : X (mm)</value></data>
+  <data name="tbd.iy" xml:space="preserve"><value>Cadre : Y (mm)</value></data>
+  <data name="tbd.iw" xml:space="preserve"><value>Cadre : largeur (mm)</value></data>
+  <data name="tbd.ih" xml:space="preserve"><value>Cadre : hauteur (mm)</value></data>
+  <data name="tbd.images.title" xml:space="preserve"><value>Images du projet</value></data>
+  <data name="tbd.images.col.name" xml:space="preserve"><value>Nom</value></data>
+  <data name="tbd.images.col.field" xml:space="preserve"><value>Champ de cellule</value></data>
+  <data name="tbd.images.col.size" xml:space="preserve"><value>Taille</value></data>
+  <data name="tbd.images.col.usage" xml:space="preserve"><value>Utilisée par</value></data>
+  <data name="tbd.images.add" xml:space="preserve"><value>Ajouter…</value></data>
+  <data name="tbd.images.rename" xml:space="preserve"><value>Renommer…</value></data>
+  <data name="tbd.images.rename.label" xml:space="preserve"><value>Nouveau nom (lettres, chiffres, _ ; 32 au plus)</value></data>
+  <data name="tbd.images.replace" xml:space="preserve"><value>Remplacer…</value></data>
+  <data name="tbd.images.remove" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="tbd.images.count" xml:space="preserve"><value>{0} image(s) sur {1} au maximum.</value></data>
+  <data name="tbd.images.select" xml:space="preserve"><value>Sélectionnez d'abord une image.</value></data>
+  <data name="tbd.images.noaddress" xml:space="preserve"><value>(nom non adressable : renommer)</value></data>
+  <data name="tbd.images.logo" xml:space="preserve"><value>logo du projet</value></data>
 </root>
