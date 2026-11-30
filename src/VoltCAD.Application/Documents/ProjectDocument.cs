@@ -135,6 +135,9 @@ public sealed class ProjectDocument
     /// <summary>Macros embarquées : nombre et taille de chaque enveloppe (octets).</summary>
     public const int MaxProjectMacros = 32, MaxProjectMacroBytes = 1024 * 1024;
 
+    /// <summary>Occurrences de macro liées (P24) : au plus 4 000 par projet.</summary>
+    public const int MaxMacroOccurrences = 4000;
+
     public void Load(IEnumerable<Entity> entities)
     {
         if (_active != null) throw new InvalidOperationException("transaction en cours");
@@ -177,6 +180,8 @@ public sealed class ProjectDocument
         if (symCount > MaxDefinitions) throw new InvalidDataException($"trop de symboles embarqués : {symCount} (maximum {MaxDefinitions})");
         var macroCount = list.Count(e => e is ProjectMacro);
         if (macroCount > MaxProjectMacros) throw new InvalidDataException($"trop de macros embarquées : {macroCount} (maximum {MaxProjectMacros})");
+        var occCount = list.Count(e => e is MacroOccurrence);
+        if (occCount > MaxMacroOccurrences) throw new InvalidDataException($"trop d'occurrences de macro : {occCount} (maximum {MaxMacroOccurrences})");
         foreach (var e in list)
         {
             try { staged.ValidateCore(e, whole: true); }
@@ -476,6 +481,12 @@ public sealed class ProjectDocument
                 if (!string.Equals(decoded.Value!.Header.Name, pm.Name, StringComparison.Ordinal)) throw new ArgumentException("nom de macro embarquée différent de son en-tête");
                 if (!whole && _store.Values.Any(v => v is ProjectMacro o && o.Id != pm.Id && string.Equals(o.Name, pm.Name, StringComparison.OrdinalIgnoreCase)))
                     throw new InvalidOperationException($"macro déjà embarquée : {pm.Name}");
+                break;
+            case MacroOccurrence mo:
+                // lien occurrence → macro (P24) : contenu de fichier non fiable, bornes et identifiants relus ; références mortes tolérées (entités supprimées à la main)
+                if (MacroOccurrence.Check(mo) is { } badOcc) throw new ArgumentException(badOcc);
+                if (!whole && _store.Values.Count(v => v is MacroOccurrence o && o.Id != mo.Id) >= MaxMacroOccurrences)
+                    throw new InvalidOperationException($"plus de {MaxMacroOccurrences} occurrences de macro");
                 break;
             case ImageAsset img:
                 // contenu de fichier non fiable : format, dimensions et taille revérifiés sur les octets

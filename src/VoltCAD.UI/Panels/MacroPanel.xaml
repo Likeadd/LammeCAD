@@ -36,6 +36,9 @@
                     <MenuItem x:Name="RenameItem" Header="{local:T p20.menu.rename}" Click="Rename_Click" />
                     <MenuItem x:Name="DeleteItem" Header="{local:T p20.menu.delete}" Click="Delete_Click" />
                     <MenuItem x:Name="ExportItem" Header="{local:T p20.menu.export}" Click="Export_Click" />
+                    <Separator />
+                    <MenuItem x:Name="ReplaceItem" Header="{local:T cmd.macro.replace}" Click="Replace_Click" />
+                    <MenuItem x:Name="UpdateItem" Header="{local:T cmd.macro.occurrences.update}" Click="UpdateOccurrences_Click" />
                 </ContextMenu>
             </ListBox.ContextMenu>
             <ListBox.ItemTemplate>

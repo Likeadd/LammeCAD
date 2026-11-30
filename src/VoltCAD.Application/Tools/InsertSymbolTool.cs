@@ -1,6 +1,8 @@
+using VoltCAD.Application.Tagging;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Symbols;
 
 namespace VoltCAD.Application.Tools;
 
@@ -92,15 +94,23 @@ public sealed class InsertSymbolTool : Tool
         using var tx = C.Doc.Begin("Insérer symbole");
         tx.Add(sym);
         int cut = C.InsertOnWire && !p.Alt ? C.WireInsert.Split(tx, sym) : 0;   // même transaction : une seule étape d'annulation
-        if (_contactOf != null && C.Tagging != null) C.Tagging.AssignToComponent(new[] { sym.Id }, _contactOf);
+        if (_contactOf != null && C.Tagging != null)
+        {
+            C.Tagging.AssignToComponent(new[] { sym.Id }, _contactOf);
+            // contacts successifs d'une bobine : libellés 13-14, 23-24… portés par l'instance (la définition du symbole n'est pas modifiée)
+            if (C.Index.Catalog.Find(_key) is { } def
+                && new ContactFromCoilService(C.Doc, C.Index.Catalog).NextPinLabels(sym.Id, def) is { Count: > 0 } labels
+                && C.Doc.Get<SymbolInstance>(sym.Id) is { } placed)
+                tx.Update(PinLabelOverrides.With(placed, labels));
+        }
         else C.Tagging?.AutoTagInserted(sym.Id);
-        tx.Commit();
         if (cut > 0 && C.AutoNumberWires && C.Tagging != null)
         {
-            // le fil coupé forme deux potentiels : renumérotés aussitôt (étape d'annulation distincte, comme le tracé d'un fil)
-            try { C.Tagging.AutoNumberWires(false); }
+            // le fil coupé forme deux potentiels : renumérotés dans la même étape d'annulation que la pose (revue P23 m6)
+            try { C.Tagging.Apply(C.Tagging.PlanWires(false)); }
             catch (FormatException) { /* réglages de numérotation invalides : les fils restent sans numéro */ }
         }
+        tx.Commit();
         C.Invalidate();
         if (_contactOf != null) { _hasPos = false; Completed = true; }   // contact choisi d'après la capacité de la bobine : une seule pose, jamais au-delà
     }

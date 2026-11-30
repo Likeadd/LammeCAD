@@ -195,15 +195,15 @@ public class DraftingCommandsUiTests
         vm.Macros.Items.Count(i => i.Name == StarterMacros.Supply24V).Should().Be(1);
         vm.Macros.Items.Single(i => i.Name == StarterMacros.Supply24V).IsProject.Should().BeTrue();
 
-        // modification refusée, suppression permise
+        // renommage en place (P24), puis suppression permise
         vm.Registry.Execute("macro.rename", new MacroFileArgs("Voyant projet", "Autre"));
-        vm.Doc.All<ProjectMacro>().Select(m => m.Name).Should().Contain("Voyant projet");
+        vm.Doc.All<ProjectMacro>().Select(m => m.Name).Should().Contain("Autre").And.NotContain("Voyant projet");
+        vm.Registry.Execute("macro.rename", new MacroFileArgs("Autre", "Voyant projet"));
         vm.Registry.Execute("macro.delete", new MacroFileArgs("Voyant projet", Confirmed: true));
         vm.Doc.All<ProjectMacro>().Select(m => m.Name).Should().Equal(StarterMacros.Supply24V);
         vm.Doc.Undo();
         vm.Macros.Items.Should().Contain(i => i.Name == "Voyant projet" && i.IsProject, "l'annulation rafraîchit le panneau");
-        vm.Doc.Undo();
-        vm.Doc.Undo();
+        while (vm.Doc.UndoHistory.Count > 0) vm.Doc.Undo();
         vm.Macros.Items.Should().OnlyContain(i => !i.IsProject);
     }
 }

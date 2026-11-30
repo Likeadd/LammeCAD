@@ -82,7 +82,8 @@ public partial class MacroPanel : UserControl
     {
         var m = Current;
         InsertItem.IsEnabled = FavoriteItem.IsEnabled = ExportItem.IsEnabled = m != null;
-        EditItem.IsEnabled = RenameItem.IsEnabled = DeleteItem.IsEnabled = m is { IsStarter: false };
+        EditItem.IsEnabled = RenameItem.IsEnabled = DeleteItem.IsEnabled = ReplaceItem.IsEnabled = m is { IsStarter: false };
+        UpdateItem.IsEnabled = m != null;
         FavoriteItem.Header = Text.Get(m is { IsFavorite: true } ? "p20.menu.favorite.remove" : "p20.menu.favorite.add");
     }
 
@@ -97,6 +98,8 @@ public partial class MacroPanel : UserControl
     private void Rename_Click(object sender, RoutedEventArgs e) => Run("macro.rename");
     private void Delete_Click(object sender, RoutedEventArgs e) => Run("macro.delete");
     private void Export_Click(object sender, RoutedEventArgs e) => Run("macro.export");
+    private void Replace_Click(object sender, RoutedEventArgs e) => Run("macro.replace");
+    private void UpdateOccurrences_Click(object sender, RoutedEventArgs e) => Run("macro.occurrences.update");
 
     private void Run(string id)
     {

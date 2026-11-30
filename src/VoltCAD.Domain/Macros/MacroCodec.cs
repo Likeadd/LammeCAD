@@ -27,6 +27,7 @@ public static class MacroCodec
         ArgumentNullException.ThrowIfNull(macro.Fragment);
         ArgumentNullException.ThrowIfNull(macro.Logic);
         if (MacroRules.ValidateHeader(macro.Header) is { } bad) throw new ArgumentException(bad, nameof(macro));
+        if (macro.IsMultiFolio && MacroRules.ValidatePages(macro.Fragment, macro.Pages) is { } badPages) throw new ArgumentException(badPages, nameof(macro));
         var h = macro.Header;
         var fragment = ClipboardCodec.Encode(macro.Fragment);
         using var ms = new MemoryStream();
@@ -68,6 +69,20 @@ public static class MacroCodec
             WriteList(w, "cables", macro.Logic.Cables);
             WriteList(w, "cores", macro.Logic.Cores);
             w.WriteEndObject();
+            if (macro.IsMultiFolio)   // absent d'une macro à un folio : octets et empreintes des macros existantes inchangés
+            {
+                w.WritePropertyName("pages");
+                w.WriteStartArray();
+                foreach (var pg in macro.Pages)
+                {
+                    w.WriteStartObject();
+                    w.WriteString("folio", pg.Folio.ToString());
+                    w.WriteString("name", pg.Name);
+                    w.WriteString("title", pg.Title);
+                    w.WriteEndObject();
+                }
+                w.WriteEndArray();
+            }
             w.WriteEndObject();
         }
         return ms.ToArray();
@@ -131,7 +146,31 @@ public static class MacroCodec
         if (e4 != null) return Fail(e4);
         var logic = new MacroLogic(strips, terms, cables, cores);
         if (ValidateLogic(fragment, logic) is { } bad) return Fail("partie logique : " + bad);
-        return Result<Macro, string>.Ok(new Macro(header, fragment, logic));
+        var pages = ValueList<MacroPage>.Empty;
+        if (root.TryGetProperty("pages", out var pg))
+        {
+            pages = ReadPages(pg, out var pe);
+            if (pe != null) return Fail(pe);
+            if (pages.Count > 0 && pages.Count < 2) pages = ValueList<MacroPage>.Empty;   // une seule page = macro à un folio
+            if (MacroRules.ValidatePages(fragment, pages) is { } badPages) return Fail("pages : " + badPages);
+        }
+        return Result<Macro, string>.Ok(new Macro(header, fragment, logic) { Pages = pages });
+    }
+
+    private static ValueList<MacroPage> ReadPages(JsonElement arr, out string? error)
+    {
+        error = null;
+        if (arr.ValueKind != JsonValueKind.Array) { error = "pages invalides"; return ValueList<MacroPage>.Empty; }
+        if (arr.GetArrayLength() > MacroRules.MaxPages) { error = $"plus de {MacroRules.MaxPages} folios dans la macro"; return ValueList<MacroPage>.Empty; }
+        var list = new List<MacroPage>();
+        foreach (var p in arr.EnumerateArray())
+        {
+            string? Field(string n) => p.ValueKind == JsonValueKind.Object && p.TryGetProperty(n, out var f) && f.ValueKind == JsonValueKind.String ? f.GetString() : null;
+            if (Field("folio") is not { } folio || !Guid.TryParse(folio, out var g) || Field("name") is not { } name || Field("title") is not { } title)
+            { error = "page de macro incomplète"; return ValueList<MacroPage>.Empty; }
+            list.Add(new MacroPage(new EntityId(g), name, title));
+        }
+        return list.ToValueList();
     }
 
     private static MacroHeader? ReadHeader(JsonElement h, out string? error)

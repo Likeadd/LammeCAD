@@ -38,6 +38,40 @@ public sealed class ContactFromCoilService
         CrossReferenceEngine.Build(_doc.Entities.ToList(), _catalog).ForSymbol(symbol);
 
     /// <summary>
+    /// Libellés de broches du contact <paramref name="contact"/> déjà rattaché à son équipement (P24, IEC 60445 / EN 50005) : le chiffre de rang
+    /// (ordre du contact parmi les contacts auxiliaires de l'équipement, 1 pour le premier) précède le chiffre de fonction de la définition
+    /// (13-14, 23-24, 31-32, 41-42 ; inverseur 11-12-14 puis 21-22-24…). Contact de puissance : les pôles se suivent (1-2, 3-4, 5-6…).
+    /// Vide si le contact est le premier de son genre (libellés de la définition déjà conformes) ou n'a pas de libellé numérique.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> NextPinLabels(EntityId contact, SymbolDefinition def)
+    {
+        ArgumentNullException.ThrowIfNull(def);
+        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (CoilOf(contact) is not { } coil || def.Role is not (SymbolRole.ContactNo or SymbolRole.ContactNc or SymbolRole.ContactCo or SymbolRole.PowerContact)) return result;
+        var others = coil.Contacts.Where(c => c.Symbol != contact).ToList();
+        bool power = def.Role == SymbolRole.PowerContact;
+        int poles = others.Where(c => c.Kind == ContactKind.Power).Sum(c => c.Poles);
+        int rank = others.Count(c => c.Kind != ContactKind.Power) + 1;
+        foreach (var p in def.ConnectionPoints)
+        {
+            var label = p.Label.Trim().Length > 0 ? p.Label.Trim() : p.Id;
+            string next;
+            if (power)
+            {
+                if (poles == 0 || !int.TryParse(label, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n)) continue;
+                next = (n + 2 * poles).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                if (label.Length == 0 || !char.IsAsciiDigit(label[^1])) continue;
+                next = rank.ToString(System.Globalization.CultureInfo.InvariantCulture) + label[^1];
+            }
+            if (next != label && next.Length <= PinLabelOverrides.MaxLabel) result[p.Id] = next;
+        }
+        return result;
+    }
+
+    /// <summary>
     /// Contacts posables pour l'équipement du symbole : un choix par genre (NO, NC, inverseur, puissance) ayant un symbole de la norme de la bobine
     /// et au moins un contact libre (ou une capacité non déclarée). Liste vide si le symbole n'a pas de bobine ou si tout est utilisé.
     /// </summary>

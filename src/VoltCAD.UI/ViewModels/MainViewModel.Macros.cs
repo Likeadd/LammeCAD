@@ -12,6 +12,10 @@ namespace VoltCAD.UI.ViewModels;
 public sealed record MacroCreateArgs(string Name, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
     bool RenumberTags = true, IReadOnlyList<MacroVariable>? Variables = null, bool Overwrite = false, bool InProject = false);
 
+/// <summary>Paramètre de <c>macro.create.folios</c> : folios entiers (numéros « 3-5,7 »), mêmes champs que <see cref="MacroCreateArgs"/> ; <see cref="InProject"/> : macro embarquée dans le projet.</summary>
+public sealed record MacroFoliosArgs(string Name, string Folios, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
+    bool RenumberTags = true, bool Overwrite = false, bool InProject = false);
+
 /// <summary>Paramètre de <c>macro.insert</c> : nom de la macro et valeurs des variables (nul : formulaire si la macro a des variables).</summary>
 public sealed record MacroInsertArgs(string Name, IReadOnlyDictionary<string, string>? Values = null);
 
@@ -67,6 +71,9 @@ public sealed partial class MainViewModel
         Reg("macro.edit", "Modifier une macro…", I, M, null, p => EditMacro(p as MacroEditArgs));
         Reg("macro.rename", "Renommer une macro…", I, M, null, p => RenameMacro(p as MacroFileArgs));
         Reg("macro.delete", "Supprimer une macro", I, M, null, p => DeleteMacro(p as MacroFileArgs));
+        Reg("macro.create.folios", "Créer une macro depuis des folios entiers…", I, M, null, p => CreateMacroFromFolios(p as MacroFoliosArgs), HasFolio);
+        Reg("macro.replace", "Remplacer le contenu de la macro depuis la sélection", I, M, null, p => ReplaceMacro(p as MacroFileArgs), HasSelection);
+        Reg("macro.occurrences.update", "Mettre à jour les occurrences de la macro", I, M, null, p => UpdateMacroOccurrences(p as MacroFileArgs));
         Reg("macro.import", "Importer des macros…", I, M, null, p => ImportMacro(p as MacroFileArgs));
         Reg("macro.export", "Exporter une macro…", I, M, null, p => ExportMacro(p as MacroFileArgs));
         RegisterGenerationCommands();
@@ -194,25 +201,33 @@ public sealed partial class MainViewModel
         var shown = MacroRules.ApplyVariables(macro, values) is { IsOk: true } a ? a.Value! : macro;
         var fragment = shown.Fragment with { Anchor = macro.Header.InsertionPoint };
         var folio = f.FolioId;
-        return new PasteTool(f.Context, fragment, (offset, quarter, mirror) => MacroSvc.Insert(macro, folio, offset, quarter, mirror, values, AutoNumberWires), ReportPaste);
+        // pose depuis l'interface : l'occurrence est liée à la macro (mise à jour possible, P24)
+        return new PasteTool(f.Context, fragment, (offset, quarter, mirror) => MacroSvc.Insert(macro, folio, offset, quarter, mirror, values, AutoNumberWires, link: true), ReportPaste);
     }
 
-    /// <summary>Macro modifiable (bibliothèque utilisateur) ou nul après refus (aucune choisie, macro de départ, introuvable).</summary>
-    private (string Name, Macro Macro)? Editable(string? given)
+    /// <summary>Macro modifiable (macro du projet ou bibliothèque utilisateur) ou nul après refus (aucune choisie, macro de départ, introuvable).</summary>
+    private (string Name, Macro Macro, bool Project)? Editable(string? given)
     {
         var name = ChosenMacro(given);
         if (name == null) { Refuse(Text.Get("p20.select.none")); return null; }
-        if (ProjectMacros.Contains(name)) { Refuse(Text.Format("p23.macro.project.readonly", name)); return null; }
+        if (ProjectMacros.Contains(name))
+        {
+            var p = ProjectMacros.Load(name);
+            if (!p.IsOk) { Refuse(p.Error!); return null; }
+            return (name, p.Value!, true);
+        }
         if (IsStarterMacro(name)) { Refuse(Text.Format("p20.starter.readonly", name)); return null; }
         var r = MacroStore.Load(name);
         if (!r.IsOk) { Refuse(r.Error!); return null; }
-        return (name, r.Value!);
+        return (name, r.Value!, false);
     }
+
+    private string? SaveEdited(string name, Macro macro, bool project) => project ? ProjectMacros.Replace(name, macro) : MacroStore.Replace(name, macro);
 
     private void EditMacro(MacroEditArgs? args)
     {
         if (Editable(args?.Name) is not { } chosen) return;
-        var (name, macro) = chosen;
+        var (name, macro, project) = chosen;
         var h = macro.Header;
         string category = args?.Category ?? h.Category, description = args?.Description ?? h.Description;
         bool renumber = args?.RenumberTags ?? h.RenumberTags;
@@ -243,7 +258,7 @@ public sealed partial class MainViewModel
         }
         var header = Build();
         if (MacroRules.ValidateHeader(header) is { } bad) { Refuse(Text.Format("p20.header.invalid", bad)); return; }
-        if (MacroStore.Replace(name, macro with { Header = header }) is { } err) { Refuse(err); return; }
+        if (SaveEdited(name, macro with { Header = header }, project) is { } err) { Refuse(err); return; }
         Log(Text.Format("p20.edit.done", name));
         Macros.Refresh();
     }
@@ -254,7 +269,7 @@ public sealed partial class MainViewModel
         var name = chosen.Name;
         var target = args is { Target.Length: > 0 } ? args.Target : Ui.PromptText(Text.Get("p20.rename.title"), Text.Get("p20.rename.label"), name);
         if (string.IsNullOrWhiteSpace(target)) return;
-        if (MacroStore.Rename(name, target.Trim()) is { } err) { Refuse(err); return; }
+        if ((chosen.Project ? ProjectMacros.Rename(name, target.Trim()) : MacroStore.Rename(name, target.Trim())) is { } err) { Refuse(err); return; }
         UiPrefs.MacroFavorites = UiPrefs.MacroFavorites?.Select(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase) ? target.Trim() : n).ToList();
         SaveUiPrefs();
         Log(Text.Format("p20.renamed", name, target.Trim()));
@@ -278,6 +293,124 @@ public sealed partial class MainViewModel
         Log(Text.Format("p20.deleted", name));
         Macros.Refresh();
     }
+
+    // ---------- P24 : macros multi-folios, remplacement, mise à jour des occurrences ----------
+
+    private MacroOccurrenceService? _macroOccurrences;
+    private MacroService? _macroOccurrencesFor;
+
+    /// <summary>Mise à jour des occurrences liées du document courant (suit <see cref="MacroSvc"/>).</summary>
+    public MacroOccurrenceService MacroOccurrences
+    {
+        get
+        {
+            var svc = MacroSvc;
+            if (_macroOccurrences == null || !ReferenceEquals(_macroOccurrencesFor, svc))
+            {
+                _macroOccurrences = new MacroOccurrenceService(Doc, svc, Catalog);
+                _macroOccurrencesFor = svc;
+            }
+            return _macroOccurrences;
+        }
+    }
+
+    /// <summary>Numéros « 3-5, 7 » → liste croissante sans doublon ; nul si la syntaxe est invalide (bornes inversées, texte, plus de 1 000 numéros).</summary>
+    internal static IReadOnlyList<int>? ParseFolioNumbers(string? text)
+    {
+        var result = new SortedSet<int>();
+        foreach (var part in (text ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var bounds = part.Split('-', StringSplitOptions.TrimEntries);
+            if (bounds.Length is < 1 or > 2 || !int.TryParse(bounds[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var a)) return null;
+            int b = a;
+            if (bounds.Length == 2 && (!int.TryParse(bounds[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out b) || b < a)) return null;
+            if (b - a > 1000) return null;
+            for (int n = a; n <= b; n++) result.Add(n);
+            if (result.Count > 1000) return null;
+        }
+        return result.Count == 0 ? null : result.ToList();
+    }
+
+    private void CreateMacroFromFolios(MacroFoliosArgs? given)
+    {
+        var args = given;
+        if (args == null)
+        {
+            string name = "", category = "", description = "", folios = ActiveFolio is { } af && Doc.Get<VoltCAD.Domain.Entities.Folio>(af.FolioId) is { } cur ? cur.Number.ToString(System.Globalization.CultureInfo.InvariantCulture) : "",
+                anchor = Anchors[0], renumber = YesNo[0], inProject = YesNo[0];
+            var fields = new List<FormField>
+            {
+                new(Text.Get("p20.create.name"), () => name, v => name = v.Trim()),
+                new(Text.Get("p24.create.folios.field"), () => folios, v => folios = v.Trim()),
+                new(Text.Get("p20.create.category"), () => category, v => category = v.Trim()),
+                new(Text.Get("p20.create.description"), () => description, v => description = v.Trim()),
+                new(Text.Get("p20.create.anchor"), () => anchor, v => anchor = v, Anchors),
+                new(Text.Get("p20.create.renumber"), () => renumber, v => renumber = v, YesNo),
+                new(Text.Get("p23.panel.project"), () => inProject, v => inProject = v, YesNo),
+            };
+            if (!Ui.EditForm(Text.Get("cmd.macro.create.folios"), fields, () => ParseFolioNumbers(folios) == null ? Text.Get("p24.create.folios.invalid")
+                    : MacroRules.ValidateHeader(new MacroHeader(name, description, category, DateTimeOffset.UtcNow, default, true, ValueList<MacroVariable>.Empty)))) return;
+            args = new MacroFoliosArgs(name, folios, category, description, (MacroAnchor)Math.Max(0, Anchors.ToList().IndexOf(anchor)), renumber == YesNo[0], InProject: inProject == YesNo[0]);
+        }
+        var numbers = ParseFolioNumbers(args.Folios);
+        var ids = numbers?.Select(n => Doc.Folios.FirstOrDefault(f => f.Number == n)?.Id).ToList();
+        if (numbers == null || ids == null || ids.Any(i => i == null)) { Refuse(Text.Get("p24.create.folios.invalid")); return; }
+        var r = MacroSvc.CreateFromFolios(ids.Select(i => i!.Value), new MacroDraft(args.Name, args.Category, args.Description, args.Anchor, args.RenumberTags));
+        if (!r.IsOk) { Refuse(r.Error!); return; }
+        var macro = r.Value!;
+        var pages = Math.Max(1, macro.Pages.Count);
+        if (args.InProject)
+        {
+            bool exists = ProjectMacros.Contains(macro.Header.Name);
+            if (exists && !args.Overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", macro.Header.Name), warning: true)) return;
+            if (ProjectMacros.Save(macro, overwrite: exists) is { } projErr) { Refuse(projErr); return; }
+        }
+        else
+        {
+            bool exists = MacroStore.List().Any(h => string.Equals(h.Name, macro.Header.Name, StringComparison.OrdinalIgnoreCase));
+            if (exists && !args.Overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", macro.Header.Name), warning: true)) return;
+            if (MacroStore.Save(macro, overwrite: exists) is { } err) { Refuse(err); return; }
+        }
+        Log(Text.Format("p24.create.folios.done", macro.Header.Name, pages, macro.Fragment.Items.Count));
+        Macros.Refresh();
+    }
+
+    private void ReplaceMacro(MacroFileArgs? args)
+    {
+        if (Editable(args?.Name) is not { } chosen) return;
+        var (name, old, project) = chosen;
+        var f = ActiveFolio!;
+        var r = MacroSvc.Create(f.FolioId, f.Selection.Ids.ToList(),
+            new MacroDraft(name, old.Header.Category, old.Header.Description, MacroAnchor.BottomLeft, old.Header.RenumberTags, old.Header.Variables.ToList()));
+        if (!r.IsOk) { Refuse(r.Error!); return; }
+        if (args?.Confirmed != true && !Ui.AskYesNo(Text.Format("p24.replace.confirm", name), warning: true)) return;
+        var macro = r.Value!;
+        if (SaveEdited(name, macro, project) is { } err) { Refuse(err); return; }
+        if (project) Log(Text.Format("p24.replace.done", name, macro.Fragment.Items.Count, MacroOccurrences.Outdated(macro)));
+        else Log(Text.Format("p24.replace.library", name, macro.Fragment.Items.Count));
+        Macros.Refresh();
+    }
+
+    private void UpdateMacroOccurrences(MacroFileArgs? args)
+    {
+        var name = ChosenMacro(args?.Name);
+        if (name == null) { Refuse(Text.Get("p20.select.none")); return; }
+        var r = FindMacro(name);
+        if (!r.IsOk) { Refuse(r.Error!); return; }
+        var macro = r.Value!;
+        var outdated = MacroOccurrences.Outdated(macro);
+        if (MacroOccurrences.Occurrences(macro.Header.Name).Count == 0) { Log(Text.Format("p24.update.none", macro.Header.Name)); return; }
+        if (outdated > 0 && args?.Confirmed != true && !Ui.AskYesNo(Text.Format("p24.update.confirm", outdated, macro.Header.Name), warning: true)) return;
+        var report = MacroOccurrences.Update(macro, AutoNumberWires);
+        if (report.Error != null) { Refuse(report.Error); return; }
+        Log(Text.Format("p24.update.done", macro.Header.Name, report.Updated, report.UpToDate, report.Skipped.Count));
+        foreach (var s in report.Skipped) Log(Text.Format("p24.update.skip", s.Where, s.Reason));
+        foreach (var w in report.Warnings) Log(w);
+        LastOccurrenceReport = report;
+    }
+
+    /// <summary>Dernier rapport de mise à jour d'occurrences (tests, panneau de résultats).</summary>
+    public OccurrenceUpdateReport? LastOccurrenceReport { get; private set; }
 
     private void ImportMacro(MacroFileArgs? args)
     {

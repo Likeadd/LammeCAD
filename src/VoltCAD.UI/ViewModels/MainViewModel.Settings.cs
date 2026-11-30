@@ -14,7 +14,7 @@ namespace VoltCAD.UI.ViewModels;
 /// <summary>Clés des réglages de la fenêtre « Paramètres » enregistrés dans <see cref="UiSettings.Prefs"/> (ceux qui avaient déjà un champ gardent leur stockage d'origine).</summary>
 public static class PrefKeys
 {
-    public const string Ortho = "draw.ortho", GridStep = "draw.grid.step", SnapObjects = "draw.snap.objects", WireColor = "draw.wire.color", WireAuto = "draw.wire.autonumber",
+    public const string Ortho = "draw.ortho", GridStep = "draw.grid.step", SnapObjects = "draw.snap.objects", WireColor = "draw.wire.color", WireAuto = "draw.wire.autonumber", InsertOnWire = "draw.insert.onwire",
         TextHeight = "draw.text.height", ShowTags = "draw.show.tags", ShowWireNumbers = "draw.show.wirenumbers", ShowPinLabels = "draw.show.pinlabels",
         ShowCrossRefs = "draw.show.crossrefs", ShowJunctions = "draw.show.junctions", ShowUnconnected = "draw.show.unconnected",
         FolioFormat = "project.folio.format", FolioOrientation = "project.folio.orientation", TitleBlock = "project.titleblock", TagScheme = "project.tag.scheme",
@@ -101,6 +101,7 @@ public sealed partial class MainViewModel
     {
         c.DefaultWireColor = DefaultWireColor;
         c.AutoNumberWires = AutoNumberWires;
+        c.InsertOnWire = UiPrefs.PrefBool(PrefKeys.InsertOnWire, true);   // pose sur fil : coupe du fil (Alt à la pose l'évite ponctuellement)
         c.CurrentWireClass = _wireClass;
         c.WireClassColor = id => VoltCAD.Domain.Wiring.WireClasses.Find(VoltCAD.Domain.Wiring.WireClasses.Of(Doc.Info), id)?.ConductorColor;
         if (Math.Abs(c.Style.TextHeight - DefaultTextHeight) > 1e-9) c.Style = c.Style with { TextHeight = DefaultTextHeight };

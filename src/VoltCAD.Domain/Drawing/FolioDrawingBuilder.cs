@@ -135,6 +135,7 @@ public static class FolioDrawingBuilder
     {
         var def = symbols.Find(i.SymbolKey);
         if (def == null) return;
+        def = PinLabelOverrides.Apply(def, i);   // libellés de broches propres à l'instance (contacts successifs d'une bobine)
         var tr = i.Transform;
         int deg = ((int)i.Rotation % 360 + 360) % 360;
         const uint ink = DrawPlacement.InkColor;

@@ -576,12 +576,17 @@ public sealed class SceneRenderer
         }
         else
         {
+            var shown = PinLabelOverrides.Apply(def, i);      // libellés de broches propres à l'instance : tracé direct, hors cache d'images
+            if (!ReferenceEquals(shown, def)) DrawSymbolBody(c, shown, ink, th, px, tint, labels, i.Mirror);
+            else
+            {
             var pic = GetPicture(def, i, ink, th, px, tint, labels);
             if (pic.Size * cam.Zoom < 0.5f)                  // sous 0,5 px : un simple point
             {
                 c.DrawPoint(0, 0, Pen(ink, 0.35, px));
             }
             else c.DrawPicture(pic.Picture);
+            }
         }
         c.Restore();
         // étiquette de repère : illisible (< 2,5 px de haut) => ignorée

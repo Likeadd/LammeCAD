@@ -4,9 +4,10 @@ Fonctions pour tracer un schéma vite et proprement. Chacune est **une seule ét
 
 ## Poser un symbole sur un fil
 
-Avec l'outil **Insérer un symbole** (`symbol.insert`), le fantôme qui survole un fil prend l'orientation du fil (contact, bobine, borne, fusible…) ; au clic, le fil est **coupé sous le symbole** et ses deux moitiés sont raccordées aux broches de traversée. Un contact à trois pôles coupe un fil par pôle. Un numéro de fil saisi reste sur la première moitié ; si la numérotation automatique des fils est active, les fils sont renumérotés aussitôt (étape d'annulation distincte, comme le tracé d'un fil).
+Avec l'outil **Insérer un symbole** (`symbol.insert`), le fantôme qui survole un fil prend l'orientation du fil (contact, bobine, borne, fusible…) ; au clic, le fil est **coupé sous le symbole** et ses deux moitiés sont raccordées aux broches de traversée. Un contact à trois pôles coupe un fil par pôle. Un numéro de fil saisi reste sur la première moitié ; si la numérotation automatique des fils est active, les fils sont renumérotés aussitôt, **dans la même étape d'annulation** que la pose.
 
 - **Alt** maintenu pendant le clic pose le symbole sans couper le fil.
+- **Paramètres › Dessin › « Couper le fil quand un symbole est posé dessus »** (clé de réglage draw.insert.onwire) désactive la coupe pour toutes les poses ; la commande `draw.insert.onwire.toggle` bascule le réglage (aucun raccourci par défaut). Le réglage est mémorisé dans les préférences d'interface (jamais dans le projet).
 - Un symbole dont une broche tombe sur une broche existante s'y accroche d'abord (les broches sont prioritaires sur tout autre point d'accrochage).
 - Seul un fil orthogonal est coupé, et seulement si les deux broches de traversée tombent sur le même segment.
 
@@ -26,11 +27,13 @@ Le geste est celui de l'outil Fil (coudes en L, `Ctrl` = vertical d'abord, clic 
 
 ## Répéter à pas constant
 
-**Répéter à pas constant…** (`edit.repeat.array`, `Ctrl+Maj+D`) copie la sélection N fois (1 à 200) avec un pas horizontal et vertical en mm (proposition : largeur de la sélection plus un pas de grille). Les repères en conflit reçoivent les prochains numéros libres selon les règles du projet (`-K1` → `-K2`, `-K3`…), comme au collage. Les copies sont sélectionnées. Pour une copie simple décalée, `edit.duplicate` (`Ctrl+D`) ; pour réinsérer le dernier symbole, `symbol.last` (`Maj+S`).
+**Répéter à pas constant…** (`edit.repeat.array`, `Ctrl+Maj+D`) copie la sélection N fois (1 à 200) avec un pas horizontal et vertical en mm (proposition : largeur de la sélection plus un pas de grille). Les repères en conflit reçoivent les prochains numéros libres selon les règles du projet (`-K1` → `-K2`, `-K3`…), comme au collage. Les **bornes** dont un niveau vise un symbole répété sont reproduites pour chaque copie, dans le même bornier, avec le **numéro incrémenté** (`5` → `6`, `7`… : le nombre final, au premier numéro libre du bornier ; `X-9` → `X-10`). Un numéro sans chiffre final (`PE`, `N`) donne une copie sans numéro, signalée. Les copies sont sélectionnées. Pour une copie simple décalée, `edit.duplicate` (`Ctrl+D`) ; pour réinsérer le dernier symbole, `symbol.last` (`Maj+S`).
 
 ## Contact depuis une bobine
 
 Sélectionnez la bobine (ou l'un des contacts) d'un équipement repéré, puis **Poser un contact de l'équipement…** (`contact.from.coil`, `Maj+C`). La liste propose un contact par genre (NO, NF, inverseur, puissance) pris dans la bibliothèque de la norme de la bobine, avec le nombre déjà posé et la capacité déclarée (attribut `contacts`, ex. `2NO+1NF`) ; un genre dont la capacité est atteinte n'est plus proposé, un genre sans capacité déclarée reste proposé. Le contact se pose comme un symbole ordinaire (rotation `R`, miroir `M`, coupe d'un fil survolé) mais il **rejoint l'équipement** : repère repris, renvoi croisé bobine/contacts mis à jour.
+
+**Libellés de broches des contacts successifs** (IEC 60445 / EN 50005) : le chiffre de rang (ordre du contact parmi les contacts auxiliaires de l'équipement) précède le chiffre de fonction de la définition : premier NO `13-14`, deuxième NO `23-24`, puis NF `31-32`, inverseur `41-42-44`… ; contacts de puissance : les pôles se suivent (`1-2`, `3-4`, `5-6`…). Les libellés sont portés par le **symbole posé** (attributs `pin.label.<broche>`), la définition de la bibliothèque n'est jamais modifiée ; ils sont repris à l'écran, sur le papier, dans le tableau de contacts sous la bobine et dans les listes de connexions. Le premier contact garde les libellés de sa définition. Convention de numérotation : **À VALIDER** par le bureau d'études.
 
 ## Aligner et répartir
 
@@ -55,4 +58,4 @@ Déjà disponibles : `wire.number.auto` et l'option « numéroter les fils au tr
 
 ## Macros du projet
 
-Voir [Macros](macros.md) : `macro.create.project` et `macro.project.save` embarquent une macro dans le fichier du projet.
+Voir [Macros](macros.md) : `macro.create.project` et `macro.project.save` embarquent une macro dans le fichier du projet ; macros multi-folios, mise à jour des occurrences, remplacement et renommage y sont décrits.

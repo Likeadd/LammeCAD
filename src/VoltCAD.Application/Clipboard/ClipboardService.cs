@@ -159,10 +159,64 @@ public sealed class ClipboardService
         var r = CreateFragment(folioId, ids);
         if (!r.IsOk) return PasteResult.Refused(r.Error!);
         var offsets = Enumerable.Range(1, count).Select(k => new Vector2(step.X * k, step.Y * k)).ToList();
-        return PasteCore(r.Value!, folioId, offsets, 0, false, Text.Format("p23.tx.repeat", count), false, false);
+        return PasteCore(r.Value!, folioId, offsets, 0, false, Text.Format("p23.tx.repeat", count), false, false, RepeatTerminals);
     }
 
-    private PasteResult PasteCore(ClipboardFragment f, EntityId folioId, IReadOnlyList<Vector2> offsets, int quarterTurns, bool mirror, string? name, bool inPlace, bool allowNested)
+    /// <summary>Complément de collage exécuté dans la transaction : avertissements et nombre de liens de bornes reproduits (retirés des liens perdus).</summary>
+    private delegate (IReadOnlyList<string> Warnings, int Reproduced) PasteExtra(Transaction tx, ClipboardFragment fragment, IReadOnlyList<PastedContent> parts);
+
+    /// <summary>
+    /// Répétition (P24) : les bornes dont un niveau vise un symbole répété sont reproduites pour chaque copie, dans le même bornier, avec le numéro
+    /// incrémenté (5 → 6, 7…, premier numéro libre du bornier ; « X-9 » → « X-10 »). Numéro sans chiffre final (PE, N) : copie sans numéro (à numéroter
+    /// ensuite). Les niveaux visant un symbole hors de la répétition ne sont pas reproduits.
+    /// </summary>
+    private (IReadOnlyList<string>, int) RepeatTerminals(Transaction tx, ClipboardFragment f, IReadOnlyList<PastedContent> parts)
+    {
+        var originals = f.Items.OfType<SymbolInstance>().Select(s => s.Id).ToHashSet();
+        var terms = _doc.All<Terminal>().Where(t => t.Levels.Any(l => l?.Symbol is { } s && originals.Contains(s.Symbol)))
+            .OrderBy(t => t.StripId.Value).ThenBy(t => t.Order).ThenBy(t => t.Id.Value).ToList();
+        var warnings = new List<string>();
+        if (terms.Count == 0) return (warnings, 0);
+        var used = new Dictionary<EntityId, HashSet<string>>();
+        foreach (var t in _doc.All<Terminal>())
+        {
+            if (!used.TryGetValue(t.StripId, out var set)) used[t.StripId] = set = new HashSet<string>(StringComparer.Ordinal);
+            if (t.Number.Length > 0) set.Add(t.Number);
+        }
+        int reproduced = 0, unnumbered = 0;
+        foreach (var part in parts)
+            foreach (var t in terms)
+            {
+                var levels = t.Levels.Select(l => l?.Symbol is { } s && part.IdMap.TryGetValue(s.Symbol, out var ns) ? l with { Symbol = s with { Symbol = ns } } : l! with { Symbol = null }).ToValueList();
+                if (levels.All(l => l.Symbol == null)) continue;
+                var number = NextTerminalNumber(t.Number, used[t.StripId]);
+                if (number.Length == 0 && t.Number.Length > 0) unnumbered++;
+                if (number.Length > 0) used[t.StripId].Add(number);
+                tx.Add(t with { Id = EntityId.New(), Number = number, NumberLocked = number.Length > 0 && t.NumberLocked, Levels = levels });
+                reproduced += levels.Count(l => l.Symbol != null);
+            }
+        if (unnumbered > 0) warnings.Add(Text.Format("p24.repeat.terminals.unnumbered", unnumbered));
+        return (warnings, reproduced);
+    }
+
+    /// <summary>Numéro suivant libre : le nombre final de <paramref name="number"/> incrémenté jusqu'à un numéro absent de <paramref name="used"/> ; « » sans chiffre final.</summary>
+    public static string NextTerminalNumber(string number, ISet<string> used)
+    {
+        number ??= "";
+        int i = number.Length;
+        while (i > 0 && char.IsAsciiDigit(number[i - 1])) i--;
+        if (i == number.Length || number.Length - i > 6) return "";
+        var prefix = number[..i];
+        long n = long.Parse(number[i..], System.Globalization.CultureInfo.InvariantCulture);
+        for (n++; ; n++)
+        {
+            var candidate = prefix + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (!used.Contains(candidate)) return candidate;
+        }
+    }
+
+    private PasteResult PasteCore(ClipboardFragment f, EntityId folioId, IReadOnlyList<Vector2> offsets, int quarterTurns, bool mirror, string? name, bool inPlace, bool allowNested,
+        PasteExtra? extra = null)
     {
         ArgumentNullException.ThrowIfNull(f);
         name ??= Text.Get("p12.tx.paste");
@@ -207,6 +261,7 @@ public sealed class ClipboardService
 
         var warnings = new List<string>();
         var renamed = new List<(string, string)>();
+        int reproduced = 0;
         try
         {
             using var tx = _doc.Begin(name);
@@ -225,6 +280,12 @@ public sealed class ClipboardService
                 }
                 else renamed.Add((old, ents.Select(e => TagOf(e!)).FirstOrDefault(t => t.Length > 0) ?? ""));
             }
+            if (extra != null)
+            {
+                var (extraWarnings, done) = extra(tx, f, parts);
+                warnings.AddRange(extraWarnings);
+                reproduced = done;
+            }
             tx.Commit();
         }
         catch (Exception ex) when (ex is FormatException or InvalidOperationException or ArgumentException)
@@ -233,6 +294,11 @@ public sealed class ClipboardService
         }
 
         int lost = f.CountLostLinks(current);
+        if (reproduced > 0)   // répétition : les niveaux de bornes sont reproduits pour chaque copie, ils ne sont pas perdus
+        {
+            var ids = f.Items.Select(i => i.Id).ToHashSet();
+            lost -= current.OfType<Terminal>().Sum(t => t.Levels.Count(l => l?.Symbol is { } s && ids.Contains(s.Symbol)));
+        }
         if (lost > 0) warnings.Add(Text.Format("p12.paste.lostlinks", lost));
         if (f.SourceProject.Length > 0 && _doc.Info is { } info && f.SourceProject != info.Id.ToString()) warnings.Add(Text.Get("p12.paste.otherproject"));
         if (inPlace) warnings.AddRange(InPlaceWarnings(inst, folio, current));
