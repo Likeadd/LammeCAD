@@ -129,6 +129,7 @@ public sealed class LayoutCommands
     {
         ArgumentNullException.ThrowIfNull(updated);
         if (_doc.Get<Enclosure>(updated.Id) == null) throw new InvalidOperationException("armoire introuvable");
+        updated = updated with { Attributes = SheetLinks.Prune(updated) };   // moins de plaques/portes : dimensions et liaisons orphelines retirées
         if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
         RequireSheetsFree(updated);
         using var tx = _doc.Begin("Modifier l'armoire");

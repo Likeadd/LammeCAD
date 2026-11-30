@@ -27,7 +27,11 @@ public static class DuctWires
         if (n.Length > 0) return n;
         static string Part(Potentials.NodeRef r) => r.Entity + ":" + new string(r.Pin.Select(c => c == ';' || char.IsControl(c) ? '_' : c).ToArray());
         var (x, y) = a.CompareTo(b) <= 0 ? (a, b) : (b, a);
-        return "@" + Part(x) + "~" + Part(y);
+        var key = "@" + Part(x) + "~" + Part(y);
+        if (key.Length <= MaxIdLength) return key;
+        // broches très longues : clé tronquée + empreinte de la clé complète (stable), sinon le rattachement serait refusé (> MaxIdLength)
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(key)))[..16];
+        return key[..(MaxIdLength - 17)] + "#" + hash;
     }
 
     /// <summary>Vrai si la clé est un identifiant de liaison (fil sans numéro).</summary>

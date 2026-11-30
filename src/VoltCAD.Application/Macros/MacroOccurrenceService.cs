@@ -194,12 +194,25 @@ public sealed class MacroOccurrenceService
                 foreach (var s in newSymbols) if (newSlots.TryGetValue(s.Id, out var slot)) bySlot.TryAdd(slot, s);
                 var newWires = new Dictionary<string, EntityId>(StringComparer.Ordinal);
                 foreach (var w in newContent.OfType<Wire>()) newWires.TryAdd(MacroService.WireKey(outcome.Occurrence.Folios.ToList().IndexOf(w.FolioId), w), w.Id);
+                // le rang n'est pas une identité : une correspondance n'est retenue que si elle est non ambiguë (groupe équipement/type seul de son
+                // espèce, ou même effectif avant/après et symbole resté à la même position) ; sinon la liaison est « sans correspondance »
+                var oldCount = oldSlots.Values.GroupBy(s => (s.Device, s.SymbolKey)).ToDictionary(g => g.Key, g => g.Count());
+                var newCount = newSlots.Values.GroupBy(s => (s.Device, s.SymbolKey)).ToDictionary(g => g.Key, g => g.Count());
+                var oldById = symbols.ToDictionary(s => s.Id);
+                bool Unambiguous(SymbolSlot slot, SymbolInstance oldSym, SymbolInstance ns)
+                {
+                    var g = (slot.Device, slot.SymbolKey);
+                    if (oldCount.GetValueOrDefault(g) != newCount.GetValueOrDefault(g)) return false;
+                    if (oldCount[g] == 1 && slot.Device.Length > 0) return true;
+                    return oldSym.FolioId == ns.FolioId && Math.Abs(oldSym.Position.X - ns.Position.X) < 1e-3 && Math.Abs(oldSym.Position.Y - ns.Position.Y) < 1e-3;
+                }
                 int links = 0, missing = 0;
                 SymbolLink? Map(SymbolLink? l)
                 {
                     if (!Hit(l)) return l;
                     links++;
-                    if (oldSlots.TryGetValue(l!.Symbol, out var slot) && bySlot.TryGetValue(slot, out var ns) && PinExists(ns, l.Pin)) return l with { Symbol = ns.Id };
+                    if (oldSlots.TryGetValue(l!.Symbol, out var slot) && bySlot.TryGetValue(slot, out var ns) && PinExists(ns, l.Pin)
+                        && oldById.TryGetValue(l.Symbol, out var oldSym) && Unambiguous(slot, oldSym, ns)) return l with { Symbol = ns.Id };
                     missing++;
                     return null;
                 }

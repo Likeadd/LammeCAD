@@ -25,7 +25,10 @@ public static class SheetLinks
         var p = raw.Split(';');
         if (p.Length != 2 || !double.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
             || !double.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)) return null;
-        return double.IsFinite(x) && double.IsFinite(y) && Math.Abs(x) <= 1_000_000 && Math.Abs(y) <= 1_000_000 ? new Point2(x, y) : null;
+        if (!(double.IsFinite(x) && double.IsFinite(y) && Math.Abs(x) <= 1_000_000 && Math.Abs(y) <= 1_000_000)) return null;
+        // hors de la face (plaque réduite depuis) : point inexistant, jamais utilisé pour une longueur de fil
+        if (sheet < 1 || x < 0 || y < 0 || x > enc.FaceWidth(face, sheet) + 1e-9 || y > enc.FaceHeight(face, sheet) + 1e-9) return null;
+        return new Point2(x, y);
     }
 
     /// <summary>Longueur ajoutée au passage entre deux plaques/portes (mm) ; absente ou illisible = 0.</summary>

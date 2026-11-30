@@ -81,7 +81,7 @@ public class TitleBlockCommandsUiTests
         var (vm, ui) = Project(rig);
         int rev = vm.Doc.Revision;
         vm.Registry.Execute("titleblock.import", Write(rig, "big.vtb", new byte[TitleBlocks.MaxBytes + 1]));
-        vm.Registry.Execute("titleblock.import", Write(rig, "bad.vtb", Encoding.UTF8.GetBytes("{\"format\":\"voltcad.titleblock\",\"version\":2,\"template\":{}}")));
+        vm.Registry.Execute("titleblock.import", Write(rig, "bad.vtb", Encoding.UTF8.GetBytes("{\"format\":\"voltcad.titleblock\",\"version\":3,\"template\":{}}")));
         vm.Registry.Execute("titleblock.import", Write(rig, "std.vtb", TitleBlocks.Encode(Custom("standard"))));
         vm.Registry.Execute("titleblock.import", Path.Combine(rig.Root, "absent.vtb"));
         vm.Doc.Revision.Should().Be(rev);

@@ -161,12 +161,18 @@ public sealed partial class MainViewModel
     /// <summary>Gardes détachées existantes : propose de les remplacer (Oui), de les garder (Non) ou d'annuler. Faux = annulé. Choix déjà fait : rien n'est demandé.</summary>
     private bool ResolveCover(ref DossierRequest request)
     {
-        if (request.Cover != CoverChoice.Ask) return true;
+        if (request.Cover == CoverChoice.Keep) return true;
         var pending = DossierSvc.PendingCovers(request);
-        if (pending.Count == 0) return true;
-        switch (Ui.AskYesNoCancel(Text.Format("p26.dossier.cover.prompt", pending.Count)))
+        // « Remplacer » ne vaut que pour les gardes déjà présentées : une garde apparue ensuite (garde générée retouchée, détachée) est redemandée
+        var asked = request.Cover == CoverChoice.Replace ? request.CoverIds ?? new HashSet<EntityId>() : new HashSet<EntityId>();
+        var fresh = pending.Where(f => !asked.Contains(f.Id)).ToList();
+        if (fresh.Count == 0) return true;
+        switch (Ui.AskYesNoCancel(Text.Format("p26.dossier.cover.prompt", fresh.Count)))
         {
-            case true: request = request with { Cover = CoverChoice.Replace }; Log(Text.Format("p26.dossier.cover.replaced", pending.Count)); return true;
+            case true:
+                request = request with { Cover = CoverChoice.Replace, CoverIds = asked.Concat(fresh.Select(f => f.Id)).ToHashSet() };
+                Log(Text.Format("p26.dossier.cover.replaced", fresh.Count));
+                return true;
             case false: request = request with { Cover = CoverChoice.Keep }; Log(Text.Get("p26.dossier.cover.kept")); return true;
             default: return false;
         }

@@ -232,7 +232,7 @@ public sealed class TitleBlockDesignerWindow : Window
         d.Changed += Refresh;
         main.ThemeChanged += _canvas.InvalidateVisual;
         Closing += OnClosing;
-        Closed += (_, _) => { d.Changed -= Refresh; main.ThemeChanged -= _canvas.InvalidateVisual; };
+        Closed += (_, _) => { d.Close(); d.Changed -= Refresh; main.ThemeChanged -= _canvas.InvalidateVisual; };
         Refresh();
     }
 

@@ -52,7 +52,7 @@ public class TitleBlockServiceTests
     }
 
     [Theory]
-    [InlineData("{\"format\":\"voltcad.titleblock\",\"version\":2,\"template\":{}}")]
+    [InlineData("{\"format\":\"voltcad.titleblock\",\"version\":3,\"template\":{}}")]
     [InlineData("pas du json")]
     public void B3_refused_import_writes_nothing(string text)
     {

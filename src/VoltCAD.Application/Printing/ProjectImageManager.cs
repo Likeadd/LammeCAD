@@ -26,11 +26,16 @@ public sealed class ProjectImageManager
     {
         var logo = TitleBlocks.Logo(_doc.All<ImageAsset>(), _doc.Info);
         var defs = _doc.All<TitleBlockDefinition>().ToList();
+        var editors = OpenEditors.Of(_doc);
         return _doc.All<ImageAsset>().OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => i.Id.ToString(), StringComparer.Ordinal).Select(i =>
         {
             var field = TitleBlocks.IsImageName(i.Name) ? TitleBlocks.ImagePrefix + i.Name : null;
             var used = field == null ? new List<string>()
                 : defs.Where(d => d.Template.Cells.Any(c => c.Field.Equals(field, StringComparison.OrdinalIgnoreCase))).Select(d => d.Template.Id).ToList();
+            // gabarit en cours d'édition (même non enregistré) qui désigne l'image : la suppression est refusée tant qu'il la désigne
+            if (field != null)
+                foreach (var ed in editors.Where(e => e.UsesField(field)))
+                    if (!used.Contains(ed.Template.Id, StringComparer.OrdinalIgnoreCase)) used.Add(ed.Template.Id);
             return new ProjectImageInfo(i, field, logo != null && logo.Id == i.Id, used);
         }).ToList();
     }
@@ -93,6 +98,8 @@ public sealed class ProjectImageManager
                     tx.Update(d with { Template = d.Template with { Cells = cells } });
                 }
         tx.Commit();
+        if (TitleBlocks.IsImageName(img.Name))
+            foreach (var ed in OpenEditors.Of(_doc)) ed.RenameField(oldField, TitleBlocks.ImagePrefix + n);   // éditeurs ouverts : leurs cellules suivent aussi
         return renamed;
     }
 

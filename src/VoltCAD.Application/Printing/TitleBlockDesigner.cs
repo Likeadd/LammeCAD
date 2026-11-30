@@ -65,6 +65,23 @@ public sealed class TitleBlockDesigner
     /// <summary>Levé après toute modification du gabarit, de la sélection ou de l'historique.</summary>
     public event Action? Changed;
 
+    /// <summary>Éditeur fermé (fenêtre close) : ignoré pour la gestion des images du projet.</summary>
+    public bool IsClosed { get; private set; }
+    public void Close() => IsClosed = true;
+
+    /// <summary>Une cellule désigne ce champ image (<c>image.nom</c>, insensible à la casse) dans le gabarit courant (enregistré ou non).</summary>
+    public bool UsesField(string field) => Template.Cells.Any(c => c.Field.Equals(field, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Suit le renommage d'une image du projet : les cellules <c>image.ancien</c> deviennent <c>image.nouveau</c> (étape d'annulation de l'éditeur ;
+    /// ignoré pendant un glissement : l'enregistrement refuserait alors le champ inconnu).
+    /// </summary>
+    public bool RenameField(string oldField, string newField)
+    {
+        if (_drag != null || !UsesField(oldField)) return false;
+        return Apply(t => t with { Cells = t.Cells.Select(c => c.Field.Equals(oldField, StringComparison.OrdinalIgnoreCase) ? c with { Field = newField } : c).ToValueList() });
+    }
+
     /// <summary>Marque l'état courant comme enregistré et lie l'éditeur à la définition créée (l'identifiant ne change plus ; après <see cref="TitleBlockDesignService.Save"/>).</summary>
     public void MarkSaved(EntityId? definitionId = null) { _saved = Template; if (definitionId != null) DefinitionId = definitionId; Changed?.Invoke(); }
 
@@ -132,6 +149,7 @@ public sealed class TitleBlockDesigner
     /// <summary>Ajoute une cellule au point accroché ; refus (200 cellules) = <see cref="InvalidOperationException"/>. Retourne la cellule, sélectionnée.</summary>
     public DesignRef AddCell(NewCellKind kind, Point2 at, string field = "", string label = "")
     {
+        if (_drag != null) throw new InvalidOperationException("glissement en cours");
         if (Template.Cells.Count >= TitleBlocks.MaxCells) throw new InvalidOperationException($"plus de {TitleBlocks.MaxCells} cellules");
         var p = SnapClamp(at);
         TitleBlockCell cell;
@@ -161,6 +179,7 @@ public sealed class TitleBlockDesigner
     /// <summary>Ajoute un segment (extrémités accrochées) ; 200 segments atteints = <see cref="InvalidOperationException"/> ; segment nul ignoré (retourne nul).</summary>
     public DesignRef? AddLine(Point2 from, Point2 to)
     {
+        if (_drag != null) return null;
         var a = SnapClamp(from); var b = SnapClamp(to);
         if (a == b) return null;
         if (Template.Lines.Count >= TitleBlocks.MaxLines) throw new InvalidOperationException($"plus de {TitleBlocks.MaxLines} segments");
@@ -174,6 +193,7 @@ public sealed class TitleBlockDesigner
     /// <summary>Ajoute un cadre (4 segments, une seule étape d'annulation) ; dimension nulle ignorée ; retourne le nombre de segments ajoutés.</summary>
     public int AddFrame(Point2 corner1, Point2 corner2)
     {
+        if (_drag != null) return 0;
         var a = SnapClamp(corner1); var b = SnapClamp(corner2);
         double x0 = Math.Min(a.X, b.X), y0 = Math.Min(a.Y, b.Y), w = Math.Abs(b.X - a.X), h = Math.Abs(b.Y - a.Y);
         if (w == 0 || h == 0) return 0;

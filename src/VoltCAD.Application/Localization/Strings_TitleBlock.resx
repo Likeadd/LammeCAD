@@ -31,6 +31,7 @@
   <data name="tb.design.blank" xml:space="preserve"><value>(nouveau cartouche vierge)</value></data>
   <data name="tb.design.source" xml:space="preserve"><value>Cartouche à modifier (un cartouche intégré est copié sous un nouvel identifiant)</value></data>
   <data name="tb.design.saved" xml:space="preserve"><value>Cartouche « {0} » enregistré dans le projet.</value></data>
+  <data name="tb.design.savenew" xml:space="preserve"><value>Le cartouche « {0} » a été supprimé du projet depuis l'ouverture de l'éditeur. Enregistrer le travail comme nouveau cartouche ?</value></data>
   <data name="tb.image.pick" xml:space="preserve"><value>Choisir une image (PNG ou JPEG)</value></data>
   <data name="tb.image.added" xml:space="preserve"><value>Image « {0} » ({1} × {2} px) ajoutée au projet : champ image.{0}</value></data>
   <data name="tb.image.renamed" xml:space="preserve"><value>Image renommée « {0} » (les cellules des cartouches du projet suivent).</value></data>

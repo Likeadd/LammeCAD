@@ -90,7 +90,9 @@ public static class TitleBlocks
     /// <summary>Préfixe des variables (<c>var.X</c>) dans <see cref="ProjectInfo.Settings"/>, <see cref="Folio.Properties"/> et les cellules.</summary>
     public const string VariablePrefix = "var.";
     public const string CodecFormat = "voltcad.titleblock";
-    public const int CodecVersion = 1, MaxBytes = 256 * 1024, MaxDepth = 16, MaxLines = 200, MaxCells = 200, MaxVariableValue = 256;
+    /// <summary>Version écrite des .vtb : 2 depuis les cellules <c>image.&lt;nom&gt;</c> ; les .vtb de version 1 restent lus (<see cref="MinCodecVersion"/>).</summary>
+    public const int CodecVersion = 2, MinCodecVersion = 1;
+    public const int MaxBytes = 256 * 1024, MaxDepth = 16, MaxLines = 200, MaxCells = 200, MaxVariableValue = 256;
 
     /// <summary>Champs fixes connus d'une cellule (hors variables <c>var.X</c>).</summary>
     public static readonly IReadOnlyList<string> KnownFields = new[]
@@ -272,7 +274,7 @@ public static class TitleBlocks
 
     private static readonly JsonSerializerOptions CodecOptions = new(DomainJson.Options) { MaxDepth = MaxDepth };
 
-    /// <summary>Enveloppe <c>{ "format": "voltcad.titleblock", "version": 1, "template": … }</c> en UTF-8.</summary>
+    /// <summary>Enveloppe <c>{ "format": "voltcad.titleblock", "version": 2, "template": … }</c> en UTF-8.</summary>
     public static byte[] Encode(TitleBlockTemplate t)
     {
         ArgumentNullException.ThrowIfNull(t);
@@ -306,7 +308,7 @@ public static class TitleBlocks
             if (!root.TryGetProperty("version", out var ver) || ver.ValueKind != JsonValueKind.Number || !ver.TryGetInt32(out int version))
                 return Fail("version de cartouche absente");
             if (version > CodecVersion) return Fail("cartouche d'une version plus récente");
-            if (version != CodecVersion) return Fail($"version de cartouche non prise en charge : {version}");
+            if (version < MinCodecVersion) return Fail($"version de cartouche non prise en charge : {version}");
             if (!root.TryGetProperty("template", out var body) || body.ValueKind != JsonValueKind.Object) return Fail("gabarit absent");
             var t = body.Deserialize<TitleBlockTemplate>(CodecOptions);
             if (t == null) return Fail("gabarit nul");

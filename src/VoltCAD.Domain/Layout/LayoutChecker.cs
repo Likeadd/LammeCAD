@@ -10,6 +10,8 @@ public enum LayoutIssueKind
     DuplicatePlacement, LocationConflict, DuplicateEnclosureLocation, DuplicateTag, Unplaced, MissingBoard,
     /// <summary>Taux de remplissage d'une goulotte au-dessus du seuil (<see cref="DuctFillReport"/>) ; ajouté en dernier : l'ordre des anomalies ne change pas.</summary>
     DuctFillExceeded,
+    /// <summary>Fil rattaché à une goulotte par son identifiant de liaison (« @ ») qui ne désigne plus aucune liaison (fil numéroté depuis, broches changées) ; ajouté en dernier.</summary>
+    DuctWireOrphan,
 }
 
 /// <summary>Anomalie d'implantation. <see cref="Other"/> : second sujet (paire, rail, cible, armoire), nul sinon.</summary>
@@ -201,6 +203,9 @@ public static class LayoutChecker
         if (fill != null)
             foreach (var d in fill.Ducts.Where(d => d.Exceeded && valid.ContainsKey(d.Enclosure)))
                 Add(d.Enclosure, LayoutIssueKind.DuctFillExceeded, d.Duct, null, $"{LayoutText.Fixed(d.Ratio * 100, 1)} % > {LayoutText.Fixed(fill.MaxRatio * 100, 1)} %");
+        if (fill?.Orphans is { } orphans)
+            foreach (var o in orphans.Where(o => valid.ContainsKey(o.Enclosure)))
+                Add(o.Enclosure, LayoutIssueKind.DuctWireOrphan, o.Duct, null, o.Key);
 
         var issues = all.Where(x => only == null || x.Enc == only).Select(x => x.Issue).ToList();
         issues.Sort(Compare);

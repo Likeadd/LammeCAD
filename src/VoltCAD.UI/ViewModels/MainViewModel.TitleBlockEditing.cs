@@ -66,7 +66,10 @@ public sealed partial class MainViewModel
     {
         try
         {
-            var saved = TitleBlockDesign.Save(designer);
+            // définition supprimée (ex. annulation de sa création) : le travail n'est pas perdu, proposition de l'enregistrer comme nouveau cartouche
+            bool asNew = designer.DefinitionId is { } defId && Doc.Get<TitleBlockDefinition>(defId) == null
+                && Ui.AskYesNo(Text.Format("tb.design.savenew", designer.Template.Id));
+            var saved = TitleBlockDesign.Save(designer, asNew);
             Log(Text.Format("tb.design.saved", saved.Template.Id));
             return null;
         }

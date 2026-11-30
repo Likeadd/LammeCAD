@@ -31,6 +31,7 @@
   <data name="tb.design.blank" xml:space="preserve"><value>(new blank title block)</value></data>
   <data name="tb.design.source" xml:space="preserve"><value>Title block to edit (a built-in one is copied under a new identifier)</value></data>
   <data name="tb.design.saved" xml:space="preserve"><value>Title block "{0}" saved in the project.</value></data>
+  <data name="tb.design.savenew" xml:space="preserve"><value>Title block "{0}" was deleted from the project since the editor was opened. Save the work as a new title block?</value></data>
   <data name="tb.image.pick" xml:space="preserve"><value>Choose an image (PNG or JPEG)</value></data>
   <data name="tb.image.added" xml:space="preserve"><value>Image "{0}" ({1} × {2} px) added to the project: field image.{0}</value></data>
   <data name="tb.image.renamed" xml:space="preserve"><value>Image renamed "{0}" (title block cells in the project follow).</value></data>

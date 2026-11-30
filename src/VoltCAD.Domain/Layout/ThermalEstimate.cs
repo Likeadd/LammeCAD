@@ -57,6 +57,8 @@ public static class ThermalEstimate
         if (raw == null || raw.Length > 32) return false;
         var s = raw.Trim();
         if (s.EndsWith('W') || s.EndsWith('w')) s = s[..^1].TrimEnd();
+        // « 1,234 » : séparateur de milliers ou décimale à trois chiffres, indécidable → illisible (jamais deviné) ; « 0,500 » reste lisible
+        if (System.Text.RegularExpressions.Regex.IsMatch(s, @"^[1-9]\d{0,2},\d{3}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant)) return false;
         return double.TryParse(s.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out watts)
             && double.IsFinite(watts) && watts >= 0 && watts <= MaxPower;
     }
@@ -108,7 +110,7 @@ public static class ThermalEstimate
                 foreach (var e in entries)
                 {
                     var a = layout.Articles.Find(e.Reference);
-                    if (a != null && DoorDrilling.Characteristic(a, Keys, out _) is { } raw && TryParsePower(raw, out var w)) power += w * (double)e.Quantity;
+                    if (a != null && DoorDrilling.Characteristic(a, Keys, out _, s => TryParsePower(s, out _)) is { } raw && TryParsePower(raw, out var w)) power += w * (double)e.Quantity;
                     else { missing++; detail = detail.Length > 0 ? detail : $"{e.Reference} : puissance dissipée absente ou illisible"; }
                 }
                 mine.Add(new ThermalRow(it.Id, enc.Id, info.Tag.Trim(), info.ArticleText, power, entries.Count == 0 ? 1 : missing, detail));
