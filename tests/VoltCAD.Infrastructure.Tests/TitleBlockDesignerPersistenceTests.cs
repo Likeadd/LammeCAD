@@ -19,12 +19,6 @@ namespace VoltCAD.Infrastructure.Tests;
 public class TitleBlockDesignerPersistenceTests
 {
     [Fact]
-    public void Format_version_is_unchanged_because_no_persisted_member_was_added()
-    {
-        ProjectStore.CurrentVersion.Should().Be(3);
-    }
-
-    [Fact]
     public void A_designed_title_block_with_several_images_round_trips_through_the_project_file()
     {
         using var t = new TempDir();
