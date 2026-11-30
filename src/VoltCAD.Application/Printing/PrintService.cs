@@ -255,7 +255,7 @@ public sealed class PrintService
         var (folios, selWarnings, selError) = selection.Check(_doc.Folios);
         warnings.AddRange(selWarnings);
         if (selError != null) throw new InvalidOperationException(selError);
-        var job = PrintLayout.Plan(folios.ToList(), s, _doc.Info?.Name ?? "");
+        var job = PrintLayout.Plan(folios.ToList(), s, _doc.Info?.Name ?? "", VoltCAD.Domain.Dossier.FolioNumbering.Of(_doc.Info));
         warnings.AddRange(job.Warnings);
         var byId = folios.ToDictionary(f => f.Id);
         var pages = job.Pages.Select(p => (Drawing(byId[p.FolioId]), p)).ToList();

@@ -11,7 +11,8 @@ namespace VoltCAD.Application.Dossier;
 /// Demande de dossier : types de folios de fin choisis (la page de garde et le sommaire sont toujours produits), mise à jour (types déjà
 /// présents seulement), détachement des folios modifiés à la main, format des folios générés, date de la garde (nul : aujourd'hui).
 /// </summary>
-public sealed record DossierRequest(IReadOnlySet<EndFolioKind> Kinds, bool Update = false, bool Detach = false, GeneratedFolioOptions? Format = null, string? Today = null)
+public sealed record DossierRequest(IReadOnlySet<EndFolioKind> Kinds, bool Update = false, bool Detach = false, GeneratedFolioOptions? Format = null, string? Today = null,
+    bool SortSections = false)
 {
     /// <summary>Tous les types : garde, sommaire, borniers, nomenclature, câbles, fils.</summary>
     public static readonly IReadOnlySet<EndFolioKind> AllKinds = new HashSet<EndFolioKind>
@@ -34,7 +35,8 @@ public sealed class DossierService
     {
         ArgumentNullException.ThrowIfNull(r);
         var kinds = r.Update ? r.Kinds : r.Kinds.Concat(new[] { EndFolioKind.Cover, EndFolioKind.Summary }).ToHashSet();
-        return new EndFolioRequest(kinds.ToHashSet(), null, r.Update, r.Detach, r.Format, Renumber: true, Today: r.Today, TransactionKey: r.Update ? "dossier.tx.update" : "dossier.tx.generate");
+        return new EndFolioRequest(kinds.ToHashSet(), null, r.Update, r.Detach, r.Format, Renumber: true, Today: r.Today, TransactionKey: r.Update ? "dossier.tx.update" : "dossier.tx.generate",
+            SortSections: r.SortSections);
     }
 
     /// <summary>Plan sans écriture.</summary>

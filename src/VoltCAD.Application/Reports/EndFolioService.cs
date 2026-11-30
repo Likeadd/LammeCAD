@@ -14,7 +14,7 @@ namespace VoltCAD.Application.Reports;
 
 /// <summary>Demande de génération des folios de fin de dossier (types, emplacement, format, mise à jour, détachement).</summary>
 public sealed record EndFolioRequest(IReadOnlySet<EndFolioKind> Kinds, EntityId? After = null, bool Update = false, bool Detach = false, GeneratedFolioOptions? Format = null,
-    bool Renumber = false, string? Today = null, string? TransactionKey = null)
+    bool Renumber = false, string? Today = null, string? TransactionKey = null, bool SortSections = false)
 {
     public static readonly IReadOnlySet<EndFolioKind> AllKinds = new HashSet<EndFolioKind>
         { EndFolioKind.Summary, EndFolioKind.TerminalPlan, EndFolioKind.Bom, EndFolioKind.Cables, EndFolioKind.Wires };
@@ -57,7 +57,7 @@ public sealed class EndFolioService
             TypeSection = T("p20b.col.typesection"), Cores = T("p20b.col.cores"), Length = T("p20b.col.length"), Origin = T("p20b.col.origin"),
             Destination = T("p20b.col.destination"), WireNumber = T("p20b.col.wirenumber"), SectionColor = T("p20b.col.sectioncolor"), Cable = T("p20b.col.cable"),
             Upstream = T("p20b.col.upstream"), Downstream = T("p20b.col.downstream"), Reserved = T("p20b.col.reserved"),
-            Wire = T("p20b.band.wire"), Core = T("p20b.band.core"), CableBand = T("p20b.band.cable"), Target = T("p20b.band.target"),
+            Wire = T("p20b.band.wire"), Core = T("p20b.band.core"), CableBand = T("p20b.band.cable"), Target = T("p20b.band.target"), Stage = T("p24.tp.stage"),
             KindName = k => T("explorer.kind." + k),
         };
     }
@@ -87,7 +87,7 @@ public sealed class EndFolioService
 
     private EndFolioOptions Options(EndFolioRequest r) => new()
     {
-        Kinds = r.Kinds, After = r.After, Update = r.Update, Detach = r.Detach, Format = r.Format, Labels = Labels(), Renumber = r.Renumber,
+        Kinds = r.Kinds, After = r.After, Update = r.Update, Detach = r.Detach, Format = r.Format, Labels = Labels(), Renumber = r.Renumber, SortSections = r.SortSections,
         Today = r.Today ?? _clock.GetLocalNow().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
     };
 

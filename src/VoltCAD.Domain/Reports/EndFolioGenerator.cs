@@ -307,20 +307,27 @@ public static class EndFolioGenerator
             foreach (var (g, _) in fresh)
                 for (int k = 1; k <= pages[g.Key]; k++) { result.Add(Page(g, k, pages[g.Key], nums[at])); used.Add(nums[at++]); }
         }
-        return o.Renumber ? Renumbered(drawn, result, genGroup, atEnd) : new LayoutResult(result, genGroup, atEnd, drawn);
+        return o.Renumber ? Renumbered(drawn, result, genGroup, atEnd, o.SortSections ? FolioNumbering.Of(virt.Values.OfType<ProjectInfo>().FirstOrDefault()) : null)
+            : new LayoutResult(result, genGroup, atEnd, drawn);
     }
 
     /// <summary>
     /// Dossier complet : tous les folios classés par section (garde, sommaire, schémas…), les folios dessinés avant les folios générés d'une même
     /// section, puis numérotés 1…n. Ordre stable : relancer le plan sur son résultat ne change rien.
     /// </summary>
-    private static LayoutResult Renumbered(List<Folio> drawn, List<Folio> generated, Dictionary<EntityId, string> genGroup, bool atEnd)
+    private static LayoutResult Renumbered(List<Folio> drawn, List<Folio> generated, Dictionary<EntityId, string> genGroup, bool atEnd, FolioNumbering? sortBy = null)
     {
         var order = drawn.Select(f => (F: f, Gen: 0, Rank: 0)).Concat(generated.Select((f, i) => (F: f, Gen: 1, Rank: i))).ToList();
         var sections = FolioSections.Order(order.Select(x => x.F)).Select((k, i) => (k, i)).ToDictionary(x => x.k, x => x.i, StringComparer.Ordinal);
         int n = 0;
         var numbers = new Dictionary<EntityId, int>();
-        foreach (var x in order.Select((x, i) => (x, i)).OrderBy(t => sections[FolioSections.Of(t.x.F)]).ThenBy(t => t.x.Gen).ThenBy(t => t.x.Rank).ThenBy(t => t.i))
+        // tri facultatif : dans une section, les folios dessinés suivent leur numéro affiché (ordre naturel : 2 avant 10), le départage reste l'ordre actuel
+        var labelOf = sortBy is { } nb ? order.ToDictionary(x => x.F.Id, x => nb.Label(x.F)) : null;
+        var comparer = Comparer<string>.Create(FolioNumbering.CompareLabels);
+        var sorted = order.Select((x, i) => (x, i)).OrderBy(t => sections[FolioSections.Of(t.x.F)]).ThenBy(t => t.x.Gen);
+        var ordered = labelOf == null ? sorted.ThenBy(t => t.x.Rank).ThenBy(t => t.i)
+            : sorted.ThenBy(t => t.x.Gen == 0 ? labelOf[t.x.F.Id] : "", comparer).ThenBy(t => t.x.Rank).ThenBy(t => t.i);
+        foreach (var x in ordered)
             numbers[x.x.F.Id] = ++n;
         return new LayoutResult(generated.Select(f => f with { Number = numbers[f.Id] }).ToList(), genGroup, atEnd, drawn.Select(f => f with { Number = numbers[f.Id] }).ToList());
     }

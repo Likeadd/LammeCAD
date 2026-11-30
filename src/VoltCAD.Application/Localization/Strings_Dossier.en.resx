@@ -36,6 +36,9 @@
   <data name="dossier.tx.duplicate" xml:space="preserve"><value>Duplicate sheet</value></data>
   <data name="dossier.tx.move.up" xml:space="preserve"><value>Move sheet up</value></data>
   <data name="dossier.tx.move.down" xml:space="preserve"><value>Move sheet down</value></data>
+  <data name="dossier.tx.move.drag" xml:space="preserve"><value>Move sheet</value></data>
+  <data name="p24.form.sort" xml:space="preserve"><value>Sort the sheets of each section by displayed number</value></data>
+  <data name="p24.tp.stage" xml:space="preserve"><value>Stage</value></data>
   <data name="dossier.tx.section" xml:space="preserve"><value>Sheet section</value></data>
   <data name="dossier.tx.number" xml:space="preserve"><value>Sheet number</value></data>
   <data name="dossier.tx.generate" xml:space="preserve"><value>Generate the project file</value></data>

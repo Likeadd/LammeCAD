@@ -59,7 +59,7 @@ public static class ReportFields
         },
         [ReportSource.Folios] = new[]
         {
-            N("number", "N°", FieldKind.Integer), T("name", "Nom"), T("title", "Titre"), T("kind", "Type"), T("revision", "Indice"),
+            N("number", "N° d'ordre", FieldKind.Integer), T("label", "N°"), T("name", "Nom"), T("title", "Titre"), T("kind", "Type"), T("revision", "Indice"),
             N("symbols", "Symboles", FieldKind.Integer), N("wires", "Fils", FieldKind.Integer),
         },
         [ReportSource.Signals] = new[]

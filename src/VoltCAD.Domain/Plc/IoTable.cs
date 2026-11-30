@@ -43,7 +43,8 @@ public sealed class IoTable
         var linkedSymbols = targets.Values.Select(t => t.Symbol.Id).ToHashSet();
 
         var xfmt = CrossRefFormats.Of(all.Values);
-        string Loc(SymbolInstance s) => CrossRefText.Location(FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position), xfmt);
+        var flabels = VoltCAD.Domain.Dossier.FolioNumbering.LabelsOf(all.Values);
+        string Loc(SymbolInstance s) => CrossRefText.Location(FolioGrid.Locate(all.GetValueOrDefault(s.FolioId) as Folio, s.FolioId, s.Position), xfmt, flabels);
 
         var rows = new List<IoRow>();
         foreach (var plc in all.Values.OfType<PlcDevice>().OrderBy(d => d.Tag, StringComparer.Ordinal).ThenBy(d => d.Id.Value))

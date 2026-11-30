@@ -29,6 +29,7 @@ public sealed class GoToResolver
     private readonly Dictionary<EntityId, Folio> _folios;
     private readonly Dictionary<string, List<NavigationTarget>> _index = new(StringComparer.Ordinal);
     private readonly List<string> _keys;
+    private readonly Dictionary<EntityId, string> _labels = new();
 
     /// <summary>Jeton de version de l'instantané indexé (fourni à la construction, non interprété).</summary>
     public long Version { get; }
@@ -49,11 +50,19 @@ public sealed class GoToResolver
         }
         SymbolInstance? Sym(SymbolLink? link) => link == null ? null : all.GetValueOrDefault(link.Symbol) as SymbolInstance;
 
+        var numbering = Dossier.FolioNumbering.Of(all.Values.OfType<ProjectInfo>().MinBy(p => p.Id.Value));
         foreach (var f in _folios.Values)
         {
-            var k = CatalogText.Fold(f.Number.ToString(CultureInfo.InvariantCulture));
-            if (!_index.TryGetValue(k, out var l)) _index[k] = l = new List<NavigationTarget>();
-            l.Add(new NavigationTarget(f.Id, null, null, NavigationKind.Folio, $"Folio {f.Number.ToString(CultureInfo.InvariantCulture)} {f.Title}".TrimEnd()));
+            // numéro affiché (préfixe, indice, libre) et numéro d'ordre : les deux saisies mènent au folio
+            var shown = numbering.Label(f);
+            _labels[f.Id] = shown;
+            var order = f.Number.ToString(CultureInfo.InvariantCulture);
+            foreach (var key in new[] { shown, order }.Distinct())
+            {
+                var k = CatalogText.Fold(key);
+                if (!_index.TryGetValue(k, out var l)) _index[k] = l = new List<NavigationTarget>();
+                l.Add(new NavigationTarget(f.Id, null, null, NavigationKind.Folio, $"Folio {shown} {f.Title}".TrimEnd()));
+            }
         }
         // ancre de l'équipement ; si son folio est absent, premier membre dessiné sur un folio existant
         foreach (var d in DeviceModel.Build(all.Values, symbols).Devices.Where(d => d.Tag.Length > 0))
@@ -127,20 +136,45 @@ public sealed class GoToResolver
 
     private IReadOnlyList<NavigationTarget>? Location(string s)
     {
+        // « /N », « /N.C » (numéro d'ordre) ; « /A-03 » ou « /A-03.5 » (numéro affiché, qui peut contenir des points : dernière coupure)
+        var result = new List<NavigationTarget>();
+        bool numeric = false;
         var parts = s.Split('.');
-        if (parts.Length > 2 || !int.TryParse(parts[0], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)) return null;
-        int? col = null;
-        if (parts.Length == 2)
+        if (parts.Length <= 2 && int.TryParse(parts[0], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number))
         {
-            if (!int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var c)) return null;
-            col = c;
+            int? col = null;
+            bool ok = true;
+            if (parts.Length == 2)
+            {
+                ok = int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var c);
+                col = ok ? c : null;
+            }
+            if (ok)
+            {
+                numeric = true;
+                result.AddRange(_folios.Values.Where(f => f.Number == number).OrderBy(f => f.Id.Value).Select(f => Target(f, col)));
+            }
         }
-        return _folios.Values.Where(f => f.Number == number).OrderBy(f => f.Id.Value).Select(f =>
+        var wholeKey = CatalogText.Fold(s);
+        int dot = s.LastIndexOf('.');
+        int? lastCol = dot > 0 && int.TryParse(s[(dot + 1)..], NumberStyles.None, CultureInfo.InvariantCulture, out var lc) ? lc : null;
+        var headKey = lastCol != null ? CatalogText.Fold(s[..dot]) : null;
+        foreach (var f in _folios.Values.OrderBy(f => f.Id.Value))
         {
-            var frame = FolioFrame.Of(f);
-            Rect2? r = col is { } c && c >= 1 && c <= frame.Columns ? new Rect2(frame.ColumnX(c), frame.Inner.Y, frame.ColumnWidth, frame.Inner.Height) : null;
-            return new NavigationTarget(f.Id, null, r, NavigationKind.Folio,
-                $"/{number.ToString(CultureInfo.InvariantCulture)}{(r != null ? "." + col!.Value.ToString(CultureInfo.InvariantCulture) : "")}");
-        }).Take(MaxResults).ToList().AsReadOnly();
+            var shown = CatalogText.Fold(_labels.GetValueOrDefault(f.Id, ""));
+            if (shown.Length == 0 || result.Any(t => t.FolioId == f.Id)) continue;
+            if (shown == wholeKey) result.Add(Target(f, null));
+            else if (headKey != null && shown == headKey) result.Add(Target(f, lastCol));
+        }
+        if (result.Count == 0 && !numeric) return null;
+        return result.Take(MaxResults).ToList().AsReadOnly();
+    }
+
+    private NavigationTarget Target(Folio f, int? col)
+    {
+        var frame = FolioFrame.Of(f);
+        Rect2? r = col is { } c && c >= 1 && c <= frame.Columns ? new Rect2(frame.ColumnX(c), frame.Inner.Y, frame.ColumnWidth, frame.Inner.Height) : null;
+        var shown = _labels.GetValueOrDefault(f.Id, f.Number.ToString(CultureInfo.InvariantCulture));
+        return new NavigationTarget(f.Id, null, r, NavigationKind.Folio, $"/{shown}{(r != null ? "." + col!.Value.ToString(CultureInfo.InvariantCulture) : "")}");
     }
 }

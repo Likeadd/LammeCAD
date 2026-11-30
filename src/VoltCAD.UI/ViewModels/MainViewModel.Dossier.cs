@@ -23,6 +23,7 @@ public sealed class DossierDraft
     private static string No => T("p20b.form.no");
     private readonly string[] _kinds = { Yes, Yes, Yes, Yes };
     private string _format = T("p20b.form.format.a3");
+    private string _sort = No;
 
     private static readonly EndFolioKind[] Kinds = { EndFolioKind.TerminalPlan, EndFolioKind.Bom, EndFolioKind.Cables, EndFolioKind.Wires };
     private static readonly string[] Labels = { "p20b.label.terminal", "p20b.label.bom", "p20b.label.cables", "p20b.label.wires" };
@@ -39,6 +40,7 @@ public sealed class DossierDraft
             var yesNo = new[] { Yes, No };
             var fields = Labels.Select((key, i) => new FormField(T(key), () => _kinds[i], v => _kinds[i] = v, yesNo)).ToList();
             fields.Add(new FormField(T("p20b.form.format"), () => _format, v => _format = v, Formats.Select(f => f.Label).ToList()));
+            fields.Add(new FormField(T("p24.form.sort"), () => _sort, v => _sort = v, yesNo));
             return fields;
         }
     }
@@ -47,7 +49,7 @@ public sealed class DossierDraft
     {
         var kinds = Kinds.Where((_, i) => _kinds[i] == Yes).ToHashSet();
         var format = Formats.First(f => f.Label == _format);
-        return new DossierRequest(kinds, Format: new GeneratedFolioOptions(format.W, format.H));
+        return new DossierRequest(kinds, Format: new GeneratedFolioOptions(format.W, format.H), SortSections: _sort == Yes);
     }
 }
 

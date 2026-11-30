@@ -588,16 +588,33 @@ public sealed class ProjectExplorerViewModel : ObservableObject
     /// <summary>Donnée glissée (<c>DragFormats.FolioId</c>) ; nul pour tout autre nœud.</summary>
     public static string? DragData(ExplorerNode node) => node.Kind == ExplorerKind.Folio ? node.Entity?.ToString() : null;
 
-    public bool CanDrop(string? dragged, ExplorerNode? target) =>
-        target is { Kind: ExplorerKind.Folio, Entity: { } to } && Guid.TryParse(dragged, out var from)
-        && new EntityId(from) != to && _main.Doc.Get<Folio>(new EntityId(from)) != null;
+    private const string GroupPrefix = "group:";
 
+    /// <summary>Un folio se dépose sur un folio (il prend sa place et sa section) ou sur une section (en fin de section).</summary>
+    public bool CanDrop(string? dragged, ExplorerNode? target)
+    {
+        if (!Guid.TryParse(dragged, out var from) || _main.Doc.Get<Folio>(new EntityId(from)) == null) return false;
+        if (target is { Kind: ExplorerKind.FolioGroup } g) return g.Id.StartsWith(GroupPrefix, StringComparison.Ordinal) && g.Id.Length > GroupPrefix.Length;
+        return target is { Kind: ExplorerKind.Folio, Entity: { } to } && new EntityId(from) != to;
+    }
+
+    /// <summary>Une étape d'annulation (<c>FolioService</c>) ; le folio garde le sens de la glisse : vers le bas il passe après la cible, vers le haut avant.</summary>
     public bool Drop(string? dragged, ExplorerNode? target)
     {
         if (!CanDrop(dragged, target)) return false;
-        int index = _main.Doc.Folios.ToList().FindIndex(f => f.Id == target!.Entity);
-        var result = new FolioOrderService(_main.Doc).Move(EntityId.Parse(dragged!), index);
-        if (!result.IsOk) _main.Log(result.Error!);
-        return result.IsOk;
+        var id = EntityId.Parse(dragged!);
+        try
+        {
+            if (target!.Kind == ExplorerKind.FolioGroup)
+                return _main.FolioSvc.MoveToSection(id, target.Id[GroupPrefix.Length..]);
+            var order = _main.Doc.Folios.ToList();
+            bool after = order.FindIndex(f => f.Id == id) < order.FindIndex(f => f.Id == target.Entity);
+            return _main.FolioSvc.MoveTo(id, target.Entity!.Value, after);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            _main.Log(ex.Message);
+            return false;
+        }
     }
 }

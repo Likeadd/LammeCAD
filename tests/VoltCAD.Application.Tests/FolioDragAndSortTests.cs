@@ -1,0 +1,180 @@
+using FluentAssertions;
+using VoltCAD.Application.Documents;
+using VoltCAD.Application.Dossier;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Dossier;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Reports;
+using VoltCAD.TestSupport;
+using Xunit;
+
+namespace VoltCAD.Application.Tests;
+
+/// <summary>P24 : glisser-déposer des folios (une étape d'annulation, section reprise) et tri facultatif du dossier par numéro affiché.</summary>
+public sealed class FolioDragAndSortTests
+{
+    private static ProjectDocument Project(params int[] numbers)
+    {
+        var doc = ProjectDocument.CreateNew("P");
+        using var tx = doc.Begin("init");
+        foreach (var f in doc.Folios.ToList()) tx.Remove(f.Id);
+        foreach (var n in numbers) tx.Add(new Folio { Id = EntityId.New(), Name = $"F{n}", Number = n });
+        tx.Commit();
+        return doc;
+    }
+
+    private static EntityId IdOf(ProjectDocument doc, string name) => doc.Folios.Single(f => f.Name == name).Id;
+    private static List<string> Names(ProjectDocument doc) => doc.Folios.Select(f => $"{f.Number}:{f.Name}").ToList();
+    private static Dictionary<EntityId, string> Snap(ProjectDocument doc) => doc.Entities.ToDictionary(e => e.Id, e => DomainJson.Serialize(e));
+
+    [Fact]
+    public void MoveTo_places_the_folio_after_or_before_the_target_in_one_undo_step_keeping_the_numbers_of_positions()
+    {
+        var doc = Project(1, 5, 9);
+        var svc = new FolioService(doc);
+        var before = Snap(doc);
+        int steps = doc.UndoHistory.Count;
+
+        svc.MoveTo(IdOf(doc, "F1"), IdOf(doc, "F9"), after: true).Should().BeTrue();
+        Names(doc).Should().Equal("1:F5", "5:F9", "9:F1");
+        doc.UndoHistory.Count.Should().Be(steps + 1);
+
+        svc.MoveTo(IdOf(doc, "F1"), IdOf(doc, "F5"), after: false).Should().BeTrue();
+        Names(doc).Should().Equal("1:F1", "5:F5", "9:F9");
+
+        doc.Undo(); doc.Undo();
+        Snap(doc).Should().BeEquivalentTo(before);
+    }
+
+    [Fact]
+    public void MoveTo_changes_nothing_and_writes_nothing_when_the_position_and_section_are_the_same()
+    {
+        var doc = Project(1, 2, 3);
+        var svc = new FolioService(doc);
+        int steps = doc.UndoHistory.Count;
+        svc.MoveTo(IdOf(doc, "F1"), IdOf(doc, "F2"), after: false).Should().BeFalse();
+        svc.MoveTo(IdOf(doc, "F1"), IdOf(doc, "F1"), after: true).Should().BeFalse();
+        doc.UndoHistory.Count.Should().Be(steps);
+    }
+
+    [Fact]
+    public void MoveTo_takes_the_section_of_the_target_and_undo_restores_both_order_and_section()
+    {
+        var doc = Project(1, 2, 3);
+        var svc = new FolioService(doc);
+        svc.SetSection(new[] { IdOf(doc, "F3") }, "Puissance");
+        var before = Snap(doc);
+
+        svc.MoveTo(IdOf(doc, "F1"), IdOf(doc, "F3"), after: true).Should().BeTrue();
+        FolioSections.Of(doc.Get<Folio>(IdOf(doc, "F1"))!).Should().Be("Puissance");
+        Names(doc).Should().Equal("1:F2", "2:F3", "3:F1");
+
+        doc.Undo();
+        Snap(doc).Should().BeEquivalentTo(before);
+    }
+
+    [Fact]
+    public void MoveTo_back_to_the_default_section_removes_the_explicit_property()
+    {
+        var doc = Project(1, 2);
+        var svc = new FolioService(doc);
+        svc.SetSection(new[] { IdOf(doc, "F1") }, "Puissance");
+        svc.MoveTo(IdOf(doc, "F1"), IdOf(doc, "F2"), after: true).Should().BeTrue();
+        doc.Get<Folio>(IdOf(doc, "F1"))!.Properties.TryGetValue(FolioProps.Section, out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void MoveToSection_puts_the_folio_at_the_end_of_the_section()
+    {
+        var doc = Project(1, 2, 3, 4);
+        var svc = new FolioService(doc);
+        svc.SetSection(new[] { IdOf(doc, "F2"), IdOf(doc, "F3") }, "Commande");
+        var before = Snap(doc);
+
+        svc.MoveToSection(IdOf(doc, "F1"), "Commande").Should().BeTrue();
+        Names(doc).Should().Equal("1:F2", "2:F3", "3:F1", "4:F4");
+        FolioSections.Of(doc.Get<Folio>(IdOf(doc, "F1"))!).Should().Be("Commande");
+
+        doc.Undo();
+        Snap(doc).Should().BeEquivalentTo(before);
+    }
+
+    [Fact]
+    public void MoveToSection_with_an_empty_or_invalid_name_is_refused_without_writing()
+    {
+        var doc = Project(1, 2);
+        var before = Snap(doc);
+        var svc = new FolioService(doc);
+        FluentActions.Invoking(() => svc.MoveToSection(IdOf(doc, "F1"), " ")).Should().Throw<ArgumentException>();
+        FluentActions.Invoking(() => svc.MoveToSection(IdOf(doc, "F1"), new string('x', 80))).Should().Throw<ArgumentException>();
+        FluentActions.Invoking(() => svc.MoveTo(EntityId.New(), IdOf(doc, "F1"), true)).Should().Throw<InvalidOperationException>();
+        Snap(doc).Should().BeEquivalentTo(before);
+        doc.InTransaction.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Auto_numbering_renumbers_in_the_same_transaction_after_a_drag()
+    {
+        var doc = Project(1, 2, 3);
+        using (var tx = doc.Begin("réglages"))
+        {
+            tx.Update(doc.Info! with { Settings = new ValueMap(new[] { new KeyValuePair<string, string>(VoltCAD.Domain.Projects.ProjectKeys.FolioNumAuto, "auto") }) });
+            tx.Commit();
+        }
+        int steps = doc.UndoHistory.Count;
+        new FolioService(doc).MoveTo(IdOf(doc, "F3"), IdOf(doc, "F1"), after: false).Should().BeTrue();
+        Names(doc).Should().Equal("1:F3", "2:F1", "3:F2");
+        doc.UndoHistory.Count.Should().Be(steps + 1);
+    }
+
+    [Fact]
+    public void Natural_label_order_puts_2_before_10_and_a2_before_a10()
+    {
+        new[] { "10", "2", "1" }.OrderBy(x => x, Comparer<string>.Create(FolioNumbering.CompareLabels)).Should().Equal("1", "2", "10");
+        new[] { "A-10", "A-2", "a-3" }.OrderBy(x => x, Comparer<string>.Create(FolioNumbering.CompareLabels)).Should().Equal("A-2", "a-3", "A-10");
+        FolioNumbering.CompareLabels("2a", "2a").Should().Be(0);
+    }
+
+    private static List<string> DrawnOrder(EndFolioProject p) =>
+        p.Doc.Folios.Where(f => !EndFolioGenerator.IsGeneratedFolio(f) && f.Name.StartsWith("T-")).Select(f => f.Name).ToList();
+
+    private static EndFolioProject WithTwoLabelled()
+    {
+        var p = new EndFolioProject();
+        int max = p.Doc.Folios.Max(f => f.Number);
+        using (var tx = p.Doc.Begin("folios"))
+        {
+            tx.Add(new Folio { Id = EntityId.New(), Name = "T-A", Number = max + 1 }.With(label: "10"));
+            tx.Add(new Folio { Id = EntityId.New(), Name = "T-B", Number = max + 2 }.With(label: "2"));
+            tx.Commit();
+        }
+        return p;
+    }
+
+    [Fact]
+    public void Generate_without_the_sort_option_keeps_the_current_order_within_a_section()
+    {
+        var p = WithTwoLabelled();
+        new DossierService(p.Service).Generate(new DossierRequest(DossierRequest.AllKinds, Today: "2026-11-30"));
+        DrawnOrder(p).Should().Equal("T-A", "T-B");
+    }
+
+    [Fact]
+    public void Generate_with_the_sort_option_orders_each_section_by_displayed_number_and_is_stable()
+    {
+        var p = WithTwoLabelled();
+        // numéro libre aussi sur le folio d'origine : un numéro dérivé de l'ordre change à la renumérotation, un numéro libre non
+        new FolioService(p.Doc).SetNumber(p.Doc.Folios.First().Id, "1", "");
+        var request = new DossierRequest(DossierRequest.AllKinds, Today: "2026-11-30", SortSections: true);
+        new DossierService(p.Service).Generate(request);
+        DrawnOrder(p).Should().Equal("T-B", "T-A");
+        var once = p.Doc.Folios.Select(f => $"{f.Number}:{f.Name}").ToList();
+        new DossierService(p.Service).Generate(request with { Update = true });
+        p.Doc.Folios.Select(f => $"{f.Number}:{f.Name}").Should().Equal(once, "relancer ne change rien");
+    }
+}
+
+internal static class FolioTestExtensions
+{
+    public static Folio With(this Folio f, string label) => f with { Properties = f.Properties.With(FolioProps.Label, label) };
+}
