@@ -132,6 +132,9 @@ public sealed class ProjectDocument
     /// <summary>Images embarquées (logos) : au plus 8 de 2 Mio.</summary>
     public const int MaxImages = 8;
 
+    /// <summary>Macros embarquées : nombre et taille de chaque enveloppe (octets).</summary>
+    public const int MaxProjectMacros = 32, MaxProjectMacroBytes = 1024 * 1024;
+
     public void Load(IEnumerable<Entity> entities)
     {
         if (_active != null) throw new InvalidOperationException("transaction en cours");
@@ -172,6 +175,8 @@ public sealed class ProjectDocument
         if (layerCount > MaxDefinitions) throw new InvalidDataException($"trop de définitions de calque : {layerCount} (maximum {MaxDefinitions})");
         var symCount = list.Count(e => e is EmbeddedSymbol);
         if (symCount > MaxDefinitions) throw new InvalidDataException($"trop de symboles embarqués : {symCount} (maximum {MaxDefinitions})");
+        var macroCount = list.Count(e => e is ProjectMacro);
+        if (macroCount > MaxProjectMacros) throw new InvalidDataException($"trop de macros embarquées : {macroCount} (maximum {MaxProjectMacros})");
         foreach (var e in list)
         {
             try { staged.ValidateCore(e, whole: true); }
@@ -184,8 +189,11 @@ public sealed class ProjectDocument
         var tbIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var layerNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var symKeys = new HashSet<string>(StringComparer.Ordinal);
+        var macroNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var e in list)
         {
+            if (e is ProjectMacro pm && !macroNames.Add(pm.Name))
+                throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : macro déjà embarquée : {pm.Name}");
             if (e is EmbeddedSymbol es && !symKeys.Add(es.Definition.Key))
                 throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : symbole déjà embarqué : {es.Definition.Key}");
             if (e is TitleBlockDefinition tb && !tbIds.Add(tb.Template.Id))
@@ -370,6 +378,8 @@ public sealed class ProjectDocument
             throw new InvalidOperationException($"plus de {MaxImages} images embarquées");
         if (before == null && e is LayerDefinition && _store.Values.Count(v => v is LayerDefinition) >= MaxDefinitions)
             throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de calque");
+        if (before == null && e is ProjectMacro && _store.Values.Count(v => v is ProjectMacro) >= MaxProjectMacros)
+            throw new InvalidOperationException($"plus de {MaxProjectMacros} macros embarquées");
         if (before == null && e is EmbeddedSymbol && _store.Values.Count(v => v is EmbeddedSymbol) >= MaxDefinitions)
             throw new InvalidOperationException($"plus de {MaxDefinitions} symboles embarqués");
         ValidateCore(e, whole: false);
@@ -456,6 +466,16 @@ public sealed class ProjectDocument
                 if (SymbolEditing.SymbolEditorRules.Check(sd, ctx).FirstOrDefault(i => i.IsBlocking) is { } issue) throw new ArgumentException("symbole embarqué invalide : " + issue.Message);
                 if (!whole && _store.Values.Any(v => v is EmbeddedSymbol o && o.Id != es.Id && o.Definition.Key == sd.Key))
                     throw new InvalidOperationException($"symbole déjà embarqué : {sd.Key}");
+                break;
+            case ProjectMacro pm:
+                // contenu de fichier non fiable : taille bornée avant lecture, enveloppe relue par le codec, nom = nom de l'en-tête
+                if (pm.Name == null || pm.Data == null) throw new ArgumentException("macro embarquée incomplète");
+                if (pm.Data.Length > MaxProjectMacroBytes) throw new ArgumentException($"macro embarquée trop volumineuse ({pm.Data.Length} octets > {MaxProjectMacroBytes})");
+                var decoded = VoltCAD.Domain.Macros.MacroCodec.TryDecode(pm.Data);
+                if (!decoded.IsOk) throw new ArgumentException("macro embarquée invalide : " + decoded.Error);
+                if (!string.Equals(decoded.Value!.Header.Name, pm.Name, StringComparison.Ordinal)) throw new ArgumentException("nom de macro embarquée différent de son en-tête");
+                if (!whole && _store.Values.Any(v => v is ProjectMacro o && o.Id != pm.Id && string.Equals(o.Name, pm.Name, StringComparison.OrdinalIgnoreCase)))
+                    throw new InvalidOperationException($"macro déjà embarquée : {pm.Name}");
                 break;
             case ImageAsset img:
                 // contenu de fichier non fiable : format, dimensions et taille revérifiés sur les octets

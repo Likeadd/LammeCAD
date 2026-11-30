@@ -17,7 +17,7 @@ public class DomainStringsTests
     [Fact]
     public void The_nine_dictionaries_are_declared_in_order()
     {
-        Text.Dictionaries.Should().Equal("Strings", "Strings_Theme", "Strings_Shell", "Strings_Explorer", "Strings_Inspector", "Strings_Canvas", "Strings_Exchange", "Strings_Layouts", "Strings_Chrome", "Strings_Settings", "Strings_Macros", "Strings_SymbolEditor", "Strings_Pdf", "Strings_TitleBlock", "Strings_Generation", "Strings_CatalogImport", "Strings_LayoutPro", "Strings_Dossier");
+        Text.Dictionaries.Should().Equal("Strings", "Strings_Theme", "Strings_Shell", "Strings_Explorer", "Strings_Inspector", "Strings_Canvas", "Strings_Exchange", "Strings_Layouts", "Strings_Chrome", "Strings_Settings", "Strings_Macros", "Strings_SymbolEditor", "Strings_Pdf", "Strings_TitleBlock", "Strings_Generation", "Strings_CatalogImport", "Strings_LayoutPro", "Strings_Dossier", "Strings_Drafting");
     }
 
     [Fact]

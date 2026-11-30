@@ -9,6 +9,8 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Accrochage à la grille | `view.snap.toggle` | `F9` |
+| Accrochage à la grille des textes | `view.snap.text.toggle` | `Ctrl+F9` |
+| Accrochage à la grille du matériel | `view.snap.symbols.toggle` | `Shift+F9` |
 | Afficher la grille | `view.grid.toggle` | `F7` |
 | Apparence… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Mode orthogonal | `view.ortho.toggle` | `F8` |
@@ -36,6 +38,7 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
+| Poser un contact de l'équipement… | `contact.from.coil` | `Shift+C` |
 | Propriétés du composant… | `component.edit.properties` | `Alt+Enter` |
 | Repérer tout le projet | `tag.auto` | `N` |
 
@@ -79,6 +82,7 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Fil | `draw.wire` | `W` |
+| Fils multiples (L1 L2 L3…) | `draw.wire.multi` | `Shift+W` |
 | Insérer le dernier symbole | `symbol.last` | `Shift+S` |
 | Insérer le symbole récent n°1 | `symbol.recent.1` | `Ctrl+1` |
 | Insérer le symbole récent n°2 | `symbol.recent.2` | `Ctrl+2` |
@@ -106,7 +110,13 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
+| Aligner en bas | `edit.align.bottom` | `Alt+Shift+Down` |
+| Aligner en haut | `edit.align.top` | `Alt+Shift+Up` |
+| Aligner à droite | `edit.align.right` | `Alt+Shift+Right` |
+| Aligner à gauche | `edit.align.left` | `Alt+Shift+Left` |
 | Annuler | `edit.undo` | `Ctrl+Z` |
+| Centrer horizontalement | `edit.align.center.h` | `Alt+Shift+H` |
+| Centrer verticalement | `edit.align.center.v` | `Alt+Shift+V` |
 | Coller | `edit.paste` | `Ctrl+V` |
 | Coller en place | `edit.paste.in.place` | `Ctrl+Shift+V` |
 | Copier | `edit.copy` | `Ctrl+C` |
@@ -120,7 +130,10 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Rechercher et remplacer… | `edit.find.replace` | `Ctrl+H` |
 | Rechercher… | `edit.find` | `Ctrl+F` |
 | Renommer… | `edit.rename` | `F2` |
+| Répartir horizontalement | `edit.distribute.h` | `Alt+Shift+J` |
+| Répartir verticalement | `edit.distribute.v` | `Alt+Shift+K` |
 | Répéter la dernière commande | `edit.repeat` | `Enter` |
+| Répéter à pas constant… | `edit.repeat.array` | `Ctrl+Shift+D` |
 | Rétablir | `edit.redo` | `Ctrl+Y` |
 | Supprimer la sélection | `edit.delete` | `Delete` |
 | Tout sélectionner | `edit.select.all` | `Ctrl+A` |

@@ -17,9 +17,9 @@ public sealed class MacroItem : ObservableObject
     private bool _favorite;
     private readonly Func<MacroItem, ImageSource?> _thumbnail;
 
-    internal MacroItem(MacroHeader header, bool isStarter, bool favorite, Func<MacroItem, ImageSource?> thumbnail)
+    internal MacroItem(MacroHeader header, bool isStarter, bool favorite, Func<MacroItem, ImageSource?> thumbnail, bool isProject = false)
     {
-        Header = header; IsStarter = isStarter; _favorite = favorite; _thumbnail = thumbnail;
+        Header = header; IsStarter = isStarter; IsProject = isProject; _favorite = favorite; _thumbnail = thumbnail;
     }
 
     public MacroHeader Header { get; }
@@ -28,8 +28,11 @@ public sealed class MacroItem : ObservableObject
     public string Description => Header.Description;
     public bool IsStarter { get; }
 
+    /// <summary>Source « Projet » : macro embarquée dans le fichier du projet (P23).</summary>
+    public bool IsProject { get; }
+
     /// <summary>Ligne secondaire : catégorie, puis « Macro de départ » pour les macros livrées.</summary>
-    public string Subtitle => IsStarter ? $"{Category} · {Text.Get("p20.panel.starter")}" : Category;
+    public string Subtitle => IsStarter ? $"{Category} · {Text.Get("p20.panel.starter")}" : IsProject ? $"{Category} · {Text.Get("p23.panel.project")}" : Category;
 
     /// <summary>Infobulle : description et variables.</summary>
     public string ToolTip => Header.Variables.Count == 0 ? Description
@@ -97,17 +100,20 @@ public sealed class MacroLibraryViewModel : ObservableObject
     /// <summary>Relit la bibliothèque (fichiers modifiés seulement) et refiltre ; la sélection est conservée par nom.</summary>
     public void Refresh()
     {
-        var user = _owner.MacroStore.List();
-        var names = user.Select(h => h.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var all = user.Select(h => (Header: h, Starter: false))
-            .Concat(StarterMacros.All.Where(m => !names.Contains(m.Header.Name)).Select(m => (Header: m.Header, Starter: true))).ToList();
+        var project = _owner.ProjectMacros.List();
+        var projectNames = project.Select(h => h.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var user = _owner.MacroStore.List().Where(h => !projectNames.Contains(h.Name)).ToList();
+        var names = user.Select(h => h.Name).Concat(projectNames).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var all = project.Select(h => (Header: h, Starter: false, Project: true))
+            .Concat(user.Select(h => (Header: h, Starter: false, Project: false)))
+            .Concat(StarterMacros.All.Where(m => !names.Contains(m.Header.Name)).Select(m => (Header: m.Header, Starter: true, Project: false))).ToList();
         var query = SearchText.Trim();
         var keep = _selected?.Name;
         var shown = all.Where(x => Matches(x.Header, query) && (!FavoritesOnly || IsFavorite(x.Header.Name)))
-            .OrderByDescending(x => IsFavorite(x.Header.Name)).ThenBy(x => x.Starter).ThenBy(x => x.Header.Category, StringComparer.CurrentCultureIgnoreCase)
+            .OrderByDescending(x => IsFavorite(x.Header.Name)).ThenBy(x => x.Starter).ThenBy(x => !x.Project).ThenBy(x => x.Header.Category, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(x => x.Header.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         Items.Clear();
-        foreach (var x in shown) Items.Add(new MacroItem(x.Header, x.Starter, IsFavorite(x.Header.Name), Thumb));
+        foreach (var x in shown) Items.Add(new MacroItem(x.Header, x.Starter, IsFavorite(x.Header.Name), Thumb, x.Project));
         Selected = Items.FirstOrDefault(i => string.Equals(i.Name, keep, StringComparison.OrdinalIgnoreCase));
         StatusText = Items.Count == 0 ? Text.Get("p20.panel.empty") : Text.Format("p20.panel.status", Items.Count);
     }

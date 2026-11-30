@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.view.snap.symbols.toggle" xml:space="preserve"><value>Snap equipment to grid</value></data>
+  <data name="cmd.view.snap.text.toggle" xml:space="preserve"><value>Snap text to grid</value></data>
+  <data name="cmd.draw.wire.multi" xml:space="preserve"><value>Multiple wires (L1 L2 L3…)</value></data>
+  <data name="cmd.edit.repeat.array" xml:space="preserve"><value>Repeat with a constant pitch…</value></data>
+  <data name="cmd.contact.from.coil" xml:space="preserve"><value>Place a contact of the device…</value></data>
+  <data name="cmd.edit.align.left" xml:space="preserve"><value>Align left</value></data>
+  <data name="cmd.edit.align.right" xml:space="preserve"><value>Align right</value></data>
+  <data name="cmd.edit.align.top" xml:space="preserve"><value>Align top</value></data>
+  <data name="cmd.edit.align.bottom" xml:space="preserve"><value>Align bottom</value></data>
+  <data name="cmd.edit.align.center.h" xml:space="preserve"><value>Center horizontally</value></data>
+  <data name="cmd.edit.align.center.v" xml:space="preserve"><value>Center vertically</value></data>
+  <data name="cmd.edit.distribute.h" xml:space="preserve"><value>Distribute horizontally</value></data>
+  <data name="cmd.edit.distribute.v" xml:space="preserve"><value>Distribute vertically</value></data>
+  <data name="cmd.macro.create.project" xml:space="preserve"><value>Create a project macro from the selection…</value></data>
+  <data name="cmd.macro.project.save" xml:space="preserve"><value>Save the macro in the project</value></data>
+  <data name="p23.macro.unknown" xml:space="preserve"><value>Project macro not found: “{0}”.</value></data>
+  <data name="p23.macro.busy" xml:space="preserve"><value>A change is already in progress.</value></data>
+  <data name="p23.macro.toolarge" xml:space="preserve"><value>Macro too large to be embedded in the project (maximum {0} KiB).</value></data>
+  <data name="p23.macro.exists" xml:space="preserve"><value>A project macro named “{0}” already exists.</value></data>
+  <data name="p23.macro.saved" xml:space="preserve"><value>Macro “{0}” saved in the project ({1} items). Occurrences already placed are not modified.</value></data>
+  <data name="p23.macro.already" xml:space="preserve"><value>Macro “{0}” is already in the project.</value></data>
+  <data name="p23.macro.project.readonly" xml:space="preserve"><value>Macro “{0}” is embedded in the project: delete it and create it again to change it.</value></data>
+  <data name="p23.panel.project" xml:space="preserve"><value>Project</value></data>
+  <data name="p23.tx.macro.save" xml:space="preserve"><value>Save macro “{0}” in the project</value></data>
+  <data name="p23.tx.macro.delete" xml:space="preserve"><value>Remove macro “{0}” from the project</value></data>
+  <data name="p23.mw.l123" xml:space="preserve"><value>Three-phase</value></data>
+  <data name="p23.mw.l123n" xml:space="preserve"><value>Three-phase with neutral</value></data>
+  <data name="p23.mw.l123npe" xml:space="preserve"><value>Three-phase with neutral and PE</value></data>
+  <data name="p23.mw.dc" xml:space="preserve"><value>DC</value></data>
+  <data name="p23.mw.pitch" xml:space="preserve"><value>Pitch from {0} to {1} mm.</value></data>
+  <data name="p23.mw.path" xml:space="preserve"><value>The path must be orthogonal with at least two points.</value></data>
+  <data name="p23.mw.unknown" xml:space="preserve"><value>Unknown conductor set: “{0}”.</value></data>
+  <data name="p23.mw.hint" xml:space="preserve"><value>Draw the {0} set (pitch {1} mm): click for bends, click on a pin or press Enter to finish, Ctrl = vertical first, Esc to cancel.</value></data>
+  <data name="p23.mw.field.preset" xml:space="preserve"><value>Conductor set</value></data>
+  <data name="p23.mw.field.pitch" xml:space="preserve"><value>Pitch between conductors (mm)</value></data>
+  <data name="p23.tx.multiwire" xml:space="preserve"><value>Multiple wires ({0})</value></data>
+  <data name="p23.snap.symbols.on" xml:space="preserve"><value>Equipment grid snap: on.</value></data>
+  <data name="p23.snap.symbols.off" xml:space="preserve"><value>Equipment grid snap: off (pins stay snapped).</value></data>
+  <data name="p23.snap.text.on" xml:space="preserve"><value>Text grid snap: on.</value></data>
+  <data name="p23.snap.text.off" xml:space="preserve"><value>Text grid snap: off.</value></data>
+  <data name="p23.repeat.count" xml:space="preserve"><value>Number of copies: 1 to {0}, with a numeric pitch.</value></data>
+  <data name="p23.repeat.step" xml:space="preserve"><value>The pitch cannot be zero.</value></data>
+  <data name="p23.tx.repeat" xml:space="preserve"><value>Repeat ({0} copies)</value></data>
+  <data name="p23.repeat.field.count" xml:space="preserve"><value>Number of copies</value></data>
+  <data name="p23.repeat.field.stepx" xml:space="preserve"><value>Horizontal pitch (mm)</value></data>
+  <data name="p23.repeat.field.stepy" xml:space="preserve"><value>Vertical pitch (mm)</value></data>
+  <data name="p23.contact.kind.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="p23.contact.kind.NormallyOpen" xml:space="preserve"><value>NO</value></data>
+  <data name="p23.contact.kind.NormallyClosed" xml:space="preserve"><value>NC</value></data>
+  <data name="p23.contact.kind.Changeover" xml:space="preserve"><value>Changeover</value></data>
+  <data name="p23.contact.choice" xml:space="preserve"><value>{0}: {1} ({2} placed out of {3}) — pins {4}</value></data>
+  <data name="p23.contact.choice.nocap" xml:space="preserve"><value>{0}: {1} ({2} placed, capacity not declared) — pins {4}</value></data>
+  <data name="p23.contact.nocoil" xml:space="preserve"><value>Select the coil (or a contact) of a device with a coil.</value></data>
+  <data name="p23.contact.notag" xml:space="preserve"><value>The device has no tag: tag it before placing a contact.</value></data>
+  <data name="p23.contact.none" xml:space="preserve"><value>No free contact for “{0}” (capacity reached or no contact symbol in the library).</value></data>
+  <data name="p23.contact.unavailable" xml:space="preserve"><value>Contact “{0}” unavailable for “{1}”.</value></data>
+  <data name="p23.contact.title" xml:space="preserve"><value>Contact of {0}</value></data>
+  <data name="p23.contact.field" xml:space="preserve"><value>Contact to place</value></data>
+  <data name="p23.contact.hint" xml:space="preserve"><value>Click to place contact “{0}” of {1} (R: rotate, M: mirror, Esc: finish).</value></data>
+  <data name="p23.align.min" xml:space="preserve"><value>Select at least two items (symbols, texts or shapes).</value></data>
+  <data name="p23.align.nothing" xml:space="preserve"><value>The items are already aligned.</value></data>
+  <data name="p23.tx.align" xml:space="preserve"><value>Align ({0})</value></data>
+  <data name="p23.align.Left" xml:space="preserve"><value>left</value></data>
+  <data name="p23.align.Right" xml:space="preserve"><value>right</value></data>
+  <data name="p23.align.Top" xml:space="preserve"><value>top</value></data>
+  <data name="p23.align.Bottom" xml:space="preserve"><value>bottom</value></data>
+  <data name="p23.align.CenterHorizontal" xml:space="preserve"><value>horizontal center</value></data>
+  <data name="p23.align.CenterVertical" xml:space="preserve"><value>vertical center</value></data>
+  <data name="p23.distribute.min" xml:space="preserve"><value>Select at least three items (symbols, texts or shapes).</value></data>
+  <data name="p23.tx.distribute" xml:space="preserve"><value>Distribute ({0})</value></data>
+  <data name="p23.distribute.Horizontal" xml:space="preserve"><value>horizontally</value></data>
+  <data name="p23.distribute.Vertical" xml:space="preserve"><value>vertically</value></data>
+</root>

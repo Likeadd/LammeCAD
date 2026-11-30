@@ -9,7 +9,7 @@ namespace VoltCAD.Application.Tools;
 /// Un clic sur une broche, une extrémité ou le corps d'un autre fil termine (jonction : le fil existant n'est pas coupé,
 /// le moteur de potentiels calcule la connexion). Entrée termine, Échap annule.
 /// </summary>
-public sealed class WireTool : Tool
+public class WireTool : Tool
 {
     private readonly List<Point2> _pts = new();
     private Point2 _cur;
@@ -18,6 +18,19 @@ public sealed class WireTool : Tool
     public WireTool(ToolContext c) : base(c) { }
     public override string Id => "draw.wire";
     public override string Name => "Fil";
+
+    /// <summary>Tracé terminé (points normalisés, ≥ 2) : l'outil de fil simple crée un fil, l'outil multi-fils (P23) un jeu de conducteurs parallèles.</summary>
+    protected virtual void CommitPath(IReadOnlyList<Point2> pts)
+    {
+        var cls = C.CurrentWireClass.Length > 0 ? C.CurrentWireClass : InheritedClass(pts[0], pts[^1]);
+        var color = C.DefaultWireColor;
+        if (color.Length == 0 && C.WireClassColor?.Invoke(cls) is { Length: > 0 } classColor) color = classColor;
+        Commit("Fil", new Wire { Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Points = new ValueList<Point2>(pts), Color = color, Class = cls });
+    }
+
+    /// <summary>Formes d'aperçu du chemin en cours (un trait ici ; plusieurs pour l'outil multi-fils).</summary>
+    protected virtual IReadOnlyList<PreviewShape> PreviewOf(IReadOnlyList<Point2> path) =>
+        new[] { new PreviewShape(ShapeKind.Polyline, new ValueList<Point2>(path)) };
 
     /// <summary>Point accroché et indicateur « ce point se connecte à quelque chose » (broche ou fil).</summary>
     private (Point2 Pt, bool Connects) Resolve(PointerInfo p)
@@ -59,7 +72,7 @@ public sealed class WireTool : Tool
     }
 
     /// <summary>Sommets à ajouter pour aller de <paramref name="a"/> à <paramref name="t"/> en L (vide si identiques).</summary>
-    private static List<Point2> PathTo(Point2 a, Point2 t, bool vFirst)
+    internal static List<Point2> PathTo(Point2 a, Point2 t, bool vFirst)
     {
         bool sameX = Math.Abs(a.X - t.X) < Point2.Tolerance, sameY = Math.Abs(a.Y - t.Y) < Point2.Tolerance;
         if (sameX && sameY) return new();
@@ -115,10 +128,7 @@ public sealed class WireTool : Tool
         var pts = Normalize(_pts);
         if (pts != null)
         {
-            var cls = C.CurrentWireClass.Length > 0 ? C.CurrentWireClass : InheritedClass(pts[0], pts[^1]);
-            var color = C.DefaultWireColor;
-            if (color.Length == 0 && C.WireClassColor?.Invoke(cls) is { Length: > 0 } classColor) color = classColor;
-            Commit("Fil", new Wire { Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer, Points = new ValueList<Point2>(pts), Color = color, Class = cls });
+            CommitPath(pts);
             if (C.AutoNumberWires && C.Tagging != null)
             {
                 try { C.Tagging.AutoNumberWires(false); }
@@ -134,7 +144,7 @@ public sealed class WireTool : Tool
     /// Classe héritée en mode « automatique » (aucune classe courante) : celle d'un fil classé du folio sur lequel aboutit une extrémité du nouveau
     /// fil (extrémité ou intérieur de segment). Un fil tiré depuis un fil de commande reste un fil de commande, sans rien choisir.
     /// </summary>
-    private string InheritedClass(Point2 a, Point2 b)
+    protected string InheritedClass(Point2 a, Point2 b)
     {
         foreach (var w in C.Doc.EntitiesOf(C.FolioId).OfType<Wire>().Where(w => w.Class.Length > 0).OrderBy(w => w.Id.Value))
             for (int k = 1; k < w.Points.Count; k++)
@@ -153,7 +163,7 @@ public sealed class WireTool : Tool
         {
             if (_pts.Count == 0) return Array.Empty<PreviewShape>();
             var n = Normalize(_pts.Concat(PathTo(_pts[^1], _cur, _vFirst)));
-            return n == null ? Array.Empty<PreviewShape>() : new[] { new PreviewShape(ShapeKind.Polyline, new ValueList<Point2>(n)) };
+            return n == null ? Array.Empty<PreviewShape>() : PreviewOf(n);
         }
     }
 }

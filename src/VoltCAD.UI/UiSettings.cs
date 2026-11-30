@@ -39,6 +39,10 @@ public sealed class UiSettings
     /// <summary>États de vue (spec P12 § 4) : grille affichée, accrochage à la grille, règles graduées. Jamais dans le document ni l'annulation.</summary>
     public bool ShowGrid { get; set; } = true;
     public bool SnapToGrid { get; set; } = true;
+
+    /// <summary>Accrochage à la grille du matériel (symboles) et des textes, en plus de <see cref="SnapToGrid"/> (P23) ; les broches restent accrochées.</summary>
+    public bool SnapSymbolsToGrid { get; set; } = true;
+    public bool SnapTextToGrid { get; set; } = true;
     public bool ShowRulers { get; set; }
 
     /// <summary>Nom du dernier espace de travail chargé ou enregistré (spec 15 § 6) ; nul = disposition par défaut. Jamais dans le document.</summary>

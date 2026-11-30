@@ -1,0 +1,198 @@
+using System.Globalization;
+using VoltCAD.Application.Documents;
+using VoltCAD.Application.Editing;
+using VoltCAD.Application.Localization;
+using VoltCAD.Application.Macros;
+using VoltCAD.Application.Tagging;
+using VoltCAD.Application.Tools;
+using VoltCAD.Domain;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Geometry;
+
+namespace VoltCAD.UI.ViewModels;
+
+/// <summary>Paramètre de <c>draw.wire.multi</c> : jeu de conducteurs (<see cref="MultiWireService.Presets"/>) et pas en mm (nul : formulaire).</summary>
+public sealed record MultiWireArgs(string Preset, double Pitch = MultiWireService.DefaultPitch);
+
+/// <summary>Paramètre de <c>edit.repeat.array</c> : nombre de copies et pas en mm (nul : formulaire).</summary>
+public sealed record RepeatArgs(int Count, double StepX, double StepY);
+
+/// <summary>Paramètre de <c>contact.from.coil</c> : genre de contact (<c>NormallyOpen</c>, <c>NormallyClosed</c>, <c>Changeover</c>, <c>Power</c>) ; nul : choix proposé.</summary>
+public sealed record ContactArgs(string Kind);
+
+/// <summary>Dessin rapide (P23) : accrochage séparé du matériel, fils multiples, répétition à pas constant, contact depuis une bobine, alignement.</summary>
+public sealed partial class MainViewModel
+{
+    private ProjectMacroService? _projectMacros;
+    private ProjectDocument? _projectMacrosFor;
+
+    public AlignService Aligner { get; private set; } = null!;
+    public ContactFromCoilService ContactSvc { get; private set; } = null!;
+
+    /// <summary>Macros embarquées dans le projet courant.</summary>
+    public ProjectMacroService ProjectMacros
+    {
+        get
+        {
+            if (_projectMacros == null || !ReferenceEquals(_projectMacrosFor, Doc)) { _projectMacros = new ProjectMacroService(Doc); _projectMacrosFor = Doc; }
+            return _projectMacros;
+        }
+    }
+
+    private void CreateDraftingServices()
+    {
+        Snapper.SymbolGridEnabled = UiPrefs.SnapSymbolsToGrid;
+        Snapper.TextGridEnabled = UiPrefs.SnapTextToGrid;
+        Aligner = new AlignService(Doc, Index);
+        ContactSvc = new ContactFromCoilService(Doc, Catalog);
+        Doc.Changed += (_, e) =>
+        {
+            if (_macros != null && (e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => (c.After ?? c.Before) is ProjectMacro))) _macros.Refresh();
+        };
+    }
+
+    private void RegisterDraftingCommands()
+    {
+        const string E = "Édition", V = "Affichage", I = "Insertion", M = "F-13", C = "Composants";
+        Reg("view.snap.symbols.toggle", "Accrochage à la grille du matériel", V, "F-02", "Shift+F9", _ => ToggleSymbolSnap());
+        Reg("view.snap.text.toggle", "Accrochage à la grille des textes", V, "F-02", "Ctrl+F9", _ => ToggleTextSnap());
+        Reg("draw.wire.multi", "Fils multiples (L1 L2 L3…)", I, "F-04", "Shift+W", p => StartMultiWire(p as MultiWireArgs), HasFolio, isTool: true);
+        Reg("edit.repeat.array", "Répéter à pas constant…", E, "F-02", "Ctrl+Shift+D", p => RepeatArray(p as RepeatArgs), HasSelection);
+        Reg("contact.from.coil", "Poser un contact de l'équipement…", C, "F-03", "Shift+C", p => ContactFromCoil(p as ContactArgs), HasOneSymbol, sep: true);
+        Reg("edit.align.left", "Aligner à gauche", E, "F-02", "Alt+Shift+Left", _ => AlignSelection(AlignMode.Left), HasSelection, sep: true);
+        Reg("edit.align.right", "Aligner à droite", E, "F-02", "Alt+Shift+Right", _ => AlignSelection(AlignMode.Right), HasSelection);
+        Reg("edit.align.top", "Aligner en haut", E, "F-02", "Alt+Shift+Up", _ => AlignSelection(AlignMode.Top), HasSelection);
+        Reg("edit.align.bottom", "Aligner en bas", E, "F-02", "Alt+Shift+Down", _ => AlignSelection(AlignMode.Bottom), HasSelection);
+        Reg("edit.align.center.h", "Centrer horizontalement", E, "F-02", "Alt+Shift+H", _ => AlignSelection(AlignMode.CenterHorizontal), HasSelection);
+        Reg("edit.align.center.v", "Centrer verticalement", E, "F-02", "Alt+Shift+V", _ => AlignSelection(AlignMode.CenterVertical), HasSelection);
+        Reg("edit.distribute.h", "Répartir horizontalement", E, "F-02", "Alt+Shift+J", _ => DistributeSelection(DistributeAxis.Horizontal), HasSelection);
+        Reg("edit.distribute.v", "Répartir verticalement", E, "F-02", "Alt+Shift+K", _ => DistributeSelection(DistributeAxis.Vertical), HasSelection);
+        Reg("macro.create.project", "Créer une macro du projet depuis la sélection…", I, M, null, p => CreateMacro(p as MacroCreateArgs, toProject: true), HasSelection);
+        Reg("macro.project.save", "Enregistrer la macro dans le projet", I, M, null, p => SaveMacroInProject(p as MacroFileArgs));
+    }
+
+    // ---------- accrochage ----------
+
+    private void ToggleSymbolSnap()
+    {
+        Snapper.SymbolGridEnabled = UiPrefs.SnapSymbolsToGrid = !Snapper.SymbolGridEnabled;
+        SaveUiPrefs();
+        Log(Text.Get(Snapper.SymbolGridEnabled ? "p23.snap.symbols.on" : "p23.snap.symbols.off"));
+    }
+
+    private void ToggleTextSnap()
+    {
+        Snapper.TextGridEnabled = UiPrefs.SnapTextToGrid = !Snapper.TextGridEnabled;
+        SaveUiPrefs();
+        Log(Text.Get(Snapper.TextGridEnabled ? "p23.snap.text.on" : "p23.snap.text.off"));
+    }
+
+    // ---------- fils multiples ----------
+
+    private static bool TryNumber(string text, out double value) =>
+        double.TryParse((text ?? "").Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
+
+    private void StartMultiWire(MultiWireArgs? args)
+    {
+        var f = ActiveFolio!;
+        var presets = MultiWireService.Presets;
+        if (args == null)
+        {
+            string choice = presets[0].Name + " (" + presets[0].Summary + ")", pitch = MultiWireService.DefaultPitch.ToString(CultureInfo.CurrentCulture);
+            var names = presets.Select(p => p.Name + " (" + p.Summary + ")").ToList();
+            var fields = new List<FormField>
+            {
+                new(Text.Get("p23.mw.field.preset"), () => choice, v => choice = v, names),
+                new(Text.Get("p23.mw.field.pitch"), () => pitch, v => pitch = v),
+            };
+            if (!Ui.EditForm(Text.Get("cmd.draw.wire.multi"), fields, () => TryNumber(pitch, out var d) && d >= MultiWireService.MinPitch && d <= MultiWireService.MaxPitch
+                    ? null : Text.Format("p23.mw.pitch", MultiWireService.MinPitch, MultiWireService.MaxPitch))) return;
+            TryNumber(pitch, out var parsed);
+            args = new MultiWireArgs(presets[Math.Max(0, names.IndexOf(choice))].Id, parsed);
+        }
+        if (MultiWireService.Find(args.Preset) is not { } preset) { Refuse(Text.Format("p23.mw.unknown", args.Preset)); return; }
+        f.SetTool(new MultiWireTool(f.Context, preset, args.Pitch));
+        Log(Text.Format("p23.mw.hint", preset.Summary, args.Pitch.ToString("0.##", CultureInfo.CurrentCulture)));
+    }
+
+    // ---------- répétition ----------
+
+    private void RepeatArray(RepeatArgs? args)
+    {
+        var f = ActiveFolio!;
+        var ids = f.Selection.Ids.ToList();
+        if (args == null)
+        {
+            var box = ids.Select(Index.BoundsOf).Aggregate(Rect2.Empty, (u, b) => u.Union(b));
+            double grid = Doc.Get<Folio>(f.FolioId)?.GridSpacing ?? 5;
+            double defX = box.IsEmpty || grid <= 0 ? 0 : Math.Ceiling((box.Width + grid) / grid) * grid;
+            string count = "3", sx = defX.ToString("0.##", CultureInfo.CurrentCulture), sy = "0";
+            var fields = new List<FormField>
+            {
+                new(Text.Get("p23.repeat.field.count"), () => count, v => count = v),
+                new(Text.Get("p23.repeat.field.stepx"), () => sx, v => sx = v),
+                new(Text.Get("p23.repeat.field.stepy"), () => sy, v => sy = v),
+            };
+            if (!Ui.EditForm(Text.Get("cmd.edit.repeat.array"), fields, () =>
+                    int.TryParse(count.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n >= 1 && n <= VoltCAD.Application.Clipboard.ClipboardService.MaxRepeat
+                    && TryNumber(sx, out _) && TryNumber(sy, out _) ? null : Text.Format("p23.repeat.count", VoltCAD.Application.Clipboard.ClipboardService.MaxRepeat))) return;
+            TryNumber(sx, out var dx); TryNumber(sy, out var dy);
+            args = new RepeatArgs(int.Parse(count.Trim(), CultureInfo.InvariantCulture), dx, dy);
+        }
+        var res = ClipboardSvc.Repeat(f.FolioId, ids, args.Count, new Vector2(args.StepX, args.StepY));
+        if (res.Ok) f.Selection.Set(res.Pasted);
+        ReportPaste(res);
+    }
+
+    // ---------- contact depuis une bobine ----------
+
+    private void ContactFromCoil(ContactArgs? args)
+    {
+        var f = ActiveFolio!;
+        var symbol = SelectedSymbols()[0];
+        var coil = ContactSvc.CoilOf(symbol);
+        if (coil == null) { Refuse(Text.Get("p23.contact.nocoil")); return; }
+        if (coil.Tag.Trim().Length == 0) { Refuse(Text.Get("p23.contact.notag")); return; }
+        var choices = ContactSvc.Available(symbol);
+        if (choices.Count == 0) { Refuse(Text.Format("p23.contact.none", coil.Tag)); return; }
+        ContactChoice? chosen = args != null ? choices.FirstOrDefault(c => string.Equals(c.Kind.ToString(), args.Kind, StringComparison.OrdinalIgnoreCase)) : null;
+        if (chosen == null && args != null) { Refuse(Text.Format("p23.contact.unavailable", args.Kind, coil.Tag)); return; }
+        if (chosen == null)
+        {
+            var labels = choices.Select(c => c.Label).ToList();
+            string pick = labels[0];
+            if (!Ui.EditForm(Text.Format("p23.contact.title", coil.Tag), new List<FormField> { new(Text.Get("p23.contact.field"), () => pick, v => pick = v, labels) }, () => null)) return;
+            chosen = choices[Math.Max(0, labels.IndexOf(pick))];
+        }
+        f.SetTool(new InsertSymbolTool(f.Context, chosen.SymbolKey, coil.Tag.Trim()));
+        Log(Text.Format("p23.contact.hint", chosen.SymbolName, coil.Tag));
+    }
+
+    // ---------- alignement ----------
+
+    private void AlignSelection(AlignMode mode)
+    {
+        var f = ActiveFolio!;
+        Report(Aligner.Align(f.FolioId, f.Selection.Ids.ToList(), mode));
+    }
+
+    private void DistributeSelection(DistributeAxis axis)
+    {
+        var f = ActiveFolio!;
+        Report(Aligner.Distribute(f.FolioId, f.Selection.Ids.ToList(), axis));
+    }
+
+    // ---------- macros du projet ----------
+
+    private void SaveMacroInProject(MacroFileArgs? args)
+    {
+        var name = ChosenMacro(args?.Name);
+        if (name == null) { Refuse(Text.Get("p20.select.none")); return; }
+        if (ProjectMacros.Contains(name)) { Log(Text.Format("p23.macro.already", name)); return; }
+        var r = FindMacro(name);
+        if (!r.IsOk) { Refuse(r.Error!); return; }
+        if (ProjectMacros.Save(r.Value!, overwrite: false) is { } err) { Refuse(err); return; }
+        Log(Text.Format("p23.macro.saved", name, r.Value!.Fragment.Items.Count));
+        Macros.Refresh();
+    }
+}
