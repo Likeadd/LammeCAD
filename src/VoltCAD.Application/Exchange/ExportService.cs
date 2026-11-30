@@ -2,6 +2,7 @@ using VoltCAD.Application.Documents;
 using VoltCAD.Application.Layout;
 using VoltCAD.Application.Printing;
 using VoltCAD.Domain.Articles;
+using VoltCAD.Domain.CrossRef;
 using VoltCAD.Domain.Drawing;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Exchange;
@@ -55,12 +56,22 @@ public sealed class ExportService
     }
 
     /// <summary>PDF vectoriel des folios retenus ; <paramref name="usePrintLayout"/> faux : un folio par page à sa taille (<see cref="PaperKind.FolioSize"/>).</summary>
-    public ExportReport ExportPdf(string path, FolioSelection selection, bool usePrintLayout, CancellationToken cancel = default, bool overwrite = false)
+    /// <remarks>Options (signets, liens internes, PDF/A) : nul ou vide = PDF simple. Les renvois vers un folio non exporté ne sont pas liés.</remarks>
+    public ExportReport ExportPdf(string path, FolioSelection selection, bool usePrintLayout, CancellationToken cancel = default, bool overwrite = false, PdfExportOptions? options = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         var settings = usePrintLayout ? _print.Settings.Settings : new PrintSettings { Paper = PaperKind.FolioSize };
         var plan = _print.Plan(selection, settings);
         var meta = new PdfMetadata(_doc.Info?.Name ?? "VoltCAD", "VoltCAD", _clock.GetUtcNow());
+        if (options is { IsPlain: false })
+        {
+            var byId = _doc.Folios.ToDictionary(f => f.Id);
+            var refs = plan.Pages.Select(p => p.Page.FolioId).Distinct().Where(byId.ContainsKey).Select(id => byId[id])
+                .Select(f => new PdfFolioRef(f.Id, f.Number, $"{f.Number} – {(f.Title.Trim().Length > 0 ? f.Title.Trim() : f.Name)}", f.Columns)).ToList();
+            var nav = new PdfNavigation(options, refs, CrossRefFormats.Of(_doc.Entities));
+            _files.Write(path, s => _pdf.Write(s, plan.Pages, meta, cancel, settings.Monochrome, nav), overwrite);
+            return new ExportReport([path], [], plan.Warnings);
+        }
         _files.Write(path, s => _pdf.Write(s, plan.Pages, meta, cancel, settings.Monochrome), overwrite);
         return new ExportReport([path], [], plan.Warnings);
     }

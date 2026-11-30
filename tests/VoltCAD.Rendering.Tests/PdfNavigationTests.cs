@@ -1,0 +1,188 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using FluentAssertions;
+using VoltCAD.Application.Exchange;
+using VoltCAD.Domain;
+using VoltCAD.Domain.CrossRef;
+using VoltCAD.Domain.Drawing;
+using VoltCAD.Domain.Entities;
+using VoltCAD.Domain.Geometry;
+using VoltCAD.Domain.Printing;
+using Xunit;
+
+namespace VoltCAD.Rendering.Tests;
+
+/// <summary>Signets (/Outlines), liens internes (/Link vers la bonne page) et PDF/A de l'export PDF.</summary>
+public class PdfNavigationTests
+{
+    private static readonly DateTimeOffset Date = new(2026, 11, 18, 0, 0, 0, TimeSpan.Zero);
+
+    private static DrawText Xref(double x, double y, string text, TextAnchor anchor = TextAnchor.BottomLeft) =>
+        new(DrawPlacement.LayerXref, DrawPlacement.MutedColor, 0, DashStyle.Solid, new Point2(x, y), text, DrawPlacement.SmallHeight, 0, anchor, false);
+
+    private static (List<(FolioDrawing, PrintPage)> Pages, List<Folio> Folios) Scene(Func<int, List<DrawItem>> items, int count = 3)
+    {
+        var folios = Enumerable.Range(1, count).Select(n => new Folio { Id = EntityId.New(), Width = 420, Height = 297, Number = n, Name = "F" + n, Title = n == 2 ? "Puissance" : "", Columns = 20 }).ToList();
+        var job = PrintLayout.Plan(folios, new PrintSettings { Paper = PaperKind.FolioSize }, "P");
+        var pages = job.Pages.Select((p, i) => (new FolioDrawing(p.FolioId, 420, 297, items(i + 1).ToValueList()), p)).ToList();
+        return (pages, folios);
+    }
+
+    private static PdfNavigation Nav(IEnumerable<Folio> folios, PdfExportOptions? o = null, CrossRefFormat format = CrossRefFormat.SlashDot) =>
+        new(o ?? new PdfExportOptions(), folios.Select(f => new PdfFolioRef(f.Id, f.Number, $"{f.Number} – {(f.Title.Length > 0 ? f.Title : f.Name)}", f.Columns)).ToList(), format);
+
+    private static string Write(List<(FolioDrawing, PrintPage)> pages, PdfNavigation? nav)
+    {
+        using var ms = new MemoryStream();
+        new PdfFolioExport().Write(ms, pages, new PdfMetadata("Projet", "VoltCAD", Date), CancellationToken.None, false, nav);
+        return Encoding.Latin1.GetString(ms.ToArray());
+    }
+
+    /// <summary>Dernière version de chaque objet (une mise à jour incrémentale remplace l'objet d'origine).</summary>
+    private static Dictionary<int, string> Objects(string pdf) =>
+        Regex.Matches(pdf, @"(?<=\n)(\d+) 0 obj\n(.*?)endobj", RegexOptions.Singleline)
+            .GroupBy(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)).ToDictionary(g => g.Key, g => g.Last().Groups[2].Value);
+
+    private static List<int> PageObjects(Dictionary<int, string> objs)
+    {
+        var catalog = objs.Values.Single(v => Regex.IsMatch(v, @"/Type\s*/Catalog"));
+        var list = new List<int>();
+        void Walk(int n)
+        {
+            var o = objs[n];
+            if (!Regex.IsMatch(o, @"/Type\s*/Pages(?![A-Za-z])")) { list.Add(n); return; }
+            foreach (Match k in Regex.Matches(Regex.Match(o, @"/Kids\s*\[([^\]]*)\]").Groups[1].Value, @"(\d+) 0 R")) Walk(int.Parse(k.Groups[1].Value, CultureInfo.InvariantCulture));
+        }
+        Walk(int.Parse(Regex.Match(catalog, @"/Pages (\d+) 0 R").Groups[1].Value, CultureInfo.InvariantCulture));
+        return list;
+    }
+
+    private static List<(int Page, double[] Rect, int Dest, string Obj)> Links(string pdf)
+    {
+        var objs = Objects(pdf);
+        var pages = PageObjects(objs);
+        var res = new List<(int, double[], int, string)>();
+        for (int i = 0; i < pages.Count; i++)
+        {
+            var annots = Regex.Match(objs[pages[i]], @"/Annots\s*\[([^\]]*)\]");
+            if (!annots.Success) continue;
+            foreach (Match r in Regex.Matches(annots.Groups[1].Value, @"(\d+) 0 R"))
+            {
+                var a = objs[int.Parse(r.Groups[1].Value, CultureInfo.InvariantCulture)];
+                var rect = Regex.Match(a, @"/Rect \[([^\]]*)\]").Groups[1].Value.Split(' ').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+                int dest = int.Parse(Regex.Match(a, @"/Dest \[(\d+) 0 R /Fit\]").Groups[1].Value, CultureInfo.InvariantCulture);
+                res.Add((i, rect, dest, a));
+            }
+        }
+        return res;
+    }
+
+    [Fact]
+    public void Bookmarks_one_per_folio_point_to_their_page_in_order()
+    {
+        var (pages, folios) = Scene(n => []);
+        var pdf = Write(pages, Nav(folios, new PdfExportOptions(true, false)));
+        var objs = Objects(pdf);
+        var pageObjs = PageObjects(objs);
+        pageObjs.Should().HaveCount(3);
+        var catalog = objs.Values.Single(v => Regex.IsMatch(v, @"/Type\s*/Catalog"));
+        catalog.Should().Contain("/Outlines").And.Contain("/PageMode /UseOutlines");
+        var outline = objs.Values.Single(v => v.Contains("/Type /Outlines"));
+        outline.Should().Contain("/Count 3");
+        var items = objs.Values.Where(v => v.Contains("/Parent") && v.Contains("/Title")).ToList();
+        items.Should().HaveCount(3);
+        string Title(string o) => Encoding.BigEndianUnicode.GetString(Convert.FromHexString(Regex.Match(o, @"/Title <FEFF([0-9A-F]+)>").Groups[1].Value));
+        items.Select(Title).Should().Equal("1 – F1", "2 – Puissance", "3 – F3");
+        items.Select(o => int.Parse(Regex.Match(o, @"/Dest \[(\d+) 0 R").Groups[1].Value, CultureInfo.InvariantCulture)).Should().Equal(pageObjs);
+        Links(pdf).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Cross_reference_texts_become_links_to_the_cited_folio_page()
+    {
+        var (pages, folios) = Scene(n => n == 1
+            ? [Xref(100, 50, "/3.2", TextAnchor.BottomRight), Xref(200, 80, "/2.1 /3.4"), Xref(300, 120, "/9.1"), Xref(300, 140, "/2.99"), Xref(300, 160, "K1 13-14")]
+            : []);
+        var pdf = Write(pages, Nav(folios, new PdfExportOptions(false, true)));
+        var pageObjs = PageObjects(Objects(pdf));
+        var links = Links(pdf);
+        links.Should().OnlyContain(l => l.Page == 0 && l.Obj.Contains("/F 4") && l.Obj.Contains("/Subtype /Link"));
+        links.Select(l => l.Dest).Should().Equal(pageObjs[2], pageObjs[1], pageObjs[2]);   // /9.1 : folio absent ; /2.99 : colonne hors grille ; « K1 13-14 » : pas un renvoi
+        // le premier lien : texte aligné à droite en x = 100 mm, ligne de base y = 50 mm (page de 297 mm = 841,89 pt)
+        const double pt = 72.0 / 25.4;
+        var r = links[0].Rect;
+        r[2].Should().BeApproximately(100 * pt, 0.1);
+        r[0].Should().BeLessThan(r[2] - 5);
+        r[1].Should().BeApproximately(841.89 - ((50 + (DrawPlacement.SmallHeight * 0.2)) * pt), 0.2);
+        r[3].Should().BeApproximately(841.89 - ((50 - (DrawPlacement.SmallHeight * 0.8)) * pt), 0.2);
+        // deux renvois dans un texte : deux rectangles distincts, le second à droite du premier
+        links[1].Rect[2].Should().BeLessThan(links[2].Rect[0] + 0.5);
+    }
+
+    [Fact]
+    public void Only_the_rightmost_text_of_a_row_is_linked_so_pin_numbers_in_dash_format_are_not()
+    {
+        var (pages, folios) = Scene(n => n == 1 ? [Xref(10, 50, "3-2"), Xref(30, 50, "2-3")] : []);
+        var pdf = Write(pages, Nav(folios, new PdfExportOptions(false, true), CrossRefFormat.Dash));
+        Links(pdf).Should().ContainSingle().Which.Dest.Should().Be(PageObjects(Objects(pdf))[1]);
+    }
+
+    [Fact]
+    public void Xref_file_is_consistent_after_the_incremental_update()
+    {
+        var (pages, folios) = Scene(n => [Xref(10, 50, "/2.1")]);
+        var pdf = Write(pages, Nav(folios));
+        int sx = int.Parse(Regex.Match(pdf, @"startxref\n(\d+)\n%%EOF\n$").Groups[1].Value, CultureInfo.InvariantCulture);
+        pdf[sx..].Should().StartWith("xref");
+        int prev = int.Parse(Regex.Match(pdf[sx..], @"/Prev (\d+)").Groups[1].Value, CultureInfo.InvariantCulture);
+        pdf[prev..].Should().StartWith("xref");
+        // chaque entrée de la dernière section désigne bien « n 0 obj »
+        var section = Regex.Match(pdf[sx..], @"^xref\n(.*?)trailer", RegexOptions.Singleline).Groups[1].Value;
+        var lines = section.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        int no = 0, seen = 0;
+        foreach (var l in lines)
+        {
+            if (l.EndsWith(" n ", StringComparison.Ordinal) || l.EndsWith(" n", StringComparison.Ordinal))
+            {
+                int off = int.Parse(l[..10], CultureInfo.InvariantCulture);
+                pdf[off..].Should().StartWith($"{no} 0 obj");
+                no++; seen++;
+            }
+            else no = int.Parse(l.Split(' ')[0], CultureInfo.InvariantCulture);
+        }
+        seen.Should().BeGreaterThan(3);
+    }
+
+    [Fact]
+    public void Plain_export_has_neither_outline_nor_annotation()
+    {
+        var (pages, folios) = Scene(n => [Xref(10, 50, "/2.1")]);
+        foreach (var pdf in new[] { Write(pages, null), Write(pages, Nav(folios, new PdfExportOptions(false, false))) })
+        {
+            pdf.Should().NotContain("/Outlines").And.NotContain("/Annots").And.NotContain("/Link");
+            pdf.Should().NotContain("pdfaid");
+        }
+    }
+
+    [Fact]
+    public void PdfA_option_writes_the_archival_markers_and_keeps_links_printable()
+    {
+        var (pages, folios) = Scene(n => [Xref(10, 50, "/2.1")]);
+        var pdf = Write(pages, Nav(folios, new PdfExportOptions(true, true, true)));
+        pdf.Should().Contain("pdfaid:part").And.Contain("pdfaid:conformance");
+        // l'identifiant de document du trailer d'origine est repris par la mise à jour incrémentale
+        Regex.Matches(pdf, @"/ID\s*\[").Count.Should().Be(2);
+        Links(pdf).Should().NotBeEmpty().And.OnlyContain(l => l.Obj.Contains("/F 4"));
+    }
+
+    [Fact]
+    public void Folio_without_exported_target_keeps_valid_pdf_and_bookmarks_only_for_exported_folios()
+    {
+        var (pages, folios) = Scene(n => [Xref(10, 50, "/2.1")]);
+        var subset = pages.Take(1).ToList();
+        var pdf = Write(subset, Nav(folios, new PdfExportOptions(true, true)));
+        Objects(pdf).Values.Count(v => v.Contains("/Title") && v.Contains("/Parent")).Should().Be(1);
+        Links(pdf).Should().BeEmpty();
+    }
+}

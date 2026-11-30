@@ -1,0 +1,53 @@
+using System.Text.RegularExpressions;
+using VoltCAD.Domain.CrossRef;
+using VoltCAD.Domain.Entities;
+
+namespace VoltCAD.Application.Exchange;
+
+/// <summary>
+/// Options de l'export PDF. <see cref="Bookmarks"/> : plan du document (un signet par folio) ; <see cref="Links"/> : renvois croisés cliquables vers
+/// le folio cible ; <see cref="PdfA"/> : PDF/A-2b demandé à Skia (XMP, identifiant, profil de sortie sRGB) ; conformité non validée par un outil
+/// externe (veraPDF) dans ce dépôt.
+/// </summary>
+public sealed record PdfExportOptions(bool Bookmarks = true, bool Links = true, bool PdfA = false)
+{
+    /// <summary>Aucune option : PDF « simple » (comportement d'origine).</summary>
+    public bool IsPlain => this is { Bookmarks: false, Links: false, PdfA: false };
+}
+
+/// <summary>Folio exporté : repère de signet « n – titre » et nombre de colonnes (une colonne hors grille n'est jamais liée).</summary>
+public sealed record PdfFolioRef(EntityId Id, int Number, string Label, int Columns);
+
+/// <summary>Navigation PDF : options, folios du projet (cibles possibles) et format d'affichage des renvois (réglage du projet).</summary>
+public sealed record PdfNavigation(PdfExportOptions Options, IReadOnlyList<PdfFolioRef> Folios, CrossRefFormat Format);
+
+/// <summary>Renvoi trouvé dans un texte : position (indices dans la chaîne), folio et colonne cités.</summary>
+public readonly record struct XrefToken(int Start, int Length, int FolioNumber, int Column);
+
+/// <summary>Reconnaissance des emplacements de renvoi (<see cref="CrossRefText"/>) dans un texte de dessin.</summary>
+public static partial class PdfXrefTokens
+{
+    [GeneratedRegex(@"\S+", RegexOptions.CultureInvariant)]
+    private static partial Regex Word();
+    [GeneratedRegex(@"^/(\d{1,6})\.(\d{1,6})$", RegexOptions.CultureInvariant)]
+    private static partial Regex SlashDot();
+    [GeneratedRegex(@"^(\d{1,6})-(\d{1,6})$", RegexOptions.CultureInvariant)]
+    private static partial Regex Dash();
+    [GeneratedRegex(@"^(\d{1,6})\.(\d{1,6})$", RegexOptions.CultureInvariant)]
+    private static partial Regex Dot();
+
+    /// <summary>Mots du texte (séparés par des blancs) qui ont exactement la forme d'un emplacement dans <paramref name="format"/> ; les autres sont ignorés.</summary>
+    public static IReadOnlyList<XrefToken> Find(string text, CrossRefFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var re = format switch { CrossRefFormat.Dash => Dash(), CrossRefFormat.Dot => Dot(), _ => SlashDot() };
+        var list = new List<XrefToken>();
+        foreach (Match w in Word().Matches(text))
+        {
+            var m = re.Match(w.Value);
+            if (m.Success)
+                list.Add(new XrefToken(w.Index, w.Length, int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), int.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture)));
+        }
+        return list;
+    }
+}

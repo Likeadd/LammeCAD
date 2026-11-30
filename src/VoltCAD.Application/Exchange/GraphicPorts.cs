@@ -16,4 +16,8 @@ public sealed record PdfMetadata(string Title, string Creator, DateTimeOffset Cr
 public interface IFolioPdfWriter
 {
     void Write(Stream stream, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata metadata, CancellationToken cancel, bool monochrome = false);
+
+    /// <summary>Avec signets, liens et/ou PDF/A ; par défaut, ignore la navigation (écrivains qui ne la gèrent pas).</summary>
+    void Write(Stream stream, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata metadata, CancellationToken cancel, bool monochrome, PdfNavigation navigation) =>
+        Write(stream, pages, metadata, cancel, monochrome);
 }

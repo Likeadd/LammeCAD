@@ -127,6 +127,27 @@ public class ExportServiceTests
         r.Files.Written.Should().ContainKey("a.pdf");
     }
 
+    private sealed class NavPdf : IFolioPdfWriter
+    {
+        public PdfNavigation? Nav; public bool Plain;
+        public void Write(Stream s, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata m, CancellationToken c, bool mono = false) { Plain = true; s.WriteByte(1); }
+        public void Write(Stream s, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata m, CancellationToken c, bool mono, PdfNavigation nav) { Nav = nav; s.WriteByte(1); }
+    }
+
+    [Fact]
+    public void Pdf_options_pass_folio_labels_columns_and_format_to_the_writer_only_for_exported_folios()
+    {
+        var r = new Rig();
+        var nav = new NavPdf();
+        var svc = new ExportService(r.Doc, Syms, r.Print, r.Lists, r.Dxf, nav, r.Files);
+        svc.ExportPdf("a.pdf", FolioSelection.Parse("1").Sel, false, options: new PdfExportOptions(true, true, true));
+        nav.Plain.Should().BeFalse();
+        nav.Nav!.Options.PdfA.Should().BeTrue();
+        nav.Nav.Folios.Should().ContainSingle().Which.Should().Match<PdfFolioRef>(f => f.Number == 1 && f.Columns == 20 && f.Label.StartsWith("1 – "));
+        svc.ExportPdf("b.pdf", FolioSelection.All, false, options: new PdfExportOptions(false, false, false));
+        nav.Plain.Should().BeTrue("options vides : PDF simple d'origine");
+    }
+
     [Fact]
     public void Pdf_uses_the_project_print_layout_and_monochrome_when_asked_and_selection_filters()
     {
