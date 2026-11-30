@@ -138,6 +138,7 @@ public sealed record LayoutTable(ValueList<LayoutRow> Rows)
         LayoutIssueKind.Unplaced => "Non placé",
         LayoutIssueKind.MissingBoard => "Tableau absent",
         LayoutIssueKind.DuctFillExceeded => "Goulotte trop remplie",
+        LayoutIssueKind.DuctWireOrphan => "Fil rattaché introuvable",
         _ => k.ToString(),
     };
 }

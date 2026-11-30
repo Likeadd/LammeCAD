@@ -85,7 +85,7 @@ internal static class BuiltInAdapters
     /// il est donné par <c>layout.check</c> et la vue d'implantation, pas par ce contrôle de projet).
     /// </summary>
     public static bool IsHidden(string module, string kindName) =>
-        (module == Tag && HiddenTagKinds.Contains(kindName)) || (module == Layout && kindName == nameof(LayoutIssueKind.DuctFillExceeded));
+        (module == Tag && HiddenTagKinds.Contains(kindName)) || (module == Layout && kindName is nameof(LayoutIssueKind.DuctFillExceeded) or nameof(LayoutIssueKind.DuctWireOrphan));
 
     /// <summary>Anomalie de borne réservée raccordée : évaluée par la règle d'intégrité terminal.reserved-terminal-wired (potentiels), pas par le contrôle de numérotation.</summary>
     private static bool IsOwnedByIntegrity(string module, string kindName) => module == Terminal && kindName == nameof(TerminalIssueKind.ReservedTerminalWired);

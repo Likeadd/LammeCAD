@@ -93,6 +93,9 @@ public sealed class ConductorDiameterTable
     }
 }
 
+/// <summary>Rattachement par identifiant de liaison (« @ ») d'une goulotte dont la liaison n'existe plus.</summary>
+public sealed record DuctOrphan(EntityId Duct, EntityId Enclosure, string Key);
+
 /// <summary>
 /// Réglages projet du taux de remplissage des goulottes (<see cref="ProjectInfo.Settings"/>) : seuil en % (<see cref="MaxKey"/>) et section
 /// supposée d'un fil dont la section n'est pas connue (<see cref="SectionKey"/>, mm²). Défauts : 70 % et 1,5 mm², valeurs usuelles
@@ -138,7 +141,8 @@ public sealed record DuctFillRow(EntityId Duct, EntityId Enclosure, LayoutFace F
 /// Résultat (jamais stocké) du calcul de remplissage des goulottes. <see cref="Unrouted"/> : fils sans goulotte traversée ;
 /// <see cref="UnknownDiameter"/> : fils ignorés faute de diamètre (section hors table) ; <see cref="Source"/> : origine de la table de diamètres.
 /// </summary>
-public sealed record DuctFillReport(ValueList<DuctFillRow> Ducts, double MaxRatio, double DefaultSection, int Routed, int Unrouted, int UnknownDiameter, string Source)
+public sealed record DuctFillReport(ValueList<DuctFillRow> Ducts, double MaxRatio, double DefaultSection, int Routed, int Unrouted, int UnknownDiameter, string Source,
+    ValueList<DuctOrphan>? Orphans = null)
 {
     public DuctFillRow? Of(EntityId duct) => Ducts.FirstOrDefault(d => d.Duct == duct);
 
@@ -181,11 +185,13 @@ public static class DuctFill
             }
 
         int routed = 0, unrouted = 0, unknown = 0;
+        var knownKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var done = new HashSet<(Potentials.NodeRef, Potentials.NodeRef)>();
         foreach (var r in connections.Strips.Concat(connections.Components).SelectMany(l => l.Rows))
         {
             if (r.Source is not { } a || r.Target is not { } b) continue;
             if (!done.Add(a.CompareTo(b) <= 0 ? (a, b) : (b, a))) continue;
+            knownKeys.Add(DuctWires.KeyOf(r.WireNumber, a, b));
             var ia = End(a);
             var ib = End(b);
             if (ia == null || ib == null || ia.EnclosureId != ib.EnclosureId || ia.Face != ib.Face || ia.Sheet != ib.Sheet) continue;   // non localisable : ni rattaché ni compté
@@ -215,7 +221,13 @@ public static class DuctFill
             rows.Add(new DuctFillRow(it.Id, it.EnclosureId, it.Face, it.Sheet, wires, assumedCount, sum, capacity, ratio, ratio > maxRatio + 1e-9));
         }
         rows.Sort((x, y) => x.Duct.Value.CompareTo(y.Duct.Value));
-        return new DuctFillReport(rows.ToValueList(), maxRatio, settings.DefaultSection, routed, unrouted, unknown, table.Source);
+        // rattachements par identifiant de liaison (« @ ») qui ne correspondent plus à aucune liaison du projet : signalés (la clé change quand le fil reçoit un numéro)
+        var orphans = new List<DuctOrphan>();
+        foreach (var it in index.All)
+            foreach (var n in DuctWires.Attached(it).Where(DuctWires.IsId).Where(n => !knownKeys.Contains(n)))
+                orphans.Add(new DuctOrphan(it.Id, it.EnclosureId, n));
+        orphans.Sort((x, y) => x.Duct.Value.CompareTo(y.Duct.Value) is var c and not 0 ? c : string.CompareOrdinal(x.Key, y.Key));
+        return new DuctFillReport(rows.ToValueList(), maxRatio, settings.DefaultSection, routed, unrouted, unknown, table.Source, orphans.ToValueList());
 
         LayoutItem? End(Potentials.NodeRef n)
         {

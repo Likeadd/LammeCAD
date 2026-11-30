@@ -53,6 +53,9 @@ public class TitleBlockDesignerCommandsUiTests
         vm.LastTitleBlockDesigner.Should().BeSameAs(opened);
         opened!.DefinitionId.Should().BeNull();
         opened.AddCell(NewCellKind.Image, new Point2(130, 2), "image.client");
+        vm.SaveTitleBlockDesign(opened).Should().Contain("absente", "la cellule désigne une image qui n'existe pas");
+        // PNG minimal : signature, IHDR 40 × 20 (8 bits RVB), CRC factice (comme tests/_shared/ImageKit.cs)
+        vm.ProjectImages.Add(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 40, 0, 0, 0, 20, 8, 2, 0, 0, 0, 0, 0, 0, 0 }, "client.png", "client");
         vm.SaveTitleBlockDesign(opened).Should().BeNull();
         var def = vm.Doc.All<TitleBlockDefinition>().Single();
         def.Template.Id.Should().Be("standard-perso");

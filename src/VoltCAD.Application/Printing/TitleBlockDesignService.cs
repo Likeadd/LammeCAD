@@ -6,6 +6,31 @@ using VoltCAD.Domain.Geometry;
 
 namespace VoltCAD.Application.Printing;
 
+/// <summary>
+/// Éditeurs de cartouche ouverts par document (références faibles, éditeurs fermés ignorés) : la gestion des images du projet y suit les renommages
+/// et refuse de supprimer une image que le gabarit en cours d'édition désigne encore.
+/// </summary>
+internal static class OpenEditors
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProjectDocument, List<WeakReference<TitleBlockDesigner>>> Table = new();
+
+    public static void Register(ProjectDocument doc, TitleBlockDesigner d)
+    {
+        var list = Table.GetOrCreateValue(doc);
+        lock (list)
+        {
+            list.RemoveAll(w => !w.TryGetTarget(out var x) || x.IsClosed);
+            list.Add(new WeakReference<TitleBlockDesigner>(d));
+        }
+    }
+
+    public static IReadOnlyList<TitleBlockDesigner> Of(ProjectDocument doc)
+    {
+        if (!Table.TryGetValue(doc, out var list)) return [];
+        lock (list) return list.Select(w => w.TryGetTarget(out var x) ? x : null).Where(x => x is { IsClosed: false }).Select(x => x!).ToList();
+    }
+}
+
 /// <summary>Cartouche proposé à l'édition : intégré (copie sous un nouvel identifiant) ou définition du projet (modifiée en place).</summary>
 public sealed record TitleBlockSource(string Id, string Name, bool BuiltIn);
 
@@ -67,6 +92,7 @@ public sealed class TitleBlockDesignService
             d = new TitleBlockDesigner(builtIn with { Id = id }, id, null, TakenIds(null));
         }
         d.PreviewFields = PreviewFields(null);
+        OpenEditors.Register(_doc, d);
         return d;
     }
 
@@ -113,17 +139,23 @@ public sealed class TitleBlockDesignService
 
     /// <summary>
     /// Enregistre le gabarit comme définition du projet (une étape d'annulation du projet) : nouvelle définition ou mise à jour de celle ouverte.
-    /// Anomalies = <see cref="ArgumentException"/> (liste dans le message), rien n'est écrit. Retourne la définition.
+    /// Anomalies = <see cref="ArgumentException"/> (liste dans le message), rien n'est écrit ; une cellule <c>image.nom</c> sans image de ce nom est une anomalie.
+    /// Définition supprimée du projet depuis l'ouverture : <see cref="InvalidOperationException"/>, sauf <paramref name="asNew"/> (enregistrer comme nouveau
+    /// cartouche, l'identifiant du gabarit devant alors être libre). Retourne la définition.
     /// </summary>
-    public TitleBlockDefinition Save(TitleBlockDesigner designer)
+    public TitleBlockDefinition Save(TitleBlockDesigner designer, bool asNew = false)
     {
         ArgumentNullException.ThrowIfNull(designer);
         if (designer.IsDragging) throw new InvalidOperationException("glissement en cours");
         var errors = designer.Errors();
-        var current = designer.DefinitionId is { } id ? _doc.Get<TitleBlockDefinition>(id) : null;
-        if (designer.DefinitionId != null && current == null) throw new InvalidOperationException("le cartouche a été supprimé du projet");
-        if (designer.DefinitionId == null && _doc.All<TitleBlockDefinition>().Any(d => d.Template.Id.Equals(designer.Template.Id, StringComparison.OrdinalIgnoreCase)))
+        var defId = asNew ? null : designer.DefinitionId;
+        var current = defId is { } id ? _doc.Get<TitleBlockDefinition>(id) : null;
+        if (defId != null && current == null) throw new InvalidOperationException("le cartouche a été supprimé du projet");
+        if (defId == null && _doc.All<TitleBlockDefinition>().Any(d => d.Template.Id.Equals(designer.Template.Id, StringComparison.OrdinalIgnoreCase)))
             errors = errors.Add($"identifiant « {designer.Template.Id} » déjà utilisé");
+        var images = _doc.All<ImageAsset>().Select(i => i.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in designer.Template.Cells.Select(c => c.Field).Where(f => f != TitleBlocks.ImageLogoField && TitleBlocks.IsImageField(f)).Distinct(StringComparer.OrdinalIgnoreCase))
+            if (!images.Contains(f[TitleBlocks.ImagePrefix.Length..])) errors = errors.Add($"image « {f[TitleBlocks.ImagePrefix.Length..]} » absente du projet (cellule {f})");
         if (errors.Count > 0) throw new ArgumentException(string.Join(" ; ", errors.Take(8)));
         var name = designer.Name.Trim().Length > 0 ? designer.Name.Trim() : designer.Template.Id;
         TitleBlockDefinition saved;

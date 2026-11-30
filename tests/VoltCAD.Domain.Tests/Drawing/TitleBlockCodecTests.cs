@@ -82,7 +82,7 @@ public class TitleBlockCodecTests
     [Fact]
     public void B3_envelope_refusals()
     {
-        TitleBlocks.TryDecode(Env(2, "{}")).Error.Should().Contain("plus récente");
+        TitleBlocks.TryDecode(Env(3, "{}")).Error.Should().Contain("plus récente");
         TitleBlocks.TryDecode(Env(0, "{}")).IsOk.Should().BeFalse();
         TitleBlocks.TryDecode(new byte[300 * 1024]).Error.Should().Contain("volumineux");
         TitleBlocks.TryDecode(Array.Empty<byte>()).IsOk.Should().BeFalse();

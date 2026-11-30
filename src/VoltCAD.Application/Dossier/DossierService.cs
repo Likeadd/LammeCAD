@@ -20,8 +20,10 @@ public enum CoverChoice { Ask, Replace, Keep }
 /// présents seulement), détachement des folios modifiés à la main, format des folios générés, date de la garde (nul : aujourd'hui).
 /// </summary>
 public sealed record DossierRequest(IReadOnlySet<EndFolioKind> Kinds, bool Update = false, bool Detach = false, GeneratedFolioOptions? Format = null, string? Today = null,
-    bool? SortSections = null, CoverChoice Cover = CoverChoice.Ask)
+    bool? SortSections = null, CoverChoice Cover = CoverChoice.Ask, IReadOnlySet<EntityId>? CoverIds = null)
 {
+    // CoverIds : gardes détachées sur lesquelles porte le choix « Remplacer » (nul = toutes). Une garde détachée absente de la liste n'est jamais
+    // supprimée : la génération refuse (InvalidOperationException) tant qu'elle n'a pas été présentée à l'utilisateur.
     /// <summary>Tous les types : garde, sommaire, borniers, nomenclature, câbles, fils.</summary>
     public static readonly IReadOnlySet<EndFolioKind> AllKinds = new HashSet<EndFolioKind>
         { EndFolioKind.Cover, EndFolioKind.Summary, EndFolioKind.TerminalPlan, EndFolioKind.Bom, EndFolioKind.Cables, EndFolioKind.Wires };
@@ -57,8 +59,10 @@ public sealed class DossierService
         var pending = PendingCovers(r);
         if (pending.Count > 0 && kinds.Contains(EndFolioKind.Cover))
         {
-            if (r.Cover == CoverChoice.Ask && write) throw new InvalidOperationException(Text.Format("p26.dossier.cover.ask", pending.Count));
-            if (r.Cover == CoverChoice.Replace) remove = pending.Select(f => f.Id).ToList();
+            var answered = r.Cover == CoverChoice.Replace && r.CoverIds != null ? pending.Where(f => r.CoverIds.Contains(f.Id)).ToList() : pending.ToList();
+            int unanswered = r.Cover == CoverChoice.Ask ? pending.Count : pending.Count - answered.Count;
+            if (unanswered > 0 && write) throw new InvalidOperationException(Text.Format("p26.dossier.cover.ask", unanswered));
+            if (r.Cover == CoverChoice.Replace && unanswered == 0) remove = answered.Select(f => f.Id).ToList();
             else kinds.Remove(EndFolioKind.Cover);
         }
         return new EndFolioRequest(kinds.ToHashSet(), null, r.Update, r.Detach, r.Format, Renumber: true, Today: r.Today, TransactionKey: r.Update ? "dossier.tx.update" : "dossier.tx.generate",

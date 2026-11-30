@@ -76,14 +76,26 @@ public static class DoorDrilling
             double.TryParse(s.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out v) && double.IsFinite(v);
     }
 
-    /// <summary>Valeur d'une caractéristique de l'article désignée par l'un des <paramref name="names"/> (comparaison repliée), nulle si absente ou vide.</summary>
-    internal static string? Characteristic(Article article, IEnumerable<string> names, out string key)
+    /// <summary>
+    /// Valeur d'une caractéristique de l'article désignée par l'un des <paramref name="names"/> (comparaison repliée), nulle si absente ou vide.
+    /// Les noms sont parcourus dans l'ordre donné ; avec <paramref name="readable"/>, la première valeur lisible l'emporte, à défaut la première non vide.
+    /// </summary>
+    internal static string? Characteristic(Article article, IEnumerable<string> names, out string key, Func<string, bool>? readable = null)
     {
         key = "";
-        var wanted = names.Select(CatalogText.Fold).ToHashSet();
-        foreach (var kv in article.Characteristics)
-            if (wanted.Contains(CatalogText.Fold(kv.Key)) && !string.IsNullOrWhiteSpace(kv.Value)) { key = kv.Key; return kv.Value; }
-        return null;
+        string? fallback = null, fallbackKey = null;
+        foreach (var name in names)
+        {
+            var folded = CatalogText.Fold(name);
+            foreach (var kv in article.Characteristics)
+            {
+                if (CatalogText.Fold(kv.Key) != folded || string.IsNullOrWhiteSpace(kv.Value)) continue;
+                if (readable == null || readable(kv.Value)) { key = kv.Key; return kv.Value; }
+                if (fallback == null) { fallback = kv.Value; fallbackKey = kv.Key; }
+            }
+        }
+        key = fallbackKey ?? "";
+        return fallback;
     }
 
     /// <summary>Perçage des appareils de porte ; <paramref name="enclosure"/> nul = toutes les armoires.</summary>
@@ -111,7 +123,7 @@ public static class DoorDrilling
             {
                 var a = layout.Articles.Find(e.Reference);
                 if (a == null) { row = Row(null, 0, 0, DrillingStatus.Missing, $"{e.Reference} : article inconnu"); continue; }
-                if (Characteristic(a, Keys, out var key) is not { } raw) continue;
+                if (Characteristic(a, Keys, out var key, s => TryParse(s, out _, out _, out _)) is not { } raw) continue;
                 row = TryParse(raw, out var shape, out var w, out var h)
                     ? Row(shape, w, h, DrillingStatus.Known, $"{key} = {raw.Trim()} ({e.Reference})")
                     : Row(null, 0, 0, DrillingStatus.Unreadable, $"{key} illisible : « {raw.Trim()} » ({e.Reference})");

@@ -11,10 +11,11 @@ namespace VoltCAD.Infrastructure.Articles;
 /// Options de lecture BMEcat. <see cref="MaxBytes"/> : taille maximale du fichier ; <see cref="MaxArticles"/> : au-delà, la lecture s'arrête (avertissement) ;
 /// <see cref="Mapping"/> : table classe ETIM → famille (nulle : aucune famille déduite) ; <see cref="SourceName"/> : nom de fichier (sans chemin) porté par la caractéristique « Source » ;
 /// <see cref="ResolveExternal"/> : référence du catalogue pour un identifiant fournisseur absent du fichier (articles associés), nul si inconnu ;
-/// <see cref="Currency"/> : devise du catalogue cible (vide : non précisée ; un prix d'une autre devise est alors ignoré, jamais converti).
+/// <see cref="Currency"/> : devise du catalogue cible (vide : non précisée ; un prix d'une autre devise, PRICE_CURRENCY sinon CATALOG/CURRENCY de l'en-tête, est ignoré, jamais converti) ;
+/// <see cref="Today"/> : date de référence des blocs de prix datés (nul : aujourd'hui).
 /// </summary>
 public sealed record BmecatOptions(long MaxBytes = BmecatReader.DefaultMaxBytes, int MaxArticles = BmecatReader.DefaultMaxArticles, EtimMapping? Mapping = null,
-    string SourceName = "", Func<string, string?>? ResolveExternal = null, string Currency = "");
+    string SourceName = "", Func<string, string?>? ResolveExternal = null, string Currency = "", DateOnly? Today = null);
 
 /// <summary>Résultat de lecture : articles valides, lignes refusées (<see cref="MergeLine"/> ignorées avec raison), avertissements (champs tronqués, classes sans famille…).</summary>
 public sealed record BmecatRead(IReadOnlyList<Article> Articles, IReadOnlyList<MergeLine> Rejected, IReadOnlyList<string> Warnings, string Version, string Supplier, int Products, bool Truncated);
@@ -112,6 +113,12 @@ public static class BmecatReader
                 finally { st.Stream?.CloseWindow(); }
                 st.Products++;
                 st.Add(el, line);
+            }
+            else if (name == "CURRENCY" && !st.InProducts && st.HeaderCurrency.Length == 0)
+            {
+                XElement el;
+                using (var sub = r.ReadSubtree()) el = XElement.Load(sub, LoadOptions.None);
+                st.HeaderCurrency = Clean(el.Value, 8).ToUpperInvariant();
             }
             else if (name == "SUPPLIER_NAME" && !st.InProducts && st.Supplier.Length == 0)
             {
@@ -255,7 +262,7 @@ public static class BmecatReader
         /// <summary>Prix unitaire = PRICE_AMOUNT ÷ PRICE_QUANTITY (quantité de base, défaut 1), 6 décimales ; nul si absent, illisible, hors bornes ou d'une autre devise.</summary>
         private decimal? ReadPrice(XElement el)
         {
-            var block = Child(el, "ARTICLE_PRICE_DETAILS") ?? Child(el, "PRODUCT_PRICE_DETAILS");
+            var block = PriceBlock(el);
             if (block == null) return null;
             var prices = block.Elements().Where(e => e.Name.LocalName is "ARTICLE_PRICE" or "PRODUCT_PRICE").ToList();
             XElement? chosen = null;
@@ -266,15 +273,75 @@ public static class BmecatReader
             }
             if (chosen == null) return null;
             var order = Child(el, "ARTICLE_ORDER_DETAILS") ?? Child(el, "PRODUCT_ORDER_DETAILS");
-            decimal baseQty = 1;
+            // quantité de base (prix valable pour N unités de commande), unités de contenu par unité de commande, facteur de prix : tout défaut = prix ignoré
+            decimal baseQty = 1, perOrderUnit = 1, factor = 1;
             var bq = Text(order, "PRICE_QUANTITY").Trim();
-            if (bq.Length > 0 && !(TryNumber(bq, out baseQty) && baseQty > 0 && baseQty <= ArticleRefText.MaxQuantity)) { _priceBad++; return null; }
+            if (bq.Length > 0 && !(TryNumber(bq, out baseQty) && baseQty >= MinBaseQuantity && baseQty <= ArticleRefText.MaxQuantity)) { _priceBad++; return null; }
+            var cu = Text(order, "NO_CU_PER_OU").Trim();
+            if (cu.Length > 0 && !(TryNumber(cu, out perOrderUnit) && perOrderUnit >= MinBaseQuantity && perOrderUnit <= MaxFactor)) { _priceBad++; return null; }
+            var pf = Text(chosen, "PRICE_FACTOR").Trim();
+            if (pf.Length > 0 && !(TryNumber(pf, out factor) && factor > 0 && factor <= MaxFactor)) { _priceBad++; return null; }
             if (!TryNumber(Text(chosen, "PRICE_AMOUNT"), out var amount) || amount < 0 || amount > ArticleValidator.MaxPrice) { _priceBad++; return null; }
             var cur = Clean(Text(chosen, "PRICE_CURRENCY"), 8).ToUpperInvariant();
+            if (cur.Length == 0) cur = HeaderCurrency;   // PRICE_CURRENCY facultatif : devise par défaut du catalogue (CATALOG/CURRENCY)
             if (O.Currency.Length > 0 && cur.Length > 0 && !string.Equals(cur, O.Currency, StringComparison.OrdinalIgnoreCase)) { _priceCurrency++; return null; }
+            if (O.Currency.Length > 0 && cur.Length == 0) _priceNoCurrency++;
+            decimal unit;
+            try { unit = Math.Round(amount * factor / baseQty / perOrderUnit, 6, MidpointRounding.AwayFromZero); }
+            catch (OverflowException) { _priceBad++; return null; }
+            if (unit > ArticleValidator.MaxPrice) { _priceBad++; return null; }
             if (cur.Length > 0) _currencies.Add(cur);
             _priced++;
-            return Math.Round(amount / baseQty, 6, MidpointRounding.AwayFromZero);
+            return unit;
+        }
+
+        private const decimal MinBaseQuantity = 0.0001m, MaxFactor = 1_000_000m;
+        public string HeaderCurrency = "";
+        private int _priceNoCurrency, _priceExpired;
+
+        /// <summary>
+        /// Bloc de prix à utiliser : sans date de validité, le premier ; avec dates (DATETIME valid_start_date / valid_end_date), celui valable aujourd'hui
+        /// (début le plus récent), sinon un bloc sans date, sinon aucun (prix ignoré avec avertissement).
+        /// </summary>
+        private XElement? PriceBlock(XElement el)
+        {
+            var blocks = el.Elements().Where(e => e.Name.LocalName is "ARTICLE_PRICE_DETAILS" or "PRODUCT_PRICE_DETAILS").ToList();
+            if (blocks.Count == 0) return null;
+            var today = O.Today ?? DateOnly.FromDateTime(DateTime.UtcNow);
+            DateOnly? Bound(XElement b, string type, out bool present, out bool bad)
+            {
+                var dt = b.Elements().FirstOrDefault(e => e.Name.LocalName == "DATETIME" && string.Equals((string?)e.Attribute("type"), type, StringComparison.OrdinalIgnoreCase));
+                present = dt != null; bad = false;
+                if (dt == null) return null;
+                var date = Text(dt, "DATE").Trim();
+                if (date.Length >= 10 && DateOnly.TryParseExact(date[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) return d;
+                bad = true;
+                return null;
+            }
+            if (blocks.Count == 1)
+            {
+                // un seul bloc sans date : comme avant ; avec date : valable ou ignoré
+                var only = blocks[0];
+                var s0 = Bound(only, "valid_start_date", out var ps0, out var bs0);
+                var e0 = Bound(only, "valid_end_date", out var pe0, out var be0);
+                if (!ps0 && !pe0) return only;
+                if (!bs0 && !be0 && (s0 == null || s0 <= today) && (e0 == null || e0 >= today)) return only;
+                _priceExpired++;
+                return null;
+            }
+            XElement? undated = null, best = null;
+            DateOnly bestStart = DateOnly.MinValue;
+            foreach (var b in blocks)
+            {
+                var s = Bound(b, "valid_start_date", out var ps, out var bs);
+                var e = Bound(b, "valid_end_date", out var pe, out var be);
+                if (!ps && !pe) { undated ??= b; continue; }
+                if (bs || be) continue;
+                if ((s == null || s <= today) && (e == null || e >= today) && (best == null || (s ?? DateOnly.MinValue) > bestStart)) { best = b; bestStart = s ?? DateOnly.MinValue; }
+            }
+            var chosen = best ?? undated;
+            if (chosen == null) _priceExpired++;
+            return chosen;
         }
 
         private static bool FirstTier(XElement p)
@@ -329,6 +396,8 @@ public static class BmecatReader
         public BmecatRead Finish()
         {
             if (_priceBad > 0) Warn($"{_priceBad} prix ignoré(s) : montant ou quantité de base illisible ou hors bornes");
+            if (_priceExpired > 0) Warn($"{_priceExpired} prix ignoré(s) : aucun bloc de prix valable à la date du jour (dates de validité)");
+            if (_priceNoCurrency > 0) Warn($"{_priceNoCurrency} prix sans devise (ni PRICE_CURRENCY ni CATALOG/CURRENCY) importé(s) comme étant en {O.Currency} : à vérifier");
             if (_priceCurrency > 0) Warn($"{_priceCurrency} prix ignoré(s) : devise différente de celle du catalogue ({O.Currency}), aucune conversion");
             if (_priced > 0 && O.Currency.Length == 0)
                 Warn($"{_priced} prix lu(s) {(_currencies.Count > 0 ? "en " + string.Join(", ", _currencies) : "sans devise")} (devise du catalogue non précisée : à vérifier)");
