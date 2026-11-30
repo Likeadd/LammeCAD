@@ -6,7 +6,9 @@ namespace VoltCAD.Domain.Entities;
 /// <summary>
 /// Ligne du tableau de révisions du projet (indice A/B/C…). <see cref="Date"/> : texte <c>yyyy-MM-dd</c> saisi (jamais l'horloge implicite du rendu).
 /// <see cref="Fingerprints"/> : empreinte du contenu de chaque folio (clé = identifiant du folio) au moment de la révision, pour détecter les folios
-/// modifiés depuis ; ce n'est pas un instantané (voir les révisions nommées de <c>RevisionService</c>).
+/// modifiés depuis ; ce n'est pas un instantané (voir les révisions nommées de <c>RevisionService</c>). Seule la <b>dernière</b> ligne porte des
+/// empreintes (les précédentes sont vidées à chaque nouvelle révision : volume borné à un jeu par projet, sous la limite de 16 Mo par entité) ;
+/// une ligne plus ancienne d'un fichier déjà écrit peut encore en porter : elle est lue telle quelle et ignorée.
 /// </summary>
 public sealed record DrawingRevision(string Index, string Date, string Author, string Description, ValueMap Fingerprints);
 
@@ -65,8 +67,27 @@ public static class DrawingRevisions
     {
         ArgumentNullException.ThrowIfNull(folio);
         ArgumentNullException.ThrowIfNull(entities);
+        return Hash(folio, entities.OfType<FolioEntity>().Where(e => e.FolioId == folio.Id));
+    }
+
+    /// <summary>
+    /// Empreintes de tous les folios en un seul passage : entités regroupées par folio une fois (coût linéaire, pas folios × entités).
+    /// Valeurs identiques à <see cref="Fingerprint"/> folio par folio (empreintes déjà enregistrées toujours comparables).
+    /// </summary>
+    public static Dictionary<EntityId, string> Fingerprints(IEnumerable<Folio> folios, IEnumerable<Entity> entities)
+    {
+        ArgumentNullException.ThrowIfNull(folios);
+        ArgumentNullException.ThrowIfNull(entities);
+        var byFolio = entities.OfType<FolioEntity>().ToLookup(e => e.FolioId);
+        var result = new Dictionary<EntityId, string>();
+        foreach (var f in folios) result[f.Id] = Hash(f, byFolio[f.Id]);
+        return result;
+    }
+
+    private static string Hash(Folio folio, IEnumerable<FolioEntity> ofFolio)
+    {
         var sb = new StringBuilder(DomainJson.Serialize(folio with { Revision = "" }));
-        foreach (var e in entities.OfType<FolioEntity>().Where(e => e.FolioId == folio.Id).OrderBy(e => e.Id.Value))
+        foreach (var e in ofFolio.OrderBy(e => e.Id.Value))
             sb.Append('\n').Append(DomainJson.Serialize(e));
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())))[..16];
     }

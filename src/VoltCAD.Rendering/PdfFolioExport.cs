@@ -69,9 +69,27 @@ public sealed class PdfFolioExport : IFolioPdfWriter
         {
             var bookmarks = navigation.Options.Bookmarks ? Bookmarks(pages, navigation) : [];
             var links = navigation.Options.Links ? Links(pages, navigation) : [];
-            fixedPdf = PdfNavigationPatch.Apply(fixedPdf, bookmarks, links);
+            fixedPdf = WithNavigation(fixedPdf, bookmarks, links, navigation.Warn);
         }
         stream.Write(fixedPdf);
+    }
+
+    /// <summary>
+    /// Signets et liens ajoutés au PDF ; structure non reconnue (ou toute erreur d'analyse) : PDF d'origine rendu tel quel, avertissement transmis à
+    /// <paramref name="warn"/> et à <see cref="System.Diagnostics.Trace"/>. La navigation ne fait jamais échouer l'export entier.
+    /// </summary>
+    internal static byte[] WithNavigation(byte[] pdf, IReadOnlyList<PdfBookmark> bookmarks, IReadOnlyList<PdfLinkAnnotation> links, Action<string>? warn)
+    {
+        try { return PdfNavigationPatch.Apply(pdf, bookmarks, links); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            var message = "PDF exporté sans navigation : " + (ex is InvalidOperationException
+                ? ex.Message
+                : "structure PDF inattendue (" + ex.GetType().Name + ") : signets et liens non ajoutés");
+            System.Diagnostics.Trace.TraceWarning(message);
+            warn?.Invoke(message);
+            return pdf;
+        }
     }
 
     /// <summary>Index de la première page de chaque folio exporté.</summary>
@@ -82,18 +100,23 @@ public sealed class PdfFolioExport : IFolioPdfWriter
         return first;
     }
 
-    private static List<PdfBookmark> Bookmarks(IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfNavigation nav)
+    /// <summary>
+    /// Plan dans l'ordre des pages. Section › folio : chaque <b>suite contiguë</b> de folios d'une même section forme un signet de section (une section
+    /// interrompue par une autre reparaît plus loin, jamais regroupée hors de l'ordre des pages) ; folio sans section : au premier niveau, à sa place.
+    /// </summary>
+    internal static List<PdfBookmark> Bookmarks(IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfNavigation nav)
     {
         var first = FirstPages(pages);
-        var shown = nav.Folios.Where(f => first.ContainsKey(f.Id)).ToList();
-        if (shown.All(f => f.Section.Length == 0)) return shown.OrderBy(f => first[f.Id]).Select(f => new PdfBookmark(f.Label, first[f.Id])).ToList();
-        // Section › folio : sections dans l'ordre des folios fournis (ordre du dossier), folios d'une section dans l'ordre des pages ; sans section : au premier niveau
+        var shown = nav.Folios.Where(f => first.ContainsKey(f.Id)).OrderBy(f => first[f.Id]).ToList();
         var result = new List<PdfBookmark>();
-        foreach (var group in shown.GroupBy(f => f.Section.Length == 0 ? null : f.Section, StringComparer.Ordinal))
+        for (int i = 0; i < shown.Count;)
         {
-            var items = group.OrderBy(f => first[f.Id]).Select(f => new PdfBookmark(f.Label, first[f.Id])).ToList();
-            if (group.Key == null) result.AddRange(items);
-            else result.Add(new PdfBookmark(group.Key, items[0].Page, items));
+            var section = shown[i].Section;
+            if (section.Length == 0) { result.Add(new PdfBookmark(shown[i].Label, first[shown[i].Id])); i++; continue; }
+            var items = new List<PdfBookmark>();
+            for (; i < shown.Count && string.Equals(shown[i].Section, section, StringComparison.Ordinal); i++)
+                items.Add(new PdfBookmark(shown[i].Label, first[shown[i].Id]));
+            result.Add(new PdfBookmark(section, items[0].Page, items));
         }
         return result;
     }

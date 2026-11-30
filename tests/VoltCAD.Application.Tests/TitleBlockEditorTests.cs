@@ -192,4 +192,42 @@ public class TitleBlockEditorTests
         d.Items.OfType<DrawImage>().Should().ContainSingle();
         d.Items.OfType<DrawText>().Select(t => t.Text).Should().Contain("modif");
     }
+
+    [Fact]
+    public void Only_the_last_revision_keeps_fingerprints_and_a_legacy_project_with_prints_on_every_row_still_works()
+    {
+        var (doc, ed, f1, f2) = Rig();
+        // projet écrit avant P24 : empreintes sur chaque ligne ; la dernière (B) sert de référence
+        var current = DrawingRevisions.Fingerprints(doc.Folios, doc.Entities);
+        var printsB = ValueMap.Empty.With(f1.Id.ToString(), current[f1.Id]).With(f2.Id.ToString(), "0000000000000000");
+        var legacy = ValueList.Of(new DrawingRevision("A", "2026-01-01", "", "", ValueMap.Empty.With(f1.Id.ToString(), "1111111111111111")),
+            new DrawingRevision("B", "2026-01-02", "", "", printsB));
+        using (var tx = doc.Begin("ancien")) { tx.Update(doc.Info! with { Revisions = legacy }); tx.Commit(); }
+        ed.ModifiedSinceLastRevision().Select(f => f.Id).Should().Equal(f2.Id);
+
+        var row = ed.NewRevision(Req());
+        row.Index.Should().Be("C");
+        var rows = doc.Info!.Revisions;
+        rows.Select(r => r.Index).Should().Equal("A", "B", "C");
+        rows[0].Fingerprints.Count.Should().Be(0);
+        rows[1].Fingerprints.Count.Should().Be(0);
+        rows[2].Fingerprints.Count.Should().Be(2);
+        doc.Get<Folio>(f1.Id)!.Revision.Should().BeEmpty("empreinte identique à celle de B");
+        doc.Get<Folio>(f2.Id)!.Revision.Should().Be("C");
+        doc.Undo();
+        doc.Info!.Revisions.Should().Equal(legacy, "annulation exacte : empreintes anciennes restaurées");
+    }
+
+    [Fact]
+    public void Grouped_fingerprints_equal_the_per_folio_fingerprint()
+    {
+        var (doc, _, f1, f2) = Rig();
+        using (var tx = doc.Begin("t"))
+        {
+            for (int i = 0; i < 20; i++) tx.Add(new TextItem { Id = EntityId.New(), FolioId = i % 2 == 0 ? f1.Id : f2.Id, Text = "t" + i });
+            tx.Commit();
+        }
+        var all = DrawingRevisions.Fingerprints(doc.Folios, doc.Entities);
+        foreach (var f in doc.Folios) all[f.Id].Should().Be(DrawingRevisions.Fingerprint(f, doc.Entities));
+    }
 }

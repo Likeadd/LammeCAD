@@ -12,7 +12,7 @@ public sealed class ProjectCorruptedException : Exception
 public sealed class UnsupportedVersionException : Exception
 {
     public UnsupportedVersionException(int found, int supported)
-        : base($"version de fichier {found} non prise en charge (maximum {supported}) : mettre l'application à jour")
+        : base($"fichier enregistré par une version plus récente de VoltCAD (format {found}, ce logiciel lit jusqu'au format {supported}) : mettre l'application à jour")
     {
         Found = found; Supported = supported;
     }

@@ -14,7 +14,8 @@ internal sealed record PdfLinkAnnotation(int Page, double X0, double Y0, double 
 /// Ajoute au PDF de Skia (table xref classique, objets non compressés) un plan du document et des annotations de lien par
 /// <b>mise à jour incrémentale</b> : le contenu d'origine n'est pas modifié ; on ajoute les objets nouveaux, les copies du catalogue et des pages
 /// liées, une section xref et un trailer <c>/Prev</c>. Les liens sont écrits ici (et non par Skia) pour porter l'indicateur d'impression <c>/F 4</c>
-/// exigé par PDF/A. Structure inattendue : <see cref="InvalidOperationException"/> (jamais de PDF faussement « enrichi »).
+/// exigé par PDF/A. Structure inattendue : <see cref="InvalidOperationException"/> (jamais de PDF faussement « enrichi ») ; l'export se replie alors
+/// sur le PDF sans navigation, avec un avertissement (<c>PdfFolioExport.WithNavigation</c>).
 /// </summary>
 internal static partial class PdfNavigationPatch
 {

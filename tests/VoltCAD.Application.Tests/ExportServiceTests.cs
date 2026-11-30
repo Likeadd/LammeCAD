@@ -148,6 +148,27 @@ public class ExportServiceTests
         nav.Plain.Should().BeTrue("options vides : PDF simple d'origine");
     }
 
+    private sealed class WarningPdf : IFolioPdfWriter
+    {
+        public void Write(Stream s, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata m, CancellationToken c, bool mono = false) => s.WriteByte(1);
+        public void Write(Stream s, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata m, CancellationToken c, bool mono, PdfNavigation nav)
+        {
+            nav.Warn?.Invoke("PDF exporté sans navigation : structure PDF inattendue (xref) : signets et liens non ajoutés");
+            s.WriteByte(1);
+        }
+    }
+
+    [Fact]
+    public void Navigation_warning_of_the_writer_is_reported_and_the_file_is_still_written()
+    {
+        var r = new Rig();
+        var svc = new ExportService(r.Doc, Syms, r.Print, r.Lists, r.Dxf, new WarningPdf(), r.Files);
+        var report = svc.ExportPdf("a.pdf", FolioSelection.All, false, options: new PdfExportOptions(true, true));
+        report.Files.Should().Equal("a.pdf");
+        r.Files.Written.Should().ContainKey("a.pdf");
+        report.Notes.Should().ContainSingle(n => n.StartsWith("PDF exporté sans navigation"));
+    }
+
     [Fact]
     public void Pdf_bookmarks_are_grouped_by_section_in_dossier_order_with_displayed_numbers_and_metadata()
     {

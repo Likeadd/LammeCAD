@@ -9,6 +9,48 @@ using DashStyle = VoltCAD.Domain.Entities.DashStyle;
 namespace VoltCAD.UI.Printing;
 
 /// <summary>
+/// Images décodées pour une impression (une instance par paginateur) : chaque <see cref="ImageAsset"/> n'est décodée qu'une fois (clé = identifiant,
+/// octets vérifiés par référence : une image remplacée sous le même identifiant est redécodée). Illisible = nul, mémorisé aussi.
+/// </summary>
+public sealed class WpfImageCache
+{
+    private readonly Dictionary<EntityId, (byte[] Data, System.Windows.Media.Imaging.BitmapSource? Bitmap)> _byId = new();
+
+    /// <summary>Nombre de décodages effectués (diagnostic/tests).</summary>
+    public int Decoded { get; private set; }
+
+    public System.Windows.Media.Imaging.BitmapSource? Get(ImageAsset image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        if (_byId.TryGetValue(image.Id, out var hit) && ReferenceEquals(hit.Data, image.Data)) return hit.Bitmap;
+        Decoded++;
+        var bmp = Decode(image.Data);
+        _byId[image.Id] = (image.Data, bmp);
+        return bmp;
+    }
+
+    /// <summary>Décode des octets d'image (déjà contrôlés par <see cref="ImageFormats"/>) ; illisible = nul.</summary>
+    public static System.Windows.Media.Imaging.BitmapSource? Decode(byte[] data)
+    {
+        try
+        {
+            using var ms = new MemoryStream(data);
+            var b = new System.Windows.Media.Imaging.BitmapImage();
+            b.BeginInit();
+            b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            b.StreamSource = ms;
+            b.EndInit();
+            b.Freeze();
+            return b;
+        }
+        catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or IOException or FileFormatException)
+        {
+            return null;
+        }
+    }
+}
+
+/// <summary>
 /// Peint un <see cref="FolioDrawing"/> sur un <see cref="DrawingContext"/> WPF en <b>vectoriel</b> (aucune trame) : même projection papier que le PDF
 /// et le DXF. Unité de page WPF = 1/96 pouce ; le dessin est en mm. Monochrome : toute couleur non blanche devient noire.
 /// </summary>
@@ -49,7 +91,8 @@ public static class WpfDrawingPainter
     }
 
     /// <summary>Peint tous les éléments en coordonnées folio (mm) : le contexte doit déjà porter la transformation mm → page.</summary>
-    public static void Paint(DrawingContext dc, FolioDrawing d, bool monochrome = false)
+    /// <remarks><paramref name="images"/> : cache partagé par les pages d'une impression (nul : chaque image est décodée à chaque appel).</remarks>
+    public static void Paint(DrawingContext dc, FolioDrawing d, bool monochrome = false, WpfImageCache? images = null)
     {
         foreach (var it in d.Items)
             switch (it)
@@ -86,29 +129,15 @@ public static class WpfDrawingPainter
                         break;
                     }
                 case DrawText t when t.Text.Length > 0: Text(dc, t, monochrome); break;
-                case VoltCAD.Domain.Drawing.DrawImage im: Image(dc, im); break;
+                case VoltCAD.Domain.Drawing.DrawImage im: Image(dc, im, images); break;
             }
     }
 
     /// <summary>Logo : décodé depuis les octets du projet (déjà contrôlés), ajusté sans déformation dans le cadre ; illisible = rien.</summary>
-    private static void Image(DrawingContext dc, VoltCAD.Domain.Drawing.DrawImage im)
+    private static void Image(DrawingContext dc, VoltCAD.Domain.Drawing.DrawImage im, WpfImageCache? images)
     {
-        System.Windows.Media.Imaging.BitmapSource? bmp;
-        try
-        {
-            using var ms = new MemoryStream(im.Image.Data);
-            var b = new System.Windows.Media.Imaging.BitmapImage();
-            b.BeginInit();
-            b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-            b.StreamSource = ms;
-            b.EndInit();
-            b.Freeze();
-            bmp = b;
-        }
-        catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or IOException or FileFormatException)
-        {
-            return;
-        }
+        var bmp = images != null ? images.Get(im.Image) : WpfImageCache.Decode(im.Image.Data);
+        if (bmp == null) return;
         if (im.Box.Width <= 0 || im.Box.Height <= 0 || bmp.PixelWidth == 0 || bmp.PixelHeight == 0) return;
         double k = Math.Min(im.Box.Width / bmp.PixelWidth, im.Box.Height / bmp.PixelHeight);
         double w = bmp.PixelWidth * k, h = bmp.PixelHeight * k;
@@ -130,14 +159,14 @@ public static class WpfDrawingPainter
     }
 
     /// <summary>Page imprimée : fond blanc, découpage au folio visible, échelle et décalage de la page, pied de page. Taille de la page en unités WPF (1/96 pouce).</summary>
-    public static void PaintPage(DrawingContext dc, FolioDrawing d, PrintPage p, bool monochrome)
+    public static void PaintPage(DrawingContext dc, FolioDrawing d, PrintPage p, bool monochrome, WpfImageCache? images = null)
     {
         dc.PushTransform(new ScaleTransform(DipPerMm, DipPerMm));
         dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, p.PaperWidth, p.PaperHeight));
         dc.PushClip(new RectangleGeometry(new Rect(p.Offset.X + (p.FolioClip.X * p.Scale), p.Offset.Y + (p.FolioClip.Y * p.Scale), p.FolioClip.Width * p.Scale, p.FolioClip.Height * p.Scale)));
         dc.PushTransform(new TranslateTransform(p.Offset.X, p.Offset.Y));
         dc.PushTransform(new ScaleTransform(p.Scale, p.Scale));
-        Paint(dc, d, monochrome);
+        Paint(dc, d, monochrome, images);
         dc.Pop(); dc.Pop(); dc.Pop();
         if (p.Footer.Length > 0)
             Text(dc, new DrawText("VC_FOOTER", DrawPlacement.InkColor, 0, DashStyle.Solid, new VoltCAD.Domain.Geometry.Point2(p.PaperWidth / 2, p.PaperHeight - 3.5), p.Footer, 2.5, 0, TextAnchor.BottomCenter, false), monochrome);

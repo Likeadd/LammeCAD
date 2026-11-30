@@ -44,19 +44,24 @@ public static class ImageFormats
         return Result<Info, string>.Ok(info);
     }
 
+    /// <summary>
+    /// Dimensions lues dans le premier segment SOF. Aucune borne sur le nombre de segments (EXIF/XMP/ICC découpés en dizaines de segments APPn
+    /// sont valides) : la borne est le nombre d'octets parcourus (≤ <see cref="MaxBytes"/>, vérifié avant), chaque pas avançant d'au moins un octet.
+    /// </summary>
     private static Result<Info, string> ScanJpeg(ReadOnlySpan<byte> d)
     {
-        int p = 2, segments = 0;
-        while (p + 4 <= d.Length && segments < 64)
+        int p = 2;
+        int end = Math.Min(d.Length, MaxBytes);
+        while (true)
         {
+            if (p + 4 > end) return Fail("JPEG illisible : fin des données avant l'en-tête de dimensions (SOF)");
             if (d[p] != 0xFF) return Fail("JPEG illisible : marqueur attendu");
             int m = d[p + 1];
             if (m == 0xFF) { p++; continue; }
             if (m is 0xD8 or 0x01 or (>= 0xD0 and <= 0xD7)) { p += 2; continue; }
-            if (m is 0xD9 or 0xDA) break;
+            if (m is 0xD9 or 0xDA) return Fail("JPEG illisible : aucun en-tête de dimensions (SOF) avant les données d'image");
             int len = (d[p + 2] << 8) | d[p + 3];
-            if (len < 2 || p + 2 + len > d.Length) return Fail("JPEG illisible : segment tronqué");
-            segments++;
+            if (len < 2 || p + 2 + len > end) return Fail("JPEG illisible : segment tronqué");
             if (m is >= 0xC0 and <= 0xCF && m is not (0xC4 or 0xC8 or 0xCC))
             {
                 if (len < 8) return Fail("JPEG illisible : segment SOF trop court");
@@ -65,7 +70,6 @@ public static class ImageFormats
             }
             p += 2 + len;
         }
-        return Fail("JPEG illisible : dimensions absentes");
     }
 
     /// <summary>Règles d'une entité image (fichier ou édition) : nom, format déclaré = format réel, dimensions déclarées = dimensions lues. Nul = valide.</summary>

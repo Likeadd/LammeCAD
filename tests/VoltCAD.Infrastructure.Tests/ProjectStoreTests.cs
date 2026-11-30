@@ -213,7 +213,7 @@ public class ProjectStoreTests
         using var t = new TempDir();
         var path = t.File("a.vcad");
         ProjectStore.Save(ProjectDocument.CreateNew("A"), path);
-        var act = () => ProjectStore.Open(path, Array.Empty<IMigration>(), targetVersion: 3);
+        var act = () => ProjectStore.Open(path, Array.Empty<IMigration>(), targetVersion: ProjectStore.CurrentVersion + 1);
         act.Should().Throw<ProjectCorruptedException>();
     }
 

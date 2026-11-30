@@ -56,7 +56,7 @@ public class RevisionPersistenceTests
 
         var file = ProjectStore.OpenProject(path);
         file.Warnings.Should().BeEmpty();
-        file.SchemaVersion.Should().Be(2);
+        file.SchemaVersion.Should().Be(ProjectStore.CurrentVersion);
         file.Revisions.Entries.Select(e => e.Info with { StoredBytes = 0 }).Should().Equal(log.Entries.Select(e => e.Info with { StoredBytes = 0 }));
         var back = file.Revisions.Entries[0];
         back.Info.Name.Should().Be("R1");
@@ -98,8 +98,8 @@ public class RevisionPersistenceTests
         file.Revisions.Entries.Should().BeEmpty();
         Sha(path).Should().Be(before, "le fichier source n'est jamais migré en place");
         ProjectStore.Open(path).Count.Should().Be(doc.Count);
-        ProjectStore.Save(file.Document, file.Revisions, path);   // l'enregistrement écrit le schéma v2
-        ProjectStore.OpenProject(path).SchemaVersion.Should().Be(2);
+        ProjectStore.Save(file.Document, file.Revisions, path);   // l'enregistrement écrit le schéma courant
+        ProjectStore.OpenProject(path).SchemaVersion.Should().Be(ProjectStore.CurrentVersion);
     }
 
     [Fact]
