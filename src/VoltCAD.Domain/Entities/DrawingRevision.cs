@@ -15,7 +15,7 @@ public sealed record DrawingRevision(string Index, string Date, string Author, s
 /// <summary>Règles pures du tableau de révisions : indices, validation, empreintes de folio, lignes du cartouche.</summary>
 public static class DrawingRevisions
 {
-    public const int MaxRevisions = 200, MaxIndex = 6, MaxText = 200, TableRows = 6;
+    public const int MaxRevisions = 200, MaxIndex = 6, MaxText = 200, TableRows = 6, MaxFingerprints = 10_000;
 
     /// <summary>Indice suivant : vide → A ; lettres A→B…Z→AA (majuscules) ; chiffres +1 ; autre → A.</summary>
     public static string NextIndex(string? previous)
@@ -48,9 +48,10 @@ public static class DrawingRevisions
         if (!IsDate(r.Date)) return "date de révision : format aaaa-mm-jj attendu";
         if (r.Author == null || r.Author.Length > MaxText || r.Author.Any(char.IsControl)) return "auteur de révision : 200 caractères au plus, sans caractère de contrôle";
         if (r.Description == null || r.Description.Length > MaxText || r.Description.Any(char.IsControl)) return "description de révision : 200 caractères au plus, sans caractère de contrôle";
+        if (r.Fingerprints.Count > MaxFingerprints) return $"plus de {MaxFingerprints} empreintes par révision";
         foreach (var kv in r.Fingerprints)
-            if (kv.Key == null || kv.Key.Length > 64 || kv.Value == null || kv.Value.Length > 64 || kv.Key.Any(char.IsControl) || kv.Value.Any(char.IsControl))
-                return "empreintes de révision invalides";
+            if (kv.Key == null || kv.Value == null || !Guid.TryParse(kv.Key, out _) || kv.Value.Length != 16 || !kv.Value.All(Uri.IsHexDigit))
+                return "empreintes de révision invalides : identifiant de folio (GUID) et 16 hexadécimaux attendus";
         return null;
     }
 

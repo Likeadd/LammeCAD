@@ -61,6 +61,28 @@ public class TerminalPlanStagesRenderTests
         texts.Should().Contain("← 1 P1");
     }
 
+    [Fact]
+    public void A_six_stage_strip_keeps_every_stage_readable_and_fits_the_page_height()
+    {
+        var p = new EndFolioProject();
+        var x4 = p.Terminals.CreateStrip("X4");
+        p.Terminals.AddTerminals(x4.Id, 3, levels: 6);
+        p.Service.Generate(new EndFolioRequest(new HashSet<EndFolioKind> { EndFolioKind.TerminalPlan }));
+
+        var folio = p.GroupFolios(p.StripGroup(x4)).Should().ContainSingle().Subject;
+        var onPage = p.Doc.All<GraphicShape>().Where(s => s.FolioId == folio.Id).ToList();
+        onPage.SelectMany(s => s.Points).Should().OnlyContain(pt => pt.Y >= 0 && pt.Y <= folio.Height - 30, "bandes et réglette tiennent dans le format");
+        onPage.Where(s => s.Kind == ShapeKind.Rect).Select(s => Math.Round(s.Points[0].Y, 3)).Distinct().Count().Should().BeGreaterThanOrEqualTo(6, "six étages, aucun replié dans la 4e colonne");
+
+        using var index = new SceneIndex(p.Doc, p.Catalog);
+        var png = new SceneRenderer(p.Doc, index).RenderPng(folio.Id, (int)(folio.Width * Scale), (int)(folio.Height * Scale), CameraAt(), new RenderOptions { ShowGrid = false });
+        var dir = Path.Combine(Root(), "artifacts", "report-shots");
+        Directory.CreateDirectory(dir);
+        File.WriteAllBytes(Path.Combine(dir, "bornier-6-etages.png"), png);
+        using var bmp = SKBitmap.Decode(png);
+        Ink(bmp, 20, 20, folio.Width - 20, folio.Height - 30).Should().BeGreaterThan(1000);
+    }
+
     private static Camera CameraAt()
     {
         var cam = new Camera();

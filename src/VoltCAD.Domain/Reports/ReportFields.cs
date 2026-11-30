@@ -34,7 +34,7 @@ public static class ReportFields
         }.Concat(ArticleFields).ToArray(),
         [ReportSource.Wires] = new[]
         {
-            N("folio", "Folio", FieldKind.Integer), T("position", "Emplacement"), T("number", "N° de fil"), T("type", "Type"),
+            T("folio", "Folio"), T("position", "Emplacement"), T("number", "N° de fil"), T("type", "Type"),
             N("section", "Section (mm²)", FieldKind.Decimal), N("length", "Longueur (mm)", FieldKind.Decimal), T("potential", "Potentiel"),
             T("cable", "Âme"), T("color", "Couleur"),
         },
@@ -55,7 +55,7 @@ public static class ReportFields
         },
         [ReportSource.CrossReferences] = new[]
         {
-            T("kind", "Type"), T("tag", "Repère / label"), T("from", "Origine"), T("to", "Renvoi"), T("detail", "Détail"), N("folio", "Folio", FieldKind.Integer),
+            T("kind", "Type"), T("tag", "Repère / label"), T("from", "Origine"), T("to", "Renvoi"), T("detail", "Détail"), T("folio", "Folio"),
         },
         [ReportSource.Folios] = new[]
         {
@@ -68,7 +68,7 @@ public static class ReportFields
         },
         [ReportSource.Issues] = new[]
         {
-            T("module", "Module"), T("kind", "Anomalie"), T("subject", "Objet"), T("detail", "Détail"), N("folio", "Folio", FieldKind.Integer),
+            T("module", "Module"), T("kind", "Anomalie"), T("subject", "Objet"), T("detail", "Détail"), T("folio", "Folio"),
             T("severity", "Gravité"), T("rule", "Règle"), T("fingerprint", "Empreinte"),
         },
     };

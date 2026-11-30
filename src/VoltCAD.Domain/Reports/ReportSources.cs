@@ -208,7 +208,7 @@ internal static class ReportSources
                 .S("potential", ctx.Potentials?.OfWire(w.Id) is { } p ? string.Join(" / ", p.Names) : "")
                 .S("cable", core == null ? "" : $"{cable?.Tag.Trim()}.{core.Index.ToString(CultureInfo.InvariantCulture)}").S("color", core?.Color);
             r.S("position", w.Points.Count > 0 && ctx.Folios.ContainsKey(w.FolioId) ? CrossRefText.Location(ctx.Locate(w.FolioId, w.Points[0]), ctx.XrefFormat, ctx.FolioLabels) : "");
-            if (ctx.Folios.TryGetValue(w.FolioId, out var f)) { r.N("folio", f.Number, FieldKind.Integer); r.Folio = f.Id; } else r.S("folio", "");
+            if (ctx.Folios.TryGetValue(w.FolioId, out var f)) { r.S("folio", ctx.FolioLabels.Of(f.Id)); r.Folio = f.Id; } else r.S("folio", "");
             r.With(w.Id);
             if (core != null) r.With(core.Id, core.CableId);
             list.Add(r);
@@ -287,19 +287,19 @@ internal static class ReportSources
             if (c.Contacts.Count == 0)
             {
                 list.Add(new ReportRecord().S("kind", "bobine").S("tag", c.Tag).S("from", CrossRefText.Location(c.Location, x.Format, ctx.FolioLabels)).S("to", "").S("detail", "")
-                    .N("folio", c.Location.FolioNumber, FieldKind.Integer).With(c.Coil, c.DeviceId));
+                    .S("folio", ctx.FolioLabels.Of(c.Location)).With(c.Coil, c.DeviceId));
                 continue;
             }
             foreach (var k in c.Contacts)
                 list.Add(new ReportRecord().S("kind", "contact").S("tag", c.Tag).S("from", CrossRefText.Location(c.Location, x.Format, ctx.FolioLabels))
                     .S("to", CrossRefText.Contact(k, x.Format, ctx.FolioLabels)).S("detail", CrossReferenceEngine.Code(k.Kind))
-                    .N("folio", k.Location.FolioNumber, FieldKind.Integer).With(k.Symbol, c.Coil, c.DeviceId));
+                    .S("folio", ctx.FolioLabels.Of(k.Location)).With(k.Symbol, c.Coil, c.DeviceId));
         }
         foreach (var o in x.OffPages)
         {
             var r = new ReportRecord().S("kind", "renvoi").S("tag", o.Label).S("from", CrossRefText.Ends(o.Sources, x.Format, ctx.FolioLabels)).S("to", CrossRefText.Ends(o.Destinations, x.Format, ctx.FolioLabels)).S("detail", "");
             var first = o.Sources.Concat(o.Destinations).First();
-            r.N("folio", first.Location.FolioNumber, FieldKind.Integer);
+            r.S("folio", ctx.FolioLabels.Of(first.Location));
             r.With(o.Sources.Concat(o.Destinations).Select(e => e.Symbol).ToArray());
             if (o.Sources.Count == 0 || o.Destinations.Count == 0) r.Flags |= ReportRowFlags.Warning;
             list.Add(r);
@@ -359,7 +359,7 @@ internal static class ReportSources
         {
             var r = new ReportRecord().S("module", f.Module).S("kind", f.RuleId).S("subject", f.Subject is { } s ? Describe(ctx, s) : "")
                 .S("detail", f.Detail).S("severity", Verification.VerificationReport.Label(f.Severity)).S("rule", f.RuleId).S("fingerprint", f.Fingerprint);
-            if (f.FolioId is { } fid && ctx.Folios.TryGetValue(fid, out var fo)) { r.N("folio", fo.Number, FieldKind.Integer); r.Folio = fid; } else r.S("folio", "");
+            if (f.FolioId is { } fid && ctx.Folios.TryGetValue(fid, out var fo)) { r.S("folio", ctx.FolioLabels.Of(fo.Id)); r.Folio = fid; } else r.S("folio", "");
             r.Flags = f.Severity switch { Verification.Severity.Error => ReportRowFlags.Error, Verification.Severity.Warning => ReportRowFlags.Warning, _ => ReportRowFlags.None };
             if (f.Subject is { } sid) r.With(sid);
             r.With(f.Related.ToArray());
@@ -378,7 +378,7 @@ internal static class ReportSources
         Cable c => c.Tag,
         CableCore k => $"{(ctx.All.GetValueOrDefault(k.CableId) as Cable)?.Tag}.{k.Index.ToString(CultureInfo.InvariantCulture)}",
         Wire w => w.Number is { Length: > 0 } n ? $"fil {n}" : "fil",
-        Folio f => $"folio {f.Number.ToString(CultureInfo.InvariantCulture)}",
+        Folio f => $"folio {ctx.FolioLabels.Of(f.Id)}",
         PlcDevice p => p.Tag,
         IoModule m => PlcAddressing.ModuleLabel(m),
         IoPoint p => p.Address.Trim().Length > 0 ? p.Address.Trim() : $"{p.Type}{p.Channel.ToString(CultureInfo.InvariantCulture)}",

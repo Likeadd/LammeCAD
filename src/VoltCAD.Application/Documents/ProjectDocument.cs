@@ -197,6 +197,16 @@ public sealed class ProjectDocument
         var macroNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var e in list)
         {
+            // indice de plaque ou de porte dans le nombre de l'armoire (fichier forgé) : au chargement seulement, l'ordre d'application d'une transaction étant libre
+            var (encId, face, sheet) = e switch
+            {
+                LayoutItem i => (i.EnclosureId, i.Face, i.Sheet),
+                LayoutView v => (v.EnclosureId, v.Face, v.Sheet),
+                LayoutDimension d => (d.EnclosureId, d.Face, d.Sheet),
+                _ => (default(EntityId), default(LayoutFace), 0),
+            };
+            if (sheet != 0 && staged._store.GetValueOrDefault(encId) is Enclosure enc && sheet > enc.SheetCount(face))
+                throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : indice {sheet} hors des {enc.SheetCount(face)} {(face == LayoutFace.Front ? "portes" : "plaques")} de l'armoire");
             if (e is ProjectMacro pm && !macroNames.Add(pm.Name))
                 throw new InvalidDataException($"entité {e.Id} ({e.GetType().Name}) invalide : macro déjà embarquée : {pm.Name}");
             if (e is EmbeddedSymbol es && !symKeys.Add(es.Definition.Key))
