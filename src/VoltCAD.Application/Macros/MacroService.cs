@@ -130,14 +130,15 @@ public sealed class MacroService
     /// Insère la macro sur le folio en UNE transaction « Insérer la macro « nom » » (spec 20 § 4) : variables remplacées, miroir puis quarts de
     /// tour autour du point d'insertion puis translation <paramref name="offset"/> (le point d'insertion arrive en point d'insertion + offset),
     /// repères des équipements attribués selon les règles du projet, borniers et câbles repérés ou fusionnés, fils renumérotés si
-    /// <paramref name="autoNumberWires"/>. Refus = message, aucun <c>ChangeSet</c>.
+    /// <paramref name="autoNumberWires"/>. Refus = message, aucun <c>ChangeSet</c>. <paramref name="allowNested"/> : accepte une transaction déjà ouverte
+    /// (génération de folios en une seule étape d'annulation) ; un refus n'y laisse alors aucune trace de cette insertion.
     /// </summary>
     public PasteResult Insert(Macro macro, EntityId folioId, Vector2 offset, int quarterTurns, bool mirror,
-        IReadOnlyDictionary<string, string>? values = null, bool autoNumberWires = false)
+        IReadOnlyDictionary<string, string>? values = null, bool autoNumberWires = false, bool allowNested = false)
     {
         ArgumentNullException.ThrowIfNull(macro);
         var name = InsertionName(macro);
-        if (_doc.Get<Folio>(folioId) == null || _doc.InTransaction) return PasteResult.Refused(Text.Format("p20.insert.invalid", "folio"));
+        if (_doc.Get<Folio>(folioId) == null || (_doc.InTransaction && !allowNested)) return PasteResult.Refused(Text.Format("p20.insert.invalid", "folio"));
         if (macro.Fragment.Items.Count == 0) return PasteResult.Refused(Text.Get("p20.insert.empty"));
         var applied = MacroRules.ApplyVariables(macro, values);
         if (!applied.IsOk) return PasteResult.Refused(Text.Format("p20.insert.invalid", applied.Error));

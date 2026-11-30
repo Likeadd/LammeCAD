@@ -56,6 +56,8 @@ public sealed partial class MainViewModel
         var data = TabularReader.Read(path);
         var plan = IoCommentImporter.Plan(data, Doc.Entities.ToList());
         LogErrors(data.Errors.Concat(plan.Errors), Text.Get("mvm-exchange.010"));
+        var warned = plan.ConflictList.Where(c => c.Kind is IoConflictKind.Overwrite or IoConflictKind.DuplicateSignal).ToList();
+        foreach (var c in warned) Log(Text.Format("gen.io.conflict", c.Line, c.Message));
         if (plan.Changes.Count > 0)
         {
             using var tx = Doc.Begin(Text.Get("mvm-exchange.009"));
@@ -63,6 +65,7 @@ public sealed partial class MainViewModel
             tx.Commit();
         }
         Log(Text.Format("mvm-exchange.008", plan.Changes.Count, data.Errors.Count + plan.Errors.Count));
+        if (plan.ConflictList.Count > 0) Log(Text.Format("gen.io.conflicts", plan.ConflictList.Count));
     }
 
     /// <summary>

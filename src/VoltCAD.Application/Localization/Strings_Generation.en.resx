@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.folio.generate.table" xml:space="preserve"><value>Generate sheets from a table…</value></data>
+  <data name="gen.tx" xml:space="preserve"><value>Generate sheets from a table</value></data>
+  <data name="gen.folio.name" xml:space="preserve"><value>Feeders {0}</value></data>
+  <data name="gen.summary" xml:space="preserve"><value>Generation: {0} sheet(s), {1} macro(s) to insert, {2} error(s).</value></data>
+  <data name="gen.preview.folio" xml:space="preserve"><value>Sheet "{0}"</value></data>
+  <data name="gen.preview.row" xml:space="preserve"><value>  line {0}: {1} — tags {2}</value></data>
+  <data name="gen.preview.error" xml:space="preserve"><value>  line {0}: {1}</value></data>
+  <data name="gen.err.toomany" xml:space="preserve"><value>{0} rows: at most {1} per generation.</value></data>
+  <data name="gen.err.nomacrocolumn" xml:space="preserve"><value>No "macro" column: give the macro to use for all rows.</value></data>
+  <data name="gen.err.nomacro" xml:space="preserve"><value>macro not specified (empty "macro" column)</value></data>
+  <data name="gen.err.unknownmacro" xml:space="preserve"><value>unknown macro: {0}</value></data>
+  <data name="gen.err.toolarge" xml:space="preserve"><value>the macro ({0} x {1} mm) does not fit in the free area of the sheet ({2} x {3} mm)</value></data>
+  <data name="gen.info.ignoredcolumns" xml:space="preserve"><value>Ignored columns (no variable of that name): {0}.</value></data>
+  <data name="gen.pick.title" xml:space="preserve"><value>Generate sheets from a table</value></data>
+  <data name="gen.macro.prompt" xml:space="preserve"><value>Name of the macro to use for all rows</value></data>
+  <data name="gen.nothing" xml:space="preserve"><value>Generation cancelled: no macro can be inserted.</value></data>
+  <data name="gen.confirm" xml:space="preserve"><value>Generate these sheets?</value></data>
+  <data name="gen.done" xml:space="preserve"><value>Sheets generated: {0} sheet(s), {1} macro(s) inserted, {2} row(s) refused.</value></data>
+  <data name="gen.more" xml:space="preserve"><value>… {0} more line(s) (see the log).</value></data>
+  <data name="gen.io.conflict" xml:space="preserve"><value>I/O import, line {0}: conflict reported — {1}</value></data>
+  <data name="gen.io.conflicts" xml:space="preserve"><value>I/O import: {0} conflict(s) found.</value></data>
+</root>

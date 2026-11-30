@@ -69,6 +69,7 @@ public sealed partial class MainViewModel
         Reg("macro.delete", "Supprimer une macro", I, M, null, p => DeleteMacro(p as MacroFileArgs));
         Reg("macro.import", "Importer des macros…", I, M, null, p => ImportMacro(p as MacroFileArgs));
         Reg("macro.export", "Exporter une macro…", I, M, null, p => ExportMacro(p as MacroFileArgs));
+        RegisterGenerationCommands();
     }
 
     /// <summary>Macro de ce nom : bibliothèque utilisateur d'abord (elle masque une macro de départ homonyme), puis macros de départ.</summary>

@@ -19,6 +19,6 @@
 
 - **Assistant d'entrées/sorties** (`plc.io.wizard`, partiel).
 - **Adressage automatique** (`plc.address.auto`, partiel). Les formats d'adressage sont configurables.
-- **Importer des entrées/sorties** (`plc.io.import`, partiel) : importe les commentaires et signaux seulement.
+- **Importer des entrées/sorties** (`plc.io.import`, partiel) : colonnes Adresse, Signal (mnémonique), Commentaire, Type (DI, DO, AI, AO) et Automate (facultative). Les voies sont celles des cartes déjà créées : une adresse inconnue est refusée. Les conflits (type différent, adresse en double, valeur remplacée, signal déjà porté par une autre voie) sont écrits dans le journal ; une seule étape d'annulation.
 - La bibliothèque contient 40 modèles d'automate génériques (`assets/plc`). Aucune donnée de constructeur n'est incluse.
 - Non disponibles : affectation d'une entrée/sortie (`plc.io.assign`), ajout de module (`plc.module.add`), liste des E/S (`plc.io.list.report`), vérification (`plc.io.check`), références croisées (`plc.io.cross.reference`), liaison de symbole (`plc.symbol.link`), liaison de programme (`plc.program.link`).

@@ -115,6 +115,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Renommer une macro | `macro.rename` | F-13 | fait | `MacroLibraryStoreTests.Rename_replace_delete_export_and_import` |
 | Supprimer une macro | `macro.delete` | F-13 | fait | macros de départ en lecture seule ; `MacroCommandsUiTests.Create_edit_rename_export_import_and_delete_a_user_macro_while_starters_stay_read_only` |
 | Importer des macros | `macro.import` | F-13 | fait | fichier non fiable : `MacroCodecTests.Ten_thousand_byte_mutations_never_throw` ; `MacroLibraryStoreTests.Hostile_files_are_skipped_and_logged_and_import_refuses_them` |
+| Générer des folios depuis un tableau | `folio.generate.table` | F-13 | fait | Excel/CSV, une ligne = une macro paramétrée (colonne « macro », colonnes = variables), placement automatique, aperçu, une étape d'annulation ; `FolioGenerationServiceTests.Apply_creates_folios_and_distinct_tags_in_one_undo_step` ; `FolioGenerationUiTests.Csv_generation_asks_confirmation_and_is_one_undo_step` |
 | Exporter une macro | `macro.export` | F-13 | fait | écriture atomique ; `MacroLibraryStoreTests.Interrupted_write_keeps_the_old_file_byte_identical` |
 
 ## Composants
@@ -184,7 +185,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Rapport d'adresses | `plc.address.report` | F-07 | partiel | rapport en journal et export (pas de fenêtre en grille) ; PlcAddressMapTests.D1_golden_address_map_of_a_DI16_and_a_DO8_card |
 | Adressage automatique | `plc.address.auto` | F-07 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Liste des entrées/sorties | `plc.io.list.report` | F-07 | partiel | journal et export seulement (pas de fenêtre en grille) ; PlcCommandsUiTests.Reports_and_check_write_nothing_and_export_when_a_path_is_given |
-| Importer des entrées/sorties | `plc.io.import` | F-07 | partiel | commentaires/signaux seulement ; ElectricalExchangeTests |
+| Importer des entrées/sorties | `plc.io.import` | F-07 | partiel | adresse, signal, commentaire, type DI/DO/AI/AO ; conflits relevés (type, adresse en double, valeur remplacée, signal en double) ; une étape d'annulation ; ne crée pas de voie (les cartes les définissent) ; `FolioGenerationUiTests.Io_import_checks_the_type_reports_conflicts_and_stays_one_undo_step` |
 | Lier un symbole à une entrée/sortie | `plc.symbol.link` | F-07 | à faire | hors v1 |
 | Vérifier les entrées/sorties | `plc.io.check` | F-07 | fait | PlcCommandsUiTests.Reports_and_check_write_nothing_and_export_when_a_path_is_given |
 | Table de références croisées | `plc.io.cross.reference` | F-07 | à faire | hors v1 |
