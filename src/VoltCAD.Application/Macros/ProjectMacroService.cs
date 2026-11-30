@@ -9,7 +9,7 @@ namespace VoltCAD.Application.Macros;
 /// <summary>
 /// Macros embarquées dans le projet (P23, source « Projet ») : chaque macro est une entité <see cref="ProjectMacro"/> (octets de l'enveloppe
 /// <c>voltcad.macro</c>), validée à l'écriture comme au chargement par <see cref="ProjectDocument"/>. Toute écriture est une transaction annulable.
-/// Les occurrences déjà posées ne sont pas liées à la macro : une mise à jour de la macro n'en modifie aucune (limite documentée).
+/// Les occurrences posées depuis l'interface sont liées (<see cref="MacroOccurrence"/>) : <see cref="MacroOccurrenceService"/> les met à jour.
 /// </summary>
 public sealed class ProjectMacroService
 {
@@ -53,6 +53,45 @@ public sealed class ProjectMacroService
             return null;
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException) { return ex.Message; }
+    }
+
+    /// <summary>
+    /// Remplace le contenu et l'en-tête de la macro du projet <paramref name="name"/> par <paramref name="macro"/> SANS la supprimer (même entité, même
+    /// identifiant, une transaction annulable). Un nom d'en-tête différent la renomme : refusé s'il est déjà pris ; les occurrences liées suivent le
+    /// nouveau nom, et celles dont la version posée est encore la version courante restent « à jour » (le nom n'entre pas dans l'empreinte).
+    /// Renvoie le motif du refus, ou nul.
+    /// </summary>
+    public string? Replace(string name, Macro macro)
+    {
+        ArgumentNullException.ThrowIfNull(macro);
+        var existing = Find(name);
+        if (existing == null) return Text.Format("p23.macro.unknown", name);
+        if (_doc.InTransaction) return Text.Get("p23.macro.busy");
+        var newName = macro.Header.Name;
+        if (!string.Equals(newName, name, StringComparison.OrdinalIgnoreCase) && Find(newName) != null) return Text.Format("p23.macro.exists", newName);
+        if (MacroRules.ValidateHeader(macro.Header) is { } bad) return Text.Format("p20.header.invalid", bad);
+        var bytes = MacroCodec.Encode(macro);
+        if (bytes.Length > ProjectDocument.MaxProjectMacroBytes) return Text.Format("p23.macro.toolarge", ProjectDocument.MaxProjectMacroBytes / 1024);
+        try
+        {
+            using var tx = _doc.Begin(Text.Format("p24.tx.macro.replace", name));
+            tx.Update(existing with { Name = newName, Data = bytes });
+            foreach (var o in _doc.All<MacroOccurrence>().Where(o => string.Equals(o.Macro, name, StringComparison.OrdinalIgnoreCase)).ToList())
+                if (!string.Equals(o.Macro, newName, StringComparison.Ordinal)) tx.Update(o with { Macro = newName });
+            tx.Commit();
+            return null;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException) { return ex.Message; }
+    }
+
+    /// <summary>Renomme la macro du projet sans la supprimer (voir <see cref="Replace"/>) ; nom invalide ou déjà pris = refus.</summary>
+    public string? Rename(string name, string newName)
+    {
+        var r = Load(name);
+        if (!r.IsOk) return r.Error;
+        var header = r.Value!.Header with { Name = (newName ?? "").Trim() };
+        if (MacroRules.ValidateHeader(header) is { } bad) return Text.Format("p20.header.invalid", bad);
+        return Replace(name, r.Value with { Header = header });
     }
 
     /// <summary>Retire la macro du projet (une transaction) ; renvoie le motif du refus, ou nul.</summary>

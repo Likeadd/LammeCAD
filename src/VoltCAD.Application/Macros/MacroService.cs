@@ -1,6 +1,7 @@
 using System.Globalization;
 using VoltCAD.Application.Clipboard;
 using VoltCAD.Application.Documents;
+using VoltCAD.Application.Dossier;
 using VoltCAD.Application.Localization;
 using VoltCAD.Application.Tagging;
 using VoltCAD.Domain;
@@ -16,6 +17,26 @@ namespace VoltCAD.Application.Macros;
 
 /// <summary>Point d'insertion proposé à la création d'une macro (accroché à la grille du folio source).</summary>
 public enum MacroAnchor { BottomLeft, TopLeft, Center }
+
+/// <summary>Contenu d'une page de macro multi-folios : folio source et identifiants des entités sélectionnées sur ce folio.</summary>
+public sealed record MacroSource(EntityId Folio, IReadOnlyList<EntityId> Selection);
+
+/// <summary>
+/// Options d'une insertion liée (P24). <see cref="Link"/> : enregistre une <see cref="MacroOccurrence"/>. Les autres champs servent à la mise à jour d'une
+/// occurrence : folios à réutiliser, repères et numéros de fils à conserver, composants dont reprendre l'article et les attributs.
+/// </summary>
+public sealed record MacroInsertOptions
+{
+    public bool Link { get; init; }
+    public EntityId? OccurrenceId { get; init; }
+    public IReadOnlyList<EntityId>? ReuseFolios { get; init; }
+    public IReadOnlyDictionary<string, string>? KeepTags { get; init; }
+    public IReadOnlyDictionary<string, Component>? KeepComponents { get; init; }
+    public IReadOnlyDictionary<string, (string Number, bool Locked)>? KeepWireNumbers { get; init; }
+}
+
+/// <summary>Résultat d'une insertion liée : le résultat habituel et l'occurrence enregistrée (nulle sans <see cref="MacroInsertOptions.Link"/> ou en cas de refus).</summary>
+public sealed record MacroInsertOutcome(PasteResult Result, MacroOccurrence? Occurrence, IReadOnlyDictionary<string, EntityId> Keys);
 
 /// <summary>Données de création d'une macro : nom, catégorie, description, point d'insertion, règle de repérage, variables imposées.</summary>
 public sealed record MacroDraft(string Name, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
@@ -36,10 +57,12 @@ public sealed class MacroService
     private readonly ISymbolCatalog _catalog;
     private readonly ClipboardService _clipboard;
     private readonly TaggingService _tagging;
+    private readonly FolioService _folios;
 
     public MacroService(ProjectDocument doc, ISymbolCatalog catalog, ClipboardService clipboard, TaggingService tagging)
     {
         _doc = doc; _catalog = catalog; _clipboard = clipboard; _tagging = tagging;
+        _folios = new FolioService(doc);
     }
 
     /// <summary>Nom de la transaction d'insertion.</summary>
@@ -54,21 +77,73 @@ public sealed class MacroService
     public Result<Macro, string> Create(EntityId folio, IEnumerable<EntityId> selection, MacroDraft draft, DateTimeOffset? now = null)
     {
         ArgumentNullException.ThrowIfNull(selection);
+        return Create(new[] { new MacroSource(folio, selection.ToList()) }, draft, now);
+    }
+
+    /// <summary>
+    /// Macro multi-folios (P24) : un contenu par folio source, dans l'ordre donné (le premier folio est celui où la macro sera posée, les suivants
+    /// sont créés à la suite à l'insertion). Un seul élément = macro à un folio. Le point d'insertion se calcule sur le premier folio ; les composants
+    /// partagés entre folios restent un seul équipement. Refus : folio en double ou inconnu, contenu généré, rien de copiable, limites du fichier.
+    /// </summary>
+    public Result<Macro, string> Create(IReadOnlyList<MacroSource> sources, MacroDraft draft, DateTimeOffset? now = null)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
         ArgumentNullException.ThrowIfNull(draft);
-        var r = _clipboard.CreateFragment(folio, selection);
-        if (!r.IsOk) return Fail(r.Error!);
-        var fragment = r.Value! with { Token = Guid.Empty, SourceProject = "" };
+        if (sources.Count == 0) return Fail(Text.Get("p12.copy.nothing"));
+        if (sources.Select(s => s.Folio).Distinct().Count() != sources.Count) return Fail(Text.Get("p24.create.duplicate"));
+        if (sources.Count > MacroRules.MaxPages) return Fail(Text.Format("p24.create.toomany", MacroRules.MaxPages));
+        var frags = new List<ClipboardFragment>();
+        foreach (var s in sources)
+        {
+            if (_doc.Get<Folio>(s.Folio) == null) return Fail(Text.Format("p20.insert.invalid", "folio"));
+            var r = _clipboard.CreateFragment(s.Folio, s.Selection);
+            if (!r.IsOk) return Fail(sources.Count > 1 ? Text.Format("p24.create.page", FolioLabel(s.Folio), r.Error!) : r.Error!);
+            frags.Add(r.Value!);
+        }
+        return Build(sources.Select(s => s.Folio).ToList(), frags, draft, now);
+    }
+
+    /// <summary>
+    /// Macro depuis des folios entiers (P24) : tout le contenu copiable (hors contenu généré) de chaque folio, dans l'ordre donné ; un folio sans contenu
+    /// copiable est ignoré. Un seul folio donne une macro à un folio.
+    /// </summary>
+    public Result<Macro, string> CreateFromFolios(IEnumerable<EntityId> folios, MacroDraft draft, DateTimeOffset? now = null)
+    {
+        ArgumentNullException.ThrowIfNull(folios);
+        var sources = new List<MacroSource>();
+        foreach (var id in folios.Distinct())
+        {
+            if (_doc.Get<Folio>(id) == null) return Fail(Text.Format("p20.insert.invalid", "folio"));
+            var ids = _doc.EntitiesOf(id).OfType<FolioEntity>().Where(ClipboardFragment.IsCopyable).Select(e => e.Id).ToList();
+            if (ids.Count > 0) sources.Add(new MacroSource(id, ids));
+        }
+        return Create(sources, draft, now);
+    }
+
+    private string FolioLabel(EntityId id) => _doc.Get<Folio>(id) is { } f ? f.Number.ToString(CultureInfo.InvariantCulture) + (f.Title.Length > 0 ? " – " + f.Title : "") : id.ToString();
+
+    private Result<Macro, string> Build(IReadOnlyList<EntityId> folios, IReadOnlyList<ClipboardFragment> frags, MacroDraft draft, DateTimeOffset? now)
+    {
+        var first = frags[0];
+        var fragment = (frags.Count == 1 ? first : new ClipboardFragment(first.Version, frags.SelectMany(f => f.Items).ToValueList(),
+            frags.SelectMany(f => f.Components).DistinctBy(c => c.Id).OrderBy(c => c.Id.Value).ToValueList(), first.Anchor, first.SourceGridSpacing, "")) with { Token = Guid.Empty, SourceProject = "" };
+        if (fragment.Items.Count > ClipboardCodec.MaxItems || fragment.Components.Count > ClipboardCodec.MaxComponents)
+            return Fail(Text.Format("p12.copy.toolarge", fragment.Items.Count, fragment.Components.Count));
+        var pages = frags.Count > 1
+            ? folios.Select(id => _doc.Get<Folio>(id)!).Select(f => new MacroPage(f.Id, Cap(f.Name, MacroRules.MaxPageName), Cap(f.Title, MacroRules.MaxPageTitle))).ToValueList()
+            : ValueList<MacroPage>.Empty;
         var logic = CollectLogic(fragment);
         if (MacroCodec.ValidateLogic(fragment, logic) is { } badLogic) return Fail(Text.Format("p20.header.invalid", badLogic));
 
         var vars = new List<MacroVariable>(draft.Variables ?? Array.Empty<MacroVariable>());
         foreach (var token in MacroRules.FindTokens(fragment, logic))
             if (!vars.Any(v => string.Equals(v.Name, token, StringComparison.OrdinalIgnoreCase))) vars.Add(new MacroVariable(token, token, ""));
-        var grid = _doc.Get<Folio>(folio)?.GridSpacing ?? 0;
+        var grid = _doc.Get<Folio>(folios[0])?.GridSpacing ?? 0;
         var header = new MacroHeader(draft.Name.Trim(), draft.Description.Trim(), draft.Category.Trim(), now ?? DateTimeOffset.UtcNow,
-            InsertionPoint(fragment, draft.Anchor, grid), draft.RenumberTags, vars.ToValueList());
+            InsertionPoint(first, draft.Anchor, grid), draft.RenumberTags, vars.ToValueList());
         if (MacroRules.ValidateHeader(header) is { } bad) return Fail(Text.Format("p20.header.invalid", bad));
-        var macro = new Macro(header, fragment, logic);
+        var macro = new Macro(header, fragment, logic) { Pages = pages };
+        if (MacroRules.ValidatePages(fragment, pages) is { } badPages) return Fail(Text.Format("p20.header.invalid", badPages));
         var bytes = MacroCodec.Encode(macro);
         if (bytes.Length > MacroCodec.MaxBytes) return Fail(Text.Get("p20.toolarge"));
         var check = MacroCodec.TryDecode(bytes);   // la macro doit être relisible (limites du fragment et de la partie logique)
@@ -76,6 +151,14 @@ public sealed class MacroService
     }
 
     private static Result<Macro, string> Fail(string message) => Result<Macro, string>.Fail(message);
+
+    /// <summary>Texte sans caractère interdit, borné à <paramref name="max"/> caractères (sans couper une paire de substitution).</summary>
+    private static string Cap(string? s, int max)
+    {
+        var t = new string((s ?? "").Where(c => !MacroRules.IsForbidden(c)).ToArray()).Trim();
+        if (t.Length <= max) return t;
+        return char.IsHighSurrogate(t[max - 1]) ? t[..(max - 1)] : t[..max];
+    }
 
     private Point2 InsertionPoint(ClipboardFragment f, MacroAnchor anchor, double grid)
     {
@@ -134,24 +217,61 @@ public sealed class MacroService
     /// (génération de folios en une seule étape d'annulation) ; un refus n'y laisse alors aucune trace de cette insertion.
     /// </summary>
     public PasteResult Insert(Macro macro, EntityId folioId, Vector2 offset, int quarterTurns, bool mirror,
-        IReadOnlyDictionary<string, string>? values = null, bool autoNumberWires = false, bool allowNested = false)
+        IReadOnlyDictionary<string, string>? values = null, bool autoNumberWires = false, bool allowNested = false, bool link = false) =>
+        InsertCore(macro, folioId, offset, quarterTurns, mirror, values, autoNumberWires, allowNested, new MacroInsertOptions { Link = link }).Result;
+
+    /// <summary>
+    /// Insertion complète (P24) : macros multi-folios (les pages suivantes vont sur des folios créés à la suite, ou réutilisés), enregistrement de
+    /// l'occurrence liée, repères et numéros de fils conservés pour une mise à jour. Tout dans une seule transaction ; un refus n'en laisse aucune trace.
+    /// </summary>
+    internal MacroInsertOutcome InsertCore(Macro macro, EntityId folioId, Vector2 offset, int quarterTurns, bool mirror,
+        IReadOnlyDictionary<string, string>? values, bool autoNumberWires, bool allowNested, MacroInsertOptions options)
     {
         ArgumentNullException.ThrowIfNull(macro);
+        MacroInsertOutcome Refuse(string message) => new(PasteResult.Refused(message), null, new Dictionary<string, EntityId>());
         var name = InsertionName(macro);
-        if (_doc.Get<Folio>(folioId) == null || (_doc.InTransaction && !allowNested)) return PasteResult.Refused(Text.Format("p20.insert.invalid", "folio"));
-        if (macro.Fragment.Items.Count == 0) return PasteResult.Refused(Text.Get("p20.insert.empty"));
+        if (_doc.Get<Folio>(folioId) == null || (_doc.InTransaction && !allowNested)) return Refuse(Text.Format("p20.insert.invalid", "folio"));
+        if (macro.Fragment.Items.Count == 0 && !macro.IsMultiFolio) return Refuse(Text.Get("p20.insert.empty"));
         var applied = MacroRules.ApplyVariables(macro, values);
-        if (!applied.IsOk) return PasteResult.Refused(Text.Format("p20.insert.invalid", applied.Error));
+        if (!applied.IsOk) return Refuse(Text.Format("p20.insert.invalid", applied.Error));
         var m = applied.Value!;
         var frag = m.Fragment with { Anchor = m.Header.InsertionPoint };
-        var current = _doc.Entities.ToList();
-        var inst = frag.Instantiate(current, folioId, offset, quarterTurns, mirror, EntityId.New);
-        var map = inst.IdMap;
-        var renamed = new List<(string Old, string New)>();
         var warnings = new List<string>();
+        var keep = options.KeepTags ?? new Dictionary<string, string>();
+        var keys = new Dictionary<string, EntityId>(StringComparer.Ordinal);
         TagSettings settings;
         try { settings = TagSettings.FromSettings(_doc.Info?.Settings ?? ValueMap.Empty); }
-        catch (FormatException ex) { return PasteResult.Refused(Text.Format("p20.insert.invalid", ex.Message)); }
+        catch (FormatException ex) { return Refuse(Text.Format("p20.insert.invalid", ex.Message)); }
+
+        using var tx = _doc.Begin(name);   // ouverte d'emblée : les folios des pages suivantes sont créés dedans ; tout refus la ramène (Dispose)
+        // ----- folios des pages : la première sur le folio choisi, les suivantes réutilisées (mise à jour) ou créées à la suite
+        var pageFolios = new List<EntityId> { folioId };
+        var pages = m.IsMultiFolio ? m.Pages : ValueList<MacroPage>.Empty;
+        var reuse = options.ReuseFolios;
+        if (reuse != null && (reuse.Count == 0 || reuse[0] != folioId || reuse.Any(f => _doc.Get<Folio>(f) == null))) return Refuse(Text.Format("p20.insert.invalid", "folio"));
+        int createdFolios = 0;
+        for (int p = 1; p < Math.Max(1, pages.Count); p++)
+        {
+            if (reuse != null && p < reuse.Count) { pageFolios.Add(reuse[p]); continue; }
+            var page = pages[p];
+            var template = _doc.Get<Folio>(folioId)!;
+            var folio = _folios.Insert(pageFolios[^1], after: true, page.Name.Length > 0 ? page.Name : null);
+            var sized = _doc.Get<Folio>(folio.Id)! with { Title = page.Title, Width = template.Width, Height = template.Height, GridSpacing = template.GridSpacing,
+                Columns = template.Columns, Rows = template.Rows };
+            tx.Update(sized);
+            pageFolios.Add(folio.Id);
+            createdFolios++;
+        }
+        if (createdFolios > 0) warnings.Add(Text.Format("p24.insert.folios", createdFolios));
+        var current = _doc.Entities.ToList();
+        var inst = frag.Instantiate(current, folioId, offset, quarterTurns, mirror, EntityId.New);
+        if (pages.Count > 1)   // chaque entité sur le folio de sa page (même ordre que le fragment)
+        {
+            var pageOf = pages.Select((pg, i) => (pg.Folio, i)).ToDictionary(x => x.Folio, x => x.i);
+            inst = inst with { Items = inst.Items.Select((e, i) => (FolioEntity)(e with { FolioId = pageFolios[pageOf[frag.Items[i].FolioId]] })).ToValueList() };
+        }
+        var map = inst.IdMap;
+        var renamed = new List<(string Old, string New)>();
 
         // ----- équipements : repère provisoire unique par équipement à repérer (sinon il rejoindrait un équipement existant), verrou levé
         var target = DeviceModel.Build(current, _catalog);
@@ -161,8 +281,35 @@ public sealed class MacroService
         var rewrite = new Dictionary<EntityId, Entity>();
         var auto = new List<(string Old, string Temp, List<EntityId> Symbols, EntityId Key)>();
         int n = 0;
+        // rang d'un équipement parmi ceux de même repère de macro : ordre géométrique (page, Y, X), donc identique d'une pose à l'autre
+        var ordinal = new Dictionary<EntityId, int>();
+        foreach (var g in pastedModel.Devices.Where(d => d.Tag.Length > 0).GroupBy(d => d.Tag))
+        {
+            int rank = 0;
+            foreach (var dev in g.OrderBy(x => x.Members.Min(mm => pageFolios.IndexOf(mm.Symbol.FolioId)))
+                         .ThenBy(x => x.Members.Min(mm => Math.Round(mm.Symbol.Position.Y, 3))).ThenBy(x => x.Members.Min(mm => Math.Round(mm.Symbol.Position.X, 3)))
+                         .ThenBy(x => x.Members[0].Symbol.SymbolKey, StringComparer.Ordinal))
+                ordinal[dev.Id] = ++rank;
+        }
         foreach (var d in pastedModel.Devices)
         {
+            var devKey = d.Tag.Length > 0 ? MacroOccurrence.Key('D', d.Tag, ordinal[d.Id]) : null;
+            if (devKey != null) keys[devKey] = d.Component?.Id ?? d.Members[0].Symbol.Id;
+            // repère conservé d'une occurrence mise à jour : repris tel quel s'il est libre, sinon repérage automatique
+            if (devKey != null && keep.TryGetValue(devKey, out var kept) && kept.Length > 0 && used.Add(kept))
+            {
+                if (d.Component is { } kc)
+                {
+                    var old = options.KeepComponents != null && options.KeepComponents.TryGetValue(devKey, out var oc) ? oc : null;
+                    rewrite[kc.Id] = kc with
+                    {
+                        Tag = kept, ArticleRef = kc.ArticleRef ?? old?.ArticleRef,
+                        Attributes = old == null ? kc.Attributes : new ValueMap(old.Attributes.Concat(kc.Attributes).GroupBy(kv => kv.Key).Select(g => g.Last())),
+                    };
+                }
+                foreach (var mb in d.Members) rewrite[mb.Symbol.Id] = mb.Symbol with { Tag = kept };
+                continue;
+            }
             bool autoTag = m.Header.RenumberTags || MacroRules.IsPlaceholderTag(d.Tag) || (d.Tag.Length > 0 && !used.Add(d.Tag));
             if (!autoTag) continue;
             var temp = Placeholder + (n++).ToString(CultureInfo.InvariantCulture);
@@ -188,6 +335,7 @@ public sealed class MacroService
         var mergedInto = new HashSet<EntityId>();   // borniers macro dont les bornes rejoignent un bornier déjà présent
         var createdByTag = new Dictionary<string, TerminalStrip>(StringComparer.Ordinal);
         var newStrips = new List<TerminalStrip>();
+        var stripOrdinal = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var s in m.Logic.Strips)
         {
             var old = s.Tag.Trim();
@@ -195,6 +343,8 @@ public sealed class MacroService
             string Next() => parsed is { } p ? MacroRules.NextLogicalTag(settings, p.Letter, stripTags) : MacroRules.NextFreeTag(old, stripTags);
             var tag = parsed is { Number: { } num } q ? MacroRules.LogicalTag(settings, q.Letter, num)
                 : parsed != null || MacroRules.IsPlaceholderTag(old) ? Next() : old;
+            var stripKey = MacroOccurrence.Key('S', old, stripOrdinal[old] = stripOrdinal.GetValueOrDefault(old) + 1);
+            if (keep.TryGetValue(stripKey, out var keptStrip) && keptStrip.Length > 0) tag = keptStrip;   // repère de bornier conservé (mise à jour)
             TerminalStrip? join = tag.Length == 0 ? null
                 : existingStrips.FirstOrDefault(x => x.Tag.Trim() == tag) ?? createdByTag.GetValueOrDefault(tag);
             if (join != null && (join.Kind != s.Kind || join.Gender != s.Gender))
@@ -213,6 +363,7 @@ public sealed class MacroService
                 newStrips.Add(created);
             }
             stripTag[s.Id] = tag;
+            keys[stripKey] = stripMap[s.Id];
             if (tag != old) renamed.Add((old, tag));
         }
         newStrips = newStrips.Select(s => s.MateId is { } mt && stripMap.TryGetValue(mt, out var nm) && !mergedInto.Contains(mt) ? s with { MateId = nm } : s with { MateId = null }).ToList();
@@ -249,6 +400,7 @@ public sealed class MacroService
         var cableTags = current.OfType<Cable>().Select(c => c.Tag.Trim()).Where(t => t.Length > 0).ToHashSet(StringComparer.Ordinal);
         var cableMap = new Dictionary<EntityId, EntityId>();
         var newCables = new List<Cable>();
+        var cableOrdinal = new Dictionary<string, int>(StringComparer.Ordinal);
         EntityId? End(EntityId? e) => e is not { } id ? null
             : stripMap.TryGetValue(id, out var s) ? s : map.TryGetValue(id, out var c) ? c : null;
         foreach (var c in m.Logic.Cables)
@@ -257,14 +409,17 @@ public sealed class MacroService
             var parsed = MacroRules.ParseTag(old);
             string? tag = parsed is { Number: { } num } q ? MacroRules.LogicalTag(settings, q.Letter, num)
                 : parsed != null || MacroRules.IsPlaceholderTag(old) ? null : old;
+            var cableKey = MacroOccurrence.Key('C', old, cableOrdinal[old] = cableOrdinal.GetValueOrDefault(old) + 1);
+            if (keep.TryGetValue(cableKey, out var keptCable) && keptCable.Length > 0 && !cableTags.Contains(keptCable)) tag = keptCable;   // repère de câble conservé
             if (tag == null || (tag.Length > 0 && cableTags.Contains(tag)))
                 tag = parsed is { } p ? MacroRules.NextLogicalTag(settings, p.Letter, cableTags) : MacroRules.NextFreeTag(old, cableTags);
             if (tag.Length > 0) cableTags.Add(tag);
             if (tag != old) renamed.Add((old, tag));
             var cable = c with { Id = EntityId.New(), Tag = tag, From = End(c.From), To = End(c.To) };
+            keys[cableKey] = cable.Id;
             if (cable.Attributes.TryGetValue(MacroRules.CrossSectionAttribute, out var section))   // section venue d'une variable (I2)
             {
-                if (MacroRules.ParseCrossSection(section) is not { } mm2) return PasteResult.Refused(Text.Format("p20.insert.section", section));
+                if (MacroRules.ParseCrossSection(section) is not { } mm2) return Refuse(Text.Format("p20.insert.section", section));
                 cable = cable with { CrossSection = mm2, Attributes = cable.Attributes.Without(MacroRules.CrossSectionAttribute) };
             }
             cableMap[c.Id] = cable.Id;
@@ -284,16 +439,36 @@ public sealed class MacroService
             Wire = k.Wire is { } w && map.TryGetValue(w, out var nw) ? nw : null, From = Link(k.From), To = Link(k.To),
         }).ToList();
 
+        // numéros de fils conservés d'une occurrence mise à jour : fil de même tracé (page + points) = même numéro
+        if (options.KeepWireNumbers is { Count: > 0 } kw)
+            foreach (var w in inst.Items.OfType<Wire>())
+                if (kw.TryGetValue(WireKey(pageFolios.IndexOf(w.FolioId), w), out var wn))
+                    rewrite[w.Id] = w with { Number = wn.Number, NumberLocked = wn.Locked };
+
         var comps = inst.Components.Select(c => rewrite.GetValueOrDefault(c.Id, c)).ToList();
         var items = inst.Items.Select(e => rewrite.GetValueOrDefault(e.Id, e)).ToList();
         var added = comps.Concat(items).Concat(newStrips).Concat(newTerms).Concat(newCables).Concat(newCores).ToList();
         try { ProjectDocument.ValidateWhole(current.Concat(added).ToList()); }
-        catch (InvalidDataException ex) { return PasteResult.Refused(Text.Format("p20.insert.invalid", ex.Message)); }
+        catch (InvalidDataException ex) { return Refuse(Text.Format("p20.insert.invalid", ex.Message)); }
 
+        MacroOccurrence? occurrence = null;
         try
         {
-            using var tx = _doc.Begin(name);
             foreach (var e in added) tx.Add(e);
+            if (options.Link)
+            {
+                var vars = macro.Header.Variables.Select(v => v.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                occurrence = new MacroOccurrence
+                {
+                    Id = options.OccurrenceId ?? EntityId.New(), Macro = macro.Header.Name, Fingerprint = MacroRules.Fingerprint(macro),
+                    Folios = pageFolios.ToValueList(),
+                    Content = added.Select(e => e.Id).ToValueList(),
+                    Offset = new Point2(offset.X, offset.Y), QuarterTurns = ((quarterTurns % 4) + 4) % 4, Mirror = mirror,
+                    Values = new ValueMap((values ?? new Dictionary<string, string>()).Where(kv => vars.Contains(kv.Key)).Select(kv => new KeyValuePair<string, string>(kv.Key, kv.Value))),
+                    Keys = new ValueMap(keys.Select(kv => new KeyValuePair<string, string>(kv.Key, kv.Value.ToString()))),
+                };
+                if (options.OccurrenceId is { } oid && _doc.Contains(oid)) tx.Update(occurrence); else tx.Add(occurrence);
+            }
             var autoSymbols = auto.SelectMany(a => a.Symbols).ToList();
             if (autoSymbols.Count > 0) _tagging.Apply(_tagging.PlanTags(true, autoSymbols), name);   // imbriquée : fusionnée
             foreach (var (old, temp, syms, key) in auto)
@@ -323,11 +498,15 @@ public sealed class MacroService
         }
         catch (Exception ex) when (ex is FormatException or InvalidOperationException or ArgumentException)
         {
-            return PasteResult.Refused(Text.Format("p20.insert.invalid", ex.Message));
+            return Refuse(Text.Format("p20.insert.invalid", ex.Message));
         }
         var pasted = items.Select(i => i.Id).ToList();
-        return new PasteResult(true, Text.Format("p20.insert.done", m.Header.Name, pasted.Count), pasted, renamed, 0, warnings);
+        return new MacroInsertOutcome(new PasteResult(true, Text.Format("p20.insert.done", m.Header.Name, pasted.Count), pasted, renamed, 0, warnings), occurrence, keys);
     }
+
+    /// <summary>Clé de tracé d'un fil d'occurrence : page + points arrondis au micromètre (même pose = même clé, quels que soient les identifiants).</summary>
+    internal static string WireKey(int page, Wire w) =>
+        page.ToString(CultureInfo.InvariantCulture) + "|" + string.Join(";", w.Points.Select(p => Math.Round(p.X, 3).ToString("0.###", CultureInfo.InvariantCulture) + "," + Math.Round(p.Y, 3).ToString("0.###", CultureInfo.InvariantCulture)));
 
     /// <summary>
     /// Lettres du repère de la macro conservées comme code fonction (M3, ex. « -KM? » → KM) quand les règles le permettent : composant sans code fonction,

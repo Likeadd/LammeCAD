@@ -25,14 +25,59 @@ public sealed record MacroLogic(ValueList<TerminalStrip> Strips, ValueList<Termi
     public IEnumerable<Entity> All() => Strips.Cast<Entity>().Concat(Terminals).Concat(Cables).Concat(Cores);
 }
 
-/// <summary>Macro : schéma type réutilisable (fragment ADR-0016 + objets logiques + variables + point d'insertion).</summary>
-public sealed record Macro(MacroHeader Header, ClipboardFragment Fragment, MacroLogic Logic);
+/// <summary>
+/// Page d'une macro multi-folios (P24) : folio source (les entités du fragment dont <c>FolioId</c> est ce folio forment la page), nom et titre
+/// du folio créé à l'insertion. La première page est posée sur le folio choisi, les suivantes sur des folios créés à la suite.
+/// </summary>
+public sealed record MacroPage(EntityId Folio, string Name, string Title);
+
+/// <summary>
+/// Macro : schéma type réutilisable (fragment ADR-0016 + objets logiques + variables + point d'insertion).
+/// <see cref="Pages"/> : vide = un seul folio (cas historique, octets inchangés) ; deux pages ou plus = macro multi-folios (P24).
+/// </summary>
+public sealed record Macro(MacroHeader Header, ClipboardFragment Fragment, MacroLogic Logic)
+{
+    public ValueList<MacroPage> Pages { get; init; } = ValueList<MacroPage>.Empty;
+
+    /// <summary>Vrai pour une macro répartie sur plusieurs folios.</summary>
+    public bool IsMultiFolio => Pages.Count > 1;
+}
 
 /// <summary>Règles pures des variables et des repères de macro (spec 20 § 1 et § 4).</summary>
 public static partial class MacroRules
 {
     public const int MaxVariables = 16, MaxVariableName = 32, MaxVariableLabel = 64, MaxVariableValue = 128;
     public const int MaxName = 64, MaxCategory = 64, MaxDescription = 1024;
+    public const int MaxPages = 32, MaxPageName = 64, MaxPageTitle = 256;
+
+    /// <summary>
+    /// Empreinte (32 hexadécimaux) de ce que la macro pose : contenu dessiné, partie logique, pages, variables (et défauts), point d'insertion, règle de repérage.
+    /// Nom, catégorie, description et date n'y entrent pas : renommer ou décrire une macro ne rend pas ses occurrences obsolètes. Lie une occurrence à sa version.
+    /// </summary>
+    public static string Fingerprint(Macro macro)
+    {
+        ArgumentNullException.ThrowIfNull(macro);
+        var neutral = macro with { Header = macro.Header with { Name = "-", Description = "", Category = "", CreatedUtc = DateTimeOffset.UnixEpoch } };
+        var hash = System.Security.Cryptography.SHA256.HashData(MacroCodec.Encode(neutral));
+        return Convert.ToHexString(hash, 0, 16).ToLowerInvariant();
+    }
+
+    /// <summary>Motif du refus des pages d'une macro (nul si valides ou si la macro n'a qu'un folio) : bornes, caractères, unicité, entités rattachées à une page.</summary>
+    public static string? ValidatePages(ClipboardFragment fragment, ValueList<MacroPage> pages)
+    {
+        ArgumentNullException.ThrowIfNull(fragment);
+        if (pages.Count == 0) return null;
+        if (pages.Count > MaxPages) return $"plus de {MaxPages} folios dans la macro";
+        var ids = new HashSet<EntityId>();
+        foreach (var p in pages)
+        {
+            if (p?.Name == null || p.Title == null) return "page de macro incomplète";
+            if (p.Name.Length > MaxPageName || p.Title.Length > MaxPageTitle) return "nom ou titre de page trop long";
+            if (!Clean(p.Name) || !Clean(p.Title)) return "page de macro : caractère de contrôle interdit";
+            if (!ids.Add(p.Folio)) return "page de macro en double";
+        }
+        return fragment.Items.Any(i => !ids.Contains(i.FolioId)) ? "entité rattachée à un folio absent des pages" : null;
+    }
 
     [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9_]{0,31}$", RegexOptions.CultureInvariant)]
     private static partial Regex NameRegex();

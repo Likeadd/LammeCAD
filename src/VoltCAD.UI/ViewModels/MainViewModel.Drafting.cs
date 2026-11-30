@@ -56,7 +56,8 @@ public sealed partial class MainViewModel
         const string E = "Édition", V = "Affichage", I = "Insertion", M = "F-13", C = "Composants";
         Reg("view.snap.symbols.toggle", "Accrochage à la grille du matériel", V, "F-02", "Shift+F9", _ => ToggleSymbolSnap());
         Reg("view.snap.text.toggle", "Accrochage à la grille des textes", V, "F-02", "Ctrl+F9", _ => ToggleTextSnap());
-        Reg("draw.wire.multi", "Fils multiples (L1 L2 L3…)", I, "F-04", "Shift+W", p => StartMultiWire(p as MultiWireArgs), HasFolio, isTool: true);
+        Reg("draw.insert.onwire.toggle", "Pose sur fil : couper le fil sous le symbole", V, "F-04", null, _ => ToggleInsertOnWire());
+        Reg("draw.wire.multi","Fils multiples (L1 L2 L3…)", I, "F-04", "Shift+W", p => StartMultiWire(p as MultiWireArgs), HasFolio, isTool: true);
         Reg("edit.repeat.array", "Répéter à pas constant…", E, "F-02", "Ctrl+Shift+D", p => RepeatArray(p as RepeatArgs), HasSelection);
         Reg("contact.from.coil", "Poser un contact de l'équipement…", C, "F-03", "Shift+C", p => ContactFromCoil(p as ContactArgs), HasOneSymbol, sep: true);
         Reg("edit.align.left", "Aligner à gauche", E, "F-02", "Alt+Shift+Left", _ => AlignSelection(AlignMode.Left), HasSelection, sep: true);
@@ -85,6 +86,15 @@ public sealed partial class MainViewModel
         Snapper.TextGridEnabled = UiPrefs.SnapTextToGrid = !Snapper.TextGridEnabled;
         SaveUiPrefs();
         Log(Text.Get(Snapper.TextGridEnabled ? "p23.snap.text.on" : "p23.snap.text.off"));
+    }
+
+    /// <summary>Bascule (enregistrée) de la coupe d'un fil à la pose d'un symbole ; Alt à la pose reste possible dans tous les cas.</summary>
+    private void ToggleInsertOnWire()
+    {
+        bool on = !UiPrefs.PrefBool(PrefKeys.InsertOnWire, true);
+        StorePreference(PrefKeys.InsertOnWire, on);
+        ApplyToolPrefs();
+        Log(Text.Get(on ? "p24.onwire.on" : "p24.onwire.off"));
     }
 
     // ---------- fils multiples ----------

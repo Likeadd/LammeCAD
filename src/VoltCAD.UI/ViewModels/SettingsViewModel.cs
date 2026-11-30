@@ -383,6 +383,7 @@ public sealed class SettingsViewModel : ObservableObject
             new() { Key = "draw.wire.color", Section = Draw, Kind = SettingKind.Choice, Default = "", PrefKey = PrefKeys.WireColor, Apply = _ => m.ApplyToolPrefs(),
                     Choices = () => new[] { C("", "set.choice.none") }.Concat(WireColors.Codes.Select(c => new SettingChoice(c, c))).ToList() },
             Toggle("draw.wire.autonumber", Draw, false, PrefKeys.WireAuto, apply: _ => m.ApplyToolPrefs()),
+            Toggle("draw.insert.onwire", Draw, true, PrefKeys.InsertOnWire, apply: _ => m.ApplyToolPrefs()),
             new() { Key = "draw.text.height", Section = Draw, Kind = SettingKind.Number, Default = "3.5", Min = 1, Max = 50, PrefKey = PrefKeys.TextHeight, Apply = _ => m.ApplyToolPrefs() },
             Display("draw.show.tags", PrefKeys.ShowTags),
             Display("draw.show.wirenumbers", PrefKeys.ShowWireNumbers),

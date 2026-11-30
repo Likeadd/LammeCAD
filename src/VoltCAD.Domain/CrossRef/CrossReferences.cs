@@ -163,7 +163,7 @@ public static class CrossReferenceEngine
         {
             var coil = d.Coils[0];
             var contacts = d.Contacts
-                .Select(m => (m, e: new ContactEntry(m.Symbol.Id, KindOf(m.Role), PinsOf(m.Definition!), m.Location) { Poles = PolesOf(m) }))
+                .Select(m => (m, e: new ContactEntry(m.Symbol.Id, KindOf(m.Role), PinsOf(PinLabelOverrides.Apply(m.Definition!, m.Symbol)), m.Location) { Poles = PolesOf(m) }))
                 .OrderBy(x => x.e.Kind).ThenBy(x => x.m, Comparer<DeviceMember>.Create(DeviceMember.Compare))
                 .Select(x => x.e).ToValueList();
             var raw = Attr(d.Component?.Attributes) ?? Attr(coil.Symbol.Attributes) ?? Attr(coil.Definition?.Attributes);

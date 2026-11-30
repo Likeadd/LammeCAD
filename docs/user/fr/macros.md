@@ -62,14 +62,35 @@ Une macro peut être **embarquée dans le fichier du projet** : elle voyage avec
 
 - `macro.create.project` crée une macro du projet depuis la sélection (mêmes champs que `macro.create`, rien n'est écrit dans la bibliothèque utilisateur).
 - `macro.project.save` copie la macro choisie (bibliothèque ou départ) dans le projet.
-- `macro.delete` retire une macro du projet ; modification et renommage d'une macro du projet sont refusés (la supprimer puis la recréer).
-- Création, ajout et retrait sont des étapes d'annulation du projet. 32 macros au plus, 1 Mio chacune ; le fichier projet les revérifie à l'ouverture comme un fichier de macro importé et refuse un contenu invalide.
+- `macro.delete` retire une macro du projet.
+- `macro.rename` et `macro.edit` renomment et modifient (catégorie, description, variables) une macro du projet **en place** : même entrée, pas de suppression puis recréation ; les occurrences posées suivent le nouveau nom et restent « à jour » (le nom, la catégorie et la description n'entrent pas dans l'empreinte de la macro).
+- `macro.replace` (**Remplacer le contenu de la macro depuis la sélection**) remplace le contenu d'une macro du projet ou de la bibliothèque par la sélection du folio ; nom, catégorie, description et variables sont conservés.
+- Création, ajout, remplacement, renommage et retrait sont des étapes d'annulation du projet. 32 macros au plus, 1 Mio chacune ; le fichier projet les revérifie à l'ouverture comme un fichier de macro importé et refuse un contenu invalide.
+
+## Macros multi-folios
+
+**Insertion › Créer une macro depuis des folios entiers…** (`macro.create.folios`) crée une macro depuis tout le contenu copiable (hors contenu généré) de plusieurs folios : saisir les numéros (`3-5` ou `2,4`), le nom, la destination (projet ou bibliothèque). Un folio sans contenu copiable est ignoré. Les équipements répartis sur plusieurs folios (bobine sur un folio, contacts sur un autre) restent **un seul équipement**. Le point d'insertion se règle sur le premier folio ; les autres folios gardent les mêmes coordonnées.
+
+À l'insertion, la première page se pose sur le folio actif ; les suivantes sont **créées à la suite** (numéros décalés au minimum, même format et même pas de grille que le folio de pose, nom et titre repris de la macro). Renvois de folio, renvois croisés, repères et numéros de fils sont recalculés ; tout est **une seule étape d'annulation**. Le service accepte aussi des sélections réparties sur plusieurs folios (une sélection par folio) ; l'interface ne propose que des folios entiers, la sélection de l'éditeur étant propre à un folio.
+
+## Mettre à jour les occurrences
+
+Une macro posée depuis l'interface (outil de pose, glisser-déposer, `macro.insert`) enregistre une **occurrence liée** : nom de la macro, empreinte de la version posée, folios, entités créées, décalage / rotation / miroir de la pose, valeurs des variables, repères des équipements, borniers et câbles. La génération de folios depuis un tableau et les macros posées par script sans lien (`link` faux) n'en enregistrent pas.
+
+**Mettre à jour les occurrences de la macro** (`macro.occurrences.update`, macro choisie dans le panneau) remplace le contenu de chaque occurrence dont la version diffère par la version actuelle de la macro, rejouée avec les mêmes paramètres de pose, en **une seule étape d'annulation**. Conservés quand c'est possible :
+
+- les **repères** des équipements, borniers et câbles (relus sur le dessin : un repère modifié à la main est conservé s'il est libre) ; l'article et les attributs des composants ;
+- les **numéros de fils** de même tracé ;
+- les **raccordements extérieurs** : les fils extérieurs qui touchaient une broche ou une extrémité de fil de l'occurrence restent raccordés si la nouvelle version a une broche ou une extrémité au même point ; sinon ils sont signalés comme perdus ;
+- les cibles d'implantation (`LayoutItem`) des équipements retrouvés.
+
+Le **rapport** (panneau Résultats) donne, par occurrence, la mise à jour ou le motif du refus. Une occurrence reste intacte et figure au rapport quand : un de ses folios a été supprimé ; des voies d'E/S, bornes ou âmes extérieures sont liées à son contenu ; un équipement est partagé avec du contenu extérieur ; la validation refuse le résultat. Une occurrence dont tout le contenu a été supprimé voit son lien retiré. Si la nouvelle version a moins de pages, les folios en trop restent, vides, et c'est signalé.
 
 ## Limites
 
-
-- Une macro tient sur un seul folio (puissance et commande sur des folios distincts : non pris en charge).
-- Les occurrences déjà posées ne sont pas liées à leur macro : modifier ou remplacer une macro (du projet ou de la bibliothèque) ne les met pas à jour.
+- Le lien d'une occurrence est une entité du projet (`macroOccurrence`) : un projet qui en contient ne s'ouvre plus dans une version antérieure du logiciel (type d'entité inconnu). 4 000 occurrences au plus par projet.
+- Une macro multi-folios posée par une version antérieure du logiciel se lit comme une macro à un folio (toutes les entités sur le folio de pose).
+- Les équipements d'une occurrence sont retrouvés par leur repère dans la macro et leur position (rang géométrique) : une version qui réorganise profondément l'équipement peut en perdre le repère.
 - Les automates et voies d'E/S ne sont pas emportés (leur nombre est signalé à la création).
 - La vignette est recalculée à l'affichage (aucune image n'est stockée dans le fichier).
 - Le libellé `{{@CABLE}}` est écrit à la pose : il ne suit pas une modification ultérieure du câble.

@@ -250,7 +250,8 @@ public static class ConnectionLists
                 if (n.Pin.Length == 0) r = tag;
                 else
                 {
-                    var label = _catalog.Find(s.SymbolKey)?.Pin(n.Pin)?.Label?.Trim();
+                    var sdef = _catalog.Find(s.SymbolKey);
+                    var label = (sdef == null ? null : VoltCAD.Domain.Symbols.PinLabelOverrides.Apply(sdef, s).Pin(n.Pin))?.Label?.Trim();
                     r = $"{tag}:{(string.IsNullOrEmpty(label) ? n.Pin : label)}";
                 }
             }

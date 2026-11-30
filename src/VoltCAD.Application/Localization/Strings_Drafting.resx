@@ -23,7 +23,7 @@
   <data name="p23.macro.busy" xml:space="preserve"><value>Une modification est déjà en cours.</value></data>
   <data name="p23.macro.toolarge" xml:space="preserve"><value>Macro trop volumineuse pour être embarquée dans le projet (maximum {0} Kio).</value></data>
   <data name="p23.macro.exists" xml:space="preserve"><value>Une macro du projet nommée « {0} » existe déjà.</value></data>
-  <data name="p23.macro.saved" xml:space="preserve"><value>Macro « {0} » enregistrée dans le projet ({1} éléments). Les occurrences déjà posées ne sont pas modifiées.</value></data>
+  <data name="p23.macro.saved" xml:space="preserve"><value>Macro « {0} » enregistrée dans le projet ({1} éléments). Les occurrences déjà posées restent inchangées jusqu'à « Mettre à jour les occurrences de la macro ».</value></data>
   <data name="p23.macro.already" xml:space="preserve"><value>La macro « {0} » est déjà dans le projet.</value></data>
   <data name="p23.macro.project.readonly" xml:space="preserve"><value>La macro « {0} » est embarquée dans le projet : la supprimer puis la recréer pour la modifier.</value></data>
   <data name="p23.panel.project" xml:space="preserve"><value>Projet</value></data>
@@ -76,4 +76,40 @@
   <data name="p23.tx.distribute" xml:space="preserve"><value>Répartir ({0})</value></data>
   <data name="p23.distribute.Horizontal" xml:space="preserve"><value>horizontalement</value></data>
   <data name="p23.distribute.Vertical" xml:space="preserve"><value>verticalement</value></data>
+  <data name="cmd.macro.create.folios" xml:space="preserve"><value>Créer une macro depuis des folios entiers…</value></data>
+  <data name="cmd.macro.replace" xml:space="preserve"><value>Remplacer le contenu de la macro depuis la sélection</value></data>
+  <data name="cmd.macro.occurrences.update" xml:space="preserve"><value>Mettre à jour les occurrences de la macro</value></data>
+  <data name="cmd.draw.insert.onwire.toggle" xml:space="preserve"><value>Pose sur fil : couper le fil sous le symbole</value></data>
+  <data name="set.draw.insert.onwire" xml:space="preserve"><value>Couper le fil quand un symbole est posé dessus</value></data>
+  <data name="set.draw.insert.onwire.hint" xml:space="preserve"><value>Le symbole prend l'orientation du fil et se raccorde de part et d'autre. Alt à la pose l'évite ponctuellement.</value></data>
+  <data name="p24.onwire.on" xml:space="preserve"><value>Pose sur fil : le fil est coupé sous le symbole.</value></data>
+  <data name="p24.onwire.off" xml:space="preserve"><value>Pose sur fil : le fil n'est plus coupé (le symbole est posé par-dessus).</value></data>
+  <data name="p24.tx.macro.replace" xml:space="preserve"><value>Modifier la macro « {0} » du projet</value></data>
+  <data name="p24.replace.done" xml:space="preserve"><value>Macro « {0} » remplacée ({1} éléments). {2} occurrence(s) posée(s) à mettre à jour : commande « Mettre à jour les occurrences de la macro ».</value></data>
+  <data name="p24.replace.confirm" xml:space="preserve"><value>Remplacer le contenu de la macro « {0} » par la sélection ? Son nom, sa catégorie, sa description et ses variables sont conservés.</value></data>
+  <data name="p24.replace.library" xml:space="preserve"><value>Macro « {0} » remplacée par la sélection ({1} éléments).</value></data>
+  <data name="p24.create.duplicate" xml:space="preserve"><value>Un folio ne peut figurer qu'une fois dans une macro.</value></data>
+  <data name="p24.create.toomany" xml:space="preserve"><value>Une macro compte au plus {0} folios.</value></data>
+  <data name="p24.create.page" xml:space="preserve"><value>Folio {0} : {1}</value></data>
+  <data name="p24.create.folios.field" xml:space="preserve"><value>Folios (numéros, ex. 3-5 ou 2,4)</value></data>
+  <data name="p24.create.folios.invalid" xml:space="preserve"><value>Folios invalides ou introuvables : saisir des numéros de folio existants (ex. 3-5 ou 2,4).</value></data>
+  <data name="p24.create.folios.nothing" xml:space="preserve"><value>Aucun des folios choisis n'a de contenu copiable (le contenu généré est exclu).</value></data>
+  <data name="p24.create.folios.done" xml:space="preserve"><value>Macro « {0} » créée depuis {1} folio(s) ({2} éléments).</value></data>
+  <data name="p24.insert.folios" xml:space="preserve"><value>{0} folio(s) créé(s) à la suite du folio de pose ; renvois et repères recalculés.</value></data>
+  <data name="p24.tx.update" xml:space="preserve"><value>Mettre à jour les occurrences de la macro « {0} »</value></data>
+  <data name="p24.update.where" xml:space="preserve"><value>folio {0} – {1}</value></data>
+  <data name="p24.update.where.unknown" xml:space="preserve"><value>folio inconnu</value></data>
+  <data name="p24.update.reason.folio" xml:space="preserve"><value>un folio de l'occurrence a été supprimé</value></data>
+  <data name="p24.update.reason.links" xml:space="preserve"><value>des voies d'E/S, bornes ou âmes extérieures sont liées à son contenu</value></data>
+  <data name="p24.update.reason.empty" xml:space="preserve"><value>son contenu a été supprimé</value></data>
+  <data name="p24.update.reason.refused" xml:space="preserve"><value>remplacement refusé : {0}</value></data>
+  <data name="p24.update.dropped" xml:space="preserve"><value>lien retiré : le contenu de l'occurrence n'existe plus.</value></data>
+  <data name="p24.update.lostconn" xml:space="preserve"><value>{0} raccordement(s) extérieur(s) perdu(s) : aucune broche ni extrémité de fil de la nouvelle version à leur emplacement.</value></data>
+  <data name="p24.update.wirenumbers" xml:space="preserve"><value>{0} numéro(s) de fil non repris (tracé modifié) ; renumérotation à faire.</value></data>
+  <data name="p24.update.emptyfolios" xml:space="preserve"><value>{0} folio(s) de l'occurrence n'ont plus de page dans la nouvelle version : ils sont vides.</value></data>
+  <data name="p24.update.none" xml:space="preserve"><value>Aucune occurrence liée de la macro « {0} » dans ce projet.</value></data>
+  <data name="p24.update.done" xml:space="preserve"><value>Macro « {0} » : {1} occurrence(s) mise(s) à jour, {2} déjà à jour, {3} non mise(s) à jour.</value></data>
+  <data name="p24.update.skip" xml:space="preserve"><value>Non mise à jour ({0}) : {1}.</value></data>
+  <data name="p24.update.confirm" xml:space="preserve"><value>Remplacer {0} occurrence(s) de la macro « {1} » par sa version actuelle ? Repères, numéros de fils et raccordements extérieurs sont conservés quand c'est possible.</value></data>
+  <data name="p24.repeat.terminals.unnumbered" xml:space="preserve"><value>{0} borne(s) copiée(s) sans numéro (numéro sans chiffre final) : à numéroter ensuite.</value></data>
 </root>
