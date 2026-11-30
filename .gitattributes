@@ -1,0 +1,2 @@
+# Fichiers de référence comparés octet pour octet : jamais de conversion des fins de ligne
+tests/**/references/** -text
