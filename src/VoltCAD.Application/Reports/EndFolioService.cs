@@ -13,7 +13,8 @@ using VoltCAD.Domain.Terminals;
 namespace VoltCAD.Application.Reports;
 
 /// <summary>Demande de génération des folios de fin de dossier (types, emplacement, format, mise à jour, détachement).</summary>
-public sealed record EndFolioRequest(IReadOnlySet<EndFolioKind> Kinds, EntityId? After = null, bool Update = false, bool Detach = false, GeneratedFolioOptions? Format = null)
+public sealed record EndFolioRequest(IReadOnlySet<EndFolioKind> Kinds, EntityId? After = null, bool Update = false, bool Detach = false, GeneratedFolioOptions? Format = null,
+    bool Renumber = false, string? Today = null, string? TransactionKey = null)
 {
     public static readonly IReadOnlySet<EndFolioKind> AllKinds = new HashSet<EndFolioKind>
         { EndFolioKind.Summary, EndFolioKind.TerminalPlan, EndFolioKind.Bom, EndFolioKind.Cables, EndFolioKind.Wires };
@@ -33,10 +34,11 @@ public sealed class EndFolioService
     private readonly ISymbolCatalog _symbols;
     private readonly PotentialService? _potentials;
     private readonly Func<IArticleCatalog?> _articles;
+    private readonly TimeProvider _clock;
 
-    public EndFolioService(ProjectDocument doc, ISymbolCatalog symbols, PotentialService? potentials, Func<IArticleCatalog?>? articles = null)
+    public EndFolioService(ProjectDocument doc, ISymbolCatalog symbols, PotentialService? potentials, Func<IArticleCatalog?>? articles = null, TimeProvider? clock = null)
     {
-        _doc = doc; _symbols = symbols; _potentials = potentials; _articles = articles ?? (() => null);
+        _doc = doc; _symbols = symbols; _potentials = potentials; _articles = articles ?? (() => null); _clock = clock ?? TimeProvider.System;
     }
 
     /// <summary>Libellés de la langue courante.</summary>
@@ -46,6 +48,9 @@ public sealed class EndFolioService
         string T(string key) => Text.Get(key, c);
         return new EndFolioLabels
         {
+            Cover = T("dossier.label.cover"), Section = T("dossier.col.section"), Client = T("dossier.cover.client"), Job = T("dossier.cover.job"),
+            Address = T("dossier.cover.address"), Author = T("dossier.cover.author"), Date = T("dossier.cover.date"), Description = T("dossier.cover.description"),
+            Unknown = T("dossier.bom.unknown"), SectionName = k => SectionName(k, c),
             Summary = T("p20b.label.summary"), TerminalPlan = T("p20b.label.terminal"), Bom = T("p20b.label.bom"), Cables = T("p20b.label.cables"), Wires = T("p20b.label.wires"),
             FolioNumber = T("p20b.col.folionumber"), Designation = T("p20b.col.designation"), Kind = T("p20b.col.kind"), Revision = T("p20b.col.revision"), Tag = T("p20b.col.tag"),
             Folio = T("p20b.col.folio"), Reference = T("p20b.col.reference"), Manufacturer = T("p20b.col.manufacturer"), Quantity = T("p20b.col.quantity"),
@@ -57,10 +62,14 @@ public sealed class EndFolioService
         };
     }
 
+    /// <summary>Nom lisible d'une section : clé intégrée localisée, sinon le nom libre tel quel.</summary>
+    public static string SectionName(string key, System.Globalization.CultureInfo? culture = null) =>
+        VoltCAD.Domain.Dossier.FolioSections.IsBuiltIn(key) ? Text.Get("dossier.section." + key, culture ?? Text.Current) : key;
+
     private static readonly ReportDefinition BomDefinition = ReportTemplates.Bom with
     {
         Key = "endfolio.bom", Totals = false,
-        Columns = new[] { "tags", "folio", "designation", "reference", "manufacturer", "quantity" }.Select(f => new ReportColumn(f, "", ReportAggregate.None)).ToValueList(),
+        Columns = new[] { "tags", "folio", "designation", "reference", "manufacturer", "quantity", "unit", "status" }.Select(f => new ReportColumn(f, "", ReportAggregate.None)).ToValueList(),
     };
 
     private static readonly ReportDefinition CablesDefinition = ReportTemplates.Cables with
@@ -78,7 +87,8 @@ public sealed class EndFolioService
 
     private EndFolioOptions Options(EndFolioRequest r) => new()
     {
-        Kinds = r.Kinds, After = r.After, Update = r.Update, Detach = r.Detach, Format = r.Format, Labels = Labels(),
+        Kinds = r.Kinds, After = r.After, Update = r.Update, Detach = r.Detach, Format = r.Format, Labels = Labels(), Renumber = r.Renumber,
+        Today = r.Today ?? _clock.GetLocalNow().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
     };
 
     /// <summary>Plan sans écriture (aperçu, refus éventuel).</summary>
@@ -103,7 +113,7 @@ public sealed class EndFolioService
     {
         var result = Preview(request);
         if (result.IsRefused) return new EndFolioOutcome(0, result);
-        var name = Text.Get(request.Update ? "p20b.tx.update" : "p20b.tx.generate");
+        var name = Text.Get(request.TransactionKey ?? (request.Update ? "p20b.tx.update" : "p20b.tx.generate"));
         return new EndFolioOutcome(FolioPlanApplier.Apply(_doc, result.Plan, name), result);
     }
 }

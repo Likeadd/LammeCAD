@@ -141,12 +141,13 @@ public sealed class ClipboardService
     /// Colle le fragment sur le folio (miroir puis rotation autour de l'ancre, puis décalage) en une transaction <paramref name="name"/>.
     /// Les symboles collés forment de nouveaux équipements ; repère libre conservé, sinon recalculé dans la même transaction (ADR-0016 § 6).
     /// </summary>
-    public PasteResult Paste(ClipboardFragment f, EntityId folioId, Vector2 offset, int quarterTurns, bool mirror, string? name = null, bool inPlace = false)
+    // allowNested : appelé depuis une transaction ouverte (duplication d'un folio) ; le collage est fusionné dans son étape d'annulation.
+    public PasteResult Paste(ClipboardFragment f, EntityId folioId, Vector2 offset, int quarterTurns, bool mirror, string? name = null, bool inPlace = false, bool allowNested = false)
     {
         ArgumentNullException.ThrowIfNull(f);
         name ??= Text.Get("p12.tx.paste");
         var folio = _doc.Get<Folio>(folioId);
-        if (folio == null || _doc.InTransaction) return PasteResult.Refused(Text.Format("p12.paste.invalid", "folio"));
+        if (folio == null || (_doc.InTransaction && !allowNested)) return PasteResult.Refused(Text.Format("p12.paste.invalid", "folio"));
         if (f.Items.Count == 0) return PasteResult.Refused(Text.Get("p12.clipboard.empty"));
         var current = _doc.Entities.ToList();
         var inst = f.Instantiate(current, folioId, offset, quarterTurns, mirror, EntityId.New);

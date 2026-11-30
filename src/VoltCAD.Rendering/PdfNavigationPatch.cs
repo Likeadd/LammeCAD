@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace VoltCAD.Rendering;
 
-/// <summary>Signet : titre et index (0-based) de la page cible.</summary>
-internal sealed record PdfBookmark(string Title, int Page);
+/// <summary>Signet : titre, index (0-based) de la page cible et signets enfants (plan hiérarchique : section › folio).</summary>
+internal sealed record PdfBookmark(string Title, int Page, IReadOnlyList<PdfBookmark>? Children = null);
 
 /// <summary>Lien interne : rectangle en points (origine en bas à gauche de la page, comme l'espace utilisateur PDF) et page cible.</summary>
 internal sealed record PdfLinkAnnotation(int Page, double X0, double Y0, double X1, double Y1, int TargetPage);
@@ -83,8 +83,13 @@ internal static partial class PdfNavigationPatch
         Walk(int.Parse(pagesRef.Groups[1].Value, CultureInfo.InvariantCulture), 0);
         foreach (var l in links)
             if (l.Page < 0 || l.Page >= pageNos.Count || l.TargetPage < 0 || l.TargetPage >= pageNos.Count) throw new InvalidOperationException("lien PDF hors des pages");
-        foreach (var b in bookmarks)
+        void CheckBookmark(PdfBookmark b, int depth)
+        {
             if (b.Page < 0 || b.Page >= pageNos.Count) throw new InvalidOperationException("signet PDF hors des pages");
+            if (depth > 8) throw new InvalidOperationException("plan PDF trop profond");
+            foreach (var c in b.Children ?? []) CheckBookmark(c, depth + 1);
+        }
+        foreach (var b in bookmarks) CheckBookmark(b, 0);
 
         var body = new Dictionary<int, string>();   // objets nouveaux ou remplacés (numéro → « n 0 obj … endobj »)
         string Dest(int page) => $"[{pageNos[page].ToString(CultureInfo.InvariantCulture)} 0 R /Fit]";
@@ -112,17 +117,30 @@ internal static partial class PdfNavigationPatch
         {
             if (catalog.Contains("/Outlines", StringComparison.Ordinal)) throw Bad("/Outlines déjà présent");
             int rootNo = newObj++;
-            var itemNos = bookmarks.Select(_ => newObj++).ToList();
-            body[rootNo] = $"{rootNo} 0 obj\n<</Type /Outlines /First {itemNos[0]} 0 R /Last {itemNos[^1]} 0 R /Count {bookmarks.Count}>>\nendobj\n";
-            for (int i = 0; i < bookmarks.Count; i++)
+            // niveau de frères : numéros d'objets attribués d'abord (ordre du plan), puis écrits avec Prev/Next/First/Last/Count
+            List<(PdfBookmark B, int No)> Number(IReadOnlyList<PdfBookmark> siblings) => siblings.Select(b => (b, newObj++)).ToList();
+            int Write(List<(PdfBookmark B, int No)> level, int parentNo)
             {
-                var sb = new StringBuilder();
-                sb.Append($"{itemNos[i]} 0 obj\n<</Title {HexTitle(bookmarks[i].Title)} /Parent {rootNo} 0 R");
-                if (i > 0) sb.Append($" /Prev {itemNos[i - 1]} 0 R");
-                if (i < bookmarks.Count - 1) sb.Append($" /Next {itemNos[i + 1]} 0 R");
-                sb.Append($" /Dest {Dest(bookmarks[i].Page)}>>\nendobj\n");
-                body[itemNos[i]] = sb.ToString();
+                int descendants = 0;
+                for (int i = 0; i < level.Count; i++)
+                {
+                    var (b, no) = level[i];
+                    var kids = Number(b.Children ?? []);
+                    int sub = Write(kids, no);
+                    descendants += 1 + sub;
+                    var sb = new StringBuilder();
+                    sb.Append($"{no} 0 obj\n<</Title {HexTitle(b.Title)} /Parent {parentNo} 0 R");
+                    if (i > 0) sb.Append($" /Prev {level[i - 1].No} 0 R");
+                    if (i < level.Count - 1) sb.Append($" /Next {level[i + 1].No} 0 R");
+                    if (kids.Count > 0) sb.Append($" /First {kids[0].No} 0 R /Last {kids[^1].No} 0 R /Count {sub}");
+                    sb.Append($" /Dest {Dest(b.Page)}>>\nendobj\n");
+                    body[no] = sb.ToString();
+                }
+                return descendants;
             }
+            var top = Number(bookmarks);
+            int all = Write(top, rootNo);
+            body[rootNo] = $"{rootNo} 0 obj\n<</Type /Outlines /First {top[0].No} 0 R /Last {top[^1].No} 0 R /Count {all}>>\nendobj\n";
             int cc = catalog.LastIndexOf(">>", StringComparison.Ordinal);
             if (cc < 0) throw Bad("catalogue");
             catalogOut = catalog[..cc] + $" /Outlines {rootNo} 0 R /PageMode /UseOutlines" + catalog[cc..];

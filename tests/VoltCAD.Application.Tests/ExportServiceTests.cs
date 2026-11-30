@@ -129,9 +129,9 @@ public class ExportServiceTests
 
     private sealed class NavPdf : IFolioPdfWriter
     {
-        public PdfNavigation? Nav; public bool Plain;
+        public PdfNavigation? Nav; public bool Plain; public PdfMetadata? Meta;
         public void Write(Stream s, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata m, CancellationToken c, bool mono = false) { Plain = true; s.WriteByte(1); }
-        public void Write(Stream s, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata m, CancellationToken c, bool mono, PdfNavigation nav) { Nav = nav; s.WriteByte(1); }
+        public void Write(Stream s, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata m, CancellationToken c, bool mono, PdfNavigation nav) { Nav = nav; Meta = m; s.WriteByte(1); }
     }
 
     [Fact]
@@ -146,6 +146,36 @@ public class ExportServiceTests
         nav.Nav.Folios.Should().ContainSingle().Which.Should().Match<PdfFolioRef>(f => f.Number == 1 && f.Columns == 20 && f.Label.StartsWith("1 – "));
         svc.ExportPdf("b.pdf", FolioSelection.All, false, options: new PdfExportOptions(false, false, false));
         nav.Plain.Should().BeTrue("options vides : PDF simple d'origine");
+    }
+
+    [Fact]
+    public void Pdf_bookmarks_are_grouped_by_section_in_dossier_order_with_displayed_numbers_and_metadata()
+    {
+        var r = new Rig();
+        using (var tx = r.Doc.Begin("dossier"))
+        {
+            tx.Update(r.Doc.Info! with
+            {
+                Client = "Société Exemple", Job = "AF-2026-014",
+                Settings = new ValueMap(new Dictionary<string, string>
+                {
+                    ["project.author"] = "A. Dupont", [VoltCAD.Domain.Projects.ProjectKeys.FolioNumPrefix] = "E", [VoltCAD.Domain.Projects.ProjectKeys.FolioNumDigits] = "2",
+                }),
+            });
+            var f = r.Doc.Folios.ToList();
+            tx.Update(f[1] with { Kind = FolioKind.Layout, Title = "Armoire", Number = 1, Name = "Armoire" });
+            tx.Update(f[0] with { Number = 2, Title = "Commande moteur" });
+            tx.Update(f[2] with { Number = 3, Title = "Puissance", Properties = ValueMap.Empty.With(VoltCAD.Domain.Dossier.FolioProps.Section, "Puissance") });
+            tx.Commit();
+        }
+        var nav = new NavPdf();
+        var svc = new ExportService(r.Doc, Syms, r.Print, r.Lists, r.Dxf, nav, r.Files, clock: new FixedClock(new DateTimeOffset(2026, 11, 18, 12, 0, 0, TimeSpan.Zero)));
+
+        svc.ExportPdf("a.pdf", FolioSelection.All, false, options: new PdfExportOptions(true, true, false));
+
+        nav.Nav!.Folios.Select(f => (f.Section, f.Label)).Should().Equal(
+            ("Schémas", "E02 – Commande moteur"), ("Puissance", "E03 – Puissance"), ("Implantation", "E01 – Armoire"));
+        nav.Meta.Should().Be(new PdfMetadata("Projet X", "VoltCAD", new DateTimeOffset(2026, 11, 18, 12, 0, 0, TimeSpan.Zero), "A. Dupont", "Société Exemple – AF-2026-014"));
     }
 
     [Fact]

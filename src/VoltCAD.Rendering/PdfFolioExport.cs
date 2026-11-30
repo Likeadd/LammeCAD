@@ -44,6 +44,7 @@ public sealed class PdfFolioExport : IFolioPdfWriter
         var meta = new SKDocumentPdfMetadata
         {
             Title = metadata.Title, Creator = metadata.Creator, Producer = metadata.Creator,
+            Author = metadata.Author, Subject = metadata.Subject,
             Creation = metadata.Created.UtcDateTime, Modified = metadata.Created.UtcDateTime,
             PdfA = navigation?.Options.PdfA == true,
         };
@@ -84,7 +85,17 @@ public sealed class PdfFolioExport : IFolioPdfWriter
     private static List<PdfBookmark> Bookmarks(IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfNavigation nav)
     {
         var first = FirstPages(pages);
-        return nav.Folios.Where(f => first.ContainsKey(f.Id)).OrderBy(f => first[f.Id]).Select(f => new PdfBookmark(f.Label, first[f.Id])).ToList();
+        var shown = nav.Folios.Where(f => first.ContainsKey(f.Id)).ToList();
+        if (shown.All(f => f.Section.Length == 0)) return shown.OrderBy(f => first[f.Id]).Select(f => new PdfBookmark(f.Label, first[f.Id])).ToList();
+        // Section › folio : sections dans l'ordre des folios fournis (ordre du dossier), folios d'une section dans l'ordre des pages ; sans section : au premier niveau
+        var result = new List<PdfBookmark>();
+        foreach (var group in shown.GroupBy(f => f.Section.Length == 0 ? null : f.Section, StringComparer.Ordinal))
+        {
+            var items = group.OrderBy(f => first[f.Id]).Select(f => new PdfBookmark(f.Label, first[f.Id])).ToList();
+            if (group.Key == null) result.AddRange(items);
+            else result.Add(new PdfBookmark(group.Key, items[0].Page, items));
+        }
+        return result;
     }
 
     private static List<PdfLinkAnnotation> Links(IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfNavigation nav)

@@ -187,21 +187,12 @@ public sealed partial class MainViewModel
         if (f == null) return;
         int n = Doc.EntitiesOf(f.Id).Count();
         if (!Ui.AskYesNo(Text.Format("mvm-commands.030", f.Name, n), warning: true)) return;
-        using var tx = Doc.Begin(Text.Get("mvm-commands.029"));
-        tx.RemoveCascade(f.Id);
-        tx.Commit();
+        FolioSvc.Delete(f.Id);
     }
 
     private void RenumberFolios()
     {
-        using var tx = Doc.Begin(Text.Get("mvm-commands.028"));
-        int i = 1;
-        foreach (var f in Doc.Folios.ToList())
-        {
-            if (f.Number != i) tx.Update(f with { Number = i });
-            i++;
-        }
-        tx.Commit();
+        FolioSvc.Renumber();
     }
 
     // ---------- fichiers ----------

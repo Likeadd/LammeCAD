@@ -10,6 +10,8 @@
 
 ## Folios de fin de dossier
 
+Pour un dossier complet (page de garde, sommaire, classement par section, numérotation 1 à n, signets PDF hiérarchiques), voir [Dossier électrique complet](dossier.md) : `report.dossier.generate`.
+
 Espace « Rapports » du rail (tuiles « Fin de dossier » et « Mettre à jour ») et menu Rapports.
 
 - **Générer les folios de fin de dossier** (`report.endfolios.generate`) : choisir les types, l'emplacement (en fin de projet, ou après le folio dont on donne le numéro) et le format (A3 paysage par défaut, A4, A2). Les folios portent le cadre et le cartouche du projet.

@@ -10,7 +10,7 @@ public interface IDxfWriter
 }
 
 /// <summary>Métadonnées PDF ; les dates sont fournies par l'appelant (<see cref="TimeProvider"/>), jamais lues par le Rendering.</summary>
-public sealed record PdfMetadata(string Title, string Creator, DateTimeOffset Created);
+public sealed record PdfMetadata(string Title, string Creator, DateTimeOffset Created, string Author = "", string Subject = "");
 
 /// <summary>Écriture vectorielle d'un lot de pages dans un flux fourni (Rendering). Annulation entre les pages.</summary>
 public interface IFolioPdfWriter

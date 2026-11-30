@@ -73,7 +73,7 @@ public class ExplorerTests
     }
 
     [Fact]
-    public void The_project_view_groups_folios_by_kind_with_a_counter()
+    public void The_project_view_groups_folios_by_dossier_section_with_a_counter()
     {
         using var rig = new Rig();
         var vm = rig.Vm();
@@ -82,8 +82,8 @@ public class ExplorerTests
         var groups = vm.ProjectExplorer.Project.Roots;
         groups.Select(g => g.Kind).Should().OnlyContain(k => k == ExplorerKind.FolioGroup);
         groups.Select(g => g.Text).Should().Equal(
-            Text.Format("explorer.count", Text.Get("explorer.kind.Multiwire"), 2),
-            Text.Format("explorer.count", Text.Get("explorer.kind.Layout"), 1));
+            Text.Format("explorer.count", Text.Get("dossier.section.schematic"), 2),
+            Text.Format("explorer.count", Text.Get("dossier.section.layout"), 1));
         groups[1].Children.Single().Text.Should().Be("3 - Armoire");
         groups.Should().OnlyContain(g => g.IsExpanded);
     }
