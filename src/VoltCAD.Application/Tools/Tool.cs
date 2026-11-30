@@ -111,6 +111,10 @@ public abstract class Tool
     /// <summary>Symbole fantôme à dessiner sous le curseur (outil d'insertion).</summary>
     public virtual SymbolInstance? GhostSymbol => null;
 
+    /// <summary>Libellé court dessiné près du curseur pendant la pose (ex. « +2 folios ») ; nul = aucun. <see cref="PreviewLabelAt"/> en donne la position (monde).</summary>
+    public virtual string? PreviewLabel => null;
+    public virtual Point2? PreviewLabelAt => null;
+
     protected SnapResult Snap(PointerInfo p, IEnumerable<EntityId>? exclude = null, SnapFor purpose = SnapFor.Wire)
     {
         var s = C.Snapper.Snap(p.World, C.FolioId, exclude, purpose);

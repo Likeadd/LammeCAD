@@ -113,4 +113,13 @@
   <data name="p24.update.confirm" xml:space="preserve"><value>Replace {0} occurrence(s) of macro “{1}” with its current version? Tags, wire numbers and external connections are kept when possible.</value></data>
   <data name="p24.repeat.terminals.unnumbered" xml:space="preserve"><value>{0} terminal(s) copied without number (number has no trailing digit): number them afterwards.</value></data>
   <data name="p24.update.layoutorphans" xml:space="preserve"><value>{0} layout item(s) without target after the update (re-place or delete)</value></data>
+  <data name="cmd.macro.sources.add" xml:space="preserve"><value>Add the sheet selection to the current macro</value></data>
+  <data name="cmd.macro.sources.clear" xml:space="preserve"><value>Clear the current macro selections</value></data>
+  <data name="cmd.macro.create.sources" xml:space="preserve"><value>Create a macro from the stored selections…</value></data>
+  <data name="p25.sources.added" xml:space="preserve"><value>{0} item(s) of sheet {1} stored for the current macro ({2} sheet(s)). “Create a macro from the stored selections” finishes it.</value></data>
+  <data name="p25.sources.cleared" xml:space="preserve"><value>Current macro selections cleared.</value></data>
+  <data name="p25.ghost.more" xml:space="preserve"><value>+{0} sheet(s)</value></data>
+  <data name="p25.pin.label" xml:space="preserve"><value>Pin {0} label</value></data>
+  <data name="p25.pin.label.invalid" xml:space="preserve"><value>Pin label: at most {0} characters, no control characters.</value></data>
+  <data name="p25.tx.pin.label" xml:space="preserve"><value>Label of pin {0}</value></data>
 </root>
