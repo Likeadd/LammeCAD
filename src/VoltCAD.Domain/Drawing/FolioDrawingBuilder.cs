@@ -62,7 +62,7 @@ public static class FolioDrawingBuilder
         if (inputs.Layout is { } ctx)
         {
             var layoutViews = entities.OfType<LayoutView>().Where(v => v.FolioId == folio.Id).OrderBy(v => v.Id.Value).ToList();
-            foreach (var p in layoutViews.SelectMany(v => LayoutProjector.Project(v, ctx, null).Primitives).Concat(LayoutProjector.ProjectList(folio, layoutViews, ctx)))
+            foreach (var p in layoutViews.SelectMany(v => LayoutProjector.Project(v, ctx, null, inputs.DuctFill).Primitives).Concat(LayoutProjector.ProjectList(folio, layoutViews, ctx)))
                 switch (p)
                 {
                     case GraphicShape s: Shape(items, s, DrawPlacement.LayerLayout); break;

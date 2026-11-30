@@ -284,6 +284,58 @@ public sealed class LayoutCommands
         return turned;
     }
 
+    /// <summary>
+    /// Déplace des éléments (une seule armoire) vers une autre plaque ou porte de cette armoire (<paramref name="face"/>, <paramref name="sheet"/>), en gardant
+    /// leur position en mm de face : les contrôles (débordement, chevauchement, rail, remplissage) sont recalculés par l'état du document. Un rail entraîne
+    /// les éléments posés dessus ; un élément posé sur un rail qui ne l'accompagne pas est détaché. Les cotes ne bougent pas. Une transaction.
+    /// Rend le nombre d'éléments déplacés (0 : tous y sont déjà, rien n'est écrit).
+    /// </summary>
+    public int MoveToSheet(IEnumerable<EntityId> ids, LayoutFace face, int sheet)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if (!Enum.IsDefined(face)) throw new ArgumentException("face invalide");
+        var chosen = ids.Distinct().Select(i => _doc.Get<LayoutItem>(i)).Where(i => i != null).Select(i => i!).ToList();
+        if (chosen.Count == 0) throw new InvalidOperationException("aucun élément d'implantation à déplacer");
+        var enclosure = chosen[0].EnclosureId;
+        if (chosen.Any(i => i.EnclosureId != enclosure)) throw new InvalidOperationException("les éléments déplacés doivent appartenir à la même armoire");
+        RequireSheet(RequireEnclosure(enclosure), face, sheet);
+        var moving = chosen.ToDictionary(i => i.Id);
+        var railIds = chosen.Where(i => i.Kind == LayoutItemKind.Rail).Select(i => i.Id).ToHashSet();
+        foreach (var it in _doc.All<LayoutItem>())
+            if (!moving.ContainsKey(it.Id) && it.MountedOn is { } r && railIds.Contains(r)) moving[it.Id] = it;
+        var changing = moving.Values.Where(i => i.Face != face || i.Sheet != sheet).ToList();
+        if (changing.Count == 0) return 0;
+        using var tx = _doc.Begin("Déplacer vers une autre plaque ou porte");
+        foreach (var it in changing)
+        {
+            var keepsRail = it.MountedOn is { } mr && railIds.Contains(mr);
+            tx.Update(it with { Face = face, Sheet = sheet, MountedOn = keepsRail ? it.MountedOn : null });
+        }
+        tx.Commit();
+        return changing.Count;
+    }
+
+    /// <summary>
+    /// Rattache (<paramref name="attach"/>) ou détache le fil de numéro <paramref name="wireNumber"/> à la goulotte (attribut <see cref="DuctWires.Key"/>,
+    /// aucun nouveau membre persisté). Un fil rattaché emprunte seulement les goulottes qui lui sont rattachées sur sa plaque/porte. Une transaction ;
+    /// rien n'est écrit si l'état ne change pas. Rend la goulotte.
+    /// </summary>
+    public LayoutItem AttachWire(EntityId duct, string wireNumber, bool attach = true)
+    {
+        var d = _doc.Get<LayoutItem>(duct) is { Kind: LayoutItemKind.Duct } found ? found : throw new InvalidOperationException("goulotte introuvable");
+        if (DuctWires.NumberError(wireNumber) is { } err) throw new ArgumentException(err);
+        var number = wireNumber.Trim();
+        var current = DuctWires.Attached(d).ToList();
+        bool present = current.Contains(number, StringComparer.OrdinalIgnoreCase);
+        if (present == attach) return d;
+        if (attach) current.Add(number); else current.RemoveAll(n => string.Equals(n, number, StringComparison.OrdinalIgnoreCase));
+        var updated = d with { Attributes = DuctWires.WithAttached(d.Attributes, current) };
+        using var tx = _doc.Begin(attach ? "Rattacher un fil à la goulotte" : "Détacher un fil de la goulotte");
+        tx.Update(updated);
+        tx.Commit();
+        return updated;
+    }
+
     /// <summary>Pose l'élément sur un rail (même armoire, même face). L'élément n'est pas déplacé : un écart à l'axe est signalé par le contrôle.</summary>
     public void Mount(EntityId item, EntityId rail)
     {

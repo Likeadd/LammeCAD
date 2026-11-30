@@ -12,6 +12,10 @@ public sealed record ArrangeLayoutArgs(ArrangeOptions Options, EntityId? Enclosu
 public sealed record NewZoneArgs(EntityId Enclosure, LayoutFace Face, Point2 Position, double Width, double Height, string Label, int Sheet = 1);
 /// <summary>Paramètre de <c>layout.zone.assign</c> : zone et objets affectés (liste vide : affectation retirée) ; sans paramètre, bascule des objets sélectionnés.</summary>
 public sealed record ZoneAssignArgs(EntityId Zone, IReadOnlyList<EntityId> Devices);
+/// <summary>Paramètre de <c>layout.item.sheet</c> : éléments et plaque/porte d'arrivée ; sans paramètre, éléments sélectionnés et formulaire.</summary>
+public sealed record MoveSheetArgs(IReadOnlyList<EntityId> Items, LayoutFace Face, int Sheet);
+/// <summary>Paramètre de <c>layout.duct.attach</c> : goulotte, numéro de fil, rattacher ou détacher ; sans paramètre, goulotte sélectionnée, formulaire et bascule.</summary>
+public sealed record DuctAttachArgs(EntityId Duct, string Wire, bool Attach = true);
 /// <summary>Paramètre de <c>layout.ductfill.settings</c> : seuil (%) et section supposée (mm²).</summary>
 public sealed record DuctFillSettingsArgs(DuctFillSettings Settings);
 
@@ -128,6 +132,8 @@ public sealed partial class MainViewModel
         Reg("layout.zone.create", "Créer une zone…", L, "F-12", null, CreateZone, p => p is NewZoneArgs || ViewTarget() != null);
         Reg("layout.zone.assign", "Affecter les appareils sélectionnés à la zone", L, "F-22", null, AssignZone, p => p is ZoneAssignArgs || ZoneSelection() != null);
         Reg("layout.ductfill.settings", "Réglages du remplissage des goulottes…", L, "F-22", null, SetDuctFill, _ => Doc.Info != null);
+        Reg("layout.item.sheet", "Déplacer vers une autre plaque ou porte…", L, "F-12", null, MoveToSheet, p => p is MoveSheetArgs || LayoutTargets(p).Any(i => Doc.Get(i) is LayoutItem));
+        Reg("layout.duct.attach", "Rattacher un fil à la goulotte…", L, "F-22", null, AttachWire, p => p is DuctAttachArgs || SelectedDuct() != null);
         Reg("layout.orphans.remove", "Supprimer les éléments orphelins…", L, "F-12", null, RemoveOrphans, _ => LayoutSvc.Orphans.Count > 0);
     }
 
@@ -281,6 +287,62 @@ public sealed partial class MainViewModel
         }
         LayoutCmds.SetDuctFillSettings(settings);
         Log(Text.Format("lp24.fill.set", FormParse.Num(settings.MaxPercent), FormParse.Num(settings.DefaultSection), Text.Get("lp24.fill.disclaimer")));
+    });
+
+    private sealed class SheetDraft
+    {
+        public string Target = "", Sheet = "1";
+        public static string[] TargetChoices => ArrangeDraft.TargetChoices;
+
+        public IReadOnlyList<FormField> Fields => new[]
+        {
+            new FormField(Text.Get("lp24.f.target"), () => Target, v => Target = v, TargetChoices),
+            new FormField(Text.Get("lp24.f.sheet"), () => Sheet, v => Sheet = v),
+        };
+
+        public (LayoutFace Face, int Sheet) Apply()
+        {
+            var n = FormParse.Number(Text.Get("lp24.f.sheet"), Sheet);
+            if (n != Math.Floor(n) || n < 1 || n > Enclosure.MaxSheets) throw new ArgumentException(Text.Format("lp24.count.invalid", Text.Get("lp24.f.sheet"), Enclosure.MaxSheets));
+            return (string.Equals(Target.Trim(), TargetChoices[1], StringComparison.OrdinalIgnoreCase) ? LayoutFace.Front : LayoutFace.MountingPlate, (int)n);
+        }
+    }
+
+    /// <summary>Déplace les éléments choisis vers une autre plaque ou porte de leur armoire (une étape d'annulation) ; les contrôles se mettent à jour avec le document.</summary>
+    private void MoveToSheet(object? p) => Guard(() =>
+    {
+        IReadOnlyList<EntityId> items;
+        LayoutFace face;
+        int sheet;
+        if (p is MoveSheetArgs a) { items = a.Items; face = a.Face; sheet = a.Sheet; }
+        else
+        {
+            items = LayoutTargets(p).Where(i => Doc.Get(i) is LayoutItem).ToList();
+            if (items.Count == 0) throw new InvalidOperationException(Text.Get("lp25.move.nosel"));
+            var first = Doc.Get<LayoutItem>(items[0])!;
+            var draft = new SheetDraft { Target = SheetDraft.TargetChoices[first.Face == LayoutFace.Front ? 1 : 0] };
+            if (!Form(Text.Get("lp25.move.title"), draft.Fields, draft.Apply, out var t)) return;
+            (face, sheet) = t;
+        }
+        int n = LayoutCmds.MoveToSheet(items, face, sheet);
+        LayoutPanel.Refresh();
+        Log(Text.Format(n == 0 ? "lp25.move.none" : "lp25.move.done", n, Text.Get(face == LayoutFace.Front ? "lp25.door" : "lp25.plate"), sheet));
+    });
+
+    private LayoutItem? SelectedDuct() =>
+        ActiveFolio?.Selection.Ids.Select(i => Doc.Get(i)).OfType<LayoutItem>().FirstOrDefault(i => i.Kind == LayoutItemKind.Duct);
+
+    /// <summary>Rattache le fil saisi (numéro) à la goulotte sélectionnée, ou le détache s'il l'est déjà (bascule). Une étape d'annulation.</summary>
+    private void AttachWire(object? p) => Guard(() =>
+    {
+        if (p is DuctAttachArgs a) { LayoutCmds.AttachWire(a.Duct, a.Wire, a.Attach); return; }
+        var duct = SelectedDuct() ?? throw new InvalidOperationException(Text.Get("lp25.attach.nosel"));
+        string number = "";
+        var fields = new List<FormField> { new(Text.Get("lp25.attach.number"), () => number, v => number = v) };
+        if (!Form(Text.Get("lp25.attach.title"), fields, () => DuctWires.NumberError(number) is { } e ? throw new ArgumentException(e) : number.Trim(), out var wire)) return;
+        bool detach = DuctWires.Attached(duct).Contains(wire, StringComparer.OrdinalIgnoreCase);
+        LayoutCmds.AttachWire(duct.Id, wire, !detach);
+        Log(Text.Format(detach ? "lp25.attach.removed" : "lp25.attach.added", wire));
     });
 
     private void RemoveOrphans(object? p) => Guard(() =>

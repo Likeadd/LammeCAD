@@ -236,7 +236,8 @@ public sealed class PrintService
     {
         DrawingsBuilt++;
         var info = _doc.Info;
-        var inputs = new DrawingInputs(c.Potentials, c.CrossRefs, _layout()?.Context, _doc.Folios.Count(), TitleBlocks.Resolve(info, folio, Definitions));
+        var layout = _layout();
+        var inputs = new DrawingInputs(c.Potentials, c.CrossRefs, layout?.Context, _doc.Folios.Count(), TitleBlocks.Resolve(info, folio, Definitions), layout?.DuctFill);
         return FolioDrawingBuilder.Build(folio, entities, _symbols, inputs);
     }
 

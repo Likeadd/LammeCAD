@@ -34,7 +34,7 @@ public sealed record DrawImage(string Layer, uint Color, double Width, DashStyle
 public sealed record FolioDrawing(EntityId FolioId, double Width, double Height, ValueList<DrawItem> Items);
 
 /// <summary>Résultats calculés fournis par l'Application (à jour pour la révision courante) ; nuls : ni jonctions, ni renvois, ni vues.</summary>
-public sealed record DrawingInputs(PotentialResult? Potentials, CrossReferences? CrossRefs, LayoutContext? Layout, int FolioCount, TitleBlockTemplate TitleBlock);
+public sealed record DrawingInputs(PotentialResult? Potentials, CrossReferences? CrossRefs, LayoutContext? Layout, int FolioCount, TitleBlockTemplate TitleBlock, DuctFillReport? DuctFill = null);
 
 /// <summary>Options d'écriture DXF.</summary>
 public sealed record DxfOptions(bool Monochrome = false);

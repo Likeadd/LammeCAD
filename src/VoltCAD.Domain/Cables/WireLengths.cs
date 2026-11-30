@@ -22,8 +22,15 @@ public enum WireLengthReason
     DifferentFaces,
 }
 
-/// <summary>Ligne de l'estimation : <see cref="Length"/> en mm (nulle si non calculable), <see cref="Detail"/> = extrémité en cause.</summary>
-public sealed record WireLengthRow(string From, string To, string WireNumber, double? Length, WireLengthReason Reason, string Detail);
+/// <summary>
+/// Ligne de l'estimation : <see cref="Length"/> en mm (nulle si non calculable), <see cref="Detail"/> = extrémité en cause.
+/// <see cref="ViaDucts"/> : nombre de goulottes empruntées (0 = trajet direct) ; au-delà de 0 la valeur est <b>estimée</b> (<see cref="Estimated"/>).
+/// </summary>
+public sealed record WireLengthRow(string From, string To, string WireNumber, double? Length, WireLengthReason Reason, string Detail, int ViaDucts = 0)
+{
+    /// <summary>Longueur estimée par un cheminement dans des goulottes (rattachement automatique ou manuel), non mesurée sur le trajet réel.</summary>
+    public bool Estimated => Length != null && ViaDucts > 0;
+}
 
 /// <summary>Estimation complète (jamais stockée) et la réserve par extrémité utilisée (mm).</summary>
 public sealed record WireLengthReport(ValueList<WireLengthRow> Rows, double EndReserve)
@@ -62,8 +69,9 @@ public static class WireLengthSettings
 /// Longueur indicative des fils (spec P12 § 7, <c>wire.length.calc</c>), recalculée à chaque demande comme les potentiels, jamais stockée.
 /// Par ligne raccordée des listes de raccordement (borniers puis composants, chaque paire de broches une seule fois) : si les deux
 /// extrémités (équipement ou bornier) ont un élément d'implantation d'encombrement connu, dans la même armoire et sur la même face,
-/// L = distance de Manhattan entre les centres d'emprise + 2 × réserve ; sinon « non calculable » avec le motif. Les goulottes et
-/// cheminements réels ne sont pas pris en compte. Fonction pure.
+/// L = distance de Manhattan entre les centres d'emprise + 2 × réserve ; sinon « non calculable » avec le motif. Si le fil emprunte des
+/// goulottes (<see cref="DuctIndex"/> : rattachement manuel, sinon chemin en L), L = trajet extrémité → goulotte(s) → extrémité en distances de
+/// Manhattan (jamais inférieur au trajet direct) + 2 × réserve, ligne marquée estimée. Cheminements réels non modélisés. Fonction pure.
 /// // À VALIDER par un électricien/BE avant usage réel
 /// </summary>
 public static class WireLengths
@@ -89,6 +97,7 @@ public static class WireLengths
                 l.Add(i);
             }
 
+        var index = DuctIndex.Build(layout);
         var rows = new List<WireLengthRow>();
         var done = new HashSet<(NodeRef, NodeRef)>();
         foreach (var r in connections.Strips.Concat(connections.Components).SelectMany(l => l.Rows))
@@ -103,8 +112,25 @@ public static class WireLengths
             if (ia.Face != ib.Face || ia.Sheet != ib.Sheet) { rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, null, WireLengthReason.DifferentFaces, "")); continue; }
             var ca = Center(ia);
             var cb = Center(ib);
-            double length = Math.Abs(ca.X - cb.X) + Math.Abs(ca.Y - cb.Y) + (2 * endReserve);
-            rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, length, WireLengthReason.None, ""));
+            var route = index.Route(ia, ca, cb, r.WireNumber, out _);
+            if (route.Count == 0)
+            {
+                double direct = Math.Abs(ca.X - cb.X) + Math.Abs(ca.Y - cb.Y) + (2 * endReserve);
+                rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, direct, WireLengthReason.None, ""));
+                continue;
+            }
+            // goulottes dans l'ordre de parcours (de A vers B), entrée = point le plus proche de la position courante, sortie = point le plus proche de B
+            double length = 2 * endReserve;
+            var cur = ca;
+            foreach (var d in route.OrderBy(d => Manhattan(ca, Clamp(ca, d.Rect))).ThenBy(d => d.Item.Id.Value))
+            {
+                var enter = Clamp(cur, d.Rect);
+                var exit = Clamp(cb, d.Rect);
+                length += Manhattan(cur, enter) + Manhattan(enter, exit);
+                cur = exit;
+            }
+            length += Manhattan(cur, cb);
+            rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, length, WireLengthReason.None, "", route.Count));
         }
         return new WireLengthReport(rows.ToValueList(), endReserve);
 
@@ -117,6 +143,8 @@ public static class WireLengths
             return (items[0], null);
         }
 
+        static double Manhattan(Geometry.Point2 p, Geometry.Point2 q) => Math.Abs(p.X - q.X) + Math.Abs(p.Y - q.Y);
+        static Geometry.Point2 Clamp(Geometry.Point2 p, Geometry.Rect2 r) => new(Math.Clamp(p.X, r.X, r.Right), Math.Clamp(p.Y, r.Y, r.Bottom));
         Geometry.Point2 Center(LayoutItem i) => LayoutSizes.Footprint(i, LayoutSizes.Resolve(i, layout)).Center;
     }
 }
