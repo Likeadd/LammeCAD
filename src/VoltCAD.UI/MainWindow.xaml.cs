@@ -140,6 +140,7 @@ public partial class MainWindow : Window
         ApplyChrome();
         // Démarrage différé : la fenêtre s'affiche d'abord, la bibliothèque se charge en arrière-plan.
         Loaded += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () => vm.Startup(_startupFile));
+        _collapse = new DockCollapse(Dock);
         // espaces de travail : la disposition par défaut est capturée AVANT toute restauration de la dernière disposition
         RememberPanels();
         vm.CaptureLayout = CaptureLayout;
@@ -171,18 +172,26 @@ public partial class MainWindow : Window
 
     // ---------- panneaux (spec 18 § 9) ----------
 
+    /// <summary>Masquage rapide des panneaux seuls dans leur volet (P26) : le volet est replié au lieu d'être retiré de la disposition.</summary>
+    private readonly DockCollapse _collapse;
+
+    internal DockCollapse Collapse => _collapse;
+
     private LayoutAnchorable? Panel(string id) => Dock.Layout.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(a => a.ContentId == id);
 
-    /// <summary>Panneau montré : présent, ni masqué ni replié sur un bord.</summary>
-    internal bool IsPanelShown(string id) => Panel(id) is { IsHidden: false, IsAutoHidden: false };
+    /// <summary>Panneau montré : présent, ni masqué, ni replié par l'application, ni replié sur un bord.</summary>
+    internal bool IsPanelShown(string id) => Panel(id) is { IsHidden: false, IsAutoHidden: false } panel && !_collapse.IsCollapsed(panel);
 
     internal void TogglePanel(string id)
     {
         if (!IsPanelShown(id)) { ShowPanel(id); return; }
         var panel = Panel(id)!;
         // onglet à l'arrière-plan d'un volet partagé : l'utilisateur veut le voir, pas le masquer
-        if (panel is { IsSelected: false, Parent: LayoutAnchorablePane { ChildrenCount: > 1 } }) panel.IsSelected = panel.IsActive = true;
-        else panel.Hide();
+        if (panel is { IsSelected: false, Parent: LayoutAnchorablePane { ChildrenCount: > 1 } }) { panel.IsSelected = panel.IsActive = true; return; }
+        bool active = panel.IsActive;
+        // seul dans son volet : repli (sans reconstruction des grilles) ; sinon masquage AvalonDock (le volet reste visible, sans reconstruction non plus)
+        if (!_collapse.TryCollapse(panel)) { panel.Hide(); return; }
+        if (active && _vm.ActiveFolio is { } folio && _vm.OpenFolios.Contains(folio)) Dock.ActiveContent = folio;   // le focus ne reste pas dans un volet replié
     }
 
     /// <summary>Montre un panneau : masqué, replié sur un bord ou absent de la disposition chargée.</summary>
@@ -191,7 +200,8 @@ public partial class MainWindow : Window
         RememberPanels();
         if (!_panelContents.TryGetValue(id, out var content)) return;
         var panel = Panel(id);
-        if (panel is { IsAutoHidden: true }) panel.ToggleAutoHide();
+        if (panel != null && _collapse.IsCollapsed(panel)) _collapse.Expand(panel);
+        else if (panel is { IsAutoHidden: true }) panel.ToggleAutoHide();
         else if (panel is { IsHidden: true })
         {
             panel.Show();
@@ -285,6 +295,7 @@ public partial class MainWindow : Window
     /// <summary>Disposition courante sérialisée par AvalonDock.</summary>
     internal string CaptureLayout()
     {
+        _collapse.Materialize();   // un panneau replié est enregistré masqué, comme après un masquage AvalonDock
         using var sw = new StringWriter();
         new XmlLayoutSerializer(Dock).Serialize(sw);
         return sw.ToString();

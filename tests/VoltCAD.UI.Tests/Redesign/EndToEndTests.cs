@@ -117,8 +117,7 @@ public class EndToEndTests
 
     private static Dictionary<EntityId, string> Snap(MainViewModel vm) => vm.Doc.Entities.ToDictionary(e => e.Id, e => DomainJson.Serialize(e));
 
-    private static bool Visible(MainWindow win, string id) =>
-        win.Dock.Layout.Descendents().OfType<LayoutAnchorable>().FirstOrDefault(a => a.ContentId == id) is { IsHidden: false, IsAutoHidden: false };
+    private static bool Visible(MainWindow win, string id) => win.IsPanelShown(id);   // replié par l'application (P26) ou masqué par AvalonDock
 
     [Fact]
     public void The_fourteen_scenarios_run_in_a_row_on_a_real_main_window()

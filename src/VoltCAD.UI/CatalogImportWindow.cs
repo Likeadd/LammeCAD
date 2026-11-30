@@ -58,6 +58,8 @@ public sealed class CatalogImportWindow : Window
         {
             var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4) };
             p.Children.Add(new TextBlock { Text = label, Width = 150, VerticalAlignment = VerticalAlignment.Center });
+            // le champ de la ligne porte le libellé de la ligne comme nom accessible (les boutons ont leur texte)
+            if (items.FirstOrDefault() is { } field and not Button) System.Windows.Automation.AutomationProperties.SetName(field, label.TrimEnd(' ', ':'));
             foreach (var i in items) p.Children.Add(i);
             return p;
         }
@@ -78,6 +80,7 @@ public sealed class CatalogImportWindow : Window
             _grid.Columns.Add(new DataGridTextColumn { Header = h, Binding = new Binding(p), Width = w });
         _grid.Columns.Add(new DataGridTextColumn { Header = Text.Get("p22.col.reason"), Binding = new Binding(nameof(CatalogImportRow.Reason)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
 
+        System.Windows.Automation.AutomationProperties.SetName(_grid, Text.Get("p22.win.title"));
         var bar = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { _apply, close } };
         var root = new DockPanel { Margin = new Thickness(6) };
         DockPanel.SetDock(head, Dock.Top);

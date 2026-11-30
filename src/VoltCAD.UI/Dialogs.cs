@@ -20,6 +20,7 @@ public sealed class PromptWindow : Window
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
         _box.Text = initial;
+        System.Windows.Automation.AutomationProperties.SetName(_box, label);   // le libellé affiché au-dessus du champ en est le nom accessible
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 70, Margin = new Thickness(0, 0, 6, 0) };
         ok.Click += (_, _) => DialogResult = true;
         var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 70 };

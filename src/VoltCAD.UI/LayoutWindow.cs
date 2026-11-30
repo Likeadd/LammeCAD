@@ -56,6 +56,8 @@ public sealed class LayoutWindow : Window
         {
             if (toPlace.SelectedItem is PlaceRow row && vm.Registry.CanExecute("layout.component.place", row.Item)) vm.Registry.Execute("layout.component.place", row.Item);
         };
+        System.Windows.Automation.AutomationProperties.SetName(enclosures, Text.Get("layoutwindow.004"));
+        System.Windows.Automation.AutomationProperties.SetName(toPlace, Text.Get("layoutwindow.005"));
         var left = new DockPanel { Width = 330 };
         var toPlaceTitle = new TextBlock { Text = Text.Get("layoutwindow.005"), Margin = new Thickness(4), FontWeight = FontWeights.SemiBold };
         var enclosuresTitle = new TextBlock { Text = Text.Get("layoutwindow.004"), Margin = new Thickness(4), FontWeight = FontWeights.SemiBold };
@@ -75,6 +77,8 @@ public sealed class LayoutWindow : Window
         issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.003"), Binding = new Binding(nameof(LayoutIssueRow.KindText)), Width = 260 });
         issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.002"), Binding = new Binding(nameof(LayoutIssueRow.Subject)), Width = 200 });
         issues.Columns.Add(new DataGridTextColumn { Header = Text.Get("layoutwindow.001"), Binding = new Binding(nameof(LayoutIssueRow.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        System.Windows.Automation.AutomationProperties.SetName(grid, Text.Get("layoutwindow.020"));
+        System.Windows.Automation.AutomationProperties.SetName(issues, Text.Get("layoutwindow.003"));
         issues.MouseDoubleClick += (_, _) =>
         {
             if (issues.SelectedItem is LayoutIssueRow row)
