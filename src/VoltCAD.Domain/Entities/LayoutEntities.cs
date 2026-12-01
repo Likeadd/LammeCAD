@@ -69,7 +69,7 @@ public sealed record Enclosure : Entity
     /// <summary>Forme persistée de <see cref="Plates"/> (plaques en plus de la première) : omise quand elle vaut 0, un fichier d'armoire à une plaque est donc octet pour octet celui d'avant.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int ExtraPlates { get; init; }
-    /// <summary>Nombre de portes (indices 1 à n, toutes de <see cref="Width"/> × <see cref="Height"/>). Fichiers anciens : 1.</summary>
+    /// <summary>Nombre de portes (indices 1 à n, de <see cref="Width"/> × <see cref="Height"/> sauf dimensions propres, <see cref="DoorSize"/>). Fichiers anciens : 1.</summary>
     [JsonIgnore]
     public int Doors { get => ExtraDoors + 1; init => ExtraDoors = value - 1; }
     /// <summary>Forme persistée de <see cref="Doors"/> (portes en plus de la première), omise quand elle vaut 0.</summary>
@@ -89,26 +89,52 @@ public sealed record Enclosure : Entity
     /// <summary>Préfixe de l'attribut de dimensions propres à une plaque (« plate.size.N » = « largeur;hauteur » en mm, N ≥ 2) ; sans attribut, la plaque a <see cref="PlateWidth"/> × <see cref="PlateHeight"/>. Aucun membre persisté nouveau.</summary>
     public const string PlateSizeKey = "plate.size.";
 
+    /// <summary>
+    /// Préfixe de l'attribut de dimensions propres à une porte (« door.size.N » = « largeur;hauteur » en mm, 1 ≤ N ≤ <see cref="Doors"/>) ; sans attribut, la porte a
+    /// <see cref="Width"/> × <see cref="Height"/> (comportement antérieur). Attribut de l'armoire comme « plate.size.N » : aucun membre persisté nouveau, pas de
+    /// migration ; un lecteur antérieur l'ignore (porte aux dimensions de l'armoire).
+    /// </summary>
+    public const string DoorSizeKey = "door.size.";
+
     /// <summary>Dimensions (mm) de la plaque <paramref name="sheet"/> ; la plaque 1 et toute plaque sans attribut valide ont celles de l'armoire.</summary>
     public (double Width, double Height) PlateSize(int sheet) =>
-        sheet >= 2 && TryParseSize(Attributes, sheet, out var w, out var h) ? (w, h) : (PlateWidth, PlateHeight);
+        sheet >= 2 && TryParseSize(Attributes, PlateSizeKey, sheet, out var w, out var h) ? (w, h) : (PlateWidth, PlateHeight);
 
     /// <summary>Vrai si la plaque porte des dimensions propres (attribut lisible).</summary>
-    public bool HasOwnPlateSize(int sheet) => sheet >= 2 && TryParseSize(Attributes, sheet, out _, out _);
+    public bool HasOwnPlateSize(int sheet) => sheet >= 2 && TryParseSize(Attributes, PlateSizeKey, sheet, out _, out _);
 
     /// <summary>Attributs portant les dimensions de la plaque <paramref name="sheet"/> (≥ 2) ; mêmes dimensions que la plaque 1 : attribut retiré.</summary>
     public ValueMap WithPlateSize(int sheet, double width, double height)
     {
         if (sheet < 2) throw new ArgumentOutOfRangeException(nameof(sheet), "la plaque 1 a les dimensions de l'armoire");
-        var key = PlateSizeKey + sheet.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        if (Math.Abs(width - PlateWidth) < 1e-9 && Math.Abs(height - PlateHeight) < 1e-9) return Attributes.Without(key);
+        return WithSize(PlateSizeKey, sheet, width, height, PlateWidth, PlateHeight);
+    }
+
+    /// <summary>Dimensions (mm) de la porte <paramref name="sheet"/> ; sans attribut valide, celles de l'armoire.</summary>
+    public (double Width, double Height) DoorSize(int sheet) =>
+        sheet >= 1 && TryParseSize(Attributes, DoorSizeKey, sheet, out var w, out var h) ? (w, h) : (Width, Height);
+
+    /// <summary>Vrai si la porte porte des dimensions propres (attribut lisible).</summary>
+    public bool HasOwnDoorSize(int sheet) => sheet >= 1 && TryParseSize(Attributes, DoorSizeKey, sheet, out _, out _);
+
+    /// <summary>Attributs portant les dimensions de la porte <paramref name="sheet"/> (≥ 1) ; mêmes dimensions que l'armoire : attribut retiré.</summary>
+    public ValueMap WithDoorSize(int sheet, double width, double height)
+    {
+        if (sheet < 1) throw new ArgumentOutOfRangeException(nameof(sheet), "porte 1 à n attendue");
+        return WithSize(DoorSizeKey, sheet, width, height, Width, Height);
+    }
+
+    private ValueMap WithSize(string prefix, int sheet, double width, double height, double defaultWidth, double defaultHeight)
+    {
+        var key = prefix + sheet.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (Math.Abs(width - defaultWidth) < 1e-9 && Math.Abs(height - defaultHeight) < 1e-9) return Attributes.Without(key);
         return Attributes.With(key, width.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + ";" + height.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
     }
 
-    private static bool TryParseSize(ValueMap attributes, int sheet, out double w, out double h)
+    private static bool TryParseSize(ValueMap attributes, string prefix, int sheet, out double w, out double h)
     {
         w = h = 0;
-        if (!attributes.TryGetValue(PlateSizeKey + sheet.ToString(System.Globalization.CultureInfo.InvariantCulture), out var raw) || raw == null || raw.Length > 64) return false;
+        if (!attributes.TryGetValue(prefix + sheet.ToString(System.Globalization.CultureInfo.InvariantCulture), out var raw) || raw == null || raw.Length > 64) return false;
         var parts = raw.Split(';');
         return parts.Length == 2
             && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out w)
@@ -116,22 +142,24 @@ public sealed record Enclosure : Entity
             && double.IsFinite(w) && double.IsFinite(h) && w > 0 && h > 0;
     }
 
-    /// <summary>Largeur de la face en mm : porte = largeur extérieure, plaque = largeur de la plaque <paramref name="sheet"/> (celle de l'armoire par défaut).</summary>
-    public double FaceWidth(LayoutFace face, int sheet = 1) => face == LayoutFace.Front ? Width : PlateSize(sheet).Width;
+    /// <summary>Largeur de la face en mm : porte = largeur de la porte <paramref name="sheet"/> (celle de l'armoire par défaut), plaque = largeur de la plaque <paramref name="sheet"/>.</summary>
+    public double FaceWidth(LayoutFace face, int sheet = 1) => face == LayoutFace.Front ? DoorSize(sheet).Width : PlateSize(sheet).Width;
 
     /// <summary>Hauteur de la face en mm.</summary>
-    public double FaceHeight(LayoutFace face, int sheet = 1) => face == LayoutFace.Front ? Height : PlateSize(sheet).Height;
+    public double FaceHeight(LayoutFace face, int sheet = 1) => face == LayoutFace.Front ? DoorSize(sheet).Height : PlateSize(sheet).Height;
 
-    /// <summary>Erreur des attributs « plate.size.N » : indice hors des plaques, valeur illisible ou plus grande que l'armoire ; nul si valides.</summary>
-    private string? PlateSizeError()
+    /// <summary>Erreur des attributs « plate.size.N » et « door.size.N » : indice hors des plaques/portes, valeur illisible ou plus grande que l'armoire ; nul si valides.</summary>
+    private string? SizeError()
     {
         foreach (var (k, v) in Attributes)
         {
-            if (!k.StartsWith(PlateSizeKey, StringComparison.Ordinal)) continue;
-            if (!int.TryParse(k.AsSpan(PlateSizeKey.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) || n < 2 || n > Plates)
-                return $"dimensions de plaque : indice hors [2, nombre de plaques] ({k})";
-            if (!TryParseSize(Attributes, n, out var w, out var h)) return $"dimensions de la plaque {n} illisibles : « {v} »";
-            if (w > Width || h > Height) return $"la plaque {n} dépasse l'armoire : {w} × {h}";
+            bool plate = k.StartsWith(PlateSizeKey, StringComparison.Ordinal);
+            if (!plate && !k.StartsWith(DoorSizeKey, StringComparison.Ordinal)) continue;
+            var (prefix, min, max, what) = plate ? (PlateSizeKey, 2, Plates, "plaque") : (DoorSizeKey, 1, Doors, "porte");
+            if (!int.TryParse(k.AsSpan(prefix.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) || n < min || n > max)
+                return plate ? $"dimensions de plaque : indice hors [2, nombre de plaques] ({k})" : $"dimensions de porte : indice hors [1, nombre de portes] ({k})";
+            if (!TryParseSize(Attributes, prefix, n, out var w, out var h)) return $"dimensions de la {what} {n} illisibles : « {v} »";
+            if (w > Width || h > Height) return $"la {what} {n} dépasse l'armoire : {w} × {h}";
         }
         return null;
     }
@@ -148,7 +176,7 @@ public sealed record Enclosure : Entity
         ?? (Plates >= 1 && Plates <= LayoutLimits.MaxSheets ? null : $"nombre de plaques hors [1, {LayoutLimits.MaxSheets}] : {Plates}")
         ?? (Doors >= 1 && Doors <= LayoutLimits.MaxSheets ? null : $"nombre de portes hors [1, {LayoutLimits.MaxSheets}] : {Doors}")
         ?? (Rules == null ? "règles nulles" : Rules.Error())
-        ?? PlateSizeError();
+        ?? SizeError();
 }
 
 /// <summary>

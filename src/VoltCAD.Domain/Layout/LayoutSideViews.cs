@@ -10,11 +10,16 @@ namespace VoltCAD.Domain.Layout;
 /// il est repéré par « ? » et compté dans la légende. Convention : la plaque de montage est au fond (z = 0), la porte à l'avant (z = profondeur) ; vue de gauche :
 /// fond à gauche, avant à droite ; vue de droite : avant à gauche ; vue de dessus : fond en haut, avant en bas. Position de la plaque dans l'armoire : attribut
 /// <see cref="PlateOffsetKey"/> (« x;y » en mm depuis le coin haut-gauche de l'armoire) ; sans lui, plaque alignée en haut à gauche (indiqué dans la légende).
+/// Cotes (générées, jamais persistées, même tracé que les cotes de la vue de face) : hors-tout de l'armoire en haut et à gauche ; pour chaque appareil dessiné,
+/// profondeur occupée (sous la vue de côté, à droite de la vue de dessus) et position depuis le bord haut (vue de côté) ou gauche (vue de dessus), sans doublon.
 /// </summary>
 public static partial class LayoutProjector
 {
     /// <summary>Attribut de l'armoire : décalage de la plaque de montage dans l'armoire (« x;y » mm), pour les vues de côté.</summary>
     public const string PlateOffsetKey = "plate.offset";
+
+    /// <summary>Nombre maximal de cotes de profondeur, et de cotes de position, générées par vue de côté (au-delà : légende explicite).</summary>
+    public const int MaxSideDims = 12;
 
     /// <summary>Largeur et hauteur de la vue en mm réels (avant mise à l'échelle) selon sa projection.</summary>
     public static (double Width, double Height) ViewExtent(LayoutView view, Enclosure enc)
@@ -64,7 +69,7 @@ public static partial class LayoutProjector
         hits.Add(new LayoutHit(view.Id, Rect2.FromPoints(origin, corner)));
         b.Dimension(view.Id, "width", new Point2(0, 0), new Point2(w, 0), -8 * n, Ink);
         b.Dimension(view.Id, "height", new Point2(0, 0), new Point2(0, h), 8 * n, Ink);
-        if (view.Projection == LayoutProjection.Drilling) DrillingPlan(view, ctx, enc, b, origin, w, n);
+        if (view.Projection == LayoutProjection.Drilling) DrillingPlan(view, ctx, enc, b, origin, h, n);
         else SideContent(view, ctx, enc, b, origin, n);
         return new LayoutScene(prims.ToValueList(), hits.ToValueList());
     }
@@ -97,6 +102,8 @@ public static partial class LayoutProjector
         }
 
         int unknown = 0, drawn = 0;
+        var depths = new SortedDictionary<(double Lo, double Hi), (double Lo, double Hi)>();   // cotes de profondeur (axe de profondeur de la vue), sans doublon
+        var starts = new SortedSet<double>();                                                  // cotes de position (depuis le bord de l'armoire), sans doublon
         var items = ctx.Items.Where(i => i.EnclosureId == enc.Id && i.Kind != LayoutItemKind.Zone && i.Error() == null).ToList();
         foreach (var kind in new[] { LayoutItemKind.Duct, LayoutItemKind.Rail, LayoutItemKind.Device, LayoutItemKind.TerminalStrip, LayoutItemKind.Plc, LayoutItemKind.Accessory })
             foreach (var it in items.Where(i => i.Kind == kind))
@@ -125,10 +132,42 @@ public static partial class LayoutProjector
                 if (kind == LayoutItemKind.Rail) b.Hatch(it.Id, paper, Ink);
                 if (label.Length > 0 && FitText(label, paper) is { } th) b.Text(it.Id, "tag", paper.Center, label, th, Ink, TextAnchor.Center);
                 drawn++;
+                if (it.IsOwn) continue;
+                // appareils (hors rails, goulottes, accessoires) : cote de profondeur et cote de position depuis le bord haut (côté) ou gauche (dessus)
+                var (lo, hi, start) = proj == LayoutProjection.Top ? (box.Y, box.Bottom, box.X) : (box.X, box.Right, box.Y);
+                depths.TryAdd((Math.Round(lo, 1), Math.Round(hi, 1)), (lo, hi));
+                if (start > LayoutLimits.MinLength) starts.Add(Math.Round(start, 1));
             }
 
-        var below = ToPaper(view, new Point2(0, proj == LayoutProjection.Top ? enc.Depth : enc.Height));
-        double y = below.Y + 4;
+        // cotes des appareils : profondeurs sous la vue (côté) ou à droite (dessus), positions à droite (côté) ou sous la vue (dessus), au plus MaxSideDims chacune
+        bool top = proj == LayoutProjection.Top;
+        double right = top ? enc.Width : enc.Depth, bottom = top ? enc.Depth : enc.Height;
+        int k = 0;
+        foreach (var (lo, hi) in depths.Values.Take(MaxSideDims))
+        {
+            double gap = (6 + (5 * k)) * n;
+            if (top) b.Dimension(view.Id, $"dim/depth/{k}", new Point2(right, lo), new Point2(right, hi), -gap, Ink);
+            else b.Dimension(view.Id, $"dim/depth/{k}", new Point2(lo, bottom), new Point2(hi, bottom), gap, Ink);
+            k++;
+        }
+        int belowDims = top ? 0 : k;
+        k = 0;
+        foreach (var s in starts.Take(MaxSideDims))
+        {
+            double gap = (6 + (5 * k)) * n;
+            if (top) b.Dimension(view.Id, $"dim/pos/{k}", new Point2(0, bottom), new Point2(s, bottom), gap, Ink);
+            else b.Dimension(view.Id, $"dim/pos/{k}", new Point2(right, 0), new Point2(right, s), -gap, Ink);
+            k++;
+        }
+        if (top) belowDims = k;
+
+        var below = ToPaper(view, new Point2(0, bottom));
+        double y = below.Y + 4 + (belowDims > 0 ? (5 * belowDims) + 3 : 0);
+        if (depths.Count > MaxSideDims || starts.Count > MaxSideDims)
+        {
+            b.Text(view.Id, "legend/dims", new Point2(origin.X, y), $"Cotes limitées aux {MaxSideDims} premières profondeurs et positions ({depths.Count} profondeur(s), {starts.Count} position(s) distinctes)", MinTextHeight, Ink, TextAnchor.TopLeft);
+            y += 2.6;
+        }
         if (offset == null) b.Text(view.Id, "legend/offset", new Point2(origin.X, y), "Plaque alignée en haut à gauche : position réelle dans l'armoire non connue (attribut plate.offset)", MinTextHeight, Ink, TextAnchor.TopLeft);
         if (unknown > 0)
             b.Text(view.Id, "legend/unknown", new Point2(origin.X, y + 2.6), $"{unknown} élément(s) de profondeur inconnue non dessiné(s) : repérés par « ? »", MinTextHeight, IssueColor, TextAnchor.TopLeft);
@@ -136,10 +175,10 @@ public static partial class LayoutProjector
             b.Text(view.Id, "legend/none", new Point2(origin.X, y + 5.2), "Aucun élément posé", MinTextHeight, Ink, TextAnchor.TopLeft);
     }
 
-    private static void DrillingPlan(LayoutView view, LayoutContext ctx, Enclosure enc, Builder b, Point2 origin, double width, double n)
+    private static void DrillingPlan(LayoutView view, LayoutContext ctx, Enclosure enc, Builder b, Point2 origin, double height, double n)
     {
         var report = DoorDrilling.Compute(ctx, enc.Id);
-        int unknown = 0;
+        int unknown = 0, outside = 0;
         foreach (var r in report.Rows.Where(r => r.Door == view.Sheet))
         {
             var c = ToPaper(view, r.Center);
@@ -153,16 +192,26 @@ public static partial class LayoutProjector
                 if (r.Tag.Length > 0) b.Text(r.Item, "tag", new Point2(c.X, Math.Max(p0.Y, p1.Y) + 0.5), r.Tag, MinTextHeight, IssueColor, TextAnchor.TopCenter);
                 continue;
             }
-            double hw = r.Width / 2 / n, hh = r.Height / 2 / n;
-            if (r.Shape == CutoutShape.Round) b.Circle(r.Item, "cut", c, hw, Ink);
-            else b.Rect(r.Item, "cut", new Point2(c.X - hw, c.Y - hh), new Point2(c.X + hw, c.Y + hh), ItemStroke, Ink);
+            // découpe dans les axes de la porte : largeur et hauteur échangées après un quart de tour (rotation de l'appareil)
+            double hw = r.PlacedWidth / 2 / n, hh = r.PlacedHeight / 2 / n;
+            uint color = r.OutsideDoor ? IssueColor : Ink;
+            if (r.OutsideDoor) outside++;
+            if (r.Shape == CutoutShape.Round) b.Circle(r.Item, "cut", c, hw, color);
+            else b.Rect(r.Item, "cut", new Point2(c.X - hw, c.Y - hh), new Point2(c.X + hw, c.Y + hh), ItemStroke, color);
             double cross = Math.Max(hw, hh) + (2 / n);
-            b.Line(r.Item, "cross/h", new Point2(c.X - cross, c.Y), new Point2(c.X + cross, c.Y), ThinStroke, Ink);
-            b.Line(r.Item, "cross/v", new Point2(c.X, c.Y - cross), new Point2(c.X, c.Y + cross), ThinStroke, Ink);
-            b.Text(r.Item, "tag", new Point2(c.X, c.Y + Math.Max(hh, hw) + 0.6), (r.Tag + " " + r.CutoutText).Trim(), MinTextHeight, Ink, TextAnchor.TopCenter);
+            b.Line(r.Item, "cross/h", new Point2(c.X - cross, c.Y), new Point2(c.X + cross, c.Y), ThinStroke, color);
+            b.Line(r.Item, "cross/v", new Point2(c.X, c.Y - cross), new Point2(c.X, c.Y + cross), ThinStroke, color);
+            string turned = r.Shape == CutoutShape.Rectangular && r.Rotation != Rotation90.R0 ? " (" + r.RotationDegrees.ToString(CultureInfo.InvariantCulture) + "°)" : "";
+            b.Text(r.Item, "tag", new Point2(c.X, c.Y + Math.Max(hh, hw) + 0.6), (r.Tag + " " + r.PlacedText + turned).Trim(), MinTextHeight, color, TextAnchor.TopCenter);
         }
-        var below = ToPaper(view, new Point2(0, enc.Height));
+        var below = ToPaper(view, new Point2(0, height));
+        double y = below.Y + 4;
         if (unknown > 0)
-            b.Text(view.Id, "legend/unknown", new Point2(origin.X, below.Y + 4), $"{unknown} appareil(s) sans découpe connue (caractéristique « Perçage » ou « Découpe » absente) : repérés par « ? »", MinTextHeight, IssueColor, TextAnchor.TopLeft);
+        {
+            b.Text(view.Id, "legend/unknown", new Point2(origin.X, y), $"{unknown} appareil(s) sans découpe connue (caractéristique « Perçage » ou « Découpe » absente) : repérés par « ? »", MinTextHeight, IssueColor, TextAnchor.TopLeft);
+            y += 2.6;
+        }
+        if (outside > 0)
+            b.Text(view.Id, "legend/outside", new Point2(origin.X, y), $"{outside} découpe(s) dépassant de la porte : à vérifier", MinTextHeight, IssueColor, TextAnchor.TopLeft);
     }
 }

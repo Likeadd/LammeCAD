@@ -55,8 +55,8 @@ public sealed class LayoutCommands
         var inner = FolioFrame.Of(folio).Inner;
         foreach (var n in Scales)
         {
-            double width = LeftMargin + (enclosure.Width / n) + ViewGap + (enclosure.PlateWidth / n);
-            double height = TopMargin + (Math.Max(enclosure.Height, enclosure.PlateHeight) / n) + TitleBlockReserve;
+            double width = LeftMargin + (enclosure.FaceWidth(LayoutFace.Front) / n) + ViewGap + (enclosure.PlateWidth / n);
+            double height = TopMargin + (Math.Max(enclosure.FaceHeight(LayoutFace.Front), enclosure.PlateHeight) / n) + TitleBlockReserve;
             if (width <= inner.Width && height <= inner.Height) return n;
         }
         return null;
@@ -80,7 +80,7 @@ public sealed class LayoutCommands
         var front = new LayoutView { Id = EntityId.New(), FolioId = folio, EnclosureId = enclosure.Id, Face = LayoutFace.Front, ScaleDenominator = n, Origin = origin };
         var plate = front with
         {
-            Id = EntityId.New(), Face = LayoutFace.MountingPlate, Origin = new Point2(origin.X + (enclosure.Width / n) + ViewGap, origin.Y),
+            Id = EntityId.New(), Face = LayoutFace.MountingPlate, Origin = new Point2(origin.X + (enclosure.FaceWidth(LayoutFace.Front) / n) + ViewGap, origin.Y),
         };
         using var tx = _doc.Begin("Placer une armoire");
         tx.Add(enclosure);
@@ -555,6 +555,25 @@ public sealed class LayoutCommands
         if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
         if (updated == enc) return enc;
         using var tx = _doc.Begin("Dimensions de la plaque");
+        tx.Update(updated);
+        tx.Commit();
+        return updated;
+    }
+
+    /// <summary>
+    /// Dimensions propres de la porte <paramref name="sheet"/> (1 à n) : attribut de l'armoire (<see cref="Enclosure.DoorSizeKey"/>), sans nouveau membre persisté
+    /// ni migration. Mêmes dimensions que l'armoire : attribut retiré (comportement antérieur). Refus si la porte dépasse l'armoire ou n'existe pas ; un élément
+    /// qui dépasserait de la nouvelle porte est signalé par le contrôle <c>OutsideFace</c>. Une transaction ; rien d'écrit sans changement.
+    /// </summary>
+    public Enclosure SetDoorSize(EntityId enclosure, int sheet, double width, double height)
+    {
+        var enc = RequireEnclosure(enclosure);
+        if (sheet < 1 || sheet > enc.Doors) throw new ArgumentOutOfRangeException(nameof(sheet), sheet, $"porte 1 à {enc.Doors} attendue");
+        if (!(double.IsFinite(width) && double.IsFinite(height) && width > 0 && height > 0)) throw new ArgumentException("dimensions de porte : nombres finis > 0 attendus");
+        var updated = enc with { Attributes = enc.WithDoorSize(sheet, width, height) };
+        if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
+        if (updated == enc) return enc;
+        using var tx = _doc.Begin("Dimensions de la porte");
         tx.Update(updated);
         tx.Commit();
         return updated;

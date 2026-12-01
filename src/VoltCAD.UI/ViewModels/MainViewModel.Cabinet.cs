@@ -14,6 +14,8 @@ public sealed record SideViewsArgs(EntityId Enclosure, IReadOnlyList<LayoutProje
 public sealed record DrillingViewArgs(EntityId Enclosure, int? Door = null, int? Scale = null);
 /// <summary>Paramètre de <c>layout.plate.size</c> : plaque (≥ 2) et dimensions en mm.</summary>
 public sealed record PlateSizeArgs(EntityId Enclosure, int Sheet, double Width, double Height);
+/// <summary>Paramètre de <c>layout.door.size</c> : porte (1 à n) et dimensions en mm (celles de l'armoire = dimensions propres retirées).</summary>
+public sealed record DoorSizeArgs(EntityId Enclosure, int Door, double Width, double Height);
 /// <summary>Paramètre de <c>layout.sheet.link</c> : point de liaison d'une plaque/porte (nul = retiré) et longueur de passage facultative.</summary>
 public sealed record SheetLinkArgs(EntityId Enclosure, LayoutFace Face, int Sheet, Point2? Point, double? Gap = null);
 /// <summary>Paramètre de <c>layout.thermal.settings</c> : coefficient d'échange k (W/(m²·K), nul = réglage retiré) et mode de pose.</summary>
@@ -27,6 +29,7 @@ public sealed partial class MainViewModel
     {
         const string L = "Implantation";
         Reg("layout.plate.size", "Dimensions d'une plaque de montage…", L, "F-22", null, SetPlateSize, p => p is PlateSizeArgs || EnclosureFor(p) != null, sep: true);
+        Reg("layout.door.size", "Dimensions d'une porte…", L, "F-22", null, SetDoorSize, p => p is DoorSizeArgs || EnclosureFor(p) != null);
         Reg("layout.sheet.link", "Point de liaison plaque/porte (charnière, passe-câbles)…", L, "F-22", null, SetSheetLink, p => p is SheetLinkArgs || EnclosureFor(p) != null);
         Reg("layout.view.side", "Poser les vues de côté (gauche, droite, dessus)", L, "F-22", null, PlaceSideViews, p => p is SideViewsArgs || (ViewsFolio() != null && EnclosureFor(p) != null));
         Reg("layout.view.drilling", "Poser le plan de perçage de la porte", L, "F-22", null, PlaceDrillingViews, p => p is DrillingViewArgs || (ViewsFolio() != null && EnclosureFor(p) != null));
@@ -78,6 +81,43 @@ public sealed partial class MainViewModel
         if (!Form(Text.Get("lp26.plate.title"), draft.Fields, draft.Apply, out var r)) return;
         LayoutCmds.SetPlateSize(enc.Id, r.Sheet, r.Width, r.Height);
         Log(Text.Format("lp26.plate.done", EnclosureName(enc), r.Sheet, FormParse.Num(r.Width), FormParse.Num(r.Height)));
+        Log(Text.Get("x.disclaimer.layout"));
+    });
+
+    private sealed class DoorSizeDraft
+    {
+        public string Door = "1", Width = "", Height = "";
+        public int Doors = 1;
+
+        public IReadOnlyList<FormField> Fields => new[]
+        {
+            new FormField(Text.Get("cab.f.door"), () => Door, v => Door = v),
+            new FormField(Text.Get("cab.f.width"), () => Width, v => Width = v),
+            new FormField(Text.Get("cab.f.height"), () => Height, v => Height = v),
+        };
+
+        public (int Door, double Width, double Height) Apply()
+        {
+            var n = FormParse.Number(Text.Get("cab.f.door"), Door);
+            if (n != Math.Floor(n) || n < 1 || n > Doors) throw new ArgumentException(Text.Format("cab.door.invalid", Doors));
+            var w = FormParse.Number(Text.Get("cab.f.width"), Width);
+            var h = FormParse.Number(Text.Get("cab.f.height"), Height);
+            if (!(w > 0 && h > 0)) throw new ArgumentException(Text.Get("lp.z.positive"));
+            return ((int)n, w, h);
+        }
+    }
+
+    private void SetDoorSize(object? p) => Guard(() =>
+    {
+        var enc = EnclosureOrThrow(p, (p as DoorSizeArgs)?.Enclosure);
+        if (p is DoorSizeArgs a) { LayoutCmds.SetDoorSize(enc.Id, a.Door, a.Width, a.Height); return; }
+        var (w0, h0) = enc.DoorSize(1);
+        var draft = new DoorSizeDraft { Doors = enc.Doors, Width = FormParse.Num(w0), Height = FormParse.Num(h0) };
+        if (!Form(Text.Get("cab.door.title"), draft.Fields, draft.Apply, out var r)) return;
+        var updated = LayoutCmds.SetDoorSize(enc.Id, r.Door, r.Width, r.Height);
+        Log(updated.HasOwnDoorSize(r.Door)
+            ? Text.Format("cab.door.done", EnclosureName(enc), r.Door, FormParse.Num(r.Width), FormParse.Num(r.Height))
+            : Text.Format("cab.door.reset", EnclosureName(enc), r.Door));
         Log(Text.Get("x.disclaimer.layout"));
     });
 
@@ -147,6 +187,7 @@ public sealed partial class MainViewModel
         }
         var report = DoorDrilling.Compute(LayoutSvc.Context, enc.Id);
         Log(Text.Format("lp26.drill.done", count, scale, report.Rows.Count, report.Unknown));
+        if (report.Outside > 0) Log(Text.Format("cab.drill.outside", report.Outside));
         Log(Text.Get("x.disclaimer.layout"));
     });
 
@@ -171,6 +212,7 @@ public sealed partial class MainViewModel
         var table = CabinetExport.Drilling(report, EnclosureNames());
         WriteCabinetTable(table, path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? DrillingPlanPng() : null, path);
         Log(Text.Format("lp26.drill.exported", path, report.Rows.Count, report.Unknown));
+        if (report.Outside > 0) Log(Text.Format("cab.drill.outside", report.Outside));
     });
 
     /// <summary>PNG du premier folio d'implantation portant un plan de perçage (page 1 du PDF) ; nul s'il n'y en a pas.</summary>

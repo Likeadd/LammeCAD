@@ -94,7 +94,11 @@ public class CabinetViewsRenderTests
         Count(png, rig.Paper(70, 120, 100, 40), IsDark).Should().Be(0, "rien n'est dessiné là où aucun élément n'a de profondeur connue");
         // profondeur inconnue : « ? » et légende en couleur d'anomalie, sans rectangle
         Count(png, rig.Paper(-8, 90, 30, 30), IsPin).Should().BeGreaterThan(0);
-        Count(png, rig.Paper(0, 815, 250, 40), IsPin).Should().BeGreaterThan(0, "légende des profondeurs inconnues");
+        // lot A : cotes de profondeur des appareils sous la vue (2 profondeurs : 13 mm papier), la légende passe dessous
+        Count(png, rig.Paper(0, 825, 250, 40), IsDark).Should().BeGreaterThan(10, "cotes de profondeur sous la vue");
+        Count(png, rig.Paper(0, 880, 250, 40), IsPin).Should().BeGreaterThan(0, "légende des profondeurs inconnues");
+        // cotes de position à droite de la vue (au-delà de la profondeur 250)
+        Count(png, rig.Paper(255, 0, 60, 200), IsDark).Should().BeGreaterThan(10, "cotes de position à droite");
     }
 
     [Fact]
