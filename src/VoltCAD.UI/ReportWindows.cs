@@ -225,6 +225,10 @@ public sealed class CatalogWindow : Window
         tools.Children.Add(Filter(nameof(CatalogViewModel.Family), nameof(CatalogViewModel.Families)));
         tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.031"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(Filter(nameof(CatalogViewModel.Manufacturer), nameof(CatalogViewModel.Manufacturers)));
+        tools.Children.Add(new TextBlock { Text = Text.Get("etim.filter"), VerticalAlignment = VerticalAlignment.Center });
+        var etimFilter = Filter(nameof(CatalogViewModel.EtimClass), nameof(CatalogViewModel.EtimClasses));
+        etimFilter.Width = 220;
+        tools.Children.Add(etimFilter);
         tools.Children.Add(new TextBlock { Text = Text.Get("reportwindows.030"), VerticalAlignment = VerticalAlignment.Center });
         tools.Children.Add(GridKit.Field(nameof(CatalogViewModel.Supplier), 110));
         var obsolete = new CheckBox { Content = Text.Get("reportwindows.029"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
@@ -236,14 +240,17 @@ public sealed class CatalogWindow : Window
         foreach (var (id, text) in new[] { ("catalog.new", Text.Get("reportwindows.027")), ("catalog.edit", Text.Get("importwindow.007")), ("catalog.duplicate", Text.Get("p19.db.duplicate")), ("catalog.delete", Text.Get("reportwindows.026")), ("catalog.import", Text.Get("dialogs.015")), ("catalog.export", Text.Get("dialogs.014")) })
             actions.Children.Add(GridKit.Btn(text, () => { }, vm.Cmd[id]));
         actions.Children.Add(GridKit.Btn(Text.Get("reportwindows.025"), () => vm.Registry.Execute("component.article.assign", p.Selected?.Reference)));
+        actions.Children.Add(GridKit.Btn(Text.Get("cmd.catalog.import.etim"), () => { }, vm.Cmd["catalog.import.etim"]));
 
         var articles = GridKit.Grid(p.Articles);
         articles.SelectionMode = DataGridSelectionMode.Single;
         GridKit.Columns(articles, (Text.Get("reportwindows.024"), nameof(ArticleRow.Reference)), (Text.Get("reportwindows.023"), nameof(ArticleRow.Designation)), (Text.Get("reportwindows.022"), nameof(ArticleRow.Manufacturer)),
-            (Text.Get("reportwindows.021"), nameof(ArticleRow.Family)), (Text.Get("reportwindows.020"), nameof(ArticleRow.Supplier)), (Text.Get("reportwindows.019"), nameof(ArticleRow.Unit)), (Text.Get("reportwindows.018"), nameof(ArticleRow.Price)), (Text.Get("pluginwindow.009"), nameof(ArticleRow.State)));
+            (Text.Get("reportwindows.021"), nameof(ArticleRow.Family)), (Text.Get("reportwindows.020"), nameof(ArticleRow.Supplier)), (Text.Get("reportwindows.019"), nameof(ArticleRow.Unit)), (Text.Get("reportwindows.018"), nameof(ArticleRow.Price)), (Text.Get("etim.column"), nameof(ArticleRow.EtimClass)), (Text.Get("pluginwindow.009"), nameof(ArticleRow.State)));
         articles.SelectionChanged += (_, _) => p.Selected = articles.SelectedItem as ArticleRow;
         var list = new DockPanel();
-        var listHead = new StackPanel { Children = { tools, actions } };
+        var etimNotice = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 2, 6, 2), FontStyle = FontStyles.Italic };
+        etimNotice.SetBinding(TextBlock.TextProperty, new Binding(nameof(CatalogViewModel.EtimNotice)) { Mode = BindingMode.OneWay });
+        var listHead = new StackPanel { Children = { tools, actions, etimNotice } };
         DockPanel.SetDock(listHead, Dock.Top);
         var listStatus = GridKit.Bound(nameof(CatalogViewModel.Status));
         DockPanel.SetDock(listStatus, Dock.Bottom);

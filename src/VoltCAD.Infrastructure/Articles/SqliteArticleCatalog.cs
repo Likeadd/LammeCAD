@@ -72,6 +72,76 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
     private static string Newer(string path, int schema) =>
         $"{path} a été créé par une version plus récente de VoltCAD (schéma {schema}, pris en charge : {CurrentSchema})";
 
+    // ------------------------------------------------------------------ modèle ETIM importé (table additive, sans changement de schéma)
+
+    /// <summary>
+    /// Modèle ETIM importé par l'utilisateur (vide : aucun). Stocké dans les tables facultatives <c>etim_classes</c> et méta <c>etim_*</c> : un fichier sans ces
+    /// tables reste valide, un lecteur qui les ignore aussi ; le schéma (<see cref="CurrentSchema"/>) et l'historique des articles ne changent pas.
+    /// </summary>
+    public EtimModel Etim { get; private set; } = EtimModel.Empty;
+
+    /// <summary>Lignes ETIM illisibles à l'ouverture (ignorées) : motif, sinon vide. Le catalogue d'articles reste utilisable.</summary>
+    public string EtimWarning { get; private set; } = "";
+
+    /// <summary>
+    /// Remplace le modèle ETIM du fichier par <paramref name="model"/> (UNE transaction ; modèle vide : tables vidées). Aucun article n'est touché, aucune version
+    /// n'est journalisée. Lecture seule → <see cref="InvalidOperationException"/> ; schéma illisible ou plus récent → <see cref="ProjectCorruptedException"/>.
+    /// </summary>
+    public void SetEtimModel(EtimModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        if (model.Classes.Count > EtimModel.MaxClasses) throw new ArgumentException($"plus de {EtimModel.MaxClasses} classes", nameof(model));
+        foreach (var (code, info) in model.Classes)
+        {
+            if (EtimModel.NormalizeCode(code) != code || info.Code != code) throw new ArgumentException($"classe ETIM invalide : « {code} »", nameof(model));
+            if (EtimModel.LabelError(info.Label) is { } why) throw new ArgumentException($"classe ETIM {code} : {why}", nameof(model));
+        }
+        if (IsReadOnly) throw new InvalidOperationException(ReadOnlyReason ?? "la base d'articles est en lecture seule");
+        using var c = SqliteFile.Connect(Path, SqliteOpenMode.ReadWrite);
+        InTransaction(c, () =>
+        {
+            var schema = ParseSchema(SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='schema'"), out var problem);
+            if (problem != null) throw new ProjectCorruptedException($"{Path} : version du schéma illisible ({problem}) ; rien n'a été écrit");
+            if (schema > CurrentSchema) throw new ProjectCorruptedException(Newer(Path, schema) + " ; rien n'a été écrit");
+            SqliteFile.Exec(c, "CREATE TABLE IF NOT EXISTS etim_classes(code TEXT PRIMARY KEY, label TEXT NOT NULL)");
+            SqliteFile.Exec(c, "DELETE FROM etim_classes");
+            foreach (var (code, info) in model.Classes)
+                SqliteFile.Exec(c, "INSERT INTO etim_classes(code, label) VALUES($c,$l)", ("$c", code), ("$l", info.Label));
+            SetMeta(c, "etim", "1");
+            SetMeta(c, "etim_source", Cut(FileNameOnly(model.Source), MaxSource));
+            SetMeta(c, "etim_count", model.Classes.Count.ToString(CultureInfo.InvariantCulture));
+        });
+        Etim = new EtimModel(Cut(FileNameOnly(model.Source), MaxSource), new SortedDictionary<string, EtimClassInfo>(model.Classes.ToDictionary(k => k.Key, k => k.Value), StringComparer.Ordinal));
+        EtimWarning = "";
+    }
+
+    private static (EtimModel Model, string Warning) ReadEtim(SqliteConnection c)
+    {
+        if (!SqliteFile.IsTable(c, "etim_classes")) return (EtimModel.Empty, "");
+        var map = new SortedDictionary<string, EtimClassInfo>(StringComparer.Ordinal);
+        int bad = 0;
+        try
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "SELECT code, label FROM etim_classes ORDER BY code LIMIT $n";
+            cmd.Parameters.AddWithValue("$n", EtimModel.MaxClasses + 1);
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                var code = r.IsDBNull(0) ? null : EtimModel.NormalizeCode(r.GetString(0));
+                var label = r.IsDBNull(1) ? null : r.GetString(1);
+                if (code == null || r.GetString(0) != code || EtimModel.LabelError(label) != null || map.Count >= EtimModel.MaxClasses) { bad++; continue; }
+                map[code] = new EtimClassInfo(code, label!);
+            }
+        }
+        catch (Exception ex) when (ex is SqliteException or InvalidCastException)
+        {
+            return (EtimModel.Empty, "table ETIM illisible : " + ex.Message);
+        }
+        var source = SqliteFile.Scalar(c, "SELECT value FROM meta WHERE key='etim_source'") as string ?? "";
+        return (new EtimModel(Cut(source, MaxSource), map), bad > 0 ? $"{bad} ligne(s) ETIM illisible(s) ignorée(s)" : "");
+    }
+
     public IReadOnlyList<CatalogVersion> Versions => _versions.AsReadOnly();
     public bool HistoryUsable => _historyError.Length == 0;
 
@@ -153,7 +223,8 @@ public sealed class SqliteArticleCatalog : IArticleCatalogEditor
             var errors = ArticleLibrary.Validate(currency, list);
             if (errors.Count > 0) throw new LibraryValidationException(errors);
             var (versions, historyError) = ReadHistory(c);
-            return new SqliteArticleCatalog(path, currency, list, clock, versions, historyError) { FileSchema = schema, ReadOnlyReason = readOnly };
+            var (etim, etimWarning) = ReadEtim(c);
+            return new SqliteArticleCatalog(path, currency, list, clock, versions, historyError) { FileSchema = schema, ReadOnlyReason = readOnly, Etim = etim, EtimWarning = etimWarning };
         }
         catch (Exception ex) when (ProjectStore.IsCorruption(ex) && ex is not (LibraryValidationException or ProjectCorruptedException))
         {

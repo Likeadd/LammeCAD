@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.catalog.import.etim" xml:space="preserve"><value>Import an ETIM model…</value></data>
+  <data name="etim.pick.title" xml:space="preserve"><value>Choose the ETIM model (CSV export)</value></data>
+  <data name="etim.pick.filter" xml:space="preserve"><value>ETIM model (*.csv;*.txt)|*.csv;*.txt|All files (*.*)|*.*</value></data>
+  <data name="etim.error" xml:space="preserve"><value>ETIM model import refused: {0}</value></data>
+  <data name="etim.none" xml:space="preserve"><value>No ETIM model imported: classes read from BMEcat catalogs are shown without a label. Use "Import an ETIM model…" with the file you downloaded from ETIM International.</value></data>
+  <data name="etim.model" xml:space="preserve"><value>ETIM model: {0} class(es) (file "{1}").</value></data>
+  <data name="etim.summary" xml:space="preserve"><value>ETIM model "{0}": {1} class(es) read, {2} line(s) rejected (separator "{3}", code = "{4}", label = "{5}").</value></data>
+  <data name="etim.line" xml:space="preserve"><value>  line {0}: {1}</value></data>
+  <data name="etim.warn" xml:space="preserve"><value>Warning:</value></data>
+  <data name="etim.nothing" xml:space="preserve"><value>No valid class in the file: model not imported.</value></data>
+  <data name="etim.replace.confirm" xml:space="preserve"><value>Replace the current ETIM model ({0} classes) with the file's ({1} classes)?</value></data>
+  <data name="etim.done" xml:space="preserve"><value>ETIM model imported: {0} class(es).</value></data>
+  <data name="etim.readonly" xml:space="preserve"><value>The article database is read-only: ETIM model not imported.</value></data>
+  <data name="etim.column" xml:space="preserve"><value>ETIM class</value></data>
+  <data name="etim.filter" xml:space="preserve"><value>ETIM class</value></data>
+  <data name="etim.warn.db" xml:space="preserve"><value>ETIM model of the database: {0}</value></data>
+</root>

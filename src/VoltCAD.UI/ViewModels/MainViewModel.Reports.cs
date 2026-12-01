@@ -252,6 +252,7 @@ public sealed partial class MainViewModel
         SaveSettings();
         ArticleCatalogChanged();
         Log(Text.Format("mvm-reports.032", catalog.Path, catalog.Count) + (IsDemoCatalog ? " " + ReportTexts.DemoNotice : ""));
+        if (catalog.EtimWarning.Length > 0) Log(Text.Format("etim.warn.db", catalog.EtimWarning));
         if (catalog.ReadOnlyReason is { } why) Report(why);   // méta de schéma illisible : consultation seule, refus explicite
     }
 
