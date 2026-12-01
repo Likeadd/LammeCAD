@@ -16,6 +16,7 @@ VoltCAD ist eine Windows-Anwendung für Stromlaufpläne (Elektro-CAD): Blätter,
 - [Kennzeichnung und Querverweise](reperage.md)
 - [Klemmen, Kabel und SPS](bornes-cables-automates.md)
 - [Berichte und Artikelkatalog](rapports-catalogue.md)
+- [ETIM-Modell (Klassenimport)](etim.md)
 - [Vollständige Elektrodokumentation (Blätter, Nummerierung, Abschnitte, Deckblatt, PDF)](dossier.md)
 - [Verteiler, Stromkreise und Berechnungen](calculs.md)
 - [Schaltschrankaufbau](implantation.md)

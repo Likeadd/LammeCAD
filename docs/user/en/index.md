@@ -16,6 +16,7 @@ VoltCAD is a Windows electrical schematic application (electrical CAD): sheets, 
 - [Device tags and cross-references](reperage.md)
 - [Terminals, cables and PLCs](bornes-cables-automates.md)
 - [Reports and parts catalogue](rapports-catalogue.md)
+- [ETIM model (class import)](etim.md)
 - [Complete electrical dossier (sheets, numbering, sections, cover page, PDF)](dossier.md)
 - [Tables, circuits and calculations](calculs.md)
 - [Panel layout](implantation.md)
