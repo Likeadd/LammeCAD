@@ -22,4 +22,5 @@
   <data name="cab.doorpos.done" xml:space="preserve"><value>Armoire {0} : porte {1} en ({2} ; {3}) mm depuis le coin haut-gauche de l'armoire.</value></data>
   <data name="cab.doorpos.reset" xml:space="preserve"><value>Armoire {0} : porte {1} en haut à gauche de l'armoire (position propre retirée).</value></data>
   <data name="cab.drill.outside" xml:space="preserve"><value>{0} découpe(s) dépassant de leur porte : position ou dimensions de porte à vérifier.</value></data>
+  <data name="cab.door.overlap" xml:space="preserve"><value>Armoire {0} : les portes {1} et {2} se chevauchent (signalé par le contrôle d'implantation).</value></data>
 </root>

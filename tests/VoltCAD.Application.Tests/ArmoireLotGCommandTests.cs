@@ -61,4 +61,21 @@ public class ArmoireLotGCommandTests
         fewer.Attributes.ContainsKey(Enclosure.DoorPositionKey + "2").Should().BeFalse();
         fewer.Error().Should().BeNull();
     }
+
+    [Fact]
+    public void A_command_that_creates_a_door_overlap_is_refused_with_a_reason_and_writes_nothing()
+    {
+        var (env, enc) = Env();                                    // porte 2 : 300 x 800 en (0 ; 0) ; porte 1 = face pleine non placée
+        env.Cmd.SetDoorPosition(enc.Id, 2, 300, 0);                // porte 2 à droite
+        env.Cmd.SetDoorSize(enc.Id, 1, 300, 800);                  // porte 1 placée en (0 ; 0) : côte à côte
+        var before = env.Get<Enclosure>(enc.Id);
+        int steps = env.Doc.UndoHistory.Count;
+        var move = () => env.Cmd.SetDoorPosition(enc.Id, 2, 200, 0);
+        move.Should().Throw<ArgumentException>().WithMessage("*chevauchement*portes 1 et 2*");
+        var grow = () => env.Cmd.SetDoorSize(enc.Id, 1, 400, 800);
+        grow.Should().Throw<ArgumentException>().WithMessage("*chevauchement*");
+        env.Get<Enclosure>(enc.Id).Should().Be(before);
+        env.Doc.UndoHistory.Count.Should().Be(steps);
+        env.Cmd.SetDoorPosition(enc.Id, 2, 300, 0).Should().Be(before, "inchangé : accepté");
+    }
 }

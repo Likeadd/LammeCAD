@@ -572,11 +572,21 @@ public sealed class LayoutCommands
         if (!(double.IsFinite(width) && double.IsFinite(height) && width > 0 && height > 0)) throw new ArgumentException("dimensions de porte : nombres finis > 0 attendus");
         var updated = enc with { Attributes = enc.WithDoorSize(sheet, width, height) };
         if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
+        RefuseNewDoorOverlap(enc, updated);
         if (updated == enc) return enc;
         using var tx = _doc.Begin("Dimensions de la porte");
         tx.Update(updated);
         tx.Commit();
         return updated;
+    }
+
+    /// <summary>Refuse (motif) un changement qui crée un chevauchement de portes absent avant ; un chevauchement existant (fichier antérieur) n'empêche pas de le corriger.</summary>
+    private static void RefuseNewDoorOverlap(Enclosure before, Enclosure after)
+    {
+        var old = before.DoorOverlaps().Select(o => (o.A, o.B)).ToHashSet();
+        foreach (var (a, b, w, h) in after.DoorOverlaps())
+            if (!old.Contains((a, b)))
+                throw new ArgumentException($"chevauchement refusé : les portes {a} et {b} se recouvriraient ({w.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} × {h.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} mm)");
     }
 
     /// <summary>
@@ -591,6 +601,7 @@ public sealed class LayoutCommands
         if (!(double.IsFinite(x) && double.IsFinite(y) && x >= 0 && y >= 0)) throw new ArgumentException("position de porte : nombres finis ≥ 0 attendus");
         var updated = enc with { Attributes = enc.WithDoorPosition(sheet, x, y) };
         if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
+        RefuseNewDoorOverlap(enc, updated);
         if (updated == enc) return enc;
         using var tx = _doc.Begin("Position de la porte");
         tx.Update(updated);

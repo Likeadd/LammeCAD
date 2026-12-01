@@ -12,6 +12,8 @@ public enum LayoutIssueKind
     DuctFillExceeded,
     /// <summary>Fil rattaché à une goulotte par son identifiant de liaison (« @ ») qui ne désigne plus aucune liaison (fil numéroté depuis, broches changées) ; ajouté en dernier.</summary>
     DuctWireOrphan,
+    /// <summary>Deux portes placées (position ou dimensions propres) dont les rectangles se recouvrent ; sujet = armoire, autre = nul ; ajouté en dernier.</summary>
+    DoorOverlap,
 }
 
 /// <summary>Anomalie d'implantation. <see cref="Other"/> : second sujet (paire, rail, cible, armoire), nul sinon.</summary>
@@ -62,6 +64,9 @@ public static class LayoutChecker
         foreach (var g in valid.Values.Select(e => (E: e, L: LayoutText.NormalizeLocation(e.Location))).Where(x => x.L.Length > 0).GroupBy(x => x.L, StringComparer.Ordinal).Where(g => g.Count() > 1))
             foreach (var x in g)
                 Add(x.E.Id, LayoutIssueKind.DuplicateEnclosureLocation, x.E.Id, g.Where(o => o.E.Id != x.E.Id).Min(o => o.E.Id.Value) is var m ? new EntityId(m) : null, x.L);
+        foreach (var e in valid.Values)
+            foreach (var (a, b, ox, oy) in e.DoorOverlaps())
+                Add(e.Id, LayoutIssueKind.DoorOverlap, e.Id, null, $"porte {a} / porte {b} : {LayoutText.Num(ox, 1)} × {LayoutText.Num(oy, 1)} mm");
         foreach (var v in ctx.Views)
             if (ctx.Entities.GetValueOrDefault(v.EnclosureId) is not Enclosure) Add(null, LayoutIssueKind.MissingEnclosure, v.Id, v.EnclosureId, v.EnclosureId.ToString());
         foreach (var d in ctx.Dimensions)
