@@ -77,4 +77,8 @@
   <data name="p20.menu.export" xml:space="preserve"><value>Export…</value></data>
   <data name="p20.insert.stripkind" xml:space="preserve"><value>Strip "{0}" already exists with another kind (terminal block/connector, male/female): terminals placed in the new strip "{1}".</value></data>
   <data name="p20.insert.section" xml:space="preserve"><value>Invalid cable cross-section: "{0}" (number &gt; 0 and ≤ 1000 mm²).</value></data>
+  <data name="p26b.update.reason.ambiguous" xml:space="preserve"><value>{0} external link(s) (I/O channels, terminals, cores) target an element whose identity is ambiguous in the new macro version (element present several times)</value></data>
+  <data name="p26b.update.moved" xml:space="preserve"><value>{0} hand-moved symbol(s) kept at their position (offset from placement)</value></data>
+  <data name="p26b.update.moved.cut" xml:space="preserve"><value>{0} internal wire end(s) could not follow a hand-moved symbol (to be redrawn)</value></data>
+  <data name="p26b.update.moved.lost" xml:space="preserve"><value>{0} manual move(s) not carried over: symbol removed from the new version or ambiguous identity</value></data>
 </root>
