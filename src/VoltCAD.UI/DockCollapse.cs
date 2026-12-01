@@ -57,6 +57,22 @@ internal sealed class DockCollapse
         foreach (var a in panels) a.Hide();
     }
 
+    /// <summary>
+    /// Précharge les panneaux masqués par une disposition chargée : le premier <see cref="LayoutAnchorable.Show"/> d'un panneau masqué crée et mesure
+    /// son contenu (≈ 125 ms avec la reconstruction des grilles). Ici le panneau est montré puis replié dans la même passe, avant tout rendu ; son
+    /// ouverture ultérieure suit le chemin du repli (<see cref="Expand"/>). Un panneau qui ne revient pas seul dans son volet est remasqué
+    /// aussitôt (un volet partagé n'est pas reconstruit à l'ouverture, donc rien à précharger).
+    /// </summary>
+    public void PreloadHidden()
+    {
+        foreach (var a in _dock.Layout.Hidden.ToList())
+        {
+            a.Show();   // sans ancien volet mémorisé, le panneau reste masqué
+            if (a.IsHidden) continue;
+            if (!TryCollapse(a)) a.Hide();   // volet partagé, flottant ou sur un bord : état d'origine rétabli
+        }
+    }
+
     private bool Eligible(LayoutAnchorable a) =>
         ReferenceEquals(a.Root, _dock.Layout) && !a.IsHidden && !a.IsAutoHidden && !a.IsFloating && a.Parent is LayoutAnchorablePane { ChildrenCount: 1 };
 

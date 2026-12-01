@@ -176,6 +176,61 @@ public class PanelCollapseTests
         });
     }
 
+    /// <summary>Disposition enregistrée masquant la bibliothèque (masquage AvalonDock réel), puis chargée.</summary>
+    private static string LayoutHiding(MainWindow win, string id)
+    {
+        var panel = Panel(win, id);
+        panel.Hide();
+        ThemeHotSwitchTests.Flush();
+        var xml = win.CaptureLayout();
+        panel.Show();
+        ThemeHotSwitchTests.Flush();
+        return xml;
+    }
+
+    [Fact]
+    public void A_panel_hidden_by_a_loaded_layout_is_preloaded_as_collapsed_and_saved_as_hidden()
+    {
+        InWindow((vm, win) =>
+        {
+            var xml = LayoutHiding(win, "library");
+            win.ApplyLayout(xml).Should().BeNull();
+            ThemeHotSwitchTests.Flush();   // préchargement à l'inactivité
+            win.IsPanelShown("library").Should().BeFalse();
+            Panel(win, "library").IsHidden.Should().BeFalse("le panneau est préchargé puis replié");
+            win.Collapse.Collapsed.Should().ContainSingle();
+            ((FrameworkElement)Panel(win, "library").Content).IsLoaded.Should().BeTrue("le contenu est déjà créé et mesuré");
+            string Anon(string x) => System.Text.RegularExpressions.Regex.Replace(Stamp(x), " (Previous)?(Container)?Id=\"[0-9a-f-]{36}\"", "");   // identifiants de volets : aléatoires, écrits seulement pour les volets référencés
+            Anon(win.CaptureLayout()).Should().Be(Anon(xml), "la disposition enregistrée est celle du masquage réel");
+            Panel(win, "library").IsHidden.Should().BeTrue();
+            Run(vm, "window.panel.library");
+            win.IsPanelShown("library").Should().BeTrue();
+        });
+    }
+
+    [ReleaseFact]
+    [Trait("Category", "Perf")]
+    public void First_opening_of_a_panel_hidden_by_a_loaded_layout_takes_under_50_ms()
+    {
+        InWindow((vm, win) =>
+        {
+            var xml = LayoutHiding(win, "library");
+            double best = double.MaxValue;
+            for (int run = 0; run < 3; run++)   // meilleur de 3 : insensible à une pause de la machine
+            {
+                win.ApplyLayout(xml).Should().BeNull();
+                ThemeHotSwitchTests.Flush();
+                win.IsPanelShown("library").Should().BeFalse();
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                vm.Registry.Execute("window.panel.library");
+                ThemeHotSwitchTests.Flush();
+                best = Math.Min(best, watch.Elapsed.TotalMilliseconds);
+                win.IsPanelShown("library").Should().BeTrue();
+            }
+            best.Should().BeLessThan(50, "première ouverture après chargement d'une disposition masquant le panneau");
+        });
+    }
+
     [Fact]
     public void A_collapsed_panel_joined_by_another_panel_is_hidden_for_real()
     {
