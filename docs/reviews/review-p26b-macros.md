@@ -115,3 +115,66 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
 ## Hors périmètre constaté
 - Saut de l'occurrence source de +`Offset` à la mise à jour (P24, voir M1).
 - Coût de base d'une mise à jour ≈ 0,75 s par occurrence sur un projet de 30 000 entités (Debug), indépendamment de ce lot (voir M3).
+
+## Contre-relecture (corrections 0dea195, merge 388d87e)
+
+Relecteur : agent `reviewer` (n'a pas écrit les corrections). Build `-warnaserror -p:BaseOutputPath=artifacts/_rev/` vert ; tests Domain 1889/1889,
+Application 1342/1342 (dont 76 Macro/ReviewP26), Infrastructure 558/559 (1 ignoré). Sondes rejouées hors dépôt (copie dans le scratchpad, `RevAttack*.cs`).
+
+### Points de la revue
+| Point | Verdict | Preuve |
+|---|---|---|
+| B1 | Corrigé pour le scénario rapporté, **mais régression introduite** (voir M-CR1) | sonde `Wire_number_can_be_given_to_two_wires` verte |
+| M1 | Corrigé, y compris le saut de l'occurrence source ; stable sur deux mises à jour successives | `Version_made_from_the_moved_occurrence_itself`, `M1_absolute_positions_after_self_version` vertes |
+| M2 | Corrigé (chaînage d'un pas, même macro seulement) | `Composite_macro_built_from_two_occurrences_of_one_macro` : 1 mise à jour |
+| M3 | Corrigé : 40 occurrences × 150 symboles + 20 000 symboles ailleurs, un symbole déplacé par occurrence : **81,6 s → 30,2 s** (sans déplacement 32,9 s ; = base a6f8130) | sonde `Perf` (Debug) |
+| M4 | Corrigé pour le déplacement en bloc réel, **mais régression introduite** (voir M-CR2) | `Whole_occurrence_moved` : contact et libellé ensemble, `Offset` mis à jour |
+| m1 | Corrigé (clé hostile refusée à l'écriture) ; voir m-CR3 pour la lecture | `Hostile_posed_position` : transaction refusée |
+| m2, m3, m5 | Corrigés (forme canonique exigée, motif `moved.noidentity`, avertissement `p26b.insert.noidentity`) | lecture + `Hostile_keys` |
+| m4 | Corrigé : élément `Absent` → règle B2 stricte (même effectif et même position) | lecture `MacroOccurrenceService.cs:344-346` |
+| m6 | Corrigé : broche partagée avec un symbole non déplacé exclue, fil compté `moved.cut` | lecture `MacroOccurrenceService.cs:390-409` |
+| m7 | Partiel : B1, M1, M2, M4, m1 couverts ; toujours aucun cas tourné/miroir avec symbole déplacé, ni de mesure de performance | — |
+| Undo | Une étape, état exact restauré, redo exact, seconde mise à jour = « à jour » (pas de dérive) | `Undo_redo_after_whole_move_update` |
+
+### Majeurs
+
+#### M-CR1. Numéro de fil conservé retiré au 2e fil d'un même potentiel (régression du correctif B1)
+- `src/VoltCAD.Application/Macros/MacroService.cs:455-466` : l'ensemble `given` interdit de redonner un même NUMÉRO à deux fils. Or plusieurs fils d'un
+  même potentiel portent normalement le même numéro.
+- Scénario (sondes `B1_same_potential_two_wires_same_number` / `B1_same_potential_without_identity`) : occurrence avec deux fils raccordés (même
+  potentiel), tous deux « 7 » verrouillé ; nouvelle version (+ un texte) ; après mise à jour : `{"7", null}`. Aucun avertissement (`p24.update.wirenumbers`
+  ne compte que les numéros absents de TOUS les nouveaux fils). Touche aussi les occurrences sans clés E (fichiers antérieurs à P26b), qui gardaient les deux
+  numéros avant ce correctif. Repérage [CRITIQUE] : numéro verrouillé perdu en silence.
+- Correction : supprimer `given`. B1 est déjà réglé par `MacroOccurrenceService.cs:255-258` (un ancien fil apparié par identité ne va jamais dans
+  `keepNumbers` par tracé). Si un garde-fou est voulu, dédoublonner par ANCIEN fil source, pas par valeur de numéro. Ajouter les deux sondes en test.
+
+#### M-CR2. Occurrence d'un seul symbole (ou tous ses symboles déplacés d'autant) : traitée comme déplacée en bloc, raccordements extérieurs coupés
+- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:218-225` : « même décalage pour tous les symboles identifiés » suffit à conclure au
+  déplacement en bloc. Avec un seul symbole, c'est toujours vrai dès qu'il a bougé ; fils et textes, eux, n'ont pas bougé.
+- Scénario (sonde `M4_single_symbol_moved_keeps_external_connection`) : macro = 1 contact + 1 fil interne ; à la pose, un fil extérieur est raccordé à
+  l'extrémité libre du fil interne ; l'utilisateur déplace le contact de −10 en Y (fil étiré). Mise à jour : tout est rejoué à −10, l'extrémité du fil interne
+  quitte le fil extérieur → « 1 raccordement extérieur perdu » (potentiel modifié). Avant le correctif : symbole seul décalé, fil interne étiré, raccordement
+  conservé. Même effet avec deux symboles déplacés ensemble (`M4_all_symbols_moved_same_but_wire_stretched_to_fixed_point` : fil en 240 au lieu de 250).
+  Signalé au rapport, mais cas courant (macro « départ moteur » à un seul symbole).
+- Correction : n'adopter le mode « en bloc » que si les raccordements extérieurs (`touching`) sont tous des broches des symboles déplacés (ou s'il n'y en
+  a pas) ET que les fils internes ont suivi (extrémités libres actuelles = tracé rejoué + d) ; sinon décalage symbole par symbole (chemin existant).
+  Variante : avec un seul symbole identifié, ne jamais conclure au bloc.
+
+### Mineurs
+
+#### m-CR3. `Check` plus strict appliqué à la LECTURE : un fichier écrit par 92de27e peut devenir inouvrable
+- `src/VoltCAD.Domain/Entities/MacroOccurrence.cs:53-62`, appelé par `ProjectDocument.ValidateCore` (`ProjectDocument.cs:497`) sous `ValidateWhole` →
+  refus du projet ENTIER (`Load`, révisions, modèles).
+- Scénario (sonde `m1_old_file_with_out_of_bounds_posed_key_still_opens`) : 92de27e écrivait la position de pose de tout symbole fini ; un symbole posé
+  au-delà de ±1e6 mm (position de symbole seulement contrôlée finie, `ProjectDocument.cs:421`) donne une clé `E:…@1500000,200` → aujourd'hui
+  « occurrence : clé d'identité invalide », projet illisible. Vérifié sans défaut : forme canonique (même écrivain « R »), entité supprimée à la main
+  (`Content` garde l'identifiant : `m1_key_pointing_to_deleted_entity_still_opens` vert). Population touchée quasi nulle (build intermédiaire, coordonnées
+  > 1 km), mais contraire à la règle « un fichier v4 valide reste lisible », et les clés E ne sont qu'indicatives (ignorées sans risque).
+- Correction : à la lecture (`whole`), ignorer/retirer les clés « E: » invalides au lieu de refuser l'occurrence (le service les ignore déjà) ; garder le
+  contrôle strict à l'écriture. Test : chargement d'un fichier avec clé hors bornes → ouvert, clé écartée.
+
+#### m-CR4. Couverture (suite de m7)
+- Pas de test d'occurrence tournée/miroir avec symbole déplacé et borne liée, ni de la note `p26b.update.frame` ; sondes M-CR1, M-CR2, m-CR3 à intégrer.
+
+### Conclusion
+Aucun bloquant. **Deux majeurs restent** (M-CR1, M-CR2), tous deux introduits par les corrections B1 et M4 ; à corriger avant de clore le lot.
