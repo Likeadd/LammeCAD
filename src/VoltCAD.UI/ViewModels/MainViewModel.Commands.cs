@@ -343,13 +343,34 @@ public sealed partial class MainViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
     }
 
-    /// <summary>Démarrage (après affichage de la fenêtre) : bibliothèque en arrière-plan, fichier passé en argument ou récupération.</summary>
+    /// <summary>Extensions acceptées en argument de démarrage (double-clic dans l'Explorateur) : projet, base d'articles, cartouche.</summary>
+    public static readonly IReadOnlyList<string> StartupExtensions = new[] { ".vcad", ".vlib", ".vtb" };
+
+    /// <summary>Premier argument de la ligne de commande portant une extension de <see cref="StartupExtensions"/> ; nul sinon.</summary>
+    public static string? StartupFileOf(IEnumerable<string> args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        return args.FirstOrDefault(a => StartupExtensions.Any(e => a.EndsWith(e, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    /// <summary>
+    /// Démarrage (après affichage de la fenêtre) : bibliothèque en arrière-plan, fichier passé en argument ou récupération. Argument <c>.vcad</c> : projet ouvert
+    /// (pas de proposition de récupération) ; <c>.vlib</c> : base d'articles ouverte comme par <c>catalog.open</c> (à la place de la dernière base), puis
+    /// démarrage normal ; <c>.vtb</c> : cartouche importé dans le projet vierge comme par <c>titleblock.import</c>. Fichier invalide : message clair, rien d'autre.
+    /// </summary>
     public void Startup(string? argPath)
     {
         if (_opt.LoadLibrary) _ = LoadLibraryAsync();
-        if (_opt.LoadArticles) StartArticleCatalog();
+        bool catalogArg = argPath != null && argPath.EndsWith(".vlib", StringComparison.OrdinalIgnoreCase);
+        bool catalogOpened = catalogArg && StartupFile(argPath!, "shell.open.vlib", () => OpenCatalog(argPath));
+        if (_opt.LoadArticles && !catalogOpened) StartArticleCatalog();
         UpdateJumpList();
-        if (argPath != null) { Open(argPath); return; }
+        if (argPath != null && !catalogArg)
+        {
+            if (argPath.EndsWith(".vtb", StringComparison.OrdinalIgnoreCase)) StartupFile(argPath, "shell.open.vtb", () => ImportTitleBlock(argPath));
+            else Open(argPath);
+            return;
+        }
         var entries = _autosave.FindRecoverable();
         if (entries.Count == 0) return;
         if (entries.Count > 1) { RecoveryList(entries); return; }   // liste de récupération : ouvrir, supprimer ou plus tard
@@ -362,6 +383,30 @@ public sealed partial class MainViewModel
             return;
         }
         OpenRecovery(entry);
+    }
+
+    /// <summary>
+    /// Exécute l'ouverture d'un fichier reçu au démarrage ; tout refus (fichier absent, illisible, d'un autre format, cartouche invalide) devient un message
+    /// clair « Impossible d'ouvrir … : motif » (journal + avertissement), sans plantage. Vrai si l'action a abouti.
+    /// </summary>
+    private bool StartupFile(string path, string messageKey, Action action)
+    {
+        string name = Path.GetFileName(path);
+        if (!File.Exists(path)) { StartupRefused(messageKey, name, Text.Get("shell.open.missing")); return false; }
+        try { action(); return true; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Data.Common.DbException or ProjectCorruptedException
+                                   or InvalidOperationException or ArgumentException or FormatException or JsonException)
+        {
+            StartupRefused(messageKey, name, ex.Message);
+            return false;
+        }
+    }
+
+    private void StartupRefused(string messageKey, string name, string reason)
+    {
+        var message = Text.Format(messageKey, name, reason);
+        Log(message);
+        Ui.Warn(message);
     }
 
     /// <summary>Simule un arrêt brutal (tests) : le système libère verrou et propriété des copies de récupération, rien n'est supprimé.</summary>

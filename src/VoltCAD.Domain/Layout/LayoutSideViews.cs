@@ -45,6 +45,15 @@ public static partial class LayoutProjector
             && double.IsFinite(x) && double.IsFinite(y) && x >= 0 && y >= 0 && x <= enc.Width && y <= enc.Height ? new Point2(x, y) : null;
     }
 
+    /// <summary>Légende « Porte n en (x ; y) mm dans l'armoire » d'une porte à position propre (« door.pos.N ») ; nulle sans attribut (dessin antérieur inchangé).</summary>
+    public static string? DoorPositionLegend(Enclosure enc, int door)
+    {
+        ArgumentNullException.ThrowIfNull(enc);
+        if (!enc.HasOwnDoorPosition(door)) return null;
+        var p = enc.DoorPosition(door);
+        return $"Porte {door.ToString(CultureInfo.InvariantCulture)} en ({LayoutText.Num(p.X, 1)} ; {LayoutText.Num(p.Y, 1)}) mm depuis le coin haut-gauche de l'armoire";
+    }
+
     /// <summary>Titre de la vue (hors vue de face).</summary>
     public static string ProjectionLabel(LayoutProjection p, int sheet = 1) => p switch
     {
@@ -111,7 +120,9 @@ public static partial class LayoutProjector
                 bool door = it.Face == LayoutFace.Front;
                 var size = LayoutSizes.Resolve(it, ctx);
                 string label = it.IsOwn ? it.Label.Trim() : ctx.Target(it).Tag.Trim();
-                double ox = door ? 0 : off.X, oy = door ? 0 : off.Y;
+                // porte : position propre dans l'armoire (« door.pos.N », (0 ; 0) par défaut) ; plaque : décalage « plate.offset »
+                var at0 = door ? enc.DoorPosition(it.Sheet) : off;
+                double ox = at0.X, oy = at0.Y;
                 if (!size.IsKnown || !(size.Depth > 0))
                 {
                     // profondeur inconnue : jamais de valeur inventée, repère « ? » sur la face de pose
@@ -206,6 +217,11 @@ public static partial class LayoutProjector
         }
         var below = ToPaper(view, new Point2(0, height));
         double y = below.Y + 4;
+        if (DoorPositionLegend(enc, view.Sheet) is { } at)
+        {
+            b.Text(view.Id, "legend/doorpos", new Point2(origin.X, y), at, MinTextHeight, Ink, TextAnchor.TopLeft);
+            y += 2.6;
+        }
         if (unknown > 0)
         {
             b.Text(view.Id, "legend/unknown", new Point2(origin.X, y), $"{unknown} appareil(s) sans découpe connue (caractéristique « Perçage » ou « Découpe » absente) : repérés par « ? »", MinTextHeight, IssueColor, TextAnchor.TopLeft);

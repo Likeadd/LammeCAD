@@ -52,7 +52,7 @@ public static class SheetLinks
     }
 
     /// <summary>
-    /// Attributs sans les dimensions (« plate.size.N », « door.size.N ») et points de liaison (« link.P.N », « link.F.N ») des plaques ou portes qui n'existent plus
+    /// Attributs sans les dimensions (« plate.size.N », « door.size.N »), positions de porte (« door.pos.N ») et points de liaison (« link.P.N », « link.F.N ») des plaques ou portes qui n'existent plus
     /// (indice au-delà du nombre de l'armoire) : appelé quand le nombre de plaques ou de portes diminue, pour que l'armoire reste valide.
     /// </summary>
     public static ValueMap Prune(Enclosure enc)
@@ -65,6 +65,7 @@ public static class SheetLinks
             string prefix;
             if (key.StartsWith(Enclosure.PlateSizeKey, StringComparison.Ordinal)) (prefix, max) = (Enclosure.PlateSizeKey, enc.Plates);
             else if (key.StartsWith(Enclosure.DoorSizeKey, StringComparison.Ordinal)) (prefix, max) = (Enclosure.DoorSizeKey, enc.Doors);
+            else if (key.StartsWith(Enclosure.DoorPositionKey, StringComparison.Ordinal)) (prefix, max) = (Enclosure.DoorPositionKey, enc.Doors);
             else if (key.StartsWith("link.P.", StringComparison.Ordinal)) (prefix, max) = ("link.P.", enc.Plates);
             else if (key.StartsWith("link.F.", StringComparison.Ordinal)) (prefix, max) = ("link.F.", enc.Doors);
             else continue;

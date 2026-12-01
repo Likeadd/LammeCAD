@@ -24,8 +24,12 @@ public enum DrillingStatus { Known, Missing, Unreadable, UnknownCenter }
 /// </summary>
 public sealed record DrillingRow(
     EntityId Item, EntityId Enclosure, int Door, string Tag, string Article, Point2 Center, CutoutShape? Shape, double Width, double Height,
-    DrillingStatus Status, string Detail, Rotation90 Rotation = Rotation90.R0, double DoorWidth = 0, double DoorHeight = 0, bool OutsideDoor = false)
+    DrillingStatus Status, string Detail, Rotation90 Rotation = Rotation90.R0, double DoorWidth = 0, double DoorHeight = 0, bool OutsideDoor = false,
+    Point2 DoorPosition = default)
 {
+    /// <summary>Centre de la découpe dans la face avant de l'armoire (mm) : centre sur la porte + position de la porte (<see cref="Enclosure.DoorPosition"/>).</summary>
+    public Point2 EnclosureCenter => new(Center.X + DoorPosition.X, Center.Y + DoorPosition.Y);
+
     /// <summary>Vrai si la découpe est tournée d'un quart de tour (90° ou 270°) : largeur et hauteur échangées dans les axes de la porte.</summary>
     public bool QuarterTurn => Rotation is Rotation90.R90 or Rotation90.R270;
 
@@ -62,15 +66,36 @@ public sealed record DrillingReport(ValueList<DrillingRow> Rows, string Source)
 /// (caractéristique « Perçage » ou « Découpe » : « 22,5 », « Ø22,5 mm » = ronde ; « 30 x 40 » ou « 30 × 40 mm » = rectangulaire), au centre de l'emprise de
 /// l'appareil. Caractéristique absente ou illisible : ligne signalée, aucune valeur par défaut. La découpe tourne avec l'appareil (<see cref="LayoutItem.Rotation"/> :
 /// 0, 90, 180 ou 270°, largeur et hauteur échangées à 90° et 270°) et son centre est celui de l'emprise <b>après</b> rotation ; une découpe qui dépasse de la porte
-/// (dimensions propres, <see cref="Enclosure.DoorSize"/>) est signalée. Fonction pure, rien n'est stocké.
-/// // À VALIDER par un électricien/BE avant usage réel : le centre de la découpe est supposé égal au centre de l'emprise de l'appareil
+/// (dimensions propres, <see cref="Enclosure.DoorSize"/>) est signalée. Centre décalé par la caractéristique facultative <see cref="OffsetKeys"/> du même article ;
+/// position de la porte dans l'armoire (<see cref="Enclosure.DoorPosition"/>) reportée sur chaque ligne. Fonction pure, rien n'est stocké.
+/// // À VALIDER par un électricien/BE avant usage réel : sans décalage déclaré, le centre de la découpe est supposé égal au centre de l'emprise de l'appareil
 /// </summary>
 public static class DoorDrilling
 {
-    public const string Source = "Caractéristique « Perçage » ou « Découpe » de l'article (catalogue) ; centre = centre d'emprise de l'appareil posé sur la porte, après rotation ; la découpe tourne avec l'appareil";
+    public const string Source = "Caractéristique « Perçage » ou « Découpe » de l'article (catalogue) ; centre = centre d'emprise de l'appareil posé sur la porte, après rotation, "
+        + "décalé de la caractéristique « Décalage découpe » si l'article la donne ; la découpe tourne avec l'appareil";
 
     /// <summary>Noms de caractéristique reconnus (insensibles à la casse et aux accents).</summary>
     public static readonly IReadOnlyList<string> Keys = new[] { "Perçage", "Découpe" };
+
+    /// <summary>
+    /// Noms de la caractéristique d'article donnant le décalage du centre de découpe par rapport au centre de l'emprise (« dx;dy » en mm, axes de l'appareil
+    /// non tourné : X vers la droite, Y vers le bas ; tourné avec l'appareil comme un symbole, <see cref="Transform2"/>). Absente : décalage nul (comportement
+    /// antérieur). // À VALIDER par un électricien/BE avant usage réel : valeur à lire sur la fiche du constructeur
+    /// </summary>
+    public static readonly IReadOnlyList<string> OffsetKeys = new[] { "Décalage découpe", "Décalage perçage" };
+
+    /// <summary>Décalage « dx;dy » (mm, virgule ou point décimal) ; faux si illisible, non fini ou au-delà de <see cref="MaxCutout"/> en valeur absolue.</summary>
+    public static bool TryParseOffset(string? raw, out double dx, out double dy)
+    {
+        dx = dy = 0;
+        if (raw == null || raw.Length > 64) return false;
+        var parts = raw.Split(';');
+        return parts.Length == 2 && Num(parts[0], out dx) && Num(parts[1], out dy) && Math.Abs(dx) <= MaxCutout && Math.Abs(dy) <= MaxCutout;
+
+        static bool Num(string s, out double v) =>
+            double.TryParse(s.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out v) && double.IsFinite(v);
+    }
 
     /// <summary>Plus grande dimension de découpe acceptée (mm).</summary>
     public const double MaxCutout = 2_000;
@@ -142,8 +167,9 @@ public static class DoorDrilling
             string article = info.ArticleText;
 
             var (doorW, doorH) = enc.DoorSize(it.Sheet);
+            var doorAt = enc.DoorPosition(it.Sheet);
             DrillingRow Row(CutoutShape? s, double w, double h, DrillingStatus st, string detail) =>
-                new(it.Id, it.EnclosureId, it.Sheet, info.Tag.Trim(), article, center, s, w, h, st, detail, it.Rotation, doorW, doorH);
+                new(it.Id, it.EnclosureId, it.Sheet, info.Tag.Trim(), article, center, s, w, h, st, detail, it.Rotation, doorW, doorH, false, doorAt);
 
             DrillingRow row = Row(null, 0, 0, DrillingStatus.Missing, entries.Count == 0 ? "aucun article" : "caractéristique « Perçage » ou « Découpe » absente de l'article");
             foreach (var e in entries)
@@ -154,6 +180,16 @@ public static class DoorDrilling
                 row = TryParse(raw, out var shape, out var w, out var h)
                     ? Row(shape, w, h, DrillingStatus.Known, $"{key} = {raw.Trim()} ({e.Reference})")
                     : Row(null, 0, 0, DrillingStatus.Unreadable, $"{key} illisible : « {raw.Trim()} » ({e.Reference})");
+                // décalage facultatif du centre de découpe (même article) : tourne avec l'appareil ; illisible = découpe non placée, jamais ignoré en silence
+                if (row.Status == DrillingStatus.Known && Characteristic(a, OffsetKeys, out var okey, s => TryParseOffset(s, out _, out _)) is { } rawOff)
+                {
+                    if (TryParseOffset(rawOff, out var dx, out var dy))
+                    {
+                        var d = new Transform2(new Point2(0, 0), it.Rotation).Apply(new Point2(dx, dy));
+                        row = row with { Center = new Point2(center.X + d.X, center.Y + d.Y), Detail = row.Detail + $" ; {okey} = {rawOff.Trim()}" };
+                    }
+                    else row = Row(null, 0, 0, DrillingStatus.Unreadable, $"{okey} illisible : « {rawOff.Trim()} » ({e.Reference})");
+                }
                 break;
             }
             if (!size.IsKnown) row = row with { Status = DrillingStatus.UnknownCenter, Shape = null, Width = 0, Height = 0, Detail = "encombrement inconnu : centre de la découpe indéterminé" };

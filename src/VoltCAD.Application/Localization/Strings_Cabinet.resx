@@ -13,5 +13,13 @@
   <data name="cab.door.invalid" xml:space="preserve"><value>Porte 1 à {0} attendue.</value></data>
   <data name="cab.door.done" xml:space="preserve"><value>Armoire {0} : porte {1} = {2} × {3} mm (les éléments qui dépassent sont signalés par le contrôle).</value></data>
   <data name="cab.door.reset" xml:space="preserve"><value>Armoire {0} : porte {1} aux dimensions de l'armoire.</value></data>
+  <data name="cmd.layout.door.position" xml:space="preserve"><value>Position d'une porte dans l'armoire…</value></data>
+  <data name="cab.btn.doorpos" xml:space="preserve"><value>Position porte</value></data>
+  <data name="cab.doorpos.title" xml:space="preserve"><value>Position d'une porte dans l'armoire</value></data>
+  <data name="cab.f.x" xml:space="preserve"><value>X depuis le bord gauche de l'armoire (mm)</value></data>
+  <data name="cab.f.y" xml:space="preserve"><value>Y depuis le bord haut de l'armoire (mm)</value></data>
+  <data name="cab.doorpos.negative" xml:space="preserve"><value>Position de porte : valeurs positives ou nulles attendues.</value></data>
+  <data name="cab.doorpos.done" xml:space="preserve"><value>Armoire {0} : porte {1} en ({2} ; {3}) mm depuis le coin haut-gauche de l'armoire.</value></data>
+  <data name="cab.doorpos.reset" xml:space="preserve"><value>Armoire {0} : porte {1} en haut à gauche de l'armoire (position propre retirée).</value></data>
   <data name="cab.drill.outside" xml:space="preserve"><value>{0} découpe(s) dépassant de leur porte : position ou dimensions de porte à vérifier.</value></data>
 </root>

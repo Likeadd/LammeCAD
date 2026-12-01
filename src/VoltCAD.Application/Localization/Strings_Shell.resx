@@ -28,6 +28,9 @@
   <data name="shell.menus" xml:space="preserve"><value>Menus</value></data>
   <data name="shell.menus.tip" xml:space="preserve"><value>Tous les menus (Alt, F10)</value></data>
   <data name="shell.more" xml:space="preserve"><value>Plus</value></data>
+  <data name="shell.open.missing" xml:space="preserve"><value>fichier introuvable</value></data>
+  <data name="shell.open.vlib" xml:space="preserve"><value>Impossible d'ouvrir la base d'articles « {0} » : {1}</value></data>
+  <data name="shell.open.vtb" xml:space="preserve"><value>Impossible d'importer le cartouche « {0} » : {1}</value></data>
   <data name="shell.search.field" xml:space="preserve"><value>Rechercher…</value></data>
   <data name="shell.settings" xml:space="preserve"><value>Paramètres</value></data>
   <data name="shell.status.cursor" xml:space="preserve"><value>X {0}  Y {1} mm</value></data>

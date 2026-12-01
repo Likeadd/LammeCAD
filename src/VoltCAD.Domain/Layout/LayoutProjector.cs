@@ -55,6 +55,9 @@ public static partial class LayoutProjector
         hits.Add(new LayoutHit(view.Id, Rect2.FromPoints(origin, corner)));
         b.Dimension(view.Id, "width", new Point2(0, 0), new Point2(fw, 0), -8 * n, Ink);
         b.Dimension(view.Id, "height", new Point2(0, 0), new Point2(0, fh), 8 * n, Ink);
+        // porte à position propre (« door.pos.N ») : légende sous la vue ; sans attribut, dessin antérieur inchangé
+        if (view.Face == LayoutFace.Front && DoorPositionLegend(enc, view.Sheet) is { } doorAt)
+            b.Text(view.Id, "legend/doorpos", new Point2(origin.X, corner.Y + 4), doorAt, MinTextHeight, Ink, TextAnchor.TopLeft);
 
         var faulty = new HashSet<EntityId>();
         if (report != null)
