@@ -456,6 +456,16 @@ public static class ProjectStore
 
         var revisions = new List<RevisionEntry>();
         var warnings = new List<string>();
+        // clés d'identité de macro (P26b) invalides (ex. position de pose hors bornes écrite par une version antérieure) : écartées, le projet s'ouvre
+        int droppedKeys = 0;
+        for (int i = 0; i < list.Count; i++)
+            if (list[i] is MacroOccurrence mo)
+            {
+                list[i] = MacroOccurrence.WithoutInvalidIdentityKeys(mo, out var dropped);
+                droppedKeys += dropped;
+            }
+        if (droppedKeys > 0)
+            warnings.Add($"{droppedKeys} clé(s) d'identité de macro invalide(s) écartée(s) : la mise à jour de ces occurrences utilisera les règles par position");
         if (withRevisions && schemaVersion >= 2 && SqliteFile.IsTable(c, "revisions"))
         {
             // limites appliquées avant toute lecture de charge utile (hors du try : un fichier hors limites est refusé, pas dégradé en avertissement)

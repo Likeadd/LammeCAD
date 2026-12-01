@@ -494,7 +494,8 @@ public sealed class ProjectDocument
                 break;
             case MacroOccurrence mo:
                 // lien occurrence → macro (P24) : contenu de fichier non fiable, bornes et identifiants relus ; références mortes tolérées (entités supprimées à la main)
-                if (MacroOccurrence.Check(mo) is { } badOcc) throw new ArgumentException(badOcc);
+                // clés d'identité (P26b) contrôlées strictement à l'écriture seulement ; à la lecture, indicatives (écartées par la lecture du fichier, ignorées par la mise à jour)
+                if (MacroOccurrence.Check(mo, strictIdentity: !whole) is { } badOcc) throw new ArgumentException(badOcc);
                 if (!whole && _store.Values.Count(v => v is MacroOccurrence o && o.Id != mo.Id) >= MaxMacroOccurrences)
                     throw new InvalidOperationException($"plus de {MaxMacroOccurrences} occurrences de macro");
                 break;

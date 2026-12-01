@@ -107,7 +107,8 @@ public sealed class MacroOccurrenceService
             var content = o.Content.ToHashSet();
             foreach (var (k, v) in o.Keys)
             {
-                if (!MacroOccurrence.TryParseIdentityKey(k, out var item, out var at) || !Guid.TryParse(v, out var g)) continue;
+                // clé illisible ou hors bornes (tolérée à la lecture) : ignorée, l'élément relève alors des règles par position
+                if (!MacroOccurrence.TryParseIdentityKey(k, out var item, out var at) || (at is { } pa && !MacroOccurrence.InBounds(pa)) || !Guid.TryParse(v, out var g)) continue;
                 var id = new EntityId(g);
                 if (!content.Contains(id) || contested.Contains(id)) continue;
                 if (origin.Remove(id)) { contested.Add(id); continue; }
@@ -205,8 +206,10 @@ public sealed class MacroOccurrenceService
             }
 
             // ----- déplacements manuels : décalage local = position actuelle − position de pose. Un symbole dont la nouvelle version a été prise sur LUI-MÊME
-            // a déjà son déplacement dans la version (jamais appliqué deux fois). Même décalage pour tous les symboles identifiés = occurrence déplacée en bloc :
-            // rejouée avec ce décalage en plus (textes, formes et fils suivent).
+            // a déjà son déplacement dans la version (jamais appliqué deux fois). Occurrence déplacée en bloc = TOUS ses symboles identifiés du même décalage ET
+            // tous ses fils au tracé rejoué + ce décalage (ils ont suivi) : rejouée avec ce décalage en plus (textes, formes et fils suivent ; les raccordements
+            // extérieurs, posés sur ces broches et extrémités déplacées, sont retrouvés). Sinon (ex. symbole seul déplacé, fil étiré vers un point resté fixe) :
+            // décalage symbole par symbole, fils internes étirés (revue P26b M-CR2).
             var moved = new List<(SymbolInstance Old, double Dx, double Dy)>();
             foreach (var s in symbols)
             {
@@ -215,9 +218,13 @@ public sealed class MacroOccurrenceService
                 moved.Add((s, s.Position.X - p0.X, s.Position.Y - p0.Y));
             }
             bool Zero(double dx, double dy) => Math.Abs(dx) <= MoveTolerance && Math.Abs(dy) <= MoveTolerance;
-            bool whole = moved.Count > 0 && !Zero(moved[0].Dx, moved[0].Dy)
+            bool Followed(double dx, double dy) => wires.All(w => match[w.Id] is (MatchKind.Item, Wire nw) && nw.Id != w.Id && nw.Points.Count == w.Points.Count
+                && nw.Points.Select((p, i) => (At: Replay(macro, occ, p), i)).All(t =>
+                    Math.Abs(t.At.X + offset.X + dx - w.Points[t.i].X) <= 1e-3 && Math.Abs(t.At.Y + offset.Y + dy - w.Points[t.i].Y) <= 1e-3));
+            bool whole = moved.Count > 0 && moved.Count == symbols.Count && !Zero(moved[0].Dx, moved[0].Dy)
                 && moved.All(m => Math.Abs(m.Dx - moved[0].Dx) <= MoveTolerance && Math.Abs(m.Dy - moved[0].Dy) <= MoveTolerance)
-                && MacroOccurrence.InBounds(new Point2(offset.X + moved[0].Dx, offset.Y + moved[0].Dy));
+                && MacroOccurrence.InBounds(new Point2(offset.X + moved[0].Dx, offset.Y + moved[0].Dy))
+                && Followed(moved[0].Dx, moved[0].Dy);
             if (whole)
             {
                 offset = new Vector2(offset.X + moved[0].Dx, offset.Y + moved[0].Dy);

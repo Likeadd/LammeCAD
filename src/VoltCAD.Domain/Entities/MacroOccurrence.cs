@@ -38,8 +38,12 @@ public sealed record MacroOccurrence : Entity
 
     public const int MaxContent = 12000, MaxKeys = 4096, MaxKeyLength = 256;
 
-    /// <summary>Motif du refus d'une occurrence (nul si valide) : bornes, caractères, valeurs finies, identifiants distincts.</summary>
-    public static string? Check(MacroOccurrence o)
+    /// <summary>
+    /// Motif du refus d'une occurrence (nul si valide) : bornes, caractères, valeurs finies, identifiants distincts. <paramref name="strictIdentity"/> :
+    /// clés « E: » contrôlées (forme canonique, bornes, contenu) — à l'écriture seulement ; à la lecture elles ne sont qu'indicatives
+    /// (<see cref="WithoutInvalidIdentityKeys"/> écarte les invalides, la mise à jour ignore celles qu'elle ne peut pas lire).
+    /// </summary>
+    public static string? Check(MacroOccurrence o, bool strictIdentity = true)
     {
         if (o.Macro == null || o.Fingerprint == null) return "occurrence de macro incomplète";
         if (o.Macro.Length is 0 or > 64 || o.Fingerprint.Length > 64 || o.Macro.Any(char.IsControl) || o.Fingerprint.Any(char.IsControl)) return "occurrence : nom ou empreinte invalide";
@@ -54,13 +58,31 @@ public sealed record MacroOccurrence : Entity
         foreach (var kv in o.Keys)
         {
             if (kv.Key.Length > MaxKeyLength || kv.Key.Any(char.IsControl) || !Guid.TryParse(kv.Value, out var g)) return "occurrence : repère mémorisé invalide";
-            if (!kv.Key.StartsWith(IdentityPrefix, StringComparison.Ordinal)) continue;
+            if (!strictIdentity || !kv.Key.StartsWith(IdentityPrefix, StringComparison.Ordinal)) continue;
             content ??= new HashSet<EntityId>(o.Content);
-            // clé d'identité : forme canonique, position de pose bornée comme le décalage, entité posée faisant partie du contenu
-            if (!TryParseIdentityKey(kv.Key, out _, out var posed) || (posed is { } p && !InBounds(p)) || !content.Contains(new EntityId(g)))
-                return "occurrence : clé d'identité invalide";
+            if (!ValidIdentity(kv.Key, g, content)) return "occurrence : clé d'identité invalide";
         }
         return null;
+    }
+
+    /// <summary>Clé d'identité valide : forme canonique, position de pose bornée comme le décalage, entité posée faisant partie du contenu.</summary>
+    private static bool ValidIdentity(string key, Guid value, HashSet<EntityId> content) =>
+        TryParseIdentityKey(key, out _, out var posed) && (posed is not { } p || InBounds(p)) && content.Contains(new EntityId(value));
+
+    /// <summary>
+    /// Occurrence lue d'un fichier sans ses clés « E: » invalides (ex. position de pose hors bornes écrite par une version antérieure) : la mise à jour
+    /// de ces éléments retombe sur les règles par position. <paramref name="dropped"/> = nombre de clés écartées (0 : occurrence rendue telle quelle).
+    /// </summary>
+    public static MacroOccurrence WithoutInvalidIdentityKeys(MacroOccurrence o, out int dropped)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        dropped = 0;
+        var content = new HashSet<EntityId>(o.Content);
+        var bad = o.Keys.Where(kv => kv.Key != null && kv.Key.StartsWith(IdentityPrefix, StringComparison.Ordinal)
+            && !(Guid.TryParse(kv.Value, out var g) && ValidIdentity(kv.Key, g, content))).Select(kv => kv.Key).ToHashSet(StringComparer.Ordinal);
+        if (bad.Count == 0) return o;
+        dropped = bad.Count;
+        return o with { Keys = new ValueMap(o.Keys.Where(kv => !bad.Contains(kv.Key))) };
     }
 
     /// <summary>Préfixe des clés d'identité (symboles et fils) : « E:élément de la macro[@x,y de pose] » → entité posée.</summary>

@@ -75,4 +75,27 @@ public class MacroOccurrencePersistenceTests
         var act = () => ProjectStore.Open(path);
         act.Should().Throw<Exception>();
     }
+
+    [Fact]
+    public void A_file_with_an_invalid_identity_key_opens_with_the_key_dropped_and_a_warning()
+    {
+        using var t = new TempDir();
+        var folio = EntityId.New();
+        var content = EntityId.New();
+        // clé écrite par une version antérieure : position de pose hors bornes (symbole posé au-delà de 1 km)
+        var bad = MacroOccurrence.IdentityKey(EntityId.New(), new Point2(1500000, 200));
+        var good = MacroOccurrence.IdentityKey(EntityId.New(), new Point2(300, 200));
+        var occ = Occurrence(folio, content) with { Keys = ValueMap.Empty.With("D:-K?#1", content.ToString()).With(bad, content.ToString()).With(good, content.ToString()) };
+        var entities = new List<Entity> { new ProjectInfo { Id = EntityId.New() }, new Folio { Id = folio }, occ };
+        var path = t.File("ancien.vcad");
+        ProjectStore.WriteAtomic(entities, path, null, null);
+
+        var opened = ProjectStore.OpenProject(path);
+
+        var keys = opened.Document.Get<MacroOccurrence>(occ.Id)!.Keys;
+        keys.Should().ContainKey(good).And.ContainKey("D:-K?#1").And.NotContainKey(bad);
+        opened.Warnings.Should().ContainSingle(w => w.Contains("clé(s) d'identité", StringComparison.Ordinal));
+        MacroOccurrence.Check(occ, strictIdentity: false).Should().BeNull("contrôle de lecture : clés d'identité indicatives");
+        MacroOccurrence.Check(occ).Should().NotBeNull("contrôle d'écriture strict");
+    }
 }
