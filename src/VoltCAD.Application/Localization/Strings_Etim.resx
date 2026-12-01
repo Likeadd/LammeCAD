@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.catalog.import.etim" xml:space="preserve"><value>Importer un modèle ETIM…</value></data>
+  <data name="etim.pick.title" xml:space="preserve"><value>Choisir le modèle ETIM (export CSV)</value></data>
+  <data name="etim.pick.filter" xml:space="preserve"><value>Modèle ETIM (*.csv;*.txt)|*.csv;*.txt|Tous les fichiers (*.*)|*.*</value></data>
+  <data name="etim.error" xml:space="preserve"><value>Import du modèle ETIM refusé : {0}</value></data>
+  <data name="etim.none" xml:space="preserve"><value>Aucun modèle ETIM importé : les classes lues dans les catalogues BMEcat s'affichent sans libellé. Utilisez « Importer un modèle ETIM… » avec le fichier téléchargé auprès d'ETIM International.</value></data>
+  <data name="etim.model" xml:space="preserve"><value>Modèle ETIM : {0} classe(s) (fichier « {1} »).</value></data>
+  <data name="etim.summary" xml:space="preserve"><value>Modèle ETIM « {0} » : {1} classe(s) lue(s), {2} ligne(s) refusée(s) (séparateur « {3} », code = « {4} », libellé = « {5} »).</value></data>
+  <data name="etim.line" xml:space="preserve"><value>  ligne {0} : {1}</value></data>
+  <data name="etim.warn" xml:space="preserve"><value>Avertissement :</value></data>
+  <data name="etim.nothing" xml:space="preserve"><value>Aucune classe valide dans le fichier : modèle non importé.</value></data>
+  <data name="etim.replace.confirm" xml:space="preserve"><value>Remplacer le modèle ETIM actuel ({0} classes) par celui du fichier ({1} classes) ?</value></data>
+  <data name="etim.done" xml:space="preserve"><value>Modèle ETIM importé : {0} classe(s).</value></data>
+  <data name="etim.readonly" xml:space="preserve"><value>La base d'articles est en lecture seule : modèle ETIM non importé.</value></data>
+  <data name="etim.column" xml:space="preserve"><value>Classe ETIM</value></data>
+  <data name="etim.filter" xml:space="preserve"><value>Classe ETIM</value></data>
+  <data name="etim.warn.db" xml:space="preserve"><value>Modèle ETIM de la base : {0}</value></data>
+</root>

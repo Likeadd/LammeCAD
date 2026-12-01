@@ -22,8 +22,42 @@ public sealed partial class MainViewModel
 
     private void CreateCatalogImportServices() => CatalogImportSvc = new CatalogImportService(() => ArticleCatalog);
 
-    private void RegisterCatalogImportCommands() =>
+    private void RegisterCatalogImportCommands()
+    {
         Reg("catalog.import.bmecat", "Importer un catalogue fabricant (BMEcat)…", "Catalogue d'articles", "F-09", null, p => Guard(() => ImportBmecat(p as BmecatImportArgs)), _ => ArticleCatalog != null);
+        Reg("catalog.import.etim", "Importer un modèle ETIM…", "Catalogue d'articles", "F-09", null, p => Guard(() => ImportEtim(p as string)), _ => ArticleCatalog != null);
+    }
+
+    /// <summary>
+    /// Importe le modèle ETIM (CSV) téléchargé par l'utilisateur dans la base d'articles (remplace le modèle précédent, avec confirmation si <paramref name="confirm"/>).
+    /// Retourne le nombre de classes écrites (0 : refus, fichier invalide ou aucune classe valide). Aucune donnée ETIM n'est livrée avec VoltCAD.
+    /// </summary>
+    public int ImportEtimModel(string path, bool confirm = true, EtimCsvOptions? options = null)
+    {
+        var cat = RequireCatalog();
+        EtimModelRead read;
+        try { read = EtimModelReader.Read(path, options); }
+        catch (InvalidDataException ex) { Report(Text.Format("etim.error", ex.Message)); return 0; }
+        Log(Text.Format("etim.summary", read.Model.Source, read.Model.Classes.Count, read.ErrorCount, read.Delimiter == '\t' ? "TAB" : read.Delimiter.ToString(), read.CodeColumn, read.LabelColumn));
+        foreach (var w in read.Warnings) Log(Text.Get("etim.warn") + " " + w);
+        foreach (var e in read.Errors.Take(100)) Log(Text.Format("etim.line", e.Line, e.Reason));
+        if (read.Model.IsEmpty) { Report(Text.Get("etim.nothing")); return 0; }
+        if (cat.IsReadOnly) { Report(cat.ReadOnlyReason ?? Text.Get("etim.readonly")); return 0; }
+        if (confirm && !cat.Etim.IsEmpty && !Ui.AskYesNo(Text.Format("etim.replace.confirm", cat.Etim.Classes.Count, read.Model.Classes.Count), warning: true)) return 0;
+        cat.SetEtimModel(read.Model);
+        ArticleCatalogChanged();
+        Log(Text.Format("etim.done", read.Model.Classes.Count));
+        return read.Model.Classes.Count;
+    }
+
+    private void ImportEtim(string? path)
+    {
+        RequireCatalog();
+        bool interactive = path == null;
+        path ??= Ui.PickOpenFile(Text.Get("etim.pick.filter"), Text.Get("etim.pick.title"));
+        if (path == null) return;
+        ImportEtimModel(path, confirm: interactive);
+    }
 
     /// <summary>Table ETIM : chemin donné, sinon table livrée si elle existe, sinon aucune (familles non déterminées). Fichier illisible : exception.</summary>
     public EtimMapping? LoadEtimMapping(string? path)

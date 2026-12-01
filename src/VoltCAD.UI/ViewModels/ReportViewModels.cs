@@ -9,6 +9,7 @@ using VoltCAD.Domain.Articles;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Navigation;
 using VoltCAD.Domain.Reports;
+using VoltCAD.Infrastructure.Articles;
 using VoltCAD.Infrastructure.Reports;
 
 namespace VoltCAD.UI.ViewModels;
@@ -279,10 +280,11 @@ public sealed class GoToViewModel : ObservableObject
     public bool Open(TargetRow row) => _main.NavigateTo(row.Target);
 }
 
-public sealed record ArticleRow(string Reference, string Designation, string Manufacturer, string Family, string Supplier, string Unit, string Price, string State)
+public sealed record ArticleRow(string Reference, string Designation, string Manufacturer, string Family, string Supplier, string Unit, string Price, string State, string EtimClass = "")
 {
-    public static ArticleRow From(Article a) => new(a.Reference, a.Designation, a.Manufacturer, a.Family, a.Supplier, a.Unit == ArticleUnit.Meter ? "m" : L10n.Get("reportvms.022"),
-        a.Price is { } p ? ReportTexts.Money(p) : "", a.Obsolete ? L10n.Get("reportvms.002") : "");
+    /// <summary><paramref name="etim"/> : modèle ETIM importé (libellé de la classe) ; nul ou classe inconnue : code seul.</summary>
+    public static ArticleRow From(Article a, EtimModel? etim = null) => new(a.Reference, a.Designation, a.Manufacturer, a.Family, a.Supplier, a.Unit == ArticleUnit.Meter ? "m" : L10n.Get("reportvms.022"),
+        a.Price is { } p ? ReportTexts.Money(p) : "", a.Obsolete ? L10n.Get("reportvms.002") : "", CatalogViewModel.EtimClassOf(a) is { } c ? (etim ?? EtimModel.Empty).Describe(c) : "");
 }
 
 public sealed record ArticleIssueRow(string Kind, string Subject, string Detail);
@@ -295,6 +297,7 @@ public sealed class CatalogViewModel : ObservableObject
     private readonly MainViewModel _main;
     private string _text = "", _family = "", _manufacturer = "", _supplier = "", _status = "", _channelStatus = "", _checkStatus = "", _planStatus = "";
     private bool _includeObsolete = true;
+    private string _etimClass = "";
     private ArticleUpdatePlan? _plan;
 
     public CatalogViewModel(MainViewModel main) { _main = main; }
@@ -308,6 +311,16 @@ public sealed class CatalogViewModel : ObservableObject
     /// <summary>Familles et fabricants présents dans la base (valeur vide en tête : tous), pour les filtres.</summary>
     public ObservableCollection<string> Families { get; } = new();
     public ObservableCollection<string> Manufacturers { get; } = new();
+    /// <summary>Classe ETIM filtrée (code, ou « code — libellé » tel que proposé par <see cref="EtimClasses"/>) ; vide : toutes.</summary>
+    public string EtimClass { get => _etimClass; set { if (SetProperty(ref _etimClass, value ?? "")) Search(); } }
+    /// <summary>Classes ETIM présentes dans les articles (« code — libellé » si le modèle importé la connaît ; vide en tête).</summary>
+    public ObservableCollection<string> EtimClasses { get; } = new();
+    /// <summary>Message d'état du modèle ETIM : « aucun modèle importé » ou effectif et fichier.</summary>
+    public string EtimNotice => _main.ArticleCatalog is not { } c ? "" : c.Etim.IsEmpty ? L10n.Get("etim.none") : L10n.Format("etim.model", c.Etim.Classes.Count, c.Etim.Source);
+
+    /// <summary>Classe ETIM (code normalisé) lue dans les caractéristiques de l'article (import BMEcat), nulle si absente.</summary>
+    public static string? EtimClassOf(Article a) =>
+        a.Characteristics.TryGetValue(BmecatReader.EtimClassKey, out var v) ? EtimMapping.ExtractClass(v) : null;
     public ObservableCollection<ArticleRow> Articles { get; } = new();
     private ArticleRow? _selected;
     public ArticleRow? Selected { get => _selected; set { _selected = value; OnPropertyChanged(nameof(Detail)); } }
@@ -328,8 +341,11 @@ public sealed class CatalogViewModel : ObservableObject
     public void Refresh()
     {
         OnPropertyChanged(nameof(Notice));
+        OnPropertyChanged(nameof(EtimNotice));
         FillFilters(Families, a => a.Family, _family);
         FillFilters(Manufacturers, a => a.Manufacturer, _manufacturer);
+        var etim = _main.ArticleCatalog?.Etim ?? EtimModel.Empty;
+        FillFilters(EtimClasses, a => EtimClassOf(a) is { } c ? etim.Describe(c) : "", _etimClass);
         Search();
     }
 
@@ -349,8 +365,12 @@ public sealed class CatalogViewModel : ObservableObject
         Articles.Clear();
         var cat = _main.ArticleCatalog;
         if (cat == null) { Status = ReportTexts.NoCatalog; return; }
-        foreach (var a in cat.Search(new ArticleQuery(_text ?? "", _family ?? "", _manufacturer ?? "", _supplier ?? "", _includeObsolete)))
-            Articles.Add(ArticleRow.From(a));
+        var wanted = EtimMapping.ExtractClass(_etimClass);
+        // filtre de classe : la recherche est élargie (limite maximale) puis filtrée, pour ne pas perdre d'articles au-delà des 200 premiers
+        var found = wanted == null ? cat.Search(new ArticleQuery(_text ?? "", _family ?? "", _manufacturer ?? "", _supplier ?? "", _includeObsolete))
+            : cat.Search(new ArticleQuery(_text ?? "", _family ?? "", _manufacturer ?? "", _supplier ?? "", _includeObsolete, Limit: 10_000)).Where(a => EtimClassOf(a) == wanted).Take(200).ToList();
+        foreach (var a in found)
+            Articles.Add(ArticleRow.From(a, cat.Etim));
         Status = L10n.Format("reportvms.021", Articles.Count, cat.Count, _main.ArticleCatalogPath, (cat.Currency.Length > 0 ? "(" + cat.Currency + ")" : "")).TrimEnd();
     }
 
