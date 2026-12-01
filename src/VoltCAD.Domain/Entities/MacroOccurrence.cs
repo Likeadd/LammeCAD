@@ -50,9 +50,59 @@ public sealed record MacroOccurrence : Entity
         if (o.QuarterTurns is < 0 or > 3) return "occurrence : rotation invalide";
         if (o.Values.Count > 16 || o.Values.Any(kv => kv.Key.Length > 32 || kv.Value == null || kv.Value.Length > 128 || kv.Value.Any(char.IsControl))) return "occurrence : valeurs de variables invalides";
         if (o.Keys.Count > MaxKeys) return "occurrence : trop de repères mémorisés";
+        HashSet<EntityId>? content = null;
         foreach (var kv in o.Keys)
-            if (kv.Key.Length > MaxKeyLength || kv.Key.Any(char.IsControl) || !Guid.TryParse(kv.Value, out _)) return "occurrence : repère mémorisé invalide";
+        {
+            if (kv.Key.Length > MaxKeyLength || kv.Key.Any(char.IsControl) || !Guid.TryParse(kv.Value, out var g)) return "occurrence : repère mémorisé invalide";
+            if (!kv.Key.StartsWith(IdentityPrefix, StringComparison.Ordinal)) continue;
+            content ??= new HashSet<EntityId>(o.Content);
+            // clé d'identité : forme canonique, position de pose bornée comme le décalage, entité posée faisant partie du contenu
+            if (!TryParseIdentityKey(kv.Key, out _, out var posed) || (posed is { } p && !InBounds(p)) || !content.Contains(new EntityId(g)))
+                return "occurrence : clé d'identité invalide";
+        }
         return null;
+    }
+
+    /// <summary>Préfixe des clés d'identité (symboles et fils) : « E:élément de la macro[@x,y de pose] » → entité posée.</summary>
+    public const string IdentityPrefix = "E:";
+
+    /// <summary>Borne des coordonnées mémorisées (mm), comme <see cref="Offset"/>.</summary>
+    public const double MaxCoordinate = 1e6;
+
+    /// <summary>Point fini dont les coordonnées sont dans ±<see cref="MaxCoordinate"/>.</summary>
+    public static bool InBounds(Point2 p) =>
+        double.IsFinite(p.X) && double.IsFinite(p.Y) && Math.Abs(p.X) <= MaxCoordinate && Math.Abs(p.Y) <= MaxCoordinate;
+
+    /// <summary>Clé d'identité : identifiant de l'élément dans la macro, et position de pose pour un symbole (repère des déplacements manuels).</summary>
+    public static string IdentityKey(EntityId item, Point2? posed) =>
+        IdentityPrefix + item.Value.ToString("N", CultureInfo.InvariantCulture)
+        + (posed is { } p ? "@" + p.X.ToString("R", CultureInfo.InvariantCulture) + "," + p.Y.ToString("R", CultureInfo.InvariantCulture) : "");
+
+    /// <summary>
+    /// Lit une clé d'identité ; faux pour toute autre clé ou une clé non canonique (blancs, majuscules, séparateurs, valeurs non finies) :
+    /// elle est alors refusée par <see cref="Check"/>.
+    /// </summary>
+    public static bool TryParseIdentityKey(string key, out EntityId item, out Point2? posed)
+    {
+        item = default;
+        posed = null;
+        if (key == null || !key.StartsWith(IdentityPrefix, StringComparison.Ordinal) || key.Length < IdentityPrefix.Length + 32) return false;
+        if (!Guid.TryParseExact(key.AsSpan(IdentityPrefix.Length, 32), "N", out var g)) return false;
+        var rest = key.AsSpan(IdentityPrefix.Length + 32);
+        Point2? at = null;
+        if (rest.Length > 0)
+        {
+            if (rest[0] != '@') return false;
+            var xy = rest[1..].ToString().Split(',');
+            const NumberStyles strict = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint | NumberStyles.AllowExponent;
+            if (xy.Length != 2 || !double.TryParse(xy[0], strict, CultureInfo.InvariantCulture, out var x)
+                || !double.TryParse(xy[1], strict, CultureInfo.InvariantCulture, out var y) || !double.IsFinite(x) || !double.IsFinite(y)) return false;
+            at = new Point2(x, y);
+        }
+        if (IdentityKey(new EntityId(g), at) != key) return false;   // forme canonique : une seule écriture par identité et position
+        item = new EntityId(g);
+        posed = at;
+        return true;
     }
 
     /// <summary>Clé d'équipement : repère tel qu'écrit dans la macro + rang parmi les équipements de même repère.</summary>

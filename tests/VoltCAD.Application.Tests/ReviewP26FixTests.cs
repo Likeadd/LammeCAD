@@ -62,7 +62,7 @@ public class ReviewP26FixTests
         var occ = t.Doc.All<MacroOccurrence>().Single();
         using (var tx = t.Doc.Begin("ancienne"))
         {
-            tx.Update(occ with { Keys = new ValueMap(occ.Keys.Where(kv => !kv.Key.StartsWith(MacroService.IdentityPrefix, StringComparison.Ordinal))) });
+            tx.Update(occ with { Keys = new ValueMap(occ.Keys.Where(kv => !kv.Key.StartsWith(MacroOccurrence.IdentityPrefix, StringComparison.Ordinal))) });
             tx.Commit();
         }
         before = t.Snapshot();

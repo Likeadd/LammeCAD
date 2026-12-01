@@ -27,6 +27,18 @@ public static class WireRubberBand
     public static RubberBandResult Compute(ProjectDocument doc, SceneIndex index, EntityId folio, IReadOnlyCollection<EntityId> exclude,
         IReadOnlyList<Point2> pins, Func<Point2, Point2?> move)
     {
+        ArgumentNullException.ThrowIfNull(index);
+        return Compute(doc, index.Query, folio, exclude, pins, move);
+    }
+
+    /// <summary>
+    /// Même calcul avec une recherche fournie (folio, zone → identifiants candidats) : un appelant qui connaît déjà les seuls fils concernés
+    /// (ex. fils d'une occurrence de macro) évite de construire un index de scène complet. La recherche peut rendre un sur-ensemble.
+    /// </summary>
+    public static RubberBandResult Compute(ProjectDocument doc, Func<EntityId, Rect2, IEnumerable<EntityId>> query, EntityId folio, IReadOnlyCollection<EntityId> exclude,
+        IReadOnlyList<Point2> pins, Func<Point2, Point2?> move)
+    {
+        ArgumentNullException.ThrowIfNull(query);
         var result = new List<Wire>();
         int lost = 0;
         if (pins.Count == 0) return new RubberBandResult(result, 0);
@@ -35,7 +47,7 @@ public static class WireRubberBand
         var seen = new HashSet<EntityId>();
         foreach (var pin in pins)
         {
-            foreach (var id in index.Query(folio, new Rect2(pin.X - tol, pin.Y - tol, 2 * tol, 2 * tol)).ToList())
+            foreach (var id in query(folio, new Rect2(pin.X - tol, pin.Y - tol, 2 * tol, 2 * tol)).ToList())
             {
                 if (skip.Contains(id) || !seen.Add(id) || doc.Get(id) is not Wire w || w.Points.Count < 2) continue;
                 Point2? first = pins.Any(q => q.Near(w.Points[0], tol)) ? Moved(move(w.Points[0]), w.Points[0]) : null;
@@ -52,7 +64,7 @@ public static class WireRubberBand
         foreach (var (before, _) in rerouted)
         {
             var box = Rect2.FromPoints(new Point2(before.Min(p => p.X) - tol, before.Min(p => p.Y) - tol), new Point2(before.Max(p => p.X) + tol, before.Max(p => p.Y) + tol));
-            foreach (var id in index.Query(folio, box)) if (!skip.Contains(id) && !seen.Contains(id)) candidates.Add(id);
+            foreach (var id in query(folio, box)) if (!skip.Contains(id) && !seen.Contains(id)) candidates.Add(id);
         }
         Point2? Follow(Point2 end)
         {
