@@ -91,6 +91,7 @@ public sealed class FolioCanvas : SKElement
         base.OnPaintSurface(e);
         if (_vm == null) { e.Surface.Canvas.Clear(SkiaSharp.SKColors.Gray); return; }
         _scale = ActualWidth > 0 ? e.Info.Width / ActualWidth : 1;
+        _vm.DeviceScale = _scale;
         _vm.Render(e.Surface.Canvas, e.Info.Width, e.Info.Height, _vm.Owner.CanvasTheme(_vm.Owner.Options.Theme));
     }
 

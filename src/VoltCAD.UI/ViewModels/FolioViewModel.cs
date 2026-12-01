@@ -272,7 +272,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     {
         if (_owner.Doc.Get<Folio>(FolioId) is not { } f) return;
         _fitting = true;
-        try { Camera.Fit(new Rect2(0, 0, f.Width, f.Height), ViewWidth, ViewHeight); }
+        try { Camera.Fit(new Rect2(0, 0, f.Width, f.Height), ViewWidth, ViewHeight, FitMargin); }
         finally { _fitting = false; }
         _autoFit = true; _fitW = ViewWidth; _fitH = ViewHeight;
     }
@@ -290,12 +290,29 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
 
     private void ApplyFocus()
     {
-        if (_focus is { } r) { _autoFit = false; Camera.Fit(r, ViewWidth, ViewHeight); }
+        if (_focus is { } r) { _autoFit = false; Camera.Fit(r, ViewWidth, ViewHeight, FitMargin); }
         _focus = null;
         _needsFit = false;
     }
 
     /// <remarks><c>display</c> : palette d'affichage à l'écran (fond autour du papier) ; nulle : palette de folio telle quelle (images, exports).</remarks>
+    /// <summary>Pixels physiques par pixel logique de la vue (mise à l'échelle Windows), fixé par le canevas avant chaque rendu.</summary>
+    public double DeviceScale
+    {
+        get => _deviceScale;
+        set
+        {
+            double v = double.IsFinite(value) ? Math.Clamp(value, 1, 4) : 1;
+            if (Math.Abs(v - _deviceScale) < 1e-9) return;
+            _deviceScale = v;
+            if (_autoFit) _fitW = -1;   // changement d'écran : recadrer au prochain rendu si la vue n'a pas été déplacée
+        }
+    }
+    private double _deviceScale = 1;
+
+    /// <summary>Marge autour de la feuille cadrée (24 pixels logiques, règles comprises quand elles sont affichées).</summary>
+    private double FitMargin => (24 + (_owner.Options.ShowRulers ? SceneRenderer.RulerSize : 0)) * _deviceScale;
+
     public void Render(SKCanvas canvas, int w, int h, Theme? display = null)
     {
         ViewWidth = w; ViewHeight = h;
@@ -303,6 +320,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         if (_needsFit && w > 0 && h > 0) { _needsFit = false; ZoomExtents(); }
         else if (_autoFit && w > 0 && h > 0 && (w != _fitW || h != _fitH)) ZoomExtents();
         var opt = _owner.Options;
+        opt.DeviceScale = _deviceScale;
         var palette = opt.Theme;
         opt.Theme = display ?? palette;   // palette rétablie après le dessin
         try { Paint(canvas, w, h, opt); }

@@ -49,7 +49,7 @@ public sealed class FolioRasterCache : IDisposable
     private readonly record struct Key(int Revision, double Zoom, Theme Theme, int Width, int Height, Fingerprint Options, Ref Catalog);
 
     private readonly record struct Fingerprint(bool Grid, bool PinLabels, bool Tags, bool WireNumbers, bool CrossRefs, bool Junctions, bool Unconnected,
-        Ref Potentials, Ref XrefResult, Ref Layout, Ref LayoutContext, Ref LayoutReport);
+        Ref Potentials, Ref XrefResult, Ref Layout, Ref LayoutContext, Ref LayoutReport, double DeviceScale);
 
     /// <summary>Identité par référence (les résultats calculés sont recréés à chaque calcul ; leur égalité de valeur serait coûteuse).</summary>
     private readonly struct Ref(object? target) : IEquatable<Ref>
@@ -193,7 +193,7 @@ public sealed class FolioRasterCache : IDisposable
         object? ctx = null, report = null;
         if (o.Layout is { } svc && _doc.EntitiesOf(folioId).OfType<LayoutView>().Any()) { ctx = svc.Context; report = svc.Report; }
         var fp = new Fingerprint(o.ShowGrid, o.ShowPinLabels, o.ShowTags, o.ShowWireNumbers, o.ShowCrossRefs, o.ShowJunctions, o.ShowUnconnectedPins,
-            new Ref(o.Potentials), new Ref(o.CrossRefs), new Ref(o.Layout), new Ref(ctx), new Ref(report));
+            new Ref(o.Potentials), new Ref(o.CrossRefs), new Ref(o.Layout), new Ref(ctx), new Ref(report), o.DeviceScale);
         return new Key(_doc.Revision, cam.Zoom, o.Theme, w, h, fp, new Ref(_catalog()));
     }
 

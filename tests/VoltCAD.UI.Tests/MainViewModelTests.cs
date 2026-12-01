@@ -805,6 +805,28 @@ public class ResultsPanelTests
     }
 
     [Fact]
+    public void Sheet_is_centred_with_the_same_logical_margin_at_100_and_150_percent_scaling()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        var f = vm.ActiveFolio!;
+        var sheet = vm.Doc.Get<Folio>(f.FolioId)!;
+        foreach (var (scale, w, h) in new[] { (1.0, 1200, 800), (1.5, 1800, 1200) })
+        {
+            f.DeviceScale = scale;
+            using var bmp = new SKBitmap(w, h);
+            using (var canvas = new SKCanvas(bmp)) f.Render(canvas, w, h);
+            var (x0, y0) = f.Camera.WorldToView(new Point2(0, 0));
+            var (x1, y1) = f.Camera.WorldToView(new Point2(sheet.Width, sheet.Height));
+            // feuille centrée ; la plus petite marge vaut la marge logique × échelle (même aspect sur les deux écrans)
+            ((x0 + x1) / 2).Should().BeApproximately(w / 2.0, 1);
+            ((y0 + y1) / 2).Should().BeApproximately(h / 2.0, 1);
+            double margin = (24 + (vm.Options.ShowRulers ? VoltCAD.Rendering.SceneRenderer.RulerSize : 0)) * scale;
+            Math.Min(Math.Min(x0, y0), Math.Min(w - x1, h - y1)).Should().BeApproximately(margin, 1);
+        }
+    }
+
+    [Fact]
     public void Navigation_before_the_view_has_a_size_is_applied_at_first_render()
     {
         using var rig = new Rig();

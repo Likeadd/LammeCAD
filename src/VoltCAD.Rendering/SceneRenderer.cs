@@ -27,6 +27,12 @@ public sealed record Theme(SKColor Background, SKColor Paper, SKColor Ink, SKCol
 public sealed class RenderOptions
 {
     public Theme Theme { get; set; } = Theme.Light;
+    /// <summary>
+    /// Pixels physiques par pixel logique (mise à l'échelle Windows : 1 à 100 %, 1,5 à 150 %…). Les épaisseurs minimales, la taille des points
+    /// de grille et leur pas minimal à l'écran sont exprimés en pixels logiques : même aspect sur un écran standard et un écran haute densité.
+    /// </summary>
+    public double DeviceScale { get => _deviceScale; set => _deviceScale = double.IsFinite(value) ? Math.Clamp(value, 1, 4) : 1; }
+    private double _deviceScale = 1;
     public bool ShowGrid { get; set; } = true;
     /// <summary>Règles graduées haut/gauche (mm du folio), dessinées par <see cref="SceneRenderer.RenderRulers"/> hors cache de contenu.</summary>
     public bool ShowRulers { get; set; }
@@ -249,11 +255,11 @@ public sealed class SceneRenderer
         canvas.Save();
         var mat = cam.Matrix;
         canvas.Concat(ref mat);
-        double px = 1 / cam.Zoom;                        // 1 pixel en mm
+        double px = options.DeviceScale / cam.Zoom;      // 1 pixel logique en mm
         var view = cam.VisibleWorld(widthPx, heightPx);
 
         DrawPaper(canvas, folio, th, px);
-        if (options.ShowGrid) DrawGrid(canvas, folio, th, cam, view);
+        if (options.ShowGrid) DrawGrid(canvas, folio, th, cam, view, options.DeviceScale);
         DrawFrame(canvas, folio, th, px);
 
         if (_picsPx != px) { ClearPics(); _picsPx = px; }
@@ -384,12 +390,20 @@ public sealed class SceneRenderer
         c.DrawRect(SKRect.Create(0, 0, (float)f.Width, (float)f.Height), paper);
     }
 
-    private static void DrawGrid(SKCanvas c, Folio f, Theme th, Camera cam, Rect2 view)
+    internal static double GridStep(double spacing, double zoom, double deviceScale)
     {
-        double step = f.GridSpacing;
+        double step = spacing;
+        if (step <= 0) return 0;
+        while (step * zoom < 7 * deviceScale) step *= 2;   // pas minimal de 7 pixels logiques à l'écran
+        return step;
+    }
+
+    private static void DrawGrid(SKCanvas c, Folio f, Theme th, Camera cam, Rect2 view, double deviceScale)
+    {
+        double step = GridStep(f.GridSpacing, cam.Zoom, deviceScale);
         if (step <= 0) return;
-        while (step * cam.Zoom < 7) step *= 2;          // pas minimal de 7 px à l'écran
-        using var p = Stroke(th.Grid, 0.25 / Math.Max(cam.Zoom, 1) + (1.0 / cam.Zoom), 1.0 / cam.Zoom);
+        double dot = deviceScale / cam.Zoom;               // point de 1 pixel logique
+        using var p = Stroke(th.Grid, (0.25 / Math.Max(cam.Zoom, 1)) + dot, dot);
         p.StrokeCap = SKStrokeCap.Round;
         double x0 = Math.Max(Math.Ceiling(Math.Max(view.X, 5) / step) * step, step), x1 = Math.Min(view.Right, f.Width - 5);
         double y0 = Math.Max(Math.Ceiling(Math.Max(view.Y, 5) / step) * step, step), y1 = Math.Min(view.Bottom, f.Height - 5);
@@ -960,44 +974,45 @@ public sealed class SceneRenderer
         options ??= new RenderOptions();
         if (!options.ShowRulers || widthPx <= 0 || heightPx <= 0 || _doc.Get<Folio>(folioId) is not { } f) return;
         var th = options.Theme;
+        float s = (float)options.DeviceScale, rs = RulerSize * s;   // règles en pixels logiques
         double minor = 1;
-        foreach (var m in new[] { 1d, 2, 5, 10, 20, 50, 100, 200, 500, 1000 }) { minor = m; if (m * cam.Zoom >= 6) break; }
+        foreach (var m in new[] { 1d, 2, 5, 10, 20, 50, 100, 200, 500, 1000 }) { minor = m; if (m * cam.Zoom >= 6 * s) break; }
         int labelEvery = minor is 2 or 20 or 200 ? 5 : 10;
         using var band = Fill(th.Background);
-        using var ink = new SKPaint { Color = th.Muted, Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = false };
-        using var font = new SKFont(_face, 9);
+        using var ink = new SKPaint { Color = th.Muted, Style = SKPaintStyle.Stroke, StrokeWidth = s, IsAntialias = false };
+        using var font = new SKFont(_face, 9 * s);
         using var text = new SKPaint { Color = th.Muted, IsAntialias = true };
         canvas.Save();
-        canvas.DrawRect(0, 0, widthPx, RulerSize, band);
-        canvas.DrawRect(0, 0, RulerSize, heightPx, band);
-        canvas.DrawLine(0, RulerSize - 0.5f, widthPx, RulerSize - 0.5f, ink);
-        canvas.DrawLine(RulerSize - 0.5f, 0, RulerSize - 0.5f, heightPx, ink);
+        canvas.DrawRect(0, 0, widthPx, rs, band);
+        canvas.DrawRect(0, 0, rs, heightPx, band);
+        canvas.DrawLine(0, rs - (0.5f * s), widthPx, rs - (0.5f * s), ink);
+        canvas.DrawLine(rs - (0.5f * s), 0, rs - (0.5f * s), heightPx, ink);
         var view = cam.VisibleWorld(widthPx, heightPx);
         long i0 = (long)Math.Ceiling(Math.Max(view.X, 0) / minor), i1 = (long)Math.Floor(Math.Min(view.Right, f.Width) / minor);
         for (long i = i0; i <= i1 && i - i0 < 5000; i++)
         {
             float x = (float)Math.Round(cam.WorldToView(new Point2(i * minor, 0)).X) + 0.5f;
-            if (x < RulerSize) continue;
+            if (x < rs) continue;
             bool major = i % labelEvery == 0;
-            canvas.DrawLine(x, RulerSize - (major ? 10 : 4), x, RulerSize, ink);
-            if (major) canvas.DrawText(FormattableString.Invariant($"{i * minor:0}"), x + 2, 9, font, text);
+            canvas.DrawLine(x, rs - ((major ? 10 : 4) * s), x, rs, ink);
+            if (major) canvas.DrawText(FormattableString.Invariant($"{i * minor:0}"), x + (2 * s), 9 * s, font, text);
         }
         long j0 = (long)Math.Ceiling(Math.Max(view.Y, 0) / minor), j1 = (long)Math.Floor(Math.Min(view.Bottom, f.Height) / minor);
         for (long j = j0; j <= j1 && j - j0 < 5000; j++)
         {
             float y = (float)Math.Round(cam.WorldToView(new Point2(0, j * minor)).Y) + 0.5f;
-            if (y < RulerSize) continue;
+            if (y < rs) continue;
             bool major = j % labelEvery == 0;
-            canvas.DrawLine(RulerSize - (major ? 10 : 4), y, RulerSize, y, ink);
+            canvas.DrawLine(rs - ((major ? 10 : 4) * s), y, rs, y, ink);
             if (major)
             {
                 canvas.Save();
-                canvas.RotateDegrees(-90, 9, y - 2);
-                canvas.DrawText(FormattableString.Invariant($"{j * minor:0}"), 9, y - 2, font, text);
+                canvas.RotateDegrees(-90, 9 * s, y - (2 * s));
+                canvas.DrawText(FormattableString.Invariant($"{j * minor:0}"), 9 * s, y - (2 * s), font, text);
                 canvas.Restore();
             }
         }
-        canvas.DrawRect(0, 0, RulerSize, RulerSize, band);
+        canvas.DrawRect(0, 0, rs, rs, band);
         canvas.Restore();
     }
 
