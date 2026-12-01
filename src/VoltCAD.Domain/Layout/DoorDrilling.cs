@@ -16,14 +16,35 @@ public enum CutoutShape { Round, Rectangular }
 /// </summary>
 public enum DrillingStatus { Known, Missing, Unreadable, UnknownCenter }
 
-/// <summary>Ligne du perçage de porte : repère, article, centre (mm de porte, origine haut-gauche) et découpe.</summary>
+/// <summary>
+/// Ligne du perçage de porte : repère, article, centre (mm de porte, origine haut-gauche) et découpe. <see cref="Width"/> × <see cref="Height"/> : découpe telle que lue
+/// sur l'article ; <see cref="Rotation"/> : rotation de la découpe sur la porte (celle de l'appareil posé) ; <see cref="PlacedWidth"/> × <see cref="PlacedHeight"/> :
+/// découpe dans les axes de la porte (largeur et hauteur échangées à 90° et 270°). <see cref="DoorWidth"/> × <see cref="DoorHeight"/> : dimensions de la porte ;
+/// <see cref="OutsideDoor"/> : découpe connue qui dépasse de la porte (signalée, jamais déplacée).
+/// </summary>
 public sealed record DrillingRow(
     EntityId Item, EntityId Enclosure, int Door, string Tag, string Article, Point2 Center, CutoutShape? Shape, double Width, double Height,
-    DrillingStatus Status, string Detail)
+    DrillingStatus Status, string Detail, Rotation90 Rotation = Rotation90.R0, double DoorWidth = 0, double DoorHeight = 0, bool OutsideDoor = false)
 {
+    /// <summary>Vrai si la découpe est tournée d'un quart de tour (90° ou 270°) : largeur et hauteur échangées dans les axes de la porte.</summary>
+    public bool QuarterTurn => Rotation is Rotation90.R90 or Rotation90.R270;
+
+    /// <summary>Largeur de la découpe dans les axes de la porte (mm), 0 si inconnue.</summary>
+    public double PlacedWidth => QuarterTurn ? Height : Width;
+
+    /// <summary>Hauteur de la découpe dans les axes de la porte (mm), 0 si inconnue.</summary>
+    public double PlacedHeight => QuarterTurn ? Width : Height;
+
     /// <summary>Dimensions de la découpe en texte (« Ø 22,5 » ou « 30 × 40 »), vide si inconnue.</summary>
     public string CutoutText => Status != DrillingStatus.Known ? "" : Shape == CutoutShape.Round
         ? "Ø " + LayoutText.Num(Width, 2) : LayoutText.Num(Width, 2) + " × " + LayoutText.Num(Height, 2);
+
+    /// <summary>Découpe dans les axes de la porte (« Ø 22,5 » ou « 40 × 30 » après un quart de tour), vide si inconnue.</summary>
+    public string PlacedText => Status != DrillingStatus.Known ? "" : Shape == CutoutShape.Round
+        ? "Ø " + LayoutText.Num(Width, 2) : LayoutText.Num(PlacedWidth, 2) + " × " + LayoutText.Num(PlacedHeight, 2);
+
+    /// <summary>Rotation en degrés (0, 90, 180 ou 270).</summary>
+    public int RotationDegrees => (int)Rotation;
 }
 
 /// <summary>Perçage de porte : lignes triées et source des données.</summary>
@@ -31,17 +52,22 @@ public sealed record DrillingReport(ValueList<DrillingRow> Rows, string Source)
 {
     /// <summary>Appareils de face avant dont la découpe est inconnue (absente, illisible ou centre indéterminé).</summary>
     public int Unknown => Rows.Count(r => r.Status != DrillingStatus.Known);
+
+    /// <summary>Découpes connues qui dépassent de leur porte.</summary>
+    public int Outside => Rows.Count(r => r.OutsideDoor);
 }
 
 /// <summary>
 /// Perçage de porte (F-12 suite) : pour chaque appareil, bornier ou automate posé sur une porte (<see cref="LayoutFace.Front"/>), la découpe est <b>lue sur l'article</b>
 /// (caractéristique « Perçage » ou « Découpe » : « 22,5 », « Ø22,5 mm » = ronde ; « 30 x 40 » ou « 30 × 40 mm » = rectangulaire), au centre de l'emprise de
-/// l'appareil. Caractéristique absente ou illisible : ligne signalée, aucune valeur par défaut. Fonction pure, rien n'est stocké.
+/// l'appareil. Caractéristique absente ou illisible : ligne signalée, aucune valeur par défaut. La découpe tourne avec l'appareil (<see cref="LayoutItem.Rotation"/> :
+/// 0, 90, 180 ou 270°, largeur et hauteur échangées à 90° et 270°) et son centre est celui de l'emprise <b>après</b> rotation ; une découpe qui dépasse de la porte
+/// (dimensions propres, <see cref="Enclosure.DoorSize"/>) est signalée. Fonction pure, rien n'est stocké.
 /// // À VALIDER par un électricien/BE avant usage réel : le centre de la découpe est supposé égal au centre de l'emprise de l'appareil
 /// </summary>
 public static class DoorDrilling
 {
-    public const string Source = "Caractéristique « Perçage » ou « Découpe » de l'article (catalogue) ; centre = centre d'emprise de l'appareil posé sur la porte";
+    public const string Source = "Caractéristique « Perçage » ou « Découpe » de l'article (catalogue) ; centre = centre d'emprise de l'appareil posé sur la porte, après rotation ; la découpe tourne avec l'appareil";
 
     /// <summary>Noms de caractéristique reconnus (insensibles à la casse et aux accents).</summary>
     public static readonly IReadOnlyList<string> Keys = new[] { "Perçage", "Découpe" };
@@ -115,8 +141,9 @@ public static class DoorDrilling
             var entries = layout.Resolve(it).Entries;
             string article = info.ArticleText;
 
+            var (doorW, doorH) = enc.DoorSize(it.Sheet);
             DrillingRow Row(CutoutShape? s, double w, double h, DrillingStatus st, string detail) =>
-                new(it.Id, it.EnclosureId, it.Sheet, info.Tag.Trim(), article, center, s, w, h, st, detail);
+                new(it.Id, it.EnclosureId, it.Sheet, info.Tag.Trim(), article, center, s, w, h, st, detail, it.Rotation, doorW, doorH);
 
             DrillingRow row = Row(null, 0, 0, DrillingStatus.Missing, entries.Count == 0 ? "aucun article" : "caractéristique « Perçage » ou « Découpe » absente de l'article");
             foreach (var e in entries)
@@ -130,11 +157,21 @@ public static class DoorDrilling
                 break;
             }
             if (!size.IsKnown) row = row with { Status = DrillingStatus.UnknownCenter, Shape = null, Width = 0, Height = 0, Detail = "encombrement inconnu : centre de la découpe indéterminé" };
+            else if (row.Status == DrillingStatus.Known && Outside(row))
+                row = row with { OutsideDoor = true, Detail = row.Detail + $" ; dépasse de la porte {LayoutText.Num(doorW, 1)} × {LayoutText.Num(doorH, 1)}" };
             rows.Add((enc.Location, row));
         }
         var sorted = rows.OrderBy(r => r.Location, StringComparer.OrdinalIgnoreCase).ThenBy(r => r.Row.Door)
             .ThenBy(r => r.Row.Center.Y).ThenBy(r => r.Row.Center.X).ThenBy(r => r.Row.Tag, StringComparer.OrdinalIgnoreCase).ThenBy(r => r.Row.Item.Value)
             .Select(r => r.Row).ToList();
         return new DrillingReport(sorted.ToValueList(), Source);
+    }
+
+    /// <summary>Vrai si la découpe (dans les axes de la porte) sort du rectangle de la porte.</summary>
+    private static bool Outside(DrillingRow r)
+    {
+        const double eps = 1e-6;
+        double hw = r.PlacedWidth / 2, hh = r.PlacedHeight / 2;
+        return r.Center.X - hw < -eps || r.Center.Y - hh < -eps || r.Center.X + hw > r.DoorWidth + eps || r.Center.Y + hh > r.DoorHeight + eps;
     }
 }

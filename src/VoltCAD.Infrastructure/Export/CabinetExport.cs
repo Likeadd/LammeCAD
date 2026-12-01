@@ -31,16 +31,20 @@ public static class CabinetExport
     {
         ArgumentNullException.ThrowIfNull(report);
         ArgumentNullException.ThrowIfNull(locations);
-        var headers = new[] { "Armoire", "Porte", "Repère", "Article", "Centre X (mm)", "Centre Y (mm)", "Forme", "Découpe (mm)", "État", "Détail" };
+        // colonnes P26 inchangées en tête ; rotation, découpe dans les axes de la porte et dimensions de la porte ajoutées à la fin
+        var headers = new[] { "Armoire", "Porte", "Repère", "Article", "Centre X (mm)", "Centre Y (mm)", "Forme", "Découpe (mm)", "État", "Détail", "Rotation (°)", "Découpe posée (mm)", "Dimensions porte (mm)" };
         var rows = report.Rows.Select(r => new ExportRow(new[]
         {
             new ExportCell(Location(locations, r.Enclosure)), new ExportCell(r.Door.ToString(CultureInfo.InvariantCulture)), new ExportCell(r.Tag), new ExportCell(r.Article),
             new ExportCell(N(r.Center.X)), new ExportCell(N(r.Center.Y)),
             new ExportCell(r.Shape == null ? "" : r.Shape == CutoutShape.Round ? "Ronde" : "Rectangulaire"), new ExportCell(r.CutoutText),
-            new ExportCell(DrillingStatusText(r.Status)), new ExportCell(r.Detail),
-        }, ExportRowKind.Data, Error: false, Warning: r.Status != DrillingStatus.Known)).ToList();
+            new ExportCell(DrillingStatusText(r.Status) + (r.OutsideDoor ? " (dépasse de la porte)" : "")), new ExportCell(r.Detail),
+            new ExportCell(r.RotationDegrees.ToString(CultureInfo.InvariantCulture)), new ExportCell(r.PlacedText),
+            new ExportCell(r.DoorWidth > 0 ? N(r.DoorWidth) + " × " + N(r.DoorHeight) : ""),
+        }, ExportRowKind.Data, Error: false, Warning: r.Status != DrillingStatus.Known || r.OutsideDoor)).ToList();
         var banners = new List<string> { "Source : " + DoorDrilling.Source };
         if (report.Unknown > 0) banners.Add($"{report.Unknown} appareil(s) sans découpe connue : aucune valeur par défaut, à compléter dans l'article (caractéristique « Perçage » ou « Découpe »).");
+        if (report.Outside > 0) banners.Add($"{report.Outside} découpe(s) dépassant de la porte : position ou dimensions de porte à vérifier.");
         banners.Add(LayoutReport.Disclaimer);
         return new ExportTable(DrillingTitle, headers, rows, Banners: banners);
     }

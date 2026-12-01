@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.layout.door.size" xml:space="preserve"><value>Door size...</value></data>
+  <data name="cab.btn.door" xml:space="preserve"><value>Door size</value></data>
+  <data name="cab.door.title" xml:space="preserve"><value>Door size</value></data>
+  <data name="cab.f.door" xml:space="preserve"><value>Door</value></data>
+  <data name="cab.f.width" xml:space="preserve"><value>Door width (mm)</value></data>
+  <data name="cab.f.height" xml:space="preserve"><value>Door height (mm)</value></data>
+  <data name="cab.door.invalid" xml:space="preserve"><value>Door 1 to {0} expected.</value></data>
+  <data name="cab.door.done" xml:space="preserve"><value>Enclosure {0}: door {1} = {2} x {3} mm (items that overflow are reported by the check).</value></data>
+  <data name="cab.door.reset" xml:space="preserve"><value>Enclosure {0}: door {1} back to the enclosure size.</value></data>
+  <data name="cab.drill.outside" xml:space="preserve"><value>{0} cutout(s) overflowing their door: check the position or the door size.</value></data>
+</root>

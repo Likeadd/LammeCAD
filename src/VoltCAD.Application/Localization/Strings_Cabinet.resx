@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.layout.door.size" xml:space="preserve"><value>Dimensions d'une porte…</value></data>
+  <data name="cab.btn.door" xml:space="preserve"><value>Taille porte</value></data>
+  <data name="cab.door.title" xml:space="preserve"><value>Dimensions d'une porte</value></data>
+  <data name="cab.f.door" xml:space="preserve"><value>Porte</value></data>
+  <data name="cab.f.width" xml:space="preserve"><value>Largeur de la porte (mm)</value></data>
+  <data name="cab.f.height" xml:space="preserve"><value>Hauteur de la porte (mm)</value></data>
+  <data name="cab.door.invalid" xml:space="preserve"><value>Porte 1 à {0} attendue.</value></data>
+  <data name="cab.door.done" xml:space="preserve"><value>Armoire {0} : porte {1} = {2} × {3} mm (les éléments qui dépassent sont signalés par le contrôle).</value></data>
+  <data name="cab.door.reset" xml:space="preserve"><value>Armoire {0} : porte {1} aux dimensions de l'armoire.</value></data>
+  <data name="cab.drill.outside" xml:space="preserve"><value>{0} découpe(s) dépassant de leur porte : position ou dimensions de porte à vérifier.</value></data>
+</root>

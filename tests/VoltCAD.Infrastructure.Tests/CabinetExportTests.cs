@@ -43,8 +43,32 @@ public class CabinetExportTests
         table.Rows.Should().HaveCount(2);
         table.Rows.Select(r => r.Warning).Should().Equal(false, true);
         table.Banners!.Should().Contain(b => b.StartsWith("Source : ")).And.Contain(b => b.Contains("1 appareil(s) sans découpe connue")).And.Contain(LayoutReport.Disclaimer);
-        table.Rows[0].Cells.Select(c => c.Text).Should().Equal("+CAB1", "1", "=CMD()", "DEMO-PB", "115", "215", "Ronde", "Ø 22,5", "Connue", table.Rows[0].Cells[9].Text);
+        table.Rows[0].Cells.Select(c => c.Text).Should().Equal("+CAB1", "1", "=CMD()", "DEMO-PB", "115", "215", "Ronde", "Ø 22,5", "Connue", table.Rows[0].Cells[9].Text,
+            "0", "Ø 22,5", "800 × 2000");
         table.Rows[1].Cells[8].Text.Should().Be("Absente");
+    }
+
+    [Fact]
+    public void The_drilling_table_carries_the_rotation_the_cutout_in_door_axes_and_the_door_size()
+    {
+        var enc = Cabinet();
+        enc = enc with { Attributes = enc.WithDoorSize(1, 380, 800) };
+        var cat = new InMemoryArticleCatalog(new[]
+        {
+            new Article { Reference = "DEMO-HMI", Designation = "IHM", Size = new Dimensions(100, 150, 40), Characteristics = ValueMap.Empty.With("Découpe", "92 x 138") },
+        });
+        var es = new List<Entity> { new ProjectInfo { Id = Id(900) }, enc, Comp(1, "H1", "DEMO-HMI"), Comp(2, "H2", "DEMO-HMI"),
+            Item(31, enc, LayoutItemKind.Device, Id(1001), 200, 100, new Dimensions(100, 150, 40), face: LayoutFace.Front, rotation: VoltCAD.Domain.Geometry.Rotation90.R90),
+            Item(32, enc, LayoutItemKind.Device, Id(1002), 300, 400, new Dimensions(100, 150, 40), face: LayoutFace.Front) };
+        var table = CabinetExport.Drilling(DoorDrilling.Compute(LayoutContext.Create(es, SymbolCatalog(), cat)), Names(enc));
+        table.Headers.Should().EndWith(new[] { "Rotation (°)", "Découpe posée (mm)", "Dimensions porte (mm)" });
+        var turned = table.Rows[0].Cells.Select(c => c.Text).ToList();
+        (turned[4], turned[5], turned[7], turned[10], turned[11], turned[12]).Should().Be(("275", "150", "92 × 138", "90", "138 × 92", "380 × 800"));
+        table.Rows[0].Warning.Should().BeFalse();
+        var outside = table.Rows[1];
+        outside.Warning.Should().BeTrue("la découpe dépasse de la porte de 380 de large");
+        outside.Cells[8].Text.Should().Be("Connue (dépasse de la porte)");
+        table.Banners!.Should().Contain(b => b.Contains("1 découpe(s) dépassant de la porte"));
     }
 
     [Fact]
