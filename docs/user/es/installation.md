@@ -8,7 +8,7 @@ VoltCAD funciona en Windows de 64 bits. No es necesario instalar ningún runtime
 2. Elija el idioma (francés o inglés) y confirme.
 3. VoltCAD aparece en el menú Inicio; se propone un acceso directo en el escritorio.
 
-Los archivos `.vcad` (proyectos), `.vlib` (bibliotecas) y `.vtb` (cajetines) se asocian a VoltCAD con su icono. Un doble clic en un archivo `.vcad` lo abre.
+Los archivos `.vcad` (proyectos), `.vlib` (bibliotecas) y `.vtb` (cajetines) se asocian a VoltCAD con su icono. Un doble clic en un archivo `.vcad` lo abre; en un archivo `.vlib`, abre esa base de artículos en lugar de la actual (como «Abrir una base de artículos»); en un archivo `.vtb`, importa el cajetín en el nuevo proyecto (como «Importar un cajetín»). Un archivo no válido o inexistente muestra un mensaje con el motivo, sin modificar nada. Cada doble clic abre una nueva ventana de VoltCAD.
 
 ## Versión portátil
 

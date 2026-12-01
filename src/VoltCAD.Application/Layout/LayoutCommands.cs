@@ -580,6 +580,25 @@ public sealed class LayoutCommands
     }
 
     /// <summary>
+    /// Position de la porte <paramref name="sheet"/> (1 à n) dans la face avant de l'armoire (coin haut-gauche, mm) : attribut de l'armoire
+    /// (<see cref="Enclosure.DoorPositionKey"/>), sans nouveau membre persisté ni migration. (0 ; 0) : attribut retiré (comportement antérieur). Refus si la porte
+    /// sortirait de l'armoire (position + dimensions de la porte) ou n'existe pas. Une transaction ; rien d'écrit sans changement.
+    /// </summary>
+    public Enclosure SetDoorPosition(EntityId enclosure, int sheet, double x, double y)
+    {
+        var enc = RequireEnclosure(enclosure);
+        if (sheet < 1 || sheet > enc.Doors) throw new ArgumentOutOfRangeException(nameof(sheet), sheet, $"porte 1 à {enc.Doors} attendue");
+        if (!(double.IsFinite(x) && double.IsFinite(y) && x >= 0 && y >= 0)) throw new ArgumentException("position de porte : nombres finis ≥ 0 attendus");
+        var updated = enc with { Attributes = enc.WithDoorPosition(sheet, x, y) };
+        if (updated.Error() is { } err) throw new ArgumentException("armoire invalide : " + err);
+        if (updated == enc) return enc;
+        using var tx = _doc.Begin("Position de la porte");
+        tx.Update(updated);
+        tx.Commit();
+        return updated;
+    }
+
+    /// <summary>
     /// Règle (ou retire, <paramref name="point"/> nul) le point de liaison d'une plaque/porte (charnière, passe-câbles) et la longueur de passage
     /// (<paramref name="gap"/>, nulle = inchangée) : attributs de l'armoire (<see cref="SheetLinks"/>), aucun nouveau membre persisté. Une transaction.
     /// </summary>

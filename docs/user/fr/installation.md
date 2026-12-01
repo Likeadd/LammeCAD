@@ -8,7 +8,7 @@ VoltCAD fonctionne sous Windows 64 bits. Aucun runtime .NET n'est à installer :
 2. Choisissez la langue (français ou anglais) puis validez.
 3. VoltCAD apparaît dans le menu Démarrer ; un raccourci bureau est proposé.
 
-Les fichiers `.vcad` (projets), `.vlib` (bibliothèques) et `.vtb` (cartouches) sont associés à VoltCAD avec son icône. Double-cliquer sur un `.vcad` l'ouvre.
+Les fichiers `.vcad` (projets), `.vlib` (bibliothèques) et `.vtb` (cartouches) sont associés à VoltCAD avec son icône. Double-cliquer sur un `.vcad` l'ouvre ; sur un `.vlib`, ouvre cette base d'articles à la place de la base courante (comme « Ouvrir une base d'articles ») ; sur un `.vtb`, importe le cartouche dans le nouveau projet (comme « Importer un cartouche »). Un fichier invalide ou introuvable affiche un message « Impossible d'ouvrir… » ou « Impossible d'importer… » avec le motif, sans rien modifier. Chaque double-clic lance une nouvelle fenêtre VoltCAD.
 
 ## Version portable
 

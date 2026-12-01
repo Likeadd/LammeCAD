@@ -44,7 +44,7 @@ public class CabinetExportTests
         table.Rows.Select(r => r.Warning).Should().Equal(false, true);
         table.Banners!.Should().Contain(b => b.StartsWith("Source : ")).And.Contain(b => b.Contains("1 appareil(s) sans découpe connue")).And.Contain(LayoutReport.Disclaimer);
         table.Rows[0].Cells.Select(c => c.Text).Should().Equal("+CAB1", "1", "=CMD()", "DEMO-PB", "115", "215", "Ronde", "Ø 22,5", "Connue", table.Rows[0].Cells[9].Text,
-            "0", "Ø 22,5", "800 × 2000");
+            "0", "Ø 22,5", "800 × 2000", "0 ; 0", "115 ; 215");
         table.Rows[1].Cells[8].Text.Should().Be("Absente");
     }
 
@@ -61,7 +61,7 @@ public class CabinetExportTests
             Item(31, enc, LayoutItemKind.Device, Id(1001), 200, 100, new Dimensions(100, 150, 40), face: LayoutFace.Front, rotation: VoltCAD.Domain.Geometry.Rotation90.R90),
             Item(32, enc, LayoutItemKind.Device, Id(1002), 300, 400, new Dimensions(100, 150, 40), face: LayoutFace.Front) };
         var table = CabinetExport.Drilling(DoorDrilling.Compute(LayoutContext.Create(es, SymbolCatalog(), cat)), Names(enc));
-        table.Headers.Should().EndWith(new[] { "Rotation (°)", "Découpe posée (mm)", "Dimensions porte (mm)" });
+        table.Headers.Skip(10).Should().Equal("Rotation (°)", "Découpe posée (mm)", "Dimensions porte (mm)", "Position porte (mm)", "Centre dans l'armoire (mm)");
         var turned = table.Rows[0].Cells.Select(c => c.Text).ToList();
         (turned[4], turned[5], turned[7], turned[10], turned[11], turned[12]).Should().Be(("275", "150", "92 × 138", "90", "138 × 92", "380 × 800"));
         table.Rows[0].Warning.Should().BeFalse();
@@ -69,6 +69,22 @@ public class CabinetExportTests
         outside.Warning.Should().BeTrue("la découpe dépasse de la porte de 380 de large");
         outside.Cells[8].Text.Should().Be("Connue (dépasse de la porte)");
         table.Banners!.Should().Contain(b => b.Contains("1 découpe(s) dépassant de la porte"));
+    }
+
+    [Fact]
+    public void The_drilling_table_carries_the_door_position_and_the_centre_in_the_enclosure()
+    {
+        var enc = Cabinet() with { Doors = 2 };
+        enc = enc with { Attributes = enc.WithDoorSize(2, 300, 800) };
+        enc = enc with { Attributes = enc.WithDoorPosition(2, 300, 0) };
+        var cat = new InMemoryArticleCatalog(new[]
+        {
+            new Article { Reference = "DEMO-PB", Designation = "Bouton", Size = new Dimensions(30, 30, 40), Characteristics = ValueMap.Empty.With("Perçage", "22,5") },
+        });
+        var es = new List<Entity> { new ProjectInfo { Id = Id(900) }, enc, Comp(1, "S1", "DEMO-PB"),
+            Item(31, enc, LayoutItemKind.Device, Id(1001), 100, 200, new Dimensions(30, 30, 40), face: LayoutFace.Front) with { Sheet = 2 } };
+        var cells = CabinetExport.Drilling(DoorDrilling.Compute(LayoutContext.Create(es, SymbolCatalog(), cat)), Names(enc)).Rows.Single().Cells.Select(c => c.Text).ToList();
+        (cells[4], cells[5], cells[13], cells[14]).Should().Be(("115", "215", "300 ; 0", "415 ; 215"), "centre sur la porte, puis dans l'armoire");
     }
 
     [Fact]

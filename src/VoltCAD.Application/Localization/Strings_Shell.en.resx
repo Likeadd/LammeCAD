@@ -28,6 +28,9 @@
   <data name="shell.menus" xml:space="preserve"><value>Menus</value></data>
   <data name="shell.menus.tip" xml:space="preserve"><value>All menus (Alt, F10)</value></data>
   <data name="shell.more" xml:space="preserve"><value>More</value></data>
+  <data name="shell.open.missing" xml:space="preserve"><value>file not found</value></data>
+  <data name="shell.open.vlib" xml:space="preserve"><value>Cannot open the article database "{0}": {1}</value></data>
+  <data name="shell.open.vtb" xml:space="preserve"><value>Cannot import the title block "{0}": {1}</value></data>
   <data name="shell.search.field" xml:space="preserve"><value>Search…</value></data>
   <data name="shell.settings" xml:space="preserve"><value>Settings</value></data>
   <data name="shell.status.cursor" xml:space="preserve"><value>X {0}  Y {1} mm</value></data>

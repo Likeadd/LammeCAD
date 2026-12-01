@@ -95,7 +95,7 @@ public class LayoutUiTests
             id.Should().MatchRegex("^[a-z.]+$");
         }
         vm.Registry.Find("window.layout").Should().NotBeNull();
-        vm.MenuOrder.Where(i => i.StartsWith("layout.", StringComparison.Ordinal)).Should().HaveCount(Commands.Length + 1 + 5 + 2 + 2 + 8 + 1, "+ layout.export.dxf (F-22, ajouté en P10) + 5 commandes P23 (LayoutProUiTests) + 2 commandes P24 (LayoutArmoireUiTests) + 2 commandes P25 (LayoutImplantationP25UiTests) + 8 commandes P26 (ArmoireP26UiTests) + 1 commande du lot A (ArmoireLotAUiTests)");
+        vm.MenuOrder.Where(i => i.StartsWith("layout.", StringComparison.Ordinal)).Should().HaveCount(Commands.Length + 1 + 5 + 2 + 2 + 8 + 1 + 1, "+ layout.export.dxf (F-22, ajouté en P10) + 5 commandes P23 (LayoutProUiTests) + 2 commandes P24 (LayoutArmoireUiTests) + 2 commandes P25 (LayoutImplantationP25UiTests) + 8 commandes P26 (ArmoireP26UiTests) + 1 commande du lot A (ArmoireLotAUiTests) + 1 commande du lot G (ArmoireLotGUiTests)");
         vm.LayoutDisclaimer.Should().Be(LayoutReport.Disclaimer).And.Contain("ni vérification IEC 61439");
         vm.Registry.CanExecute("layout.check").Should().BeFalse("aucune armoire");
         vm.Registry.CanExecute("layout.component.place").Should().BeFalse("aucune vue d'armoire");

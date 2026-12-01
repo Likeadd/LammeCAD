@@ -30,7 +30,8 @@ public partial class App : System.Windows.Application
             a.Handled = true;
         };
         var vm = new MainViewModel();
-        var win = new MainWindow(vm, e.Args.FirstOrDefault(a => a.EndsWith(".vcad", StringComparison.OrdinalIgnoreCase)));
+        // .vcad (projet), .vlib (base d'articles) ou .vtb (cartouche) : associations de l'installeur, traitées par MainViewModel.Startup
+        var win = new MainWindow(vm, MainViewModel.StartupFileOf(e.Args));
         MainWindow = win;
         win.Show();
     }

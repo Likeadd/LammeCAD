@@ -16,6 +16,8 @@ public sealed record DrillingViewArgs(EntityId Enclosure, int? Door = null, int?
 public sealed record PlateSizeArgs(EntityId Enclosure, int Sheet, double Width, double Height);
 /// <summary>Paramètre de <c>layout.door.size</c> : porte (1 à n) et dimensions en mm (celles de l'armoire = dimensions propres retirées).</summary>
 public sealed record DoorSizeArgs(EntityId Enclosure, int Door, double Width, double Height);
+/// <summary>Paramètre de <c>layout.door.position</c> : porte (1 à n) et position de son coin haut-gauche dans l'armoire en mm ((0 ; 0) = position propre retirée).</summary>
+public sealed record DoorPositionArgs(EntityId Enclosure, int Door, double X, double Y);
 /// <summary>Paramètre de <c>layout.sheet.link</c> : point de liaison d'une plaque/porte (nul = retiré) et longueur de passage facultative.</summary>
 public sealed record SheetLinkArgs(EntityId Enclosure, LayoutFace Face, int Sheet, Point2? Point, double? Gap = null);
 /// <summary>Paramètre de <c>layout.thermal.settings</c> : coefficient d'échange k (W/(m²·K), nul = réglage retiré) et mode de pose.</summary>
@@ -30,6 +32,7 @@ public sealed partial class MainViewModel
         const string L = "Implantation";
         Reg("layout.plate.size", "Dimensions d'une plaque de montage…", L, "F-22", null, SetPlateSize, p => p is PlateSizeArgs || EnclosureFor(p) != null, sep: true);
         Reg("layout.door.size", "Dimensions d'une porte…", L, "F-22", null, SetDoorSize, p => p is DoorSizeArgs || EnclosureFor(p) != null);
+        Reg("layout.door.position", "Position d'une porte dans l'armoire…", L, "F-22", null, SetDoorPosition, p => p is DoorPositionArgs || EnclosureFor(p) != null);
         Reg("layout.sheet.link", "Point de liaison plaque/porte (charnière, passe-câbles)…", L, "F-22", null, SetSheetLink, p => p is SheetLinkArgs || EnclosureFor(p) != null);
         Reg("layout.view.side", "Poser les vues de côté (gauche, droite, dessus)", L, "F-22", null, PlaceSideViews, p => p is SideViewsArgs || (ViewsFolio() != null && EnclosureFor(p) != null));
         Reg("layout.view.drilling", "Poser le plan de perçage de la porte", L, "F-22", null, PlaceDrillingViews, p => p is DrillingViewArgs || (ViewsFolio() != null && EnclosureFor(p) != null));
@@ -118,6 +121,43 @@ public sealed partial class MainViewModel
         Log(updated.HasOwnDoorSize(r.Door)
             ? Text.Format("cab.door.done", EnclosureName(enc), r.Door, FormParse.Num(r.Width), FormParse.Num(r.Height))
             : Text.Format("cab.door.reset", EnclosureName(enc), r.Door));
+        Log(Text.Get("x.disclaimer.layout"));
+    });
+
+    private sealed class DoorPositionDraft
+    {
+        public string Door = "1", X = "0", Y = "0";
+        public int Doors = 1;
+
+        public IReadOnlyList<FormField> Fields => new[]
+        {
+            new FormField(Text.Get("cab.f.door"), () => Door, v => Door = v),
+            new FormField(Text.Get("cab.f.x"), () => X, v => X = v),
+            new FormField(Text.Get("cab.f.y"), () => Y, v => Y = v),
+        };
+
+        public (int Door, double X, double Y) Apply()
+        {
+            var n = FormParse.Number(Text.Get("cab.f.door"), Door);
+            if (n != Math.Floor(n) || n < 1 || n > Doors) throw new ArgumentException(Text.Format("cab.door.invalid", Doors));
+            var x = FormParse.Number(Text.Get("cab.f.x"), X);
+            var y = FormParse.Number(Text.Get("cab.f.y"), Y);
+            if (!(x >= 0 && y >= 0)) throw new ArgumentException(Text.Get("cab.doorpos.negative"));
+            return ((int)n, x, y);
+        }
+    }
+
+    private void SetDoorPosition(object? p) => Guard(() =>
+    {
+        var enc = EnclosureOrThrow(p, (p as DoorPositionArgs)?.Enclosure);
+        if (p is DoorPositionArgs a) { LayoutCmds.SetDoorPosition(enc.Id, a.Door, a.X, a.Y); return; }
+        var at = enc.DoorPosition(1);
+        var draft = new DoorPositionDraft { Doors = enc.Doors, X = FormParse.Num(at.X), Y = FormParse.Num(at.Y) };
+        if (!Form(Text.Get("cab.doorpos.title"), draft.Fields, draft.Apply, out var r)) return;
+        var updated = LayoutCmds.SetDoorPosition(enc.Id, r.Door, r.X, r.Y);
+        Log(updated.HasOwnDoorPosition(r.Door)
+            ? Text.Format("cab.doorpos.done", EnclosureName(enc), r.Door, FormParse.Num(r.X), FormParse.Num(r.Y))
+            : Text.Format("cab.doorpos.reset", EnclosureName(enc), r.Door));
         Log(Text.Get("x.disclaimer.layout"));
     });
 
