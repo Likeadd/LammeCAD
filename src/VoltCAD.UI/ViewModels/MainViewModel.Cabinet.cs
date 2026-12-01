@@ -121,6 +121,7 @@ public sealed partial class MainViewModel
         Log(updated.HasOwnDoorSize(r.Door)
             ? Text.Format("cab.door.done", EnclosureName(enc), r.Door, FormParse.Num(r.Width), FormParse.Num(r.Height))
             : Text.Format("cab.door.reset", EnclosureName(enc), r.Door));
+        LogDoorOverlaps(enc, updated);
         Log(Text.Get("x.disclaimer.layout"));
     });
 
@@ -147,6 +148,12 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>Journalise les chevauchements de portes qui subsistent (fichier antérieur) : signalés par le contrôle d'implantation, jamais bloquants.</summary>
+    private void LogDoorOverlaps(Enclosure enc, Enclosure updated)
+    {
+        foreach (var (a, b, _, _) in updated.DoorOverlaps()) Log(Text.Format("cab.door.overlap", EnclosureName(enc), a, b));
+    }
+
     private void SetDoorPosition(object? p) => Guard(() =>
     {
         var enc = EnclosureOrThrow(p, (p as DoorPositionArgs)?.Enclosure);
@@ -158,6 +165,7 @@ public sealed partial class MainViewModel
         Log(updated.HasOwnDoorPosition(r.Door)
             ? Text.Format("cab.doorpos.done", EnclosureName(enc), r.Door, FormParse.Num(r.X), FormParse.Num(r.Y))
             : Text.Format("cab.doorpos.reset", EnclosureName(enc), r.Door));
+        LogDoorOverlaps(enc, updated);
         Log(Text.Get("x.disclaimer.layout"));
     });
 

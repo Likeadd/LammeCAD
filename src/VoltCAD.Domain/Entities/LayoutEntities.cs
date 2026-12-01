@@ -145,6 +145,37 @@ public sealed record Enclosure : Entity
         return WithSize(DoorPositionKey, sheet, x, y, 0, 0);
     }
 
+    /// <summary>
+    /// Vrai si la porte est « placée » : position ou dimensions propres. Une porte sans attribut garde le comportement antérieur (face pleine, sans emprise propre) :
+    /// elle n'entre pas dans le contrôle de chevauchement (sinon toute armoire à plusieurs portes d'un fichier existant serait signalée).
+    /// </summary>
+    public bool IsDoorPlaced(int sheet) => HasOwnDoorPosition(sheet) || HasOwnDoorSize(sheet);
+
+    /// <summary>
+    /// Paires de portes placées (<see cref="IsDoorPlaced"/>) dont les rectangles (position + dimensions) se recouvrent sur une surface non nulle ;
+    /// bords qui se touchent = pas de chevauchement. Calculé, jamais persisté ; trié (A &lt; B).
+    /// </summary>
+    public IReadOnlyList<(int A, int B, double Width, double Height)> DoorOverlaps()
+    {
+        var result = new List<(int, int, double, double)>();
+        for (int a = 1; a <= Doors; a++)
+        {
+            if (!IsDoorPlaced(a)) continue;
+            var pa = DoorPosition(a);
+            var sa = DoorSize(a);
+            for (int b = a + 1; b <= Doors; b++)
+            {
+                if (!IsDoorPlaced(b)) continue;
+                var pb = DoorPosition(b);
+                var sb = DoorSize(b);
+                double ix = Math.Min(pa.X + sa.Width, pb.X + sb.Width) - Math.Max(pa.X, pb.X);
+                double iy = Math.Min(pa.Y + sa.Height, pb.Y + sb.Height) - Math.Max(pa.Y, pb.Y);
+                if (ix > 1e-6 && iy > 1e-6) result.Add((a, b, ix, iy));
+            }
+        }
+        return result;
+    }
+
     private ValueMap WithSize(string prefix, int sheet, double width, double height, double defaultWidth, double defaultHeight)
     {
         var key = prefix + sheet.ToString(System.Globalization.CultureInfo.InvariantCulture);

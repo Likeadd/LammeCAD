@@ -21,6 +21,9 @@ public static partial class LayoutProjector
     /// <summary>Nombre maximal de cotes de profondeur, et de cotes de position, générées par vue de côté (au-delà : légende explicite).</summary>
     public const int MaxSideDims = 12;
 
+    /// <summary>Longueur (mm papier) des repères d'extrémité du contour d'une porte placée dans les vues de côté et de dessus.</summary>
+    private const double DoorTick = 2;
+
     /// <summary>Largeur et hauteur de la vue en mm réels (avant mise à l'échelle) selon sa projection.</summary>
     public static (double Width, double Height) ViewExtent(LayoutView view, Enclosure enc)
     {
@@ -108,6 +111,24 @@ public static partial class LayoutProjector
                 : (PaperOf(d, 0), PaperOf(d, enc.Height));
             b.Rect(view.Id, "usable", p0, p1, ThinStroke, Ink, DashStyle.Dash);
             b.Text(view.Id, "usable/text", new Point2(p1.X, p1.Y + (proj == LayoutProjection.Top ? 0.5 : 0)), "P utile", MinTextHeight, Ink, proj == LayoutProjection.Top ? TextAnchor.TopLeft : TextAnchor.BottomLeft);
+        }
+
+        // contour des portes placées (position ou dimensions propres) : trait à la face avant, de l'emprise de la porte ; une porte sans attribut (face pleine) n'ajoute rien
+        for (int dn = 1; dn <= enc.Doors; dn++)
+        {
+            if (!enc.IsDoorPlaced(dn)) continue;
+            var dp = enc.DoorPosition(dn);
+            var (dw, dh) = enc.DoorSize(dn);
+            double front = Axis(depth);
+            var (c0, c1) = proj == LayoutProjection.Top
+                ? (PaperOf(dp.X, front), PaperOf(dp.X + dw, front))
+                : (PaperOf(front, dp.Y), PaperOf(front, dp.Y + dh));
+            b.Line(view.Id, $"door/{dn.ToString(CultureInfo.InvariantCulture)}", c0, c1, FaceStroke, Ink);
+            // repères d'extrémité de la porte (vers l'intérieur de l'armoire) : l'emprise reste lisible même quand le trait recouvre le contour de la vue
+            double tick = DoorTick * (proj == LayoutProjection.Left ? -1 : 1);
+            foreach (var (c, part) in new[] { (c0, "a"), (c1, "b") })
+                b.Line(view.Id, $"door/{dn.ToString(CultureInfo.InvariantCulture)}/end{part}", c, proj == LayoutProjection.Top ? new Point2(c.X, c.Y + tick) : new Point2(c.X + tick, c.Y), ItemStroke, Ink);
+            if (enc.Doors > 1) b.Text(view.Id, $"door/{dn.ToString(CultureInfo.InvariantCulture)}/text", c1, "P" + dn.ToString(CultureInfo.InvariantCulture), MinTextHeight, Ink, proj == LayoutProjection.Top ? TextAnchor.TopLeft : TextAnchor.BottomLeft);
         }
 
         int unknown = 0, drawn = 0;

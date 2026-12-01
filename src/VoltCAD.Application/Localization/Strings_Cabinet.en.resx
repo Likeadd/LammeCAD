@@ -22,4 +22,5 @@
   <data name="cab.doorpos.done" xml:space="preserve"><value>Enclosure {0}: door {1} at ({2}; {3}) mm from the top-left corner of the enclosure.</value></data>
   <data name="cab.doorpos.reset" xml:space="preserve"><value>Enclosure {0}: door {1} back to the top-left corner of the enclosure (own position removed).</value></data>
   <data name="cab.drill.outside" xml:space="preserve"><value>{0} cutout(s) overflowing their door: check the position or the door size.</value></data>
+  <data name="cab.door.overlap" xml:space="preserve"><value>Enclosure {0}: doors {1} and {2} overlap (reported by the layout check).</value></data>
 </root>

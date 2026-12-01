@@ -30,10 +30,11 @@ public class CabinetViewsRenderTests
         public LayoutView View { get; }
         public Folio Folio { get; }
 
-        public Rig(LayoutProjection projection)
+        public Rig(LayoutProjection projection, Func<Enclosure, Enclosure>? tweak = null)
         {
             var service = new LayoutService(Doc, SymbolCatalog(), () => Catalog());
             var enc = Cabinet(minGap: 0, edgeMargin: 0);
+            if (tweak != null) enc = tweak(enc);
             Folio = new Folio { Id = Id(900), Number = 1, Name = "Implantation", Kind = FolioKind.Layout };
             View = VoltCAD.TestSupport.LayoutKit.View(500, enc, Folio.Id, LayoutFace.Front, 5, 20, 20) with { Projection = projection };
             Doc.Load(new Entity[]
@@ -110,5 +111,22 @@ public class CabinetViewsRenderTests
         Count(png, rig.Paper(115 - 14, 215 - 14, 28, 28), IsDark).Should().BeGreaterThan(8);
         // cercle : le centre lui-même n'est traversé que par le réticule ; hors de la découpe (loin), rien
         Count(png, rig.Paper(300, 400, 100, 100), IsDark).Should().Be(0);
+    }
+
+    [Fact]
+    public void A_placed_door_is_outlined_with_end_marks_in_the_left_view_and_a_full_size_door_adds_nothing()
+    {
+        // porte 2 de 600 x 400 en (0 ; 400) : repère d'extrémité à y = 400, 2 mm papier vers l'intérieur depuis la face avant (x = 250)
+        var placed = new Rig(LayoutProjection.Left, e =>
+        {
+            e = e with { Doors = 2 };
+            e = e with { Attributes = e.WithDoorSize(2, 600, 400) };
+            return e with { Attributes = e.WithDoorPosition(2, 0, 400) };
+        });
+        var plain = new Rig(LayoutProjection.Left);
+        var mark = placed.Paper(235, 399, 13, 2);
+        Count(placed.Png(), mark, IsDark).Should().BeGreaterThan(Count(plain.Png(), mark, IsDark) + 5, "repère d'extrémité de la porte 2, absent avec une porte pleine");
+        // la porte 1 non placée n'ajoute aucun repère à y = 0 ni à y = 800 au-delà du contour
+        Count(placed.Png(), placed.Paper(235, 790, 13, 5), IsDark).Should().Be(Count(plain.Png(), plain.Paper(235, 790, 13, 5), IsDark));
     }
 }
