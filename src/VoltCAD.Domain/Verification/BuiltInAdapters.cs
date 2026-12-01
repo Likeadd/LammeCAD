@@ -210,6 +210,7 @@ internal static class BuiltInAdapters
         ["layout.unknown-size"] = "Dimensions d'élément inconnues",
         ["layout.outside-face"] = "Élément hors de la face",
         ["layout.overlap"] = "Éléments qui se chevauchent",
+        ["layout.door-overlap"] = "Portes qui se chevauchent",
         ["layout.gap-violation"] = "Espacement minimal non respecté (indicatif)",
         ["layout.edge-margin-violation"] = "Marge de bord non respectée (indicatif)",
         ["layout.depth-exceeded"] = "Profondeur d'armoire dépassée",

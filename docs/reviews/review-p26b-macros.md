@@ -178,3 +178,34 @@ Application 1342/1342 (dont 76 Macro/ReviewP26), Infrastructure 558/559 (1 ignor
 
 ### Conclusion
 Aucun bloquant. **Deux majeurs restent** (M-CR1, M-CR2), tous deux introduits par les corrections B1 et M4 ; à corriger avant de clore le lot.
+
+## Relecture finale (91366a5 + 4b1c98d, merges 86674aa et fd0b056)
+
+Relecteur : agent `reviewer`. Build `-warnaserror -p:BaseOutputPath=artifacts/_rev/` vert. Sondes `rt2/RevAttack*.cs` rejouées : 14/15 vertes ;
+la seule rouge, `Hostile_posed_position`, l'est par conception (écriture de la clé hostile refusée par la transaction).
+Tests : Application 1363/1363 ; Domain 1920/1921 (échec hors macros, voir plus bas) ; Infrastructure 560/561 (1 ignoré).
+
+| Point | Verdict | Preuve |
+|---|---|---|
+| M-CR1 | Corrigé : `given` supprimé (`MacroService.cs:449-467`) ; un ancien fil ne transmet son numéro qu'une fois par construction (`MacroOccurrenceService.cs`, fils appariés exclus du tracé) | `B1_same_potential_*` (avec et sans clés E) : `{"7","7"}` ; B1 d'origine toujours vert |
+| M-CR2 | Corrigé : bloc seulement si TOUS les symboles ont le même décalage ET tous les fils, appariés par identité, sont au tracé rejoué + ce décalage (`Followed`) | `M4_single_symbol_moved_*` : raccordement conservé ; `M4_all_symbols_moved_same_*` : fil (300,200)-(300,250) = far ; `Whole_occurrence_moved` et undo/redo inchangés |
+| m-CR3 | Corrigé : `Check(strictIdentity: !whole)` ; clés E invalides écartées par `ProjectDocument.Load`, `ProjectStore` (avertissement `p26b.read.identitydropped`), `RevisionService.Restore/PreviewRestore` (`LastRestoreWarnings`, journalisé par l'interface) | `m1_old_file_with_out_of_bounds_posed_key_still_opens` : ouvert |
+| m-CR4 | Couvert par les tests ajoutés à `MacroIdentityUpdateTests.cs` et `MacroOccurrencePersistenceTests.cs` | — |
+
+Recherche de régressions :
+- Tous les chemins qui remplissent un document passent par `Load` (fichier, modèles, assistant d'import, aperçu DXF) ou par `Restore` (seul appelant de
+  `ReplaceContent`) : aucune clé invalide ne peut entrer dans un document, donc aucune occurrence rendue non modifiable (renommage de macro = contrôle strict).
+- `ValidateWhole` devient tolérant pour les clés E (lecture) : sans risque, la mise à jour ignore déjà les clés illisibles ou hors bornes (`Context`).
+- `Followed` : une nouvelle version qui retrace un fil fait retomber sur le décalage symbole par symbole (textes ramenés à la pose, comme avant P26b) : conservateur, accepté.
+- Coût négligeable (une passe sur les fils de l'occurrence) ; undo/redo d'une étape exact (sonde `Undo_redo_after_whole_move_update`).
+
+Mineurs restants :
+- m-F1. Clés écartées sans avertissement sur les chemins autres que fichier et révision (modèle de projet, import) : `ProjectDocument.cs:145` (`out _`).
+  Sans conséquence fonctionnelle (repli sur les règles par position) ; avertir si l'on veut la traçabilité.
+- m-F2. Aucun test d'occurrence tournée ou en miroir avec symbole déplacé et borne liée (reste de m7).
+
+Hors périmètre constaté : `VoltCAD.Domain.Tests` `AdapterTests.Every_enum_value_has_an_identifier_a_severity_and_a_french_title` rouge :
+`LayoutIssueKind.DoorOverlap` (lot armoire H, f50330e) sans titre français dans `BuiltInAdapters`.
+
+### Conclusion
+**Plus aucun bloquant ni majeur sur le module macros.** Deux mineurs (m-F1, m-F2).
