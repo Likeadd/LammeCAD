@@ -1,4 +1,5 @@
 using FluentAssertions;
+using VoltCAD.Application.Documents;
 using VoltCAD.Application.Localization;
 using VoltCAD.Application.Macros;
 using VoltCAD.Domain;
@@ -417,8 +418,12 @@ public class MacroIdentityUpdateTests
         placed.OfType<TextItem>().Select(x => x.Position).Should().BeEquivalentTo(new[] { new Point2(350, 180), new Point2(350, 170) });
     }
 
-    [Fact]
-    public void Rotated_and_mirrored_occurrence_keeps_a_moved_linked_symbol()
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    [InlineData(3, false)]
+    public void Rotated_and_mirrored_occurrence_keeps_a_moved_linked_symbol(int turns, bool mirror)
     {
         var t = new MacroEnv();
         var coil = AddTo(t, "iec.coil.contactor", 100, 100, "K1");
@@ -427,7 +432,7 @@ public class MacroIdentityUpdateTests
         AddTo(t, No, 100, 300, tag);
         var sources = t.Doc.All<FolioEntity>().Select(e => e.Id).ToHashSet();
         var v1 = t.Svc.Create(t.Folio, sources, new MacroDraft("bloc")).Value!;
-        t.Svc.Insert(v1, t.Folio, new Vector2(300, 0), 1, true, link: true).Ok.Should().BeTrue();
+        t.Svc.Insert(v1, t.Folio, new Vector2(300, 300), turns, mirror, link: true).Ok.Should().BeTrue();
         var occ = t.Doc.All<MacroOccurrence>().Single();
         var placed = occ.Content.Select(t.Doc.Get).OfType<SymbolInstance>().Where(s => s.SymbolKey == No).OrderBy(s => s.Id.Value).ToList();
         var a = placed[0];
@@ -444,6 +449,185 @@ public class MacroIdentityUpdateTests
         var linked = t.Doc.Get<SymbolInstance>(t.Doc.Get<Terminal>(term.Id)!.Levels[0]!.Symbol!.Symbol)!;
         linked.Position.Should().Be(target);
         t.Doc.All<SymbolInstance>().Should().Contain(s => s.SymbolKey == No && s.Position == other, "le voisin non déplacé reste à la pose");
+        report.Warnings.Should().Contain(w => w.EndsWith(Text.Format("p26b.update.moved", 1), StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(0, true)]
+    public void Version_taken_from_a_rotated_or_mirrored_occurrence_is_replayed_as_is_with_a_frame_note(int turns, bool mirror)
+    {
+        var t = new MacroEnv();
+        AddTo(t, No, 100, 200, null);
+        var v1 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
+        t.Svc.Insert(v1, t.Folio, new Vector2(300, 300), turns, mirror, link: true).Ok.Should().BeTrue();
+        var occ = t.Doc.All<MacroOccurrence>().Single();
+        using (var tx = t.Doc.Begin("texte")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = t.Folio, Text = "v2", Position = new Point2(150, 50) }); tx.Commit(); }
+        var ids = occ.Content.Where(id => t.Doc.Get(id) is FolioEntity).Concat(t.Doc.All<TextItem>().Select(x => x.Id)).ToList();
+        var v2 = t.Svc.Create(t.Folio, ids, new MacroDraft("m")).Value!;
+        var before = t.Snapshot();
+
+        var report = new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2);
+
+        report.Updated.Should().Be(1);
+        report.Warnings.Should().Contain(w => w.EndsWith(Text.Get("p26b.update.frame"), StringComparison.Ordinal));
+        t.Doc.Undo();
+        t.Snapshot().Should().BeEquivalentTo(before);
+    }
+
+    // ---------- contre-relecture P26b : sondes en non-régression ----------
+
+    private static (Point2 Top, Point2 Bottom) PinsOf(MacroEnv t, SymbolInstance s)
+    {
+        var ps = t.Catalog.Find(s.SymbolKey)!.ConnectionPoints.Select(p => s.Transform.Apply(p.Position)).OrderBy(p => p.Y).ToList();
+        return (ps[0], ps[^1]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void M_CR1_two_wires_of_the_same_potential_keep_the_same_locked_number(bool stripIdentity)
+    {
+        var t = new MacroEnv();
+        var c = AddTo(t, No, 100, 200, null);
+        var (_, bot) = PinsOf(t, c);
+        var w1 = new Wire { Id = EntityId.New(), FolioId = t.Folio, Points = ValueList.Of(bot, new Point2(bot.X, bot.Y + 40)) };
+        var w2 = new Wire { Id = EntityId.New(), FolioId = t.Folio, Points = ValueList.Of(new Point2(bot.X, bot.Y + 40), new Point2(bot.X + 60, bot.Y + 40)) };
+        using (var tx = t.Doc.Begin("w")) { tx.Add(w1); tx.Add(w2); tx.Commit(); }
+        var v1 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
+        t.Svc.Insert(v1, t.Folio, new Vector2(200, 0), 0, false, link: true).Ok.Should().BeTrue();
+        var occ = t.Doc.All<MacroOccurrence>().Single();
+        using (var tx = t.Doc.Begin("n"))
+        {
+            foreach (var ow in occ.Content.Select(t.Doc.Get).OfType<Wire>()) tx.Update(ow with { Number = "7", NumberLocked = true });
+            if (stripIdentity) tx.Update(occ with { Keys = new ValueMap(occ.Keys.Where(kv => !kv.Key.StartsWith(MacroOccurrence.IdentityPrefix, StringComparison.Ordinal))) });
+            tx.Commit();
+        }
+        using (var tx = t.Doc.Begin("t")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = t.Folio, Text = "v2", Position = new Point2(100, 50) }); tx.Commit(); }
+        var v2 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Where(e => e.Id == c.Id || e.Id == w1.Id || e.Id == w2.Id || e is TextItem).Select(e => e.Id).ToList(),
+            new MacroDraft("m")).Value!;
+
+        new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2).Updated.Should().Be(1);
+
+        var wires = t.Doc.All<MacroOccurrence>().Single().Content.Select(t.Doc.Get).OfType<Wire>().ToList();
+        wires.Should().HaveCount(2).And.OnlyContain(x => x.Number == "7" && x.NumberLocked);
+    }
+
+    [Fact]
+    public void M_CR2_single_moved_symbol_keeps_the_external_connection_of_its_stretched_wire()
+    {
+        var t = new MacroEnv();
+        var c = AddTo(t, No, 100, 200, null);
+        var (_, bot) = PinsOf(t, c);
+        var w = new Wire { Id = EntityId.New(), FolioId = t.Folio, Points = ValueList.Of(bot, new Point2(bot.X, bot.Y + 40)) };
+        using (var tx = t.Doc.Begin("w")) { tx.Add(w); tx.Commit(); }
+        var v1 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
+        t.Svc.Insert(v1, t.Folio, new Vector2(200, 0), 0, false, link: true).Ok.Should().BeTrue();
+        var occ = t.Doc.All<MacroOccurrence>().Single();
+        var ow = occ.Content.Select(t.Doc.Get).OfType<Wire>().Single();
+        var os = occ.Content.Select(t.Doc.Get).OfType<SymbolInstance>().Single();
+        var far = ow.Points[^1];
+        using (var tx = t.Doc.Begin("ext")) { tx.Add(new Wire { Id = EntityId.New(), FolioId = t.Folio, Points = ValueList.Of(far, new Point2(far.X + 100, far.Y)) }); tx.Commit(); }
+        using (var tx = t.Doc.Begin("mv"))
+        {
+            tx.Update(os with { Position = new Point2(os.Position.X, os.Position.Y - 10) });
+            tx.Update(ow with { Points = ValueList.Of(new Point2(ow.Points[0].X, ow.Points[0].Y - 10), far) });
+            tx.Commit();
+        }
+        using (var tx = t.Doc.Begin("t")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = t.Folio, Text = "v2", Position = new Point2(100, 50) }); tx.Commit(); }
+        var v2 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Where(e => e.Id == c.Id || e.Id == w.Id || e is TextItem).Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
+
+        var report = new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2);
+
+        report.Updated.Should().Be(1);
+        report.Warnings.Should().NotContain(x => x.EndsWith(Text.Get("p26b.update.movedwhole"), StringComparison.Ordinal));
+        report.Warnings.Should().NotContain(x => x.EndsWith(Text.Format("p24.update.lostconn", 1), StringComparison.Ordinal));
+        var now = t.Doc.All<MacroOccurrence>().Single();
+        now.Offset.Should().Be(new Point2(200, 0));
+        var nw = now.Content.Select(t.Doc.Get).OfType<Wire>().Single();
+        nw.Points[^1].Should().Be(far, "l'extrémité raccordée à l'extérieur reste en place");
+        nw.Points[0].Should().Be(PinsOf(t, now.Content.Select(t.Doc.Get).OfType<SymbolInstance>().Single()).Bottom, "le fil suit la broche déplacée");
+    }
+
+    [Fact]
+    public void M_CR2_all_symbols_moved_alike_but_wire_stretched_to_a_fixed_point_is_not_a_whole_move()
+    {
+        var t = new MacroEnv();
+        var c1 = AddTo(t, No, 100, 200, null);
+        var c2 = AddTo(t, No, 140, 200, null);
+        var (_, b1) = PinsOf(t, c1);
+        var w = new Wire { Id = EntityId.New(), FolioId = t.Folio, Points = ValueList.Of(b1, new Point2(b1.X, b1.Y + 40)) };
+        using (var tx = t.Doc.Begin("w")) { tx.Add(w); tx.Commit(); }
+        var v1 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
+        t.Svc.Insert(v1, t.Folio, new Vector2(200, 0), 0, false, link: true).Ok.Should().BeTrue();
+        var occ = t.Doc.All<MacroOccurrence>().Single();
+        var ow = occ.Content.Select(t.Doc.Get).OfType<Wire>().Single();
+        var far = ow.Points[^1];
+        using (var tx = t.Doc.Begin("ext")) { tx.Add(new Wire { Id = EntityId.New(), FolioId = t.Folio, Points = ValueList.Of(far, new Point2(far.X + 100, far.Y)) }); tx.Commit(); }
+        using (var tx = t.Doc.Begin("mv"))
+        {
+            foreach (var s in occ.Content.Select(t.Doc.Get).OfType<SymbolInstance>()) tx.Update(s with { Position = new Point2(s.Position.X, s.Position.Y - 10) });
+            tx.Update(ow with { Points = ValueList.Of(new Point2(ow.Points[0].X, ow.Points[0].Y - 10), far) });
+            tx.Commit();
+        }
+        using (var tx = t.Doc.Begin("t")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = t.Folio, Text = "v2", Position = new Point2(100, 50) }); tx.Commit(); }
+        var v2 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Where(e => e.Id == c1.Id || e.Id == c2.Id || e.Id == w.Id || e is TextItem).Select(e => e.Id).ToList(),
+            new MacroDraft("m")).Value!;
+
+        new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2).Updated.Should().Be(1);
+
+        var nw = t.Doc.All<MacroOccurrence>().Single().Content.Select(t.Doc.Get).OfType<Wire>().Single();
+        nw.Points[^1].Should().Be(far);
+    }
+
+    [Fact]
+    public void M1_self_version_keeps_absolute_positions_over_two_updates()
+    {
+        var t = new MacroEnv();
+        var coil = AddTo(t, "iec.coil.contactor", 100, 100, "K1");
+        var tag = t.Doc.Get<Component>(coil.ComponentId!.Value)!.Tag;
+        AddTo(t, No, 100, 200, tag);
+        AddTo(t, No, 100, 300, tag);
+        var v1 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Select(e => e.Id).ToList(), new MacroDraft("bloc")).Value!;
+        t.Svc.Insert(v1, t.Folio, new Vector2(200, 0), 0, false, link: true).Ok.Should().BeTrue();
+        var a = t.Doc.All<SymbolInstance>().Single(s => s.Position == new Point2(300, 200));
+        using (var tx = t.Doc.Begin("mv")) { tx.Update(a with { Position = new Point2(300, 190) }); tx.Commit(); }
+        List<string> Positions() => t.Doc.All<MacroOccurrence>().Single().Content.Select(t.Doc.Get).OfType<SymbolInstance>()
+            .Select(s => s.SymbolKey + s.Position).OrderBy(x => x, StringComparer.Ordinal).ToList();
+        var before = Positions();
+        var occIds = t.Doc.All<MacroOccurrence>().Single().Content.ToHashSet();
+        var v2 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Where(e => occIds.Contains(e.Id)).Select(e => e.Id).ToList(), new MacroDraft("bloc")).Value!;
+        new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2).Updated.Should().Be(1);
+        Positions().Should().Equal(before);
+
+        using (var tx = t.Doc.Begin("t")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = t.Folio, Text = "v3", Position = new Point2(5, 5) }); tx.Commit(); }
+        var ids3 = t.Doc.All<MacroOccurrence>().Single().Content.Concat(t.Doc.All<TextItem>().Where(x => x.Text == "v3").Select(x => x.Id)).Where(i => t.Doc.Get(i) is FolioEntity).ToList();
+        var v3 = t.Svc.Create(t.Folio, ids3, new MacroDraft("bloc")).Value!;
+        new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v3).Updated.Should().Be(1);
+        Positions().Should().Equal(before);
+    }
+
+    [Fact]
+    public void M_CR3_whole_load_tolerates_an_out_of_bounds_identity_key_and_the_update_ignores_it()
+    {
+        var t = new MacroEnv();
+        AddTo(t, No, 100, 200, null);
+        var v1 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
+        t.Svc.Insert(v1, t.Folio, new Vector2(200, 0), 0, false, link: true).Ok.Should().BeTrue();
+        var o = t.Doc.All<MacroOccurrence>().Single();
+        var kv = o.Keys.Single(k => k.Key.StartsWith(MacroOccurrence.IdentityPrefix, StringComparison.Ordinal) && k.Key.Contains('@'));
+        var oldKey = kv.Key.Split('@')[0] + "@1500000,200";
+        var patched = o with { Keys = new ValueMap(o.Keys.Where(k => k.Key != kv.Key).Append(new KeyValuePair<string, string>(oldKey, kv.Value))) };
+        var list = t.Doc.Entities.Select(e => e.Id == o.Id ? patched : e).ToList();
+
+        ProjectDocument.ValidateWhole(list);   // lecture : clé indicative, jamais de refus du projet
+        t.Doc.Load(list);
+        using (var tx = t.Doc.Begin("t")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = t.Folio, Text = "v2", Position = new Point2(100, 50) }); tx.Commit(); }
+        var v2 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Where(e => e is SymbolInstance s ? s.Position.X == 100 : e is TextItem).Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
+
+        new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2).Updated.Should().Be(1);
+        t.Doc.All<SymbolInstance>().Should().Contain(s => s.Position == new Point2(300, 200), "pose hors bornes ignorée : aucun décalage absurde");
+        MacroOccurrence.Check(t.Doc.All<MacroOccurrence>().Single()).Should().BeNull("la mise à jour réécrit des clés valides");
     }
 
     [Fact]

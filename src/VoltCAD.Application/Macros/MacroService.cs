@@ -447,22 +447,22 @@ public sealed class MacroService
         }).ToList();
 
         // numéros de fils conservés d'une occurrence mise à jour : même élément de la macro (identité) d'abord ; le tracé (page + points) ne sert qu'aux fils
-        // restés sans numéro, et jamais pour un numéro déjà redonné par identité (un numéro conservé ne va qu'à un seul fil)
+        // restés sans numéro. Un même numéro peut aller à plusieurs fils (fils d'un même potentiel) : l'appelant ne met dans le tracé que les anciens fils
+        // sans identité, si bien qu'un ancien fil ne transmet son numéro qu'une fois (revue P26b B1 / M-CR1)
         var kw = options.KeepWireNumbers;
         var kwItem = options.KeepWireNumbersByItem;
         if (kw is { Count: > 0 } || kwItem is { Count: > 0 })
         {
-            var given = new HashSet<string>(StringComparer.Ordinal);
             var numbered = new HashSet<EntityId>();
             for (int i = 0; i < inst.Items.Count; i++)
-                if (inst.Items[i] is Wire w && kwItem != null && kwItem.TryGetValue(frag.Items[i].Id, out var wn) && given.Add(wn.Number))
+                if (inst.Items[i] is Wire w && kwItem != null && kwItem.TryGetValue(frag.Items[i].Id, out var wn))
                 {
                     rewrite[w.Id] = w with { Number = wn.Number, NumberLocked = wn.Locked };
                     numbered.Add(w.Id);
                 }
             if (kw != null)
                 foreach (var w in inst.Items.OfType<Wire>())
-                    if (!numbered.Contains(w.Id) && kw.TryGetValue(WireKey(pageFolios.IndexOf(w.FolioId), w), out var wn) && given.Add(wn.Number))
+                    if (!numbered.Contains(w.Id) && kw.TryGetValue(WireKey(pageFolios.IndexOf(w.FolioId), w), out var wn))
                         rewrite[w.Id] = w with { Number = wn.Number, NumberLocked = wn.Locked };
         }
 
