@@ -37,14 +37,38 @@ public class HelpDocsTests
         var notAvailable = Regex.Matches(File.ReadAllText(Path.Combine(Root(), "docs", "PARITY.md")), @"\|\s*`([a-z0-9.-]+)`\s*\|[^|]*\|\s*à faire\s*\|")
             .Select(m => m.Groups[1].Value).ToHashSet();
         var missing = new List<string>();
-        foreach (var f in Directory.GetFiles(DocsDir, "*.md"))
-            foreach (Match m in idPattern.Matches(File.ReadAllText(f)))
-            {
-                var id = m.Groups[1].Value;
-                if (id.EndsWith(".md", StringComparison.Ordinal) || id.EndsWith(".vcad", StringComparison.Ordinal)) continue;
-                if (reg.Find(id) == null && !notAvailable.Contains(id)) missing.Add($"{Path.GetFileName(f)}: {id}");
-            }
+        foreach (var lang in Languages)
+            foreach (var f in Directory.GetFiles(Path.Combine(Root(), "docs", "user", lang), "*.md"))
+                foreach (Match m in idPattern.Matches(File.ReadAllText(f)))
+                {
+                    var id = m.Groups[1].Value;
+                    if (id.EndsWith(".md", StringComparison.Ordinal) || id.EndsWith(".vcad", StringComparison.Ordinal)) continue;
+                    if (reg.Find(id) == null && !notAvailable.Contains(id)) missing.Add($"{lang}/{Path.GetFileName(f)}: {id}");
+                }
         missing.Should().BeEmpty("ids cités absents du registre");
+    }
+
+    private static readonly string[] Languages = { "fr", "en", "de", "es" };
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("es")]
+    public void E5_translated_docs_have_same_files_and_command_ids_as_french(string lang)
+    {
+        var idPattern = new Regex(@"`([a-z]+(?:\.[a-z0-9-]+)+)`");
+        var fr = Directory.GetFiles(DocsDir, "*.md").Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal).ToList();
+        var dir = Path.Combine(Root(), "docs", "user", lang);
+        var tr = Directory.GetFiles(dir, "*.md").Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal).ToList();
+        tr.Should().Equal(fr, $"docs/user/{lang} doit contenir les mêmes pages que docs/user/fr");
+        if (lang == "en") return; // l'anglais (P26) a ses propres écarts de rédaction ; seuls les fichiers sont comparés
+        foreach (var name in fr)
+        {
+            static HashSet<string> Ids(string path, Regex rx) => rx.Matches(File.ReadAllText(path)).Select(m => m.Groups[1].Value).ToHashSet();
+            var expected = Ids(Path.Combine(DocsDir, name!), idPattern);
+            var actual = Ids(Path.Combine(dir, name!), idPattern);
+            actual.Should().BeEquivalentTo(expected, $"{lang}/{name} : identifiants identiques à la version française");
+        }
     }
 
     [Fact]
