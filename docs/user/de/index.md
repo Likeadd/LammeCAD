@@ -6,6 +6,7 @@ VoltCAD ist eine Windows-Anwendung für Stromlaufpläne (Elektro-CAD): Blätter,
 
 ## Inhalt
 
+- [VoltCAD installieren](installation.md)
 - [Erste Schritte](prise-en-main.md)
 - [Zeichnen und Anzeige](dessin.md)
 - [Schnelles Zeichnen](dessin-rapide.md)

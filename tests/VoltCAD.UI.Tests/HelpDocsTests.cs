@@ -121,4 +121,21 @@ public class HelpDocsTests
         vm.Registry.Execute("help.docs.open");
         ui.OpenedDocuments.Should().ContainSingle().Which.Should().EndWith("index.md");
     }
+
+    [Fact]
+    public void Default_docs_follow_the_ui_language_and_fall_back_to_french()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "voltcad-docs-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            foreach (var l in new[] { "fr", "de" })
+            {
+                Directory.CreateDirectory(Path.Combine(root, "docs", "user", l));
+                File.WriteAllText(Path.Combine(root, "docs", "user", l, "index.md"), "#");
+            }
+            VoltCAD.UI.ViewModels.MainViewModel.DefaultDocsDirectory(root, "de").Should().Be(Path.Combine(root, "docs", "user", "de"));
+            VoltCAD.UI.ViewModels.MainViewModel.DefaultDocsDirectory(root, "es").Should().Be(Path.Combine(root, "docs", "user", "fr"));
+        }
+        finally { Directory.Delete(root, true); }
+    }
 }

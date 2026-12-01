@@ -6,6 +6,7 @@ VoltCAD es una aplicación de Windows para esquemas eléctricos (CAD eléctrico)
 
 ## Contenido
 
+- [Instalar VoltCAD](installation.md)
 - [Primeros pasos](prise-en-main.md)
 - [Dibujo y visualización](dessin.md)
 - [Dibujo rápido](dessin-rapide.md)

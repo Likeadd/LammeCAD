@@ -81,11 +81,19 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Dossier de la documentation installée (copiée à côté de l'exécutable).</summary>
-    public string DocsDirectory { get; set; } = Path.Combine(AppContext.BaseDirectory, "docs", "user", "fr");
+    /// <remarks>Par défaut : la langue de l'interface si sa documentation est installée, sinon le français.</remarks>
+    public string? DocsDirectory { get; set; }
+
+    internal static string DefaultDocsDirectory(string baseDir, string language)
+    {
+        var localized = Path.Combine(baseDir, "docs", "user", language);
+        return File.Exists(Path.Combine(localized, "index.md")) ? localized : Path.Combine(baseDir, "docs", "user", "fr");
+    }
 
     private void OpenDocs()
     {
-        var index = Path.Combine(DocsDirectory, "index.md");
+        var dir = DocsDirectory ?? DefaultDocsDirectory(AppContext.BaseDirectory, Text.Current.TwoLetterISOLanguageName);
+        var index = Path.Combine(dir, "index.md");
         if (!File.Exists(index)) { Ui.Warn(string.Format(Text.Current, Text.Get("help.docs.missing"), index)); return; }
         Ui.OpenDocument(index);
     }

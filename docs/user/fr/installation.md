@@ -12,7 +12,7 @@ Les fichiers `.vcad` (projets), `.vlib` (bibliothèques) et `.vtb` (cartouches) 
 
 ## Version portable
 
-Décompressez `VoltCAD-<version>-win-x64-portable.zip` où vous voulez et lancez `VoltCAD.exe`. Le sous-dossier `cli` contient la ligne de commande `voltcad.exe` (voir [Ligne de commande](cli.md)).
+Décompressez `VoltCAD-<version>-win-x64-portable.zip` où vous voulez et lancez `VoltCAD.exe`. Le sous-dossier `cli` contient la ligne de commande voltcad.exe (voir [Ligne de commande](cli.md)).
 
 ## Avertissement Windows SmartScreen
 
