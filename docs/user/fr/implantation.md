@@ -98,3 +98,9 @@
 - Contrôle des distances d'isolement (`layout.clearance.check`) non disponible ; les contrôles restent géométriques sur des seuils saisis, **ni IEC 61439 ni distance d'isolement**.
 - La disposition automatique ne fait aucun calcul thermique et n'optimise pas l'accessibilité.
 - Reports P26 : dimensions propres des portes (seules les plaques en ont), vues de côté de plusieurs plaques en profondeur, cotes sur les vues de côté, rotation d'une découpe de porte, estimation thermique selon IEC/TR 60890 (constantes tabulées non reproduites), ventilation et climatisation.
+
+## Portes, vues de côté et découpes
+
+- **Taille porte** : une porte peut être plus petite que l'armoire (largeur × hauteur en mm). Sans saisie, elle garde la taille de l'armoire. Le contrôle de dépassement, le plan de perçage et les exports utilisent cette taille.
+- **Vues de côté et de dessus** : chaque appareil reçoit une cote de profondeur et une cote de position (12 au plus par série ; au-delà, une légende le signale).
+- **Rotation des découpes** : la découpe suit la rotation de l'appareil (à 90° et 270°, largeur et hauteur sont échangées). Une découpe qui dépasse de sa porte est signalée. Le plan de perçage exporté ajoute les colonnes « Rotation (°) », « Découpe posée (mm) » et « Dimensions porte (mm) ».

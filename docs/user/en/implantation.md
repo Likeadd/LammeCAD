@@ -88,3 +88,9 @@
 - Clearance distance checking (`layout.clearance.check`) not available; the checks remain geometric on entered thresholds, **neither IEC 61439 nor clearance distance**.
 - Reports (not yet implemented): plates of different dimensions in the same enclosure; manual attachment of a wire without a number; wire length between two plates or doors.
 - The automatic arrangement performs no thermal calculation and does not optimise accessibility.
+
+## Doors, side views and cut-outs
+
+- **Door size**: a door can be smaller than the cabinet (width × height in mm). If not set, it keeps the cabinet size. The overflow check, the drilling plan and the exports use this size.
+- **Side and top views**: each device gets a depth dimension and a position dimension (at most 12 per series; beyond that, a note says so).
+- **Cut-out rotation**: the cut-out follows the device rotation (at 90° and 270°, width and height are swapped). A cut-out extending beyond its door is flagged. The exported drilling plan adds the columns "Rotation (°)", "Placed cut-out (mm)" and "Door dimensions (mm)".

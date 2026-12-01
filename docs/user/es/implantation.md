@@ -98,3 +98,9 @@
 - La comprobación de las distancias de aislamiento (`layout.clearance.check`) no está disponible; las comprobaciones siguen siendo geométricas sobre umbrales introducidos, **ni IEC 61439 ni distancia de aislamiento**.
 - La disposición automática no realiza ningún cálculo térmico y no optimiza la accesibilidad.
 - Aplazado de P26: dimensiones propias de las puertas (solo las placas las tienen), vistas laterales de varias placas en profundidad, cotas en las vistas laterales, giro de un recorte de puerta, estimación térmica según IEC/TR 60890 (constantes tabuladas no reproducidas), ventilación y climatización.
+
+## Puertas, vistas laterales y recortes
+
+- **Tamaño de puerta**: una puerta puede ser más pequeña que el armario (ancho × alto en mm). Si no se indica, conserva el tamaño del armario. El control de desbordamiento, el plano de taladrado y las exportaciones usan este tamaño.
+- **Vistas lateral y superior**: cada aparato recibe una cota de profundidad y una cota de posición (12 como máximo por serie; por encima, una leyenda lo indica).
+- **Rotación de los recortes**: el recorte sigue la rotación del aparato (a 90° y 270°, ancho y alto se intercambian). Un recorte que sobresale de su puerta se señala. El plano de taladrado exportado añade las columnas «Rotación (°)», «Recorte colocado (mm)» y «Dimensiones de la puerta (mm)».

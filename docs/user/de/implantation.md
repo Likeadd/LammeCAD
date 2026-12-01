@@ -98,3 +98,9 @@
 - Die Prüfung der Isolationsabstände (`layout.clearance.check`) ist nicht verfügbar; die Prüfungen bleiben geometrisch auf eingegebenen Schwellenwerten, **weder IEC 61439 noch Isolationsabstand**.
 - Die automatische Anordnung führt keine thermische Berechnung durch und optimiert nicht die Zugänglichkeit.
 - Zurückgestellt aus P26: eigene Abmessungen der Türen (nur die Platten haben sie), Seitenansichten mehrerer Platten in der Tiefe, Maße in den Seitenansichten, Drehung eines Türausschnitts, thermische Schätzung nach IEC/TR 60890 (tabellierte Konstanten nicht wiedergegeben), Lüftung und Klimatisierung.
+
+## Türen, Seitenansichten und Ausschnitte
+
+- **Türgröße**: Eine Tür kann kleiner als der Schrank sein (Breite × Höhe in mm). Ohne Angabe behält sie die Schrankgröße. Die Überstandsprüfung, der Bohrplan und die Exporte verwenden diese Größe.
+- **Seiten- und Draufsicht**: Jedes Gerät erhält ein Tiefenmaß und ein Positionsmaß (höchstens 12 je Reihe; darüber weist eine Legende darauf hin).
+- **Drehung der Ausschnitte**: Der Ausschnitt folgt der Drehung des Geräts (bei 90° und 270° werden Breite und Höhe vertauscht). Ein Ausschnitt, der über seine Tür hinausragt, wird gemeldet. Der exportierte Bohrplan enthält zusätzlich die Spalten „Drehung (°)“, „Gesetzter Ausschnitt (mm)“ und „Türmaße (mm)“.
