@@ -1,0 +1,139 @@
+# Tastenkürzel
+
+<!-- Aus dem Befehlsregister (CommandRegistry) erzeugte Datei: nicht von Hand ändern. -->
+
+Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`settings.open`) oder über „Tastenkürzel konfigurieren“ (`env.shortcuts.config`) ändern. Druckbare Kurzübersicht: `help.shortcuts.sheet`. Details zu den Tasten des schnellen Zeichnens: [Einstellungen und Zeichenkürzel](parametres.md).
+
+## Ansicht
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Am Raster fangen | `view.snap.toggle` | `F9` |
+| Texte am Raster fangen | `view.snap.text.toggle` | `Ctrl+F9` |
+| Betriebsmittel am Raster fangen | `view.snap.symbols.toggle` | `Shift+F9` |
+| Raster anzeigen | `view.grid.toggle` | `F7` |
+| Darstellung… | `appearance.open` | `Ctrl+Shift+OemComma` |
+| Orthogonalmodus | `view.ortho.toggle` | `F8` |
+| Lineale | `view.rulers.toggle` | `Ctrl+R` |
+| Design: hell / dunkel / hoher Kontrast / System | `view.theme.toggle` | `Ctrl+Shift+T` |
+| Verkleinern | `view.zoom.out` | `Ctrl+Subtract` |
+| Vergrößern | `view.zoom.in` | `Ctrl+Add` |
+| Auf Auswahl zoomen | `view.zoom.selection` | `Z` |
+| Gesamtansicht | `view.zoom.fit` | `Ctrl+0` |
+
+## Hilfe
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Kurzübersicht der Tastenkürzel… | `help.shortcuts.sheet` | `Shift+F1` |
+| Dokumentation öffnen | `help.docs.open` | `F1` |
+
+## Klemmleisten/Steckverbinder
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Klemmen hinzufügen… | `terminal.add` | `B` |
+
+## Bauteile
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Kontakt des Betriebsmittels setzen… | `contact.from.coil` | `Shift+C` |
+| Eigenschaften des Bauteils… | `component.edit.properties` | `Alt+Enter` |
+| Gesamtes Projekt kennzeichnen | `tag.auto` | `N` |
+
+## Fenster
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Zum verknüpften Element springen | `window.goto.related` | `Ctrl+Shift+G` |
+| Gehe zu… | `window.goto` | `Ctrl+G` |
+| Vorheriges Blatt | `window.folio.previous` | `Ctrl+PageUp` |
+| Nächstes Blatt | `window.folio.next` | `Ctrl+PageDown` |
+
+## Datei
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Speichern | `file.save` | `Ctrl+S` |
+| Speichern unter… | `file.save.as` | `Ctrl+Shift+S` |
+| Neues Projekt | `file.new` | `Ctrl+N` |
+| Projekt öffnen… | `file.open` | `Ctrl+O` |
+| Beenden | `file.exit` | `Alt+F4` |
+
+## Leitungen/Kabel
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Leitung: 0 V DC | `wire.class.zero-volt` | `Alt+4` |
+| Leitung: Steuerung AC | `wire.class.control-ac` | `Alt+2` |
+| Leitung: Steuerung DC + | `wire.class.control-dc` | `Alt+3` |
+| Leitung: Hochspannung | `wire.class.hv` | `Alt+7` |
+| Leitung: Neutralleiter | `wire.class.neutral` | `Alt+5` |
+| Leitung: Schutzleiter PE | `wire.class.pe` | `Alt+6` |
+| Leitung: Leistung | `wire.class.power` | `Alt+1` |
+| Leitung: Signal / Bus | `wire.class.signal` | `Alt+8` |
+| Leitung: automatische Klasse | `wire.class.auto` | `Alt+0` |
+| Neues Kabel… | `cable.new` | `C` |
+| Leitungen automatisch nummerieren | `wire.number.auto` | `Shift+N` |
+
+## Einfügen
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Leitung | `draw.wire` | `W` |
+| Mehrfachleitungen (L1 L2 L3…) | `draw.wire.multi` | `Shift+W` |
+| Zuletzt verwendetes Symbol einfügen | `symbol.last` | `Shift+S` |
+| Zuletzt verwendetes Symbol Nr. 1 einfügen | `symbol.recent.1` | `Ctrl+1` |
+| Zuletzt verwendetes Symbol Nr. 2 einfügen | `symbol.recent.2` | `Ctrl+2` |
+| Zuletzt verwendetes Symbol Nr. 3 einfügen | `symbol.recent.3` | `Ctrl+3` |
+| Zuletzt verwendetes Symbol Nr. 4 einfügen | `symbol.recent.4` | `Ctrl+4` |
+| Zuletzt verwendetes Symbol Nr. 5 einfügen | `symbol.recent.5` | `Ctrl+5` |
+| Zuletzt verwendetes Symbol Nr. 6 einfügen | `symbol.recent.6` | `Ctrl+6` |
+| Zuletzt verwendetes Symbol Nr. 7 einfügen | `symbol.recent.7` | `Ctrl+7` |
+| Zuletzt verwendetes Symbol Nr. 8 einfügen | `symbol.recent.8` | `Ctrl+8` |
+| Zuletzt verwendetes Symbol Nr. 9 einfügen | `symbol.recent.9` | `Ctrl+9` |
+| Symbol einfügen | `symbol.insert` | `S` |
+| Makro einfügen | `macro.insert` | `Ctrl+Shift+M` |
+| Linie | `draw.line` | `L` |
+| Text | `draw.text` | `T` |
+
+## Werkzeuge
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Befehlspalette… | `tools.command-palette` | `Ctrl+Shift+P` |
+| Einstellungen… | `settings.open` | `Ctrl+OemComma` |
+| Suchen… | `tools.search` | `Ctrl+K` |
+
+## Bearbeiten
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Unten ausrichten | `edit.align.bottom` | `Alt+Shift+Down` |
+| Oben ausrichten | `edit.align.top` | `Alt+Shift+Up` |
+| Rechts ausrichten | `edit.align.right` | `Alt+Shift+Right` |
+| Links ausrichten | `edit.align.left` | `Alt+Shift+Left` |
+| Rückgängig | `edit.undo` | `Ctrl+Z` |
+| Horizontal zentrieren | `edit.align.center.h` | `Alt+Shift+H` |
+| Vertikal zentrieren | `edit.align.center.v` | `Alt+Shift+V` |
+| Einfügen | `edit.paste` | `Ctrl+V` |
+| An gleicher Position einfügen | `edit.paste.in.place` | `Ctrl+Shift+V` |
+| Kopieren | `edit.copy` | `Ctrl+C` |
+| Ausschneiden | `edit.cut` | `Ctrl+X` |
+| Duplizieren | `edit.duplicate` | `Ctrl+D` |
+| Auswahl umkehren | `edit.select.invert` | `Ctrl+Shift+I` |
+| Spiegeln | `edit.mirror` | `M` |
+| Auswahlwerkzeug | `draw.select` | `Escape` |
+| Drehen | `edit.rotate` | `R` |
+| Drehen (Gegenrichtung) | `edit.rotate.ccw` | `Shift+R` |
+| Suchen und Ersetzen… | `edit.find.replace` | `Ctrl+H` |
+| Suchen… | `edit.find` | `Ctrl+F` |
+| Umbenennen… | `edit.rename` | `F2` |
+| Horizontal verteilen | `edit.distribute.h` | `Alt+Shift+J` |
+| Vertikal verteilen | `edit.distribute.v` | `Alt+Shift+K` |
+| Letzten Befehl wiederholen | `edit.repeat` | `Enter` |
+| In konstantem Abstand wiederholen… | `edit.repeat.array` | `Ctrl+Shift+D` |
+| Wiederherstellen | `edit.redo` | `Ctrl+Y` |
+| Auswahl löschen | `edit.delete` | `Delete` |
+| Alles auswählen | `edit.select.all` | `Ctrl+A` |
