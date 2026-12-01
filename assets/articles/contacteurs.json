@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-CT-3P-09-24DC", "manufacturer": "DEMO", "family": "Contacteurs", "designation": "Contacteur tripolaire 9 A AC-3, bobine 24 V DC, 1 F intégré", "supplier": "DEMO Distribution", "unit": "Piece", "price": 39, "weight": 0.43, "size": {"width": 45, "height": 75, "depth": 85}, "characteristics": {"Ie AC-3": "9 A", "Puissance moteur 400 V": "4 kW", "Ue": "400 V AC", "Pôles": "3", "Tension bobine": "24 V DC", "Note": "Donnée de démonstration fictive"}, "symbolKeys": ["iec.relay.coil_dc", "iec.relay.contact_power_3p", "iec.relay.contact_no"], "channels": [{"id": "bobine", "symbolKey": "iec.relay.coil_dc", "count": 1}, {"id": "poles", "symbolKey": "iec.relay.contact_power_3p", "count": 1}, {"id": "13-14", "symbolKey": "iec.relay.contact_no", "count": 1}]},

@@ -1,4 +1,4 @@
-namespace VoltCAD.TestSupport;
+namespace LammeCAD.TestSupport;
 
 /// <summary>Octets d'image minimaux pour les tests : en-têtes PNG/JPEG valides pour <c>ImageFormats.Inspect</c> (non décodables par un moteur de rendu).</summary>
 internal static class ImageKit

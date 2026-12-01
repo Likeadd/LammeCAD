@@ -41,8 +41,8 @@ Domain n'est pas modifié : les métadonnées absentes du modèle sont portées 
 - Modifier (symbole utilisateur) : même clé. Si la clé est **utilisée dans le projet ouvert** : pour chaque occurrence, broches raccordées (`ConnectedPins`) ; une broche raccordée absente ou **déplacée** dans le nouveau dessin = **refus** avec la liste des fils (folio, numéro ou identifiant) et des liens logiques qui seraient déconnectés ; sinon question « mettre à jour les N occurrences ? » (oui = enregistrement, les occurrences suivent la clé ; non = rien n'est écrit). Jamais de déconnexion silencieuse.
 
 ## 5. Stockage
-- Bibliothèque utilisateur : `%APPDATA%\VoltCAD\symbols\*.vsym` (un fichier `voltcad-symbols/1` contenant **un** symbole) via `LibraryFileStore` : taille ≤ 1 Mio vérifiée avant lecture, UTF-8, profondeur JSON ≤ 16, nombres finis, bornes du § 3, `SymbolValidator` + clé `user.*` ; refus intégral ; écriture atomique relue avant remplacement.
-- Import : `.vsym` (un symbole) ou `.json` `voltcad-symbols/1` (lot ≤ 1 000 symboles, ≤ 16 Mio) ; chaque symbole décodé, validé, clé `user.*` libre ; un lot est refusé en entier à la première erreur. Export : un symbole (`.vsym`) ou tous les symboles utilisateur (`.json`).
+- Bibliothèque utilisateur : `%APPDATA%\LammeCAD\symbols\*.vsym` (un fichier `lammecad-symbols/1` contenant **un** symbole) via `LibraryFileStore` : taille ≤ 1 Mio vérifiée avant lecture, UTF-8, profondeur JSON ≤ 16, nombres finis, bornes du § 3, `SymbolValidator` + clé `user.*` ; refus intégral ; écriture atomique relue avant remplacement.
+- Import : `.vsym` (un symbole) ou `.json` `lammecad-symbols/1` (lot ≤ 1 000 symboles, ≤ 16 Mio) ; chaque symbole décodé, validé, clé `user.*` libre ; un lot est refusé en entier à la première erreur. Export : un symbole (`.vsym`) ou tous les symboles utilisateur (`.json`).
 - Catalogue de l'application = catalogue livré + symboles utilisateur (`LayeredSymbolCatalog`) ; après chaque écriture, bibliothèque (vignettes) et recherche S sont rafraîchies.
 
 ## 6. Interface

@@ -1,6 +1,6 @@
 # Spec 19 — Interface épurée « Rail + dock » (P18)
 
-Maquette validée par l'utilisateur : proposition **B · Rail + dock flottant** (canevas « VoltCAD — Propositions d'interface »).
+Maquette validée par l'utilisateur : proposition **B · Rail + dock flottant** (canevas « LammeCAD — Propositions d'interface »).
 Objectif : un logiciel très simple au premier abord, qui garde les commandes de base de SEE Electrical (Symbole, Fil, Câble, Renvoi, Texte, Repérage, Bornier, Nomenclature, Vérification) et reste entièrement personnalisable.
 
 ## Contraintes (non négociables)

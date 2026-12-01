@@ -17,9 +17,9 @@ if (Test-Path $Out) { Remove-Item $Out -Recurse -Force }
 New-Item -ItemType Directory $stage, "$stage\Assets" | Out-Null
 
 # 1. Publication autonome win-x64
-dotnet publish "$repo\src\VoltCAD.UI\VoltCAD.UI.csproj" -c Release -r win-x64 --self-contained -o "$stage\app" | Out-Host
+dotnet publish "$repo\src\LammeCAD.UI\LammeCAD.UI.csproj" -c Release -r win-x64 --self-contained -o "$stage\app" | Out-Host
 if ($LASTEXITCODE) { throw 'publish UI' }
-dotnet publish "$repo\src\VoltCAD.Cli\VoltCAD.Cli.csproj" -c Release -r win-x64 --self-contained -o "$stage\cli" | Out-Host
+dotnet publish "$repo\src\LammeCAD.Cli\LammeCAD.Cli.csproj" -c Release -r win-x64 --self-contained -o "$stage\cli" | Out-Host
 if ($LASTEXITCODE) { throw 'publish CLI' }
 
 # 2. Logos : dessin vectoriel propre (éclair sur fond uni), aucun asset tiers
@@ -42,17 +42,17 @@ New-Logo 'StoreLogo.png' 50 50; New-Logo 'Square44x44Logo.png' 44 44; New-Logo '
 & $makepri new /pr $stage /cf "$Out\priconfig.xml" /mn "$stage\AppxManifest.xml" /of "$stage\resources.pri" /o | Out-Host; if ($LASTEXITCODE) { throw 'makepri new' }
 
 # 4. Empaquetage (validation du manifeste par makeappx). Pas de signature, pas d'installation.
-$pkg = Join-Path $Out "VoltCAD_$version`_x64_UNSIGNED.msix"
+$pkg = Join-Path $Out "LammeCAD_$version`_x64_UNSIGNED.msix"
 & $makeappx pack /d $stage /p $pkg /o | Out-Host; if ($LASTEXITCODE) { throw 'makeappx pack' }
 
 # 5. Contrôle : dépaquetage et présence des éléments attendus
 $chk = Join-Path $Out 'unpacked'
 & $makeappx unpack /p $pkg /d $chk /o | Out-Host; if ($LASTEXITCODE) { throw 'makeappx unpack' }
-$need = 'app\VoltCAD.exe','cli\voltcad.exe','resources.pri','AppxManifest.xml','Assets\StoreLogo.png',
+$need = 'app\LammeCAD.exe','cli\lammecad.exe','resources.pri','AppxManifest.xml','Assets\StoreLogo.png',
         'app\assets\symbols','app\assets\articles','app\assets\plc','cli\assets\symbols','app\docs\user\fr\index.md'
 $miss = $need | Where-Object { -not (Test-Path (Join-Path $chk $_)) }
 if (-not (Get-ChildItem "$chk\app" -Directory | Where-Object Name -eq 'en')) { $miss += 'app\en (satellites)' }
 if ($miss) { throw "Éléments absents du paquet : $($miss -join ', ')" }
 # 6. La CLI répond hors paquet
-$v = & "$stage\cli\voltcad.exe" --version; if ($LASTEXITCODE) { throw 'voltcad --version' }
-"OK : $pkg ; voltcad --version = $v"
+$v = & "$stage\cli\lammecad.exe" --version; if ($LASTEXITCODE) { throw 'lammecad --version' }
+"OK : $pkg ; lammecad --version = $v"

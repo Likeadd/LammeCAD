@@ -1,12 +1,12 @@
 # Spécification phase 6 : nomenclature, rapports, base d'articles, navigation (F-08, F-09, F-20, F-21 catalogue)
 
-Décision : ADR-0007. Code : `src/VoltCAD.Domain/{Catalog,Reports,Navigation}/` (espaces de noms `VoltCAD.Domain.Articles`, `.Reports`, `.Navigation`). Tests : `tests/VoltCAD.Domain.Tests/{Catalog,Reports,Navigation}/`.
+Décision : ADR-0007. Code : `src/LammeCAD.Domain/{Catalog,Reports,Navigation}/` (espaces de noms `LammeCAD.Domain.Articles`, `.Reports`, `.Navigation`). Tests : `tests/LammeCAD.Domain.Tests/{Catalog,Reports,Navigation}/`.
 
 Tout est **Domain pur**, sans état persistant, sans écriture dans le document. Entrée commune : `entities` = tout le document (Id en double → `ArgumentException`) ; `potentials` calculé sur le même instantané. Sortie déterministe, indépendante de l'ordre d'entrée, culture invariante.
 
 **Contenu généré** (revue P6, M2) : prédicat unique `GeneratedContent.IsGenerated(e)` = entité dessinée sur un calque `gen.*` (unifilaire `gen.sld.*`, borniers `gen.terminal.*`, automates `gen.plc.*`, rapports insérés `gen.report.*`). Ce contenu est une vue d'objets déjà comptés : il est exclu de **toutes** les sources de rapports, de la nomenclature, des compteurs, des « non repérés », de l'explorateur, de « Aller à », du détecteur, du planificateur d'articles, de la liaison aux canaux et de l'édition en masse (`NotEditable`). Folio généré = folio portant au moins une entité `gen.*` (`GeneratedContent.Folios`) : non listé par le rapport Folios (un rapport Folios inséré ne se cite donc pas), atteignable par son numéro dans « Aller à » ; le contenu utilisateur qu'il porterait reste compté.
 
-## 1. Base d'articles (`VoltCAD.Domain.Articles`)
+## 1. Base d'articles (`LammeCAD.Domain.Articles`)
 
 ```csharp
 enum ArticleUnit { Piece, Meter }
@@ -58,9 +58,9 @@ static class ChannelLinker { const long MaxSlotsPerDevice = 4096; ChannelReport 
 - **Plans périmés** (`ArticleUpdatePlan`, `BulkEditPlan`) : chaque changement porte l'état attendu `Old`. `Stale(entities)` = changements dont l'entité a disparu ou dont la valeur courante ≠ `Old` ; `Apply` et `ApplyTo` lèvent `InvalidOperationException` sur un plan périmé (rien n'est appliqué) ; l'Application replanifie. Le plan de folios générés (`GeneratedFolioPlan`, hors périmètre de ce module) se recalcule par diff et ne porte pas d'état attendu.
 - **Canaux** : par équipement, articles = `DeviceArticles` (`Component.ArticleRef` non blanc prioritaire, sinon attributs `article` des membres **dédoublonnés par clé pliée** : dans un membre les entrées de même clé s'additionnent, entre membres une clé compte une fois avec la plus grande quantité, quantités différentes → `ArticleConflict`) ; emplacements = **compteur** par (entrée, canal) = ⌈quantité⌉ × `Count` (aucun emplacement matérialisé : mémoire en O(entrées × canaux)). Membres dans l'ordre de l'équipement : premier canal (ordre des entrées puis des canaux) ayant un emplacement libre de même `SymbolKey`, sinon sans clé et de même rôle, sinon `SymbolWithoutChannel` (seulement si l'équipement a ≥ 1 emplacement). Plus de 4 096 emplacements : `QuantityOutOfRange` (liaison faite). `Free` : un élément par (article, canal) avec le nombre restant.
 
-### Format `voltcad-articles/1`
+### Format `lammecad-articles/1`
 ```json
-{ "format": "voltcad-articles/1", "currency": "EUR",
+{ "format": "lammecad-articles/1", "currency": "EUR",
   "articles": [ { "reference": "CT-09", "manufacturer": "Fabricant A", "family": "Contacteurs", "designation": "Contacteur 9 A",
                   "unit": "Piece", "price": 25.40, "weight": 0.3, "size": { "width": 45, "height": 80, "depth": 90 },
                   "datasheetUrl": "https://example.org/ct09.pdf", "characteristics": { "Ue": "400 V" },
@@ -70,7 +70,7 @@ static class ChannelLinker { const long MaxSlotsPerDevice = 4096; ChannelReport 
 ```
 camelCase, casse des noms indifférente, commentaires et virgules finales admis, propriétés inconnues ignorées. Seule exception levée : `JsonException` (texte UTF-16 invalide compris, p. ex. `"x\ud800"` en nom de propriété). Refus : texte > 32 Mi caractères (vérifié avant lecture) ; propriété en double dans un objet (casse ignorée) ; profondeur > 16 ; `format` absent ou ≠ ; `currency` hors 0-8 lettres majuscules ; > 200 000 articles (compté pendant le pré-passage, avant désérialisation) ; énumération qui n'est pas un nom exact (`"Piece, Meter"` refusé) ; article nul ; `reference` absente ; énumération en entier ou inconnue ; nombre en texte, NaN, hors bornes ; article invalide ; clé en double. Écriture : articles triés par clé, champs nuls omis ; `Parse(Write(f))` = f trié. Aucune métadonnée de type n'est interprétée.
 
-## 2. Nomenclature (`VoltCAD.Domain.Reports`)
+## 2. Nomenclature (`LammeCAD.Domain.Reports`)
 ```csharp
 sealed record BomOccurrence(EntityId Source, string Tag, string Reference, decimal Quantity, bool Accessory, string Folio, string Location, string Section);
 enum BomStatus { Ok, Unknown, Obsolete }
@@ -97,7 +97,7 @@ enum FilterOperator { Equals, NotEquals, Contains, StartsWith, In, Blank, NotBla
 [Flags] enum ReportRowFlags { None, Warning, Error, Unknown, Obsolete }
 sealed record ReportColumn(string Field, string Header = "", ReportAggregate Aggregate = None);
 sealed record ReportSort(string Field, bool Descending = false);   sealed record ReportFilter(string Field, FilterOperator Operator, string Value = "");
-sealed record ReportDefinition { [JsonRequired] Format = "voltcad-report/1"; required Key; Title; Source; Columns; Sort; GroupBy = ""; Filters; Totals; string? Error(); }
+sealed record ReportDefinition { [JsonRequired] Format = "lammecad-report/1"; required Key; Title; Source; Columns; Sort; GroupBy = ""; Filters; Totals; string? Error(); }
 readonly record struct ReportValue(string Text, decimal? Number);
 sealed record ReportTable(Key, Title, Source, Columns, ValueList<ReportRow> Rows, ValueList<ReportGroup> Groups, ValueList<ReportValue?> Totals) { RowsOf(EntityId); }
 sealed record ReportRow(ValueList<ReportValue> Cells, ValueList<EntityId> Entities, ReportRowFlags Flags, EntityId? Folio);
@@ -119,7 +119,7 @@ static class NaturalOrder { IComparer<string> Comparer; int Compare(string?, str
 - **Folio de rapport** : `Folio.Kind = Bom`, en-tête ; par groupe, une ligne de titre (jamais en dernière ligne de page), ses lignes, une ligne « Sous-total » ; ligne « Total » ; libellé « Total »/« Sous-total » dans la première colonne sans agrégat. Largeurs proportionnelles à la plus longue cellule, en-têtes, sous-totaux et totaux compris : colonnes texte bornées à [4, 40] et tronquées par « … », **nombres jamais tronqués** ; titre et clés de groupe ajustés à la largeur. Titre de folio réécrit seulement s'il est blanc ou de la forme exacte « Rapport … — page n/m ». Le texte ajouté par l'utilisateur sur le calque `gen.report.*` est supprimé à la régénération (ADR-0006 § 11, à signaler dans l'UI). Diff, identifiants dérivés, idempotence : ADR-0006 § 11.
 - **Export tableur/CSV** : `SpreadsheetText.Neutralize(string|ReportValue)` (Domain, pur) ; tout exporteur l'applique à chaque cellule texte, en-tête, titre, repère et attribut : préfixe « ' » si le premier caractère non blanc est `= + - @` (ou leur forme pleine chasse) ou si le texte commence par une tabulation ou un retour chariot ; un nombre est écrit comme nombre, inchangé.
 
-## 4. Navigation (`VoltCAD.Domain.Navigation`)
+## 4. Navigation (`LammeCAD.Domain.Navigation`)
 ```csharp
 enum ExplorerList { Components, Terminals, Cables, Wires, Signals, Io }
 sealed class DataExplorerModel { static Build(entities, ISymbolCatalog, IArticleCatalog? = null, PotentialResult? = null, long version = 0); long Version;
@@ -144,7 +144,7 @@ static class BulkEdit { Fields; ReservedAttributes; bool IsField(string); string
 2. Total = Σ lignes = Σ sous-totaux (décimal exact) ; `Bom.Total` = Σ prix totaux connus ; `BomDiff.DeltaTotal` = Σ écarts = différence des totaux.
 3. Prix inconnu jamais compté comme 0 dans une cellule (cellule vide, ligne signalée).
 4. `ArticleUpdatePlan` et `BulkEditPlan` : replanifier sur l'état obtenu (mêmes arguments, `replacements` compris) → aucun changement ; aucun plan n'écrit dans le document ; un plan périmé n'est jamais appliqué.
-5. Aller-retour JSON sans perte : `voltcad-articles/1` (trié par clé) et `voltcad-report/1`.
+5. Aller-retour JSON sans perte : `lammecad-articles/1` (trié par clé) et `lammecad-report/1`.
 6. Somme des montants **imprimés** = total imprimé (règle d'arrondi unique de `ReportValue.Of`).
 7. Aucune entrée (texte UTF-16 invalide, quantités extrêmes, catalogue hostile) ne fait lever autre chose que `JsonException` aux lectures de fichiers, ni quoi que ce soit aux moteurs de rapports et de navigation ; mémoire de `ChannelLinker` en O(entrées × canaux).
 
@@ -159,4 +159,4 @@ Référence en casse/espaces variés ; quantités `2*` et décimales ; référen
 - Performance (5 000 symboles, 2 500 composants, **20 000 articles**, médiane de 5, Debug, collection non parallèle `P5PerformanceCollection`) < 300 ms chacun, `DataExplorer.Locate` compris ; mesuré : `BomBuilder.Build` 44 ms, nomenclature 118 ms, composants 73 ms, fils 41 ms, explorateur 50 ms, index « Aller à » 29 ms (1 000 résolutions < 1 ms), détecteur 4 ms, recherche 4 ms, édition en masse 3 ms ; rapport d'erreurs (tous les contrôles) 98 ms (seuil 1 s).
 
 ## Hors périmètre (à intégrer)
-Infrastructure : `IArticleCatalog` sur `.vlib`, import/export `voltcad-articles/1`, export tableur/PDF/CSV de `ReportTable` (anti-injection de formules existante). Application : commandes `report.*`, `component.catalog.link`, `library.update`, `window.goto`, `window.data.explorer` ; application des plans en une transaction. UI : panneaux. Article d'une carte d'E/S (`IoModule` sans attributs).
+Infrastructure : `IArticleCatalog` sur `.vlib`, import/export `lammecad-articles/1`, export tableur/PDF/CSV de `ReportTable` (anti-injection de formules existante). Application : commandes `report.*`, `component.catalog.link`, `library.update`, `window.goto`, `window.data.explorer` ; application des plans en une transaction. UI : panneaux. Article d'une carte d'E/S (`IoModule` sans attributs).

@@ -1,10 +1,10 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "ansi.elec.resistor", "name": "Résistance (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "R", "role": "generic", "keywords": ["résistance", "résistor", "ANSI", "composant"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -5]] },
         { "kind": "polyline", "pts": [[0, -5], [2.5, -3.5], [-2.5, -1.5], [2.5, 0.5], [-2.5, 2.5], [0, 3.5], [0, 5]] },
@@ -18,7 +18,7 @@
     {
       "key": "ansi.elec.resistor_variable", "name": "Résistance variable à curseur (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "R", "role": "generic", "keywords": ["résistance variable", "potentiomètre", "curseur", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -5]] },
         { "kind": "polyline", "pts": [[0, -5], [2.5, -3.5], [-2.5, -1.5], [2.5, 0.5], [-2.5, 2.5], [0, 3.5], [0, 5]] },
@@ -35,7 +35,7 @@
     {
       "key": "ansi.elec.capacitor", "name": "Condensateur (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "capacité", "ANSI", "composant"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD : armature courbe (armature extérieure), distincte du condensateur à plaques droites ansi.pwr.capacitor_1p",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD : armature courbe (armature extérieure), distincte du condensateur à plaques droites ansi.pwr.capacitor_1p",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -2]] },
         { "kind": "line", "pts": [[-5, -2], [5, -2]] },
@@ -50,7 +50,7 @@
     {
       "key": "ansi.elec.capacitor_polar", "name": "Condensateur polarisé (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "C", "role": "generic", "keywords": ["condensateur", "polarisé", "électrolytique", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -2]] },
         { "kind": "line", "pts": [[-5, -2], [5, -2]] },
@@ -66,7 +66,7 @@
     {
       "key": "ansi.elec.inductor", "name": "Inductance (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "", "role": "generic", "keywords": ["inductance", "bobine", "self", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -8]] },
         { "kind": "arc", "pts": [[0, -6]], "r": 2, "start": -90, "sweep": 180 },
@@ -83,7 +83,7 @@
     {
       "key": "ansi.elec.diode", "name": "Diode (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "V", "role": "generic", "keywords": ["diode", "redresseur", "semi-conducteur", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -3]] },
         { "kind": "polyline", "pts": [[-3, -3], [3, -3], [0, 3], [-3, -3]], "filled": true },
@@ -98,7 +98,7 @@
     {
       "key": "ansi.elec.zener", "name": "Diode Zener (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "V", "role": "generic", "keywords": ["zener", "diode", "stabilisation", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -3]] },
         { "kind": "polyline", "pts": [[-3, -3], [3, -3], [0, 3], [-3, -3]], "filled": true },
@@ -113,7 +113,7 @@
     {
       "key": "ansi.elec.led", "name": "Diode électroluminescente (LED, ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "V", "role": "generic", "keywords": ["LED", "diode", "lumière", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -3]] },
         { "kind": "polyline", "pts": [[-3, -3], [3, -3], [0, 3], [-3, -3]], "filled": true },
@@ -130,7 +130,7 @@
     {
       "key": "ansi.elec.rectifier_bridge", "name": "Pont redresseur (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "V", "role": "generic", "keywords": ["pont redresseur", "pont de diodes", "AC DC", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "polyline", "pts": [[0, -5], [5, 0], [0, 5], [-5, 0], [0, -5]] },
         { "kind": "line", "pts": [[-2.5, 0], [2.5, 0]] },
@@ -149,7 +149,7 @@
     {
       "key": "ansi.elec.heater_element", "name": "Élément chauffant (ANSI)", "standard": "ansi", "category": "Électronique et composants",
       "functionLetter": "E", "role": "generic", "keywords": ["élément chauffant", "résistance chauffante", "chauffage", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -4]] },
         { "kind": "rect", "pts": [[-4, -4], [4, 4]] },

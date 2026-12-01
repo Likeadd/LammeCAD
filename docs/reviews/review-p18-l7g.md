@@ -8,7 +8,7 @@ Essais de casse : programme hors dépôt (scratchpad) appelant `XmlDataAdapter.P
 ## Bloquant
 
 ### B1 — XML de 15 Mio accepté en 8 s et 2 à 2,7 Gio : la borne « < 5 s, < 300 Mio » ne tient pas
-- `src/VoltCAD.Domain/Exchange/Neutral/ExchangePlanner.cs:292-309` (`Crowd`) : chaque segment de moins de 32 cellules écrit une clé par cellule de 10 mm dans `_density`. Rien ne borne le **nombre total de cellules couvertes**. Les bornes portent seulement sur la densité par cellule et sur le « travail », qui ne compte que les extrémités.
+- `src/LammeCAD.Domain/Exchange/Neutral/ExchangePlanner.cs:292-309` (`Crowd`) : chaque segment de moins de 32 cellules écrit une clé par cellule de 10 mm dans `_density`. Rien ne borne le **nombre total de cellules couvertes**. Les bornes portent seulement sur la densité par cellule et sur le « travail », qui ne compte que les extrémités.
 - Scénario reproduit : un seul `<wire>` de 499 000 `<point>` en créneaux de 310 mm (31 cellules par segment, toutes distinctes), dans ±990 000 mm. Le fichier fait 14,9 Mio, sous toutes les bornes du lecteur.
   - Mesure : `ok=True`, **8,2 s, 2 090 Mio gérés au pic**.
   - Avec une `<connection>` (calcul de potentiels, `SpatialHash` du moteur) : **7,1 s, 2 704 Mio**.
@@ -23,7 +23,7 @@ Essais de casse : programme hors dépôt (scratchpad) appelant `XmlDataAdapter.P
 ## Majeurs
 
 ### M1 — L'export écrit sans le dire un fichier dont l'import perdra des placements
-- `src/VoltCAD.Infrastructure/Export/XmlExchangeWriter.cs:51-52` : l'auto-vérification ne refuse que sur `!check.IsOk`. Les issues `Missing` et les `Lost` du rapport relu sont ignorées.
+- `src/LammeCAD.Infrastructure/Export/XmlExchangeWriter.cs:51-52` : l'auto-vérification ne refuse que sur `!check.IsOk`. Les issues `Missing` et les `Lost` du rapport relu sont ignorées.
 - Scénario : un projet contient un symbole dont la clé est absente du catalogue chargé (bibliothèque non installée). L'export réussit et les `Notes` sont vides. À l'import, le placement est « manquant » et ses liens sont perdus. L'aller-retour perd donc des données sans que l'export le signale.
 - De plus, les `Notes` (formes, textes, calques, cartouches, révisions non exportés) ne vont que dans le journal (`MainViewModel.Adapters.cs:27`). Aucun avertissement visible n'est affiché.
 - Correction :
@@ -31,7 +31,7 @@ Essais de casse : programme hors dépôt (scratchpad) appelant `XmlDataAdapter.P
   - afficher un résumé (`Ui.Warn` ou une boîte d'information) dès qu'une note existe.
 
 ### M2 — Import natif : des révisions illisibles disparaissent sans ligne au rapport
-- `src/VoltCAD.Infrastructure/Import/Adapters/VoltCadNativeAdapter.cs:30-33` ignore `file.Warnings`.
+- `src/LammeCAD.Infrastructure/Import/Adapters/LammeCadNativeAdapter.cs:30-33` ignore `file.Warnings`.
 - `ProjectStore` (`ProjectStore.cs:439`, `:529`) met dans `Warnings` « table des révisions illisible » et « révision … corrompue ». Ces révisions ne sont pas dans `Revisions.Entries`, donc aucune ligne `Missing` n'est produite.
 - Scénario : un `.vcad` dont la table `revisions` est endommagée. Le rapport ne montre aucune perte, `HasLosses` est faux, et la création se fait sans prise de connaissance.
 - Correction : une ligne `Missing` (ou `Error`) par avertissement de `file.Warnings`. Ajouter un test avec une table `revisions` corrompue.
@@ -44,7 +44,7 @@ Avis demandé : **200 objets par case de 10 mm n'est pas trop strict pour un vra
   - Les **broches** ne sont pas comptées : seule la position d'insertion l'est. Des symboles à nombreuses broches posés dans des cases différentes peuvent empiler leurs broches au même point (boucle O(k²), `PotentialEngine.cs:221`).
   - Le surcoût reste borné, de l'ordre de 10^8, mais l'hypothèse « travail borné à 3 M » est inexacte.
 - `MaxNeighbours = 3 000 000` refuse un projet **grand mais clairsemé** avec le message « dessin trop dense ». Le message est trompeur.
-- L'export applique la même règle. Un projet VoltCAD valide qui contient des copies empilées par erreur (plus de 200 au même point) ne peut pas être exporté. Le refus est explicite, ce qui est acceptable.
+- L'export applique la même règle. Un projet LammeCAD valide qui contient des copies empilées par erreur (plus de 200 au même point) ne peut pas être exporté. Le refus est explicite, ce qui est acceptable.
 - Aucun test Domain ne couvre `Crowd` ni `CheckWork`. Seul un cas XML (`tooDense`) existe.
 - Correction : reprendre l'indexation du moteur (voir B1) pour que la borne mesure le travail réel, broches comprises. Distinguer les messages « trop dense » et « trop grand ». Ajouter des tests Domain aux limites (200 et 201, coin de cellule, bande).
 
@@ -57,7 +57,7 @@ Avis demandé : **200 objets par case de 10 mm n'est pas trop strict pour un vra
 5. **XSD et lecteur divergent** : le XSD fixe `level maxOccurs=16` et `block maxOccurs=64`, que le lecteur n'applique pas (`XmlDataAdapter.cs:330`, `:351`). Aligner l'un sur l'autre.
 6. **Ligne de rapport sans message** : une connexion d'un projet refusé reçoit un message vide (`ExchangePlanner.cs:201`), contrairement aux autres lignes (« non repris : projet refusé en entier »).
 7. **Aperçu « projet courant » exécuté sur le thread de l'interface** (`ImportAssistantViewModel.cs:134`). Un gros DXF ou tableur gèle la fenêtre, et le bouton Annuler est inatteignable.
-8. **Export de grands projets** : la borne de 500 000 éléments compte chaque `<point>` et `<attr>`. Un projet natif valide (jusqu'à 2 M d'entités) peut donc ne pas être exportable au-delà d'environ 2 500 folios réalistes. Le refus est explicite ; à documenter dans `voltcad-exchange-1.md`.
+8. **Export de grands projets** : la borne de 500 000 éléments compte chaque `<point>` et `<attr>`. Un projet natif valide (jusqu'à 2 M d'entités) peut donc ne pas être exportable au-delà d'environ 2 500 folios réalistes. Le refus est explicite ; à documenter dans `lammecad-exchange-1.md`.
 9. **DXF** (`DxfDwgAdapter.cs:75-79`) : une `ConversionItem` par occurrence ignorée. Un DXF avec des centaines de milliers d'entités non prises en charge produit autant de lignes dans la grille, ce qui coûte en mémoire et en temps d'affichage. Préférer une ligne par nature avec un compteur, ou plafonner l'affichage.
 10. **CSV** : `TableExport.Sanitize` couvre `=`, `+`, `-`, `@`, tabulation et CR. Il ne couvre pas le signe égal pleine largeur (U+FF1D) ni une cellule qui commence par un blanc suivi de `=`. Risque faible : les `SourceId` sont tronqués à 64 caractères et les messages commencent par du texte fixe. Pas de régression.
 

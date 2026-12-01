@@ -44,7 +44,7 @@ Règles appliquées à la pose :
 3. Renseigner le nom, la catégorie, la description, le point d'insertion (coin bas-gauche, haut-gauche ou centre) et la renumérotation des repères.
 4. **Variables** : écrire `{{NOM}}` dans un texte, un repère, un attribut ou une référence d'article avant de créer la macro ; chaque jeton devient une variable dont on saisit la valeur par défaut. `macro.edit` modifie ensuite libellés et défauts.
 
-La macro est enregistrée dans `%APPDATA%\VoltCAD\macros` (fichier `.vmacro`) ; le projet n'est pas modifié. `macro.import` et `macro.export` échangent des fichiers `.vmacro` ; un fichier importé est entièrement vérifié (taille, structure, références) et refusé avec un message s'il est invalide.
+La macro est enregistrée dans `%APPDATA%\LammeCAD\macros` (fichier `.vmacro`) ; le projet n'est pas modifié. `macro.import` et `macro.export` échangent des fichiers `.vmacro` ; un fichier importé est entièrement vérifié (taille, structure, références) et refusé avec un message s'il est invalide.
 
 ## Générer des folios depuis un tableau
 

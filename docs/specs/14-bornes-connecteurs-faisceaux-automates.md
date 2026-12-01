@@ -25,9 +25,9 @@ Décisions transverses à consigner en **ADR-0017 « Cavaliers, connecteurs appa
 
 **Parallélisme** : L3-a ∥ L3-c ∥ L3-d ; L3-b démarre après le commit de L3-a.
 
-**Fichiers d'intégration** (partagés, jamais édités par deux agents en même temps) : `src/VoltCAD.Application/Localization/Strings.resx`, `Strings.en.resx`, `src/VoltCAD.UI/ViewModels/MainViewModel.cs` (une ligne `RegisterXxxCommands();` par lot), `src/VoltCAD.Domain/Verification/BuiltInAdapters.cs` (titres + gravités des nouvelles règles), `docs/PARITY.md`, `docs/PROGRESS.md`. Chaque lot les modifie **dans son dernier commit uniquement**, en bloc ajouté (pas de réécriture de l'existant), un lot à la fois dans l'ordre d'achèvement, après rebase sur le dernier commit. Tout autre fichier appartient à un seul lot (tables § 3-6).
+**Fichiers d'intégration** (partagés, jamais édités par deux agents en même temps) : `src/LammeCAD.Application/Localization/Strings.resx`, `Strings.en.resx`, `src/LammeCAD.UI/ViewModels/MainViewModel.cs` (une ligne `RegisterXxxCommands();` par lot), `src/LammeCAD.Domain/Verification/BuiltInAdapters.cs` (titres + gravités des nouvelles règles), `docs/PARITY.md`, `docs/PROGRESS.md`. Chaque lot les modifie **dans son dernier commit uniquement**, en bloc ajouté (pas de réécriture de l'existant), un lot à la fois dans l'ordre d'achèvement, après rebase sur le dernier commit. Tout autre fichier appartient à un seul lot (tables § 3-6).
 
-Règles communes (identiques à la spec 13) : un lot = un commit (+ commit de revue pour les lots [CRITIQUE], `docs/reviews/review-p13-l3x.md`, `reviewer` qui n'a pas écrit le lot) ; `dotnet build VoltCAD.slnx -warnaserror` = 0 avertissement, tous les tests verts (hors `MainLayoutTests.U4` environnemental connu) ; images de référence existantes inchangées octet pour octet (aucun générateur de folio n'est modifié) ; titres `cmd.<id>` fr + en (test de parité P11) ; chaque ligne PARITY touchée passe à « fait »/« partiel » avec le nom du test ; écarts dans `docs/PROGRESS.md` (ligne P13). Pas de `TODO`, pas de `NotImplementedException`.
+Règles communes (identiques à la spec 13) : un lot = un commit (+ commit de revue pour les lots [CRITIQUE], `docs/reviews/review-p13-l3x.md`, `reviewer` qui n'a pas écrit le lot) ; `dotnet build LammeCAD.slnx -warnaserror` = 0 avertissement, tous les tests verts (hors `MainLayoutTests.U4` environnemental connu) ; images de référence existantes inchangées octet pour octet (aucun générateur de folio n'est modifié) ; titres `cmd.<id>` fr + en (test de parité P11) ; chaque ligne PARITY touchée passe à « fait »/« partiel » avec le nom du test ; écarts dans `docs/PROGRESS.md` (ligne P13). Pas de `TODO`, pas de `NotImplementedException`.
 
 ## 2. Invariants communs (testés dans chaque lot)
 
@@ -44,15 +44,15 @@ Règles communes (identiques à la spec 13) : un lot = un commit (+ commit de re
 ### 3.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Entities/ElectricalEntities.cs` | `TerminalLevel.Jumper` (string, défaut ""), `enum ConnectorGender { None, Male, Female }`, `TerminalStrip.Gender` (défaut `None`), `TerminalStrip.MateId` (`EntityId?`) |
-| `src/VoltCAD.Application/Documents/ProjectDocument.cs` | validation : `Jumper` ≤ 64 car. sans contrôle ; `Gender ≠ None` seulement si `Kind = Connector` ; `MateId ≠ Id` (auto-appariement refusé) ; `MateId` cible absente **tolérée** (I8) |
-| `src/VoltCAD.Domain/Terminals/TerminalNumbering.cs` | nouvelles valeurs `TerminalIssueKind` (§ 3.4) ; `Plan(entities, renumberExisting, IReadOnlySet<EntityId>? strips = null)` ; contrôle des cavaliers |
-| `src/VoltCAD.Domain/Terminals/TerminalEditPlans.cs` (nouveau) | `BridgePlan`, `JumperPlan`, `TerminalOrderPlan` |
-| `src/VoltCAD.Domain/Terminals/TerminalStripReport.cs` (nouveau) | plan de bornes |
-| `src/VoltCAD.Domain/Terminals/TerminalCoherence.cs` (nouveau) | cohérence fil↔borne |
-| `src/VoltCAD.Application/Terminals/TerminalService.cs` | méthodes § 3.2 |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Terminals.cs` (nouveau) | `RegisterTerminalCommands()` |
-| tests : `tests/VoltCAD.Domain.Tests/Terminals/TerminalEditPlanTests.cs`, `TerminalStripReportTests.cs`, `TerminalCoherenceTests.cs`, `ConnectorModelTests.cs` ; `tests/VoltCAD.Application.Tests/TerminalCommandsTests.cs` ; `tests/VoltCAD.UI.Tests/TerminalCommandsUiTests.cs` (nouveaux) | |
+| `src/LammeCAD.Domain/Entities/ElectricalEntities.cs` | `TerminalLevel.Jumper` (string, défaut ""), `enum ConnectorGender { None, Male, Female }`, `TerminalStrip.Gender` (défaut `None`), `TerminalStrip.MateId` (`EntityId?`) |
+| `src/LammeCAD.Application/Documents/ProjectDocument.cs` | validation : `Jumper` ≤ 64 car. sans contrôle ; `Gender ≠ None` seulement si `Kind = Connector` ; `MateId ≠ Id` (auto-appariement refusé) ; `MateId` cible absente **tolérée** (I8) |
+| `src/LammeCAD.Domain/Terminals/TerminalNumbering.cs` | nouvelles valeurs `TerminalIssueKind` (§ 3.4) ; `Plan(entities, renumberExisting, IReadOnlySet<EntityId>? strips = null)` ; contrôle des cavaliers |
+| `src/LammeCAD.Domain/Terminals/TerminalEditPlans.cs` (nouveau) | `BridgePlan`, `JumperPlan`, `TerminalOrderPlan` |
+| `src/LammeCAD.Domain/Terminals/TerminalStripReport.cs` (nouveau) | plan de bornes |
+| `src/LammeCAD.Domain/Terminals/TerminalCoherence.cs` (nouveau) | cohérence fil↔borne |
+| `src/LammeCAD.Application/Terminals/TerminalService.cs` | méthodes § 3.2 |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Terminals.cs` (nouveau) | `RegisterTerminalCommands()` |
+| tests : `tests/LammeCAD.Domain.Tests/Terminals/TerminalEditPlanTests.cs`, `TerminalStripReportTests.cs`, `TerminalCoherenceTests.cs`, `ConnectorModelTests.cs` ; `tests/LammeCAD.Application.Tests/TerminalCommandsTests.cs` ; `tests/LammeCAD.UI.Tests/TerminalCommandsUiTests.cs` (nouveaux) | |
 
 ### 3.2 API
 ```csharp
@@ -115,10 +115,10 @@ Un connecteur est un `TerminalStrip` de `Kind = Connector` (ADR-0006, aucune nou
 ### 4.2 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Terminals/ConnectorMating.cs` (nouveau) | appariement, contrôle, liste de connexions |
-| `src/VoltCAD.Application/Terminals/ConnectorService.cs` (nouveau) | création, broches, appariement |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Connectors.cs` (nouveau) | `RegisterConnectorCommands()` |
-| tests : `tests/VoltCAD.Domain.Tests/Terminals/ConnectorMatingTests.cs`, `tests/VoltCAD.Application.Tests/ConnectorServiceTests.cs`, `tests/VoltCAD.UI.Tests/ConnectorCommandsUiTests.cs` (nouveaux) | |
+| `src/LammeCAD.Domain/Terminals/ConnectorMating.cs` (nouveau) | appariement, contrôle, liste de connexions |
+| `src/LammeCAD.Application/Terminals/ConnectorService.cs` (nouveau) | création, broches, appariement |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Connectors.cs` (nouveau) | `RegisterConnectorCommands()` |
+| tests : `tests/LammeCAD.Domain.Tests/Terminals/ConnectorMatingTests.cs`, `tests/LammeCAD.Application.Tests/ConnectorServiceTests.cs`, `tests/LammeCAD.UI.Tests/ConnectorCommandsUiTests.cs` (nouveaux) | |
 
 ### 4.3 API et règles
 ```csharp
@@ -154,12 +154,12 @@ B1 `Mate(X10 mâle, X11 femelle)` → 2 mises à jour, 1 étape d'undo, symétri
 ### 5.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Cables/CableAssignment.cs` (nouveau) | plan d'affectation de fils aux âmes d'un câble existant |
-| `src/VoltCAD.Domain/Cables/ConductorList.cs` (nouveau) | liste de conducteurs par câble, liste des câbles |
-| `src/VoltCAD.Domain/Cables/CableCheck.cs` | nouvelle valeur `CableIssueKind.CoreEndStripMismatch` |
-| `src/VoltCAD.Application/Cables/CableService.cs` | `PlanAssign`, `Apply(CableAssignmentPlan)`, `Unassign`, `BuildConductorList`, `BuildCableList` ; `AssignWires` existant conservé (délègue au plan, comportement identique : test existant vert) |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Cables.cs` (nouveau) | `RegisterCableCommands()` |
-| tests : `tests/VoltCAD.Domain.Tests/Cables/CableAssignmentTests.cs`, `ConductorListTests.cs` ; `tests/VoltCAD.Application.Tests/CableAssignmentServiceTests.cs` ; `tests/VoltCAD.UI.Tests/CableCommandsUiTests.cs` (nouveaux) | |
+| `src/LammeCAD.Domain/Cables/CableAssignment.cs` (nouveau) | plan d'affectation de fils aux âmes d'un câble existant |
+| `src/LammeCAD.Domain/Cables/ConductorList.cs` (nouveau) | liste de conducteurs par câble, liste des câbles |
+| `src/LammeCAD.Domain/Cables/CableCheck.cs` | nouvelle valeur `CableIssueKind.CoreEndStripMismatch` |
+| `src/LammeCAD.Application/Cables/CableService.cs` | `PlanAssign`, `Apply(CableAssignmentPlan)`, `Unassign`, `BuildConductorList`, `BuildCableList` ; `AssignWires` existant conservé (délègue au plan, comportement identique : test existant vert) |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Cables.cs` (nouveau) | `RegisterCableCommands()` |
+| tests : `tests/LammeCAD.Domain.Tests/Cables/CableAssignmentTests.cs`, `ConductorListTests.cs` ; `tests/LammeCAD.Application.Tests/CableAssignmentServiceTests.cs` ; `tests/LammeCAD.UI.Tests/CableCommandsUiTests.cs` (nouveaux) | |
 
 ### 5.2 API et règles
 ```csharp
@@ -193,12 +193,12 @@ C1 câble 5G (GNYE BU BN BK GY) + potentiels L1, L2, PE sélectionnés → PE su
 ### 6.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Plc/PlcAddressing.cs` | expose `public static IReadOnlyList<ModuleRange> Ranges(IEnumerable<Entity>, ISymbolCatalog?)` : plages calculées par **la même** routine que `Plan` (pas de second algorithme) |
-| `src/VoltCAD.Domain/Plc/PlcAddressMap.cs` (nouveau) | rapport d'adresses |
-| `src/VoltCAD.Domain/Plc/PlcEditPlans.cs` (nouveau) | déplacement de carte, édition et affectation de voie |
-| `src/VoltCAD.Application/Plc/PlcService.cs` | `PlanMoveModule`, `PlanEditPoint`, `PlanAssignPoint`, `Apply(...)`, `BuildAddressMap` ; `AddModule`/`RemoveModule` existants réutilisés |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Plc.cs` (nouveau) | `RegisterPlcCommands()` |
-| tests : `tests/VoltCAD.Domain.Tests/Plc/PlcAddressMapTests.cs`, `PlcEditPlanTests.cs` ; `tests/VoltCAD.Application.Tests/PlcCommandsTests.cs` ; `tests/VoltCAD.UI.Tests/PlcCommandsUiTests.cs` (nouveaux) | |
+| `src/LammeCAD.Domain/Plc/PlcAddressing.cs` | expose `public static IReadOnlyList<ModuleRange> Ranges(IEnumerable<Entity>, ISymbolCatalog?)` : plages calculées par **la même** routine que `Plan` (pas de second algorithme) |
+| `src/LammeCAD.Domain/Plc/PlcAddressMap.cs` (nouveau) | rapport d'adresses |
+| `src/LammeCAD.Domain/Plc/PlcEditPlans.cs` (nouveau) | déplacement de carte, édition et affectation de voie |
+| `src/LammeCAD.Application/Plc/PlcService.cs` | `PlanMoveModule`, `PlanEditPoint`, `PlanAssignPoint`, `Apply(...)`, `BuildAddressMap` ; `AddModule`/`RemoveModule` existants réutilisés |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Plc.cs` (nouveau) | `RegisterPlcCommands()` |
+| tests : `tests/LammeCAD.Domain.Tests/Plc/PlcAddressMapTests.cs`, `PlcEditPlanTests.cs` ; `tests/LammeCAD.Application.Tests/PlcCommandsTests.cs` ; `tests/LammeCAD.UI.Tests/PlcCommandsUiTests.cs` (nouveaux) | |
 
 ### 6.2 API et règles
 ```csharp

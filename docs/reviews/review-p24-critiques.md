@@ -10,7 +10,7 @@ Aucun.
 ## Majeur
 
 ### M1 — Mise à jour d'occurrence : implantation d'un bornier (ou automate) de la macro détachée en silence
-`src/VoltCAD.Application/Macros/MacroOccurrenceService.cs` l.129 et l.157-159.
+`src/LammeCAD.Application/Macros/MacroOccurrenceService.cs` l.129 et l.157-159.
 Seules les `LayoutItem` dont la cible est un `Component` de l'occurrence sont reciblées (`oldKeyOf` ne contient que des composants).
 Un bornier créé par la macro est dans `Content`, il est supprimé (l.143) puis recréé avec un nouvel identifiant (`stripMap`) ;
 la `LayoutItem` (Kind = TerminalStrip) qui le ciblait garde l'ancien identifiant. `ValidateCore(LayoutItem)` ne contrôle que l'armoire
@@ -22,7 +22,7 @@ Correction : remplir `oldKeyOf` aussi pour les clés `S:`/`C:` (et toute entité
 une note « implantation détachée ».
 
 ### M2 — Numéros de contacts successifs : doublon après suppression d'un contact
-`src/VoltCAD.Application/Tagging/ContactFromCoilService.cs` (`NextPinLabels`) : `rank = nombre d'autres contacts auxiliaires + 1`
+`src/LammeCAD.Application/Tagging/ContactFromCoilService.cs` (`NextPinLabels`) : `rank = nombre d'autres contacts auxiliaires + 1`
 (idem `poles` = somme des pôles). Le rang ne tient pas compte des libellés déjà portés.
 Scénario : KM1 avec contacts 13-14, 23-24, 33-34 ; supprimer 23-24 ; ajouter un contact → rang 3 → 33-34 en double (deux contacts
 de même numéro sur le même appareil : erreur de câblage possible).
@@ -34,7 +34,7 @@ contacts ; même logique pour les pôles de puissance.
 
 ### m1 — Affirmation normative sur la numérotation des contacts
 `ContactFromCoilService.NextPinLabels` (doc : « IEC 60445 / EN 50005 », « libellés de la définition déjà conformes ») et
-`src/VoltCAD.Domain/Symbols/PinLabelOverrides.cs` l.9 (« selon IEC 60445 / EN 50005 »). Règle CLAUDE.md : aucune conformité affirmée sans test doré.
+`src/LammeCAD.Domain/Symbols/PinLabelOverrides.cs` l.9 (« selon IEC 60445 / EN 50005 »). Règle CLAUDE.md : aucune conformité affirmée sans test doré.
 Correction : « convention usuelle (chiffre de rang + chiffre de fonction), à vérifier » ; signaler aussi dans l'interface si le texte y est repris.
 
 ### m2 — Rang ≥ 10 produit « 103-104 »
@@ -62,7 +62,7 @@ limite de 16 Mo par entité (≈ 100 000 entrées, `ImmutableSortedDictionary.Cr
 ignorées comme documenté.
 
 ### m6 — Test Domain instable
-1 échec au premier `dotnet test` de VoltCAD.Domain.Tests (1779/1780), 1780/1780 au second, sans recompilation. Identifier le test
+1 échec au premier `dotnet test` de LammeCAD.Domain.Tests (1779/1780), 1780/1780 au second, sans recompilation. Identifier le test
 (journal trx) : dépendance à l'heure, à l'ordre ou au parallélisme.
 
 ## Points vérifiés sans défaut

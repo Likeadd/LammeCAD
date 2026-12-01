@@ -1,6 +1,6 @@
-using VoltCAD.Domain.Symbols;
+using LammeCAD.Domain.Symbols;
 
-namespace VoltCAD.TestSupport;
+namespace LammeCAD.TestSupport;
 
 /// <summary>Vrais symboles du dépôt (assets/symbols/iec : _reference.json + relay_*.json) pour les tests d'intégration.</summary>
 internal static class RealSymbols
@@ -11,7 +11,7 @@ internal static class RealSymbols
     public static string Root()
     {
         var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (d != null && !File.Exists(Path.Combine(d.FullName, "VoltCAD.slnx"))) d = d.Parent;
+        while (d != null && !File.Exists(Path.Combine(d.FullName, "LammeCAD.slnx"))) d = d.Parent;
         return d?.FullName ?? throw new DirectoryNotFoundException("racine du dépôt introuvable");
     }
 

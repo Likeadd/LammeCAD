@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.sld.busbar_h_20", "name": "Jeu de barres horizontal 20 mm", "standard": "iec", "category": "Unifilaire",

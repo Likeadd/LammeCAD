@@ -11,12 +11,12 @@ Bilan : **0 bloquant, 0 majeur, 4 mineurs** (L1) ; audit : 1 défaut documentair
 
 | Contrôle | Résultat | Preuve |
 |---|---|---|
-| Build | `dotnet build VoltCAD.slnx -warnaserror` : 0 avertissement, 0 erreur | exécuté à la fin du lot |
+| Build | `dotnet build LammeCAD.slnx -warnaserror` : 0 avertissement, 0 erreur | exécuté à la fin du lot |
 | Tests (un projet à la fois, sans collecteur) | Domain 1 064, Application 389, Infrastructure 232, Cli 50, Rendering 61, UI 152 = **1 948 verts** | `dotnet test` par projet |
 | `TODO`, `NotImplementedException` | **0** dans `*.cs`, `*.xaml`, `*.csproj`, `*.props`, `*.ps1`, `*.py` | recherche sur tout le dépôt |
 | Données factices | articles `DEMO-` (342) signalés à l'ouverture | `ReportsUiTests.First_start_proposes_the_demo_catalog_once_and_shows_the_fictitious_data_notice` |
 | G1 parité | test automatisé vert | `AuditTests.G1_parity_rows_are_consistent_with_the_tests_and_the_registry`, `AuditTests.G1_parity_matrix_names_no_proprietary_product_or_format` |
-| G2 couches | test automatisé vert (références de projets + `VoltCAD.*` dans les sources + `using` techniques interdits dans Domain/Application) | `AuditTests.G2_layers_only_depend_downwards_in_project_references_and_source` |
+| G2 couches | test automatisé vert (références de projets + `LammeCAD.*` dans les sources + `using` techniques interdits dans Domain/Application) | `AuditTests.G2_layers_only_depend_downwards_in_project_references_and_source` |
 | Tables normatives | toutes portent une source et « À VALIDER » | `AuditTests.Normative_tables_carry_a_source_and_the_validation_warning` (Calc/Tables ×4, Selectivity, CableCheck, TagSettings, BuiltInAdapters, DxfExport) |
 | Écriture atomique | couverte | `ProjectStoreTests.Failure_during_write_leaves_original_intact_and_removes_temp`, `ReviewP0RegressionTests.M7_failed_replace_that_moved_the_target_away_never_loses_both_versions`, `ReviewP0RegressionTests.M7_when_replacement_cannot_be_moved_the_previous_version_is_restored`, `ReviewP10DxfListTests.M6_atomic_writers_write_complete_content_and_leave_no_temporary_file`, `ArticlesAndReportExportTests.Pdf_export_writes_a_pdf_atomically`, `PowerExportTests.Pdf_is_written_atomically_and_is_a_pdf_with_many_pages_for_many_circuits`, `VerificationExportTests.Pdf_and_json_are_written_atomically_and_json_is_the_check_format` |
 | Fichier corrompu / `integrity_check` | couvert | `ProjectStoreTests.Truncated_file_throws_ProjectCorrupted`, `ProjectStoreTests.Garbage_file_throws_ProjectCorrupted`, `ReviewP0RegressionTests.M4_*`, `ReviewP0RegressionTests.M9_null_symbol_row_is_reported_as_corruption`, `LibraryTests.Corrupted_library_throws` |
@@ -51,26 +51,26 @@ Commandes P11 : `env.language.set` (partiel, test cité), `view.theme.toggle` / 
 
 ## 3. Couverture
 
-`coverlet.collector` 6.0.2 (MIT, nuspec vérifié) ajouté à `Directory.Packages.props` et aux seuls projets `VoltCAD.Domain.Tests` et `VoltCAD.Application.Tests` ; licence ajoutée à `LicensesDoc.Known` et `docs/user/fr/licences.md` régénéré (E2 vert). **Aucune exclusion** (`ExcludeFromCodeCoverage` absent du code, pas de `runsettings`).
+`coverlet.collector` 6.0.2 (MIT, nuspec vérifié) ajouté à `Directory.Packages.props` et aux seuls projets `LammeCAD.Domain.Tests` et `LammeCAD.Application.Tests` ; licence ajoutée à `LicensesDoc.Known` et `docs/user/fr/licences.md` régénéré (E2 vert). **Aucune exclusion** (`ExcludeFromCodeCoverage` absent du code, pas de `runsettings`).
 Mesure (`dotnet test --collect:"XPlat Code Coverage"`, Debug) :
 
 | Assemblage | Projet de test | Lignes | Branches |
 |---|---|---|---|
-| VoltCAD.Domain | Domain.Tests | 93,99 % (9 294 / 9 888) | 83,71 % |
-| VoltCAD.Application | Application.Tests | 92,79 % | 82,06 % |
+| LammeCAD.Domain | Domain.Tests | 93,99 % (9 294 / 9 888) | 83,71 % |
+| LammeCAD.Application | Application.Tests | 92,79 % | 82,06 % |
 
 Les cibles portent sur les lignes ; les branches ne sont pas ciblées par CLAUDE.md. Mesure faite par projet de test seul (Domain n'est pas crédité des tests Application). Infrastructure, Rendering, UI : non mesurés (aucune cible fixée).
 Effet de bord : sous instrumentation, 3 tests de performance Domain à seuil fixe échouent (`QuadTreeTests.Performance_25000_items_query_is_fast`, `ReportPerformanceTests.Reports_navigation_and_bom_on_5000_symbols_under_300_ms`, `LayoutPerformanceTests.Performance_on_2000_elements_on_one_face`) ; ils passent sans collecteur. C'est l'écart P4 connu (« seuils de perf fixes des tests Domain fragiles sous forte charge ») ; la mesure de couverture n'est pas affectée (le code est exécuté).
 
-## 4. Stabilité de `VoltCAD.Rendering.Tests`
+## 4. Stabilité de `LammeCAD.Rendering.Tests`
 
-6 exécutions, 61/61 vertes à chaque fois : 3 seules, 3 en parallèle de `VoltCAD.Domain.Tests` (charge CPU). L'échec isolé observé en L1 **n'est pas reproduit** et n'a pas été consigné (nom du test perdu). Analyse des assertions dépendantes de la machine :
+6 exécutions, 61/61 vertes à chaque fois : 3 seules, 3 en parallèle de `LammeCAD.Domain.Tests` (charge CPU). L'échec isolé observé en L1 **n'est pas reproduit** et n'a pas été consigné (nom du test perdu). Analyse des assertions dépendantes de la machine :
 - `FolioRasterCacheTests.A3_A4_pan_cost_and_full_render_cost_on_the_worst_case` : `fullMs ≤ 1,1 × directMs` compare deux médianes de 11 d'environ 100 ms ; mesuré 0,97 à 1,003 (marge 10 %) — **suspect principal** : sous charge transitoire, une médiane peut dériver de plus de 10 % ; `panMs ≤ 40 ms` et `≤ 25 % du complet` ont une marge large (9,8 ms).
 - `RenderTests` (pire cas, budgets 650/400 ms, médiane de 11) : marge ×4 à ×6.
 - A1 et images de référence : déterministes (graine fixe, rendu raster), non instables par nature.
 Suite : si l'échec revient, le journal `trx` donnera le nom ; ne pas élargir la marge A4 sans mesure (écart ouvert, mineur).
 
-**Autre test instable trouvé (UI.Tests)** : `ThemeTests.C1_Chrome_text_contrast_from_the_xaml_dictionaries` (3 cas Dark/Light/HighContrast) a échoué **une fois sur 7** exécutions complètes de `VoltCAD.UI.Tests` (en 1 à 7 ms, donc au chargement du dictionnaire, pas sur un ratio) ; vert seul et dans les 6 autres exécutions. Message non capturé (exécution sans `trx`). Cause probable : chargement `pack://application` sur un fil STA éphémère alors que l'objet `System.Windows.Application` créé par `EnsurePackScheme` appartient à un autre fil STA déjà terminé, ou création concurrente par une autre classe exécutée en parallèle (xUnit). Non corrigé (correction sans message = conjecture) ; suite : exécuter avec `--logger trx` jusqu'à reproduction, puis charger les dictionnaires sur un seul fil STA partagé. Écart ouvert, mineur.
+**Autre test instable trouvé (UI.Tests)** : `ThemeTests.C1_Chrome_text_contrast_from_the_xaml_dictionaries` (3 cas Dark/Light/HighContrast) a échoué **une fois sur 7** exécutions complètes de `LammeCAD.UI.Tests` (en 1 à 7 ms, donc au chargement du dictionnaire, pas sur un ratio) ; vert seul et dans les 6 autres exécutions. Message non capturé (exécution sans `trx`). Cause probable : chargement `pack://application` sur un fil STA éphémère alors que l'objet `System.Windows.Application` créé par `EnsurePackScheme` appartient à un autre fil STA déjà terminé, ou création concurrente par une autre classe exécutée en parallèle (xUnit). Non corrigé (correction sans message = conjecture) ; suite : exécuter avec `--logger trx` jusqu'à reproduction, puis charger les dictionnaires sur un seul fil STA partagé. Écart ouvert, mineur.
 
 ## 5. Écarts restants (non bloquants)
 
@@ -81,13 +81,13 @@ Suite : si l'échec revient, le journal `trx` donnera le nom ; ne pas élargir l
 5. Seuils de performance fixes (Domain, A4) sensibles à la charge (§ 3, § 4).
 8. `ThemeTests.C1_*` instable (1 échec sur 7 exécutions complètes, § 4).
 6. Aucun calcul n'est conforme à une norme ; tables « À VALIDER » ; glossaire fr/en à relire par un électricien/BE.
-7. Licence de VoltCAD lui-même non définie ; QuestPDF Community à vérifier avant diffusion commerciale.
+7. Licence de LammeCAD lui-même non définie ; QuestPDF Community à vérifier avant diffusion commerciale.
 
 ---
 
 ## 6. Revue indépendante de L1 [CRITIQUE : rendu partagé écran/papier]
 
-Périmètre : `src/VoltCAD.Rendering/FolioRasterCache.cs`, `Camera.cs` (translation au 1/256 px), `SceneRenderer.RenderRegions/RenderOverlay`, `QuadTree.Query(IReadOnlyList<Rect2>)`, `SceneIndex`, `tests/VoltCAD.Rendering.Tests/FolioRasterCacheTests.cs`, ADR-0015.
+Périmètre : `src/LammeCAD.Rendering/FolioRasterCache.cs`, `Camera.cs` (translation au 1/256 px), `SceneRenderer.RenderRegions/RenderOverlay`, `QuadTree.Query(IReadOnlyList<Rect2>)`, `SceneIndex`, `tests/LammeCAD.Rendering.Tests/FolioRasterCacheTests.cs`, ADR-0015.
 
 ### Vérifié et trouvé correct
 - **Clé d'invalidation** : révision du document (monotone à l'annulation/rétablissement, `DocumentTests`), zoom exact, thème (égalité de valeur), taille, tous les champs de `RenderOptions` (7 drapeaux + 3 références de résultats + contexte et rapport d'implantation si le folio a des vues), catalogue par référence. Aucun champ de `RenderOptions` n'échappe à l'empreinte.

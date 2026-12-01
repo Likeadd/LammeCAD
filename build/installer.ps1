@@ -16,9 +16,9 @@ if (-not $iscc) {
   Write-Host "ISCC.exe introuvable. Installez Inno Setup 6 (https://jrsoftware.org/isdl.php, ou : winget install JRSoftware.InnoSetup), puis relancez ce script."
   exit 0
 }
-$publish = "$repo\artifacts\publish\VoltCAD"
-if (-not (Test-Path "$publish\VoltCAD.exe")) { & "$PSScriptRoot\publish.ps1" }
-$version = ([xml](Get-Content "$repo\src\VoltCAD.UI\VoltCAD.UI.csproj" -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+$publish = "$repo\artifacts\publish\LammeCAD"
+if (-not (Test-Path "$publish\LammeCAD.exe")) { & "$PSScriptRoot\publish.ps1" }
+$version = ([xml](Get-Content "$repo\src\LammeCAD.UI\LammeCAD.UI.csproj" -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 $out = "$repo\artifacts\installer"
 $isccArgs = @("/DAppVersion=$version", "/DSourceDir=$publish", "/DOutputDir=$out")
 
@@ -31,6 +31,6 @@ if ($CertificateThumbprint) {
 } else {
   Write-Host 'Installateur NON SIGNE (aucun -CertificateThumbprint).'
 }
-& $iscc @isccArgs "$PSScriptRoot\installer\VoltCAD.iss"
+& $iscc @isccArgs "$PSScriptRoot\installer\LammeCAD.iss"
 if ($LASTEXITCODE) { throw 'ISCC a échoué' }
 Write-Host "Installateur dans $out"

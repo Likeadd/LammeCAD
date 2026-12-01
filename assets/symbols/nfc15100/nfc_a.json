@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.nfc.outlet_2pt", "name": "Prise de courant 2P+T (simple)", "standard": "iec", "category": "Prises et interrupteurs",

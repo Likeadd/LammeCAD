@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LammeCAD.Application/LammeCAD.Application.csproj" />
+    <Project Path="src/LammeCAD.Cli/LammeCAD.Cli.csproj" />
+    <Project Path="src/LammeCAD.Domain/LammeCAD.Domain.csproj" />
+    <Project Path="src/LammeCAD.Infrastructure/LammeCAD.Infrastructure.csproj" />
+    <Project Path="src/LammeCAD.Rendering/LammeCAD.Rendering.csproj" />
+    <Project Path="src/LammeCAD.UI/LammeCAD.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LammeCAD.Application.Tests/LammeCAD.Application.Tests.csproj" />
+    <Project Path="tests/LammeCAD.Cli.Tests/LammeCAD.Cli.Tests.csproj" />
+    <Project Path="tests/LammeCAD.Domain.Tests/LammeCAD.Domain.Tests.csproj" />
+    <Project Path="tests/LammeCAD.Infrastructure.Tests/LammeCAD.Infrastructure.Tests.csproj" />
+    <Project Path="tests/LammeCAD.Rendering.Tests/LammeCAD.Rendering.Tests.csproj" />
+    <Project Path="tests/LammeCAD.UI.Tests/LammeCAD.UI.Tests.csproj" />
+  </Folder>
+</Solution>

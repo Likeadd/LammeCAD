@@ -5,5 +5,5 @@
     <AssemblyName>SymbolCheck</AssemblyName>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
   </PropertyGroup>
-  <ItemGroup><ProjectReference Include="..\..\src\VoltCAD.Domain\VoltCAD.Domain.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="..\..\src\LammeCAD.Domain\LammeCAD.Domain.csproj" /></ItemGroup>
 </Project>

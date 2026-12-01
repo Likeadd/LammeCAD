@@ -1,12 +1,12 @@
-# VoltCAD — User documentation (English)
+# LammeCAD — User documentation (English)
 
-VoltCAD is a Windows electrical schematic application (electrical CAD): sheets, symbols, wiring, device tags, terminal strips, cables, PLCs, reports, panel layout and indicative calculations.
+LammeCAD is a Windows electrical schematic application (electrical CAD): sheets, symbols, wiring, device tags, terminal strips, cables, PLCs, reports, panel layout and indicative calculations.
 
 **Warning**: calculations (voltage drop, short-circuit current, sizing, selectivity, power balance) and panel layout checks are **indicative**. No calculation complies with a standard. Normative tables are marked "À VALIDER" (to be validated) and must be checked by an electrician or a design office before any real use.
 
 ## Contents
 
-- [Installing VoltCAD](installation.md)
+- [Installing LammeCAD](installation.md)
 - [Getting started](prise-en-main.md)
 - [Drawing and display](dessin.md)
 - [Quick drawing](dessin-rapide.md)

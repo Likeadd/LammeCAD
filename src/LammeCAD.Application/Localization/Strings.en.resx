@@ -1,0 +1,1980 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="appxaml.001" xml:space="preserve"><value>LammeCAD — error</value></data>
+  <data name="cmd.cable.assign-cores" xml:space="preserve"><value>Assign cores to the selected wires</value></data>
+  <data name="cmd.cable.check" xml:space="preserve"><value>Check cables</value></data>
+  <data name="cmd.cable.delete" xml:space="preserve"><value>Delete cable</value></data>
+  <data name="cmd.cable.import" xml:space="preserve"><value>Import cables…</value></data>
+  <data name="cmd.cable.new" xml:space="preserve"><value>New cable…</value></data>
+  <data name="cmd.catalog.channels" xml:space="preserve"><value>Link symbols to channels (read-only)</value></data>
+  <data name="cmd.catalog.check" xml:space="preserve"><value>Check project articles</value></data>
+  <data name="cmd.catalog.create" xml:space="preserve"><value>New article database…</value></data>
+  <data name="cmd.catalog.delete" xml:space="preserve"><value>Delete article</value></data>
+  <data name="cmd.catalog.demo" xml:space="preserve"><value>Build the demonstration database (fictitious data)</value></data>
+  <data name="cmd.catalog.edit" xml:space="preserve"><value>Edit article…</value></data>
+  <data name="cmd.catalog.export" xml:space="preserve"><value>Export articles (JSON)…</value></data>
+  <data name="cmd.catalog.import" xml:space="preserve"><value>Import articles (JSON)…</value></data>
+  <data name="cmd.catalog.new" xml:space="preserve"><value>New article…</value></data>
+  <data name="cmd.catalog.open" xml:space="preserve"><value>Open an article database…</value></data>
+  <data name="cmd.check.duplicate.tags" xml:space="preserve"><value>Detect duplicate tags</value></data>
+  <data name="cmd.check.export" xml:space="preserve"><value>Export the verification report…</value></data>
+  <data name="cmd.check.project" xml:space="preserve"><value>Verify project</value></data>
+  <data name="cmd.check.settings" xml:space="preserve"><value>Verification settings…</value></data>
+  <data name="cmd.component.article.assign" xml:space="preserve"><value>Assign an article to the selection…</value></data>
+  <data name="cmd.component.assign" xml:space="preserve"><value>Attach the selection to a component…</value></data>
+  <data name="cmd.component.rename" xml:space="preserve"><value>Rename component…</value></data>
+  <data name="cmd.draw.arc" xml:space="preserve"><value>Arc</value></data>
+  <data name="cmd.draw.circle" xml:space="preserve"><value>Circle</value></data>
+  <data name="cmd.draw.line" xml:space="preserve"><value>Line</value></data>
+  <data name="cmd.draw.polyline" xml:space="preserve"><value>Polyline</value></data>
+  <data name="cmd.draw.rect" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="cmd.draw.select" xml:space="preserve"><value>Selection tool</value></data>
+  <data name="cmd.draw.text" xml:space="preserve"><value>Text</value></data>
+  <data name="cmd.draw.wire" xml:space="preserve"><value>Wire</value></data>
+  <data name="cmd.edit.delete" xml:space="preserve"><value>Delete selection</value></data>
+  <data name="cmd.edit.redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="cmd.edit.select.all" xml:space="preserve"><value>Select all</value></data>
+  <data name="cmd.edit.undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="cmd.env.language.set" xml:space="preserve"><value>Interface language…</value></data>
+  <data name="cmd.env.plugins.manage" xml:space="preserve"><value>Manage extensions…</value></data>
+  <data name="cmd.env.shortcuts.config" xml:space="preserve"><value>Configure shortcuts…</value></data>
+  <data name="cmd.file.exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="cmd.file.export.data" xml:space="preserve"><value>Export data (lists)…</value></data>
+  <data name="cmd.file.export.dxf" xml:space="preserve"><value>Export to DXF (one file per sheet)…</value></data>
+  <data name="cmd.file.export.pdf" xml:space="preserve"><value>Export to PDF…</value></data>
+  <data name="cmd.file.import.data" xml:space="preserve"><value>Import data (lists)…</value></data>
+  <data name="cmd.file.new" xml:space="preserve"><value>New project</value></data>
+  <data name="cmd.file.open" xml:space="preserve"><value>Open a project…</value></data>
+  <data name="cmd.file.page.setup" xml:space="preserve"><value>Page setup…</value></data>
+  <data name="cmd.file.print" xml:space="preserve"><value>Print…</value></data>
+  <data name="cmd.file.print.preview" xml:space="preserve"><value>Print preview…</value></data>
+  <data name="cmd.file.save" xml:space="preserve"><value>Save</value></data>
+  <data name="cmd.file.save.as" xml:space="preserve"><value>Save as…</value></data>
+  <data name="cmd.folio.add" xml:space="preserve"><value>New sheet</value></data>
+  <data name="cmd.folio.delete" xml:space="preserve"><value>Delete sheet</value></data>
+  <data name="cmd.folio.rename" xml:space="preserve"><value>Rename sheet…</value></data>
+  <data name="cmd.folio.renumber" xml:space="preserve"><value>Renumber sheets</value></data>
+  <data name="cmd.help.about" xml:space="preserve"><value>About LammeCAD</value></data>
+  <data name="cmd.help.docs.open" xml:space="preserve"><value>Open the documentation</value></data>
+  <data name="cmd.help.license.info" xml:space="preserve"><value>License information</value></data>
+  <data name="cmd.help.shortcuts.show" xml:space="preserve"><value>Show shortcuts</value></data>
+  <data name="help.docs.missing" xml:space="preserve"><value>Documentation not found: {0}</value></data>
+  <data name="help.license.text" xml:space="preserve"><value>The license of LammeCAD itself is not defined.
+Third-party licenses: "Licences" page of the documentation (Help, Open the documentation).
+PDF generation: QuestPDF, Community license (MIT) under conditions, paid above USD 1M annual gross revenue (source: license shipped with the package). To be checked before commercial distribution.</value></data>
+  <data name="cmd.layout.accessory.add" xml:space="preserve"><value>Add an accessory…</value></data>
+  <data name="cmd.layout.check" xml:space="preserve"><value>Check the layout (indicative)</value></data>
+  <data name="cmd.layout.component.place" xml:space="preserve"><value>Place a device, terminal strip or PLC…</value></data>
+  <data name="cmd.layout.dimension.add" xml:space="preserve"><value>Add a dimension…</value></data>
+  <data name="cmd.layout.duct.add" xml:space="preserve"><value>Add a cable duct…</value></data>
+  <data name="cmd.layout.export" xml:space="preserve"><value>Export the layout list…</value></data>
+  <data name="cmd.layout.export.dxf" xml:space="preserve"><value>Export the layout drawing (DXF)…</value></data>
+  <data name="cmd.layout.grid.toggle" xml:space="preserve"><value>Front grid snap (5 mm)</value></data>
+  <data name="cmd.layout.item.delete" xml:space="preserve"><value>Delete layout item</value></data>
+  <data name="cmd.layout.item.mount" xml:space="preserve"><value>Mount on a rail</value></data>
+  <data name="cmd.layout.item.rotate" xml:space="preserve"><value>Rotate the item by a quarter turn</value></data>
+  <data name="cmd.layout.panel.delete" xml:space="preserve"><value>Delete enclosure</value></data>
+  <data name="cmd.layout.panel.edit" xml:space="preserve"><value>Edit enclosure…</value></data>
+  <data name="cmd.layout.panel.place" xml:space="preserve"><value>Place an enclosure…</value></data>
+  <data name="cmd.layout.rail.add" xml:space="preserve"><value>Add a DIN rail…</value></data>
+  <data name="cmd.layout.view.place" xml:space="preserve"><value>Show the enclosure on the sheet (recreate its views)…</value></data>
+  <data name="cmd.library.update" xml:space="preserve"><value>Update from the catalog…</value></data>
+  <data name="cmd.plc.address.auto" xml:space="preserve"><value>Address I/O automatically</value></data>
+  <data name="cmd.plc.assign-symbols" xml:space="preserve"><value>Assign channels to the selected symbols</value></data>
+  <data name="cmd.plc.delete" xml:space="preserve"><value>Delete PLC</value></data>
+  <data name="cmd.plc.io.export" xml:space="preserve"><value>Export the I/O table…</value></data>
+  <data name="cmd.plc.io.generate" xml:space="preserve"><value>Generate I/O sheets</value></data>
+  <data name="cmd.plc.io.import" xml:space="preserve"><value>Import I/O comments…</value></data>
+  <data name="cmd.plc.io.wizard" xml:space="preserve"><value>PLC I/O wizard…</value></data>
+  <data name="cmd.plc.new" xml:space="preserve"><value>New PLC…</value></data>
+  <data name="cmd.power.balance" xml:space="preserve"><value>Balance phases…</value></data>
+  <data name="cmd.power.board.delete" xml:space="preserve"><value>Delete board</value></data>
+  <data name="cmd.power.board.edit" xml:space="preserve"><value>Edit board…</value></data>
+  <data name="cmd.power.board.new" xml:space="preserve"><value>New board…</value></data>
+  <data name="cmd.power.boards" xml:space="preserve"><value>Boards and circuits…</value></data>
+  <data name="cmd.power.calc" xml:space="preserve"><value>Calculate circuits (indicative)</value></data>
+  <data name="cmd.power.circuit.delete" xml:space="preserve"><value>Delete circuit</value></data>
+  <data name="cmd.power.circuit.edit" xml:space="preserve"><value>Edit circuit…</value></data>
+  <data name="cmd.power.circuit.new" xml:space="preserve"><value>New circuit…</value></data>
+  <data name="cmd.power.export" xml:space="preserve"><value>Export the balance and the calculation note…</value></data>
+  <data name="cmd.power.network.settings" xml:space="preserve"><value>Network data for calculations…</value></data>
+  <data name="cmd.project.revision.compare" xml:space="preserve"><value>Compare revisions…</value></data>
+  <data name="cmd.project.revision.create" xml:space="preserve"><value>Create a revision…</value></data>
+  <data name="cmd.project.revision.delete" xml:space="preserve"><value>Delete a revision…</value></data>
+  <data name="cmd.project.revision.list" xml:space="preserve"><value>Revision list…</value></data>
+  <data name="cmd.project.revision.restore" xml:space="preserve"><value>Restore a revision…</value></data>
+  <data name="cmd.report.bom" xml:space="preserve"><value>Bill of materials…</value></data>
+  <data name="cmd.report.bom.compare" xml:space="preserve"><value>Compare the bill of materials to the reference</value></data>
+  <data name="cmd.report.bom.reference" xml:space="preserve"><value>Store the bill of materials as reference</value></data>
+  <data name="cmd.report.connections" xml:space="preserve"><value>Connection list</value></data>
+  <data name="cmd.report.connections.export" xml:space="preserve"><value>Export the connection list…</value></data>
+  <data name="cmd.report.definition.load" xml:space="preserve"><value>Load a report definition…</value></data>
+  <data name="cmd.report.export" xml:space="preserve"><value>Export the report (Excel, CSV, PDF)…</value></data>
+  <data name="cmd.report.insert" xml:space="preserve"><value>Insert the report into sheets</value></data>
+  <data name="cmd.report.run" xml:space="preserve"><value>Reports…</value></data>
+  <data name="cmd.sld.generate" xml:space="preserve"><value>Generate the board single-line diagram</value></data>
+  <data name="cmd.sld.synoptic.generate" xml:space="preserve"><value>Generate multi-board overview</value></data>
+  <data name="cmd.symbol.insert" xml:space="preserve"><value>Insert a symbol</value></data>
+  <data name="cmd.tag.auto" xml:space="preserve"><value>Tag the whole project</value></data>
+  <data name="cmd.tag.auto.selection" xml:space="preserve"><value>Tag the selection</value></data>
+  <data name="cmd.tag.clear" xml:space="preserve"><value>Clear the tags of the selection</value></data>
+  <data name="cmd.tag.lock" xml:space="preserve"><value>Lock tag</value></data>
+  <data name="cmd.tag.settings" xml:space="preserve"><value>Tagging settings…</value></data>
+  <data name="cmd.tag.unlock" xml:space="preserve"><value>Unlock tag</value></data>
+  <data name="cmd.terminal.add" xml:space="preserve"><value>Add terminals…</value></data>
+  <data name="cmd.terminal.assign-symbols" xml:space="preserve"><value>Link terminals to the selected symbols</value></data>
+  <data name="cmd.terminal.bridge" xml:space="preserve"><value>Bridge terminals…</value></data>
+  <data name="cmd.terminal.import" xml:space="preserve"><value>Import terminals…</value></data>
+  <data name="cmd.terminal.number.auto" xml:space="preserve"><value>Number terminals automatically</value></data>
+  <data name="cmd.terminal.strip.delete" xml:space="preserve"><value>Delete terminal strip</value></data>
+  <data name="cmd.terminal.strip.generate" xml:space="preserve"><value>Generate the terminal strip sheet</value></data>
+  <data name="cmd.terminal.strip.new" xml:space="preserve"><value>New terminal strip…</value></data>
+  <data name="cmd.titleblock.settings" xml:space="preserve"><value>Title block…</value></data>
+  <data name="cmd.tools.command-palette" xml:space="preserve"><value>Command palette…</value></data>
+  <data name="cmd.tools.register-file-association" xml:space="preserve"><value>Associate .vcad files with LammeCAD</value></data>
+  <data name="cmd.tools.shortcuts.export" xml:space="preserve"><value>Export the shortcut profile…</value></data>
+  <data name="cmd.tools.shortcuts.import" xml:space="preserve"><value>Import a shortcut profile…</value></data>
+  <data name="cmd.view.theme.toggle" xml:space="preserve"><value>Theme: light / dark / high contrast / system</value></data>
+  <data name="cmd.view.zoom.fit" xml:space="preserve"><value>Zoom extents</value></data>
+  <data name="cmd.view.zoom.in" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="cmd.view.zoom.out" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="cmd.window.catalog" xml:space="preserve"><value>Article catalog…</value></data>
+  <data name="cmd.window.data.explorer" xml:space="preserve"><value>Data explorer…</value></data>
+  <data name="cmd.window.folio.next" xml:space="preserve"><value>Next sheet</value></data>
+  <data name="cmd.window.folio.previous" xml:space="preserve"><value>Previous sheet</value></data>
+  <data name="cmd.window.goto" xml:space="preserve"><value>Go to…</value></data>
+  <data name="cmd.window.layout" xml:space="preserve"><value>Enclosure layout…</value></data>
+  <data name="cmd.wire.number.auto" xml:space="preserve"><value>Number wires automatically</value></data>
+  <data name="dialogs.001" xml:space="preserve"><value>Location</value></data>
+  <data name="dialogs.002" xml:space="preserve"><value>Function</value></data>
+  <data name="dialogs.003" xml:space="preserve"><value>IEC 81346 — sheet {0}</value></data>
+  <data name="dialogs.004" xml:space="preserve"><value>IEC 81346 — project: default function (=) and location (+)</value></data>
+  <data name="dialogs.005" xml:space="preserve"><value>Wire template</value></data>
+  <data name="dialogs.006" xml:space="preserve"><value>Wire numbering scheme:</value></data>
+  <data name="dialogs.007" xml:space="preserve"><value>Tag template</value></data>
+  <data name="dialogs.008" xml:space="preserve"><value>Component tagging scheme:</value></data>
+  <data name="dialogs.009" xml:space="preserve"><value>Cancel</value></data>
+  <data name="dialogs.010" xml:space="preserve"><value>Scheme template: {0}</value></data>
+  <data name="dialogs.011" xml:space="preserve"><value>Tagging settings</value></data>
+  <data name="dialogs.012" xml:space="preserve"><value>Warning: "{0}" is also assigned to {1}.</value></data>
+  <data name="dialogs.013" xml:space="preserve"><value>Reset</value></data>
+  <data name="dialogs.014" xml:space="preserve"><value>Export…</value></data>
+  <data name="dialogs.015" xml:space="preserve"><value>Import…</value></data>
+  <data name="dialogs.016" xml:space="preserve"><value>Configure shortcuts</value></data>
+  <data name="dialogs.017" xml:space="preserve"><value>Command palette</value></data>
+  <data name="electricalissue.BridgeJoinsPotentials" xml:space="preserve"><value>Undrawn bridge between potentials</value></data>
+  <data name="electricalissue.CableWithoutEnds" xml:space="preserve"><value>Cable without ends</value></data>
+  <data name="electricalissue.ChannelOutOfRange" xml:space="preserve"><value>Channel beyond capacity</value></data>
+  <data name="electricalissue.CoreAssignedTwice" xml:space="preserve"><value>Core assigned twice</value></data>
+  <data name="electricalissue.CoreIndexDuplicate" xml:space="preserve"><value>Duplicate core index</value></data>
+  <data name="electricalissue.CoreIndexOutOfRange" xml:space="preserve"><value>Core index outside the cable</value></data>
+  <data name="electricalissue.CoreUnassigned" xml:space="preserve"><value>Unassigned core</value></data>
+  <data name="electricalissue.DuplicateAddress" xml:space="preserve"><value>Duplicate address</value></data>
+  <data name="electricalissue.DuplicateCableTag" xml:space="preserve"><value>Duplicate cable tag</value></data>
+  <data name="electricalissue.DuplicateChannel" xml:space="preserve"><value>Duplicate channel</value></data>
+  <data name="electricalissue.DuplicateNumber" xml:space="preserve"><value>Duplicate terminal number</value></data>
+  <data name="electricalissue.DuplicatePlcTag" xml:space="preserve"><value>Duplicate PLC tag</value></data>
+  <data name="electricalissue.DuplicateStripTag" xml:space="preserve"><value>Duplicate terminal strip tag</value></data>
+  <data name="electricalissue.InvalidAddressFormat" xml:space="preserve"><value>Invalid address format</value></data>
+  <data name="electricalissue.InvalidBridge" xml:space="preserve"><value>Invalid bridge</value></data>
+  <data name="electricalissue.InvalidColor" xml:space="preserve"><value>Invalid color</value></data>
+  <data name="electricalissue.MissingCable" xml:space="preserve"><value>Cable not found</value></data>
+  <data name="electricalissue.MissingModule" xml:space="preserve"><value>Module not found</value></data>
+  <data name="electricalissue.MissingPlc" xml:space="preserve"><value>PLC not found</value></data>
+  <data name="electricalissue.MissingStrip" xml:space="preserve"><value>Terminal strip not found</value></data>
+  <data name="electricalissue.MissingSymbol" xml:space="preserve"><value>Symbol not found</value></data>
+  <data name="electricalissue.MissingWire" xml:space="preserve"><value>Wire not found</value></data>
+  <data name="electricalissue.ModuleOverlap" xml:space="preserve"><value>Overlapping modules</value></data>
+  <data name="electricalissue.ProtectiveColorMisuse" xml:space="preserve"><value>Green-yellow outside the PE potential</value></data>
+  <data name="electricalissue.ProtectiveCoreMissing" xml:space="preserve"><value>Inconsistent protective core</value></data>
+  <data name="electricalissue.ReservedTerminalWired" xml:space="preserve"><value>Spare terminal wired</value></data>
+  <data name="electricalissue.SectionMismatch" xml:space="preserve"><value>Inconsistent cross-section</value></data>
+  <data name="electricalissue.SymbolLinkedTwice" xml:space="preserve"><value>Symbol linked twice</value></data>
+  <data name="electricalissue.TypeMismatch" xml:space="preserve"><value>Inconsistent channel type</value></data>
+  <data name="electricalissue.Unaddressed" xml:space="preserve"><value>Channel without address</value></data>
+  <data name="electricalissue.Unassigned" xml:space="preserve"><value>Unassigned channel</value></data>
+  <data name="electricalissue.UnlinkedPlcSymbol" xml:space="preserve"><value>Unlinked PLC symbol</value></data>
+  <data name="electricalissue.Unnumbered" xml:space="preserve"><value>Terminal without number</value></data>
+  <data name="electricalissue.WrongSymbolRole" xml:space="preserve"><value>Wrong symbol type</value></data>
+  <data name="electricalvms.001" xml:space="preserve"><value>Wire {0}</value></data>
+  <data name="electricalvms.002" xml:space="preserve"><value>Wire</value></data>
+  <data name="electricalvms.003" xml:space="preserve"><value>{0} slot {1}</value></data>
+  <data name="electricalvms.004" xml:space="preserve"><value>{0} core {1}</value></data>
+  <data name="electricalvms.005" xml:space="preserve"><value>Rack {0} / Slot {1} — {2} ({3})</value></data>
+  <data name="electricalvms.006" xml:space="preserve"><value>core {0} {1} — {2}</value></data>
+  <data name="electricalvms.007" xml:space="preserve"><value>unassigned</value></data>
+  <data name="electricalvms.008" xml:space="preserve"><value>wire not found</value></data>
+  <data name="electricalvms.009" xml:space="preserve"><value>wire</value></data>
+  <data name="electricalvms.010" xml:space="preserve"><value>{0} {1} — {2} core(s)</value></data>
+  <data name="electricalvms.011" xml:space="preserve"><value>not drawn</value></data>
+  <data name="electricalvms.012" xml:space="preserve"><value>spare</value></data>
+  <data name="electricalvms.013" xml:space="preserve"><value>bridge</value></data>
+  <data name="electricalvms.014" xml:space="preserve"><value>{0} levels</value></data>
+  <data name="electricalvms.015" xml:space="preserve"><value>{0} — {1}, {2} terminal(s)</value></data>
+  <data name="folioviewmodel.001" xml:space="preserve"><value>endpoint</value></data>
+  <data name="folioviewmodel.002" xml:space="preserve"><value>Snap:</value></data>
+  <data name="folioviewmodel.003" xml:space="preserve"><value>Snap: —</value></data>
+  <data name="importwindow.001" xml:space="preserve"><value>The document changed since the preview: the preview is recomputed on the same table.</value></data>
+  <data name="importwindow.002" xml:space="preserve"><value>Import applied.</value></data>
+  <data name="importwindow.003" xml:space="preserve"><value>Article import cannot be undone. Apply?</value></data>
+  <data name="importwindow.004" xml:space="preserve"><value>Rejected</value></data>
+  <data name="importwindow.005" xml:space="preserve"><value>Ignored</value></data>
+  <data name="importwindow.006" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="importwindow.007" xml:space="preserve"><value>Modify</value></data>
+  <data name="importwindow.008" xml:space="preserve"><value>Create</value></data>
+  <data name="importwindow.009" xml:space="preserve"><value>{0} to create · {1} to modify · {2} unchanged · {3} ignored · {4} rejected · {5} empty line(s) — {6} error(s), {7} warning(s)</value></data>
+  <data name="importwindow.010" xml:space="preserve"><value>Article import CANNOT BE UNDONE: a ".vlib.bak" backup is kept (only one).</value></data>
+  <data name="importwindow.011" xml:space="preserve"><value>Column mapping (file → field)</value></data>
+  <data name="importwindow.012" xml:space="preserve"><value>Close</value></data>
+  <data name="importwindow.013" xml:space="preserve"><value>Messages</value></data>
+  <data name="importwindow.014" xml:space="preserve"><value>Changes</value></data>
+  <data name="importwindow.015" xml:space="preserve"><value>Key</value></data>
+  <data name="importwindow.016" xml:space="preserve"><value>Action</value></data>
+  <data name="importwindow.017" xml:space="preserve"><value>Line</value></data>
+  <data name="importwindow.018" xml:space="preserve"><value>Delimiter</value></data>
+  <data name="importwindow.019" xml:space="preserve"><value>Encoding</value></data>
+  <data name="importwindow.020" xml:space="preserve"><value>Sheet</value></data>
+  <data name="importwindow.021" xml:space="preserve"><value>File</value></data>
+  <data name="importwindow.022" xml:space="preserve"><value>Kind</value></data>
+  <data name="importwindow.023" xml:space="preserve"><value>Import data</value></data>
+  <data name="importwindow.024" xml:space="preserve"><value>Spreadsheet (*.xlsx;*.xlsm;*.csv;*.txt;*.tsv)|*.xlsx;*.xlsm;*.csv;*.txt;*.tsv</value></data>
+  <data name="importwindow.025" xml:space="preserve"><value>Browse…</value></data>
+  <data name="importwindow.026" xml:space="preserve"><value>Skip lines in error</value></data>
+  <data name="importwindow.027" xml:space="preserve"><value>All or nothing (default)</value></data>
+  <data name="importwindow.028" xml:space="preserve"><value>Update only</value></data>
+  <data name="importwindow.029" xml:space="preserve"><value>Create only</value></data>
+  <data name="importwindow.030" xml:space="preserve"><value>Create and update</value></data>
+  <data name="importwindow.031" xml:space="preserve"><value>Tab</value></data>
+  <data name="importwindow.032" xml:space="preserve"><value>Detected</value></data>
+  <data name="importwindow.033" xml:space="preserve"><value>Import data (lists)</value></data>
+  <data name="importwindow.034" xml:space="preserve"><value>Articles</value></data>
+  <data name="importwindow.035" xml:space="preserve"><value>Cables</value></data>
+  <data name="importwindow.036" xml:space="preserve"><value>Terminals</value></data>
+  <data name="importwindow.037" xml:space="preserve"><value>Equipment</value></data>
+  <data name="importwindow.038" xml:space="preserve"><value>Apply</value></data>
+  <data name="importwindow.039" xml:space="preserve"><value>Errors only</value></data>
+  <data name="importwindow.040" xml:space="preserve"><value>Create missing terminal strips</value></data>
+  <data name="issuerow.001" xml:space="preserve"><value>(deleted entity)</value></data>
+  <data name="issuerow.002" xml:space="preserve"><value>{0} / pin {1}</value></data>
+  <data name="issuerow.003" xml:space="preserve"><value>Invalid geometry</value></data>
+  <data name="issuerow.004" xml:space="preserve"><value>Unknown symbol</value></data>
+  <data name="issuerow.005" xml:space="preserve"><value>Duplicate wire number</value></data>
+  <data name="issuerow.006" xml:space="preserve"><value>Wire number conflict</value></data>
+  <data name="issuerow.007" xml:space="preserve"><value>Cross-reference without counterpart</value></data>
+  <data name="issuerow.008" xml:space="preserve"><value>Floating wire</value></data>
+  <data name="issuerow.009" xml:space="preserve"><value>Unconnected pin</value></data>
+  <data name="layoutvms.001" xml:space="preserve"><value>{0} enclosure(s), {1} item(s), {2} to place, {3} issue(s). {4}</value></data>
+  <data name="layoutvms.002" xml:space="preserve"><value>(no location)</value></data>
+  <data name="layoutvms.003" xml:space="preserve"><value>Offset</value></data>
+  <data name="layoutvms.004" xml:space="preserve"><value>Point 2: Y</value></data>
+  <data name="layoutvms.005" xml:space="preserve"><value>Point 2: X</value></data>
+  <data name="layoutvms.006" xml:space="preserve"><value>Point 1: Y</value></data>
+  <data name="layoutvms.007" xml:space="preserve"><value>Point 1: X</value></data>
+  <data name="layoutvms.008" xml:space="preserve"><value>Dimension line offset (front mm, signed)</value></data>
+  <data name="layoutvms.009" xml:space="preserve"><value>Point 2: Y (front mm)</value></data>
+  <data name="layoutvms.010" xml:space="preserve"><value>Point 2: X (front mm)</value></data>
+  <data name="layoutvms.011" xml:space="preserve"><value>Point 1: Y (front mm)</value></data>
+  <data name="layoutvms.012" xml:space="preserve"><value>Point 1: X (front mm)</value></data>
+  <data name="layoutvms.013" xml:space="preserve"><value>"{0}": value outside ]0 ; 100,000] mm</value></data>
+  <data name="layoutvms.014" xml:space="preserve"><value>Depth</value></data>
+  <data name="layoutvms.015" xml:space="preserve"><value>Length</value></data>
+  <data name="layoutvms.016" xml:space="preserve"><value>Label (optional)</value></data>
+  <data name="layoutvms.017" xml:space="preserve"><value>Article (reference, optional)</value></data>
+  <data name="layoutvms.018" xml:space="preserve"><value>Depth (mm)</value></data>
+  <data name="layoutvms.019" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="layoutvms.020" xml:space="preserve"><value>Length (mm)</value></data>
+  <data name="layoutvms.021" xml:space="preserve"><value>Invalid enclosure:</value></data>
+  <data name="layoutvms.022" xml:space="preserve"><value>Edge margin</value></data>
+  <data name="layoutvms.023" xml:space="preserve"><value>Minimum gap</value></data>
+  <data name="layoutvms.024" xml:space="preserve"><value>Usable depth</value></data>
+  <data name="layoutvms.025" xml:space="preserve"><value>Plate height</value></data>
+  <data name="layoutvms.026" xml:space="preserve"><value>Plate width</value></data>
+  <data name="layoutvms.027" xml:space="preserve"><value>Margin at the face edge (mm, entered, no normative value)</value></data>
+  <data name="layoutvms.028" xml:space="preserve"><value>Minimum gap between items (mm, entered, no normative value)</value></data>
+  <data name="layoutvms.029" xml:space="preserve"><value>Enclosure article (reference)</value></data>
+  <data name="layoutvms.030" xml:space="preserve"><value>Usable depth on plate (mm, 0 = not checked)</value></data>
+  <data name="layoutvms.031" xml:space="preserve"><value>Mounting plate height (mm)</value></data>
+  <data name="layoutvms.032" xml:space="preserve"><value>Mounting plate width (mm)</value></data>
+  <data name="layoutvms.033" xml:space="preserve"><value>Outside depth (mm)</value></data>
+  <data name="layoutvms.034" xml:space="preserve"><value>Outside height (mm)</value></data>
+  <data name="layoutvms.035" xml:space="preserve"><value>Outside width (mm)</value></data>
+  <data name="layoutvms.036" xml:space="preserve"><value>Description</value></data>
+  <data name="layoutvms.037" xml:space="preserve"><value>Location (without "+", e.g. CAB1)</value></data>
+  <data name="layoutwindow.001" xml:space="preserve"><value>Detail</value></data>
+  <data name="layoutwindow.002" xml:space="preserve"><value>Subject</value></data>
+  <data name="layoutwindow.003" xml:space="preserve"><value>Issue (indicative)</value></data>
+  <data name="layoutwindow.004" xml:space="preserve"><value>Enclosures</value></data>
+  <data name="layoutwindow.005" xml:space="preserve"><value>To place (double-click = place on the view)</value></data>
+  <data name="layoutwindow.006" xml:space="preserve"><value>Check</value></data>
+  <data name="layoutwindow.007" xml:space="preserve"><value>Front grid</value></data>
+  <data name="layoutwindow.008" xml:space="preserve"><value>Dimension…</value></data>
+  <data name="layoutwindow.009" xml:space="preserve"><value>Delete item</value></data>
+  <data name="layoutwindow.010" xml:space="preserve"><value>Mount on a rail</value></data>
+  <data name="layoutwindow.011" xml:space="preserve"><value>Rotate</value></data>
+  <data name="layoutwindow.012" xml:space="preserve"><value>Accessory…</value></data>
+  <data name="layoutwindow.013" xml:space="preserve"><value>Cable duct…</value></data>
+  <data name="layoutwindow.014" xml:space="preserve"><value>DIN rail…</value></data>
+  <data name="layoutwindow.015" xml:space="preserve"><value>Place the chosen object</value></data>
+  <data name="layoutwindow.016" xml:space="preserve"><value>Delete enclosure</value></data>
+  <data name="layoutwindow.017" xml:space="preserve"><value>Show enclosure…</value></data>
+  <data name="layoutwindow.018" xml:space="preserve"><value>Edit enclosure…</value></data>
+  <data name="layoutwindow.019" xml:space="preserve"><value>Place an enclosure…</value></data>
+  <data name="layoutwindow.020" xml:space="preserve"><value>Enclosure layout</value></data>
+  <data name="mainviewmodel.001" xml:space="preserve"><value>Library unavailable:</value></data>
+  <data name="mainviewmodel.002" xml:space="preserve"><value>Library loaded: {0} symbols.</value></data>
+  <data name="mainviewmodel.003" xml:space="preserve"><value>Text</value></data>
+  <data name="mainviewmodel.004" xml:space="preserve"><value>Issues ({0})</value></data>
+  <data name="mainviewmodel.005" xml:space="preserve"><value>Preferences not saved:</value></data>
+  <data name="mainviewmodel.006" xml:space="preserve"><value>{0}{1} — LammeCAD</value></data>
+  <data name="mainviewmodel.007" xml:space="preserve"><value>Issues (0)</value></data>
+  <data name="mainwindowui.001" xml:space="preserve"><value>Project explorer</value></data>
+  <data name="mainwindowui.002" xml:space="preserve"><value>Rename</value></data>
+  <data name="mainwindowui.003" xml:space="preserve"><value>Renumber</value></data>
+  <data name="mainwindowui.004" xml:space="preserve"><value>Double-click: go to symbol</value></data>
+  <data name="mainwindowui.005" xml:space="preserve"><value>Terminal strips</value></data>
+  <data name="mainwindowui.006" xml:space="preserve"><value>Click: properties; double-click: go to symbol</value></data>
+  <data name="mainwindowui.007" xml:space="preserve"><value>Click: properties; double-click: go to wire</value></data>
+  <data name="mainwindowui.008" xml:space="preserve"><value>PLCs/I/O</value></data>
+  <data name="mainwindowui.009" xml:space="preserve"><value>Library</value></data>
+  <data name="mainwindowui.010" xml:space="preserve"><value>Search for a symbol</value></data>
+  <data name="mainwindowui.011" xml:space="preserve"><value>Results</value></data>
+  <data name="mainwindowui.012" xml:space="preserve"><value>Double-click: go to object</value></data>
+  <data name="mainwindowui.013" xml:space="preserve"><value>Origin</value></data>
+  <data name="mainwindowui.014" xml:space="preserve"><value>List</value></data>
+  <data name="mainwindowui.015" xml:space="preserve"><value>Lvl.</value></data>
+  <data name="mainwindowui.016" xml:space="preserve"><value>Side</value></data>
+  <data name="mainwindowui.017" xml:space="preserve"><value>To</value></data>
+  <data name="mainwindowui.018" xml:space="preserve"><value>Potential</value></data>
+  <data name="mainwindowui.019" xml:space="preserve"><value>Color</value></data>
+  <data name="mainwindowui.020" xml:space="preserve"><value>Duplicate tags</value></data>
+  <data name="mainwindowui.021" xml:space="preserve"><value>Settings</value></data>
+  <data name="mainwindowui.022" xml:space="preserve"><value>Severity</value></data>
+  <data name="mainwindowui.023" xml:space="preserve"><value>Module</value></data>
+  <data name="mainwindowui.024" xml:space="preserve"><value>Rule</value></data>
+  <data name="mainwindowui.025" xml:space="preserve"><value>Finding</value></data>
+  <data name="mainwindowui.026" xml:space="preserve"><value>Log</value></data>
+  <data name="mainwindowui.027" xml:space="preserve"><value>Properties</value></data>
+  <data name="mainwindowui.028" xml:space="preserve"><value>Tool: {0}</value></data>
+  <data name="mainwindowxaml.001" xml:space="preserve"><value>Object not drawn: nothing to show in the sheet.</value></data>
+  <data name="mainwindowxaml.002" xml:space="preserve"><value>Object not found: the issue is stale.</value></data>
+  <data name="mainwindowxaml.003" xml:space="preserve"><value>Symbol not found: the issue is stale.</value></data>
+  <data name="mainwindowxaml.004" xml:space="preserve"><value>Object not found: the finding is stale.</value></data>
+  <data name="mainwindowxaml.005" xml:space="preserve"><value>Entity not found: the issue is stale.</value></data>
+  <data name="mainwindowxaml.006" xml:space="preserve"><value>Recent projects</value></data>
+  <data name="menu.affichage" xml:space="preserve"><value>View</value></data>
+  <data name="menu.aide" xml:space="preserve"><value>Help</value></data>
+  <data name="menu.automates" xml:space="preserve"><value>PLCs</value></data>
+  <data name="menu.borniers-connecteurs" xml:space="preserve"><value>Terminal strips/Connectors</value></data>
+  <data name="menu.catalogue-d-articles" xml:space="preserve"><value>Article catalog</value></data>
+  <data name="menu.composants" xml:space="preserve"><value>Components</value></data>
+  <data name="menu.edition" xml:space="preserve"><value>Edit</value></data>
+  <data name="menu.fenetre" xml:space="preserve"><value>Window</value></data>
+  <data name="menu.fichier" xml:space="preserve"><value>File</value></data>
+  <data name="menu.fils-cables" xml:space="preserve"><value>Wires/Cables</value></data>
+  <data name="menu.implantation" xml:space="preserve"><value>Layout</value></data>
+  <data name="menu.insertion" xml:space="preserve"><value>Insert</value></data>
+  <data name="menu.outils" xml:space="preserve"><value>Tools</value></data>
+  <data name="menu.rapports" xml:space="preserve"><value>Reports</value></data>
+  <data name="menu.revisions" xml:space="preserve"><value>Revisions</value></data>
+  <data name="menu.tableaux-et-circuits" xml:space="preserve"><value>Boards and circuits</value></data>
+  <data name="menu.verification" xml:space="preserve"><value>Verification</value></data>
+  <data name="mvm-commands.001" xml:space="preserve"><value>Association failed:</value></data>
+  <data name="mvm-commands.002" xml:space="preserve"><value>.vcad files will open with this copy of LammeCAD.</value></data>
+  <data name="mvm-commands.003" xml:space="preserve"><value>Unreadable profile:</value></data>
+  <data name="mvm-commands.004" xml:space="preserve"><value>Profile imported; unknown commands ignored:</value></data>
+  <data name="mvm-commands.005" xml:space="preserve"><value>Shortcut profile imported.</value></data>
+  <data name="mvm-commands.006" xml:space="preserve"><value>Import a profile</value></data>
+  <data name="mvm-commands.007" xml:space="preserve"><value>Shortcut profile (*.json)|*.json</value></data>
+  <data name="mvm-commands.008" xml:space="preserve"><value>Shortcut profile exported:</value></data>
+  <data name="mvm-commands.009" xml:space="preserve"><value>Export the profile</value></data>
+  <data name="mvm-commands.010" xml:space="preserve"><value>Unreadable recovery copy:
+{0}</value></data>
+  <data name="mvm-commands.011" xml:space="preserve"><value>Recovery copy restored: save the project to keep it.</value></data>
+  <data name="mvm-commands.012" xml:space="preserve"><value>A recovery copy of {0} ({1:g}) was found.
+Restore it?</value></data>
+  <data name="mvm-commands.013" xml:space="preserve"><value>an unsaved project</value></data>
+  <data name="mvm-commands.014" xml:space="preserve"><value>Autosave impossible:</value></data>
+  <data name="mvm-commands.015" xml:space="preserve"><value>Jump List not updated:</value></data>
+  <data name="mvm-commands.016" xml:space="preserve"><value>Project saved: {0}</value></data>
+  <data name="mvm-commands.017" xml:space="preserve"><value>Save failed (the original file is intact):
+{0}</value></data>
+  <data name="mvm-commands.018" xml:space="preserve"><value>This file is in use by another instance.</value></data>
+  <data name="mvm-commands.019" xml:space="preserve"><value>Save as</value></data>
+  <data name="mvm-commands.020" xml:space="preserve"><value>Unable to open the project:
+{0}</value></data>
+  <data name="mvm-commands.021" xml:space="preserve"><value>Warning:</value></data>
+  <data name="mvm-commands.022" xml:space="preserve"><value>Project opened: {0}</value></data>
+  <data name="mvm-commands.023" xml:space="preserve"><value>This project is already open ({0}).</value></data>
+  <data name="mvm-commands.024" xml:space="preserve"><value>File not found:
+{0}</value></data>
+  <data name="mvm-commands.025" xml:space="preserve"><value>Open a project</value></data>
+  <data name="mvm-commands.026" xml:space="preserve"><value>New project</value></data>
+  <data name="mvm-commands.027" xml:space="preserve"><value>Save the project changes?</value></data>
+  <data name="mvm-commands.028" xml:space="preserve"><value>Renumber sheets</value></data>
+  <data name="mvm-commands.029" xml:space="preserve"><value>Delete sheet</value></data>
+  <data name="mvm-commands.030" xml:space="preserve"><value>Delete sheet "{0}" and its {1} object(s)?</value></data>
+  <data name="mvm-commands.031" xml:space="preserve"><value>Rename sheet</value></data>
+  <data name="mvm-commands.032" xml:space="preserve"><value>Sheet name:</value></data>
+  <data name="mvm-commands.033" xml:space="preserve"><value>Sheet {0}</value></data>
+  <data name="mvm-commands.034" xml:space="preserve"><value>New sheet</value></data>
+  <data name="mvm-commands.035" xml:space="preserve"><value>Theme not saved:</value></data>
+  <data name="mvm-commands.036" xml:space="preserve"><value>symbol key required</value></data>
+  <data name="mvm-commands.037" xml:space="preserve"><value>LammeCAD {0}
+Electrical CAD — IEC 60617 / ANSI / JIC symbols recreated.
+PDF generation: QuestPDF, Community license under conditions, to be checked before commercial distribution (see Help, License information).</value></data>
+  <data name="mvm-electrical.001" xml:space="preserve"><value>Wiring ({0})</value></data>
+  <data name="mvm-electrical.002" xml:space="preserve"><value>I/O sheets already up to date.</value></data>
+  <data name="mvm-electrical.003" xml:space="preserve"><value>I/O sheets of {0} generated: {1} change(s). Manual edits of generated objects are lost on regeneration.</value></data>
+  <data name="mvm-electrical.004" xml:space="preserve"><value>select a PLC</value></data>
+  <data name="mvm-electrical.005" xml:space="preserve"><value>{0} channel(s) assigned to symbols.</value></data>
+  <data name="mvm-electrical.006" xml:space="preserve"><value>select channel symbols in the sheet</value></data>
+  <data name="mvm-electrical.007" xml:space="preserve"><value>select the first channel to assign</value></data>
+  <data name="mvm-electrical.008" xml:space="preserve"><value>PLC {0}: {1} module(s) added and addressed.</value></data>
+  <data name="mvm-electrical.009" xml:space="preserve"><value>Delete PLC "{0}", its modules and its channels?</value></data>
+  <data name="mvm-electrical.010" xml:space="preserve"><value>PLC {0} created ({1}).</value></data>
+  <data name="mvm-electrical.011" xml:space="preserve"><value>no PLC model available</value></data>
+  <data name="mvm-electrical.012" xml:space="preserve"><value>PLC tag (e.g. A1):</value></data>
+  <data name="mvm-electrical.013" xml:space="preserve"><value>New PLC</value></data>
+  <data name="mvm-electrical.014" xml:space="preserve"><value>Cable check: {0} issue(s).</value></data>
+  <data name="mvm-electrical.015" xml:space="preserve"><value>Cable check: no issue.</value></data>
+  <data name="mvm-electrical.016" xml:space="preserve"><value>{0} core(s) assigned to wires.</value></data>
+  <data name="mvm-electrical.017" xml:space="preserve"><value>select wires in the sheet</value></data>
+  <data name="mvm-electrical.018" xml:space="preserve"><value>select a cable</value></data>
+  <data name="mvm-electrical.019" xml:space="preserve"><value>Delete cable "{0}" and its cores?</value></data>
+  <data name="mvm-electrical.020" xml:space="preserve"><value>Cable {0} {1} created.</value></data>
+  <data name="mvm-electrical.021" xml:space="preserve"><value>Unreadable designation: expected "tag nG cross-section", e.g. W1 4G2.5.</value></data>
+  <data name="mvm-electrical.022" xml:space="preserve"><value>Tag and designation (e.g. W1 4G2.5):</value></data>
+  <data name="mvm-electrical.023" xml:space="preserve"><value>New cable</value></data>
+  <data name="mvm-electrical.024" xml:space="preserve"><value>Connection list: {0} line(s).</value></data>
+  <data name="mvm-electrical.025" xml:space="preserve"><value>Connections ({0})</value></data>
+  <data name="mvm-electrical.026" xml:space="preserve"><value>Component</value></data>
+  <data name="mvm-electrical.027" xml:space="preserve"><value>Cable</value></data>
+  <data name="mvm-electrical.028" xml:space="preserve"><value>Terminal strip</value></data>
+  <data name="mvm-electrical.029" xml:space="preserve"><value>Terminal strip sheet already up to date.</value></data>
+  <data name="mvm-electrical.030" xml:space="preserve"><value>Terminal strip sheet {0} generated: {1} change(s). Manual edits of generated objects are lost on regeneration.</value></data>
+  <data name="mvm-electrical.031" xml:space="preserve"><value>select a terminal strip</value></data>
+  <data name="mvm-electrical.032" xml:space="preserve"><value>{0} terminal(s) linked to the drawing.</value></data>
+  <data name="mvm-electrical.033" xml:space="preserve"><value>select terminal symbols in the sheet</value></data>
+  <data name="mvm-electrical.034" xml:space="preserve"><value>select the first terminal to link</value></data>
+  <data name="mvm-electrical.035" xml:space="preserve"><value>Bridge {0} placed on {1} terminals.</value></data>
+  <data name="mvm-electrical.036" xml:space="preserve"><value>Bridge removed.</value></data>
+  <data name="mvm-electrical.037" xml:space="preserve"><value>Bridge tag (the terminal and the next one will be joined):</value></data>
+  <data name="mvm-electrical.038" xml:space="preserve"><value>Bridge terminals</value></data>
+  <data name="mvm-electrical.039" xml:space="preserve"><value>there is no next terminal to bridge</value></data>
+  <data name="mvm-electrical.040" xml:space="preserve"><value>select the first terminal of the bridge</value></data>
+  <data name="mvm-electrical.041" xml:space="preserve"><value>{0} terminal(s) added to terminal strip {1}.</value></data>
+  <data name="mvm-electrical.042" xml:space="preserve"><value>Invalid number of terminals.</value></data>
+  <data name="mvm-electrical.043" xml:space="preserve"><value>Number of terminals:</value></data>
+  <data name="mvm-electrical.044" xml:space="preserve"><value>Add terminals</value></data>
+  <data name="mvm-electrical.045" xml:space="preserve"><value>Delete terminal strip "{0}" and its terminals?</value></data>
+  <data name="mvm-electrical.046" xml:space="preserve"><value>Terminal strip {0} created.</value></data>
+  <data name="mvm-electrical.047" xml:space="preserve"><value>Terminal strip tag (e.g. X1):</value></data>
+  <data name="mvm-electrical.048" xml:space="preserve"><value>New terminal strip</value></data>
+  <data name="mvm-electrical.049" xml:space="preserve"><value>I/O: no change.</value></data>
+  <data name="mvm-electrical.050" xml:space="preserve"><value>I/O addressed: {0} change(s).</value></data>
+  <data name="mvm-electrical.051" xml:space="preserve"><value>Terminals: no change.</value></data>
+  <data name="mvm-electrical.052" xml:space="preserve"><value>Terminals numbered: {0} change(s).</value></data>
+  <data name="mvm-electrical.053" xml:space="preserve"><value>Wiring (0)</value></data>
+  <data name="mvm-electrical.054" xml:space="preserve"><value>Connections (0)</value></data>
+  <data name="mvm-electrical.055" xml:space="preserve"><value>PLC model rejected ({0}): {1}</value></data>
+  <data name="mvm-exchange.001" xml:space="preserve"><value>Cable import</value></data>
+  <data name="mvm-exchange.002" xml:space="preserve"><value>Import cables</value></data>
+  <data name="mvm-exchange.003" xml:space="preserve"><value>Terminal import</value></data>
+  <data name="mvm-exchange.004" xml:space="preserve"><value>Import terminals</value></data>
+  <data name="mvm-exchange.005" xml:space="preserve"><value>{0}: nothing imported, {1} error(s).</value></data>
+  <data name="mvm-exchange.006" xml:space="preserve"><value>{0}: {1} entity(ies) created, {2} error(s).</value></data>
+  <data name="mvm-exchange.007" xml:space="preserve"><value>{0}, line {1}: {2}</value></data>
+  <data name="mvm-exchange.008" xml:space="preserve"><value>I/O import: {0} channel(s) modified, {1} error(s).</value></data>
+  <data name="mvm-exchange.009" xml:space="preserve"><value>Import I/O comments</value></data>
+  <data name="mvm-exchange.010" xml:space="preserve"><value>I/O import</value></data>
+  <data name="mvm-exchange.011" xml:space="preserve"><value>Import I/O comments</value></data>
+  <data name="mvm-exchange.012" xml:space="preserve"><value>Export: {0} ({1} line(s)).</value></data>
+  <data name="mvm-exchange.013" xml:space="preserve"><value>Export</value></data>
+  <data name="mvm-layout.001" xml:space="preserve"><value>Export: {0}. {1}</value></data>
+  <data name="mvm-layout.002" xml:space="preserve"><value>no layout sheet to export</value></data>
+  <data name="mvm-layout.003" xml:space="preserve"><value>Export the layout list</value></data>
+  <data name="mvm-layout.004" xml:space="preserve"><value>Layout: {0} geometric issue(s) on entered thresholds.</value></data>
+  <data name="mvm-layout.005" xml:space="preserve"><value>Layout: … and {0} other issue(s).</value></data>
+  <data name="mvm-layout.006" xml:space="preserve"><value>Layout: {0} — {1}{2}</value></data>
+  <data name="mvm-layout.007" xml:space="preserve"><value>disabled</value></data>
+  <data name="mvm-layout.008" xml:space="preserve"><value>enabled</value></data>
+  <data name="mvm-layout.009" xml:space="preserve"><value>Front grid snap (5 mm):</value></data>
+  <data name="mvm-layout.010" xml:space="preserve"><value>Add a dimension</value></data>
+  <data name="mvm-layout.011" xml:space="preserve"><value>select an enclosure view or an item</value></data>
+  <data name="mvm-layout.012" xml:space="preserve"><value>{0} layout item(s) deleted.</value></data>
+  <data name="mvm-layout.013" xml:space="preserve"><value>select one or more devices, terminal strips or PLCs, then a single rail</value></data>
+  <data name="mvm-layout.014" xml:space="preserve"><value>select a layout item</value></data>
+  <data name="mvm-layout.015" xml:space="preserve"><value>Choose an object in the "To place" list.</value></data>
+  <data name="mvm-layout.016" xml:space="preserve"><value>Placement: click in an enclosure view (R rotates, Esc cancels).</value></data>
+  <data name="mvm-layout.017" xml:space="preserve"><value>the current sheet has no enclosure view: place an enclosure first</value></data>
+  <data name="mvm-layout.018" xml:space="preserve"><value>Enclosure deleted.</value></data>
+  <data name="mvm-layout.019" xml:space="preserve"><value>Delete enclosure "{0}", its items, its views and its dimensions?</value></data>
+  <data name="mvm-layout.020" xml:space="preserve"><value>select an enclosure</value></data>
+  <data name="mvm-layout.021" xml:space="preserve"><value>Enclosure {0} modified.</value></data>
+  <data name="mvm-layout.022" xml:space="preserve"><value>Edit enclosure</value></data>
+  <data name="mvm-layout.023" xml:space="preserve"><value>{0} enclosure view(s) created at scale 1:{1}.</value></data>
+  <data name="mvm-layout.024" xml:space="preserve"><value>Add the enclosure views</value></data>
+  <data name="mvm-layout.025" xml:space="preserve"><value>the enclosure is already shown on this sheet (front and back)</value></data>
+  <data name="mvm-layout.026" xml:space="preserve"><value>enclosure not found</value></data>
+  <data name="mvm-layout.027" xml:space="preserve"><value>the current sheet is not a layout sheet</value></data>
+  <data name="mvm-layout.028" xml:space="preserve"><value>Enclosure {0} placed: front and back views at scale 1:{1}. {2}</value></data>
+  <data name="mvm-layout.029" xml:space="preserve"><value>Place an enclosure</value></data>
+  <data name="mvm-layout.030" xml:space="preserve"><value>The current sheet is not a layout sheet. Create a layout sheet for this enclosure?</value></data>
+  <data name="mvm-layout.031" xml:space="preserve"><value>Accessory</value></data>
+  <data name="mvm-layout.032" xml:space="preserve"><value>Cable duct</value></data>
+  <data name="mvm-layout.033" xml:space="preserve"><value>DIN rail</value></data>
+  <data name="mvm-output.001" xml:space="preserve"><value>Import: {0} created, {1} modified, {2} deleted ({3}).</value></data>
+  <data name="mvm-output.002" xml:space="preserve"><value>Article import: {0} article(s) written (cannot be undone; ".bak" backup kept).</value></data>
+  <data name="mvm-output.003" xml:space="preserve"><value>Printing: {0} page(s).</value></data>
+  <data name="mvm-output.004" xml:space="preserve"><value>Layout drawing exported: {0}</value></data>
+  <data name="mvm-output.005" xml:space="preserve"><value>Layout drawing: {0}</value></data>
+  <data name="mvm-output.006" xml:space="preserve"><value>Export the layout drawing</value></data>
+  <data name="mvm-output.007" xml:space="preserve"><value>No enclosure chosen.</value></data>
+  <data name="mvm-output.008" xml:space="preserve"><value>{0} DXF file(s) rejected: see the Results panel.</value></data>
+  <data name="mvm-output.009" xml:space="preserve"><value>DXF export: {0}</value></data>
+  <data name="mvm-output.010" xml:space="preserve"><value>DXF export rejected: {0} — {1}</value></data>
+  <data name="mvm-output.011" xml:space="preserve"><value>DXF export: {0} file(s) in {1}, {2} rejected.</value></data>
+  <data name="mvm-output.012" xml:space="preserve"><value>PDF export: {0}</value></data>
+  <data name="mvm-output.013" xml:space="preserve"><value>Sheet selection: {0}</value></data>
+  <data name="mvm-output.014" xml:space="preserve"><value>List export: {0}</value></data>
+  <data name="mvm-power.001" xml:space="preserve"><value>Export the power balance</value></data>
+  <data name="mvm-power.002" xml:space="preserve"><value>select a board</value></data>
+  <data name="mvm-power.003" xml:space="preserve"><value>Indicative calculation: {0} circuit(s), {1} with unmet criterion, {2} with rejected input. {3}</value></data>
+  <data name="mvm-power.004" xml:space="preserve"><value>Network data saved in the project. Previous results are stale.</value></data>
+  <data name="mvm-power.005" xml:space="preserve"><value>Network data unchanged.</value></data>
+  <data name="mvm-power.006" xml:space="preserve"><value>Network data for calculations</value></data>
+  <data name="mvm-power.007" xml:space="preserve"><value>Balancing: {0} circuit(s) modified. Regenerate the single-line diagrams to update the pages.</value></data>
+  <data name="mvm-power.008" xml:space="preserve"><value>Apply the balancing?</value></data>
+  <data name="mvm-power.009" xml:space="preserve"><value>Balancing: no change.</value></data>
+  <data name="mvm-power.010" xml:space="preserve"><value>Imbalance per board:</value></data>
+  <data name="mvm-power.011" xml:space="preserve"><value>  … and {0} other(s)</value></data>
+  <data name="mvm-power.012" xml:space="preserve"><value>{0} circuit(s) will change phase:</value></data>
+  <data name="mvm-power.013" xml:space="preserve"><value>Circuit {0} deleted.</value></data>
+  <data name="mvm-power.014" xml:space="preserve"><value>Delete circuit "{0}"?</value></data>
+  <data name="mvm-power.015" xml:space="preserve"><value>select a circuit</value></data>
+  <data name="mvm-power.016" xml:space="preserve"><value>Circuit {0} modified. Previous calculation results are stale.</value></data>
+  <data name="mvm-power.017" xml:space="preserve"><value>Circuit {0} created in {1}.</value></data>
+  <data name="mvm-power.018" xml:space="preserve"><value>Board {0} deleted.</value></data>
+  <data name="mvm-power.019" xml:space="preserve"><value>Delete board "{0}", its circuits and its generated single-line pages?</value></data>
+  <data name="mvm-power.020" xml:space="preserve"><value>Board {0} modified.</value></data>
+  <data name="mvm-power.021" xml:space="preserve"><value>Board {0} created.</value></data>
+  <data name="mvm-power.022" xml:space="preserve"><value> Indicative values.</value></data>
+  <data name="mvm-reports.001" xml:space="preserve"><value>This line has no drawn representation.</value></data>
+  <data name="mvm-reports.002" xml:space="preserve"><value>No item found for "{0}".</value></data>
+  <data name="mvm-reports.003" xml:space="preserve"><value>Article "{0}" assigned to {1} object(s).</value></data>
+  <data name="mvm-reports.004" xml:space="preserve"><value>Assign the article</value></data>
+  <data name="mvm-reports.005" xml:space="preserve"><value>the article is already assigned.</value></data>
+  <data name="mvm-reports.006" xml:space="preserve"><value>the selection cannot carry an article.</value></data>
+  <data name="mvm-reports.007" xml:space="preserve"><value>No change:</value></data>
+  <data name="mvm-reports.008" xml:space="preserve"><value>Rejected: {0} — {1} {2}</value></data>
+  <data name="mvm-reports.009" xml:space="preserve"><value>Warning:</value></data>
+  <data name="mvm-reports.010" xml:space="preserve"><value>Article reference (empty = remove):</value></data>
+  <data name="mvm-reports.011" xml:space="preserve"><value>Assign an article</value></data>
+  <data name="mvm-reports.012" xml:space="preserve"><value>select a piece of equipment (symbol, component, terminal, cable…)</value></data>
+  <data name="mvm-reports.013" xml:space="preserve"><value>Update from the catalog: {0} entity(ies) modified.</value></data>
+  <data name="mvm-reports.014" xml:space="preserve"><value>Apply the update?</value></data>
+  <data name="mvm-reports.015" xml:space="preserve"><value>{0} reference(s) will be updated:</value></data>
+  <data name="mvm-reports.016" xml:space="preserve"><value>Export: {0} article(s) written to {1}.</value></data>
+  <data name="mvm-reports.017" xml:space="preserve"><value>Export the articles</value></data>
+  <data name="mvm-reports.018" xml:space="preserve"><value>Import: {0} article(s) added or modified from {1}.</value></data>
+  <data name="mvm-reports.019" xml:space="preserve"><value>Import articles</value></data>
+  <data name="mvm-reports.020" xml:space="preserve"><value>Article {0} deleted from the catalog.</value></data>
+  <data name="mvm-reports.021" xml:space="preserve"><value>Delete article "{0}" from the catalog? Projects that reference it will see it as "unknown".</value></data>
+  <data name="mvm-reports.022" xml:space="preserve"><value>article not found: {0}</value></data>
+  <data name="mvm-reports.023" xml:space="preserve"><value>select a catalog article</value></data>
+  <data name="mvm-reports.024" xml:space="preserve"><value>Article {0} saved.</value></data>
+  <data name="mvm-reports.025" xml:space="preserve"><value>reference "{0}" already exists: edit the existing article.</value></data>
+  <data name="mvm-reports.026" xml:space="preserve"><value>the reference of an existing article cannot be changed: create a new article.</value></data>
+  <data name="mvm-reports.027" xml:space="preserve"><value>Currency (3 uppercase letters, e.g. EUR; empty = none):</value></data>
+  <data name="mvm-reports.028" xml:space="preserve"><value>New article database</value></data>
+  <data name="mvm-reports.029" xml:space="preserve"><value>Open an article database</value></data>
+  <data name="mvm-reports.030" xml:space="preserve"><value>Build the demonstration database?</value></data>
+  <data name="mvm-reports.031" xml:space="preserve"><value>No article database is open. Build the demonstration database?</value></data>
+  <data name="mvm-reports.032" xml:space="preserve"><value>Article database: {0} ({1} articles).</value></data>
+  <data name="mvm-reports.033" xml:space="preserve"><value>Report "{0}" inserted: {1} entity(ies) written. {2}</value></data>
+  <data name="mvm-reports.034" xml:space="preserve"><value>Insert report "{0}" into sheets ({1} addition(s), {2} update(s), {3} removal(s))?</value></data>
+  <data name="mvm-reports.035" xml:space="preserve"><value>Report "{0}": sheets already up to date.</value></data>
+  <data name="mvm-reports.036" xml:space="preserve"><value>Report exported: {0} ({1} line(s)).</value></data>
+  <data name="mvm-reports.037" xml:space="preserve"><value>Export the report</value></data>
+  <data name="mvm-reports.038" xml:space="preserve"><value>Report definition loaded: {0} ({1}).</value></data>
+  <data name="mvm-reports.039" xml:space="preserve"><value>Load a report definition</value></data>
+  <data name="mvm-reports.040" xml:space="preserve"><value>unknown report template: {0}</value></data>
+  <data name="mvm-reports.041" xml:space="preserve"><value>Database error:</value></data>
+  <data name="mvm-reports.042" xml:space="preserve"><value>File error:</value></data>
+  <data name="mvm-reports.043" xml:space="preserve"><value>File not found:</value></data>
+  <data name="mvm-reports.044" xml:space="preserve"><value>Invalid JSON file:</value></data>
+  <data name="mvm-reports.045" xml:space="preserve"><value>Corrupted or unreadable file:</value></data>
+  <data name="mvm-reports.046" xml:space="preserve"><value>File or data rejected.</value></data>
+  <data name="mvm-tagging.001" xml:space="preserve"><value>Tagging ({0})</value></data>
+  <data name="mvm-tagging.002" xml:space="preserve"><value>Tagging settings saved.</value></data>
+  <data name="mvm-tagging.003" xml:space="preserve"><value>New tag:</value></data>
+  <data name="mvm-tagging.004" xml:space="preserve"><value>Rename the component</value></data>
+  <data name="mvm-tagging.005" xml:space="preserve"><value>Attached to component {0}.</value></data>
+  <data name="mvm-tagging.006" xml:space="preserve"><value>Component tag (created if it does not exist):</value></data>
+  <data name="mvm-tagging.007" xml:space="preserve"><value>Attach to a component</value></data>
+  <data name="mvm-tagging.008" xml:space="preserve"><value>Tagging: no change.</value></data>
+  <data name="mvm-tagging.009" xml:space="preserve"><value>Tagging: {0} change(s).</value></data>
+  <data name="mvm-tagging.010" xml:space="preserve"><value>Wires: no change.</value></data>
+  <data name="mvm-tagging.011" xml:space="preserve"><value>Wires numbered: {0} change(s).</value></data>
+  <data name="mvm-tagging.012" xml:space="preserve"><value>Tags cleared: {0} equipment item(s).</value></data>
+  <data name="mvm-tagging.013" xml:space="preserve"><value>Tagging (0)</value></data>
+  <data name="mvm-verification.001" xml:space="preserve"><value>Revision deleted: "{0}".</value></data>
+  <data name="mvm-verification.002" xml:space="preserve"><value>Delete revision "{0}"?
+This action cannot be undone.</value></data>
+  <data name="mvm-verification.003" xml:space="preserve"><value>revision not found</value></data>
+  <data name="mvm-verification.004" xml:space="preserve"><value>Note (optional):</value></data>
+  <data name="mvm-verification.005" xml:space="preserve"><value>Rename the revision</value></data>
+  <data name="mvm-verification.006" xml:space="preserve"><value>Revision name:</value></data>
+  <data name="mvm-verification.007" xml:space="preserve"><value>Revision "{0}" restored: {1} added, {2} deleted, {3} modified.</value></data>
+  <data name="mvm-verification.008" xml:space="preserve"><value>{0} modified. The restoration is undone in one step (Ctrl+Z).</value></data>
+  <data name="mvm-verification.009" xml:space="preserve"><value>Restore revision "{0}"?
+{1} entity(ies) added, {2} deleted,</value></data>
+  <data name="mvm-verification.010" xml:space="preserve"><value>The current state is identical to revision "{0}": nothing to restore.</value></data>
+  <data name="mvm-verification.011" xml:space="preserve"><value>Comparison: {0}.</value></data>
+  <data name="mvm-verification.012" xml:space="preserve"><value>Revision created: "{0}" ({1} entities). It cannot be undone; save the project to keep it.</value></data>
+  <data name="mvm-verification.013" xml:space="preserve"><value>Create a revision</value></data>
+  <data name="mvm-verification.014" xml:space="preserve"><value>Verification settings</value></data>
+  <data name="mvm-verification.015" xml:space="preserve"><value>Verification report exported: {0}</value></data>
+  <data name="mvm-verification.016" xml:space="preserve"><value>unsupported extension (xlsx, csv, pdf, json)</value></data>
+  <data name="mvm-verification.017" xml:space="preserve"><value>Export the verification report</value></data>
+  <data name="mvm-verification.018" xml:space="preserve"><value>Verification: {0} error(s), {1} warning(s), {2} information item(s).</value></data>
+  <data name="outputwindows.001" xml:space="preserve"><value>Page {0}/{1} — {2:0.#} × {3:0.#} mm — scale {4:0.###}</value></data>
+  <data name="outputwindows.002" xml:space="preserve"><value>Sheets</value></data>
+  <data name="outputwindows.003" xml:space="preserve"><value>Print…</value></data>
+  <data name="outputwindows.004" xml:space="preserve"><value>Refresh</value></data>
+  <data name="outputwindows.005" xml:space="preserve"><value>Print preview</value></data>
+  <data name="outputwindows.006" xml:space="preserve"><value>Overlap</value></data>
+  <data name="outputwindows.007" xml:space="preserve"><value>Factor</value></data>
+  <data name="outputwindows.008" xml:space="preserve"><value>Left margin</value></data>
+  <data name="outputwindows.009" xml:space="preserve"><value>Bottom margin</value></data>
+  <data name="outputwindows.010" xml:space="preserve"><value>Right margin</value></data>
+  <data name="outputwindows.011" xml:space="preserve"><value>Top margin</value></data>
+  <data name="outputwindows.012" xml:space="preserve"><value>Height</value></data>
+  <data name="outputwindows.013" xml:space="preserve"><value>Width</value></data>
+  <data name="outputwindows.014" xml:space="preserve"><value>Job no.</value></data>
+  <data name="outputwindows.015" xml:space="preserve"><value>Date (free entry)</value></data>
+  <data name="outputwindows.016" xml:space="preserve"><value>Checked by</value></data>
+  <data name="outputwindows.017" xml:space="preserve"><value>Drawn by</value></data>
+  <data name="outputwindows.018" xml:space="preserve"><value>Company</value></data>
+  <data name="outputwindows.019" xml:space="preserve"><value>Title block</value></data>
+  <data name="outputwindows.020" xml:space="preserve"><value>Tile overlap (mm)</value></data>
+  <data name="outputwindows.021" xml:space="preserve"><value>Factor (0.05 to 4)</value></data>
+  <data name="outputwindows.022" xml:space="preserve"><value>Scale</value></data>
+  <data name="outputwindows.023" xml:space="preserve"><value>Left margin (mm)</value></data>
+  <data name="outputwindows.024" xml:space="preserve"><value>Bottom margin (mm)</value></data>
+  <data name="outputwindows.025" xml:space="preserve"><value>Right margin (mm)</value></data>
+  <data name="outputwindows.026" xml:space="preserve"><value>Top margin (mm)</value></data>
+  <data name="outputwindows.027" xml:space="preserve"><value>Orientation</value></data>
+  <data name="outputwindows.028" xml:space="preserve"><value>Custom height (mm)</value></data>
+  <data name="outputwindows.029" xml:space="preserve"><value>Custom width (mm)</value></data>
+  <data name="outputwindows.030" xml:space="preserve"><value>Paper</value></data>
+  <data name="outputwindows.031" xml:space="preserve"><value>Footer (project, sheet, page)</value></data>
+  <data name="outputwindows.032" xml:space="preserve"><value>Monochrome</value></data>
+  <data name="outputwindows.033" xml:space="preserve"><value>Page setup and title block</value></data>
+  <data name="outputwindows.034" xml:space="preserve"><value>DXF files folder</value></data>
+  <data name="outputwindows.035" xml:space="preserve"><value>Export to PDF</value></data>
+  <data name="outputwindows.036" xml:space="preserve"><value>PDF document (*.pdf)|*.pdf</value></data>
+  <data name="outputwindows.037" xml:space="preserve"><value>Export lists</value></data>
+  <data name="outputwindows.038" xml:space="preserve"><value>CSV file (*.csv)|*.csv</value></data>
+  <data name="outputwindows.039" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx</value></data>
+  <data name="outputwindows.040" xml:space="preserve"><value>Sheets (all, or numbers: 1-3;5;7-)</value></data>
+  <data name="outputwindows.041" xml:space="preserve"><value>Project articles</value></data>
+  <data name="outputwindows.042" xml:space="preserve"><value>Replace existing files</value></data>
+  <data name="outputwindows.043" xml:space="preserve"><value>Use the print layout (otherwise: one sheet per page at its size)</value></data>
+  <data name="outputwindows.044" xml:space="preserve"><value>CSV (one file per list)</value></data>
+  <data name="outputwindows.045" xml:space="preserve"><value>Excel workbook (.xlsx)</value></data>
+  <data name="outputwindows.046" xml:space="preserve"><value>Export to DXF</value></data>
+  <data name="outputwindows.047" xml:space="preserve"><value>"{0}": number expected (comma or point), received "{1}".</value></data>
+  <data name="panelvms.001" xml:space="preserve"><value>Property {0}: {1}</value></data>
+  <data name="panelvms.002" xml:space="preserve"><value>Modify</value></data>
+  <data name="panelvms.003" xml:space="preserve"><value>expected format: x ; y</value></data>
+  <data name="panelvms.004" xml:space="preserve"><value>Shape: {0}</value></data>
+  <data name="panelvms.005" xml:space="preserve"><value>Symbol {0} ({1})</value></data>
+  <data name="panelvms.006" xml:space="preserve"><value>Location (IEC 81346)</value></data>
+  <data name="panelvms.007" xml:space="preserve"><value>Function (IEC 81346)</value></data>
+  <data name="panelvms.008" xml:space="preserve"><value>Tag locked</value></data>
+  <data name="panelvms.009" xml:space="preserve"><value>Component tag</value></data>
+  <data name="panelvms.010" xml:space="preserve"><value>Symbol</value></data>
+  <data name="panelvms.011" xml:space="preserve"><value>Level {0}: symbol</value></data>
+  <data name="panelvms.012" xml:space="preserve"><value>Terminal bridge</value></data>
+  <data name="panelvms.013" xml:space="preserve"><value>Level {0}: bridge</value></data>
+  <data name="panelvms.014" xml:space="preserve"><value>Level name</value></data>
+  <data name="panelvms.015" xml:space="preserve"><value>Level {0}: name</value></data>
+  <data name="panelvms.016" xml:space="preserve"><value>levels outside [1, 16]</value></data>
+  <data name="panelvms.017" xml:space="preserve"><value>Terminal levels</value></data>
+  <data name="panelvms.018" xml:space="preserve"><value>Levels</value></data>
+  <data name="panelvms.019" xml:space="preserve"><value>object deleted</value></data>
+  <data name="panelvms.020" xml:space="preserve"><value>{0} objects selected</value></data>
+  <data name="panelvms.021" xml:space="preserve"><value>No sheet</value></data>
+  <data name="panelvms.022" xml:space="preserve"><value>No selection</value></data>
+  <data name="panelvms.023" xml:space="preserve"><value>{0} / {1} symbols — double-click to insert</value></data>
+  <data name="panelvms.024" xml:space="preserve"><value>Library loading…</value></data>
+  <data name="plcwizardwindow.001" xml:space="preserve"><value>5/5 — Preview</value></data>
+  <data name="plcwizardwindow.002" xml:space="preserve"><value>Address notation:</value></data>
+  <data name="plcwizardwindow.003" xml:space="preserve"><value>4/5 — Address format</value></data>
+  <data name="plcwizardwindow.004" xml:space="preserve"><value>Output area:</value></data>
+  <data name="plcwizardwindow.005" xml:space="preserve"><value>Input area:</value></data>
+  <data name="plcwizardwindow.006" xml:space="preserve"><value>3/5 — Address range (first byte)</value></data>
+  <data name="plcwizardwindow.007" xml:space="preserve"><value>PLC modules:</value></data>
+  <data name="plcwizardwindow.008" xml:space="preserve"><value>Module model and number of copies:</value></data>
+  <data name="plcwizardwindow.009" xml:space="preserve"><value>Remove the selection</value></data>
+  <data name="plcwizardwindow.010" xml:space="preserve"><value>Add</value></data>
+  <data name="plcwizardwindow.011" xml:space="preserve"><value>2/5 — Input/output modules</value></data>
+  <data name="plcwizardwindow.012" xml:space="preserve"><value>Family:</value></data>
+  <data name="plcwizardwindow.013" xml:space="preserve"><value>New PLC tag:</value></data>
+  <data name="plcwizardwindow.014" xml:space="preserve"><value>Existing (or new) PLC:</value></data>
+  <data name="plcwizardwindow.015" xml:space="preserve"><value>1/5 — PLC</value></data>
+  <data name="plcwizardwindow.016" xml:space="preserve"><value>incomplete wizard</value></data>
+  <data name="plcwizardwindow.017" xml:space="preserve"><value>PLC I/O wizard</value></data>
+  <data name="plcwizardwindow.018" xml:space="preserve"><value>Next &gt;</value></data>
+  <data name="plcwizardwindow.019" xml:space="preserve"><value>&lt; Previous</value></data>
+  <data name="pluginvms.001" xml:space="preserve"><value>an invalid extension cannot be approved</value></data>
+  <data name="pluginvms.002" xml:space="preserve"><value>unknown extension: {0}</value></data>
+  <data name="pluginvms.003" xml:space="preserve"><value>Invalid</value></data>
+  <data name="pluginvms.004" xml:space="preserve"><value>Modified since approval: disabled</value></data>
+  <data name="pluginvms.005" xml:space="preserve"><value>Awaiting approval</value></data>
+  <data name="pluginvms.006" xml:space="preserve"><value>Approved</value></data>
+  <data name="pluginvms.007" xml:space="preserve"><value>{0} rule(s), {1} export(s)</value></data>
+  <data name="pluginwindow.001" xml:space="preserve"><value>Extension "{0}" was modified since your approval.
+Previous fingerprint: {1}
+New fingerprint: {2}
+Approve the new content?</value></data>
+  <data name="pluginwindow.002" xml:space="preserve"><value>Approve extension "{0}"?
+Fingerprint: {1}</value></data>
+  <data name="pluginwindow.003" xml:space="preserve"><value>This extension is already approved or invalid.</value></data>
+  <data name="pluginwindow.004" xml:space="preserve"><value>Extensions folder: {0}
+No extension code (DLL, script, executable) is loaded: such files are ignored and reported.</value></data>
+  <data name="pluginwindow.005" xml:space="preserve"><value>Forget the orphan approval</value></data>
+  <data name="pluginwindow.006" xml:space="preserve"><value>Remove the approval</value></data>
+  <data name="pluginwindow.007" xml:space="preserve"><value>Approve…</value></data>
+  <data name="pluginwindow.008" xml:space="preserve"><value>Approvals whose folder has disappeared: "Forget" removes them.</value></data>
+  <data name="pluginwindow.009" xml:space="preserve"><value>Status</value></data>
+  <data name="pluginwindow.010" xml:space="preserve"><value>Content</value></data>
+  <data name="pluginwindow.011" xml:space="preserve"><value>Version</value></data>
+  <data name="pluginwindow.012" xml:space="preserve"><value>Name</value></data>
+  <data name="pluginwindow.013" xml:space="preserve"><value>Identifier</value></data>
+  <data name="pluginwindow.014" xml:space="preserve"><value>Extensions</value></data>
+  <data name="powervms.001" xml:space="preserve"><value>Calculation up to date: {0} circuit(s). Indicative results, to be validated.</value></data>
+  <data name="powervms.002" xml:space="preserve"><value>Calculation outdated (the project changed): rerun the calculation.</value></data>
+  <data name="powervms.003" xml:space="preserve"><value>No calculation run.</value></data>
+  <data name="powervms.005" xml:space="preserve"><value>Provisional Ib: circuits without phase counted on each phase (upper bound)</value></data>
+  <data name="powervms.006" xml:space="preserve"><value> kVA</value></data>
+  <data name="powervms.007" xml:space="preserve"><value> kW</value></data>
+  <data name="powervms.009" xml:space="preserve"><value>Inconsistent voltages</value></data>
+  <data name="powervms.010" xml:space="preserve"><value>Inconsistent supply</value></data>
+  <data name="powervms.011" xml:space="preserve"><value>Provisional current (circuits without phase)</value></data>
+  <data name="powervms.012" xml:space="preserve"><value>Phase imbalance</value></data>
+  <data name="powervms.013" xml:space="preserve"><value>Board overloaded</value></data>
+  <data name="powervms.014" xml:space="preserve"><value>Circuit overloaded</value></data>
+  <data name="powervms.015" xml:space="preserve"><value>Phase not assigned</value></data>
+  <data name="powervms.016" xml:space="preserve"><value>Inconsistent phases</value></data>
+  <data name="powervms.017" xml:space="preserve"><value>Feeder load ignored (downstream retained)</value></data>
+  <data name="powervms.018" xml:space="preserve"><value>Load not found</value></data>
+  <data name="powervms.019" xml:space="preserve"><value>Supply loop</value></data>
+  <data name="powervms.020" xml:space="preserve"><value>Supply feeder not found</value></data>
+  <data name="powervms.021" xml:space="preserve"><value>Duplicate circuit tag</value></data>
+  <data name="powervms.022" xml:space="preserve"><value>Duplicate board tag</value></data>
+  <data name="powervms.023" xml:space="preserve"><value>Invalid circuit</value></data>
+  <data name="powervms.024" xml:space="preserve"><value>Invalid board</value></data>
+  <data name="powervms.025" xml:space="preserve"><value>Board not found</value></data>
+  <data name="powervms.026" xml:space="preserve"><value>Grouped circuits</value></data>
+  <data name="powervms.027" xml:space="preserve"><value>Temperature</value></data>
+  <data name="powervms.028" xml:space="preserve"><value>Voltage drop limit</value></data>
+  <data name="powervms.029" xml:space="preserve"><value>Short-circuit power</value></data>
+  <data name="powervms.030" xml:space="preserve"><value>Grouped circuits (empty = 1, default)</value></data>
+  <data name="powervms.031" xml:space="preserve"><value>Ambient temperature (°C, empty = reference, default)</value></data>
+  <data name="powervms.032" xml:space="preserve"><value>Voltage drop limit (%, empty = 3 lighting / 5 others, default)</value></data>
+  <data name="powervms.033" xml:space="preserve"><value>Earth electrode resistance RA (Ω, TT system)</value></data>
+  <data name="powervms.034" xml:space="preserve"><value>Network short-circuit power (MVA)</value></data>
+  <data name="powervms.035" xml:space="preserve"><value>Insulation</value></data>
+  <data name="powervms.036" xml:space="preserve"><value>Core</value></data>
+  <data name="powervms.037" xml:space="preserve"><value>Cross-section</value></data>
+  <data name="powervms.038" xml:space="preserve"><value>Breaking capacity</value></data>
+  <data name="powervms.039" xml:space="preserve"><value>Rating</value></data>
+  <data name="powervms.040" xml:space="preserve"><value>Protection</value></data>
+  <data name="powervms.041" xml:space="preserve"><value>Imposed current</value></data>
+  <data name="powervms.042" xml:space="preserve"><value>Efficiency</value></data>
+  <data name="powervms.043" xml:space="preserve"><value>cos φ</value></data>
+  <data name="powervms.044" xml:space="preserve"><value>Power</value></data>
+  <data name="powervms.045" xml:space="preserve"><value>Load type</value></data>
+  <data name="powervms.046" xml:space="preserve"><value>Locked phases</value></data>
+  <data name="powervms.047" xml:space="preserve"><value>Number of phases</value></data>
+  <data name="powervms.048" xml:space="preserve"><value>Installation method (A1, A2, B1, B2, C, D)</value></data>
+  <data name="powervms.049" xml:space="preserve"><value>Length (m)</value></data>
+  <data name="powervms.050" xml:space="preserve"><value>Cross-section (mm²)</value></data>
+  <data name="powervms.051" xml:space="preserve"><value>Cable (reference)</value></data>
+  <data name="powervms.052" xml:space="preserve"><value>Residual current IΔn (mA, 0 = none)</value></data>
+  <data name="powervms.053" xml:space="preserve"><value>Breaking capacity (kA)</value></data>
+  <data name="powervms.054" xml:space="preserve"><value>Curve (B, C, D, gG…)</value></data>
+  <data name="powervms.055" xml:space="preserve"><value>Rating (A)</value></data>
+  <data name="powervms.056" xml:space="preserve"><value>Assigned phases (e.g. L1+L2, empty = no phase)</value></data>
+  <data name="powervms.057" xml:space="preserve"><value>Number of phases (1 to 3)</value></data>
+  <data name="powervms.058" xml:space="preserve"><value>Imposed operating current (A, empty = calculated)</value></data>
+  <data name="powervms.059" xml:space="preserve"><value>Efficiency η</value></data>
+  <data name="powervms.060" xml:space="preserve"><value>Ku (utilization)</value></data>
+  <data name="powervms.061" xml:space="preserve"><value>Rated power (kW)</value></data>
+  <data name="powervms.062" xml:space="preserve"><value>Tag</value></data>
+  <data name="powervms.063" xml:space="preserve"><value>Copper</value></data>
+  <data name="powervms.064" xml:space="preserve"><value>Circuit breaker</value></data>
+  <data name="powervms.065" xml:space="preserve"><value>No</value></data>
+  <data name="powervms.066" xml:space="preserve"><value>Other</value></data>
+  <data name="powervms.067" xml:space="preserve"><value>Yes</value></data>
+  <data name="powervms.068" xml:space="preserve"><value>Aluminium</value></data>
+  <data name="powervms.069" xml:space="preserve"><value>Fuse</value></data>
+  <data name="powervms.070" xml:space="preserve"><value>Motor circuit breaker</value></data>
+  <data name="powervms.071" xml:space="preserve"><value>Residual current device</value></data>
+  <data name="powervms.072" xml:space="preserve"><value>None</value></data>
+  <data name="powervms.073" xml:space="preserve"><value>Heating</value></data>
+  <data name="powervms.074" xml:space="preserve"><value>Sockets</value></data>
+  <data name="powervms.075" xml:space="preserve"><value>Lighting</value></data>
+  <data name="powervms.076" xml:space="preserve"><value>Motor</value></data>
+  <data name="powervms.077" xml:space="preserve"><value>Rated current</value></data>
+  <data name="powervms.078" xml:space="preserve"><value>Earthing system</value></data>
+  <data name="powervms.079" xml:space="preserve"><value>Voltage V</value></data>
+  <data name="powervms.080" xml:space="preserve"><value>Switch-disconnector</value></data>
+  <data name="powervms.081" xml:space="preserve"><value>Rated current (A, 0 = not checked)</value></data>
+  <data name="powervms.082" xml:space="preserve"><value>Simultaneity coefficient Ks</value></data>
+  <data name="powervms.083" xml:space="preserve"><value>Number of phases (1 or 3)</value></data>
+  <data name="powervms.084" xml:space="preserve"><value>Phase-neutral voltage V (V)</value></data>
+  <data name="powervms.085" xml:space="preserve"><value>Phase-to-phase voltage U (V)</value></data>
+  <data name="powervms.086" xml:space="preserve"><value>Source (upstream)</value></data>
+  <data name="powervms.087" xml:space="preserve"><value>"Assigned phases": "{0}" unknown (expected L1, L2, L3 separated by +)</value></data>
+  <data name="powervms.088" xml:space="preserve"><value>"{0}": unknown value ("{1}"), expected: {2}</value></data>
+  <data name="powervms.089" xml:space="preserve"><value>"{0}": integer expected ("{1}")</value></data>
+  <data name="powervms.090" xml:space="preserve"><value>"{0}": invalid number ("{1}")</value></data>
+  <data name="powerwindow.001" xml:space="preserve"><value>Calculation of the selected circuit</value></data>
+  <data name="powerwindow.002" xml:space="preserve"><value>Power issues</value></data>
+  <data name="powerwindow.003" xml:space="preserve"><value>Assumptions (bold orange: value taken by default, to be confirmed)</value></data>
+  <data name="powerwindow.004" xml:space="preserve"><value>Reasons</value></data>
+  <data name="powerwindow.005" xml:space="preserve"><value>Value</value></data>
+  <data name="powerwindow.006" xml:space="preserve"><value>Verdict (indicative)</value></data>
+  <data name="powerwindow.007" xml:space="preserve"><value>Calculation</value></data>
+  <data name="powerwindow.008" xml:space="preserve"><value>Type</value></data>
+  <data name="powerwindow.009" xml:space="preserve"><value>Remark</value></data>
+  <data name="powerwindow.010" xml:space="preserve"><value>Imbalance</value></data>
+  <data name="powerwindow.011" xml:space="preserve"><value>Currents per phase</value></data>
+  <data name="powerwindow.012" xml:space="preserve"><value>Demand P</value></data>
+  <data name="powerwindow.013" xml:space="preserve"><value>Pinst</value></data>
+  <data name="powerwindow.014" xml:space="preserve"><value>Board</value></data>
+  <data name="powerwindow.015" xml:space="preserve"><value>Generate the single-line diagram</value></data>
+  <data name="powerwindow.016" xml:space="preserve"><value>Calculate</value></data>
+  <data name="powerwindow.017" xml:space="preserve"><value>Network data…</value></data>
+  <data name="powerwindow.018" xml:space="preserve"><value>Balance phases…</value></data>
+  <data name="powerwindow.019" xml:space="preserve"><value>Delete circuit</value></data>
+  <data name="powerwindow.020" xml:space="preserve"><value>Edit circuit</value></data>
+  <data name="powerwindow.021" xml:space="preserve"><value>New circuit</value></data>
+  <data name="powerwindow.022" xml:space="preserve"><value>Delete board</value></data>
+  <data name="powerwindow.023" xml:space="preserve"><value>Edit board</value></data>
+  <data name="powerwindow.024" xml:space="preserve"><value>New board</value></data>
+  <data name="powerwindow.025" xml:space="preserve"><value>Boards and circuits</value></data>
+  <data name="powerwindow.026" xml:space="preserve"><value>Overview</value></data>
+  <data name="reporttexts.CatalogChangeNotice" xml:space="preserve"><value>Catalog changes are saved immediately to the .vlib file (outside the project undo history).</value></data>
+  <data name="reporttexts.DemoNotice" xml:space="preserve"><value>Fictitious demonstration data: references, manufacturers and prices are not real.</value></data>
+  <data name="reporttexts.NoCatalog" xml:space="preserve"><value>No article database is open: open or create a catalog (Article catalog menu).</value></data>
+  <data name="reporttexts.RegenerationWarning" xml:space="preserve"><value>Text added by hand on a generated report sheet is deleted on regeneration.</value></data>
+  <data name="reporttexts.StalePlan" xml:space="preserve"><value>The document changed since the plan was computed: recompute the plan. Nothing was modified.</value></data>
+  <data name="reportvms.001" xml:space="preserve"><value>Invalid article: {0}</value></data>
+  <data name="reportvms.002" xml:space="preserve"><value>Obsolete</value></data>
+  <data name="reportvms.003" xml:space="preserve"><value>Weight</value></data>
+  <data name="reportvms.004" xml:space="preserve"><value>"Price": invalid number ("{0}")</value></data>
+  <data name="reportvms.005" xml:space="preserve"><value>Replacement (reference)</value></data>
+  <data name="reportvms.006" xml:space="preserve"><value>Datasheet (http/https URL)</value></data>
+  <data name="reportvms.007" xml:space="preserve"><value>Weight (kg, empty = unknown)</value></data>
+  <data name="reportvms.008" xml:space="preserve"><value>Unit price (empty = unknown)</value></data>
+  <data name="reportvms.009" xml:space="preserve"><value>Supplier ref.</value></data>
+  <data name="reportvms.010" xml:space="preserve"><value>Piece</value></data>
+  <data name="reportvms.011" xml:space="preserve"><value>Meter</value></data>
+  <data name="reportvms.012" xml:space="preserve"><value>{0} link(s), {1} free channel(s), {2} issue(s). Read-only: the project is not modified.</value></data>
+  <data name="reportvms.013" xml:space="preserve"><value>Free</value></data>
+  <data name="reportvms.014" xml:space="preserve"><value>Linked</value></data>
+  <data name="reportvms.015" xml:space="preserve"><value>{0} entity(ies) updated.</value></data>
+  <data name="reportvms.016" xml:space="preserve"><value>No plan: compute the preview first.</value></data>
+  <data name="reportvms.017" xml:space="preserve"><value>{0} reference(s) to update: check the preview then apply.</value></data>
+  <data name="reportvms.018" xml:space="preserve"><value>No update to apply.</value></data>
+  <data name="reportvms.019" xml:space="preserve"><value>{0} problem(s): {1} obsolete, {2} unknown, {3} conflict(s).</value></data>
+  <data name="reportvms.020" xml:space="preserve"><value>No article problem.</value></data>
+  <data name="reportvms.021" xml:space="preserve"><value>{0} article(s) displayed out of {1} — {2} {3}</value></data>
+  <data name="reportvms.022" xml:space="preserve"><value>piece</value></data>
+  <data name="reportvms.023" xml:space="preserve"><value>{0} item(s).</value></data>
+  <data name="reportvms.024" xml:space="preserve"><value>No item found.</value></data>
+  <data name="reportvms.025" xml:space="preserve"><value>Signal</value></data>
+  <data name="reportvms.026" xml:space="preserve"><value>Cross-reference</value></data>
+  <data name="reportvms.027" xml:space="preserve"><value>Input/output</value></data>
+  <data name="reportvms.028" xml:space="preserve"><value>Terminal</value></data>
+  <data name="reportvms.029" xml:space="preserve"><value>Equipment</value></data>
+  <data name="reportvms.030" xml:space="preserve"><value>Sheet: /N or /N.C — tag, terminal X1:5, wire, cable, I/O address, signal.</value></data>
+  <data name="reportvms.031" xml:space="preserve"><value>{0} entity(ies) modified (one undo step).</value></data>
+  <data name="reportvms.032" xml:space="preserve"><value>Bulk edit "{0}": {1} entity(ies) modified.</value></data>
+  <data name="reportvms.033" xml:space="preserve"><value>No plan to apply: compute the preview first.</value></data>
+  <data name="reportvms.034" xml:space="preserve"><value>Plan ready: check the preview then apply.</value></data>
+  <data name="reportvms.035" xml:space="preserve"><value>No change to apply.</value></data>
+  <data name="reportvms.036" xml:space="preserve"><value>  Warning:</value></data>
+  <data name="reportvms.037" xml:space="preserve"><value>  Rejected: {0} — {1} {2}</value></data>
+  <data name="reportvms.038" xml:space="preserve"><value>{0} modification(s) of field "{1}"; {2} line(s) rejected.</value></data>
+  <data name="reportvms.039" xml:space="preserve"><value>Field not editable: "{0}" (expected: {1} or attr.&lt;name&gt;).</value></data>
+  <data name="reportvms.040" xml:space="preserve"><value>Reserved field "{0}": the tag lock is never cleared in bulk and the article reference goes through the "article" field.</value></data>
+  <data name="reportvms.041" xml:space="preserve"><value>Select lines to modify.</value></data>
+  <data name="reportvms.042" xml:space="preserve"><value>{0}: {1} line(s).</value></data>
+  <data name="reportvms.043" xml:space="preserve"><value>Inputs/outputs</value></data>
+  <data name="reportvms.044" xml:space="preserve"><value>Signals</value></data>
+  <data name="reportvms.045" xml:space="preserve"><value>Wires</value></data>
+  <data name="reportvms.046" xml:space="preserve"><value>Components</value></data>
+  <data name="reportvms.047" xml:space="preserve"><value>{0} difference(s); total {1} → {2} (difference {3} {4}).</value></data>
+  <data name="reportvms.048" xml:space="preserve"><value>No difference from the reference.</value></data>
+  <data name="reportvms.049" xml:space="preserve"><value>Modified</value></data>
+  <data name="reportvms.050" xml:space="preserve"><value>Removed</value></data>
+  <data name="reportvms.051" xml:space="preserve"><value>Added</value></data>
+  <data name="reportvms.052" xml:space="preserve"><value>store a reference bill of materials first</value></data>
+  <data name="reportvms.053" xml:space="preserve"><value>Reference stored: {0} line(s), total {1} {2}.</value></data>
+  <data name="reportvms.054" xml:space="preserve"><value>, {0} to check</value></data>
+  <data name="reportvms.055" xml:space="preserve"><value>, {0} in error</value></data>
+  <data name="reportvms.056" xml:space="preserve"><value>{0}: {1} line(s)</value></data>
+  <data name="reportvms.057" xml:space="preserve"><value>Quantity out of range</value></data>
+  <data name="reportvms.058" xml:space="preserve"><value>Conflicting articles</value></data>
+  <data name="reportvms.059" xml:space="preserve"><value>Symbol without free channel</value></data>
+  <data name="reportvms.060" xml:space="preserve"><value>Obsolete without replacement</value></data>
+  <data name="reportvms.061" xml:space="preserve"><value>Replacement loop</value></data>
+  <data name="reportvms.062" xml:space="preserve"><value>Unknown replacement</value></data>
+  <data name="reportvms.063" xml:space="preserve"><value>Unknown accessory</value></data>
+  <data name="reportvms.064" xml:space="preserve"><value>Obsolete article</value></data>
+  <data name="reportvms.065" xml:space="preserve"><value>Unknown article</value></data>
+  <data name="reportvms.066" xml:space="preserve"><value>Malformed reference</value></data>
+  <data name="reportvms.067" xml:space="preserve"><value>ambiguous tag</value></data>
+  <data name="reportvms.068" xml:space="preserve"><value>invalid value</value></data>
+  <data name="reportvms.069" xml:space="preserve"><value>tag locked</value></data>
+  <data name="reportvms.070" xml:space="preserve"><value>not editable (generated content or nonexistent field)</value></data>
+  <data name="reportvms.071" xml:space="preserve"><value>entity missing</value></data>
+  <data name="reportwindows.001" xml:space="preserve"><value>This item is no longer in the project: run the search again.</value></data>
+  <data name="reportwindows.002" xml:space="preserve"><value>Item</value></data>
+  <data name="reportwindows.003" xml:space="preserve"><value>Go to</value></data>
+  <data name="reportwindows.004" xml:space="preserve"><value>Channels</value></data>
+  <data name="reportwindows.005" xml:space="preserve"><value>Project update</value></data>
+  <data name="reportwindows.006" xml:space="preserve"><value>Verification</value></data>
+  <data name="reportwindows.007" xml:space="preserve"><value>Link channels</value></data>
+  <data name="reportwindows.008" xml:space="preserve"><value>Count / detail</value></data>
+  <data name="reportwindows.009" xml:space="preserve"><value>Channel</value></data>
+  <data name="reportwindows.010" xml:space="preserve"><value>Article</value></data>
+  <data name="reportwindows.011" xml:space="preserve"><value>Object</value></data>
+  <data name="reportwindows.012" xml:space="preserve"><value>Update: {0} entity(ies).</value></data>
+  <data name="reportwindows.013" xml:space="preserve"><value>Compute the preview</value></data>
+  <data name="reportwindows.014" xml:space="preserve"><value>Problem</value></data>
+  <data name="reportwindows.015" xml:space="preserve"><value>New reference</value></data>
+  <data name="reportwindows.016" xml:space="preserve"><value>Current reference</value></data>
+  <data name="reportwindows.017" xml:space="preserve"><value>Verify project</value></data>
+  <data name="reportwindows.018" xml:space="preserve"><value>Price</value></data>
+  <data name="reportwindows.019" xml:space="preserve"><value>Unit</value></data>
+  <data name="reportwindows.020" xml:space="preserve"><value>Supplier</value></data>
+  <data name="reportwindows.021" xml:space="preserve"><value>Family</value></data>
+  <data name="reportwindows.022" xml:space="preserve"><value>Manufacturer</value></data>
+  <data name="reportwindows.023" xml:space="preserve"><value>Designation</value></data>
+  <data name="reportwindows.024" xml:space="preserve"><value>Reference</value></data>
+  <data name="reportwindows.025" xml:space="preserve"><value>Assign to the selection</value></data>
+  <data name="reportwindows.026" xml:space="preserve"><value>Delete</value></data>
+  <data name="reportwindows.027" xml:space="preserve"><value>New article</value></data>
+  <data name="reportwindows.028" xml:space="preserve"><value>Search</value></data>
+  <data name="reportwindows.029" xml:space="preserve"><value>Obsolete</value></data>
+  <data name="reportwindows.030" xml:space="preserve"><value>Supplier:</value></data>
+  <data name="reportwindows.031" xml:space="preserve"><value>Manufacturer:</value></data>
+  <data name="reportwindows.032" xml:space="preserve"><value>Search:</value></data>
+  <data name="reportwindows.033" xml:space="preserve"><value>Article catalog</value></data>
+  <data name="reportwindows.034" xml:space="preserve"><value>Preview</value></data>
+  <data name="reportwindows.035" xml:space="preserve"><value>value:</value></data>
+  <data name="reportwindows.036" xml:space="preserve"><value>Bulk edit — field:</value></data>
+  <data name="reportwindows.037" xml:space="preserve"><value>List:</value></data>
+  <data name="reportwindows.038" xml:space="preserve"><value>Data explorer</value></data>
+  <data name="reportwindows.039" xml:space="preserve"><value>Bill of materials comparison</value></data>
+  <data name="reportwindows.040" xml:space="preserve"><value>Compare to the reference</value></data>
+  <data name="reportwindows.041" xml:space="preserve"><value>Store the reference</value></data>
+  <data name="reportwindows.042" xml:space="preserve"><value>Tags</value></data>
+  <data name="reportwindows.043" xml:space="preserve"><value>Price difference</value></data>
+  <data name="reportwindows.044" xml:space="preserve"><value>Quantity after</value></data>
+  <data name="reportwindows.045" xml:space="preserve"><value>Quantity before</value></data>
+  <data name="reportwindows.046" xml:space="preserve"><value>Difference</value></data>
+  <data name="reportwindows.047" xml:space="preserve"><value>Insert into sheets</value></data>
+  <data name="reportwindows.048" xml:space="preserve"><value>Load a definition…</value></data>
+  <data name="reportwindows.049" xml:space="preserve"><value>Report:</value></data>
+  <data name="reportwindows.050" xml:space="preserve"><value>Reports and bill of materials</value></data>
+  <data name="revisionvms.001" xml:space="preserve"><value>{0} added, {1} deleted, {2} modified</value></data>
+  <data name="revisionvms.002" xml:space="preserve"><value>Modified</value></data>
+  <data name="revisionvms.003" xml:space="preserve"><value>Deleted</value></data>
+  <data name="revisionvms.004" xml:space="preserve"><value>Added</value></data>
+  <data name="revisionvms.005" xml:space="preserve"><value>corrupted: {0}</value></data>
+  <data name="revisionwindow.001" xml:space="preserve"><value>Select at most two revisions.</value></data>
+  <data name="revisionwindow.002" xml:space="preserve"><value>Select a revision (compared to the current state) or two revisions.</value></data>
+  <data name="revisionwindow.003" xml:space="preserve"><value>This entity no longer exists in the current state.</value></data>
+  <data name="revisionwindow.004" xml:space="preserve"><value>Double-click: go to the current entity</value></data>
+  <data name="revisionwindow.005" xml:space="preserve"><value>Modified properties</value></data>
+  <data name="revisionwindow.006" xml:space="preserve"><value>Sheet</value></data>
+  <data name="revisionwindow.007" xml:space="preserve"><value>Difference</value></data>
+  <data name="revisionwindow.008" xml:space="preserve"><value>Filter:</value></data>
+  <data name="revisionwindow.009" xml:space="preserve"><value>Hide generated content</value></data>
+  <data name="revisionwindow.010" xml:space="preserve"><value>Revisions are saved with the project.</value></data>
+  <data name="revisionwindow.011" xml:space="preserve"><value>A revision is a snapshot of the project: it cannot be undone (create, rename, delete); its restoration is undone in one step.</value></data>
+  <data name="revisionwindow.012" xml:space="preserve"><value>Delete…</value></data>
+  <data name="revisionwindow.013" xml:space="preserve"><value>Restore…</value></data>
+  <data name="revisionwindow.014" xml:space="preserve"><value>Compare</value></data>
+  <data name="revisionwindow.015" xml:space="preserve"><value>Rename…</value></data>
+  <data name="revisionwindow.016" xml:space="preserve"><value>Create…</value></data>
+  <data name="revisionwindow.017" xml:space="preserve"><value>Note</value></data>
+  <data name="revisionwindow.018" xml:space="preserve"><value>Entities</value></data>
+  <data name="revisionwindow.019" xml:space="preserve"><value>Created on</value></data>
+  <data name="revisionwindow.020" xml:space="preserve"><value>Project revisions</value></data>
+  <data name="taggingvms.001" xml:space="preserve"><value>Wire type (prefix + counter)</value></data>
+  <data name="taggingvms.002" xml:space="preserve"><value>Origin (potential name)</value></data>
+  <data name="taggingvms.003" xml:space="preserve"><value>Sheet-column (305…)</value></data>
+  <data name="taggingvms.004" xml:space="preserve"><value>Sequential (1, 2…)</value></data>
+  <data name="taggingvms.005" xml:space="preserve"><value>ANSI / JIC (1CR…)</value></data>
+  <data name="taggingvms.006" xml:space="preserve"><value>IEC 81346 (=A1+L2-K1)</value></data>
+  <data name="taggingvms.007" xml:space="preserve"><value>Sheet-column (K305…)</value></data>
+  <data name="taggingvms.008" xml:space="preserve"><value>Per sheet (K301…)</value></data>
+  <data name="taggingvms.009" xml:space="preserve"><value>Sequential (K1, K2…)</value></data>
+  <data name="taggingvms.010" xml:space="preserve"><value>Sheet {0} - {1}</value></data>
+  <data name="taggingvms.011" xml:space="preserve"><value>Duplicate sheet number</value></data>
+  <data name="taggingvms.012" xml:space="preserve"><value>Sheet not found</value></data>
+  <data name="taggingvms.013" xml:space="preserve"><value>Unreadable contact capacity</value></data>
+  <data name="taggingvms.014" xml:space="preserve"><value>Excess contacts</value></data>
+  <data name="taggingvms.015" xml:space="preserve"><value>Component not found</value></data>
+  <data name="taggingvms.016" xml:space="preserve"><value>Contact without coil</value></data>
+  <data name="taggingvms.017" xml:space="preserve"><value>Several coils</value></data>
+  <data name="taggingvms.018" xml:space="preserve"><value>Duplicate tag</value></data>
+  <data name="taggingvms.019" xml:space="preserve"><value>{0} — no symbol</value></data>
+  <data name="taggingvms.020" xml:space="preserve"><value>{0} — {1} symbol(s){2}</value></data>
+  <data name="uiservices.001" xml:space="preserve"><value>LammeCAD —</value></data>
+  <data name="verificationvms.001" xml:space="preserve"><value>Rules not evaluated:</value></data>
+  <data name="verificationvms.002" xml:space="preserve"><value>Verification: {0} error(s), {1} warning(s), {2} information item(s)</value></data>
+  <data name="verificationvms.003" xml:space="preserve"><value>Verification: not run</value></data>
+  <data name="verificationvms.004" xml:space="preserve"><value>Stale result: the document changed since the last verification.</value></data>
+  <data name="x.cable" xml:space="preserve"><value>cable</value></data>
+  <data name="x.card" xml:space="preserve"><value>module</value></data>
+  <data name="x.connector" xml:space="preserve"><value>connector</value></data>
+  <data name="x.disclaimer.calc" xml:space="preserve"><value>Design-aid calculations, to be validated by a competent person.</value></data>
+  <data name="x.disclaimer.indicative" xml:space="preserve"><value>Indicative values, to be validated by an electrician or an engineering office before any real use.</value></data>
+  <data name="x.disclaimer.layout" xml:space="preserve"><value>Indicative geometric check on entered parameters — not an IEC 61439 verification nor a clearance distance.</value></data>
+  <data name="x.filter.ArticlesJsonFilter" xml:space="preserve"><value>LammeCAD articles (*.json)|*.json</value></data>
+  <data name="x.filter.CatalogFilter" xml:space="preserve"><value>LammeCAD article database (*.vlib)|*.vlib</value></data>
+  <data name="x.filter.CheckExportFilter" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|PDF document (*.pdf)|*.pdf|JSON (*.json)|*.json</value></data>
+  <data name="x.filter.DxfLayoutFilter" xml:space="preserve"><value>DXF R12 drawing (*.dxf)|*.dxf</value></data>
+  <data name="x.filter.FileFilter" xml:space="preserve"><value>LammeCAD project (*.vcad)|*.vcad</value></data>
+  <data name="x.filter.LayoutExportFilter" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|PDF document (*.pdf)|*.pdf|Layout PNG image (*.png)|*.png</value></data>
+  <data name="x.filter.PdfFilter" xml:space="preserve"><value>PDF document (*.pdf)|*.pdf</value></data>
+  <data name="x.filter.PowerExportFilter" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx|PDF document (*.pdf)|*.pdf</value></data>
+  <data name="x.filter.ReportExportFilter" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|PDF document (*.pdf)|*.pdf</value></data>
+  <data name="x.filter.ReportJsonFilter" xml:space="preserve"><value>Report definition (*.json)|*.json</value></data>
+  <data name="x.filter.TableFilter" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx|CSV file (*.csv)|*.csv</value></data>
+  <data name="x.filter.TableOpenFilter" xml:space="preserve"><value>Spreadsheet (*.xlsx;*.csv)|*.xlsx;*.csv</value></data>
+  <data name="x.from" xml:space="preserve"><value>From</value></data>
+  <data name="x.language.invalid" xml:space="preserve"><value>Unknown language: "{0}" (expected: fr or en).</value></data>
+  <data name="x.language.prompt" xml:space="preserve"><value>Language (fr or en):</value></data>
+  <data name="x.language.saved" xml:space="preserve"><value>Language saved: {0}. Restart LammeCAD to apply it.</value></data>
+  <data name="x.language.title" xml:space="preserve"><value>Interface language</value></data>
+  <data name="x.no" xml:space="preserve"><value>no</value></data>
+  <data name="x.plc" xml:space="preserve"><value>PLC</value></data>
+  <data name="x.rule.default" xml:space="preserve"><value>Default</value></data>
+  <data name="x.rule.error" xml:space="preserve"><value>Error</value></data>
+  <data name="x.rule.info" xml:space="preserve"><value>Information</value></data>
+  <data name="x.rule.off" xml:space="preserve"><value>Disabled</value></data>
+  <data name="x.rule.warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="x.shortcircuit" xml:space="preserve"><value>Short circuit</value></data>
+  <data name="x.snap.center" xml:space="preserve"><value>center</value></data>
+  <data name="x.snap.grid" xml:space="preserve"><value>grid</value></data>
+  <data name="x.snap.mid" xml:space="preserve"><value>midpoint</value></data>
+  <data name="x.snap.pin" xml:space="preserve"><value>pin</value></data>
+  <data name="x.strip" xml:space="preserve"><value>terminal strip</value></data>
+  <data name="x.terminals" xml:space="preserve"><value>terminals</value></data>
+  <data name="x.wire" xml:space="preserve"><value>wire</value></data>
+  <data name="x.yes" xml:space="preserve"><value>yes</value></data>
+  <data name="a11y.canvas" xml:space="preserve"><value>Sheet {0}: {1} selected item(s)</value></data>
+  <data name="mainwindowui.029" xml:space="preserve"><value>History</value></data>
+  <data name="mainwindowui.030" xml:space="preserve"><value>Preview</value></data>
+  <data name="mainwindowui.031" xml:space="preserve"><value>Filter sheets…</value></data>
+  <data name="mainwindowui.032" xml:space="preserve"><value>Interface language</value></data>
+  <data name="mainwindowui.033" xml:space="preserve"><value>(not saved)</value></data>
+  <data name="mainwindowui.034" xml:space="preserve"><value>{0} selected item(s)</value></data>
+  <data name="mainwindowui.035" xml:space="preserve"><value>No.</value></data>
+  <data name="mainwindowui.036" xml:space="preserve"><value>Action</value></data>
+  <data name="mainwindowui.037" xml:space="preserve"><value>Double-click: go back to this step</value></data>
+  <data name="mainwindowui.038" xml:space="preserve"><value>No symbol selected</value></data>
+  <data name="mainwindowui.039" xml:space="preserve"><value>General</value></data>
+  <data name="mainwindowui.040" xml:space="preserve"><value>File and view</value></data>
+  <data name="mainwindowui.041" xml:space="preserve"><value>Drawing and insertion</value></data>
+  <data name="mainwindowui.042" xml:space="preserve"><value>Project: {0}</value></data>
+  <data name="mainwindowui.043" xml:space="preserve"><value>Explorer: filter</value></data>
+  <data name="prop.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="prop.Number" xml:space="preserve"><value>Number</value></data>
+  <data name="prop.Title" xml:space="preserve"><value>Title</value></data>
+  <data name="prop.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="prop.Width" xml:space="preserve"><value>Width</value></data>
+  <data name="prop.Height" xml:space="preserve"><value>Height</value></data>
+  <data name="prop.GridSpacing" xml:space="preserve"><value>Grid spacing</value></data>
+  <data name="prop.Columns" xml:space="preserve"><value>Columns</value></data>
+  <data name="prop.Rows" xml:space="preserve"><value>Rows</value></data>
+  <data name="prop.Revision" xml:space="preserve"><value>Revision</value></data>
+  <data name="enum.FolioKind.Multiwire" xml:space="preserve"><value>Multiwire</value></data>
+  <data name="enum.FolioKind.SingleLine" xml:space="preserve"><value>Single line</value></data>
+  <data name="enum.FolioKind.Synoptic" xml:space="preserve"><value>Synoptic</value></data>
+  <data name="enum.FolioKind.Terminal" xml:space="preserve"><value>Terminals</value></data>
+  <data name="enum.FolioKind.Plc" xml:space="preserve"><value>PLC</value></data>
+  <data name="enum.FolioKind.Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="enum.FolioKind.Fluid" xml:space="preserve"><value>Fluid</value></data>
+  <data name="enum.FolioKind.Cover" xml:space="preserve"><value>Cover page</value></data>
+  <data name="enum.FolioKind.Bom" xml:space="preserve"><value>Bill of materials</value></data>
+  <data name="enum.FolioKind.Other" xml:space="preserve"><value>Other</value></data>
+  <data name="cmd.edit.cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="cmd.edit.copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="cmd.edit.paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="cmd.edit.paste.in.place" xml:space="preserve"><value>Paste in place</value></data>
+  <data name="cmd.edit.duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="cmd.edit.rotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="cmd.edit.rotate.ccw" xml:space="preserve"><value>Rotate counterclockwise</value></data>
+  <data name="cmd.edit.mirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="cmd.edit.rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="cmd.edit.select.invert" xml:space="preserve"><value>Invert selection</value></data>
+  <data name="cmd.edit.find" xml:space="preserve"><value>Find…</value></data>
+  <data name="cmd.edit.find.replace" xml:space="preserve"><value>Find and replace…</value></data>
+  <data name="cmd.view.grid.toggle" xml:space="preserve"><value>Show grid</value></data>
+  <data name="cmd.view.snap.toggle" xml:space="preserve"><value>Snap to grid</value></data>
+  <data name="cmd.view.rulers.toggle" xml:space="preserve"><value>Rulers</value></data>
+  <data name="cmd.symbol.replace" xml:space="preserve"><value>Replace symbol…</value></data>
+  <data name="cmd.component.replace" xml:space="preserve"><value>Replace component…</value></data>
+  <data name="tool.paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="p12.copy.generated" xml:space="preserve"><value>Generated content: operation refused (regenerate it from its source).</value></data>
+  <data name="p12.copy.nothing" xml:space="preserve"><value>Nothing to copy: the selection holds no shape, text, symbol or wire.</value></data>
+  <data name="p12.copy.toolarge" xml:space="preserve"><value>Selection too large for the clipboard ({0} entities, {1} components).</value></data>
+  <data name="p12.copy.done" xml:space="preserve"><value>{0} item(s) copied.</value></data>
+  <data name="p12.cut.done" xml:space="preserve"><value>{0} item(s) cut.</value></data>
+  <data name="p12.clipboard.writefail" xml:space="preserve"><value>Cannot write to the clipboard: nothing was changed.</value></data>
+  <data name="p12.clipboard.empty" xml:space="preserve"><value>The clipboard holds no LammeCAD fragment.</value></data>
+  <data name="p12.clipboard.refused" xml:space="preserve"><value>Clipboard content refused: {0}</value></data>
+  <data name="p12.tx.cut" xml:space="preserve"><value>Cut</value></data>
+  <data name="p12.tx.paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="p12.tx.pasteinplace" xml:space="preserve"><value>Paste in place</value></data>
+  <data name="p12.tx.duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="p12.tx.rotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="p12.tx.mirror" xml:space="preserve"><value>Mirror</value></data>
+  <data name="p12.tx.text" xml:space="preserve"><value>Edit text</value></data>
+  <data name="p12.tx.replace.symbol" xml:space="preserve"><value>Replace symbol</value></data>
+  <data name="p12.tx.replace.component" xml:space="preserve"><value>Replace component</value></data>
+  <data name="p12.tx.findreplace" xml:space="preserve"><value>Find and replace</value></data>
+  <data name="p12.paste.invalid" xml:space="preserve"><value>Paste refused: {0}</value></data>
+  <data name="p12.paste.done" xml:space="preserve"><value>{0} item(s) pasted.</value></data>
+  <data name="p12.paste.renamed" xml:space="preserve"><value>Tag {0} → {1}</value></data>
+  <data name="p12.paste.notag" xml:space="preserve"><value>Tag cleared (the tagging template produces none): {0}</value></data>
+  <data name="p12.paste.lostlinks" xml:space="preserve"><value>{0} logical link(s) not copied (terminals, cables, PLCs).</value></data>
+  <data name="p12.paste.otherproject" xml:space="preserve"><value>Fragment from another project.</value></data>
+  <data name="p12.paste.offsheet" xml:space="preserve"><value>Warning: pasted partly outside the sheet.</value></data>
+  <data name="p12.paste.overlap" xml:space="preserve"><value>Warning: {0} item(s) exactly overlap an existing item.</value></data>
+  <data name="p12.edit.nothing" xml:space="preserve"><value>No item to transform in the selection.</value></data>
+  <data name="p12.edit.generated" xml:space="preserve"><value>Generated content: operation refused.</value></data>
+  <data name="p12.edit.disconnected" xml:space="preserve"><value>{0} wire end(s) could not follow and stay in place.</value></data>
+  <data name="p12.snap.on" xml:space="preserve"><value>SNAP: on</value></data>
+  <data name="p12.snap.off" xml:space="preserve"><value>SNAP: off</value></data>
+  <data name="p12.yes" xml:space="preserve"><value>yes</value></data>
+  <data name="p12.no" xml:space="preserve"><value>no</value></data>
+  <data name="p12.rename.single" xml:space="preserve"><value>Rename: select a single item.</value></data>
+  <data name="p12.rename.text.title" xml:space="preserve"><value>Edit text</value></data>
+  <data name="p12.rename.text.label" xml:space="preserve"><value>Text:</value></data>
+  <data name="p12.rename.wire.unavailable" xml:space="preserve"><value>Manual wire number: not available yet.</value></data>
+  <data name="p12.rename.unsupported" xml:space="preserve"><value>This item cannot be renamed.</value></data>
+  <data name="p12.replace.refused" xml:space="preserve"><value>Replacement refused: the plan holds refused occurrences.</value></data>
+  <data name="p12.replace.stale" xml:space="preserve"><value>Replacement refused: the document changed since the plan was computed.</value></data>
+  <data name="p12.replace.symbol.title" xml:space="preserve"><value>Replace symbol</value></data>
+  <data name="p12.replace.symbol.label" xml:space="preserve"><value>New symbol key:</value></data>
+  <data name="p12.replace.force" xml:space="preserve"><value>Connected pins missing from the new symbol: {0}. Replace anyway (these links will be detached)?</value></data>
+  <data name="p12.replace.refusedone" xml:space="preserve"><value>Replacement refused: {0}</value></data>
+  <data name="p12.replace.old" xml:space="preserve"><value>Current symbol (key)</value></data>
+  <data name="p12.replace.new" xml:space="preserve"><value>New symbol (key)</value></data>
+  <data name="p12.replace.scope" xml:space="preserve"><value>Scope</value></data>
+  <data name="p12.replace.forcefield" xml:space="preserve"><value>Replace anyway when connected pins are missing</value></data>
+  <data name="p12.replace.keys" xml:space="preserve"><value>Enter both symbol keys.</value></data>
+  <data name="p12.replace.none" xml:space="preserve"><value>No occurrence of {0} in the scope.</value></data>
+  <data name="p12.replace.partial" xml:space="preserve"><value>{0} replaceable occurrence(s), {1} refused (not replaced):</value></data>
+  <data name="p12.replace.done" xml:space="preserve"><value>{0} symbol(s) replaced.</value></data>
+  <data name="p12.replace.detached" xml:space="preserve"><value>{0} logical link(s) detached.</value></data>
+  <data name="p12.scope.selection" xml:space="preserve"><value>Selection</value></data>
+  <data name="p12.scope.folio" xml:space="preserve"><value>Active sheet</value></data>
+  <data name="p12.scope.project" xml:space="preserve"><value>Project</value></data>
+  <data name="p12.find.stale" xml:space="preserve"><value>Stale plan: the document changed, run the search again.</value></data>
+  <data name="p12.find.wire" xml:space="preserve"><value>wire</value></data>
+  <data name="p12.find.all" xml:space="preserve"><value>All fields</value></data>
+  <data name="p12.find.texts" xml:space="preserve"><value>Texts</value></data>
+  <data name="p12.find.tags" xml:space="preserve"><value>Device tags</value></data>
+  <data name="p12.find.wires" xml:space="preserve"><value>Wire numbers</value></data>
+  <data name="p12.find.attributes" xml:space="preserve"><value>Attribute values</value></data>
+  <data name="p12.find.folios" xml:space="preserve"><value>Sheet titles</value></data>
+  <data name="p12.find.pattern" xml:space="preserve"><value>Find</value></data>
+  <data name="p12.find.replacement" xml:space="preserve"><value>Replace with</value></data>
+  <data name="p12.find.fields" xml:space="preserve"><value>Fields</value></data>
+  <data name="p12.find.case" xml:space="preserve"><value>Match case</value></data>
+  <data name="p12.find.word" xml:space="preserve"><value>Whole word</value></data>
+  <data name="p12.find.regex" xml:space="preserve"><value>Regular expression</value></data>
+  <data name="p12.find.empty" xml:space="preserve"><value>Empty pattern.</value></data>
+  <data name="p12.find.count" xml:space="preserve"><value>{0} match(es) found.</value></data>
+  <data name="p12.find.preview" xml:space="preserve"><value>{0} replacement(s), {1} refused. Apply?</value></data>
+  <data name="p12.find.locked" xml:space="preserve"><value>(locked)</value></data>
+  <data name="p12.find.applied" xml:space="preserve"><value>{0} row(s) replaced.</value></data>
+  <data name="cmd.component.edit.properties" xml:space="preserve"><value>Component properties…</value></data>
+  <data name="cmd.component.attribute.edit" xml:space="preserve"><value>Edit attributes…</value></data>
+  <data name="cmd.component.tag.assign" xml:space="preserve"><value>Assign a tag…</value></data>
+  <data name="cmd.wire.number.manual" xml:space="preserve"><value>Manual wire number…</value></data>
+  <data name="cmd.wire.break" xml:space="preserve"><value>Break a wire</value></data>
+  <data name="cmd.wire.trace" xml:space="preserve"><value>Trace the wire</value></data>
+  <data name="cmd.wire.color.assign" xml:space="preserve"><value>Assign a wire colour…</value></data>
+  <data name="cmd.wire.length.calc" xml:space="preserve"><value>Calculate wire lengths (indicative)</value></data>
+  <data name="cmd.cable.properties" xml:space="preserve"><value>Cable properties…</value></data>
+  <data name="cmd.window.goto.related" xml:space="preserve"><value>Go to related item</value></data>
+  <data name="tool.wire.break" xml:space="preserve"><value>Break a wire</value></data>
+  <data name="p12.tx.wire.number" xml:space="preserve"><value>Manual wire number</value></data>
+  <data name="p12.tx.wire.break" xml:space="preserve"><value>Break a wire</value></data>
+  <data name="p12.tx.wire.color" xml:space="preserve"><value>Wire colour</value></data>
+  <data name="p12.tx.wire.reserve" xml:space="preserve"><value>Wire length allowance</value></data>
+  <data name="p12.tx.component.properties" xml:space="preserve"><value>Component properties</value></data>
+  <data name="p12.tx.component.attributes" xml:space="preserve"><value>Edit attributes</value></data>
+  <data name="p12.tx.cable.properties" xml:space="preserve"><value>Cable properties</value></data>
+  <data name="p12.l2.wire.missing" xml:space="preserve"><value>Wire not found.</value></data>
+  <data name="p12.l2.wire.none" xml:space="preserve"><value>No wire selected.</value></data>
+  <data name="p12.l2.number.label" xml:space="preserve"><value>Number (empty = back to automatic numbering):</value></data>
+  <data name="p12.l2.number.invalid" xml:space="preserve"><value>Wire number refused: at most {0} characters, no control character.</value></data>
+  <data name="p12.l2.number.taken" xml:space="preserve"><value>Number "{0}" is already locked on another potential.</value></data>
+  <data name="p12.l2.number.unchanged" xml:space="preserve"><value>Wire number unchanged.</value></data>
+  <data name="p12.l2.number.done" xml:space="preserve"><value>Number "{0}" locked on {1} wire(s) of the potential.</value></data>
+  <data name="p12.l2.number.cleared" xml:space="preserve"><value>Number cleared and lock released on {0} wire(s) of the potential.</value></data>
+  <data name="p12.l2.break.endpoint" xml:space="preserve"><value>Break refused: the point is an end of the wire.</value></data>
+  <data name="p12.l2.break.bend" xml:space="preserve"><value>Break refused: the point is a bend of the wire.</value></data>
+  <data name="p12.l2.break.short" xml:space="preserve"><value>Break with gap refused: segment too short for one grid step.</value></data>
+  <data name="p12.l2.break.notonwire" xml:space="preserve"><value>Break refused: the point is not on the wire.</value></data>
+  <data name="p12.l2.break.nowire" xml:space="preserve"><value>Click a wire to break it (Shift+click: with a gap).</value></data>
+  <data name="p12.l2.break.done" xml:space="preserve"><value>Wire broken in two (same potential).</value></data>
+  <data name="p12.l2.break.donegap" xml:space="preserve"><value>Wire broken with a gap: two potentials, the second part is no longer numbered.</value></data>
+  <data name="p12.l2.break.contact" xml:space="preserve"><value>Break refused: the break point (or the end created by the gap) lies on a pin or another wire that was not connected to this wire; the break would create a connection.</value></data>
+  <data name="p12.l2.break.core" xml:space="preserve"><value>{0} cable core(s) remain assigned to the first part of the wire.</value></data>
+  <data name="p12.l2.color.label" xml:space="preserve"><value>IEC 60757 colour (empty = remove):</value></data>
+  <data name="p12.l2.color.scope" xml:space="preserve"><value>Scope:</value></data>
+  <data name="p12.l2.color.scope.wires" xml:space="preserve"><value>selected wires</value></data>
+  <data name="p12.l2.color.scope.potential" xml:space="preserve"><value>whole potential</value></data>
+  <data name="p12.l2.color.invalid" xml:space="preserve"><value>Unknown colour. Allowed codes: {0}.</value></data>
+  <data name="p12.l2.color.gnye" xml:space="preserve"><value>Warning: green-yellow on {0} wire(s) outside the PE potential.</value></data>
+  <data name="p12.l2.color.unchanged" xml:space="preserve"><value>Wire colour unchanged.</value></data>
+  <data name="p12.l2.color.done" xml:space="preserve"><value>Colour {0} assigned to {1} wire(s).</value></data>
+  <data name="p12.l2.trace.done" xml:space="preserve"><value>Potential trace: {0} member(s), {1} wire(s), {2} pin(s). Esc clears.</value></data>
+  <data name="p12.l2.length.reserve" xml:space="preserve"><value>Allowance per end (mm):</value></data>
+  <data name="p12.l2.length.reserve.invalid" xml:space="preserve"><value>Invalid allowance: number from 0 to 10,000 mm.</value></data>
+  <data name="p12.l2.length.noinfo" xml:space="preserve"><value>Project without information: setting impossible.</value></data>
+  <data name="p12.l2.length.h1" xml:space="preserve"><value>Assumptions: Manhattan distance between the centres of the layout footprints, same enclosure and same face.</value></data>
+  <data name="p12.l2.length.h2" xml:space="preserve"><value>Allowance of {0} mm per end (project setting wire.length.reserve).</value></data>
+  <data name="p12.l2.length.h3" xml:space="preserve"><value>Ducts and actual routing not taken into account. Indicative estimate, not compliant, never stored — TO BE VALIDATED by an electrician/design office before real use.</value></data>
+  <data name="p12.l2.length.mm" xml:space="preserve"><value>{0} mm</value></data>
+  <data name="p12.l2.length.reason.none" xml:space="preserve"><value>calculated</value></data>
+  <data name="p12.l2.length.reason.endnotplaced" xml:space="preserve"><value>not computable: {0} not placed in an enclosure</value></data>
+  <data name="p12.l2.length.reason.placedtwice" xml:space="preserve"><value>not computable: {0} placed several times</value></data>
+  <data name="p12.l2.length.reason.unknownsize" xml:space="preserve"><value>not computable: dimensions of {0} unknown</value></data>
+  <data name="p12.l2.length.reason.differentenclosures" xml:space="preserve"><value>not computable: ends in different enclosures</value></data>
+  <data name="p12.l2.length.reason.differentfaces" xml:space="preserve"><value>not computable: ends on different faces</value></data>
+  <data name="p12.l2.length.done" xml:space="preserve"><value>{0} length(s) calculated out of {1} connection(s).</value></data>
+  <data name="p12.l2.mixed" xml:space="preserve"><value>(various)</value></data>
+  <data name="p12.l2.props.tag" xml:space="preserve"><value>Tag (product "−"):</value></data>
+  <data name="p12.l2.props.functioncode" xml:space="preserve"><value>Function code</value></data>
+  <data name="p12.l2.props.article" xml:space="preserve"><value>Article:</value></data>
+  <data name="p12.l2.props.function" xml:space="preserve"><value>Function "=":</value></data>
+  <data name="p12.l2.props.location" xml:space="preserve"><value>Location "+":</value></data>
+  <data name="p12.l2.props.done" xml:space="preserve"><value>Component properties saved.</value></data>
+  <data name="p12.l2.props.nosymbol" xml:space="preserve"><value>No device selected.</value></data>
+  <data name="p12.l2.props.invalid" xml:space="preserve"><value>Value refused ({0}): at most {1} characters, no control character.</value></data>
+  <data name="p12.l2.props.tag.multi" xml:space="preserve"><value>The tag can only be changed for one device at a time.</value></data>
+  <data name="p12.l2.props.nocomponent" xml:space="preserve"><value>Device without component: assign it to a tag first (Assign a tag…).</value></data>
+  <data name="p12.l2.props.article.refused" xml:space="preserve"><value>Article refused: {0}</value></data>
+  <data name="p12.l2.attr.component" xml:space="preserve"><value>Component attributes</value></data>
+  <data name="p12.l2.attr.symbol" xml:space="preserve"><value>Symbol attributes</value></data>
+  <data name="p12.l2.attr.hint" xml:space="preserve"><value>Empty value = attribute removed. Function, location, lock and article are edited by their own commands.</value></data>
+  <data name="p12.l2.attr.key" xml:space="preserve"><value>Key</value></data>
+  <data name="p12.l2.attr.value" xml:space="preserve"><value>Value</value></data>
+  <data name="p12.l2.attr.done" xml:space="preserve"><value>Attributes saved.</value></data>
+  <data name="p12.l2.attr.unchanged" xml:space="preserve"><value>Attributes unchanged.</value></data>
+  <data name="p12.l2.attr.emptykey" xml:space="preserve"><value>Row {0}: empty key.</value></data>
+  <data name="p12.l2.attr.keytoolong" xml:space="preserve"><value>Row {0}: key longer than {2} characters.</value></data>
+  <data name="p12.l2.attr.controlcharacter" xml:space="preserve"><value>Row {0}: control character in key "{1}".</value></data>
+  <data name="p12.l2.attr.duplicatekey" xml:space="preserve"><value>Row {0}: duplicate key "{1}".</value></data>
+  <data name="p12.l2.attr.valuetoolong" xml:space="preserve"><value>Row {0}: value of "{1}" longer than {3} characters.</value></data>
+  <data name="p12.l2.attr.reservedkey" xml:space="preserve"><value>Row {0}: reserved key "{1}" (edited through the component properties or its own command).</value></data>
+  <data name="p12.l2.tag.label" xml:space="preserve"><value>Existing or new tag:</value></data>
+  <data name="p12.l2.tag.empty" xml:space="preserve"><value>Empty tag.</value></data>
+  <data name="p12.l2.tag.done" xml:space="preserve"><value>Selection assigned to tag {0}.</value></data>
+  <data name="p12.l2.cable.missing" xml:space="preserve"><value>Cable not found.</value></data>
+  <data name="p12.l2.cable.tag.empty" xml:space="preserve"><value>Empty cable tag.</value></data>
+  <data name="p12.l2.cable.tag.taken" xml:space="preserve"><value>Cable "{0}" already exists.</value></data>
+  <data name="p12.l2.cable.cores.range" xml:space="preserve"><value>Number of cores outside [1, 1000]: {0}.</value></data>
+  <data name="p12.l2.cable.cores.assigned" xml:space="preserve"><value>Number of cores {0} lower than the assigned cores ({1}).</value></data>
+  <data name="p12.l2.cable.section" xml:space="preserve"><value>Cross-section refused: finite number above 0 and at most {0} mm².</value></data>
+  <data name="p12.l2.cable.length" xml:space="preserve"><value>Length refused: finite number from 0 to {0} m.</value></data>
+  <data name="p12.l2.cable.end" xml:space="preserve"><value>Origin or destination: terminal strip, component or PLC expected.</value></data>
+  <data name="p12.l2.cable.end.unknown" xml:space="preserve"><value>No terminal strip, component or PLC tagged "{0}".</value></data>
+  <data name="p12.l2.cable.end.ambiguous" xml:space="preserve"><value>Tag "{0}" is ambiguous (several objects).</value></data>
+  <data name="p12.l2.cable.number" xml:space="preserve"><value>Invalid number: {0}</value></data>
+  <data name="p12.l2.cable.done" xml:space="preserve"><value>Properties of cable {0} saved.</value></data>
+  <data name="p12.l2.cable.f.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="p12.l2.cable.f.reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="p12.l2.cable.f.type" xml:space="preserve"><value>Type</value></data>
+  <data name="p12.l2.cable.f.cores" xml:space="preserve"><value>Number of cores</value></data>
+  <data name="p12.l2.cable.f.section" xml:space="preserve"><value>Cross-section (mm²)</value></data>
+  <data name="p12.l2.cable.f.pe" xml:space="preserve"><value>Protective core (G)</value></data>
+  <data name="p12.l2.cable.f.length" xml:space="preserve"><value>Length (m)</value></data>
+  <data name="p12.l2.cable.f.from" xml:space="preserve"><value>Origin (tag)</value></data>
+  <data name="p12.l2.cable.f.to" xml:space="preserve"><value>Destination (tag)</value></data>
+  <data name="p12.l2.related.schematic" xml:space="preserve"><value>Schematic</value></data>
+  <data name="p12.l2.related.terminal" xml:space="preserve"><value>Terminal strip</value></data>
+  <data name="p12.l2.related.layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="p12.l2.related.none" xml:space="preserve"><value>No related item.</value></data>
+  <data name="p12.l2.related.pick" xml:space="preserve"><value>Related item:</value></data>
+  <data name="cmd.cable.wire.assign" xml:space="preserve"><value>Assign wires to cable…</value></data>
+  <data name="cmd.cable.wire.unassign" xml:space="preserve"><value>Release cores…</value></data>
+  <data name="cmd.cable.conductors.report" xml:space="preserve"><value>Conductor list…</value></data>
+  <data name="cmd.cable.list.report" xml:space="preserve"><value>Cable list</value></data>
+  <data name="p13.tx.cable.assign" xml:space="preserve"><value>Assign wires to cable</value></data>
+  <data name="p13.tx.cable.unassign" xml:space="preserve"><value>Release cores</value></data>
+  <data name="p13.l3c.f.cable" xml:space="preserve"><value>Cable</value></data>
+  <data name="p13.l3c.f.whole" xml:space="preserve"><value>Whole potential</value></data>
+  <data name="p13.l3c.nocable" xml:space="preserve"><value>No cable: create a cable first.</value></data>
+  <data name="p13.l3c.wire" xml:space="preserve"><value>wire {0}</value></data>
+  <data name="p13.l3c.release" xml:space="preserve"><value>Some wires are already assigned to cores of other cables:
+{0}
+Release these cores and continue?</value></data>
+  <data name="p13.l3c.confirm" xml:space="preserve"><value>Assign the wires to cable {0}?
+{1}</value></data>
+  <data name="p13.l3c.done" xml:space="preserve"><value>Cable {0}: {1} core(s) written.</value></data>
+  <data name="p13.l3c.nothing" xml:space="preserve"><value>Nothing to assign: these potentials are already on cable {0}.</value></data>
+  <data name="p13.l3c.unassign.ask" xml:space="preserve"><value>Release {1} core(s) of cable {0}?</value></data>
+  <data name="p13.l3c.unassigned" xml:space="preserve"><value>Cable {0}: {1} core(s) released.</value></data>
+  <data name="p13.l3c.unassign.none" xml:space="preserve"><value>No core to release.</value></data>
+  <data name="p13.l3c.conductors" xml:space="preserve"><value>Cable {0}: {1} core(s) used, {2} spare, {3} missing.</value></data>
+  <data name="p13.l3c.export.ask" xml:space="preserve"><value>Export the conductor list as CSV?</value></data>
+  <data name="p13.l3c.export.filter" xml:space="preserve"><value>CSV file (*.csv)|*.csv</value></data>
+  <data name="p13.l3c.exported" xml:space="preserve"><value>List exported: {0}</value></data>
+  <data name="electricalissue.CoreEndStripMismatch" xml:space="preserve"><value>Core end on another terminal strip</value></data>
+  <data name="electricalissue.WireColorMismatch" xml:space="preserve"><value>Wire color differs from the core</value></data>
+  <data name="cmd.plc.module.add" xml:space="preserve"><value>Add PLC module…</value></data>
+  <data name="cmd.plc.module.move" xml:space="preserve"><value>Move module…</value></data>
+  <data name="cmd.plc.module.remove" xml:space="preserve"><value>Remove module</value></data>
+  <data name="cmd.plc.io.assign" xml:space="preserve"><value>Assign I/O…</value></data>
+  <data name="cmd.plc.io.edit" xml:space="preserve"><value>Edit I/O channel…</value></data>
+  <data name="cmd.plc.io.list.report" xml:space="preserve"><value>I/O list</value></data>
+  <data name="cmd.plc.address.report" xml:space="preserve"><value>Address report</value></data>
+  <data name="cmd.plc.io.check" xml:space="preserve"><value>Check I/O</value></data>
+  <data name="p13.l3d.plc.none" xml:space="preserve"><value>No PLC selected.</value></data>
+  <data name="p13.l3d.module.add.title" xml:space="preserve"><value>Add PLC module</value></data>
+  <data name="p13.l3d.module.add.prompt" xml:space="preserve"><value>Module template key ({0}):</value></data>
+  <data name="p13.l3d.module.add.unknown" xml:space="preserve"><value>Unknown module template: {0}.</value></data>
+  <data name="p13.l3d.module.add.done" xml:space="preserve"><value>Module "{0}" added to PLC {1} (rack {2}, slot {3}).</value></data>
+  <data name="p13.l3d.module.slot.taken" xml:space="preserve"><value>Slot {0}.{1} is already used by another module.</value></data>
+  <data name="p13.l3d.module.none" xml:space="preserve"><value>No module selected.</value></data>
+  <data name="p13.l3d.module.move.f.rack" xml:space="preserve"><value>Rack (0 to 999)</value></data>
+  <data name="p13.l3d.module.move.f.slot" xml:space="preserve"><value>Slot (0 to 999)</value></data>
+  <data name="p13.l3d.module.move.invalid" xml:space="preserve"><value>Rack and slot: whole numbers from 0 to 999.</value></data>
+  <data name="p13.l3d.module.move.tx" xml:space="preserve"><value>Move module</value></data>
+  <data name="p13.l3d.module.move.same" xml:space="preserve"><value>The module is already at this slot.</value></data>
+  <data name="p13.l3d.module.move.done" xml:space="preserve"><value>Module "{0}" moved to {1}.{2}. Addresses are not recomputed: run automatic addressing.</value></data>
+  <data name="p13.l3d.module.remove.confirm" xml:space="preserve"><value>Remove module "{0}" and its {1} channels ({2} assigned)?</value></data>
+  <data name="p13.l3d.module.remove.done" xml:space="preserve"><value>Module "{0}" removed.</value></data>
+  <data name="p13.l3d.io.none" xml:space="preserve"><value>No channel selected.</value></data>
+  <data name="p13.l3d.io.nochange" xml:space="preserve"><value>No change.</value></data>
+  <data name="p13.l3d.io.assign.none" xml:space="preserve"><value>Select a channel in the explorer and exactly one symbol on the sheet.</value></data>
+  <data name="p13.l3d.io.assign.force" xml:space="preserve"><value>{0}
+
+Assign anyway?</value></data>
+  <data name="p13.l3d.io.assign.tx" xml:space="preserve"><value>Assign I/O</value></data>
+  <data name="p13.l3d.io.assign.done" xml:space="preserve"><value>Channel {0} assigned.</value></data>
+  <data name="p13.l3d.io.edit.f.signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="p13.l3d.io.edit.f.comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="p13.l3d.io.edit.f.address" xml:space="preserve"><value>Manual address (empty = automatic)</value></data>
+  <data name="p13.l3d.io.edit.tx" xml:space="preserve"><value>Edit I/O channel</value></data>
+  <data name="p13.l3d.io.edit.done" xml:space="preserve"><value>Channel {0} edited.</value></data>
+  <data name="p13.l3d.io.list.done" xml:space="preserve"><value>I/O list: {0} rows.</value></data>
+  <data name="p13.l3d.zone.input" xml:space="preserve"><value>inputs</value></data>
+  <data name="p13.l3d.zone.output" xml:space="preserve"><value>outputs</value></data>
+  <data name="p13.l3d.address.row" xml:space="preserve"><value>{0} / {1} ({2}): bytes {3} to {4}, {5} .. {6} {7}</value></data>
+  <data name="p13.l3d.address.done" xml:space="preserve"><value>Address report: {0} rows, {1} issue(s).</value></data>
+  <data name="p13.l3d.address.sheet" xml:space="preserve"><value>Addresses</value></data>
+  <data name="p13.l3d.check.ok" xml:space="preserve"><value>No I/O issue.</value></data>
+  <data name="p13.l3d.check.done" xml:space="preserve"><value>{0} I/O issue(s).</value></data>
+  <data name="cmd.terminal.bridge.add" xml:space="preserve"><value>Add bridge</value></data>
+  <data name="cmd.terminal.bridge.remove" xml:space="preserve"><value>Remove bridge</value></data>
+  <data name="cmd.terminal.jumper.add" xml:space="preserve"><value>Add jumper</value></data>
+  <data name="cmd.terminal.jumper.remove" xml:space="preserve"><value>Remove jumper</value></data>
+  <data name="cmd.terminal.reorder" xml:space="preserve"><value>Reorder terminals</value></data>
+  <data name="cmd.terminal.strip.report" xml:space="preserve"><value>Terminal strip plan</value></data>
+  <data name="cmd.terminal.check" xml:space="preserve"><value>Check terminal consistency</value></data>
+  <data name="p13.l3a.bridge.select" xml:space="preserve"><value>Select at least two terminals (explorer or linked symbols).</value></data>
+  <data name="p13.l3a.jumper.select" xml:space="preserve"><value>Select at least two terminal levels (symbols linked to terminals).</value></data>
+  <data name="p13.l3a.level.title" xml:space="preserve"><value>Bridge level</value></data>
+  <data name="p13.l3a.level.prompt" xml:space="preserve"><value>Level (1 to {0}):</value></data>
+  <data name="p13.l3a.level.bad" xml:space="preserve"><value>Unreadable level.</value></data>
+  <data name="p13.l3a.bridge.done" xml:space="preserve"><value>Bridge "{0}": {1} terminal(s).</value></data>
+  <data name="p13.l3a.bridge.removed" xml:space="preserve"><value>Bridge "{0}" removed ({1} level(s)).</value></data>
+  <data name="p13.l3a.jumper.done" xml:space="preserve"><value>Jumper "{0}": {1} level(s).</value></data>
+  <data name="p13.l3a.jumper.removed" xml:space="preserve"><value>Jumper "{0}" removed ({1} level(s)).</value></data>
+  <data name="p13.l3a.bridge.none" xml:space="preserve"><value>No bridge in this terminal strip.</value></data>
+  <data name="p13.l3a.jumper.none" xml:space="preserve"><value>No jumper in this terminal strip.</value></data>
+  <data name="p13.l3a.f.bridge" xml:space="preserve"><value>Bridge</value></data>
+  <data name="p13.l3a.f.jumper" xml:space="preserve"><value>Jumper</value></data>
+  <data name="p13.l3a.f.action" xml:space="preserve"><value>Action</value></data>
+  <data name="p13.l3a.f.rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="p13.l3a.act.up" xml:space="preserve"><value>Move up</value></data>
+  <data name="p13.l3a.act.down" xml:space="preserve"><value>Move down</value></data>
+  <data name="p13.l3a.act.rank" xml:space="preserve"><value>To rank</value></data>
+  <data name="p13.l3a.reorder.ask" xml:space="preserve"><value>This reordering breaks bridges:
+{0}
+Remove them?</value></data>
+  <data name="p13.l3a.reorder.done" xml:space="preserve"><value>{0} terminal(s) reordered; the order no longer follows the drawing.</value></data>
+  <data name="p13.l3a.reorder.none" xml:space="preserve"><value>Order already as requested: nothing to do.</value></data>
+  <data name="p13.l3a.joins" xml:space="preserve"><value>Warning: {0} — {1} (the drawing does not show the link).</value></data>
+  <data name="p13.l3a.report" xml:space="preserve"><value>Terminal strip plan {0}: {1} row(s), {2} spare(s), {3} bridge(s), {4} jumper(s).</value></data>
+  <data name="p13.l3a.export.ask" xml:space="preserve"><value>Export the terminal strip plan?</value></data>
+  <data name="p13.l3a.check.ok" xml:space="preserve"><value>No terminal consistency issue.</value></data>
+  <data name="p13.l3a.check.n" xml:space="preserve"><value>{0} terminal consistency issue(s).</value></data>
+  <data name="cmd.connector.create" xml:space="preserve"><value>Create connector</value></data>
+  <data name="cmd.connector.pin.assign" xml:space="preserve"><value>Assign connector pin</value></data>
+  <data name="cmd.connector.mate" xml:space="preserve"><value>Mate connectors</value></data>
+  <data name="cmd.connector.unmate" xml:space="preserve"><value>Unmate</value></data>
+  <data name="cmd.connector.connections.report" xml:space="preserve"><value>Connector connection list</value></data>
+  <data name="p13.l3b.f.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="p13.l3b.f.gender" xml:space="preserve"><value>Contact gender</value></data>
+  <data name="p13.l3b.f.pins" xml:space="preserve"><value>Number of pins (1 to 1,000)</value></data>
+  <data name="p13.l3b.f.first" xml:space="preserve"><value>First pin</value></data>
+  <data name="p13.l3b.f.partner" xml:space="preserve"><value>Connector to mate</value></data>
+  <data name="p13.l3b.gender.none" xml:space="preserve"><value>Unspecified</value></data>
+  <data name="p13.l3b.gender.male" xml:space="preserve"><value>Male</value></data>
+  <data name="p13.l3b.gender.female" xml:space="preserve"><value>Female</value></data>
+  <data name="p13.l3b.create.bad" xml:space="preserve"><value>Invalid input: tag, gender, number of pins (1 to 1,000) and first pin are required.</value></data>
+  <data name="p13.l3b.create.done" xml:space="preserve"><value>Connector "{0}" created: {1} pin(s).</value></data>
+  <data name="p13.l3b.pin.none" xml:space="preserve"><value>Select a connector pin (explorer) and a symbol on the folio.</value></data>
+  <data name="p13.l3b.pin.done" xml:space="preserve"><value>Pin {0} linked to the symbol.</value></data>
+  <data name="p13.l3b.mate.none" xml:space="preserve"><value>Choose the connector to mate (explorer).</value></data>
+  <data name="p13.l3b.mate.noother" xml:space="preserve"><value>No other connector to mate.</value></data>
+  <data name="p13.l3b.mate.done" xml:space="preserve"><value>Connectors "{0}" and "{1}" mated.</value></data>
+  <data name="p13.l3b.mate.same" xml:space="preserve"><value>"{0}" and "{1}" are already mated.</value></data>
+  <data name="p13.l3b.unmate.done" xml:space="preserve"><value>Connector "{0}" unmated.</value></data>
+  <data name="p13.l3b.unmate.nothing" xml:space="preserve"><value>"{0}" is not mated.</value></data>
+  <data name="p13.l3b.report" xml:space="preserve"><value>Connector connection list: {0} pair(s), {1} single connector(s), {2} issue(s).</value></data>
+  <data name="p13.l3b.sheet" xml:space="preserve"><value>Connectors</value></data>
+  <data name="electricalissue.MateMissing" xml:space="preserve"><value>Mated connector missing</value></data>
+  <data name="electricalissue.MateNotConnector" xml:space="preserve"><value>Mated with an object that is not a connector</value></data>
+  <data name="electricalissue.MateAsymmetric" xml:space="preserve"><value>Mating is not reciprocal</value></data>
+  <data name="electricalissue.SameGender" xml:space="preserve"><value>Mated connectors of the same gender</value></data>
+  <data name="electricalissue.PinWithoutCounterpart" xml:space="preserve"><value>Pin without counterpart</value></data>
+  <data name="electricalissue.PinCountMismatch" xml:space="preserve"><value>Different pin counts</value></data>
+  <data name="electricalissue.MatedPinPotentialMismatch" xml:space="preserve"><value>Mated pins: different wire numbers</value></data>
+  <data name="electricalissue.UnnamedPin" xml:space="preserve"><value>Unnamed pin</value></data>
+  <data name="electricalissue.DuplicatePin" xml:space="preserve"><value>Duplicate pin name</value></data>
+  <data name="cmd.file.new.template" xml:space="preserve"><value>New project from template</value></data>
+  <data name="cmd.file.template.save" xml:space="preserve"><value>Save as template</value></data>
+  <data name="cmd.file.template.delete" xml:space="preserve"><value>Delete template</value></data>
+  <data name="cmd.file.project.properties" xml:space="preserve"><value>Project properties</value></data>
+  <data name="p14.l4a.tpl.builtin" xml:space="preserve"><value>{0} (built-in)</value></data>
+  <data name="p14.l4a.tpl.choose" xml:space="preserve"><value>Template</value></data>
+  <data name="p14.l4a.tpl.name" xml:space="preserve"><value>New project name</value></data>
+  <data name="p14.l4a.tpl.bad" xml:space="preserve"><value>Choose a template and enter a name.</value></data>
+  <data name="p14.l4a.tpl.done" xml:space="preserve"><value>Project "{0}" created from template "{1}".</value></data>
+  <data name="p14.l4a.save.name" xml:space="preserve"><value>Template name</value></data>
+  <data name="p14.l4a.save.desc" xml:space="preserve"><value>Description</value></data>
+  <data name="p14.l4a.save.keep" xml:space="preserve"><value>Keep sheet contents</value></data>
+  <data name="p14.l4a.save.overwrite" xml:space="preserve"><value>Template "{0}" already exists. Replace it?</value></data>
+  <data name="p14.l4a.save.done" xml:space="preserve"><value>Template "{0}" saved ({1}).</value></data>
+  <data name="p14.l4a.delete.none" xml:space="preserve"><value>No user template to delete.</value></data>
+  <data name="p14.l4a.delete.unknown" xml:space="preserve"><value>User template not found: {0}</value></data>
+  <data name="p14.l4a.delete.confirm" xml:space="preserve"><value>Delete template "{0}"?</value></data>
+  <data name="p14.l4a.delete.done" xml:space="preserve"><value>Template "{0}" deleted.</value></data>
+  <data name="p14.l4a.props.noinfo" xml:space="preserve"><value>The document has no project properties.</value></data>
+  <data name="p14.l4a.props.name" xml:space="preserve"><value>General: project name</value></data>
+  <data name="p14.l4a.props.client" xml:space="preserve"><value>General: client</value></data>
+  <data name="p14.l4a.props.job" xml:space="preserve"><value>General: job</value></data>
+  <data name="p14.l4a.props.standard" xml:space="preserve"><value>General: standard</value></data>
+  <data name="p14.l4a.props.language" xml:space="preserve"><value>General: language</value></data>
+  <data name="p14.l4a.props.description" xml:space="preserve"><value>General: description</value></data>
+  <data name="p14.l4a.props.address" xml:space="preserve"><value>General: address</value></data>
+  <data name="p14.l4a.props.author" xml:space="preserve"><value>General: author</value></data>
+  <data name="p14.l4a.props.width" xml:space="preserve"><value>Defaults: sheet width (mm)</value></data>
+  <data name="p14.l4a.props.height" xml:space="preserve"><value>Defaults: sheet height (mm)</value></data>
+  <data name="p14.l4a.props.grid" xml:space="preserve"><value>Defaults: grid spacing (mm)</value></data>
+  <data name="p14.l4a.props.columns" xml:space="preserve"><value>Defaults: columns</value></data>
+  <data name="p14.l4a.props.rows" xml:space="preserve"><value>Defaults: rows</value></data>
+  <data name="p14.l4a.props.done" xml:space="preserve"><value>Project properties changed.</value></data>
+  <data name="p14.l4a.props.same" xml:space="preserve"><value>Project properties unchanged.</value></data>
+  <data name="cmd.titleblock.insert" xml:space="preserve"><value>Assign title block to sheets</value></data>
+  <data name="cmd.titleblock.import" xml:space="preserve"><value>Import title block</value></data>
+  <data name="cmd.titleblock.export" xml:space="preserve"><value>Export title block</value></data>
+  <data name="cmd.titleblock.delete" xml:space="preserve"><value>Delete project title block</value></data>
+  <data name="cmd.titleblock.variables" xml:space="preserve"><value>Title block variables</value></data>
+  <data name="p14.l4b.follow" xml:space="preserve"><value>(follow the project)</value></data>
+  <data name="p14.l4b.scope.active" xml:space="preserve"><value>Active sheet</value></data>
+  <data name="p14.l4b.scope.all" xml:space="preserve"><value>All sheets</value></data>
+  <data name="p14.l4b.scope.project" xml:space="preserve"><value>Project</value></data>
+  <data name="p14.l4b.f.template" xml:space="preserve"><value>Title block</value></data>
+  <data name="p14.l4b.f.scope" xml:space="preserve"><value>Sheets</value></data>
+  <data name="p14.l4b.f.varscope" xml:space="preserve"><value>Variable scope</value></data>
+  <data name="p14.l4b.f.varname" xml:space="preserve"><value>Variable name</value></data>
+  <data name="p14.l4b.f.varvalue" xml:space="preserve"><value>Value (empty: remove)</value></data>
+  <data name="p14.l4b.bad.choice" xml:space="preserve"><value>Invalid choice.</value></data>
+  <data name="p14.l4b.nofolio" xml:space="preserve"><value>No active sheet.</value></data>
+  <data name="p14.l4b.unknown" xml:space="preserve"><value>Unknown title block: {0}</value></data>
+  <data name="p14.l4b.assign.done" xml:space="preserve"><value>Title block "{1}" assigned to {0} sheet(s).</value></data>
+  <data name="p14.l4b.vars.done" xml:space="preserve"><value>Title block variables: {0} entered, {1} entity(ies) changed.</value></data>
+  <data name="p14.l4b.import.missing" xml:space="preserve"><value>File not found: {0}</value></data>
+  <data name="p14.l4b.import.toobig" xml:space="preserve"><value>Title block too large ({0} bytes, maximum {1}).</value></data>
+  <data name="p14.l4b.import.done" xml:space="preserve"><value>Title block "{0}" imported.</value></data>
+  <data name="p14.l4b.export.done" xml:space="preserve"><value>Title block "{0}" exported: {1}</value></data>
+  <data name="p14.l4b.delete.done" xml:space="preserve"><value>Title block "{0}" removed from the project.</value></data>
+  <data name="cmd.file.save.copy" xml:space="preserve"><value>Save a copy…</value></data>
+  <data name="cmd.file.open.readonly" xml:space="preserve"><value>Open read-only…</value></data>
+  <data name="cmd.wire.class.auto" xml:space="preserve"><value>Wire: automatic class</value></data>
+  <data name="cmd.wire.class.power" xml:space="preserve"><value>Wire: Power</value></data>
+  <data name="cmd.wire.class.control-ac" xml:space="preserve"><value>Wire: AC control</value></data>
+  <data name="cmd.wire.class.control-dc" xml:space="preserve"><value>Wire: DC control +</value></data>
+  <data name="cmd.wire.class.zero-volt" xml:space="preserve"><value>Wire: 0 V DC</value></data>
+  <data name="cmd.wire.class.neutral" xml:space="preserve"><value>Wire: Neutral</value></data>
+  <data name="cmd.wire.class.pe" xml:space="preserve"><value>Wire: Protective earth</value></data>
+  <data name="cmd.wire.class.hv" xml:space="preserve"><value>Wire: High voltage</value></data>
+  <data name="cmd.wire.class.signal" xml:space="preserve"><value>Wire: Signal / bus</value></data>
+  <data name="cmd.wire.class.check" xml:space="preserve"><value>Check wire classes</value></data>
+  <data name="wclass.current" xml:space="preserve"><value>Wire: {0} {1}</value></data>
+  <data name="wclass.auto" xml:space="preserve"><value>Wire: automatic class</value></data>
+  <data name="wclass.tx" xml:space="preserve"><value>Wire class</value></data>
+  <data name="wclass.applied" xml:space="preserve"><value>Class applied to {0} wire(s) (whole potentials).</value></data>
+  <data name="wclass.mixed" xml:space="preserve"><value>Potential {0}: wires of different classes ({1}) — mixed voltages?</value></data>
+  <data name="wclass.ok" xml:space="preserve"><value>Wire classes: no potential mixes several classes.</value></data>
+  <data name="cmd.view.frame.style" xml:space="preserve"><value>Sheet frame: column band / columns and rows</value></data>
+  <data name="article.size.width" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="article.size.height" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="article.size.depth" xml:space="preserve"><value>Depth (mm)</value></data>
+  <data name="article.size.invalid" xml:space="preserve"><value>Footprint: enter width, height and depth (positive numbers, in mm), or leave all three empty.</value></data>
+  <data name="ro.title" xml:space="preserve"><value>(read-only)</value></data>
+  <data name="ro.reason.user" xml:space="preserve"><value>Project opened read-only.</value></data>
+  <data name="ro.reason.disk" xml:space="preserve"><value>Project opened read-only: the file is read-only on disk.</value></data>
+  <data name="ro.reason.locked" xml:space="preserve"><value>Project opened read-only: it is already open and being edited elsewhere.</value></data>
+  <data name="ro.banner.hint" xml:space="preserve"><value>Navigation, search, export and printing remain available; “Save as” makes an editable copy.</value></data>
+  <data name="ro.ask.locked" xml:space="preserve"><value>This project is already open by {0}. Open it read-only?</value></data>
+  <data name="ro.refused" xml:space="preserve"><value>Change refused: the project is open read-only (“Save as” for an editable copy).</value></data>
+  <data name="ro.saveas.same" xml:space="preserve"><value>The file opened read-only cannot be overwritten: choose another name.</value></data>
+  <data name="cmd.file.autosave.toggle" xml:space="preserve"><value>Autosave</value></data>
+  <data name="cmd.file.recovery.list" xml:space="preserve"><value>Recovery copies…</value></data>
+  <data name="cmd.file.backup.create" xml:space="preserve"><value>Create backup</value></data>
+  <data name="cmd.file.backup.restore" xml:space="preserve"><value>Restore backup…</value></data>
+  <data name="cmd.env.autosave.config" xml:space="preserve"><value>Autosave settings…</value></data>
+  <data name="cmd.window.workspace.save" xml:space="preserve"><value>Save workspace…</value></data>
+  <data name="cmd.window.workspace.load" xml:space="preserve"><value>Load workspace…</value></data>
+  <data name="cmd.window.workspace.delete" xml:space="preserve"><value>Delete workspace…</value></data>
+  <data name="cmd.window.workspace.reset" xml:space="preserve"><value>Reset layout</value></data>
+  <data name="p14.f.choice.bad" xml:space="preserve"><value>Invalid choice.</value></data>
+  <data name="p14.f.yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="p14.f.no" xml:space="preserve"><value>No</value></data>
+  <data name="p14.f.on" xml:space="preserve"><value>on</value></data>
+  <data name="p14.f.off" xml:space="preserve"><value>off</value></data>
+  <data name="p14.f.copy.title" xml:space="preserve"><value>Save a copy</value></data>
+  <data name="p14.f.copy.same" xml:space="preserve"><value>The chosen path is the current project: use Save.</value></data>
+  <data name="p14.f.copy.locked" xml:space="preserve"><value>This file is in use by another instance: copy refused.</value></data>
+  <data name="p14.f.copy.done" xml:space="preserve"><value>Copy saved: {0}</value></data>
+  <data name="p14.f.copy.fail" xml:space="preserve"><value>Copy failed: {0}</value></data>
+  <data name="p14.f.autosave.on" xml:space="preserve"><value>Autosave enabled.</value></data>
+  <data name="p14.f.autosave.off" xml:space="preserve"><value>Autosave disabled (session copy deleted).</value></data>
+  <data name="p14.f.autosave.title" xml:space="preserve"><value>Autosave</value></data>
+  <data name="p14.f.autosave.enabled" xml:space="preserve"><value>Autosave</value></data>
+  <data name="p14.f.autosave.interval" xml:space="preserve"><value>Interval in seconds (30 to 1800)</value></data>
+  <data name="p14.f.autosave.keep" xml:space="preserve"><value>Backups kept (1 to 100)</value></data>
+  <data name="p14.f.autosave.bad" xml:space="preserve"><value>"{0}": integer expected.</value></data>
+  <data name="p14.f.autosave.saved" xml:space="preserve"><value>Autosave {0}, every {1} s; {2} backups kept.</value></data>
+  <data name="p14.f.rec.none" xml:space="preserve"><value>No recovery copy.</value></data>
+  <data name="p14.f.rec.title" xml:space="preserve"><value>Recovery copies</value></data>
+  <data name="p14.f.rec.copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="p14.f.rec.action" xml:space="preserve"><value>Action</value></data>
+  <data name="p14.f.rec.open" xml:space="preserve"><value>Open</value></data>
+  <data name="p14.f.rec.delete" xml:space="preserve"><value>Delete the copy</value></data>
+  <data name="p14.f.rec.later" xml:space="preserve"><value>Later</value></data>
+  <data name="p14.f.rec.item" xml:space="preserve"><value>{0}. {1} — {2} — {3} entities</value></data>
+  <data name="p14.f.rec.deleted" xml:space="preserve"><value>Recovery copy deleted: {0}</value></data>
+  <data name="p14.f.bk.unsaved" xml:space="preserve"><value>Save the project first: backups are stored next to its file.</value></data>
+  <data name="p14.f.bk.created" xml:space="preserve"><value>Backup created: {0}</value></data>
+  <data name="p14.f.bk.fail" xml:space="preserve"><value>Backup failed: {0}</value></data>
+  <data name="p14.f.bk.title" xml:space="preserve"><value>Restore a backup</value></data>
+  <data name="p14.f.bk.field" xml:space="preserve"><value>Backup</value></data>
+  <data name="p14.f.bk.item" xml:space="preserve"><value>{0}. {1} UTC — {2} KB</value></data>
+  <data name="p14.f.bk.other" xml:space="preserve"><value>Other file…</value></data>
+  <data name="p14.f.bk.pick" xml:space="preserve"><value>Choose a backup</value></data>
+  <data name="p14.f.bk.bad" xml:space="preserve"><value>Unreadable backup, project unchanged: {0}</value></data>
+  <data name="p14.f.bk.confirm" xml:space="preserve"><value>Replace the current project with backup "{0}"? The current state is backed up first.</value></data>
+  <data name="p14.f.bk.restored" xml:space="preserve"><value>Backup restored: {0} (previous state kept in {1}). Save to write it to the project.</value></data>
+  <data name="p14.ws.name.empty" xml:space="preserve"><value>Empty name.</value></data>
+  <data name="p14.ws.name.long" xml:space="preserve"><value>Name too long (maximum {0} characters).</value></data>
+  <data name="p14.ws.name.edge" xml:space="preserve"><value>The name must not start or end with a space, nor end with a dot.</value></data>
+  <data name="p14.ws.name.chars" xml:space="preserve"><value>Forbidden characters: &lt; &gt; : " / \ | ? * and control characters.</value></data>
+  <data name="p14.ws.name.reserved" xml:space="preserve"><value>Reserved name.</value></data>
+  <data name="p14.ws.xml.big" xml:space="preserve"><value>Layout file too large (maximum 1 MiB).</value></data>
+  <data name="p14.ws.xml.invalid" xml:space="preserve"><value>Invalid layout: {0}</value></data>
+  <data name="p14.ws.xml.root" xml:space="preserve"><value>Invalid layout: unexpected root.</value></data>
+  <data name="p14.ws.xml.deep" xml:space="preserve"><value>Invalid layout: nesting too deep.</value></data>
+  <data name="p14.ws.xml.encoding" xml:space="preserve"><value>Invalid layout: encoding.</value></data>
+  <data name="p14.ws.missing" xml:space="preserve"><value>Workspace not found.</value></data>
+  <data name="p14.ws.io" xml:space="preserve"><value>File access failed: {0}</value></data>
+  <data name="p14.ws.save.title" xml:space="preserve"><value>Save workspace</value></data>
+  <data name="p14.ws.save.prompt" xml:space="preserve"><value>Workspace name:</value></data>
+  <data name="p14.ws.overwrite" xml:space="preserve"><value>Workspace "{0}" exists: replace it?</value></data>
+  <data name="p14.ws.saved" xml:space="preserve"><value>Workspace saved: {0}</value></data>
+  <data name="p14.ws.none" xml:space="preserve"><value>No saved workspace.</value></data>
+  <data name="p14.ws.pick" xml:space="preserve"><value>Workspace</value></data>
+  <data name="p14.ws.loaded" xml:space="preserve"><value>Workspace loaded: {0}</value></data>
+  <data name="p14.ws.apply.fail" xml:space="preserve"><value>Layout not applied: {0}</value></data>
+  <data name="p14.ws.unavailable" xml:space="preserve"><value>The layout is not available here.</value></data>
+  <data name="p14.ws.delete.confirm" xml:space="preserve"><value>Delete workspace "{0}"?</value></data>
+  <data name="p14.ws.deleted" xml:space="preserve"><value>Workspace deleted: {0}</value></data>
+  <data name="p14.ws.reset" xml:space="preserve"><value>Default layout restored.</value></data>
+  <data name="cmd.block.create" xml:space="preserve"><value>Create block</value></data>
+  <data name="cmd.block.insert" xml:space="preserve"><value>Insert block</value></data>
+  <data name="cmd.block.library" xml:space="preserve"><value>Block library</value></data>
+  <data name="p14.l4c.tx.insert" xml:space="preserve"><value>Insert block "{0}"</value></data>
+  <data name="p14.l4c.header.invalid" xml:space="preserve"><value>Block refused: {0}</value></data>
+  <data name="p14.l4c.toolarge" xml:space="preserve"><value>Block too large for a block file.</value></data>
+  <data name="p14.l4c.filter" xml:space="preserve"><value>LammeCAD blocks (*.vblock)|*.vblock</value></data>
+  <data name="p14.l4c.store.exists" xml:space="preserve"><value>A block named "{0}" already exists.</value></data>
+  <data name="p14.l4c.store.unknown" xml:space="preserve"><value>Block not found: "{0}".</value></data>
+  <data name="p14.l4c.store.io" xml:space="preserve"><value>Block file not accessible: {0}</value></data>
+  <data name="p14.l4c.store.toobig" xml:space="preserve"><value>Block file too large ({0} bytes, maximum {1}).</value></data>
+  <data name="p14.l4c.store.badpath" xml:space="preserve"><value>File name refused: {0}</value></data>
+  <data name="p14.l4c.store.log.unreadable" xml:space="preserve"><value>Block file ignored: {0} ({1})</value></data>
+  <data name="p14.l4c.store.log.duplicate" xml:space="preserve"><value>Duplicate block file ignored: {0} (same name as {1})</value></data>
+  <data name="p14.l4c.store.log.capped" xml:space="preserve"><value>Block library limited to {0} files: the following ones are ignored.</value></data>
+  <data name="p14.l4c.create.name" xml:space="preserve"><value>Block name</value></data>
+  <data name="p14.l4c.create.category" xml:space="preserve"><value>Category</value></data>
+  <data name="p14.l4c.create.description" xml:space="preserve"><value>Description</value></data>
+  <data name="p14.l4c.create.replace" xml:space="preserve"><value>A block "{0}" already exists: replace it?</value></data>
+  <data name="p14.l4c.create.done" xml:space="preserve"><value>Block "{0}" saved to the library ({1} item(s)).</value></data>
+  <data name="p14.l4c.create.lostlinks" xml:space="preserve"><value>{0} logical link(s) not saved in the block (terminals, cables, PLCs).</value></data>
+  <data name="p14.l4c.insert.hint" xml:space="preserve"><value>Block "{0}": click to place (R: rotate, M: mirror, Esc: cancel).</value></data>
+  <data name="p14.l4c.library.rename.title" xml:space="preserve"><value>Rename block</value></data>
+  <data name="p14.l4c.library.rename.label" xml:space="preserve"><value>New name</value></data>
+  <data name="p14.l4c.library.renamed" xml:space="preserve"><value>Block renamed: "{0}" → "{1}".</value></data>
+  <data name="p14.l4c.library.delete.confirm" xml:space="preserve"><value>Delete block "{0}" from the library? This cannot be undone.</value></data>
+  <data name="p14.l4c.library.deleted" xml:space="preserve"><value>Block deleted: "{0}".</value></data>
+  <data name="p14.l4c.library.import.title" xml:space="preserve"><value>Import a block</value></data>
+  <data name="p14.l4c.library.import.refused" xml:space="preserve"><value>Import refused: {0}</value></data>
+  <data name="p14.l4c.library.imported" xml:space="preserve"><value>Block imported: "{0}".</value></data>
+  <data name="p14.l4c.library.export.title" xml:space="preserve"><value>Export a block</value></data>
+  <data name="p14.l4c.library.exported" xml:space="preserve"><value>Block "{0}" exported: {1}</value></data>
+  <data name="p14.l4c.window.rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="p14.l4c.window.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="p14.l4c.window.import" xml:space="preserve"><value>Import…</value></data>
+  <data name="p14.l4c.window.export" xml:space="preserve"><value>Export…</value></data>
+  <data name="p14.l4c.window.empty" xml:space="preserve"><value>The library is empty: select items, then "Create block".</value></data>
+  <data name="p14.l4c.window.info" xml:space="preserve"><value>{0}&#13;&#10;{1} item(s) · created {2}</value></data>
+  <data name="p14.l4c.window.nopreview" xml:space="preserve"><value>Preview unavailable.</value></data>
+  <data name="cmd.view.layers.panel" xml:space="preserve"><value>Layers panel</value></data>
+  <data name="cmd.layer.new" xml:space="preserve"><value>New layer</value></data>
+  <data name="cmd.layer.rename" xml:space="preserve"><value>Rename layer</value></data>
+  <data name="cmd.layer.delete" xml:space="preserve"><value>Delete layer</value></data>
+  <data name="cmd.layer.assign" xml:space="preserve"><value>Move to layer</value></data>
+  <data name="cmd.layer.current" xml:space="preserve"><value>Set current layer</value></data>
+  <data name="p14.l4e.tx.visible" xml:space="preserve"><value>Show / hide layer "{0}"</value></data>
+  <data name="p14.l4e.tx.lock" xml:space="preserve"><value>Lock / unlock layer "{0}"</value></data>
+  <data name="p14.l4e.tx.new" xml:space="preserve"><value>New layer "{0}"</value></data>
+  <data name="p14.l4e.tx.rename" xml:space="preserve"><value>Rename layer "{0}" to "{1}"</value></data>
+  <data name="p14.l4e.tx.delete" xml:space="preserve"><value>Delete layer "{0}"</value></data>
+  <data name="p14.l4e.tx.assign" xml:space="preserve"><value>Move to layer "{0}"</value></data>
+  <data name="p14.l4e.tx.current" xml:space="preserve"><value>Current layer "{0}"</value></data>
+  <data name="p14.l4e.prompt.name" xml:space="preserve"><value>Layer name</value></data>
+  <data name="p14.l4e.prompt.moveto" xml:space="preserve"><value>Layer that receives the entities</value></data>
+  <data name="p14.l4e.prompt.unknown" xml:space="preserve"><value>Unknown layer.</value></data>
+  <data name="p14.l4e.warn.created" xml:space="preserve"><value>Warning: {0} item(s) created on the hidden or locked layer "{1}".</value></data>
+  <data name="p14.l4e.pane" xml:space="preserve"><value>Layers</value></data>
+  <data name="p14.l4e.col.current" xml:space="preserve"><value>Cur.</value></data>
+  <data name="p14.l4e.col.name" xml:space="preserve"><value>Name</value></data>
+  <data name="p14.l4e.col.visible" xml:space="preserve"><value>Visible</value></data>
+  <data name="p14.l4e.col.locked" xml:space="preserve"><value>Locked</value></data>
+  <data name="p14.l4e.col.color" xml:space="preserve"><value>Color</value></data>
+  <data name="p14.l4e.col.count" xml:space="preserve"><value>Items</value></data>
+  <data name="p15.l5c.tx.import" xml:space="preserve"><value>Import DXF “{0}”</value></data>
+  <data name="cmd.catalog.import.table" xml:space="preserve"><value>Import catalogue (CSV, Excel)…</value></data>
+  <data name="cmd.catalog.versions" xml:space="preserve"><value>Catalogue versions…</value></data>
+  <data name="cmd.catalog.rollback" xml:space="preserve"><value>Roll back catalogue…</value></data>
+  <data name="cmd.catalog.duplicates" xml:space="preserve"><value>Probable catalogue duplicates</value></data>
+  <data name="p15.l5b.assign.compatible" xml:space="preserve"><value>{0} article(s) compatible with the selected symbol: {1}. Suggest the first one by default?</value></data>
+  <data name="p15.l5b.btn.rollback" xml:space="preserve"><value>Roll back to this version…</value></data>
+  <data name="p15.l5b.change.added" xml:space="preserve"><value>added</value></data>
+  <data name="p15.l5b.change.modified" xml:space="preserve"><value>modified</value></data>
+  <data name="p15.l5b.change.other" xml:space="preserve"><value>other field changed</value></data>
+  <data name="p15.l5b.change.removed" xml:space="preserve"><value>removed</value></data>
+  <data name="p15.l5b.col.added" xml:space="preserve"><value>Added</value></data>
+  <data name="p15.l5b.col.change" xml:space="preserve"><value>Change</value></data>
+  <data name="p15.l5b.col.changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="p15.l5b.col.date" xml:space="preserve"><value>Date</value></data>
+  <data name="p15.l5b.col.detail" xml:space="preserve"><value>Detail</value></data>
+  <data name="p15.l5b.col.key" xml:space="preserve"><value>Reference</value></data>
+  <data name="p15.l5b.col.keys" xml:space="preserve"><value>References</value></data>
+  <data name="p15.l5b.col.kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="p15.l5b.col.label" xml:space="preserve"><value>Label</value></data>
+  <data name="p15.l5b.col.obsoleted" xml:space="preserve"><value>Obsolete</value></data>
+  <data name="p15.l5b.col.profile" xml:space="preserve"><value>Profile</value></data>
+  <data name="p15.l5b.col.reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="p15.l5b.col.removed" xml:space="preserve"><value>Removed</value></data>
+  <data name="p15.l5b.col.signature" xml:space="preserve"><value>Signature</value></data>
+  <data name="p15.l5b.col.source" xml:space="preserve"><value>Source</value></data>
+  <data name="p15.l5b.col.version" xml:space="preserve"><value>No.</value></data>
+  <data name="p15.l5b.duplicates.count" xml:space="preserve"><value>{0} group(s) of probable duplicates (no merge, nothing written):</value></data>
+  <data name="p15.l5b.duplicates.none" xml:space="preserve"><value>No probable duplicate in the catalogue.</value></data>
+  <data name="p15.l5b.history.unusable" xml:space="preserve"><value>The catalogue history is unreadable: the catalogue remains usable, but roll-back is not possible.</value></data>
+  <data name="p15.l5b.import.confirm" xml:space="preserve"><value>Import "{0}": {1} added, {2} changed, {3} made obsolete, {4} unchanged; {5} probable duplicate(s) (see the log). The import creates a catalogue version. Continue?</value></data>
+  <data name="p15.l5b.import.duplicate" xml:space="preserve"><value>Probable duplicate:</value></data>
+  <data name="p15.l5b.import.errors" xml:space="preserve"><value>Import refused: {0} error(s), the first one: {1}</value></data>
+  <data name="p15.l5b.import.nothing" xml:space="preserve"><value>"{0}": nothing to import ({1} unchanged article(s)).</value></data>
+  <data name="p15.l5b.import.warning" xml:space="preserve"><value>Warning:</value></data>
+  <data name="p15.l5b.kind.Create" xml:space="preserve"><value>Creation</value></data>
+  <data name="p15.l5b.kind.Delete" xml:space="preserve"><value>Deletion</value></data>
+  <data name="p15.l5b.kind.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="p15.l5b.kind.ImportJson" xml:space="preserve"><value>JSON import</value></data>
+  <data name="p15.l5b.kind.ImportTable" xml:space="preserve"><value>Spreadsheet import</value></data>
+  <data name="p15.l5b.kind.Rollback" xml:space="preserve"><value>Roll-back</value></data>
+  <data name="p15.l5b.obsolete.option" xml:space="preserve"><value>Mark articles missing from the file (same manufacturer) as obsolete</value></data>
+  <data name="p15.l5b.profile.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="p15.l5b.profile.deleteconfirm" xml:space="preserve"><value>Delete profile "{0}"?</value></data>
+  <data name="p15.l5b.profile.label" xml:space="preserve"><value>Mapping profile:</value></data>
+  <data name="p15.l5b.profile.load" xml:space="preserve"><value>Load</value></data>
+  <data name="p15.l5b.profile.loaded" xml:space="preserve"><value>Profile "{0}" applied ({1} column(s)).</value></data>
+  <data name="p15.l5b.profile.missing" xml:space="preserve"><value>Profile headers missing from the file (ignored): {0}.</value></data>
+  <data name="p15.l5b.profile.nofile" xml:space="preserve"><value>Open a file to import first.</value></data>
+  <data name="p15.l5b.profile.save" xml:space="preserve"><value>Save…</value></data>
+  <data name="p15.l5b.profile.saved" xml:space="preserve"><value>Profile "{0}" saved.</value></data>
+  <data name="p15.l5b.profile.saveprompt" xml:space="preserve"><value>Profile name (1 to 64 characters):</value></data>
+  <data name="p15.l5b.reason.compact" xml:space="preserve"><value>Same compact reference</value></data>
+  <data name="p15.l5b.reason.supplier" xml:space="preserve"><value>Same supplier and supplier reference</value></data>
+  <data name="p15.l5b.rollback.confirm" xml:space="preserve"><value>Roll back to version {0}: {1} article(s) restored, {2} deleted. This cannot be undone with Ctrl+Z; it is reversible through a new catalogue version. Continue?</value></data>
+  <data name="p15.l5b.rollback.done" xml:space="preserve"><value>Catalogue rolled back to version {0} ({1} restored, {2} deleted): new version added.</value></data>
+  <data name="p15.l5b.rollback.invalid" xml:space="preserve"><value>Invalid version number: "{0}".</value></data>
+  <data name="p15.l5b.rollback.noop" xml:space="preserve"><value>The catalogue is already in the state of version {0}: nothing to do.</value></data>
+  <data name="p15.l5b.rollback.prompt" xml:space="preserve"><value>Number of the version to restore:</value></data>
+  <data name="p15.l5b.versions.count" xml:space="preserve"><value>{0} catalogue version(s) kept.</value></data>
+  <data name="p15.l5b.versions.none" xml:space="preserve"><value>No version recorded: the first catalogue write will create one.</value></data>
+  <data name="cmd.file.import.dxf" xml:space="preserve"><value>Import DXF drawing…</value></data>
+  <data name="p15.l5c.filter" xml:space="preserve"><value>DXF ASCII drawing (*.dxf)|*.dxf</value></data>
+  <data name="p15.l5c.pick" xml:space="preserve"><value>Import a DXF drawing</value></data>
+  <data name="p15.l5c.log" xml:space="preserve"><value>DXF import “{0}”: {1} shape(s), {2} text(s), {3} layer(s) created.</value></data>
+  <data name="p15.l5c.log.ignored" xml:space="preserve"><value>Ignored items ({0}): {1}</value></data>
+  <data name="p15.l5c.log.warning" xml:space="preserve"><value>DXF import warning: {0}</value></data>
+  <data name="p15.l5c.w.title" xml:space="preserve"><value>Import a DXF drawing</value></data>
+  <data name="p15.l5c.w.file" xml:space="preserve"><value>File</value></data>
+  <data name="p15.l5c.w.browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="p15.l5c.w.folio" xml:space="preserve"><value>Target sheet</value></data>
+  <data name="p15.l5c.w.newfolio" xml:space="preserve"><value>New sheet</value></data>
+  <data name="p15.l5c.w.placement" xml:space="preserve"><value>Placement</value></data>
+  <data name="p15.l5c.w.fit" xml:space="preserve"><value>Fit to sheet</value></data>
+  <data name="p15.l5c.w.scale" xml:space="preserve"><value>Scale and origin</value></data>
+  <data name="p15.l5c.w.scalex" xml:space="preserve"><value>Scale (× units)</value></data>
+  <data name="p15.l5c.w.origin" xml:space="preserve"><value>Origin X / Y (mm)</value></data>
+  <data name="p15.l5c.w.unitless" xml:space="preserve"><value>Unit without $INSUNITS (mm)</value></data>
+  <data name="p15.l5c.w.layers" xml:space="preserve"><value>Layers</value></data>
+  <data name="p15.l5c.w.keep" xml:space="preserve"><value>Keep</value></data>
+  <data name="p15.l5c.w.prefix" xml:space="preserve"><value>Prefix</value></data>
+  <data name="p15.l5c.w.single" xml:space="preserve"><value>Single layer</value></data>
+  <data name="p15.l5c.w.prefixtext" xml:space="preserve"><value>Prefix or layer</value></data>
+  <data name="p15.l5c.w.import" xml:space="preserve"><value>Import</value></data>
+  <data name="p15.l5c.w.close" xml:space="preserve"><value>Close</value></data>
+  <data name="p15.l5c.w.summary" xml:space="preserve"><value>{0} shape(s), {1} text(s), {2} new layer(s); 1 DXF unit = {3} mm.</value></data>
+  <data name="p15.l5c.w.ignored" xml:space="preserve"><value>Ignored: {0}</value></data>
+  <data name="p15.l5c.w.warnings" xml:space="preserve"><value>Warnings:</value></data>
+  <data name="p15.l5c.w.refused" xml:space="preserve"><value>Import refused:</value></data>
+  <data name="p15.l5c.w.stale" xml:space="preserve"><value>The document changed since the preview: the preview was recomputed. Nothing was imported.</value></data>
+  <data name="p15.l5c.w.done" xml:space="preserve"><value>Drawing imported (undoable in a single step).</value></data>
+  <data name="p15.l5c.w.badnumber" xml:space="preserve"><value>Unreadable number in the options.</value></data>
+  <data name="cmd.appearance.interface.set" xml:space="preserve"><value>Interface theme</value></data>
+  <data name="cmd.appearance.folio.set" xml:space="preserve"><value>Sheet theme</value></data>
+  <data name="cmd.appearance.folio.color" xml:space="preserve"><value>Sheet colour</value></data>
+  <data name="cmd.appearance.reset" xml:space="preserve"><value>Reset appearance</value></data>
+  <data name="appearance.mode.light" xml:space="preserve"><value>Light</value></data>
+  <data name="appearance.mode.dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="appearance.mode.mono" xml:space="preserve"><value>Black and white</value></data>
+  <data name="appearance.mode.high-contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="appearance.mode.system" xml:space="preserve"><value>System</value></data>
+  <data name="appearance.folio.follow" xml:space="preserve"><value>Follow interface</value></data>
+  <data name="appearance.preset.light" xml:space="preserve"><value>Light</value></data>
+  <data name="appearance.preset.dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="appearance.preset.high-contrast" xml:space="preserve"><value>High contrast</value></data>
+  <data name="appearance.preset.mono-black-on-white" xml:space="preserve"><value>Black on white</value></data>
+  <data name="appearance.preset.mono-white-on-black" xml:space="preserve"><value>White on black</value></data>
+  <data name="appearance.role.background" xml:space="preserve"><value>Canvas background</value></data>
+  <data name="appearance.role.paper" xml:space="preserve"><value>Paper</value></data>
+  <data name="appearance.role.ink" xml:space="preserve"><value>Ink</value></data>
+  <data name="appearance.role.wire" xml:space="preserve"><value>Wires</value></data>
+  <data name="appearance.role.grid" xml:space="preserve"><value>Grid</value></data>
+  <data name="appearance.role.accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="appearance.role.pin" xml:space="preserve"><value>Pins</value></data>
+  <data name="appearance.role.muted" xml:space="preserve"><value>Muted text</value></data>
+  <data name="appearance.prompt.interface" xml:space="preserve"><value>Theme (light, dark, mono, high-contrast, system):</value></data>
+  <data name="appearance.prompt.folio" xml:space="preserve"><value>Sheet theme (follow, light, dark, high-contrast, mono-black-on-white, mono-white-on-black):</value></data>
+  <data name="appearance.prompt.color" xml:space="preserve"><value>Role (background, paper, ink, wire, grid, accent, pin, muted) then #RRGGBB or default:</value></data>
+  <data name="appearance.arg.invalid" xml:space="preserve"><value>Unknown or unreadable appearance value: {0}</value></data>
+  <data name="appearance.applied" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="appearance.unchanged" xml:space="preserve"><value>No change: the appearance is already set.</value></data>
+  <data name="appearance.contrast.low" xml:space="preserve"><value>Contrast {0:0.0}:1 too low (minimum {1}:1)</value></data>
+  <data name="appearance.contrast.refused" xml:space="preserve"><value>Colour refused: the drawing would become invisible. {0}</value></data>
+  <data name="appearance.reset.confirm" xml:space="preserve"><value>Reset appearance (light theme, default colours)?</value></data>
+  <data name="cmd.appearance.theme.save" xml:space="preserve"><value>Save theme…</value></data>
+  <data name="cmd.appearance.theme.apply" xml:space="preserve"><value>Apply theme</value></data>
+  <data name="cmd.appearance.theme.import" xml:space="preserve"><value>Import theme…</value></data>
+  <data name="cmd.appearance.theme.export" xml:space="preserve"><value>Export theme…</value></data>
+  <data name="cmd.appearance.theme.delete" xml:space="preserve"><value>Delete theme</value></data>
+  <data name="appearance.theme.filter" xml:space="preserve"><value>LammeCAD themes (*.vctheme)|*.vctheme</value></data>
+  <data name="appearance.prompt.theme.name" xml:space="preserve"><value>Theme name:</value></data>
+  <data name="appearance.prompt.theme.apply" xml:space="preserve"><value>Theme ({0}):</value></data>
+  <data name="appearance.saved" xml:space="preserve"><value>Theme "{0}" saved.</value></data>
+  <data name="appearance.save.failed" xml:space="preserve"><value>Theme not saved: {0}</value></data>
+  <data name="appearance.theme.failed" xml:space="preserve"><value>Theme operation refused: {0}</value></data>
+  <data name="appearance.theme.applied" xml:space="preserve"><value>Theme "{0}" applied.</value></data>
+  <data name="appearance.theme.unknown" xml:space="preserve"><value>Theme not found: {0}</value></data>
+  <data name="appearance.theme.deleted" xml:space="preserve"><value>Theme "{0}" deleted.</value></data>
+  <data name="appearance.theme.delete.confirm" xml:space="preserve"><value>Delete theme "{0}"?</value></data>
+  <data name="appearance.import.refused" xml:space="preserve"><value>Theme refused: {0}</value></data>
+  <data name="appearance.import.ok" xml:space="preserve"><value>Theme "{0}" imported.</value></data>
+  <data name="appearance.export.ok" xml:space="preserve"><value>Theme "{0}" exported to {1}.</value></data>
+  <data name="appearance.rule.size" xml:space="preserve"><value>file too large (64 KiB maximum)</value></data>
+  <data name="appearance.rule.encoding" xml:space="preserve"><value>invalid encoding (UTF-8 expected)</value></data>
+  <data name="appearance.rule.syntax" xml:space="preserve"><value>unreadable JSON</value></data>
+  <data name="appearance.rule.depth" xml:space="preserve"><value>nesting too deep</value></data>
+  <data name="appearance.rule.duplicate" xml:space="preserve"><value>duplicate property</value></data>
+  <data name="appearance.rule.unknown" xml:space="preserve"><value>unknown property</value></data>
+  <data name="appearance.rule.format" xml:space="preserve"><value>unknown format (lammecad-theme/1 expected)</value></data>
+  <data name="appearance.rule.newer" xml:space="preserve"><value>file created by a newer version of LammeCAD</value></data>
+  <data name="appearance.rule.missing" xml:space="preserve"><value>required property missing</value></data>
+  <data name="appearance.rule.type" xml:space="preserve"><value>wrong value type</value></data>
+  <data name="appearance.rule.name" xml:space="preserve"><value>invalid theme name (1 to 64 characters, no / \ : * ? " &lt; &gt; |, no reserved name)</value></data>
+  <data name="appearance.rule.color" xml:space="preserve"><value>invalid colour (#RRGGBB expected)</value></data>
+  <data name="appearance.rule.enum" xml:space="preserve"><value>value not in the list</value></data>
+  <data name="appearance.rule.number" xml:space="preserve"><value>number out of bounds</value></data>
+  <data name="appearance.rule.font" xml:space="preserve"><value>invalid font name</value></data>
+  <data name="appearance.rule.preset" xml:space="preserve"><value>unknown or inconsistent sheet palette</value></data>
+  <data name="appearance.rule.contrast" xml:space="preserve"><value>contrast too low, the drawing would be invisible</value></data>
+  <data name="appearance.rule.io" xml:space="preserve"><value>file unreadable or not writable</value></data>
+  <data name="appearance.rule.limit" xml:space="preserve"><value>at most 200 saved themes: delete one</value></data>
+  <data name="appearance.rule.builtin" xml:space="preserve"><value>built-in themes cannot be deleted</value></data>
+  <data name="cmd.appearance.open" xml:space="preserve"><value>Appearance…</value></data>
+  <data name="appearance.title" xml:space="preserve"><value>Appearance</value></data>
+  <data name="appearance.tab.interface" xml:space="preserve"><value>Interface</value></data>
+  <data name="appearance.tab.folio" xml:space="preserve"><value>Sheet</value></data>
+  <data name="appearance.tab.themes" xml:space="preserve"><value>Themes</value></data>
+  <data name="appearance.mode" xml:space="preserve"><value>Mode</value></data>
+  <data name="appearance.density" xml:space="preserve"><value>Density</value></data>
+  <data name="appearance.density.compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="appearance.density.normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="appearance.density.comfortable" xml:space="preserve"><value>Comfortable</value></data>
+  <data name="appearance.icons" xml:space="preserve"><value>Icon style</value></data>
+  <data name="appearance.icons.thin" xml:space="preserve"><value>Thin</value></data>
+  <data name="appearance.icons.regular" xml:space="preserve"><value>Regular</value></data>
+  <data name="appearance.icons.bold" xml:space="preserve"><value>Bold</value></data>
+  <data name="appearance.font" xml:space="preserve"><value>Font</value></data>
+  <data name="appearance.font.system" xml:space="preserve"><value>System</value></data>
+  <data name="appearance.font.missing" xml:space="preserve"><value>Font not installed on this machine: {0} (system font used).</value></data>
+  <data name="appearance.size" xml:space="preserve"><value>Text size</value></data>
+  <data name="appearance.scale" xml:space="preserve"><value>Interface scale</value></data>
+  <data name="appearance.corners" xml:space="preserve"><value>Rounded corners</value></data>
+  <data name="appearance.accent" xml:space="preserve"><value>Accent colour</value></data>
+  <data name="appearance.accent.custom" xml:space="preserve"><value>Custom…</value></data>
+  <data name="appearance.accent.default" xml:space="preserve"><value>Default</value></data>
+  <data name="appearance.accent.refused" xml:space="preserve"><value>Accent refused: contrast {0:0.0}:1 with the background (minimum {1}:1).</value></data>
+  <data name="appearance.default" xml:space="preserve"><value>Default</value></data>
+  <data name="appearance.preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="appearance.contrast.ok" xml:space="preserve"><value>Contrast {0:0.0}:1</value></data>
+  <data name="appearance.contrast.text" xml:space="preserve"><value>Text / background</value></data>
+  <data name="appearance.contrast.accent" xml:space="preserve"><value>Accent / background</value></data>
+  <data name="appearance.folio.source" xml:space="preserve"><value>Sheet palette</value></data>
+  <data name="appearance.folio.roles" xml:space="preserve"><value>Colours</value></data>
+  <data name="appearance.themes.list" xml:space="preserve"><value>Available themes</value></data>
+  <data name="appearance.apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="appearance.reset.button" xml:space="preserve"><value>Reset</value></data>
+  <data name="appearance.ok.blocked" xml:space="preserve"><value>Cannot confirm: {0}</value></data>
+  <data name="appearance.sample.title" xml:space="preserve"><value>Interface sample</value></data>
+  <data name="appearance.sample.button" xml:space="preserve"><value>Button</value></data>
+  <data name="appearance.sample.check" xml:space="preserve"><value>Check box</value></data>
+  <data name="appearance.sample.text" xml:space="preserve"><value>Text box</value></data>
+  <data name="appearance.sample.item" xml:space="preserve"><value>Item {0}</value></data>
+  <data name="appearance.title.minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="appearance.title.maximize" xml:space="preserve"><value>Maximize</value></data>
+  <data name="appearance.title.restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="appearance.title.close" xml:space="preserve"><value>Close</value></data>
+  <data name="appearance.icons.filled" xml:space="preserve"><value>Filled</value></data>
+  <data name="appearance.frame" xml:space="preserve"><value>Window frame</value></data>
+  <data name="appearance.frame.native" xml:space="preserve"><value>Windows frame</value></data>
+  <data name="appearance.frame.custom" xml:space="preserve"><value>LammeCAD frame (drawn title bar)</value></data>
+  <data name="appearance.frame.note" xml:space="preserve"><value>The Windows frame is always used in high contrast.</value></data>
+  <data name="cmd.catalog.duplicate" xml:space="preserve"><value>Duplicate article</value></data>
+  <data name="cmd.catalog.starter" xml:space="preserve"><value>Load the starter article database (user material)</value></data>
+  <data name="p19.db.duplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="p19.db.duplicated" xml:space="preserve"><value>Article {0} duplicated as {1}.</value></data>
+  <data name="p19.db.starter.built" xml:space="preserve"><value>Starter article database loaded: {0} articles. Families and characteristics TO BE VALIDATED.</value></data>
+  <data name="p19.db.starter.merged" xml:space="preserve"><value>Article database: {0} starter reference(s) added; existing articles are not modified.</value></data>
+  <data name="p19.db.starter.merge.label" xml:space="preserve"><value>Starter references added</value></data>
+  <data name="p19.db.starter.missing" xml:space="preserve"><value>Starter data not found: {0}</value></data>
+  <data name="p19.db.all" xml:space="preserve"><value>(all)</value></data>
+  <data name="p19.card.article.ok" xml:space="preserve"><value>Reference: {0}</value></data>
+  <data name="p19.card.article.unknown" xml:space="preserve"><value>Reference {0} not in the article database</value></data>
+  <data name="p19.card.article.nocatalog" xml:space="preserve"><value>No article database open</value></data>
+  <data name="p19.card.article.none" xml:space="preserve"><value>No reference assigned</value></data>
+  <data name="p20b.label.summary" xml:space="preserve"><value>Sheet list</value></data>
+  <data name="p20b.label.terminal" xml:space="preserve"><value>Terminal strip</value></data>
+  <data name="p20b.label.bom" xml:space="preserve"><value>Parts list</value></data>
+  <data name="p20b.label.cables" xml:space="preserve"><value>Cable list</value></data>
+  <data name="p20b.label.wires" xml:space="preserve"><value>Wire markings</value></data>
+  <data name="p20b.col.folionumber" xml:space="preserve"><value>Sheet no.</value></data>
+  <data name="p20b.col.designation" xml:space="preserve"><value>Description</value></data>
+  <data name="p20b.col.kind" xml:space="preserve"><value>Type</value></data>
+  <data name="p20b.col.revision" xml:space="preserve"><value>Revision</value></data>
+  <data name="p20b.col.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="p20b.col.folio" xml:space="preserve"><value>Sheet</value></data>
+  <data name="p20b.col.reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="p20b.col.manufacturer" xml:space="preserve"><value>Manufacturer</value></data>
+  <data name="p20b.col.quantity" xml:space="preserve"><value>Qty</value></data>
+  <data name="p20b.col.typesection" xml:space="preserve"><value>Type / size</value></data>
+  <data name="p20b.col.cores" xml:space="preserve"><value>Cores</value></data>
+  <data name="p20b.col.length" xml:space="preserve"><value>Length (m)</value></data>
+  <data name="p20b.col.origin" xml:space="preserve"><value>From</value></data>
+  <data name="p20b.col.destination" xml:space="preserve"><value>To</value></data>
+  <data name="p20b.col.wirenumber" xml:space="preserve"><value>Wire no.</value></data>
+  <data name="p20b.col.sectioncolor" xml:space="preserve"><value>Size / color</value></data>
+  <data name="p20b.col.cable" xml:space="preserve"><value>Cable / core</value></data>
+  <data name="p20b.col.upstream" xml:space="preserve"><value>Upstream</value></data>
+  <data name="p20b.col.downstream" xml:space="preserve"><value>Downstream</value></data>
+  <data name="p20b.col.reserved" xml:space="preserve"><value>SPARE</value></data>
+  <data name="p20b.tx.generate" xml:space="preserve"><value>Generate end-of-project sheets</value></data>
+  <data name="p20b.tx.update" xml:space="preserve"><value>Update generated sheets</value></data>
+  <data name="p20b.form.title" xml:space="preserve"><value>Generate end-of-project sheets</value></data>
+  <data name="p20b.form.yes" xml:space="preserve"><value>yes</value></data>
+  <data name="p20b.form.no" xml:space="preserve"><value>no</value></data>
+  <data name="p20b.form.placement" xml:space="preserve"><value>Placement</value></data>
+  <data name="p20b.form.placement.end" xml:space="preserve"><value>At the end of the project</value></data>
+  <data name="p20b.form.placement.after" xml:space="preserve"><value>After sheet</value></data>
+  <data name="p20b.form.after" xml:space="preserve"><value>Sheet no. (placement "After sheet")</value></data>
+  <data name="p20b.form.format" xml:space="preserve"><value>Format</value></data>
+  <data name="p20b.form.format.a3" xml:space="preserve"><value>A3 landscape</value></data>
+  <data name="p20b.form.format.a4" xml:space="preserve"><value>A4 landscape</value></data>
+  <data name="p20b.form.format.a2" xml:space="preserve"><value>A2 landscape</value></data>
+  <data name="p20b.form.error.none" xml:space="preserve"><value>Choose at least one sheet type.</value></data>
+  <data name="p20b.form.error.after" xml:space="preserve"><value>Sheet "{0}" does not exist.</value></data>
+  <data name="p20b.log.done" xml:space="preserve"><value>End-of-project sheets: {0} entities written, {1} sheet(s) generated.</value></data>
+  <data name="p20b.log.uptodate" xml:space="preserve"><value>End-of-project sheets already up to date ({0} sheet(s)).</value></data>
+  <data name="p20b.log.none" xml:space="preserve"><value>No generated sheet to update.</value></data>
+  <data name="p20b.log.skipped" xml:space="preserve"><value>Nothing to generate for: {0}.</value></data>
+  <data name="p20b.log.detached" xml:space="preserve"><value>{0} generated sheet(s) detached: they stay in the project as drawn sheets.</value></data>
+  <data name="p20b.refuse" xml:space="preserve"><value>Generated sheets were edited by hand, nothing was written:</value></data>
+  <data name="p20b.detach.ask" xml:space="preserve"><value>Generated sheets were edited by hand:
+{0}
+
+Detach them (they stay in the project as drawn sheets and are not overwritten) and generate new sheets? "No" cancels the operation.</value></data>
+  <data name="p20b.modified.line" xml:space="preserve"><value>  sheet {0} ({1}): {2}</value></data>
+  <data name="p20b.reason.added" xml:space="preserve"><value>content added</value></data>
+  <data name="p20b.reason.modified" xml:space="preserve"><value>content modified</value></data>
+  <data name="p20b.indicator.tooltip" xml:space="preserve"><value>Generated sheet: regenerated by "Update generated sheets"</value></data>
+  <data name="p20b.indicator.suffix" xml:space="preserve"><value>, generated sheet</value></data>
+  <data name="cmd.report.endfolios.generate" xml:space="preserve"><value>Generate end-of-project sheets...</value></data>
+  <data name="cmd.report.endfolios.update" xml:space="preserve"><value>Update generated sheets</value></data>
+  <data name="p20b.band.wire" xml:space="preserve"><value>Wire</value></data>
+  <data name="p20b.band.core" xml:space="preserve"><value>Core</value></data>
+  <data name="p20b.band.cable" xml:space="preserve"><value>Cable</value></data>
+  <data name="p20b.band.target" xml:space="preserve"><value>Ref.</value></data>
+  <data name="p20b.log.atend" xml:space="preserve"><value>Not enough free numbers after the chosen sheet: generated sheets placed at the end of the project (no drawn sheet is renumbered).</value></data>
+  <data name="dialogs.xref" xml:space="preserve"><value>Cross-reference format</value></data>
+</root>

@@ -4,7 +4,7 @@ Périmètre : `git diff b72ece7 6299048` (commits 9b0395a, ef05161, 6299048). Re
 
 ## Vérifications faites
 
-- Compilation : `dotnet build VoltCAD.slnx -warnaserror --artifacts-path artifacts/_rev19` réussit, 0 avertissement. `tests/VoltCAD.Infrastructure.Tests` compile, `ArticleDatabaseTests.cs` compris.
+- Compilation : `dotnet build LammeCAD.slnx -warnaserror --artifacts-path artifacts/_rev19` réussit, 0 avertissement. `tests/LammeCAD.Infrastructure.Tests` compile, `ArticleDatabaseTests.cs` compris.
 - Tests :
   - Domain : 1597/1597.
   - Application : 1031/1031.
@@ -27,7 +27,7 @@ Aucun.
 ## Important
 
 ### I1 [CRITIQUE] Migration .vlib : une instance ouverte avant une montée de version rétrograde le schéma et écrit dans un fichier plus récent
-`src/VoltCAD.Infrastructure/Articles/SqliteArticleCatalog.cs:279` (et 102-104).
+`src/LammeCAD.Infrastructure/Articles/SqliteArticleCatalog.cs:279` (et 102-104).
 
 Le refus d'un fichier « plus récent » n'a lieu qu'au moment de `Open`. `Commit` ne relit pas `meta.schema` dans sa transaction `BEGIN IMMEDIATE`.
 
@@ -52,7 +52,7 @@ Correctif :
 Correctif : une méta absente vaut 1. Une méta présente mais non analysable, ou qui n'est pas du texte, lève `ProjectCorruptedException` (ou, au minimum, ouvre le fichier en lecture seule).
 
 ### I3 Import de profil : une entrée refusée libère quand même son raccourci, ce qui crée un doublon
-`src/VoltCAD.Application/Commands/CommandRegistry.cs:129-142`.
+`src/LammeCAD.Application/Commands/CommandRegistry.cs:129-142`.
 
 `imported` contient toutes les commandes connues citées dans le profil, y compris celles dont la valeur est refusée (non textuelle, réservée, mal formée ou en conflit). Leur raccourci actuel n'entre donc pas dans `taken`, alors que ces commandes le gardent.
 
@@ -74,7 +74,7 @@ Correctif, en deux passes :
 Ajouter un test sur ces trois profils.
 
 ### I4 Import de profil ou de paramètres : Ctrl+C, V, X, Z et S réaffectables sans garde-fou
-`src/VoltCAD.Application/Commands/ShortcutRules.cs:67`.
+`src/LammeCAD.Application/Commands/ShortcutRules.cs:67`.
 
 Seuls Alt+F4 et Échap sont réservés. Les profils `{"edit.copy":"","edit.delete":"Ctrl+C"}` et `{"edit.paste":"","file.exit":"Ctrl+V"}` sont appliqués sans avertissement (reproduit).
 
@@ -85,13 +85,13 @@ Correctif, au choix :
 Cela couvre aussi `SettingsViewModel.Import`, qui délègue à `ImportProfile`.
 
 ### I5 Entrée dans une liste ou un arbre relance la dernière commande, contrairement à ce qu'affirme PROGRESS
-`src/VoltCAD.UI/ViewModels/MainViewModel.Keys.cs:136`.
+`src/LammeCAD.UI/ViewModels/MainViewModel.Keys.cs:136`.
 
 Cause : `IsBare("Enter")` renvoie faux, donc depuis `ItemList` la touche Entrée est transmise à `edit.repeat`.
 
 Effet : avec l'outil de sélection actif, aucune sélection et une commande répétable déjà exécutée, Entrée dans l'arbre du projet ou dans une liste du dock relance cette commande. La touche est consommée et l'activation de l'élément est perdue. `docs/PROGRESS.md` affirme pourtant le contraire.
 
-Le test `Bare_keys_are_left_to_lists_and_trees_for_navigation("Enter")` (`tests/VoltCAD.UI.Tests/KeysAndSettingsTests.cs:169`) ne détecte rien, car aucune commande n'y est répétable à ce moment-là.
+Le test `Bare_keys_are_left_to_lists_and_trees_for_navigation("Enter")` (`tests/LammeCAD.UI.Tests/KeysAndSettingsTests.cs:169`) ne détecte rien, car aucune commande n'y est répétable à ce moment-là.
 
 Correctif :
 - hors du canevas, ne pas transmettre Entrée ni Espace au registre ;
@@ -114,7 +114,7 @@ Correctif :
 - ne mémoriser que les exécutions sans paramètre.
 
 ### I7 Import de paramètres : `files.defaultdir` accepte un chemin UNC, d'où une connexion SMB sortante à chaque démarrage
-`src/VoltCAD.UI/ViewModels/SettingsViewModel.cs:63` et `src/VoltCAD.UI/ViewModels/MainViewModel.Settings.cs:101`.
+`src/LammeCAD.UI/ViewModels/SettingsViewModel.cs:63` et `src/LammeCAD.UI/ViewModels/MainViewModel.Settings.cs:101`.
 
 `Path.IsPathRooted` renvoie vrai pour un chemin réseau (`\hôte\partage`). Un fichier de paramètres importé qui pointe vers un hôte tiers est donc accepté. `ValidDirectory` appelle ensuite `Directory.Exists` à chaque démarrage, ce qui déclenche une authentification SMB/NTLM vers cet hôte et lui transmet le condensat NTLM. Le chemin `C:dossier` (relatif au lecteur) est accepté lui aussi.
 
@@ -124,7 +124,7 @@ Correctif :
 - ne jamais sonder un chemin réseau importé.
 
 ### I8 Données client dans le dépôt : le test contient en clair le nom du client et des identifiants de projet
-`tests/VoltCAD.Infrastructure.Tests/ArticleDatabaseTests.cs:41`.
+`tests/LammeCAD.Infrastructure.Tests/ArticleDatabaseTests.cs:41`.
 
 Pour vérifier que `materiel-utilisateur.json` ne contient pas de données client, le test inscrit en clair le nom de la société et des codes et intitulés de projet de la nomenclature d'origine. Le JSON lui-même est propre (vérifié : ni repère, ni folio, ni quantité, ni prix, ni nom de projet).
 
@@ -145,7 +145,7 @@ Correctif :
 - **M9** Base de départ : si deux instances démarrent sans `articles.vlib`, chacune construit le fichier, et la seconde peut écraser une modification de la première (fenêtre très courte). Utiliser `FileMode.CreateNew` ou un verrou nommé.
 - **M10** Les boîtes de `iec.prot.breaker_motor3p` (x min = −21) et de `iec.sens.solenoid_valve_2_2` (x max = 14) s'élargissent : le repère s'éloigne du symbole et peut toucher un voisin. À vérifier sur un folio dense.
 - **M11** `SceneRenderer.XrefMargin = 45` : un renvoi au libellé d'emplacement long peut être coupé par le culling.
-- **M12** `tests/VoltCAD.UI.Tests/ThemeTests.cs` est modifié dans l'arbre de travail hors commit (autre agent), et ce changement a été pris dans la compilation de la revue.
+- **M12** `tests/LammeCAD.UI.Tests/ThemeTests.cs` est modifié dans l'arbre de travail hors commit (autre agent), et ce changement a été pris dans la compilation de la revue.
 
 ## Tests qui ne prouvent pas ce qu'ils annoncent
 
@@ -195,7 +195,7 @@ Correctif :
   - Return/Enter, Esc/Escape, Del/Delete, Backspace/Back, Control/Ctrl.
 - **M4** R et M ont un titulaire implicite (`edit.rotate`, `edit.mirror`) dans le contrôle de conflit, à l'import comme dans l'éditeur.
 - **M5** N (« Repérer tout le projet », sans renumérotation) demande confirmation si plus de 10 repères existants changeraient (`RetagConfirmThreshold`). La commande n'est plus répétable par Entrée.
-- **M6** L'en-tête d'un fichier de paramètres reste facultatif, mais s'il est présent il doit valoir `format` = `voltcad-settings` et `version` = 1 (entier) ; sinon le fichier est refusé en entier.
+- **M6** L'en-tête d'un fichier de paramètres reste facultatif, mais s'il est présent il doit valoir `format` = `lammecad-settings` et `version` = 1 (entier) ; sinon le fichier est refusé en entier.
 - **M7** La troncature d'`ArticleCopies` ne coupe plus de paire de substitution et retire les espaces avant le suffixe.
 - **M9** La base de départ est construite à côté, puis déplacée sans écrasement : le premier lancement qui finit est gardé, l'autre ouvre ce fichier.
 - **M12** `ThemeTests.cs` est commité dans fix(p19/d), avec un chemin des références indépendant de `--artifacts-path`.

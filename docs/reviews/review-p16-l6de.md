@@ -13,7 +13,7 @@ Bilan : **1 bloquant, 5 majeurs, 11 mineurs.** Le cadre natif (par défaut) n'es
 ## Bloquant
 
 ### B1 — Cadre personnalisé : le menu intégré pousse Réduire/Agrandir/Fermer hors de la fenêtre et supprime la zone de glisser
-`src/VoltCAD.UI/MainWindow.xaml:19-41` (colonnes `Auto | Auto | * | Auto`, menu en colonne 1 `Auto`).
+`src/LammeCAD.UI/MainWindow.xaml:19-41` (colonnes `Auto | Auto | * | Auto`, menu en colonne 1 `Auto`).
 La colonne `Auto` mesure le `Menu` en largeur infinie : ses 16 menus de premier niveau (`MenuBuilder.MenuNames`) tiennent sur **une seule ligne**. Le `WrapPanel` ne revient plus à la ligne, contrairement au cadre natif. Mesuré avec la sonde (cadre `Custom`, 100 % DPI) :
 
 | Fenêtre | Échelle / police | Largeur du menu | Bouton Fermer (x) | Largeur du titre |
@@ -25,7 +25,7 @@ La colonne `Auto` mesure le `Menu` en largeur infinie : ses 16 menus de premier 
 | 1920 | 2,0 / 18 | 3390 | **3517 (hors fenêtre)** | 26 px |
 | 1366 | 1,0 / 18 | 1916 | **2043 (hors fenêtre)** | 13 px |
 
-Scénario : l'utilisateur active « Cadre VoltCAD » sur un portable 1366 × 768, ou à la taille par défaut (1400). Résultat :
+Scénario : l'utilisateur active « Cadre LammeCAD » sur un portable 1366 × 768, ou à la taille par défaut (1400). Résultat :
 - plus de boutons Réduire, Agrandir et Fermer ;
 - le titre (nom du projet et `*` de modification) disparaît ;
 - le menu occupe toute la largeur de la légende, donc **plus aucune zone de glisser** : la fenêtre ne se déplace plus à la souris et le double clic pour agrandir ne marche plus.
@@ -44,19 +44,19 @@ Tant que B1 n'est pas corrigé, **ne pas passer le défaut à `Custom`** (ADR-00
 ## Majeurs
 
 ### M1 — Plein écran : la compensation vaut la moitié du débordement réel (4 px au lieu de 8)
-`src/VoltCAD.UI/MainWindow.Frame.cs:28,63,89`.
+`src/LammeCAD.UI/MainWindow.Frame.cs:28,63,89`.
 `MaximizedInset` utilise `SystemParameters.WindowResizeBorderThickness`, qui ne contient que SM_CXSIZEFRAME (4 DIP ici). Or une fenêtre `WindowChrome` agrandie déborde de SM_CXSIZEFRAME **+ SM_CXPADDEDBORDER**. Mesure (fenêtre de production agrandie, zone de travail 1920 × 1040) : `ActualWidth × ActualHeight` = **1936 × 1056**, soit 8 px par côté, pour une marge appliquée de 4 px. Résultat : **4 px rognés sur chaque bord** (haut de la barre de titre, 4 px du bouton Fermer, bas de la barre d'état, bord gauche de l'Explorateur).
 La valeur vient en plus du DPI système (`SystemParameters`), alors que l'application est PerMonitorV2 (`app.manifest:9`). Sur un second écran à 150 % ou 200 %, la marge ne correspond pas au cadre de cet écran (voir m1).
 Test tautologique : `Maximize_and_restore_swap_the_glyph...` vérifie `FrameRoot.Margin == SystemParameters.WindowResizeBorderThickness`, c'est-à-dire la formule elle-même, pas l'absence de débordement.
 Correction proposée : calculer le débordement réel à `StateChanged` et à `DpiChanged`, soit en comparant `GetWindowRect` à la zone de travail de l'écran (`MonitorFromWindow`/`GetMonitorInfo().rcWork`, converti par `VisualTreeHelper.GetDpi(this)`), soit avec `GetSystemMetricsForDpi(SM_CXSIZEFRAME) + GetSystemMetricsForDpi(SM_CXPADDEDBORDER)` au DPI de la fenêtre. Test : fenêtre agrandie, `FrameRoot` entièrement dans la zone de travail de l'écran.
 
 ### M2 — Case à cocher et bouton radio désactivés mais cochés : la coche est invisible
-`src/VoltCAD.UI/Themes/Controls.xaml:965-988` (CheckBox), `:1008-1024` (RadioButton).
+`src/LammeCAD.UI/Themes/Controls.xaml:965-988` (CheckBox), `:1008-1024` (RadioButton).
 Le déclencheur `IsEnabled=False`, placé en dernier, remet le fond de la case à `Volt.Surface`. La coche, le tiret (indéterminé) et le point gardent `Volt.HighlightText`. Contraste coche/fond mesuré : Clair **1,14:1**, Sombre **1,53:1**, Noir et blanc **1,00:1**, Contraste élevé **1,00:1**. Une option désactivée mais cochée (par exemple verrouillée et active) apparaît donc **décochée** dans tous les modes. Aucun test ne combine ces deux états : `ChromeStyleTests` ne vérifie que la présence des noms de déclencheurs.
 Correction : un `MultiTrigger` (IsEnabled=False et IsChecked=True, puis IsChecked=null) qui passe `Mark`/`Dash`/`Dot` en `Volt.Disabled` sur `Volt.Surface`, ou qui garde un fond `Volt.Disabled` avec la marque en `Volt.Surface`. Test : contraste ≥ 3:1 entre la marque et son fond effectif, pour chaque combinaison d'états.
 
 ### M3 — Boutons de la barre de titre focalisables : Espace ou Entrée relance Réduire/Agrandir, contour de focus après un clic souris
-`src/VoltCAD.UI/Themes/WindowChrome.xaml:9-10,30` ; le test `WindowFrameTests.cs:188` impose ce comportement (`Focusable` vrai).
+`src/LammeCAD.UI/Themes/WindowChrome.xaml:9-10,30` ; le test `WindowFrameTests.cs:188` impose ce comportement (`Focusable` vrai).
 Avec `Focusable=True`, un clic souris sur Agrandir donne le focus clavier au bouton (`ButtonBase` appelle `Focus()`), et le déclencheur `IsKeyboardFocused` affiche le contour alors que l'action venait de la souris. Deux scénarios :
 - clic sur Agrandir, puis Espace ou Entrée (validation, outil) : si `Window_PreviewKeyDown` ne consomme pas la touche, la fenêtre se restaure ;
 - clic sur Réduire, restauration depuis la barre des tâches : le focus est resté sur Réduire, et Espace réduit de nouveau.
@@ -65,7 +65,7 @@ Le canevas perd aussi le focus à chaque clic sur ces boutons.
 Correction : `Focusable=False`, comme les boutons de légende natifs (le clavier passe par Alt+Espace, ce que le code indique déjà), et adapter le test.
 
 ### M4 — Survol, appui et sélection ont la même couleur dans les 4 modes intégrés
-`src/VoltCAD.Application/Appearance/InterfaceTokens.cs:97-99`, utilisé partout dans `Controls.xaml` (par exemple `:735-745`, `:43-52`).
+`src/LammeCAD.Application/Appearance/InterfaceTokens.cs:97-99`, utilisé partout dans `Controls.xaml` (par exemple `:735-745`, `:43-52`).
 L'échelle de mélange de `HoverFill` ne contient aucun palier à la fois ≥ 3:1 contre les trois fonds et compatible avec un texte ≥ 4,5:1 : elle retombe sur `highlight`. Mesuré : `HoverFill == Highlight` en Clair (#0063B1), Sombre (#3794FF), Noir et blanc (#000000) et Contraste élevé (#00FFFF).
 Conséquences :
 - survoler une ligne non sélectionnée (folios, historique, calques, arbres, résultats) la fait paraître **sélectionnée** ;
@@ -75,7 +75,7 @@ Conséquences :
 Correction : distinguer le survol autrement que par le remplissage (contour 1 px `Volt.Highlight`, ou fond `Hover` léger plus barre latérale), ou bien imposer `HoverFill != Highlight` (écart ≥ 1,3:1) dans le compositeur. Test associé : `Contrast.Ratio(HoverFill, Highlight) >= 1.3`, ou indicateur de forme distinct.
 
 ### M5 — Les tests du cadre ne tournent pas dans la configuration de production
-`tests/VoltCAD.UI.Tests/ThemeHotSwitchTests.cs:46` (`WindowStyle.None`, `ResizeMode.NoResize`), fixture reprise par tous les `WindowFrameTests`.
+`tests/LammeCAD.UI.Tests/ThemeHotSwitchTests.cs:46` (`WindowStyle.None`, `ResizeMode.NoResize`), fixture reprise par tous les `WindowFrameTests`.
 Avec `WindowChrome` sur une fenêtre `None/NoResize`, il n'y a pas de bords redimensionnables, le plein écran se comporte autrement (débordement, barre des tâches) et le menu système n'est pas le même. Les affirmations « bords », « plein écran sans débordement » et « Alt+Espace » ne reposent donc sur aucune exécution représentative. En outre :
 - `Minimize_and_close...` passe par `RaiseEvent(ClickEvent)`, sans tester l'atteinte à la souris ni la position ;
 - `Caption_height_follows...` et `Custom_frame_installs...` relisent des propriétés posées par le code lui-même (tests tautologiques).
@@ -129,11 +129,11 @@ Correction : une fixture `ShowProduction()` (style et redimensionnement par déf
 Les géométries de B1 et M1 ont été **mesurées** (sonde WPF réelle, sans pixel), pas vues.
 
 ## Checklist visuelle (à faire à l'œil)
-1. Cadre VoltCAD activé, fenêtre de 1366 puis 1400 px, échelle 1,0 puis 1,5 : les boutons Fermer et Agrandir et une zone de glisser libre sont-ils visibles (B1) ?
+1. Cadre LammeCAD activé, fenêtre de 1366 puis 1400 px, échelle 1,0 puis 1,5 : les boutons Fermer et Agrandir et une zone de glisser libre sont-ils visibles (B1) ?
 2. Agrandir (par le bouton puis par double clic) sur l'écran principal, puis sur un écran secondaire à 150 % placé à gauche : rien n'est rogné sur les bords, la barre des tâches reste visible, la restauration depuis la barre des tâches fonctionne (M1, m1) ?
 3. Redimensionner par les 4 bords et les 4 coins (y compris en haut à droite, au-dessus de Fermer), puis Alt+Espace et clic droit sur le titre : le menu système est-il complet (m2) ?
 4. Clic sur Agrandir puis Espace : la fenêtre ne doit pas se restaurer (M3). Survol d'une ligne de liste non sélectionnée : se distingue-t-il de la sélection (M4) ?
-5. Contraste élevé Windows activé à chaud avec le cadre VoltCAD : le cadre natif revient aussitôt, le menu repasse sous la barre de titre, les cases désactivées et cochées sont lisibles (M2) ?
+5. Contraste élevé Windows activé à chaud avec le cadre LammeCAD : le cadre natif revient aussitôt, le menu repasse sous la barre de titre, les cases désactivées et cochées sont lisibles (M2) ?
 
 ---
 

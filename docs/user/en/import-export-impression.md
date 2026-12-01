@@ -6,7 +6,7 @@
 - Import takes place in two steps: exact preview of the messages and actions, then application.
 - "All or nothing" policy: the import is applied entirely or not at all.
 - Applying forms a single undo step.
-- **Import a DXF drawing** (`file.import.dxf`, partial): ASCII DXF only (all versions). The drawing becomes inert geometry (lines, polylines, circles, arcs, ellipses, texts, expanded blocks) on VoltCAD layers, in a new sheet or an existing sheet, fitted to the sheet or to the chosen scale; never wires, symbols or components. The preview gives the counters, the detected units and the elements ignored by type (SPLINE, HATCH, SOLID, dimensions, paper space). A file outside the safety bounds (size, number of entities, block nesting) is refused entirely. A single undo step.
+- **Import a DXF drawing** (`file.import.dxf`, partial): ASCII DXF only (all versions). The drawing becomes inert geometry (lines, polylines, circles, arcs, ellipses, texts, expanded blocks) on LammeCAD layers, in a new sheet or an existing sheet, fitted to the sheet or to the chosen scale; never wires, symbols or components. The preview gives the counters, the detected units and the elements ignored by type (SPLINE, HATCH, SOLID, dimensions, paper space). A file outside the safety bounds (size, number of entities, block nesting) is refused entirely. A single undo step.
 - **Import a proprietary binary drawing format** (`file.import.binary-drawing`, planned): not supported; the format is under a licence that is not publicly documented. Workaround: convert the file to ASCII DXF with a third-party tool for which you hold a licence, then use "Import a DXF drawing".
 - Not available: PDF or image import; binary DXF; deletion by import; clearing a field by import.
 

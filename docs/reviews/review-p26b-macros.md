@@ -1,10 +1,10 @@
 # Revue indépendante P26b : macros, identité des occurrences [CRITIQUE]
 
 Relecteur : agent `reviewer` (n'a pas écrit le lot). Objet : merge 3b54507 (« macros : identité des occurrences »), commit 92de27e.
-Fichiers : `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs`, `MacroService.cs`, `Strings_Macros*.resx`,
-`tests/VoltCAD.Application.Tests/MacroIdentityUpdateTests.cs`, `ReviewP26FixTests.cs` (les fichiers source sont inchangés entre 3b54507 et HEAD : numéros de ligne valables sur HEAD).
+Fichiers : `src/LammeCAD.Application/Macros/MacroOccurrenceService.cs`, `MacroService.cs`, `Strings_Macros*.resx`,
+`tests/LammeCAD.Application.Tests/MacroIdentityUpdateTests.cs`, `ReviewP26FixTests.cs` (les fichiers source sont inchangés entre 3b54507 et HEAD : numéros de ligne valables sur HEAD).
 
-Tests exécutés (`-p:BaseOutputPath=artifacts/_rev/`) : `VoltCAD.Application.Tests` filtre `Macro|ReviewP26` : 68/68 verts.
+Tests exécutés (`-p:BaseOutputPath=artifacts/_rev/`) : `LammeCAD.Application.Tests` filtre `Macro|ReviewP26` : 68/68 verts.
 Sondes écrites hors dépôt (copie du projet de test dans le scratchpad, mêmes `MacroEnv`/symboles réels) ; base de comparaison des performances :
 `git archive a6f8130` (premier parent du merge). Chaque sonde ci-dessous reproduit le défaut et peut servir de test de non-régression.
 
@@ -17,8 +17,8 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
 ## Bloquant
 
 ### B1. Numéro de fil (verrouillé) donné à DEUX fils différents
-- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:179-185` remplit à la fois `keepNumbers` (par tracé) et `keepNumbersByItem` (par identité)
-  pour le même ancien fil ; `src/VoltCAD.Application/Macros/MacroService.cs:449-456` applique l'un OU l'autre à chaque nouveau fil, sans marquer le numéro comme consommé.
+- `src/LammeCAD.Application/Macros/MacroOccurrenceService.cs:179-185` remplit à la fois `keepNumbers` (par tracé) et `keepNumbersByItem` (par identité)
+  pour le même ancien fil ; `src/LammeCAD.Application/Macros/MacroService.cs:449-456` applique l'un OU l'autre à chaque nouveau fil, sans marquer le numéro comme consommé.
 - Scénario (sonde `Wire_number_can_be_given_to_two_wires`) : occurrence posée, son fil interne renuméroté « 7 » verrouillé. Dans la source, le fil garde son
   identifiant mais est retracé (100,260)-(100,290), et un nouveau fil est tracé à l'ancien emplacement (100,210)-(100,250). Mise à jour : le fil retracé
   reçoit « 7 » par identité, le nouveau fil reçoit aussi « 7 » par tracé → deux fils de potentiels différents portent le numéro verrouillé « 7 ». Aucun avertissement.
@@ -29,7 +29,7 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
 ## Majeurs
 
 ### M1. Occurrence source d'une nouvelle version : déplacement manuel appliqué deux fois
-- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:301-308` (décalage = position actuelle − position de pose) combiné au chaînage `Canon` (`:127-135`).
+- `src/LammeCAD.Application/Macros/MacroOccurrenceService.cs:301-308` (décalage = position actuelle − position de pose) combiné au chaînage `Canon` (`:127-135`).
 - Scénario (sonde `Version_made_from_the_moved_occurrence_itself`, flux UI « Remplacer la macro par la sélection », `MainViewModel.Macros.cs:451`) :
   occurrence posée à +200, contact A déplacé de −10 en Y, nouvelle version créée à partir du contenu de CETTE occurrence. La nouvelle version contient déjà A à −10 ;
   la mise à jour applique encore −10 → écart A-B 120 au lieu de 110. Le rapport annonce « 1 symbole déplacé conservé ».
@@ -41,7 +41,7 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
   sur les éléments appariés non déplacés (ou nul), pas avec `occ.Offset`.
 
 ### M2. Régression : macro composite faite de deux occurrences d'une même macro = toutes ses liaisons refusées « ambiguës »
-- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:127-142` : `Canon` suit la chaîne `origin` jusqu'au bout et à travers les macros. Les deux
+- `src/LammeCAD.Application/Macros/MacroOccurrenceService.cs:127-142` : `Canon` suit la chaîne `origin` jusqu'au bout et à travers les macros. Les deux
   symboles de la macro « duo » (éléments distincts e et e2) ont pour origine le même élément de la macro « un » → même identité canonique → `Ambiguous`.
 - Scénario (sondes `Composite_macro_built_from_two_occurrences_of_one_macro` / `Composite_without_identity_keys`) : macro « un » posée deux fois, macro « duo »
   créée depuis ces deux occurrences et posée, une borne liée à un contact du duo, nouvelle version de « duo » (+ un texte). Avec les clés E : 0 mise à jour,
@@ -51,7 +51,7 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
   distincts de l'ancienne version doit être départagée par l'identifiant direct avant de conclure à l'ambiguïté. Ajouter la sonde en test.
 
 ### M3. Performances : index de scène complet reconstruit pour chaque occurrence ayant un symbole déplacé
-- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:314` (`new SceneIndex(_doc, _catalog)` → `Rebuild()` de TOUS les folios) et `:327`
+- `src/LammeCAD.Application/Macros/MacroOccurrenceService.cs:314` (`new SceneIndex(_doc, _catalog)` → `Rebuild()` de TOUS les folios) et `:327`
   (`_doc.EntitiesOf(folio)` pour construire `exclude`).
 - Mesure (sonde `Perf`, Debug, 40 occurrences d'une macro de 150 symboles + 150 fils, 20 000 symboles sur un autre folio) :
   base a6f8130 : 31,4 s sans déplacement / 29,5 s avec un symbole déplacé par occurrence ; ce lot : 34,1 s / **81,6 s** (+52 s, ≈ 1,3 s par occurrence).
@@ -60,7 +60,7 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
   (requête linéaire sur quelques fils) ou construire un index restreint à ces fils, au lieu d'un `SceneIndex` global ; a minima un seul index par `Update`.
 
 ### M4. Occurrence déplacée en bloc : symboles conservés, textes et formes ramenés à la pose
-- `src/VoltCAD.Application/Macros/MacroService.cs:460-463` : la position de pose n'est enregistrée que pour les symboles ; `MacroOccurrenceService.cs:301-335`
+- `src/LammeCAD.Application/Macros/MacroService.cs:460-463` : la position de pose n'est enregistrée que pour les symboles ; `MacroOccurrenceService.cs:301-335`
   ne décale que les symboles.
 - Scénario (sonde `Whole_occurrence_moved`) : occurrence (contact + libellé) déplacée en bloc de +50 en X. Après mise à jour, le contact est à X = 350,
   son libellé et le nouveau texte de la version à X = 300 : le schéma est éclaté, le rapport ne signale que « 1 symbole déplacé conservé ».
@@ -71,7 +71,7 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
 ## Mineurs
 
 ### m1. Clés « E: » non validées par `MacroOccurrence.Check` (fichier modifié ou corrompu)
-- `src/VoltCAD.Domain/Entities/MacroOccurrence.cs:52-54` ne contrôle que longueur, caractères de contrôle et GUID de la valeur ;
+- `src/LammeCAD.Domain/Entities/MacroOccurrence.cs:52-54` ne contrôle que longueur, caractères de contrôle et GUID de la valeur ;
   `MacroOccurrenceService.cs:72-80` construit `origin` sur toutes les occurrences avec `TryAdd` (premier gagnant, ordre d'énumération).
 - Scénarios : (a) sonde `Hostile_posed_position` : clé `E:<id>@1e308,-1e308` acceptée → après mise à jour le symbole est posé en (−1e308 ; 1e308), document
   accepté et enregistrable (seule la finitude est vérifiée) ; (b) une clé E d'une occurrence qui vise une entité d'une AUTRE occurrence empoisonne `origin`
@@ -82,7 +82,7 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
   borner le décalage local aux dimensions du folio.
 
 ### m2. Analyse des coordonnées trop permissive
-- `src/VoltCAD.Application/Macros/MacroService.cs:548-549` (`NumberStyles.Float`) : « @ 1 , 2 » et « @1,2 » suivi du caractère NUL sont acceptés (blancs et NUL
+- `src/LammeCAD.Application/Macros/MacroService.cs:548-549` (`NumberStyles.Float`) : « @ 1 , 2 » et « @1,2 » suivi du caractère NUL sont acceptés (blancs et NUL
   de fin tolérés par .NET), GUID en majuscules accepté. Sans effet aujourd'hui (Check refuse les caractères de contrôle, écriture toujours en « R ») ; format non canonique.
 - Correction : styles `AllowLeadingSign`, `AllowDecimalPoint`, `AllowExponent` seulement, et exiger `IdentityKey(item, posed) == key` (forme canonique).
 
@@ -98,7 +98,7 @@ pas de cumul du décalage sur mises à jour successives quand la nouvelle versio
 - Correction : pour `Absent`, tenter la règle B2 stricte (même position, même effectif) avant de refuser, ou préciser le motif (« élément redessiné dans la source »).
 
 ### m5. Grosse macro : identité abandonnée en bloc sans avertissement
-- `src/VoltCAD.Application/Macros/MacroService.cs:464` : au-delà de `MaxKeys` (4 096) les clés E sont omises en silence alors que `MaxContent` vaut 12 000 ;
+- `src/LammeCAD.Application/Macros/MacroService.cs:464` : au-delà de `MaxKeys` (4 096) les clés E sont omises en silence alors que `MaxContent` vaut 12 000 ;
   l'occurrence retombe sur les règles B2 sans que l'utilisateur le sache.
 - Correction : avertissement à la pose (« identité non mémorisée : macro trop grande ») ; ou ne mémoriser que les symboles et fils pouvant porter une liaison.
 
@@ -139,7 +139,7 @@ Application 1342/1342 (dont 76 Macro/ReviewP26), Infrastructure 558/559 (1 ignor
 ### Majeurs
 
 #### M-CR1. Numéro de fil conservé retiré au 2e fil d'un même potentiel (régression du correctif B1)
-- `src/VoltCAD.Application/Macros/MacroService.cs:455-466` : l'ensemble `given` interdit de redonner un même NUMÉRO à deux fils. Or plusieurs fils d'un
+- `src/LammeCAD.Application/Macros/MacroService.cs:455-466` : l'ensemble `given` interdit de redonner un même NUMÉRO à deux fils. Or plusieurs fils d'un
   même potentiel portent normalement le même numéro.
 - Scénario (sondes `B1_same_potential_two_wires_same_number` / `B1_same_potential_without_identity`) : occurrence avec deux fils raccordés (même
   potentiel), tous deux « 7 » verrouillé ; nouvelle version (+ un texte) ; après mise à jour : `{"7", null}`. Aucun avertissement (`p24.update.wirenumbers`
@@ -149,7 +149,7 @@ Application 1342/1342 (dont 76 Macro/ReviewP26), Infrastructure 558/559 (1 ignor
   `keepNumbers` par tracé). Si un garde-fou est voulu, dédoublonner par ANCIEN fil source, pas par valeur de numéro. Ajouter les deux sondes en test.
 
 #### M-CR2. Occurrence d'un seul symbole (ou tous ses symboles déplacés d'autant) : traitée comme déplacée en bloc, raccordements extérieurs coupés
-- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:218-225` : « même décalage pour tous les symboles identifiés » suffit à conclure au
+- `src/LammeCAD.Application/Macros/MacroOccurrenceService.cs:218-225` : « même décalage pour tous les symboles identifiés » suffit à conclure au
   déplacement en bloc. Avec un seul symbole, c'est toujours vrai dès qu'il a bougé ; fils et textes, eux, n'ont pas bougé.
 - Scénario (sonde `M4_single_symbol_moved_keeps_external_connection`) : macro = 1 contact + 1 fil interne ; à la pose, un fil extérieur est raccordé à
   l'extrémité libre du fil interne ; l'utilisateur déplace le contact de −10 en Y (fil étiré). Mise à jour : tout est rejoué à −10, l'extrémité du fil interne
@@ -163,7 +163,7 @@ Application 1342/1342 (dont 76 Macro/ReviewP26), Infrastructure 558/559 (1 ignor
 ### Mineurs
 
 #### m-CR3. `Check` plus strict appliqué à la LECTURE : un fichier écrit par 92de27e peut devenir inouvrable
-- `src/VoltCAD.Domain/Entities/MacroOccurrence.cs:53-62`, appelé par `ProjectDocument.ValidateCore` (`ProjectDocument.cs:497`) sous `ValidateWhole` →
+- `src/LammeCAD.Domain/Entities/MacroOccurrence.cs:53-62`, appelé par `ProjectDocument.ValidateCore` (`ProjectDocument.cs:497`) sous `ValidateWhole` →
   refus du projet ENTIER (`Load`, révisions, modèles).
 - Scénario (sonde `m1_old_file_with_out_of_bounds_posed_key_still_opens`) : 92de27e écrivait la position de pose de tout symbole fini ; un symbole posé
   au-delà de ±1e6 mm (position de symbole seulement contrôlée finie, `ProjectDocument.cs:421`) donne une clé `E:…@1500000,200` → aujourd'hui
@@ -204,7 +204,7 @@ Mineurs restants :
   Sans conséquence fonctionnelle (repli sur les règles par position) ; avertir si l'on veut la traçabilité.
 - m-F2. Aucun test d'occurrence tournée ou en miroir avec symbole déplacé et borne liée (reste de m7).
 
-Hors périmètre constaté : `VoltCAD.Domain.Tests` `AdapterTests.Every_enum_value_has_an_identifier_a_severity_and_a_french_title` rouge :
+Hors périmètre constaté : `LammeCAD.Domain.Tests` `AdapterTests.Every_enum_value_has_an_identifier_a_severity_and_a_french_title` rouge :
 `LayoutIssueKind.DoorOverlap` (lot armoire H, f50330e) sans titre français dans `BuiltInAdapters`.
 
 ### Conclusion

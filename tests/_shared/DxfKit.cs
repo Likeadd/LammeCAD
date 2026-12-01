@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace VoltCAD.TestSupport;
+namespace LammeCAD.TestSupport;
 
 /// <summary>Fabrique de fichiers DXF ASCII d'essai (écrits par les tests : aucun DXF de tiers n'est versionné).</summary>
 internal static class DxfKit

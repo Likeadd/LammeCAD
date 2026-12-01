@@ -8,7 +8,7 @@ Référentiels : `docs/specs/18-refonte-ui-2026.md`, ADR-0021, `CLAUDE.md`.
 
 | Vérification | Résultat |
 |---|---|
-| `dotnet build VoltCAD.slnx -warnaserror` | OK, 0 avertissement |
+| `dotnet build LammeCAD.slnx -warnaserror` | OK, 0 avertissement |
 | Domain, filtre `Potential` / `Spatial` | 80/80 |
 | Domain, filtre `Exchange` (ExchangePlanner, etc.) | 283/283 |
 | Application : FolioOrder, ModificationTracker (dont FsCheck), GlobalSearch, CommandRegistry, LibraryPrefs | 42/42 |
@@ -17,7 +17,7 @@ Référentiels : `docs/specs/18-refonte-ui-2026.md`, ADR-0021, `CLAUDE.md`.
 
 ## PRIORITÉ 1 [CRITIQUE] — `SpatialCells` extrait de `PotentialEngine` (7d8fa2b) : comportement STRICTEMENT identique
 
-Preuve par comparaison du code (`git show 7d8fa2b -- src/VoltCAD.Domain/Potentials/PotentialEngine.cs`), seuls ces passages changent :
+Preuve par comparaison du code (`git show 7d8fa2b -- src/LammeCAD.Domain/Potentials/PotentialEngine.cs`), seuls ces passages changent :
 
 1. **Taille de cellule** : `_size = Math.Max(10, 4 * tol)` devient `SpatialCells.SizeOf(tol)`, qui renvoie la même expression.
 2. **Inscription** (`AddBox`) : le corps (boîte gonflée de `tol`, choix `vertical = y1 - y0 > x1 - x0`, boucle de niveaux
@@ -45,7 +45,7 @@ Aucun.
 ## Majeurs
 
 ### M1 — Explorateur reconstruit en entier, deux fois par validation (performances)
-`src/VoltCAD.UI/ViewModels/ExplorerViewModel.cs:226-227, 233-240, 244-286`
+`src/LammeCAD.UI/ViewModels/ExplorerViewModel.cs:226-227, 233-240, 244-286`
 `OnDocChanged` appelle `Rebuild()`. `CrossReferenceService.Updated`, déclenché 150 ms plus tard par anti-rebond
 (`CrossReferenceService.cs:63-69`), appelle `Rebuild()` une seconde fois. Chaque `Rebuild` coûte O(N) :
 - les sept branches sont recréées ;
@@ -63,7 +63,7 @@ Correction proposée :
 - ajouter un test `Perf` : une validation sur 20 000 symboles doit tenir sous un seuil.
 
 ### M2 — Ouvrir le menu contextuel modifie la sélection du dessin et le folio actif, même si l'on annule
-`src/VoltCAD.UI/ViewModels/ExplorerViewModel.cs:451-463, 474` (et `LayersPanel.xaml.cs`, `List_ContextMenuOpening`)
+`src/LammeCAD.UI/ViewModels/ExplorerViewModel.cs:451-463, 474` (et `LayersPanel.xaml.cs`, `List_ContextMenuOpening`)
 `Menu(node)` appelle `Prepare(node)` dès l'ouverture du menu. Pour un nœud Device/Symbol, `ActiveFolio` change et
 `folio.Selection.Set(new[]{id})` est appelé. Pour un nœud Folio, le folio change. Pour un calque, `Layers.Selected` change.
 Scénario : 40 symboles sont sélectionnés sur F1. L'utilisateur fait un clic droit sur un nœud de symbole de F7 dans l'explorateur, puis Échap.

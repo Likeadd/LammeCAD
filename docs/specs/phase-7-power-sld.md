@@ -1,13 +1,13 @@
 # Spécification phase 7 (partie 2) — tableaux, bilan de puissance, unifilaire **[CRITIQUE]** (F-10)
 
-Décision d'architecture : ADR-0009. Code : `src/VoltCAD.Domain/Entities/PowerEntities.cs`, `src/VoltCAD.Domain/Power/`, `src/VoltCAD.Domain/SingleLine/` · Tests : `tests/VoltCAD.Domain.Tests/{Power,SingleLine}/`, `tests/VoltCAD.Application.Tests/PowerIntegrityTests.cs`.
+Décision d'architecture : ADR-0009. Code : `src/LammeCAD.Domain/Entities/PowerEntities.cs`, `src/LammeCAD.Domain/Power/`, `src/LammeCAD.Domain/SingleLine/` · Tests : `tests/LammeCAD.Domain.Tests/{Power,SingleLine}/`, `tests/LammeCAD.Application.Tests/PowerIntegrityTests.cs`.
 
 Tout est **Domain pur**, sans état ni écriture. Entrée commune : `entities` = tout le document ; entité nulle ou identifiant en double → `ArgumentException`. Les moteurs ne lèvent jamais d'exception pour une donnée métier incohérente : ils la **signalent** (`PowerIssue`).
 
 ## Modèle (persisté)
 
 ```csharp
-namespace VoltCAD.Domain.Entities;
+namespace LammeCAD.Domain.Entities;
 enum EarthingSystem { TT, TNC, TNS, TNCS, IT }
 [Flags] enum PhaseSet { None = 0, L1 = 1, L2 = 2, L3 = 4, All = 7 }
 enum LoadKind { Other, Motor, Lighting, Socket, Heating }
@@ -43,7 +43,7 @@ Toutes les valeurs réelles doivent être finies. `Remove(board)` refusé si un 
 ## Bilan de puissance (`PowerBalance`)
 
 ```csharp
-namespace VoltCAD.Domain.Power;
+namespace LammeCAD.Domain.Power;
 enum PowerIssueKind { MissingBoard, InvalidBoard, InvalidCircuit, DuplicateBoardTag, DuplicateCircuitTag, MissingSupplyCircuit,
     SupplyCycle, MissingLoadRef, FeederLoadIgnored, PhaseMismatch, PhaseUnassigned, CircuitOverload, BoardOverload, PhaseImbalance,
     ProvisionalCurrent, SupplyMismatch, VoltageMismatch }   // ajoutés après revue P7 (en fin d'énumération)
@@ -109,7 +109,7 @@ sealed record CircuitTable(ValueList<CircuitRow> Rows) { static ValueList<string
 ## Unifilaire (`SingleLineGenerator`)
 
 ```csharp
-namespace VoltCAD.Domain.SingleLine;
+namespace LammeCAD.Domain.SingleLine;
 sealed record SingleLineOptions(double Width = 420, double Height = 297) { const double MinHeight = 265; int FeedersPerPage; }   // Width ∈ [200, 10⁵], Height ∈ [265, 10⁵] sinon ArgumentException
 static class SingleLineGenerator { string LayerOf(EntityId board);    // « gen.sld.<N> »
     const double Pitch = 40;

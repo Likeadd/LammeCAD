@@ -99,7 +99,7 @@ Test : ValidateWhole sur un EmbeddedSymbol de 50 000 broches « 1 » doit lever 
 
 ### 3.b [Mineur] Nouveau type d’entité sans montée de version de format
 
-Le type embeddedSymbol a été ajouté sans changer CurrentVersion (toujours 2). Conséquences pour une version antérieure de VoltCAD :
+Le type embeddedSymbol a été ajouté sans changer CurrentVersion (toujours 2). Conséquences pour une version antérieure de LammeCAD :
 - à l’ouverture, elle lève ProjectCorruptedException (« entité … illisible ») au lieu d’annoncer un fichier plus récent ;
 - elle ignore Wire.Class et le perd en réenregistrant le fichier.
 

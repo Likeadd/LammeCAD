@@ -44,7 +44,7 @@ Rules applied at placement:
 3. Enter the name, category, description, insertion point (bottom-left, top-left or centre corner) and the renumbering of device tags.
 4. **Variables**: write `{{NAME}}` in a text, a device tag, an attribute or a part reference before creating the macro; each token becomes a variable whose default value is entered. `macro.edit` then modifies labels and defaults.
 
-The macro is saved in `%APPDATA%\VoltCAD\macros` (`.vmacro` file); the project is not modified. `macro.import` and `macro.export` exchange `.vmacro` files; an imported file is fully checked (size, structure, references) and refused with a message if it is invalid.
+The macro is saved in `%APPDATA%\LammeCAD\macros` (`.vmacro` file); the project is not modified. `macro.import` and `macro.export` exchange `.vmacro` files; an imported file is fully checked (size, structure, references) and refused with a message if it is invalid.
 
 ## Generating sheets from a table
 

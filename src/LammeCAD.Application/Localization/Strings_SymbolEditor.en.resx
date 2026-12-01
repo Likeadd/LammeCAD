@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.symbol.editor.new" xml:space="preserve"><value>New symbol…</value></data>
+  <data name="cmd.symbol.editor.copy" xml:space="preserve"><value>Edit a copy of the symbol…</value></data>
+  <data name="cmd.symbol.editor.edit" xml:space="preserve"><value>Edit user symbol…</value></data>
+  <data name="cmd.symbol.user.import" xml:space="preserve"><value>Import symbols…</value></data>
+  <data name="cmd.symbol.user.export" xml:space="preserve"><value>Export symbols…</value></data>
+  <data name="cmd.symbol.user.delete" xml:space="preserve"><value>Delete user symbol</value></data>
+  <data name="chrome.tile.symbol.editor.new" xml:space="preserve"><value>New symbol</value></data>
+  <data name="chrome.tile.symbol.user.import" xml:space="preserve"><value>Import</value></data>
+  <data name="symed.menu.new" xml:space="preserve"><value>New symbol…</value></data>
+  <data name="symed.menu.copy" xml:space="preserve"><value>Edit a copy…</value></data>
+  <data name="symed.menu.edit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="symed.menu.export" xml:space="preserve"><value>Export…</value></data>
+  <data name="symed.menu.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="symed.window.title" xml:space="preserve"><value>Symbol editor — {0}</value></data>
+  <data name="symed.canvas" xml:space="preserve"><value>Symbol drawing</value></data>
+  <data name="symed.snap" xml:space="preserve"><value>Snap</value></data>
+  <data name="symed.placement" xml:space="preserve"><value>Tag and terminal preview</value></data>
+  <data name="symed.save" xml:space="preserve"><value>Save</value></data>
+  <data name="symed.close" xml:space="preserve"><value>Close</value></data>
+  <data name="symed.close.unsaved" xml:space="preserve"><value>The symbol has been modified. Save before closing?</value></data>
+  <data name="symed.tab.properties" xml:space="preserve"><value>Properties</value></data>
+  <data name="symed.tab.metadata" xml:space="preserve"><value>Metadata</value></data>
+  <data name="symed.issues" xml:space="preserve"><value>Issues (click to select)</value></data>
+  <data name="symed.issue.error" xml:space="preserve"><value>Error</value></data>
+  <data name="symed.issue.warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="symed.properties.hint" xml:space="preserve"><value>Select a primitive or a pin to edit its properties. Pins stay on the 5 mm connection grid.</value></data>
+  <data name="symed.cmd.undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="symed.cmd.redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="symed.cmd.rotate" xml:space="preserve"><value>Rotate (R)</value></data>
+  <data name="symed.cmd.mirror" xml:space="preserve"><value>Mirror (M)</value></data>
+  <data name="symed.cmd.copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="symed.cmd.paste" xml:space="preserve"><value>Paste</value></data>
+  <data name="symed.cmd.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="symed.cmd.fit" xml:space="preserve"><value>Fit</value></data>
+  <data name="symed.tool.select" xml:space="preserve"><value>Select</value></data>
+  <data name="symed.tool.line" xml:space="preserve"><value>Line</value></data>
+  <data name="symed.tool.polyline" xml:space="preserve"><value>Polyline</value></data>
+  <data name="symed.tool.rect" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="symed.tool.circle" xml:space="preserve"><value>Circle</value></data>
+  <data name="symed.tool.arc" xml:space="preserve"><value>Arc</value></data>
+  <data name="symed.tool.text" xml:space="preserve"><value>Text</value></data>
+  <data name="symed.tool.pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="symed.tool.origin" xml:space="preserve"><value>Insertion point</value></data>
+  <data name="symed.tool.hint.select" xml:space="preserve"><value>Click to select, Shift+click to add, drag to move or box-select.</value></data>
+  <data name="symed.tool.hint.line" xml:space="preserve"><value>Click the start then the end of the line.</value></data>
+  <data name="symed.tool.hint.polyline" xml:space="preserve"><value>Click the vertices; double-click, right-click or Enter to finish.</value></data>
+  <data name="symed.tool.hint.rect" xml:space="preserve"><value>Click two opposite corners.</value></data>
+  <data name="symed.tool.hint.circle" xml:space="preserve"><value>Click the centre then a point on the circle.</value></data>
+  <data name="symed.tool.hint.arc" xml:space="preserve"><value>Click the centre, the start point, then the end (clockwise).</value></data>
+  <data name="symed.tool.hint.text" xml:space="preserve"><value>Click the bottom-left point of the text, then edit it in the properties.</value></data>
+  <data name="symed.tool.hint.pin" xml:space="preserve"><value>Click to place a pin (5 mm grid).</value></data>
+  <data name="symed.tool.hint.origin" xml:space="preserve"><value>Click the point that becomes the symbol origin (insertion point).</value></data>
+  <data name="symed.kind.line" xml:space="preserve"><value>Line</value></data>
+  <data name="symed.kind.polyline" xml:space="preserve"><value>Polyline</value></data>
+  <data name="symed.kind.rect" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="symed.kind.circle" xml:space="preserve"><value>Circle</value></data>
+  <data name="symed.kind.arc" xml:space="preserve"><value>Arc</value></data>
+  <data name="symed.kind.text" xml:space="preserve"><value>Text</value></data>
+  <data name="symed.prop.kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="symed.prop.x" xml:space="preserve"><value>X (mm)</value></data>
+  <data name="symed.prop.y" xml:space="preserve"><value>Y (mm)</value></data>
+  <data name="symed.prop.x1" xml:space="preserve"><value>X1 (mm)</value></data>
+  <data name="symed.prop.y1" xml:space="preserve"><value>Y1 (mm)</value></data>
+  <data name="symed.prop.x2" xml:space="preserve"><value>X2 (mm)</value></data>
+  <data name="symed.prop.y2" xml:space="preserve"><value>Y2 (mm)</value></data>
+  <data name="symed.prop.cx" xml:space="preserve"><value>Centre X (mm)</value></data>
+  <data name="symed.prop.cy" xml:space="preserve"><value>Centre Y (mm)</value></data>
+  <data name="symed.prop.r" xml:space="preserve"><value>Radius (mm)</value></data>
+  <data name="symed.prop.start" xml:space="preserve"><value>Start (°)</value></data>
+  <data name="symed.prop.sweep" xml:space="preserve"><value>Sweep (°)</value></data>
+  <data name="symed.prop.points" xml:space="preserve"><value>Points (x y; x y…)</value></data>
+  <data name="symed.prop.text" xml:space="preserve"><value>Text</value></data>
+  <data name="symed.prop.height" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="symed.prop.filled" xml:space="preserve"><value>Filled</value></data>
+  <data name="symed.prop.width" xml:space="preserve"><value>Line width (mm, 0 = standard)</value></data>
+  <data name="symed.prop.pin.id" xml:space="preserve"><value>Identifier</value></data>
+  <data name="symed.prop.pin.label" xml:space="preserve"><value>Label (terminal)</value></data>
+  <data name="symed.prop.pin.type" xml:space="preserve"><value>Pin type</value></data>
+  <data name="symed.yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="symed.no" xml:space="preserve"><value>No</value></data>
+  <data name="symed.text.default" xml:space="preserve"><value>Text</value></data>
+  <data name="symed.new.name" xml:space="preserve"><value>New symbol</value></data>
+  <data name="symed.meta.key" xml:space="preserve"><value>Identifier (user.*)</value></data>
+  <data name="symed.meta.namefr" xml:space="preserve"><value>Name (French)</value></data>
+  <data name="symed.meta.nameen" xml:space="preserve"><value>Name (English)</value></data>
+  <data name="symed.meta.category" xml:space="preserve"><value>Category</value></data>
+  <data name="symed.meta.standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="symed.meta.role" xml:space="preserve"><value>Type (role)</value></data>
+  <data name="symed.meta.letter" xml:space="preserve"><value>Tag letter</value></data>
+  <data name="symed.meta.family" xml:space="preserve"><value>Device family</value></data>
+  <data name="symed.meta.associated" xml:space="preserve"><value>Associated symbols</value></data>
+  <data name="symed.meta.keywords" xml:space="preserve"><value>Keywords</value></data>
+  <data name="symed.meta.source" xml:space="preserve"><value>Copy of</value></data>
+  <data name="symed.meta.insertion" xml:space="preserve"><value>Insertion point</value></data>
+  <data name="symed.meta.origin" xml:space="preserve"><value>Pick on the drawing…</value></data>
+  <data name="symed.rule.namespace" xml:space="preserve"><value>The identifier must start with “{0}” (user symbol namespace).</value></data>
+  <data name="symed.rule.shipped" xml:space="preserve"><value>“{0}” is a shipped symbol: it cannot be replaced.</value></data>
+  <data name="symed.rule.duplicatekey" xml:space="preserve"><value>Another user symbol already uses the identifier “{0}”.</value></data>
+  <data name="symed.rule.key" xml:space="preserve"><value>Invalid identifier: lower case, digits, “_”, dot-separated segments (e.g. user.contact.no).</value></data>
+  <data name="symed.rule.toomanyprimitives" xml:space="preserve"><value>Too many primitives (maximum {0}).</value></data>
+  <data name="symed.rule.toomanypins" xml:space="preserve"><value>Too many pins (maximum {0}).</value></data>
+  <data name="symed.rule.namelength" xml:space="preserve"><value>Name too long (maximum {0} characters).</value></data>
+  <data name="symed.rule.categorylength" xml:space="preserve"><value>Category too long (maximum {0} characters).</value></data>
+  <data name="symed.rule.keywords" xml:space="preserve"><value>Keywords: at most {0}, each at most {1} characters.</value></data>
+  <data name="symed.rule.attributes" xml:space="preserve"><value>Metadata: at most {0} values of at most {1} characters.</value></data>
+  <data name="symed.rule.letter" xml:space="preserve"><value>Tag letter: 1 to 3 capitals (A-Z) or empty.</value></data>
+  <data name="symed.rule.control" xml:space="preserve"><value>Control character refused in the metadata.</value></data>
+  <data name="symed.rule.text" xml:space="preserve"><value>Text too long (maximum {0}) or control character.</value></data>
+  <data name="symed.rule.nonfinite" xml:space="preserve"><value>Non-finite numeric value.</value></data>
+  <data name="symed.rule.empty" xml:space="preserve"><value>Primitive {0} is empty (zero length or area, empty text).</value></data>
+  <data name="symed.rule.pintext" xml:space="preserve"><value>Pin identifier or label too long (32) or control character.</value></data>
+  <data name="symed.rule.pingrid" xml:space="preserve"><value>Pin {0} off the connection grid ({1}; {2}): multiple of {3} mm expected.</value></data>
+  <data name="symed.save.blocked" xml:space="preserve"><value>Save refused: {0} blocking error(s). First: {1}</value></data>
+  <data name="symed.save.update" xml:space="preserve"><value>Symbol “{1}” is used {0} times in the open project. Connections and potentials stay identical. Update the occurrences? The project's undo history will be cleared.</value></data>
+  <data name="symed.embed.tx" xml:space="preserve"><value>User symbols embedded in the project</value></data>
+  <data name="symed.embed.differs" xml:space="preserve"><value>This project uses its own version of these user symbols; your local library has another one, not used for this project: {0}</value></data>
+  <data name="symed.embed.missing" xml:space="preserve"><value>Symbols not found (neither shipped, nor in the project, nor in your library): {0}</value></data>
+  <data name="symed.save.busy" xml:space="preserve"><value>Cannot save while an operation on the project is in progress.</value></data>
+  <data name="symed.change.split" xml:space="preserve"><value>connection broken</value></data>
+  <data name="symed.change.joined" xml:space="preserve"><value>new connection created (short-circuit risk)</value></data>
+  <data name="symed.change.renamed" xml:space="preserve"><value>potential name changed (PE, source)</value></data>
+  <data name="symed.change.rolechanged" xml:space="preserve"><value>symbol role changed (potentials and cross-references)</value></data>
+  <data name="symed.save.cancelled" xml:space="preserve"><value>Save cancelled: the occurrences were not updated.</value></data>
+  <data name="symed.save.done" xml:space="preserve"><value>Symbol “{0}” saved to the user library.</value></data>
+  <data name="symed.save.broken" xml:space="preserve"><value>Update refused: {0} connection(s) would change. Restore the pins or save under a new identifier.</value></data>
+  <data name="symed.broken.line" xml:space="preserve"><value>Sheet {0}, {1}, pin {2}: {3}</value></data>
+  <data name="symed.broken.removed" xml:space="preserve"><value>pin removed</value></data>
+  <data name="symed.broken.moved" xml:space="preserve"><value>pin moved</value></data>
+  <data name="symed.broken.wires" xml:space="preserve"><value>wires {0}</value></data>
+  <data name="symed.broken.logical" xml:space="preserve"><value>terminal, core or I/O link</value></data>
+  <data name="symed.unknown" xml:space="preserve"><value>Symbol not found: “{0}”.</value></data>
+  <data name="symed.notuser" xml:space="preserve"><value>“{0}” is not a user symbol (user.*): use “Edit a copy”.</value></data>
+  <data name="symed.filter" xml:space="preserve"><value>LammeCAD symbols (*.vsym;*.json)|*.vsym;*.json</value></data>
+  <data name="symed.import.title" xml:space="preserve"><value>Import symbols</value></data>
+  <data name="symed.import.done" xml:space="preserve"><value>{0} symbol(s) imported from {1}.</value></data>
+  <data name="symed.export.title" xml:space="preserve"><value>Export symbols</value></data>
+  <data name="symed.export.done" xml:space="preserve"><value>{0} symbol(s) exported to {1}.</value></data>
+  <data name="symed.export.none" xml:space="preserve"><value>No user symbol to export.</value></data>
+  <data name="symed.delete.confirm" xml:space="preserve"><value>Delete user symbol “{0}”?</value></data>
+  <data name="symed.delete.done" xml:space="preserve"><value>Symbol “{0}” deleted.</value></data>
+  <data name="symed.delete.used" xml:space="preserve"><value>“{0}” is used {1} times in the open project: deletion refused.</value></data>
+  <data name="symed.file.empty" xml:space="preserve"><value>Empty symbol file.</value></data>
+  <data name="symed.file.toobig" xml:space="preserve"><value>Symbol file too large ({0} bytes, maximum {1}).</value></data>
+  <data name="symed.file.utf8" xml:space="preserve"><value>Symbol file: invalid UTF-8 encoding.</value></data>
+  <data name="symed.file.format" xml:space="preserve"><value>Symbol file: lammecad-symbols/1 format expected.</value></data>
+  <data name="symed.file.format.detail" xml:space="preserve"><value>Unreadable symbol file: {0}</value></data>
+  <data name="symed.file.toomany" xml:space="preserve"><value>Symbol batch limited to {0} symbols.</value></data>
+  <data name="symed.file.number" xml:space="preserve"><value>Symbol file: non-finite number or string too long.</value></data>
+  <data name="symed.file.single" xml:space="preserve"><value>A .vsym file contains exactly one symbol.</value></data>
+  <data name="symed.file.invalid" xml:space="preserve"><value>Symbol “{0}” refused: {1}</value></data>
+  <data name="symed.file.null" xml:space="preserve"><value>missing mandatory field</value></data>
+  <data name="symed.file.dupkey" xml:space="preserve"><value>duplicate identifier in the file</value></data>
+  <data name="symed.header.invalid" xml:space="preserve"><value>Symbol refused: {0}</value></data>
+  <data name="symed.toolarge" xml:space="preserve"><value>Symbol too large for a symbol file.</value></data>
+  <data name="symed.store.exists" xml:space="preserve"><value>A symbol “{0}” already exists.</value></data>
+  <data name="symed.store.full" xml:space="preserve"><value>The user library is full ({0} symbols at most): delete or export symbols before adding more.</value></data>
+  <data name="symed.store.rollback" xml:space="preserve"><value>Warning: these symbols already written could not be removed, delete them by hand: {0}</value></data>
+  <data name="symed.store.unknown" xml:space="preserve"><value>User symbol not found: “{0}”.</value></data>
+  <data name="symed.store.io" xml:space="preserve"><value>Symbol file not accessible: {0}</value></data>
+  <data name="symed.store.toobig" xml:space="preserve"><value>Symbol file too large ({0} bytes, maximum {1}).</value></data>
+  <data name="symed.store.badpath" xml:space="preserve"><value>File name refused: {0}</value></data>
+  <data name="symed.store.log.unreadable" xml:space="preserve"><value>Symbol file ignored: {0} ({1})</value></data>
+  <data name="symed.store.log.duplicate" xml:space="preserve"><value>Duplicate symbol file ignored: {0} (same identifier as {1})</value></data>
+  <data name="symed.store.log.capped" xml:space="preserve"><value>User symbol library limited to {0} files: the following ones are ignored.</value></data>
+</root>

@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "jic.ctl.pb_no", "name": "Bouton poussoir marche (NO, vert)", "standard": "jic", "category": "Commande",

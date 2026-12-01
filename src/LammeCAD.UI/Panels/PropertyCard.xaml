@@ -1,0 +1,50 @@
+<UserControl x:Class="LammeCAD.UI.Panels.PropertyCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:LammeCAD.UI"
+             Width="284" FontFamily="{DynamicResource Volt.FontFamily}" FontSize="{DynamicResource Volt.FontSize}" Foreground="{DynamicResource Volt.Text}"
+             Focusable="False" AutomationProperties.Name="{local:T chrome.card.name}">
+    <!-- Carte de propriétés flottante (spec 19 § 6) : en-tête (repère + type), champs essentiels de l'inspecteur existant, lien vers l'inspecteur complet. -->
+    <UserControl.Resources>
+        <Style x:Key="CardField" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+            <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Volt.Field}" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="6" SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" VerticalAlignment="Center" Focusable="False" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" /></Trigger>
+                            <Trigger Property="IsReadOnly" Value="True"><Setter Property="Foreground" Value="{DynamicResource Volt.TextMuted}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Border CornerRadius="12" Background="{DynamicResource Volt.Surface}" Effect="{DynamicResource Volt.Shadow}" Padding="12,10,12,10" Focusable="False">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="CardHeader" FontWeight="SemiBold" FontSize="{DynamicResource Volt.FontTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <ToggleButton x:Name="PinButton" Grid.Column="1" Width="26" Height="26" Focusable="False" Style="{DynamicResource {x:Static ToolBar.ToggleButtonStyleKey}}"
+                              ToolTip="{local:T chrome.card.pin}" AutomationProperties.Name="{local:T chrome.card.pin}">
+                    <Path x:Name="PinIcon" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" StrokeThickness="1.3" Width="14" Height="14" />
+                </ToggleButton>
+            </Grid>
+            <ItemsControl x:Name="Fields" Margin="0,8,0,4" Focusable="False" />
+            <TextBlock x:Name="ArticleInfo" TextWrapping="Wrap" FontSize="11" Margin="2,0,0,4" Visibility="Collapsed" />
+            <Button x:Name="AllProperties" Focusable="False" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"
+                    Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Foreground="{DynamicResource Volt.Highlight}" />
+        </StackPanel>
+    </Border>
+</UserControl>

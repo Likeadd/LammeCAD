@@ -1,0 +1,172 @@
+using LammeCAD.Application.Localization;
+using System.Windows;
+using Microsoft.Win32;
+using LammeCAD.Application.Commands;
+using LammeCAD.UI.ViewModels;
+
+namespace LammeCAD.UI;
+
+/// <summary>Nature d'un export ouvert par la fenêtre d'export.</summary>
+public enum ExportMode { Lists, Pdf, Dxf }
+
+/// <summary>
+/// Tout ce que le modèle de vue demande à l'écran (boîtes de dialogue, sélecteurs de fichiers, intégration Windows).
+/// Implémentation WPF en production, doublure dans les tests : aucun contrôle n'est créé par les ViewModels.
+/// </summary>
+public interface IUiServices
+{
+    void Info(string text);
+    void Warn(string text);
+    void Error(string text);
+    /// <summary>Vrai = oui, faux = non, nul = annuler.</summary>
+    bool? AskYesNoCancel(string text);
+    bool AskYesNo(string text, bool warning = false);
+    string? PickOpenFile(string filter, string title);
+    string? PickSaveFile(string filter, string title, string defaultExt, string fileName);
+    string? PromptText(string title, string label, string initial = "");
+    /// <summary>Palette de commandes : identifiant choisi, ou nul.</summary>
+    string? ChooseCommand(CommandRegistry registry);
+    void ShowShortcutsEditor(MainViewModel vm);
+    /// <summary>Ouvre un fichier avec l'application associée du système.</summary>
+    void OpenDocument(string path);
+    /// <summary>Fenêtre des réglages de repérage : modifie le brouillon, vrai si validée.</summary>
+    bool EditTagSettings(TagSettingsDraft draft);
+    /// <summary>Grille d'attributs (composant et symbole) : modifie la grille, <paramref name="validate"/> rend une erreur (fenêtre maintenue) ou nul ; vrai si validée.</summary>
+    bool EditAttributes(AttributeGridViewModel grid, Func<string?> validate);
+    /// <summary>Assistant d'E/S d'automate : modifie l'assistant pas à pas, vrai si l'utilisateur demande l'application.</summary>
+    bool RunPlcWizard(LammeCAD.Application.Plc.PlcIoWizard wizard);
+    /// <summary>Fenêtre « Tableaux et circuits » (non modale).</summary>
+    void ShowPowerWindow(MainViewModel vm);
+    /// <summary>Fenêtre d'implantation d'armoire : liste « À placer », liste d'implantation, anomalies et exports (non modale).</summary>
+    void ShowLayoutWindow(MainViewModel vm);
+    void ShowReportsWindow(MainViewModel vm);
+    /// <summary>Fenêtre des révisions : liste, comparaison, restauration, renommage, suppression (non modale).</summary>
+    void ShowRevisionWindow(MainViewModel vm);
+    /// <summary>Fenêtre des extensions : état, diagnostics, approbation par empreinte (non modale).</summary>
+    void ShowPluginWindow(MainViewModel vm);
+    /// <summary>Fenêtre d'import de listes (aperçu, correspondance des colonnes, application) ; <paramref name="kind"/> : nature présélectionnée.</summary>
+    void ShowImportWindow(MainViewModel vm, LammeCAD.Domain.Exchange.ExchangeKind? kind);
+    /// <summary>Fenêtre d'import d'un dessin DXF (aperçu Skia, options, compteurs) sur le fichier choisi.</summary>
+    void ShowDxfImportWindow(MainViewModel vm, string path);
+    /// <summary>Fenêtre d'export (listes, PDF ou DXF) : formats, sélection de folios, dossier, remplacement.</summary>
+    void ShowExportWindow(MainViewModel vm, ExportMode mode);
+    /// <summary>Mise en page d'impression et formulaire du cartouche (<paramref name="titleBlock"/> : onglet cartouche).</summary>
+    void ShowPageSetupWindow(MainViewModel vm, bool titleBlock);
+    void ShowPrintPreviewWindow(MainViewModel vm);
+    /// <summary>Boîte d'impression Windows puis impression vectorielle du travail.</summary>
+    void PrintPages(MainViewModel vm, LammeCAD.Application.Printing.PrintPlan plan);
+    void ShowExplorerWindow(MainViewModel vm);
+    void ShowCatalogWindow(MainViewModel vm);
+    void ShowGoToWindow(MainViewModel vm);
+    /// <summary>Fenêtre « Apparence » (modale : aperçu en direct sur la fenêtre principale, Annuler restaure l'état d'avant).</summary>
+    void ShowAppearanceWindow(MainViewModel vm);
+    /// <summary>Formulaire générique : à la validation, les champs sont recopiés puis <paramref name="validate"/> rend un message d'erreur (la fenêtre reste ouverte) ou nul.</summary>
+    bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate);
+    void UpdateJumpList(IEnumerable<string> recent);
+    void RegisterFileAssociation(string exePath);
+    /// <summary>Assistant d'import (L7-g) ; sans effet tant qu'aucune implémentation ne le fournit.</summary>
+    void ShowImportAssistant(MainViewModel vm) { }
+    /// <summary>Recherche globale Ctrl+K (L7-c) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
+    void ShowGlobalSearch(MainViewModel vm) { }
+    /// <summary>Recherche rapide de symbole au curseur (touche S) ; faux (par défaut) = non fournie, la bibliothèque s'ouvre à la place.</summary>
+    bool ShowSymbolSearch(MainViewModel vm) => false;
+    /// <summary>Fenêtre « Paramètres » (non modale) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
+    void ShowSettingsWindow(MainViewModel vm) { }
+    /// <summary>Aide-mémoire imprimable des raccourcis ; sans effet par défaut.</summary>
+    void ShowShortcutSheet(MainViewModel vm) { }
+    /// <summary>Dossier proposé d'abord par les sélecteurs de fichiers (nul : celui du système).</summary>
+    void SetDefaultDirectory(string? directory) { }
+}
+
+/// <summary>Implémentation WPF.</summary>
+public sealed class WpfUiServices : IUiServices
+{
+    public Window? Owner { get; set; }
+
+    private string? _defaultDirectory;
+    public void SetDefaultDirectory(string? directory) => _defaultDirectory = directory;
+
+    private void Box(string text, MessageBoxImage icon) => MessageBox.Show(Owner, text, "LammeCAD", MessageBoxButton.OK, icon);
+    public void Info(string text) => Box(text, MessageBoxImage.Information);
+    public void Warn(string text) => Box(text, MessageBoxImage.Warning);
+    public void Error(string text) => Box(text, MessageBoxImage.Error);
+
+    public bool? AskYesNoCancel(string text) => MessageBox.Show(Owner, text, "LammeCAD", MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
+    {
+        MessageBoxResult.Yes => true,
+        MessageBoxResult.No => false,
+        _ => null,
+    };
+
+    public bool AskYesNo(string text, bool warning = false) =>
+        MessageBox.Show(Owner, text, "LammeCAD", MessageBoxButton.YesNo, warning ? MessageBoxImage.Warning : MessageBoxImage.Question) == MessageBoxResult.Yes;
+
+    public string? PickOpenFile(string filter, string title)
+    {
+        var dlg = new OpenFileDialog { Filter = filter, Title = title };
+        if (_defaultDirectory != null && Directory.Exists(_defaultDirectory)) dlg.InitialDirectory = _defaultDirectory;
+        return dlg.ShowDialog(Owner) == true ? dlg.FileName : null;
+    }
+
+    public string? PickSaveFile(string filter, string title, string defaultExt, string fileName)
+    {
+        var dlg = new SaveFileDialog { Filter = filter, Title = title, DefaultExt = defaultExt, FileName = fileName };
+        if (_defaultDirectory != null && Directory.Exists(_defaultDirectory)) dlg.InitialDirectory = _defaultDirectory;
+        return dlg.ShowDialog(Owner) == true ? dlg.FileName : null;
+    }
+
+    public string? PromptText(string title, string label, string initial = "") => PromptWindow.Ask(Owner, title, label, initial);
+
+    public string? ChooseCommand(CommandRegistry registry)
+    {
+        var w = new PaletteWindow(registry) { Owner = Owner };
+        return w.ShowDialog() == true ? w.Chosen : null;
+    }
+
+    public void ShowShortcutsEditor(MainViewModel vm) => new ShortcutsWindow(vm) { Owner = Owner }.ShowDialog();
+    public void OpenDocument(string path) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+
+    public bool EditTagSettings(TagSettingsDraft draft) => new TagSettingsWindow(draft) { Owner = Owner }.ShowDialog() == true;
+
+    public bool RunPlcWizard(LammeCAD.Application.Plc.PlcIoWizard wizard) => new PlcWizardWindow(wizard) { Owner = Owner }.ShowDialog() == true;
+
+    public void ShowPowerWindow(MainViewModel vm)
+    {
+        var w = new PowerWindow(vm) { Owner = Owner };
+        w.Show();
+    }
+
+    public void ShowLayoutWindow(MainViewModel vm) => new LayoutWindow(vm) { Owner = Owner }.Show();
+    public void ShowReportsWindow(MainViewModel vm) => new ReportsWindow(vm) { Owner = Owner }.Show();
+    public void ShowRevisionWindow(MainViewModel vm) => new RevisionWindow(vm) { Owner = Owner }.Show();
+    public void ShowPluginWindow(MainViewModel vm) => new PluginWindow(vm) { Owner = Owner }.Show();
+    public void ShowImportWindow(MainViewModel vm, LammeCAD.Domain.Exchange.ExchangeKind? kind) => new ImportWindow(vm, kind) { Owner = Owner }.Show();
+    public void ShowDxfImportWindow(MainViewModel vm, string path) => new DxfImportWindow(vm, path) { Owner = Owner }.Show();
+    public void ShowExportWindow(MainViewModel vm, ExportMode mode) => new ExportWindow(vm, mode) { Owner = Owner }.ShowDialog();
+    public void ShowPageSetupWindow(MainViewModel vm, bool titleBlock) => new PageSetupWindow(vm, titleBlock) { Owner = Owner }.ShowDialog();
+    public void ShowPrintPreviewWindow(MainViewModel vm) => new PrintPreviewWindow(vm) { Owner = Owner }.Show();
+
+    public void PrintPages(MainViewModel vm, LammeCAD.Application.Printing.PrintPlan plan)
+    {
+        var dlg = new System.Windows.Controls.PrintDialog { PageRangeSelection = System.Windows.Controls.PageRangeSelection.AllPages };
+        if (dlg.ShowDialog() != true) return;
+        dlg.PrintDocument(new Printing.FolioPaginator(plan.Pages, plan.Settings.Monochrome), Text.Get("uiservices.001") + (vm.Doc.Info?.Name ?? "projet"));
+    }
+
+    public void ShowExplorerWindow(MainViewModel vm) => new ExplorerWindow(vm) { Owner = Owner }.Show();
+    public void ShowCatalogWindow(MainViewModel vm) => new CatalogWindow(vm) { Owner = Owner }.Show();
+    public void ShowGoToWindow(MainViewModel vm) => new GoToWindow(vm) { Owner = Owner }.ShowDialog();
+    public void ShowAppearanceWindow(MainViewModel vm) => new AppearanceWindow(new AppearanceViewModel(vm, AppearanceViewModel.InstalledFontNames())) { Owner = Owner }.ShowDialog();
+
+    public bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate) => new FormWindow(title, fields, validate) { Owner = Owner }.ShowDialog() == true;
+
+    public bool EditAttributes(AttributeGridViewModel grid, Func<string?> validate) => new AttributesWindow(grid, validate) { Owner = Owner }.ShowDialog() == true;
+
+    public void UpdateJumpList(IEnumerable<string> recent) => WindowsIntegration.UpdateJumpList(recent);
+    public void RegisterFileAssociation(string exePath) => WindowsIntegration.RegisterFileAssociation(exePath);
+    public void ShowImportAssistant(MainViewModel vm) => UiFactories.ImportAssistant?.Invoke(vm, Owner);
+    public void ShowGlobalSearch(MainViewModel vm) => UiFactories.GlobalSearch?.Invoke(vm, Owner);
+    public bool ShowSymbolSearch(MainViewModel vm) => SymbolQuickPicker.Show(vm, Owner);
+    public void ShowSettingsWindow(MainViewModel vm) => SettingsWindow.ShowSingle(vm, Owner);
+    public void ShowShortcutSheet(MainViewModel vm) => new ShortcutSheetWindow(vm) { Owner = Owner }.ShowDialog();
+}

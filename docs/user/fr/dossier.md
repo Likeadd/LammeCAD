@@ -1,6 +1,6 @@
 # Dossier électrique complet
 
-Un dossier regroupe, dans l'ordre : **page de garde, sommaire, schémas, borniers, câbles et fils, implantation, nomenclature**. VoltCAD gère les folios (créer, numéroter, ranger par section) et produit automatiquement la garde, le sommaire et les folios de fin ; l'export PDF reprend l'arborescence.
+Un dossier regroupe, dans l'ordre : **page de garde, sommaire, schémas, borniers, câbles et fils, implantation, nomenclature**. LammeCAD gère les folios (créer, numéroter, ranger par section) et produit automatiquement la garde, le sommaire et les folios de fin ; l'export PDF reprend l'arborescence.
 
 ## Gérer les folios
 

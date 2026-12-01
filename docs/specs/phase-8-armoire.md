@@ -2,7 +2,7 @@
 
 Décision d'architecture : ADR-0010. Modules **[CRITIQUE]** de la phase : intégrité `ProjectDocument` et persistance des nouvelles entités, undo/redo des outils d'implantation, liaison nomenclature. Ils sont relus par un `reviewer` qui ne les a pas écrits.
 
-Code Domain : `src/VoltCAD.Domain/Entities/LayoutEntities.cs`, `src/VoltCAD.Domain/Layout/`. Tests : `tests/VoltCAD.Domain.Tests/Layout/`, `tests/VoltCAD.Application.Tests/Layout*Tests.cs`, `tests/VoltCAD.Infrastructure.Tests/LayoutExportTests.cs`, `tests/VoltCAD.Rendering.Tests/LayoutRenderTests.cs`, `tests/VoltCAD.UI.Tests/LayoutUiTests.cs`.
+Code Domain : `src/LammeCAD.Domain/Entities/LayoutEntities.cs`, `src/LammeCAD.Domain/Layout/`. Tests : `tests/LammeCAD.Domain.Tests/Layout/`, `tests/LammeCAD.Application.Tests/Layout*Tests.cs`, `tests/LammeCAD.Infrastructure.Tests/LayoutExportTests.cs`, `tests/LammeCAD.Rendering.Tests/LayoutRenderTests.cs`, `tests/LammeCAD.UI.Tests/LayoutUiTests.cs`.
 
 Conventions : unités **mm** (double, fini). Repère de face : origine au coin haut-gauche de la face, X vers la droite, Y vers le bas. Les moteurs sont des fonctions pures. Entrée : `entities` = tout le document. Entité nulle ou Id en double → `ArgumentException`. Une incohérence métier est **signalée** (`LayoutIssue`), jamais levée.
 
@@ -23,7 +23,7 @@ Conventions : unités **mm** (double, fini). Repère de face : origine au coin h
 ## 2. Modèle (persisté)
 
 ```csharp
-namespace VoltCAD.Domain.Entities;
+namespace LammeCAD.Domain.Entities;
 enum LayoutFace { Front, MountingPlate }
 enum LayoutItemKind { Device, TerminalStrip, Plc, Rail, Duct, Accessory }
 sealed record LayoutRules(double MinGap = 0, double EdgeMargin = 0) { string? Error(); }   // chacun fini ∈ [0, 1 000]
@@ -55,7 +55,7 @@ sealed record LayoutDimension : Entity {
     double Offset = 10;          // mm de face, signé, perpendiculaire à Start→End
     string? Error(); }
 ```
-`Dimensions` est celui de `VoltCAD.Domain.Articles`. Discriminants JSON : `enclosure`, `layoutItem`, `layoutView`, `layoutDimension` (ajoutés en fin de liste `JsonDerivedType`). Le constructeur d'armoire n'a aucune dimension par défaut (`required`) : l'interface pré-remplit avec la dernière armoire saisie, jamais avec une valeur inventée.
+`Dimensions` est celui de `LammeCAD.Domain.Articles`. Discriminants JSON : `enclosure`, `layoutItem`, `layoutView`, `layoutDimension` (ajoutés en fin de liste `JsonDerivedType`). Le constructeur d'armoire n'a aucune dimension par défaut (`required`) : l'interface pré-remplit avec la dernière armoire saisie, jamais avec une valeur inventée.
 
 ### Intégrité (`Error()`, vérifiée par `ProjectDocument` à l'ajout, à la mise à jour et au chargement)
 | Entité | Règle |
@@ -69,7 +69,7 @@ sealed record LayoutDimension : Entity {
 Non vérifiés par le document (signalés par `LayoutChecker`) : `Target`, `MountedOn`, `BoardId`.
 Composition : `Remove(enclosure)` est refusé si un `LayoutItem`, une `LayoutView` ou une `LayoutDimension` y est rattaché ; `RemoveCascade(enclosure)` les supprime. `RemoveCascade(folio)` supprime ses `LayoutView` et **jamais** les `LayoutItem`. Supprimer un rail laisse les `MountedOn` pendants. La commande `layout.item.delete` les remet à nul dans la même transaction.
 
-## 3. Moteurs Domain (`namespace VoltCAD.Domain.Layout`)
+## 3. Moteurs Domain (`namespace LammeCAD.Domain.Layout`)
 
 ### 3.1 Résolution de cible et d'encombrement
 ```csharp
@@ -202,7 +202,7 @@ Le panneau d'anomalies de potentiel n'est pas concerné (aucun symbole créé). 
 - **FsCheck** : invariants 1, 2, 5, 7, 8 ; propriété « balayage = O(n²) » sur 200 éléments aléatoires.
 - **Performance** (médiane de 5, Debug, collection non parallèle) : 2 000 éléments sur une face → `LayoutChecker.Check` < 200 ms ; `LayoutProjector.Project` < 100 ms ; `LayoutTable.Build` < 100 ms.
 - **Application/UI** : scénario automatisé « créer une armoire → placer K1 sur un rail → déplacer le rail (K1 suit) → annuler (une étape) → contrôler → exporter Excel ». Les 14 commandes figurent dans le registre et passent `CommandRegistryTests`. `docs/PARITY.md` (lignes F-12) mis à jour avec le nom du test.
-- `dotnet build VoltCAD.sln -warnaserror` sans avertissement ; couverture Domain/Layout > 90 %, Application/Layout > 80 %.
+- `dotnet build LammeCAD.sln -warnaserror` sans avertissement ; couverture Domain/Layout > 90 %, Application/Layout > 80 %.
 
 ## 9. Découpage pour le builder (un fichier = un agent à la fois)
 
@@ -248,7 +248,7 @@ Points ambigus ou non précisés tranchés par le builder (option la plus pruden
 7. **`PlaceEnclosure`** exige un folio de type `Layout` ; la commande de l'interface propose d'en créer un dans la **même** étape d'annulation. Échelle : plus petite de l'ensemble telle que 12 + (L + Lp)/n + 20 ≤ largeur du cadre intérieur et 12 + max(H, Hp)/n + 32 (cartouche) ≤ hauteur du cadre intérieur.
 8. **`Mount`** ne déplace pas l'élément (seul le lien est posé ; un écart à l'axe est signalé par `NotOnRail`) ; le déplacement à la main (`reattach`) conserve, remplace ou retire le rail comme la spec le demande. Les éléments dont la dimension est inconnue gardent leur rail au déplacement.
 9. **Zones de sélection** : une même source projetée deux fois sur un même folio n'est indexée qu'une fois (vue de plus petit Id) ; à distance égale, la plus petite zone gagne (un appareil l'emporte sur son rail) ; la face d'une vue ne capture que son contour. Glisser le contour d'une vue translate son `Origin` (`EntityEdit.Translate`).
-10. **Rendu** : la couleur des éléments en anomalie est une couleur-témoin (`LayoutProjector.IssueColor`) remplacée par la couleur `Pin` du thème au dessin. `RenderOptions.Layout` fournit le contexte ; sans lui, les vues ne sont pas dessinées. Image de référence G5 régénérable par `VOLTCAD_UPDATE_REFERENCES=1`.
+10. **Rendu** : la couleur des éléments en anomalie est une couleur-témoin (`LayoutProjector.IssueColor`) remplacée par la couleur `Pin` du thème au dessin. `RenderOptions.Layout` fournit le contexte ; sans lui, les vues ne sont pas dessinées. Image de référence G5 régénérable par `LAMMECAD_UPDATE_REFERENCES=1`.
 11. **Cotes** : valeur au plus 1 décimale, virgule, milliers séparés par une espace ASCII (« 1 234 »). Cotes hors-tout à 8 mm papier de la face.
 12. **Fichier projet** : aucun changement de schéma confirmé (`user_version` reste 1 ; `folio_id` renseigné pour `LayoutView` seulement). Un lecteur P7 n'étant pas disponible, l'ouverture « propre » est testée par un discriminant inconnu (`ProjectCorruptedException`).
 13. **PDF** : le bandeau figure en en-tête de **chaque** page ; le PNG est contrôlé (signature, IHDR, ≤ 50 Mo, ≤ 10⁸ pixels), tout échec de décodage lève `InvalidDataException` sans fichier partiel. L'export PDF/PNG de l'interface rend le folio actif (ou le premier folio d'implantation) à 4 px/mm.

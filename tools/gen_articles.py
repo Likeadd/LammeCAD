@@ -330,7 +330,7 @@ os.makedirs(OUT, exist_ok=True)
 total = 0
 for name, arts in files.items():
     with open(os.path.join(OUT, name + ".json"), "w", encoding="utf-8", newline="\n") as fh:
-        fh.write('{\n  "format": "voltcad-articles/1",\n  "currency": "EUR",\n  "articles": [\n')
+        fh.write('{\n  "format": "lammecad-articles/1",\n  "currency": "EUR",\n  "articles": [\n')
         fh.write(",\n".join("    " + json.dumps(a, ensure_ascii=False) for a in arts))
         fh.write("\n  ]\n}\n")
     print(name, len(arts)); total += len(arts)

@@ -1,6 +1,6 @@
 # Revue P12 / L1 — presse-papiers, édition quotidienne, rechercher/remplacer (commit 5900ff5)
 
-Périmètre : `Domain/Clipboard` (format `VoltCAD.Fragment.v1`), `Application/Clipboard/ClipboardService`, `Domain/Navigation/FindReplace`,
+Périmètre : `Domain/Clipboard` (format `LammeCAD.Fragment.v1`), `Application/Clipboard/ClipboardService`, `Domain/Navigation/FindReplace`,
 validation `ProjectDocument.ValidateCore`. Trois défauts majeurs, corrigés ; chaque correction est couverte par un test écrit d'abord
 et constaté en échec avant la correction.
 
@@ -42,5 +42,5 @@ et constaté en échec avant la correction.
 - Rechercher/remplacer : aperçu = application (plan unique, refus de plan périmé).
 
 ## Vérification
-`dotnet build VoltCAD.slnx -warnaserror` : 0 avertissement. Tests Domain, Application, UI verts (hors
+`dotnet build LammeCAD.slnx -warnaserror` : 0 avertissement. Tests Domain, Application, UI verts (hors
 `MainLayoutTests.U4_Offscreen…`, échec environnemental connu).

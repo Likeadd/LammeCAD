@@ -1,4 +1,4 @@
-using VoltCAD.Domain.Symbols;
+using LammeCAD.Domain.Symbols;
 
 // Usage : SymbolCheck <fichier.json|dossier> [...]   — code de sortie 0 = tout est valide.
 var files = new List<string>();

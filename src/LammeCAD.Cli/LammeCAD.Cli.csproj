@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>lammecad</AssemblyName>
+    <RootNamespace>LammeCAD.Cli</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>LammeCAD</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LammeCAD.Domain\LammeCAD.Domain.csproj" />
+    <ProjectReference Include="..\LammeCAD.Application\LammeCAD.Application.csproj" />
+    <ProjectReference Include="..\LammeCAD.Infrastructure\LammeCAD.Infrastructure.csproj" />
+    <InternalsVisibleTo Include="LammeCAD.Cli.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Symboles copiés à côté de l exécutable : bibliothèque par défaut de l option symbols. -->
+    <Content Include="..\..\assets\symbols\**\*.json" Link="assets\symbols\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

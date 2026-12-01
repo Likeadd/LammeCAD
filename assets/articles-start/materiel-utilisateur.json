@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "",
   "articles": [
     {"reference": "004876", "manufacturer": "LEGRAND", "family": "Répartiteur", "designation": "REPARTITEUR MODULAIRE MONOBLOC TETRAPOLAIRE, 125A, 1x35, 1x25, 1x16, 14x10", "unit": "Piece", "characteristics": {"Source": "nomenclature utilisateur", "Statut": "À VALIDER", "Caractéristiques déduites": "À VALIDER : famille et caractéristiques déduites de la désignation, non vérifiées", "In": "125A"}},

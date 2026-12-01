@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "jic.sen.prox", "name": "Détecteur de proximité inductif (3 fils, PNP)", "standard": "jic", "category": "Capteurs",

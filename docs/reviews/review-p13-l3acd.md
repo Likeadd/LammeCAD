@@ -8,7 +8,7 @@ Aucun code modifié.
 - Tests ciblés, sans reconstruction (`--no-build`, binaires existants du 21/11 09:09, un autre agent travaille en parallèle) :
   Domain (TerminalEditPlan, TerminalStripReport, TerminalCoherence, ConnectorModel, CableAssignment, ConductorList, PlcAddressMap, PlcEditPlan) **57/57 verts** ;
   Application (TerminalCommands, CableAssignmentService, PlcCommands) **22/22 verts**.
-- Sondes hors dépôt (console de travail liée à `VoltCAD.Domain.dll`) pour essayer de casser les plans : résultats cités ci-dessous (M1, m1, m2, m3, m8).
+- Sondes hors dépôt (console de travail liée à `LammeCAD.Domain.dll`) pour essayer de casser les plans : résultats cités ci-dessous (M1, m1, m2, m3, m8).
 
 ## Synthèse
 | Sévérité | Nombre |
@@ -24,7 +24,7 @@ Points de la spec § 7 vérifiés et tenus : `Order` réécrit sans perte de l'o
 ## Majeurs
 
 ### M1 — `BridgePlan.Add` refusé à tort à cause d'un pont invalide homonyme dans un AUTRE bornier
-`src/VoltCAD.Domain/Terminals/TerminalEditPlans.cs:111`
+`src/LammeCAD.Domain/Terminals/TerminalEditPlans.cs:111`
 ```csharp
 var invalid = plan.Issues.Where(i => i.Kind == TerminalIssueKind.InvalidBridge && i.Detail.Contains($"« {name} »", StringComparison.Ordinal))
 ```
@@ -33,7 +33,7 @@ Scénario reproduit : X2 contient un pont « P1 » orphelin (une seule borne : c
 Correction : ne retenir que les `InvalidBridge` dont `Subject` est une borne du bornier visé (ou rejouer `CheckBridges` sur les seules bornes de ce bornier), et identifier le label par le dictionnaire `Bridges(...)` plutôt que par `Detail.Contains`. Ajouter le test « pont orphelin P1 dans X2 → ajout de P1 dans X1 accepté ».
 
 ### M2 — Contrat « plan périmé » (I7) : les refus qui dépendent d'entités NON modifiées ne sont pas protégés
-`src/VoltCAD.Application/Terminals/TerminalService.cs` (`Apply` : comparaison `Before` des seules bornes éditées) ; `src/VoltCAD.Application/Cables/CableService.cs` (`Write` : comparaison de `Wire` des seules âmes éditées) ; `src/VoltCAD.Application/Plc/PlcService.cs` (`Apply`).
+`src/LammeCAD.Application/Terminals/TerminalService.cs` (`Apply` : comparaison `Before` des seules bornes éditées) ; `src/LammeCAD.Application/Cables/CableService.cs` (`Write` : comparaison de `Wire` des seules âmes éditées) ; `src/LammeCAD.Application/Plc/PlcService.cs` (`Apply`).
 La spec I7 demande le refus si `Revision` a changé ; ADR-0017 § 1 l'a remplacé par « une entité visée n'est plus égale à son état avant » (écart consigné dans PROGRESS pour L3-a et L3-d, **pas pour L3-c**). Or plusieurs refus dépendent d'entités que le plan ne modifie pas, donc ne contrôle pas à l'application :
 - deux `PlanAssignPoint` calculés pour deux voies différentes vers le même symbole, puis appliqués à la suite → les deux passent → `SymbolLinkedTwice` ;
 - deux `PlanEditPoint` qui verrouillent « %IX0.0 » sur deux voies du même automate, puis appliqués → deux adresses **verrouillées** identiques (exactement ce que la règle d'adresse manuelle doit refuser, I3) ;
@@ -48,7 +48,7 @@ Correction : garder la comparaison « avant » ET ajouter la `Revision` au plan 
 
 ## Mineurs
 
-**m1 — `NeedsConfirmation = true` alors que la confirmation sera de toute façon refusée.** `src/VoltCAD.Domain/Cables/CableAssignment.cs:118` et `:133`. Le contrôle du nombre d'âmes n'est fait que si `refusals.Count == 0` ; avec un conflit d'autre câble il est sauté et `NeedsConfirmation` vaut vrai. Reproduit : W1 a 1 âme, fils a (sur W2) et b → question « libérer W2.1 ? », l'utilisateur confirme → second refus « 2 nécessaire(s) / 1 libre(s) ». Correction : contrôler la capacité indépendamment des conflits, et ne poser `NeedsConfirmation` que si le plan confirmé serait accepté.
+**m1 — `NeedsConfirmation = true` alors que la confirmation sera de toute façon refusée.** `src/LammeCAD.Domain/Cables/CableAssignment.cs:118` et `:133`. Le contrôle du nombre d'âmes n'est fait que si `refusals.Count == 0` ; avec un conflit d'autre câble il est sauté et `NeedsConfirmation` vaut vrai. Reproduit : W1 a 1 âme, fils a (sur W2) et b → question « libérer W2.1 ? », l'utilisateur confirme → second refus « 2 nécessaire(s) / 1 libre(s) ». Correction : contrôler la capacité indépendamment des conflits, et ne poser `NeedsConfirmation` que si le plan confirmé serait accepté.
 
 **m2 — PE affecté explicitement à une âme non vert-jaune accepté.** `CableAssignment.cs:113` ne refuse que « vert-jaune pour non PE ». Reproduit : PE → âme BU explicite = accepté, seul `ProtectiveCoreMissing` dans `Issues`. La spec ne traite que le mode automatique ; l'identification du PE par le vert-jaune est une convention normative (À VALIDER). Proposition : refus symétrique (ou `force` explicite listé), avec un test.
 
@@ -56,21 +56,21 @@ Correction : garder la comparaison « avant » ET ajouter la `Revision` au plan 
 
 **m4 — `releaseOtherCables` + `wholePotential` libère des tronçons légitimes d'un autre câble.** `CableAssignment.cs:62-66` et `:85-88`. Avec « tout le potentiel », tous les fils du potentiel entrent dans le groupe ; un autre câble qui porte un autre tronçon du même potentiel (potentiel passant par deux câbles successifs) est compté en conflit, et la confirmation le libère. Proposition : ne compter en conflit que les fils sélectionnés, ou préciser dans le message qu'il s'agit d'un tronçon non sélectionné.
 
-**m5 — `BuildCableList` et `ConductorList` ne comptent pas les âmes utilisées de la même façon.** `src/VoltCAD.Application/Cables/CableService.cs` (`BuildCableList` : `k.Wire != null`) contre `ConductorList.cs:58` (fil présent dans le document). Une âme pointant vers un fil supprimé est « utilisée » dans un rapport et « réserve » dans l'autre. Aligner sur `ConductorList`.
+**m5 — `BuildCableList` et `ConductorList` ne comptent pas les âmes utilisées de la même façon.** `src/LammeCAD.Application/Cables/CableService.cs` (`BuildCableList` : `k.Wire != null`) contre `ConductorList.cs:58` (fil présent dans le document). Une âme pointant vers un fil supprimé est « utilisée » dans un rapport et « réserve » dans l'autre. Aligner sur `ConductorList`.
 
 **m6 — `cable.assign-cores` (`AssignWires`) contourne toutes les règles L3-c.** `CableService.cs:90-101` : écrase par indice des âmes déjà affectées, peut mettre un fil non PE sur l'âme vert-jaune et le même fil sur deux câbles, sans refus. Écart consigné (sémantique conservée), mais c'est le chemin « affectation écrasant une âme » encore exposé au menu. Proposition : au minimum, confirmation si une âme occupée est écrasée et `CableCheck` affiché après l'opération ; à terme, passage par `CableAssignment.Plan` en mode `Explicit`.
 
-**m7 — `SetBridge` à label vide reste une écriture directe hors plan et laisse des ponts orphelins.** `src/VoltCAD.Application/Terminals/TerminalService.cs:167-178`. Retirer le pont d'une partie des bornes d'un pont de 2 laisse un label sur une seule borne (`InvalidBridge`), ce qui alimente M1. Proposition : retrait par `BridgePlan.Remove` (label entier), ou refus d'un retrait partiel laissant moins de 2 bornes.
+**m7 — `SetBridge` à label vide reste une écriture directe hors plan et laisse des ponts orphelins.** `src/LammeCAD.Application/Terminals/TerminalService.cs:167-178`. Retirer le pont d'une partie des bornes d'un pont de 2 laisse un label sur une seule borne (`InvalidBridge`), ce qui alimente M1. Proposition : retrait par `BridgePlan.Remove` (label entier), ou refus d'un retrait partiel laissant moins de 2 bornes.
 
 **m8 — Cavalier accepté sur une borne de réserve, sans avertissement.** `TerminalEditPlans.cs:130-164` (reproduit). Le pont refuse la réserve (§ 3.3) ; le cavalier, liaison filaire physique, ne la signale même pas. Proposition : avertissement dans `Issues` (ou refus, à décider), avec un test.
 
-**m9 — `terminal.bridge` à label explicite ne permet plus d'étendre un pont existant.** `src/VoltCAD.UI/ViewModels/MainViewModel.Electrical.cs:203-204` → `BridgePlan.Add` refuse « existe déjà » et « déjà dans le pont ». Imposé par la spec, mais aucune commande d'extension ne le remplace : il faut retirer le pont puis le recréer. À consigner dans PROGRESS/PARITY, ou ajouter une extension par plan.
+**m9 — `terminal.bridge` à label explicite ne permet plus d'étendre un pont existant.** `src/LammeCAD.UI/ViewModels/MainViewModel.Electrical.cs:203-204` → `BridgePlan.Add` refuse « existe déjà » et « déjà dans le pont ». Imposé par la spec, mais aucune commande d'extension ne le remplace : il faut retirer le pont puis le recréer. À consigner dans PROGRESS/PARITY, ou ajouter une extension par plan.
 
-**m10 — Plan de bornes : `Distinct` sur les cibles jointes.** `src/VoltCAD.Domain/Terminals/TerminalStripReport.cs:49`. La spec demande « cibles multiples jointes par « ; » dans l'ordre du rapport » ; `Distinct` fusionne deux raccordements identiques (deux fils vers la même broche) et masque un double raccordement. Garder les doublons, ou documenter.
+**m10 — Plan de bornes : `Distinct` sur les cibles jointes.** `src/LammeCAD.Domain/Terminals/TerminalStripReport.cs:49`. La spec demande « cibles multiples jointes par « ; » dans l'ordre du rapport » ; `Distinct` fusionne deux raccordements identiques (deux fils vers la même broche) et masque un double raccordement. Garder les doublons, ou documenter.
 
-**m11 — Carte d'adresses : capacité, première et dernière adresse recalculées hors de `Run`.** `src/VoltCAD.Domain/Plc/PlcAddressMap.cs:57-59` (copie de la formule de capacité de `PlcAddressing.cs:149-151`), `:84-100` (copie de la formule d'octet de `PlcAddressing.cs:172-174`), `:65` (prédicat de recouvrement propre). Les plages viennent bien de `Run`, mais les colonnes dépendent d'une seconde copie de l'algorithme, que D6 ne compare pas (il contrôle seulement la plage, avec une tolérance `slack` sur `{N}` analogique). Proposition : exposer depuis `Run` (dans `ModuleRange`) capacité et bornes d'adresse, ou propriété FsCheck comparant `FirstAddress`/`LastAddress` aux adresses min/max produites par `Plan`.
+**m11 — Carte d'adresses : capacité, première et dernière adresse recalculées hors de `Run`.** `src/LammeCAD.Domain/Plc/PlcAddressMap.cs:57-59` (copie de la formule de capacité de `PlcAddressing.cs:149-151`), `:84-100` (copie de la formule d'octet de `PlcAddressing.cs:172-174`), `:65` (prédicat de recouvrement propre). Les plages viennent bien de `Run`, mais les colonnes dépendent d'une seconde copie de l'algorithme, que D6 ne compare pas (il contrôle seulement la plage, avec une tolérance `slack` sur `{N}` analogique). Proposition : exposer depuis `Run` (dans `ModuleRange`) capacité et bornes d'adresse, ou propriété FsCheck comparant `FirstAddress`/`LastAddress` aux adresses min/max produites par `Plan`.
 
-**m12 — Adresse périmée signalée avec le type `Unaddressed`.** `src/VoltCAD.Domain/Plc/PlcEditPlans.cs:58`. Écart consigné, mais un consommateur qui filtre sur `Unaddressed` (panneau, compteurs) affichera « non adressée » pour une voie qui a une adresse. Proposition : valeur `StaleAddress` (titre et gravité dans `BuiltInAdapters`).
+**m12 — Adresse périmée signalée avec le type `Unaddressed`.** `src/LammeCAD.Domain/Plc/PlcEditPlans.cs:58`. Écart consigné, mais un consommateur qui filtre sur `Unaddressed` (panneau, compteurs) affichera « non adressée » pour une voie qui a une adresse. Proposition : valeur `StaleAddress` (titre et gravité dans `BuiltInAdapters`).
 
 **m13 — Collision d'adresse verrouillée comparée en sensible à la casse.** `PlcEditPlans.cs:102` (`StringComparison.Ordinal`) : « %ix0.0 » est accepté alors que « %IX0.0 » est verrouillé sur une autre voie, soit la même adresse physique dans la plupart des notations. Cohérent avec `DuplicateAddress` (ordinal aussi), donc ni refusé ni signalé. Proposition : comparer après normalisation aux deux endroits, ou signaler `InvalidAddressFormat` quand la casse diffère du gabarit.
 

@@ -1,13 +1,13 @@
 # Spécification phase 5 — borniers, câbles, automates **[CRITIQUE]** (F-06, F-07)
 
-Décision d'architecture : ADR-0006. Code : `src/VoltCAD.Domain/Entities/ElectricalEntities.cs`, `src/VoltCAD.Domain/Terminals/`, `src/VoltCAD.Domain/Cables/`, `src/VoltCAD.Domain/Plc/` · Tests : `tests/VoltCAD.Domain.Tests/{Terminals,Cables,Plc}/`, `tests/VoltCAD.Application.Tests/ElectricalIntegrityTests.cs`.
+Décision d'architecture : ADR-0006. Code : `src/LammeCAD.Domain/Entities/ElectricalEntities.cs`, `src/LammeCAD.Domain/Terminals/`, `src/LammeCAD.Domain/Cables/`, `src/LammeCAD.Domain/Plc/` · Tests : `tests/LammeCAD.Domain.Tests/{Terminals,Cables,Plc}/`, `tests/LammeCAD.Application.Tests/ElectricalIntegrityTests.cs`.
 
 Tout est **Domain pur**, sans état, sans écriture. Entrée commune : `entities` = tout le document ; identifiant en double → `ArgumentException`. `potentials` doit être calculé sur le même instantané (`PotentialEngine.Compute`).
 
 ## Modèle (persisté)
 
 ```csharp
-namespace VoltCAD.Domain.Entities;
+namespace LammeCAD.Domain.Entities;
 sealed record SymbolLink(EntityId Symbol, string Pin = "");          // Pin vide = toutes les broches
 enum TerminalStripKind { TerminalBlock, Connector }
 enum TerminalKind { Feedthrough, Protective, Neutral, Fuse, Disconnect, Diode, Sensor, Other }
@@ -53,7 +53,7 @@ sealed record IoPoint : Entity { required EntityId ModuleId; IoType Type; int Ch
 ## Numérotation des bornes (`TerminalNumbering`)
 
 ```csharp
-namespace VoltCAD.Domain.Terminals;
+namespace LammeCAD.Domain.Terminals;
 enum TerminalIssueKind { MissingStrip, DuplicateStripTag, DuplicateNumber, Unnumbered, InvalidBridge, MissingSymbol,
     WrongSymbolRole, SymbolLinkedTwice, ReservedTerminalWired, BridgeJoinsPotentials, DuplicateLevelName, CoreEndOpen }
 sealed record TerminalIssue(TerminalIssueKind Kind, EntityId Subject, string Detail);
@@ -98,7 +98,7 @@ static class ConnectionLists { ConnectionReport Build(IEnumerable<Entity> entiti
 ## Contrôle des câbles (`CableCheck`)
 
 ```csharp
-namespace VoltCAD.Domain.Cables;
+namespace LammeCAD.Domain.Cables;
 enum CableIssueKind { MissingCable, CoreUnassigned, CoreAssignedTwice, CoreIndexDuplicate, CoreIndexOutOfRange, MissingWire,
     SectionMismatch, CableWithoutEnds, InvalidColor, ProtectiveColorMisuse, ProtectiveCoreMissing, DuplicateCableTag, CoresMissing }
 sealed record CableIssue(CableIssueKind Kind, EntityId Subject, string Detail);
@@ -134,7 +134,7 @@ static class TerminalStripFolioGenerator { string LayerOf(EntityId strip);      
 ## Automates (`PlcAddressing`, `PlcIoFolioGenerator`, `IoTable`, modèles)
 
 ```csharp
-namespace VoltCAD.Domain.Plc;
+namespace LammeCAD.Domain.Plc;
 enum PlcIssueKind { MissingPlc, MissingModule, DuplicatePlcTag, InvalidAddressFormat, DuplicateChannel, ChannelOutOfRange,
     ModuleOverlap, DuplicateAddress, Unaddressed, Unassigned, MissingSymbol, WrongSymbolRole, TypeMismatch, SymbolLinkedTwice, UnlinkedPlcSymbol }
 sealed record PlcIssue(PlcIssueKind Kind, EntityId Subject, string Detail);
@@ -153,7 +153,7 @@ static class PlcIoFolioGenerator { string LayerOf(EntityId plc);                
     GeneratedFolioPlan Plan(IEnumerable<Entity> entities, EntityId plcId, IoTable table, GeneratedFolioOptions? o = null); }
 sealed record PlcModuleTemplate { string Key; string Name = ""; string Description = ""; ValueList<IoBlock> Blocks;
     (IoModule Module, IReadOnlyList<IoPoint> Points) Instantiate(EntityId plcId, int rack, int slot, Func<EntityId>? newId = null); }
-sealed record PlcTemplateFile { string Format = "voltcad-plc/1"; string Family; string Manufacturer; PlcAddressFormat? Addressing;
+sealed record PlcTemplateFile { string Format = "lammecad-plc/1"; string Family; string Manufacturer; PlcAddressFormat? Addressing;
     ValueList<PlcModuleTemplate> Modules; PlcModuleTemplate? Find(string key); PlcDevice CreateDevice(EntityId id, string tag); }
 static class PlcTemplateJson { PlcTemplateFile Parse(string json); string Write(PlcTemplateFile f); }
 ```
@@ -170,10 +170,10 @@ Lignes triées (repère d'automate, Id automate, Rack, Slot, Id carte, Type, Can
 ### Folios d'E/S
 Une ligne par voie (ordre de la table), une ligne de titre de carte à chaque changement de carte ; voie = rectangle (case de voie) avec adresse, puis type, signal, commentaire et renvoi « appareil emplacement ». Mêmes règles de diff, d'identifiants, de pagination et d'idempotence que les borniers ; `Folio.Kind = Plc`.
 
-### Format de fichier `voltcad-plc/1`
+### Format de fichier `lammecad-plc/1`
 ```json
 {
-  "format": "voltcad-plc/1",
+  "format": "lammecad-plc/1",
   "family": "Automate modulaire générique",
   "manufacturer": "Générique",
   "addressing": { "digitalInput": "%IX{B}.{b}", "digitalOutput": "%QX{B}.{b}", "analogInput": "%IW{B}",
@@ -204,6 +204,6 @@ Bornier vide ; borne sans dessin ; numéro verrouillé égal au prochain candida
 - Aller-retour JSON des 7 entités ; règles d'intégrité du document testées (`ElectricalIntegrityTests`).
 
 ## Reports (hors périmètre de cette tâche)
-- Intégration : commandes Application appliquant chaque plan dans **une** transaction (ordre `Removed`, `Added`, `Updated` pour les folios générés), panneaux UI (borniers, câbles, E/S, anomalies), export tableur/CSV de `IoTable` et des `ConnectionList` (builder Infrastructure), lecture des modèles `voltcad-plc/1` depuis un dossier de bibliothèque.
+- Intégration : commandes Application appliquant chaque plan dans **une** transaction (ordre `Removed`, `Added`, `Updated` pour les folios générés), panneaux UI (borniers, câbles, E/S, anomalies), export tableur/CSV de `IoTable` et des `ConnectionList` (builder Infrastructure), lecture des modèles `lammecad-plc/1` depuis un dossier de bibliothèque.
 - Folios générés avec de vrais symboles de voie : quand la bibliothèque aura des symboles `PlcInput`/`PlcOutput`.
 - Chevauchement mémoire entre adresse verrouillée et adresse calculée de textes différents (voir § Adressage, limite).

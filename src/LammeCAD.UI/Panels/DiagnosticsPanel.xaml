@@ -1,0 +1,152 @@
+<UserControl x:Class="LammeCAD.UI.Panels.DiagnosticsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:LammeCAD.UI">
+    <UserControl.Resources>
+        <!-- Pastille de compteur d'un onglet : masquée à zéro. -->
+        <Style x:Key="Badge" TargetType="Border">
+            <Setter Property="Margin" Value="6,0,0,0" />
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding}" Value="0">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BadgeText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+            <Setter Property="FontSize" Value="{DynamicResource Volt.FontSecondary}" />
+        </Style>
+    </UserControl.Resources>
+    <TabControl x:Name="ResultsTabs" TabStripPlacement="Bottom">
+        <TabItem AutomationProperties.Name="{Binding IssueSummary}">
+            <TabItem.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{local:T diag.tab.issues}" />
+                    <Border Tag="Badge" Style="{StaticResource Badge}" DataContext="{Binding Issues.Count, Mode=OneWay}"><TextBlock Style="{StaticResource BadgeText}" Text="{Binding Mode=OneWay}" /></Border>
+                </StackPanel>
+            </TabItem.Header>
+            <ListView x:Name="IssuesList" AutomationProperties.Name="{local:T a11y.issues.list}" ItemsSource="{Binding Issues}" ToolTip="{local:T diag.tip.navigate}">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding KindText}" Width="190" />
+                        <GridViewColumn Header="{local:T layoutwindow.002}" DisplayMemberBinding="{Binding Subject}" Width="200" />
+                        <GridViewColumn Header="{local:T revisionwindow.006}" DisplayMemberBinding="{Binding FolioText}" Width="130" />
+                        <GridViewColumn Header="{local:T layoutwindow.001}" DisplayMemberBinding="{Binding Detail}" Width="260" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </TabItem>
+        <TabItem AutomationProperties.Name="{Binding TagIssueSummary}">
+            <TabItem.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{local:T diag.tab.tags}" />
+                    <Border Tag="Badge" Style="{StaticResource Badge}" DataContext="{Binding TagIssues.Count, Mode=OneWay}"><TextBlock Style="{StaticResource BadgeText}" Text="{Binding Mode=OneWay}" /></Border>
+                </StackPanel>
+            </TabItem.Header>
+            <ListView x:Name="TagIssuesList" ItemsSource="{Binding TagIssues}" ToolTip="{local:T diag.tip.navigate}">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding KindText}" Width="190" />
+                        <GridViewColumn Header="{local:T layoutwindow.002}" DisplayMemberBinding="{Binding Subject}" Width="200" />
+                        <GridViewColumn Header="{local:T revisionwindow.006}" DisplayMemberBinding="{Binding FolioText}" Width="130" />
+                        <GridViewColumn Header="{local:T layoutwindow.001}" DisplayMemberBinding="{Binding Detail}" Width="260" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </TabItem>
+        <TabItem AutomationProperties.Name="{Binding ElectricalIssueSummary}">
+            <TabItem.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{local:T diag.tab.wiring}" />
+                    <Border Tag="Badge" Style="{StaticResource Badge}" DataContext="{Binding ElectricalIssues.Count, Mode=OneWay}"><TextBlock Style="{StaticResource BadgeText}" Text="{Binding Mode=OneWay}" /></Border>
+                </StackPanel>
+            </TabItem.Header>
+            <ListView x:Name="ElectricalIssuesList" ItemsSource="{Binding ElectricalIssues}" ToolTip="{local:T diag.tip.navigate}">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="{local:T mainwindowui.013}" DisplayMemberBinding="{Binding Origin}" Width="80" />
+                        <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding KindText}" Width="190" />
+                        <GridViewColumn Header="{local:T layoutwindow.002}" DisplayMemberBinding="{Binding Subject}" Width="160" />
+                        <GridViewColumn Header="{local:T layoutwindow.001}" DisplayMemberBinding="{Binding Detail}" Width="320" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </TabItem>
+        <TabItem AutomationProperties.Name="{Binding ConnectionSummary}">
+            <TabItem.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{local:T diag.tab.connections}" />
+                    <Border Tag="Badge" Style="{StaticResource Badge}" DataContext="{Binding ConnectionRows.Count, Mode=OneWay}"><TextBlock Style="{StaticResource BadgeText}" Text="{Binding Mode=OneWay}" /></Border>
+                </StackPanel>
+            </TabItem.Header>
+            <ListView x:Name="ConnectionList" ItemsSource="{Binding ConnectionRows}" ToolTip="{local:T diag.tip.navigate}">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="{local:T powerwindow.008}" DisplayMemberBinding="{Binding Kind}" Width="70" />
+                        <GridViewColumn Header="{local:T mainwindowui.014}" DisplayMemberBinding="{Binding List}" Width="90" />
+                        <GridViewColumn Header="{local:T mainwindowui.015}" DisplayMemberBinding="{Binding Level}" Width="40" />
+                        <GridViewColumn Header="{local:T mainwindowui.016}" DisplayMemberBinding="{Binding Side}" Width="40" />
+                        <GridViewColumn Header="{local:T x.from}" DisplayMemberBinding="{Binding From}" Width="110" />
+                        <GridViewColumn Header="{local:T mainwindowui.017}" DisplayMemberBinding="{Binding To}" Width="110" />
+                        <GridViewColumn Header="{local:T electricalvms.002}" DisplayMemberBinding="{Binding Wire}" Width="60" />
+                        <GridViewColumn Header="{local:T mainwindowui.018}" DisplayMemberBinding="{Binding Potential}" Width="80" />
+                        <GridViewColumn Header="{local:T mvm-electrical.027}" DisplayMemberBinding="{Binding Cable}" Width="60" />
+                        <GridViewColumn Header="{local:T powervms.036}" DisplayMemberBinding="{Binding Core}" Width="40" />
+                        <GridViewColumn Header="{local:T mainwindowui.019}" DisplayMemberBinding="{Binding Color}" Width="60" />
+                        <GridViewColumn Header="{local:T powervms.037}" DisplayMemberBinding="{Binding Section}" Width="60" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </TabItem>
+        <TabItem AutomationProperties.Name="{local:T reportwindows.006}">
+            <TabItem.Header>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{local:T reportwindows.006}" />
+                    <Border Tag="Badge" Style="{StaticResource Badge}" DataContext="{Binding CheckPanel.Total, Mode=OneWay}"><TextBlock Style="{StaticResource BadgeText}" Text="{Binding Mode=OneWay}" /></Border>
+                </StackPanel>
+            </TabItem.Header>
+            <DockPanel x:Name="CheckRoot">
+                <WrapPanel DockPanel.Dock="Top">
+                    <Button Content="{local:T reportwindows.017}" Command="{Binding Cmd[check.project]}" Margin="2" Padding="6,1" />
+                    <Button Content="{local:T mainwindowui.020}" Command="{Binding Cmd[check.duplicate.tags]}" Margin="2" Padding="6,1" />
+                    <Button Content="{local:T mvm-exchange.013}" Command="{Binding Cmd[check.export]}" Margin="2" Padding="6,1" />
+                    <Button Content="{local:T mainwindowui.021}" Command="{Binding Cmd[check.settings]}" Margin="2" Padding="6,1" />
+                    <TextBlock Text="{local:T revisionwindow.008}" VerticalAlignment="Center" Margin="8,0,2,0" />
+                    <TextBox Width="160" Margin="2" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold" />
+                </WrapPanel>
+                <TextBlock DockPanel.Dock="Top" Text="{Binding StaleText}" Foreground="{DynamicResource Volt.ErrorText}" Margin="6,0" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding Banner}" Foreground="{DynamicResource Volt.WarningText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="6,2" />
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding SkippedText}" TextWrapping="Wrap" Margin="6,2" />
+                <ListView x:Name="FindingsList" ItemsSource="{Binding Rows}" ToolTip="{local:T diag.tip.navigate}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.IsVirtualizingWhenGrouping="True">
+                    <ListView.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate><TextBlock FontWeight="Bold" Margin="2" Text="{Binding Name}" /></DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListView.GroupStyle>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="{local:T mainwindowui.022}" DisplayMemberBinding="{Binding SeverityText}" Width="100" />
+                            <GridViewColumn Header="{local:T mainwindowui.023}" DisplayMemberBinding="{Binding Module}" Width="80" />
+                            <GridViewColumn Header="{local:T mainwindowui.024}" DisplayMemberBinding="{Binding RuleId}" Width="190" />
+                            <GridViewColumn Header="{local:T reportwindows.011}" DisplayMemberBinding="{Binding Subject}" Width="130" />
+                            <GridViewColumn Header="{local:T revisionwindow.006}" DisplayMemberBinding="{Binding FolioText}" Width="70" />
+                            <GridViewColumn Header="{local:T mainwindowui.025}" DisplayMemberBinding="{Binding Message}" Width="240" />
+                            <GridViewColumn Header="{local:T layoutwindow.001}" DisplayMemberBinding="{Binding Detail}" Width="260" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </DockPanel>
+        </TabItem>
+        <TabItem Header="{local:T mainwindowui.026}">
+            <ListBox x:Name="ResultsList" ItemsSource="{Binding Results}" />
+        </TabItem>
+    </TabControl>
+</UserControl>

@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.elec.plc_ao2", "name": "Module 2 sorties analogiques", "standard": "iec", "category": "Automate",

@@ -1,6 +1,6 @@
 # Spec P14 — Modèles de projet, cartouche, blocs, sauvegardes, calques, espaces de travail (BLOC 4)
 
-Statut : spec architecte, 2026-11-21. Références : `docs/PARITY.md` (sections Fichier, Affichage, Insertion, Environnement, Fenêtre : lignes « à faire »/« partiel »), ADR-0003 (undo par `ChangeSet`), ADR-0016 (fragment `VoltCAD.Fragment.v1`, repérage au collage), ADR-0017 § 1 (plans purs, `Revision`, `StalePlanException`), spec 13 (invariants I1-I6), spec 14 (I7-I12, règles de lots).
+Statut : spec architecte, 2026-11-21. Références : `docs/PARITY.md` (sections Fichier, Affichage, Insertion, Environnement, Fenêtre : lignes « à faire »/« partiel »), ADR-0003 (undo par `ChangeSet`), ADR-0016 (fragment `LammeCAD.Fragment.v1`, repérage au collage), ADR-0017 § 1 (plans purs, `Revision`, `StalePlanException`), spec 13 (invariants I1-I6), spec 14 (I7-I12, règles de lots).
 Décisions transverses à consigner en **ADR-0018 « Modèles de projet, cartouches de projet, blocs, calques et sauvegardes »** (rédigé par Opus dans un commit préalable, avant tout code ; il amende ADR-0016 § 5 sur les calques sans le contredire).
 
 ## 0. Existant réutilisé (vérifié, ne pas recréer)
@@ -28,11 +28,11 @@ Décisions transverses à consigner en **ADR-0018 « Modèles de projet, cartouc
 
 **Parallélisme** : L4-a ∥ L4-b ∥ L4-c ∥ L4-d ; L4-e démarre après le commit de L4-b (partage `Entities.cs`, `ProjectDocument.cs`, `SceneRenderer.cs`).
 
-**Fichiers d'intégration** (blocs ajoutés dans le **dernier commit** de chaque lot, un lot à la fois, après rebase) : `src/VoltCAD.Application/Localization/Strings.resx`, `Strings.en.resx`, `src/VoltCAD.UI/ViewModels/MainViewModel.cs` (une ligne `RegisterXxxCommands();` par lot), `docs/PARITY.md`, `docs/PROGRESS.md`.
-**Exception nommée** : `src/VoltCAD.UI/ViewModels/MainViewModel.Commands.cs` appartient à L4-d ; L4-a n'y modifie que le corps de `AddFolio` (création du folio par `ProjectDefaults.NewFolio`), dans son dernier commit, après rebase.
+**Fichiers d'intégration** (blocs ajoutés dans le **dernier commit** de chaque lot, un lot à la fois, après rebase) : `src/LammeCAD.Application/Localization/Strings.resx`, `Strings.en.resx`, `src/LammeCAD.UI/ViewModels/MainViewModel.cs` (une ligne `RegisterXxxCommands();` par lot), `docs/PARITY.md`, `docs/PROGRESS.md`.
+**Exception nommée** : `src/LammeCAD.UI/ViewModels/MainViewModel.Commands.cs` appartient à L4-d ; L4-a n'y modifie que le corps de `AddFolio` (création du folio par `ProjectDefaults.NewFolio`), dans son dernier commit, après rebase.
 Tout autre fichier appartient à un seul lot (tables § 3-8).
 
-Règles communes (identiques aux specs 13-14) : un lot = un commit + commit de revue `docs/reviews/review-p14-l4x.md` par un `reviewer` qui n'a pas écrit le lot ; `dotnet build VoltCAD.slnx -warnaserror` = 0 avertissement ; tous les tests verts (hors `MainLayoutTests.U4` environnemental connu) ; **images de référence existantes inchangées octet pour octet** (un projet sans les nouveaux champs se dessine à l'identique) ; titres `cmd.<id>` fr + en (test de parité P11) ; chaque ligne PARITY touchée passe à « fait »/« partiel » avec le test ; écarts dans `docs/PROGRESS.md` (ligne P14) ; aucun raccourci par défaut ajouté ; pas de `TODO`, pas de `NotImplementedException`.
+Règles communes (identiques aux specs 13-14) : un lot = un commit + commit de revue `docs/reviews/review-p14-l4x.md` par un `reviewer` qui n'a pas écrit le lot ; `dotnet build LammeCAD.slnx -warnaserror` = 0 avertissement ; tous les tests verts (hors `MainLayoutTests.U4` environnemental connu) ; **images de référence existantes inchangées octet pour octet** (un projet sans les nouveaux champs se dessine à l'identique) ; titres `cmd.<id>` fr + en (test de parité P11) ; chaque ligne PARITY touchée passe à « fait »/« partiel » avec le test ; écarts dans `docs/PROGRESS.md` (ligne P14) ; aucun raccourci par défaut ajouté ; pas de `TODO`, pas de `NotImplementedException`.
 
 ## 2. Invariants communs (testés dans chaque lot)
 
@@ -48,13 +48,13 @@ Règles communes (identiques aux specs 13-14) : un lot = un commit + commit de r
 ### 3.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Projects/ProjectProperties.cs` (nouveau) | clés, validation, `ProjectPropertiesPlan`, `ProjectDefaults` |
-| `src/VoltCAD.Domain/Projects/ProjectTemplate.cs` (nouveau) | `Instantiate`, `Strip`, modèles intégrés |
-| `src/VoltCAD.Application/Projects/ProjectPropertiesService.cs` (nouveau) | `Plan`, `Apply` |
-| `src/VoltCAD.Infrastructure/Projects/ProjectTemplateStore.cs` (nouveau) | liste, lecture, écriture des `.vcadt` (utilise `ProjectStore.WriteAtomic`/`OpenReadOnly` existants, **sans modifier** `ProjectStore.cs`) |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Project.cs` (nouveau), `src/VoltCAD.UI/ProjectWindows.cs` (nouveau) | `RegisterProjectCommands()`, dialogues |
+| `src/LammeCAD.Domain/Projects/ProjectProperties.cs` (nouveau) | clés, validation, `ProjectPropertiesPlan`, `ProjectDefaults` |
+| `src/LammeCAD.Domain/Projects/ProjectTemplate.cs` (nouveau) | `Instantiate`, `Strip`, modèles intégrés |
+| `src/LammeCAD.Application/Projects/ProjectPropertiesService.cs` (nouveau) | `Plan`, `Apply` |
+| `src/LammeCAD.Infrastructure/Projects/ProjectTemplateStore.cs` (nouveau) | liste, lecture, écriture des `.vcadt` (utilise `ProjectStore.WriteAtomic`/`OpenReadOnly` existants, **sans modifier** `ProjectStore.cs`) |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Project.cs` (nouveau), `src/LammeCAD.UI/ProjectWindows.cs` (nouveau) | `RegisterProjectCommands()`, dialogues |
 | `MainViewModel.Commands.cs` (exception § 1) | `AddFolio` → `ProjectDefaults.NewFolio` |
-| tests : `tests/VoltCAD.Domain.Tests/Projects/ProjectPropertiesTests.cs`, `ProjectTemplateTests.cs` ; `tests/VoltCAD.Infrastructure.Tests/ProjectTemplateStoreTests.cs` ; `tests/VoltCAD.Application.Tests/ProjectPropertiesServiceTests.cs` ; `tests/VoltCAD.UI.Tests/ProjectCommandsUiTests.cs` (nouveaux) | |
+| tests : `tests/LammeCAD.Domain.Tests/Projects/ProjectPropertiesTests.cs`, `ProjectTemplateTests.cs` ; `tests/LammeCAD.Infrastructure.Tests/ProjectTemplateStoreTests.cs` ; `tests/LammeCAD.Application.Tests/ProjectPropertiesServiceTests.cs` ; `tests/LammeCAD.UI.Tests/ProjectCommandsUiTests.cs` (nouveaux) | |
 
 ### 3.2 API
 ```csharp
@@ -76,7 +76,7 @@ public static class ProjectTemplates {
     public static IReadOnlyList<Entity> Instantiate(IReadOnlyList<Entity> template, string projectName, EntityId newProjectId);
     public static IReadOnlyList<Entity> Strip(IReadOnlyList<Entity> doc, bool keepFolioContent); }
 // Infrastructure/Projects/ProjectTemplateStore.cs
-public sealed class ProjectTemplateStore { public ProjectTemplateStore(string? directory = null);   // défaut %APPDATA%\VoltCAD\templates
+public sealed class ProjectTemplateStore { public ProjectTemplateStore(string? directory = null);   // défaut %APPDATA%\LammeCAD\templates
     public IReadOnlyList<TemplateInfo> List();  public IReadOnlyList<Entity> Load(string id);
     public string Save(ProjectDocument doc, string name, string description, bool keepFolioContent); public void Delete(string id); }
 ```
@@ -107,15 +107,15 @@ A1 enregistrer comme modèle puis créer depuis ce modèle → mêmes entités h
 ### 4.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Entities/Entities.cs` | `Folio.Properties : ValueMap` (défaut vide) ; `[JsonDerivedType(typeof(TitleBlockDefinition), "titleBlockDefinition")]` |
-| `src/VoltCAD.Domain/Entities/TitleBlockDefinition.cs` (nouveau) | `sealed record TitleBlockDefinition : Entity { TitleBlockTemplate Template; string Name; }` |
-| `src/VoltCAD.Domain/Drawing/TitleBlock.cs` | `Resolve(info, folio, definitions)`, champs et variables, `Validate`, codec `voltcad-titleblock/1` |
-| `src/VoltCAD.Application/Documents/ProjectDocument.cs` | validation `TitleBlockDefinition` (§ 4.3) et `Folio.Properties` (clés ≤ 64, valeurs ≤ 256, sans contrôle) |
-| `src/VoltCAD.Application/Printing/PrintService.cs` | résolution par folio ; `SetFolioTitleBlock`, `SetVariables`, `ImportTitleBlock`, `DeleteTitleBlock` |
-| `src/VoltCAD.Rendering/SceneRenderer.cs` | ligne du cartouche : `Resolve(info, folio, definitions)` |
-| `src/VoltCAD.UI/OutputWindows.cs` | liste des cartouches = intégrés + projet ; dialogue des variables |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.TitleBlock.cs` (nouveau) | `RegisterTitleBlockCommands()` |
-| tests : `tests/VoltCAD.Domain.Tests/Drawing/TitleBlockResolveTests.cs`, `TitleBlockCodecTests.cs` ; `tests/VoltCAD.Application.Tests/TitleBlockServiceTests.cs` ; `tests/VoltCAD.UI.Tests/TitleBlockCommandsUiTests.cs` ; `tests/VoltCAD.Rendering.Tests/TitleBlockRenderTests.cs` (nouveaux) | |
+| `src/LammeCAD.Domain/Entities/Entities.cs` | `Folio.Properties : ValueMap` (défaut vide) ; `[JsonDerivedType(typeof(TitleBlockDefinition), "titleBlockDefinition")]` |
+| `src/LammeCAD.Domain/Entities/TitleBlockDefinition.cs` (nouveau) | `sealed record TitleBlockDefinition : Entity { TitleBlockTemplate Template; string Name; }` |
+| `src/LammeCAD.Domain/Drawing/TitleBlock.cs` | `Resolve(info, folio, definitions)`, champs et variables, `Validate`, codec `lammecad-titleblock/1` |
+| `src/LammeCAD.Application/Documents/ProjectDocument.cs` | validation `TitleBlockDefinition` (§ 4.3) et `Folio.Properties` (clés ≤ 64, valeurs ≤ 256, sans contrôle) |
+| `src/LammeCAD.Application/Printing/PrintService.cs` | résolution par folio ; `SetFolioTitleBlock`, `SetVariables`, `ImportTitleBlock`, `DeleteTitleBlock` |
+| `src/LammeCAD.Rendering/SceneRenderer.cs` | ligne du cartouche : `Resolve(info, folio, definitions)` |
+| `src/LammeCAD.UI/OutputWindows.cs` | liste des cartouches = intégrés + projet ; dialogue des variables |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.TitleBlock.cs` (nouveau) | `RegisterTitleBlockCommands()` |
+| tests : `tests/LammeCAD.Domain.Tests/Drawing/TitleBlockResolveTests.cs`, `TitleBlockCodecTests.cs` ; `tests/LammeCAD.Application.Tests/TitleBlockServiceTests.cs` ; `tests/LammeCAD.UI.Tests/TitleBlockCommandsUiTests.cs` ; `tests/LammeCAD.Rendering.Tests/TitleBlockRenderTests.cs` (nouveaux) | |
 
 ### 4.2 API
 ```csharp
@@ -133,7 +133,7 @@ public static class TitleBlocks {   // ajouts ; Standard, Extended, Draw, Fit in
 - **Résolution** (pure, déterministe) : `Folio.Properties["titleblock.template"]` sinon `ProjectInfo.Settings["titleblock.template"]` sinon `standard` ; identifiant cherché dans {`standard`, `extended`} puis parmi `TitleBlockDefinition.Template.Id` (ordinal, insensible à la casse) ; identifiant inconnu → `Standard` (association tolérée, I8) et signalé dans le dialogue d'affectation. `Resolve(info)` existant est conservé et ≡ `Resolve(info, folio sans propriété, [])`.
 - **Champs ajoutés** : `project.job`, `project.standard`, `project.description`, `project.author`, `folio.name`, `folio.kind` ; **variables** : une cellule de champ `var.X` affiche `Folio.Properties["var.X"]` sinon `ProjectInfo.Settings["var.X"]` sinon « » (le folio prime). Nom de variable `[A-Za-z0-9_]{1,32}` ; valeur ≤ 256 car. sans contrôle. Jamais l'horloge (inchangé).
 - **Validation d'un gabarit** (import et `ProjectDocument`) : `Id` `[a-z0-9-]{1,32}`, ni `standard` ni `extended`, unique parmi les définitions ; `Width`, `Height` ∈ ]0, 1 000] mm, décalages ∈ [0, 1 000], tous finis ; ≤ 200 lignes, ≤ 200 cellules ; segments et ancres dans l'enveloppe du gabarit (tolérance 0,01 mm) ; `TextHeight` ∈ ]0, 50] ; `MaxChars` ∈ [0, 256] ; `Label` ≤ 128 car. sans contrôle ; `Field` vide, champ connu (liste de `Fields`) ou `var.X` valide. Un gabarit plus grand que le folio est accepté (avertissement au dialogue).
-- **Codec** `voltcad-titleblock/1` : enveloppe `{ "format": "voltcad.titleblock", "version": 1, "template": {...} }`, ≤ 256 Kio, profondeur ≤ 16, version ≠ 1 refusée (« version plus récente »), puis `Validate`. Aucun gabarit intégré n'est modifiable (export puis import sous un autre `Id` pour dériver).
+- **Codec** `lammecad-titleblock/1` : enveloppe `{ "format": "lammecad.titleblock", "version": 1, "template": {...} }`, ≤ 256 Kio, profondeur ≤ 16, version ≠ 1 refusée (« version plus récente »), puis `Validate`. Aucun gabarit intégré n'est modifiable (export puis import sous un autre `Id` pour dériver).
 - **Opérations** (1 transaction chacune, plan avec `Revision`) : importer (ajoute une `TitleBlockDefinition`), affecter aux folios (écrit `Folio.Properties`, « » = suivre le projet), variables projet/folio, supprimer une définition (refus si référencée par le projet ou un folio, liste des folios).
 - **Rendu** : `SceneRenderer`, `PrintService` (PDF, DXF, impression) utilisent la même résolution ; projet sans propriété ni définition → images de référence inchangées octet pour octet.
 
@@ -148,11 +148,11 @@ B1 folio 2 affecté à `extended`, projet en `standard` → folio 1 standard, fo
 ### 5.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Blocks/BlockCodec.cs` (nouveau) | enveloppe de bloc, `Encode`, `TryDecode` |
-| `src/VoltCAD.Application/Blocks/BlockService.cs` (nouveau) | création depuis la sélection, insertion (délègue à `ClipboardService`) |
-| `src/VoltCAD.Infrastructure/Blocks/BlockLibraryStore.cs` (nouveau) | fichiers `.vblock` |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Blocks.cs` (nouveau), `src/VoltCAD.UI/BlockWindows.cs` (nouveau) | `RegisterBlockCommands()`, bibliothèque, aperçu |
-| tests : `tests/VoltCAD.Domain.Tests/Blocks/BlockCodecTests.cs` ; `tests/VoltCAD.Application.Tests/BlockServiceTests.cs` ; `tests/VoltCAD.Infrastructure.Tests/BlockLibraryStoreTests.cs` ; `tests/VoltCAD.UI.Tests/BlockCommandsUiTests.cs` (nouveaux) | |
+| `src/LammeCAD.Domain/Blocks/BlockCodec.cs` (nouveau) | enveloppe de bloc, `Encode`, `TryDecode` |
+| `src/LammeCAD.Application/Blocks/BlockService.cs` (nouveau) | création depuis la sélection, insertion (délègue à `ClipboardService`) |
+| `src/LammeCAD.Infrastructure/Blocks/BlockLibraryStore.cs` (nouveau) | fichiers `.vblock` |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Blocks.cs` (nouveau), `src/LammeCAD.UI/BlockWindows.cs` (nouveau) | `RegisterBlockCommands()`, bibliothèque, aperçu |
+| tests : `tests/LammeCAD.Domain.Tests/Blocks/BlockCodecTests.cs` ; `tests/LammeCAD.Application.Tests/BlockServiceTests.cs` ; `tests/LammeCAD.Infrastructure.Tests/BlockLibraryStoreTests.cs` ; `tests/LammeCAD.UI.Tests/BlockCommandsUiTests.cs` (nouveaux) | |
 
 `ClipboardFragment`, `ClipboardCodec` et `ClipboardService` ne sont **pas** modifiés.
 
@@ -161,16 +161,16 @@ B1 folio 2 affecté à `extended`, projet en `standard` → folio 1 standard, fo
 public sealed record BlockHeader(string Name, string Description, string Category, DateTimeOffset CreatedUtc);
 public sealed record Block(BlockHeader Header, ClipboardFragment Fragment);
 public static class BlockCodec {
-    public const string EnvelopeFormat = "voltcad.block"; public const int Version = 1, MaxBytes = ClipboardCodec.MaxBytes + 64 * 1024;
+    public const string EnvelopeFormat = "lammecad.block"; public const int Version = 1, MaxBytes = ClipboardCodec.MaxBytes + 64 * 1024;
     public static byte[] Encode(Block block); public static Result<Block, string> TryDecode(ReadOnlySpan<byte> data); }
 // BlockService
 Result<Block, string> Create(EntityId folio, IEnumerable<EntityId> selection, BlockHeader header);   // via ClipboardService.CreateFragment
 PasteResult Insert(Block block, EntityId folio, Vector2 offset, int quarterTurns, bool mirror);      // via ClipboardService.Paste(name: "Insérer le bloc « nom »")
-// BlockLibraryStore (défaut %APPDATA%\VoltCAD\blocks) : List(), Load(name), Save(Block, bool overwrite), Rename(old, new), Delete(name), Import(path), Export(name, path)
+// BlockLibraryStore (défaut %APPDATA%\LammeCAD\blocks) : List(), Load(name), Save(Block, bool overwrite), Rename(old, new), Delete(name), Import(path), Export(name, path)
 ```
 
 ### 5.3 Règles
-- **Format** : `{ "format": "voltcad.block", "version": 1, "header": {...}, "fragment": <enveloppe VoltCAD.Fragment.v1 complète> }`. `TryDecode` : taille ≤ `MaxBytes` **avant** analyse, profondeur ≤ 32, format/version (version supérieure = message dédié), en-tête (`Name` 1-64, `Category` ≤ 64, `Description` ≤ 1 024, sans contrôle), puis le sous-objet `fragment` est re-sérialisé et confié à `ClipboardCodec.TryDecode` (**une seule** validation du contenu, aucune duplication des limites ADR-0016 § 3).
+- **Format** : `{ "format": "lammecad.block", "version": 1, "header": {...}, "fragment": <enveloppe LammeCAD.Fragment.v1 complète> }`. `TryDecode` : taille ≤ `MaxBytes` **avant** analyse, profondeur ≤ 32, format/version (version supérieure = message dédié), en-tête (`Name` 1-64, `Category` ≤ 64, `Description` ≤ 1 024, sans contrôle), puis le sous-objet `fragment` est re-sérialisé et confié à `ClipboardCodec.TryDecode` (**une seule** validation du contenu, aucune duplication des limites ADR-0016 § 3).
 - **Contenu** = fragment ADR-0016 : entités de folio hors `gen.*` + composants référencés ; objets logiques jamais enregistrés ; à la création, les liens logiques perdus sont **comptés et affichés** (même routine que la copie).
 - **Insertion** = collage ADR-0016 § 5-6 : nouveaux `EntityId`, folio cible, `ZOrder` au-dessus, rotation/miroir autour de l'ancre ; **repérage I3** : les symboles insérés forment toujours de nouveaux équipements, repère conservé s'il est libre, sinon recalculé par `TaggingService.PlanTags(renumberExisting: true, symboles insérés)` dans la **même** transaction ; conflits listés `ancien → nouveau` ; fils `Number = null`. Outil de collage existant (fantôme, R, Maj+R, M) réutilisé ; 1 clic = 1 transaction ; insertion refusée = aucun `ChangeSet`.
 - **Bibliothèque** : bibliothèque **utilisateur** (fichiers), les blocs ne sont pas stockés dans le projet ; nom unique (ordinal, insensible à la casse) ; nom de fichier = identifiant ASCII dérivé + suffixe si collision, le nom faisant foi est celui de l'en-tête ; fichier illisible ou en double → omis de `List()` et journalisé ; ≤ 1 000 blocs listés ; import d'un fichier externe = `TryDecode` puis `Save` (jamais une copie brute).
@@ -187,17 +187,17 @@ C1 bloc bobine K1 + 2 contacts + 3 fils → `Encode`/`TryDecode` sans perte (rec
 ### 6.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Infrastructure/Persistence/ProjectStore.cs` | `SaveCopy(doc, revisions, path)` |
-| `src/VoltCAD.Infrastructure/Persistence/BackupStore.cs` (nouveau) | sauvegardes de secours |
-| `src/VoltCAD.Infrastructure/Recovery/AutosaveManager.cs` | `RecoveryEntry.EntityCount` (méta `entity_count`) ; aucun changement de format |
-| `src/VoltCAD.Infrastructure/Settings/AppSettings.cs` | `AutosaveEnabled` (vrai), `AutosaveIntervalSeconds` (60), `BackupKeep` (10) |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Commands.cs` | `AutosaveNow` (respecte la bascule), `Startup` (liste de récupération), sauf `AddFolio` (L4-a) |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Files.cs` (nouveau) | `RegisterFileCommands()`, `ApplyAutosaveSettings()` (reconfigure `_autosaveTimer`) |
-| `src/VoltCAD.UI/Workspaces/WorkspaceStore.cs` (nouveau) | espaces de travail |
-| `src/VoltCAD.UI/MainWindow.xaml.cs` | sérialisation/restauration AvalonDock, dernier espace au démarrage et à la fermeture |
-| `src/VoltCAD.UI/UiSettings.cs` | `Workspace` (nom du dernier espace, nul = défaut) |
-| `src/VoltCAD.UI/FileWindows.cs` (nouveau) | dialogues récupération, sauvegardes, réglage autosave, espaces |
-| tests : `tests/VoltCAD.Infrastructure.Tests/SaveCopyTests.cs`, `BackupStoreTests.cs` ; `tests/VoltCAD.UI.Tests/RecoveryListUiTests.cs`, `WorkspaceStoreTests.cs`, `FileCommandsUiTests.cs` (nouveaux) ; `RecoveryTests` existants verts | |
+| `src/LammeCAD.Infrastructure/Persistence/ProjectStore.cs` | `SaveCopy(doc, revisions, path)` |
+| `src/LammeCAD.Infrastructure/Persistence/BackupStore.cs` (nouveau) | sauvegardes de secours |
+| `src/LammeCAD.Infrastructure/Recovery/AutosaveManager.cs` | `RecoveryEntry.EntityCount` (méta `entity_count`) ; aucun changement de format |
+| `src/LammeCAD.Infrastructure/Settings/AppSettings.cs` | `AutosaveEnabled` (vrai), `AutosaveIntervalSeconds` (60), `BackupKeep` (10) |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Commands.cs` | `AutosaveNow` (respecte la bascule), `Startup` (liste de récupération), sauf `AddFolio` (L4-a) |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Files.cs` (nouveau) | `RegisterFileCommands()`, `ApplyAutosaveSettings()` (reconfigure `_autosaveTimer`) |
+| `src/LammeCAD.UI/Workspaces/WorkspaceStore.cs` (nouveau) | espaces de travail |
+| `src/LammeCAD.UI/MainWindow.xaml.cs` | sérialisation/restauration AvalonDock, dernier espace au démarrage et à la fermeture |
+| `src/LammeCAD.UI/UiSettings.cs` | `Workspace` (nom du dernier espace, nul = défaut) |
+| `src/LammeCAD.UI/FileWindows.cs` (nouveau) | dialogues récupération, sauvegardes, réglage autosave, espaces |
+| tests : `tests/LammeCAD.Infrastructure.Tests/SaveCopyTests.cs`, `BackupStoreTests.cs` ; `tests/LammeCAD.UI.Tests/RecoveryListUiTests.cs`, `WorkspaceStoreTests.cs`, `FileCommandsUiTests.cs` (nouveaux) ; `RecoveryTests` existants verts | |
 
 ### 6.2 API
 ```csharp
@@ -207,7 +207,7 @@ public sealed record BackupEntry(string Path, DateTime CreatedUtc, long Bytes);
 public sealed class BackupStore { public static string FolderFor(string projectPath);   // <dossier>\<nom>.backups
     public BackupEntry Create(ProjectDocument doc, RevisionLog revisions, string projectPath, int keep);
     public IReadOnlyList<BackupEntry> List(string projectPath); public ProjectFile Open(BackupEntry e); }
-public sealed class WorkspaceStore { public WorkspaceStore(string? directory = null);   // %APPDATA%\VoltCAD\workspaces
+public sealed class WorkspaceStore { public WorkspaceStore(string? directory = null);   // %APPDATA%\LammeCAD\workspaces
     public IReadOnlyList<string> List(); public void Save(string name, string layoutXml); public Result<string, string> Load(string name); public void Delete(string name); }
 ```
 
@@ -240,19 +240,19 @@ D1 `SaveCopy` : copie relue ≡ document ; `IsDirty`, chemin, verrou et journal 
 ### 7.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Entities/Entities.cs` | `[JsonDerivedType(typeof(LayerDefinition), "layerDefinition")]` |
-| `src/VoltCAD.Domain/Entities/LayerDefinition.cs` (nouveau) | `sealed record LayerDefinition : Entity { string Name; bool Visible = true; bool Locked; uint? Color; string Description = ""; }` |
-| `src/VoltCAD.Domain/Layers/LayerTable.cs` (nouveau) | état effectif, règles de nom |
-| `src/VoltCAD.Domain/Layers/LayerPlans.cs` (nouveau) | `Define`, `Update`, `Rename`, `Delete`, `Assign`, `SetCurrent` |
-| `src/VoltCAD.Application/Documents/ProjectDocument.cs` | validation `LayerDefinition` (nom valide, unique insensible à la casse) |
-| `src/VoltCAD.Application/Layers/LayerService.cs` (nouveau) | plans + `Apply` |
-| `src/VoltCAD.Application/Scene/SceneIndex.cs` | `HitTest`/`Query` excluent calques masqués ou verrouillés (filtre fourni par `LayerTable`, rafraîchi sur `Changed`) |
-| `src/VoltCAD.Application/Tools/*.cs` créant des `FolioEntity` (outils fil, symbole, formes, texte) | `Layer = calque courant` |
-| `src/VoltCAD.Rendering/SceneRenderer.cs` | masqués non dessinés ; couleur de calque |
-| `src/VoltCAD.Domain/Drawing/FolioDrawingBuilder.cs` | idem pour PDF, DXF, impression |
-| `src/VoltCAD.UI/MainWindow.xaml` | panneau « Calques » (`ContentId = layers`) |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Layers.cs`, `LayerViewModels.cs` (nouveaux) | `RegisterLayerCommands()`, panneau |
-| tests : `tests/VoltCAD.Domain.Tests/Layers/LayerTableTests.cs`, `LayerPlanTests.cs` ; `tests/VoltCAD.Application.Tests/LayerServiceTests.cs` ; `tests/VoltCAD.Rendering.Tests/LayerRenderTests.cs` ; `tests/VoltCAD.UI.Tests/LayerCommandsUiTests.cs` (nouveaux) | |
+| `src/LammeCAD.Domain/Entities/Entities.cs` | `[JsonDerivedType(typeof(LayerDefinition), "layerDefinition")]` |
+| `src/LammeCAD.Domain/Entities/LayerDefinition.cs` (nouveau) | `sealed record LayerDefinition : Entity { string Name; bool Visible = true; bool Locked; uint? Color; string Description = ""; }` |
+| `src/LammeCAD.Domain/Layers/LayerTable.cs` (nouveau) | état effectif, règles de nom |
+| `src/LammeCAD.Domain/Layers/LayerPlans.cs` (nouveau) | `Define`, `Update`, `Rename`, `Delete`, `Assign`, `SetCurrent` |
+| `src/LammeCAD.Application/Documents/ProjectDocument.cs` | validation `LayerDefinition` (nom valide, unique insensible à la casse) |
+| `src/LammeCAD.Application/Layers/LayerService.cs` (nouveau) | plans + `Apply` |
+| `src/LammeCAD.Application/Scene/SceneIndex.cs` | `HitTest`/`Query` excluent calques masqués ou verrouillés (filtre fourni par `LayerTable`, rafraîchi sur `Changed`) |
+| `src/LammeCAD.Application/Tools/*.cs` créant des `FolioEntity` (outils fil, symbole, formes, texte) | `Layer = calque courant` |
+| `src/LammeCAD.Rendering/SceneRenderer.cs` | masqués non dessinés ; couleur de calque |
+| `src/LammeCAD.Domain/Drawing/FolioDrawingBuilder.cs` | idem pour PDF, DXF, impression |
+| `src/LammeCAD.UI/MainWindow.xaml` | panneau « Calques » (`ContentId = layers`) |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Layers.cs`, `LayerViewModels.cs` (nouveaux) | `RegisterLayerCommands()`, panneau |
+| tests : `tests/LammeCAD.Domain.Tests/Layers/LayerTableTests.cs`, `LayerPlanTests.cs` ; `tests/LammeCAD.Application.Tests/LayerServiceTests.cs` ; `tests/LammeCAD.Rendering.Tests/LayerRenderTests.cs` ; `tests/LammeCAD.UI.Tests/LayerCommandsUiTests.cs` (nouveaux) | |
 
 ### 7.2 API
 ```csharp
@@ -304,4 +304,4 @@ L4-a : modèle jamais lu hors `OpenReadOnly` ; document courant intact à l'enre
 5. Autosave activé, 60 s (inchangé), plage 30 s-30 min ; désactiver supprime la copie de session.
 6. Sauvegarde de secours = état courant dans `<nom>.backups\`, 10 conservées ; restauration précédée d'une sauvegarde automatique de l'état courant.
 7. Calques : une `LayerDefinition` par calque, noms insensibles à la casse, « 0 » indestructible, `VC_` réservé ; masqué = écran **et** sorties ; verrou = sélection graphique seulement ; couleur = remplace le noir par défaut des formes et textes ; visibilité/verrou annulables ; aucun effet électrique.
-8. Espaces de travail : XML AvalonDock dans `%APPDATA%\VoltCAD\workspaces`, folios jamais restaurés, dernier espace rouvert au démarrage.
+8. Espaces de travail : XML AvalonDock dans `%APPDATA%\LammeCAD\workspaces`, folios jamais restaurés, dernier espace rouvert au démarrage.

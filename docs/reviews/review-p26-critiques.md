@@ -8,13 +8,13 @@ chacune reproduit le défaut décrit et peut être reprise telle quelle comme te
 ## Bloquant
 
 ### B1. Suite de tests rouge sur master
-- `tests/VoltCAD.Infrastructure.Tests/TitleBlockDesignerPersistenceTests.cs:24` (`Format_version_is_unchanged_because_no_persisted_member_was_added`)
+- `tests/LammeCAD.Infrastructure.Tests/TitleBlockDesignerPersistenceTests.cs:24` (`Format_version_is_unchanged_because_no_persisted_member_was_added`)
   affirme `ProjectStore.CurrentVersion == 3` ; le lot armoire (3e0199f) l'a passé à 4. Lots fusionnés sans relancer la suite complète.
 - Correction : supprimer ce test ou le remplacer par une assertion utile (le cartouche n'ajoute aucun membre persisté) ; laisser
   `ProjectFormatVersionTests` seul garant de la version.
 
 ### B2. Macros : liaison extérieure reportée sur le MAUVAIS symbole, sans avertissement
-- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:118`, `:192`, `:236-249` : la correspondance ancien -> nouveau symbole est
+- `src/LammeCAD.Application/Macros/MacroOccurrenceService.cs:118`, `:192`, `:236-249` : la correspondance ancien -> nouveau symbole est
   (clé d'équipement, `SymbolKey`, **rang géométrique page/Y/X**). Le rang n'est pas une identité : il change dès que la nouvelle version ajoute,
   retire ou déplace un symbole de même type du même équipement, ou si l'utilisateur a déplacé les symboles de l'occurrence. `PinExists` ne
   protège rien (même `SymbolKey`, mêmes broches). Le rapport annonce « liaison(s) reportée(s) » comme un succès.
@@ -31,7 +31,7 @@ chacune reproduit le défaut décrit et peut être reprise telle quelle comme te
 ## Majeur
 
 ### M1. Dossier : « Remplacer » choisi pour une garde détachée supprime ensuite la garde générée retouchée que l'utilisateur accepte de détacher
-- `src/VoltCAD.UI/ViewModels/MainViewModel.Dossier.cs:191` puis `:203-205` ; `src/VoltCAD.Application/Dossier/DossierService.cs:57-61`.
+- `src/LammeCAD.UI/ViewModels/MainViewModel.Dossier.cs:191` puis `:203-205` ; `src/LammeCAD.Application/Dossier/DossierService.cs:57-61`.
   Le choix est fait sur la liste de la 1re question (gardes détachées seules). Après le refus pour folio retouché, la requête repart avec
   `Detach = true` ; `ResolveCover` ne redemande rien, mais `PendingCovers(Detach: true)` inclut alors la garde générée retouchée : `Replace`
   la **supprime avec son contenu**.
@@ -40,7 +40,7 @@ chacune reproduit le défaut décrit et peut être reprise telle quelle comme te
 - Correction : passer des identifiants explicites (ceux montrés à l'utilisateur) au lieu d'un mode global, ou redemander quand la liste change.
 
 ### M2. BMEcat : une `PRICE_QUANTITY` minuscule fait échouer TOUT l'import (`OverflowException`)
-- `src/VoltCAD.Infrastructure/Articles/BmecatReader.cs:271` (borne basse `> 0` seulement) et `:277` (`amount / baseQty` en `decimal`).
+- `src/LammeCAD.Infrastructure/Articles/BmecatReader.cs:271` (borne basse `> 0` seulement) et `:277` (`amount / baseQty` en `decimal`).
 - Sonde : `PRICE_QUANTITY = 0.0000000000000000000000000001`, `PRICE_AMOUNT = 1000000` : `OverflowException` sort de `BmecatReader.Read`, aucun
   article lu. Un seul article hostile bloque le catalogue.
 - Corollaire (même ligne) : `PRICE_QUANTITY = 0.001`, montant 5 000 000 -> prix 5e9 > `MaxPrice` -> l'**article entier** est rejeté par
@@ -61,7 +61,7 @@ chacune reproduit le défaut décrit et peut être reprise telle quelle comme te
 - Tests : `Price_of_a_pack_is_divided_by_content_units`, `Price_factor_is_applied`.
 
 ### M5. Cartouche : renommer une image pendant que l'éditeur (non modal) est ouvert, puis enregistrer, casse la référence
-- `src/VoltCAD.Application/Printing/ProjectImageManager.cs:225-245` met à jour les définitions du projet ; `TitleBlockDesigner` garde son
+- `src/LammeCAD.Application/Printing/ProjectImageManager.cs:225-245` met à jour les définitions du projet ; `TitleBlockDesigner` garde son
   gabarit en mémoire et `TitleBlockDesignService.Save` (`:118-138`) l'écrit tel quel. Fenêtre ouverte par `.Show()`
   (`TitleBlockDesignerWindow.cs:201`) avec son propre bouton « Images » (`:266`).
 - Sonde : cellule `image.client` enregistrée ; renommage `client` -> `client2` ; déplacement 1 mm ; Save -> `UsedBy` vide : la cellule désigne

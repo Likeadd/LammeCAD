@@ -19,7 +19,7 @@ Vérifié conforme : taille bornée avant décodage et lecture bornée (`ReadBou
 ## Majeurs
 
 ### M1 — A5 contournable par un thème importé : le codec n'évalue que le mode du thème (reprise de M1 L6-a)
-- `src/VoltCAD.Application/Appearance/ThemeFileCodec.cs:213-224` (`CheckContrast`) : on n'évalue que `theme.Interface.Mode`, ou Light et Dark si le mode est `System`. En contraste élevé, les surcharges sont ignorées, donc toute couleur passe.
+- `src/LammeCAD.Application/Appearance/ThemeFileCodec.cs:213-224` (`CheckContrast`) : on n'évalue que `theme.Interface.Mode`, ou Light et Dark si le mode est `System`. En contraste élevé, les surcharges sont ignorées, donc toute couleur passe.
 - Sonde :
   - `{"interface":{"mode":"HighContrast"},"folio":{"overrides":{"ink":"#FFFFFF","wire":"#FFFFFF"}}}` est **accepté**. Pourtant `ink/paper=1.00` et `wire/paper=1.00` en Light et en Monochrome.
   - `{"interface":{"mode":"Light"},"folio":{"overrides":{"ink":"#000000","wire":"#000000"}}}` est **accepté**. Pourtant `ink/paper=1.07` en Dark.
@@ -43,7 +43,7 @@ Vérifié conforme : taille bornée avant décodage et lecture bornée (`ReadBou
   4. Ajouter au C1 FsCheck le critère « fond d'état / support ≥ 3 ».
 
 ### M3 — Lignes de signalisation illisibles en Sombre et en contraste élevé (texte clair sur fond pâle), masquées par la liste blanche de l'audit
-- `src/VoltCAD.UI/ImportWindow.cs:107` (`#FFD9D9`), `ReportWindows.cs:42-43` (`#FFF0C8`, `#FFC8C8`), `PowerWindow.cs:61` (`#FFE099`). Seul le fond de ligne est posé. Le texte vient désormais de l'application (`Controls.xaml:780`, `DataGridCell.Foreground = Volt.Text`), alors qu'avant L6-b ces fenêtres en code restaient claires avec un texte noir.
+- `src/LammeCAD.UI/ImportWindow.cs:107` (`#FFD9D9`), `ReportWindows.cs:42-43` (`#FFF0C8`, `#FFC8C8`), `PowerWindow.cs:61` (`#FFE099`). Seul le fond de ligne est posé. Le texte vient désormais de l'application (`Controls.xaml:780`, `DataGridCell.Foreground = Volt.Text`), alors qu'avant L6-b ces fenêtres en code restaient claires avec un texte noir.
 - Sonde : texte Sombre `#F1F1F1` sur `#FFD9D9` = **1,15:1** ; contraste élevé = 1,30:1.
 - Scénario : import tableur en thème sombre. Les lignes en erreur, précisément celles à lire, sont blanches sur rose.
 - `ThemeAudit.cs:28-31` ajoute ces fonds à la liste blanche `SignalColors`, et `IsSignalText` (`:152-161`) n'accepte que du texte noir… sans vérifier que le texte effectif l'est. R1 (`ThemeHotSwitchTests.cs:127`, ImportWindow ouverte) passe donc en Sombre.
@@ -92,7 +92,7 @@ Vérifié conforme : taille bornée avant décodage et lecture bornée (`ReadBou
   - Correction : comparaisons `OrdinalIgnoreCase` sur une forme NFC, et signalement des noms qui masquent un intégré. Les homoglyphes peuvent être tolérés s'ils sont documentés.
 - **m9 — Coût des opérations du magasin.** `Stored()` décode et contrôle le contraste de tous les fichiers (jusqu'à 200 × 64 Kio) à chaque `Find`/`List`/`Delete`, et deux fois par `Save` (`ThemeFiles` + `UniqueName`). L'invite d'`apply`/`export` (`ThemeNames`) refait la liste. Mettre en cache par horodatage du dossier ou ne lire que les noms.
 - **m10 — Fenêtres en code : police et échelle partielles.** Les `Window` en code gardent `FontFamily`/`FontSize` système (aucun style implicite ne s'applique aux classes dérivées). Les `TextBlock`/`Label` hérités ignorent donc `Volt.FontFamily`/`FontSize`/`Scale`, alors que boutons et champs les suivent : tailles mélangées à l'échelle 2,0.
-- **m11 — `StaHost` partagé** (`tests/VoltCAD.UI.Tests/StaHost.cs`).
+- **m11 — `StaHost` partagé** (`tests/LammeCAD.UI.Tests/StaHost.cs`).
   - Un seul thread STA et une `Application` qui ne s'arrête jamais. Les classes hors `[Collection("MainWindow")]` qui appellent `ChromeResources.Apply`, ou lisent `Application.Current.Resources` en plusieurs `Invoke`, peuvent s'entrelacer avec un autre test (`ChromeResources.Current`/`ApplyCount` sont statiques). C'est une source d'instabilité.
   - `Flush()` appelé hors `OnSta` (`ThemeHotSwitchTests.cs:62`, dans `SetMode` avant `OnSta`) crée un `Dispatcher` par thread xUnit.
   - Si un test bloque dans `Invoke`, toute la suite se fige, faute de délai d'attente.

@@ -2,7 +2,7 @@
 
 <!-- Archivo generado desde Directory.Packages.props y la tabla de licencias conocidas: no modificar a mano. -->
 
-Licencias extraídas de los paquetes en las versiones indicadas. Esta lista no constituye asesoramiento jurídico; la licencia de VoltCAD en sí no se define aquí.
+Licencias extraídas de los paquetes en las versiones indicadas. Esta lista no constituye asesoramiento jurídico; la licencia de LammeCAD en sí no se define aquí.
 
 ## Componentes incluidos con la aplicación
 

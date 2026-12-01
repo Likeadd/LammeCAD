@@ -3,7 +3,7 @@
 Relecteur indépendant, 2026-11-29. Périmètre : `EndFolioGenerator`, `EndFolioDrawing`, `EndFolioModel`, `PageBuilder.Text` (angle), `EndFolioService`, commandes `report.endfolios.*`, formulaire, indicateur de l’explorateur, tests.
 
 Vérifications faites :
-- `dotnet build VoltCAD.slnx -warnaserror --artifacts-path artifacts/_rev20b` : 0 avertissement, 0 erreur.
+- `dotnet build LammeCAD.slnx -warnaserror --artifacts-path artifacts/_rev20b` : 0 avertissement, 0 erreur.
 - Tests ciblés `EndFolio` : Domain 7/7, Application 10/10, Rendering 4/4, UI 5/5.
 - Test réputé instable `Generates_every_type_in_one_undo_step_at_the_end_with_marks` : 20/20 en isolé, Application.Tests complet 3/3 (1077/1077), solution filtrée `EndFolio` 5/5. Banc hors dépôt : les 10 tests de `EndFolioServiceTests` invoqués 300 fois chacun, 8 fils en parallèle (3000 exécutions) : 0 échec.
 - Suite complète de la solution (sous charge, banc lancé en parallèle) : le test réputé instable passe. Trois échecs sans rapport : deux seuils de temps (`ThemeFileCodecTests` 346 ms > 200 ms, `RuleSetTests` 163 ms > 100 ms, sensibles à la charge) et la clé `symed.filter` absente des ressources, qui vient du travail non commité de l’éditeur de symboles (arbre de travail, hors e1dcd8a).
@@ -19,7 +19,7 @@ Résultats positifs confirmés :
 ## Bloquant
 
 ### B1. Renumérotation silencieuse des folios dessinés : repères `{F}`, numéros de fil `{F}` et renvois figés deviennent faux
-- `src/VoltCAD.Domain/Reports/EndFolioGenerator.cs:255-262` (`Layout`) : si un seul folio non généré suit le premier folio généré, **tous** les folios sont renumérotés de 1 à n.
+- `src/LammeCAD.Domain/Reports/EndFolioGenerator.cs:255-262` (`Layout`) : si un seul folio non généré suit le premier folio généré, **tous** les folios sont renumérotés de 1 à n.
 - Scénario 1 (banc) : folios dessinés 1, 10 et 20 (numérotation par fonction, courante). On génère la liste des folios « après le folio 1 », c’est-à-dire le sommaire en tête de dossier, l’usage normal. Résultat : `Folio 1=1, Liste des folios=2, S10=3, S20=4`. Les folios 10 et 20 deviennent 3 et 4.
 - Scénario 2 (banc, flux courant) : génération en fin de projet (folios 1 à 10), puis l’utilisateur ajoute un schéma n° 11 après le bloc. Il ajoute 25 bornes, puis lance « Mettre à jour ». Le schéma 11 devient **12**.
 - Conséquences : les repères calculés avec `{F}` (`TagEngine.cs:75`) et les numéros de fil `{F}` (`WireNumbering.cs:106`) sont **persistés** sur les composants et les fils. Ils désignent désormais un autre folio, sans aucun avertissement ni contrôle. Les textes figés qui citent un numéro de folio deviennent faux eux aussi : rapports insérés, autres folios générés, renvois /folio.colonne écrits dans des tableaux. La doc (`rapports-catalogue.md`) le mentionne en une ligne, mais l’interface ne prévient pas et aucune confirmation n’est demandée. Aucun test ne couvre le cas de folios dessinés non contigus.
@@ -41,7 +41,7 @@ Résultats positifs confirmés :
   - Ajouter des tests : entité utilisateur référencée par une âme et sur un calque « Cablage », identifiant et calque conservés, aucune référence orpheline.
 
 ### I2. « Mettre à jour » remet les folios générés en A3 : le format choisi n’est pas mémorisé
-- `src/VoltCAD.UI/ViewModels/MainViewModel.Reports.cs:207` (`new EndFolioRequest(AllKinds, Update: true)`, `Format` nul), `EndFolioService.cs:80` (`Format ?? new GeneratedFolioOptions()`) et `EndFolioGenerator.cs:219` (`Width/Height = o.Format`).
+- `src/LammeCAD.UI/ViewModels/MainViewModel.Reports.cs:207` (`new EndFolioRequest(AllKinds, Update: true)`, `Format` nul), `EndFolioService.cs:80` (`Format ?? new GeneratedFolioOptions()`) et `EndFolioGenerator.cs:219` (`Width/Height = o.Format`).
 - Scénario (banc) : génération en A4 (297 × 210), puis « Mettre à jour » sans aucun changement. Résultat : 1 052 entités réécrites, tous les folios générés repassent en 420 × 297 et sont repaginés. Ce n’est pas une mise à jour, c’est un reformatage. La même chose arrive à chaque appel par `p is EndFolioRequest` sans format.
 - Correctif : en mise à jour, reprendre le format du groupe existant (largeur et hauteur de sa page 1). On peut aussi mémoriser le format dans une propriété du folio (`gen.format`). Ajouter un test : génération A4 puis mise à jour, 0 changement.
 

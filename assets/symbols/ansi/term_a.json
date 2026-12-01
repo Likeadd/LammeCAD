@@ -1,10 +1,10 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "ansi.term.terminal", "name": "Borne (ANSI)", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "X", "role": "terminal", "keywords": ["borne", "traversante", "ANSI", "terminal"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "circle", "pts": [[0, 0]], "r": 2.5 },
         { "kind": "line", "pts": [[0, -10], [0, -2.5]] },
@@ -19,7 +19,7 @@
     {
       "key": "ansi.term.plug_2p", "name": "Fiche mâle 2 pôles (ANSI)", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "X", "role": "connector", "keywords": ["fiche", "mâle", "2 pôles", "connecteur"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-5, -6], [5, 4]] },
         { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
@@ -33,7 +33,7 @@
     {
       "key": "ansi.term.receptacle_2p", "name": "Prise femelle 2 pôles (ANSI)", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "X", "role": "connector", "keywords": ["prise", "femelle", "2 pôles", "connecteur"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-5, -6], [5, 4]] },
         { "kind": "line", "pts": [[-2.5, -10], [-2.5, -6]] },
@@ -49,7 +49,7 @@
     {
       "key": "ansi.term.plug_3p", "name": "Fiche mâle 3 pôles (ANSI)", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "X", "role": "connector", "keywords": ["fiche", "mâle", "3 pôles", "connecteur"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-7.5, -6], [7.5, 4]] },
         { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
@@ -65,7 +65,7 @@
     {
       "key": "ansi.term.receptacle_3p", "name": "Prise femelle 3 pôles (ANSI)", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "X", "role": "connector", "keywords": ["prise", "femelle", "3 pôles", "connecteur"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-7.5, -6], [7.5, 4]] },
         { "kind": "line", "pts": [[-5, -10], [-5, -6]] },
@@ -84,7 +84,7 @@
     {
       "key": "ansi.term.plug_4p", "name": "Fiche mâle 4 pôles (ANSI)", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "X", "role": "connector", "keywords": ["fiche", "mâle", "4 pôles", "connecteur"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-10, -6], [10, 4]] },
         { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
@@ -102,7 +102,7 @@
     {
       "key": "ansi.term.receptacle_4p", "name": "Prise femelle 4 pôles (ANSI)", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "X", "role": "connector", "keywords": ["prise", "femelle", "4 pôles", "connecteur"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-10, -6], [10, 4]] },
         { "kind": "line", "pts": [[-7.5, -10], [-7.5, -6]] },
@@ -124,7 +124,7 @@
     {
       "key": "ansi.term.splice", "name": "Épissure (ANSI)", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "X", "role": "generic", "keywords": ["épissure", "jonction", "liaison", "ANSI"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "circle", "pts": [[0, 0]], "r": 1.2, "filled": true },
         { "kind": "line", "pts": [[0, -10], [0, -1.2]] },
@@ -139,7 +139,7 @@
     {
       "key": "ansi.term.chassis_ground", "name": "Masse châssis", "standard": "ansi", "category": "Bornes et connecteurs",
       "functionLetter": "", "role": "earth", "keywords": ["masse", "châssis", "terre", "frame ground"],
-      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par VoltCAD",
+      "source": "IEEE 315 / ANSI Y32.2 (référence publique) ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -3]] },
         { "kind": "line", "pts": [[-5, -3], [5, -3]] },

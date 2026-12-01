@@ -20,7 +20,7 @@ Aucun champ nouveau sur `ProjectInfo` : clés `project.*` et `defaults.folio.*` 
 Gabarit personnalisé = entité `TitleBlockDefinition` **embarquée** dans le projet ; affectation et variables par folio dans `Folio.Properties` (le folio prime sur le projet). Résolution pure : folio, puis projet, puis `standard` ; identifiant inconnu → `Standard` (association tolérée, I8). Import = entrée non fiable (≤ 256 Kio, profondeur ≤ 16, `Validate` à l'import **et** au chargement).
 
 ### 5. Blocs (L4-c)
-Bibliothèque **utilisateur** (fichiers `.vblock`), jamais dans le projet. Enveloppe `voltcad.block` autour du fragment ADR-0016, **une seule** validation de contenu (`ClipboardCodec.TryDecode`). Insertion = collage ADR-0016 § 5-6 : nouveaux équipements, repérage I3 dans la même transaction.
+Bibliothèque **utilisateur** (fichiers `.vblock`), jamais dans le projet. Enveloppe `lammecad.block` autour du fragment ADR-0016, **une seule** validation de contenu (`ClipboardCodec.TryDecode`). Insertion = collage ADR-0016 § 5-6 : nouveaux équipements, repérage I3 dans la même transaction.
 
 ### 6. Fichiers (I13) et sauvegardes (L4-d)
 Toute écriture = temporaire unique dans le même dossier puis remplacement ; échec = destination inchangée, temporaire supprimé. `SaveCopy` n'altère ni chemin, ni état « modifié », ni verrou, ni journal. Sauvegarde de secours : rotation limitée au motif du dossier `<nom>.backups`, suppression par chemin explicite ; restauration précédée d'une sauvegarde de l'état courant (réversible). Espaces de travail : XML AvalonDock, DTD interdite, taille bornée avant lecture, folios jamais créés ni fermés.

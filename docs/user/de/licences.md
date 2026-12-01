@@ -2,7 +2,7 @@
 
 <!-- Aus Directory.Packages.props und der Tabelle bekannter Lizenzen erzeugte Datei: nicht von Hand ändern. -->
 
-In den Paketen der angegebenen Versionen ermittelte Lizenzen. Diese Liste ist keine Rechtsberatung; die Lizenz von VoltCAD selbst ist hier nicht festgelegt.
+In den Paketen der angegebenen Versionen ermittelte Lizenzen. Diese Liste ist keine Rechtsberatung; die Lizenz von LammeCAD selbst ist hier nicht festgelegt.
 
 ## Mit der Anwendung ausgelieferte Komponenten
 

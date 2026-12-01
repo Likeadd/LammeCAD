@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "ansi.pwr.transformer_1ph", "name": "Transformateur monophasé", "standard": "ansi", "category": "Transformateurs et sources",

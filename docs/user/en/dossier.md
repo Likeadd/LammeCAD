@@ -1,6 +1,6 @@
 # Complete electrical dossier
 
-A dossier groups, in order: **cover page, contents, schematics, terminal strips, cables and wires, panel layout, bill of materials**. VoltCAD manages sheets (create, number, sort by section) and automatically produces the cover, the contents and the closing sheets; the PDF export follows the tree structure.
+A dossier groups, in order: **cover page, contents, schematics, terminal strips, cables and wires, panel layout, bill of materials**. LammeCAD manages sheets (create, number, sort by section) and automatically produces the cover, the contents and the closing sheets; the PDF export follows the tree structure.
 
 ## Managing sheets
 

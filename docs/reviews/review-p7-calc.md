@@ -1,9 +1,9 @@
 # Revue indépendante — Phase 7, moteur de calcul câbles et protections [CRITIQUE]
 
 Relecteur : agent `reviewer` (n'a écrit aucun des fichiers relus) · Date : 2026-11-13
-Périmètre : `src/VoltCAD.Domain/Calc/**`, `tests/VoltCAD.Domain.Tests/Calc/**`, ADR-0008, `docs/specs/phase-7-calc.md`.
+Périmètre : `src/LammeCAD.Domain/Calc/**`, `tests/LammeCAD.Domain.Tests/Calc/**`, ADR-0008, `docs/specs/phase-7-calc.md`.
 
-Exécution : `dotnet test tests/VoltCAD.Domain.Tests --filter "FullyQualifiedName~VoltCAD.Domain.Tests.Calc"` → **63/63 réussis**.
+Exécution : `dotnet test tests/LammeCAD.Domain.Tests --filter "FullyQualifiedName~LammeCAD.Domain.Tests.Calc"` → **63/63 réussis**.
 Recalcul Python indépendant de G20 à G41 : `artifacts/review-p7-calc/recalc.py`.
 Sondes contre la DLL compilée : `artifacts/review-p7-calc/probe/Program.cs` (aucun fichier de `src/` ni de `tests/` modifié).
 
@@ -18,24 +18,24 @@ Aucun.
 ## Majeur
 
 ### M1 — `IkMin` n'est pas le minimum : Ik1 est retenu même quand Ik1 > Ik2 (non conservateur)
-- `src/VoltCAD.Domain/Calc/ShortCircuit.cs:94-96` (`ik1 ?? ik2`). Le code suit fidèlement la spec § 4.2 (« IkMin = Ik1min sinon Ik2min ») : c'est un défaut de spécification.
+- `src/LammeCAD.Domain/Calc/ShortCircuit.cs:94-96` (`ik1 ?? ik2`). Le code suit fidèlement la spec § 4.2 (« IkMin = Ik1min sinon Ik2min ») : c'est un défaut de spécification.
 - Scénario (sonde) : réseau 500 MVA + transformateur 630 kVA / 4 % / 6 500 W, aucun câble (`hasReturn` reste vrai par vacuité) : Ik2min = 18 139 A, Ik1min = 20 945 A, **IkMin = 20 945 A** (+15,5 %). Avec 10 m de Cu 240/240 mm² : Ik2 = 16 499 A, IkMin = 17 418 A (+5,6 %). Ik1/Ik2 = (2/√3)·|Zph|/|Zboucle| dépasse 1 dès que l'impédance du retour est faible devant celle de la source (près du TGBT, gros câbles).
 - Conséquence : `IkMin` est la valeur naturelle à passer à `BreakerSelectionInput.MinShortCircuitCurrent`. Le contrôle « Icc min ≥ seuil instantané haut » peut être déclaré conforme alors qu'un défaut biphasé ne déclenche pas instantanément. Le message « Icc min = 20,95 kA » est faux.
 - Correction : `IkMin = Math.Min(ik2, ik1 ?? double.PositiveInfinity)` ; corriger la spec § 4.2 ; ajouter un cas doré « transformateur seul » (IkMin = Ik2min = 18 138,95 A) et la propriété `IkMin ≤ Ik2Min`.
 
 ### M2 — Valeurs par défaut non conservatrices et absentes de `Assumptions` (verdict « conforme » trompeur, invariant I4)
-- `src/VoltCAD.Domain/Calc/VoltageDrop.cs:19` (`PowerFactor = 1.0`) et `:57` (l'hypothèse liste ρ et λ, pas cos φ). Avec cos φ = 1 le terme réactif disparaît ; au-delà d'environ 95 mm² la chute est **sous-estimée**.
+- `src/LammeCAD.Domain/Calc/VoltageDrop.cs:19` (`PowerFactor = 1.0`) et `:57` (l'hypothèse liste ρ et λ, pas cos φ). Avec cos φ = 1 le terme réactif disparaît ; au-delà d'environ 95 mm² la chute est **sous-estimée**.
   Scénario (sonde) : triphasé, Cu 240 mm², 200 m, 350 A : cos φ par défaut → 2,93 % ; cos φ = 0,8 → 3,81 % (+30 %). Avec une limite de 3 % le premier est « Compliant », le second non (déduit des deux valeurs sondées, la sonde utilisait 5 %). Rien dans le résultat ne signale que cos φ = 1 a été supposé.
-- `src/VoltCAD.Domain/Calc/CableSizing.cs:24` (`Circuits = 1`), `:119` (θ par défaut 30 °C air / 20 °C sol), `:130` (sol 2,5 K·m/W) : aucune de ces valeurs par défaut n'apparaît dans `Assumptions` (sonde : trois hypothèses génériques seulement). Un appelant qui oublie `Circuits` obtient f = 1 au lieu de 0,50 (9 circuits) sans trace.
+- `src/LammeCAD.Domain/Calc/CableSizing.cs:24` (`Circuits = 1`), `:119` (θ par défaut 30 °C air / 20 °C sol), `:130` (sol 2,5 K·m/W) : aucune de ces valeurs par défaut n'apparaît dans `Assumptions` (sonde : trois hypothèses génériques seulement). Un appelant qui oublie `Circuits` obtient f = 1 au lieu de 0,50 (9 circuits) sans trace.
 - Correction : quand la valeur vient du défaut, ajouter `n.Assume(...)` pour cos φ, θ, nombre de circuits, résistivité du sol. Envisager de rendre `PowerFactor` `required`.
 
 ### M3 — cmax = 1,05 par défaut alors que le réseau BT français est à ±10 % (Ik3max sous-estimé d'environ 4,5 %)
-- `src/VoltCAD.Domain/Calc/ShortCircuit.cs:22-23` ; le commentaire cite lui-même « tolérance +6 % ». À ma connaissance, IEC 60909-0 tableau 1 donne en BT cmax = 1,05 (tolérance +6 %) et **1,10 (tolérance +10 %)** ; le 230/400 V ±10 % relève du second cas. Confiance : moyenne à élevée.
+- `src/LammeCAD.Domain/Calc/ShortCircuit.cs:22-23` ; le commentaire cite lui-même « tolérance +6 % ». À ma connaissance, IEC 60909-0 tableau 1 donne en BT cmax = 1,05 (tolérance +6 %) et **1,10 (tolérance +10 %)** ; le 230/400 V ±10 % relève du second cas. Confiance : moyenne à élevée.
 - Scénario : G24 donne Ik3max = 23 150 A avec 1,05, soit 24 252 A avec 1,10. Un pouvoir de coupure de 24 kA est déclaré conforme à tort. C'est le contrôle du pouvoir de coupure, côté sécurité.
 - Correction : défaut `CMax = 1.10` (conservateur) ou paramètre obligatoire ; tracer « c = … » dans `Assumptions` ; garder 1,05 en option documentée. Le point figure en spec § 7.8, mais le défaut retenu est le non conservateur.
 
 ### M4 — IT, neutre distribué avec Sneutre > Sphase : Lmax surestimée (faux « conforme »)
-- `src/VoltCAD.Domain/Calc/EarthFaultProtection.cs:44` (`s1 = neutralSection`) et `:48`. La formule conventionnelle avec S1 = Sneutre suppose Sneutre ≤ Sphase ; aucune garde.
+- `src/LammeCAD.Domain/Calc/EarthFaultProtection.cs:44` (`s1 = neutralSection`) et `:48`. La formule conventionnelle avec S1 = Sneutre suppose Sneutre ≤ Sphase ; aucune garde.
 - Scénario (sonde) : Cu, Sph 4, SPE 4, Sn 10, Ia 200 A → Lmax = 56,80 m ; un circuit de 50 m est « Compliant ». Boucle réelle (phase du circuit 1 + deux PE + neutre du circuit 2) : R/m = ρ(1/4 + 1/10 + 2/4) = 0,85 ρ, soit Lmax = 184 / (0,0231375 × 0,85 × 200) = 46,78 m : non conforme.
 - Correction : `s1 = Math.Min(neutralSection, phaseSection)` ou `ArgumentException` si Sn > Sph ; cas doré associé.
 
@@ -96,14 +96,14 @@ Cohérence interne contrôlée par les tests existants et relue : croissance ave
 - Majorations 1,15/1,20/1,25 contre le guide UTE C 15-105 (souvenir du guide Schneider seulement).
 - Aucune longueur maximale publiée (tableaux UTE C 15-105 ou Schneider chapitre F) n'a été comparée : je ne les ai pas en mémoire avec une précision suffisante.
 - Couverture de code (cible Domain > 90 %) non mesurée.
-- Build `-warnaserror` de la solution complète non relancé (architectes actifs sur d'autres dossiers) ; seul `VoltCAD.Domain.Tests` a été compilé et exécuté, une fois, le 2026-11-12. Les sondes ont tourné contre la DLL de cette compilation.
+- Build `-warnaserror` de la solution complète non relancé (architectes actifs sur d'autres dossiers) ; seul `LammeCAD.Domain.Tests` a été compilé et exécuté, une fois, le 2026-11-12. Les sondes ont tourné contre la DLL de cette compilation.
 - Critère de performance (4 000 calculs < 2 s) : seulement via le test existant, qui passe.
 
 ---
 
 ## Suites données (architecte, 2026-11-13)
 
-Build `dotnet build VoltCAD.slnx -warnaserror` : 0 avertissement. `dotnet test tests/VoltCAD.Domain.Tests` : 510/510. Spec `docs/specs/phase-7-calc.md` corrigée (I1, I4, § 3, § 4.1, § 4.2, § 4.4, § 4.5, § 4.7, § 6, § 7). Valeurs attendues recalculées par `tests/VoltCAD.Domain.Tests/Calc/golden_recalc.py` (versionné, repris du script du relecteur) ; tous les cas restent « calcul manuel, non vérifié contre une publication ».
+Build `dotnet build LammeCAD.slnx -warnaserror` : 0 avertissement. `dotnet test tests/LammeCAD.Domain.Tests` : 510/510. Spec `docs/specs/phase-7-calc.md` corrigée (I1, I4, § 3, § 4.1, § 4.2, § 4.4, § 4.5, § 4.7, § 6, § 7). Valeurs attendues recalculées par `tests/LammeCAD.Domain.Tests/Calc/golden_recalc.py` (versionné, repris du script du relecteur) ; tous les cas restent « calcul manuel, non vérifié contre une publication ».
 
 | Point | Suite | Test |
 |---|---|---|

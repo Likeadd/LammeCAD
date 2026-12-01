@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "ansi.ctl.contact_no", "name": "Contact à fermeture (NO)", "standard": "ansi", "category": "Contacts",

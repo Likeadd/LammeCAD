@@ -44,7 +44,7 @@ Beim Setzen angewendete Regeln:
 3. Name, Kategorie, Beschreibung, Einfügepunkt (links unten, links oben oder Mitte) und die Neunummerierung der Kennzeichen eintragen.
 4. **Variablen**: Vor dem Erstellen des Makros `{{NOM}}` in einen Text, ein Kennzeichen, ein Attribut oder eine Artikelreferenz schreiben; jedes Token wird zu einer Variablen, für die man den Standardwert eingibt. `macro.edit` ändert anschließend Beschriftungen und Standardwerte.
 
-Das Makro wird in `%APPDATA%\VoltCAD\macros` gespeichert (Datei `.vmacro`); das Projekt wird nicht verändert. `macro.import` und `macro.export` tauschen `.vmacro`-Dateien aus; eine importierte Datei wird vollständig geprüft (Größe, Struktur, Verweise) und bei Ungültigkeit mit einer Meldung abgelehnt.
+Das Makro wird in `%APPDATA%\LammeCAD\macros` gespeichert (Datei `.vmacro`); das Projekt wird nicht verändert. `macro.import` und `macro.export` tauschen `.vmacro`-Dateien aus; eine importierte Datei wird vollständig geprüft (Größe, Struktur, Verweise) und bei Ungültigkeit mit einer Meldung abgelehnt.
 
 ## Blätter aus einer Tabelle erzeugen
 

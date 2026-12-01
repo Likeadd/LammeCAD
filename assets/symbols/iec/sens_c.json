@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.sens.current_sensor_hall", "name": "Capteur de courant à effet Hall", "standard": "iec", "category": "Capteurs",

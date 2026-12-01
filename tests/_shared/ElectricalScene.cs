@@ -1,10 +1,10 @@
-using VoltCAD.Application.Documents;
-using VoltCAD.Domain;
-using VoltCAD.Domain.Entities;
-using VoltCAD.Domain.Geometry;
-using VoltCAD.Domain.Symbols;
+using LammeCAD.Application.Documents;
+using LammeCAD.Domain;
+using LammeCAD.Domain.Entities;
+using LammeCAD.Domain.Geometry;
+using LammeCAD.Domain.Symbols;
 
-namespace VoltCAD.TestSupport;
+namespace LammeCAD.TestSupport;
 
 /// <summary>Catalogue minimal et dessins de test des phases borniers / câbles / automates (symboles génériques, aucune donnée de constructeur).</summary>
 internal static class ElectricalScene

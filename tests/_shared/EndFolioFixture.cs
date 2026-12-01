@@ -1,15 +1,15 @@
-using VoltCAD.Application.Cables;
-using VoltCAD.Application.Documents;
-using VoltCAD.Application.Potentials;
-using VoltCAD.Application.Reports;
-using VoltCAD.Application.Terminals;
-using VoltCAD.Domain;
-using VoltCAD.Domain.Articles;
-using VoltCAD.Domain.Entities;
-using VoltCAD.Domain.Geometry;
-using VoltCAD.Domain.Symbols;
+using LammeCAD.Application.Cables;
+using LammeCAD.Application.Documents;
+using LammeCAD.Application.Potentials;
+using LammeCAD.Application.Reports;
+using LammeCAD.Application.Terminals;
+using LammeCAD.Domain;
+using LammeCAD.Domain.Articles;
+using LammeCAD.Domain.Entities;
+using LammeCAD.Domain.Geometry;
+using LammeCAD.Domain.Symbols;
 
-namespace VoltCAD.TestSupport;
+namespace LammeCAD.TestSupport;
 
 /// <summary>Projet d'exemple des folios de fin de dossier : un bornier de 30 bornes, 12 câbles, 80 fils numérotés, des composants avec articles (données fictives).</summary>
 internal sealed class EndFolioProject
@@ -78,7 +78,7 @@ internal sealed class EndFolioProject
     public Dictionary<EntityId, string> Snapshot() => Doc.Entities.ToDictionary(e => e.Id, e => DomainJson.Serialize(e));
 
     /// <summary>Folios générés d'un groupe (ordre des pages).</summary>
-    public List<Folio> GroupFolios(string group) => Doc.Folios.Where(f => VoltCAD.Domain.Reports.EndFolioMarks.GroupOf(f) is { } g && VoltCAD.Domain.Reports.EndFolioMarks.BaseOf(g) == group).OrderBy(f => f.Number).ToList();
+    public List<Folio> GroupFolios(string group) => Doc.Folios.Where(f => LammeCAD.Domain.Reports.EndFolioMarks.GroupOf(f) is { } g && LammeCAD.Domain.Reports.EndFolioMarks.BaseOf(g) == group).OrderBy(f => f.Number).ToList();
 
     public string StripGroup(TerminalStrip s) => "terminal:" + s.Id;
 }

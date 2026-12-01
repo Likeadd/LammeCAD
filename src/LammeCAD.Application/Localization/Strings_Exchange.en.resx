@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.file.import.assistant" xml:space="preserve"><value>Import assistant…</value></data>
+  <data name="cmd.file.export.xml" xml:space="preserve"><value>Export to exchange XML…</value></data>
+  <data name="exchange.probe.unknown" xml:space="preserve"><value>Unrecognized format: no file was read.</value></data>
+  <data name="exchange.probe.seeprj" xml:space="preserve"><value>.seeprj file recognized by its extension only: proprietary format, never opened nor imported by LammeCAD. Export the drawing to DXF or the lists to a spreadsheet from the original software, then import those files.</value></data>
+  <data name="exchange.probe.sep" xml:space="preserve"><value>.sep extension: unsupported format, different from .seeprj. No file was read.</value></data>
+  <data name="exchange.probe.stream" xml:space="preserve"><value>Alternate data stream name refused.</value></data>
+  <data name="exchange.probe.dxf" xml:space="preserve"><value>DXF drawing: geometry only, no electrical connection is rebuilt.</value></data>
+  <data name="exchange.probe.dwg" xml:space="preserve"><value>DWG format refused: save the drawing as ASCII DXF, then import it.</value></data>
+  <data name="exchange.probe.table" xml:space="preserve"><value>Spreadsheet: device, terminal or cable lists.</value></data>
+  <data name="exchange.probe.vcad" xml:space="preserve"><value>LammeCAD project: opened as a new project, revisions are not carried over.</value></data>
+  <data name="exchange.probe.xml" xml:space="preserve"><value>LammeCAD exchange XML: creates a new project.</value></data>
+  <data name="exchange.alt.dxf" xml:space="preserve"><value>Drawing: export to ASCII DXF from the original software, then use the import assistant.</value></data>
+  <data name="exchange.alt.spreadsheet" xml:space="preserve"><value>Lists: export to .xlsx or .csv from the original software, then use the import assistant.</value></data>
+  <data name="exchange.step.probe" xml:space="preserve"><value>Choose a supported file first.</value></data>
+  <data name="exchange.step.preview" xml:space="preserve"><value>No preview to validate: run the preview.</value></data>
+  <data name="exchange.step.errors" xml:space="preserve"><value>The preview contains errors: nothing is imported.</value></data>
+  <data name="exchange.step.stale" xml:space="preserve"><value>The project changed since the preview: run the preview again.</value></data>
+  <data name="exchange.step.validate" xml:space="preserve"><value>Validate the preview before creating.</value></data>
+  <data name="exchange.step.losses" xml:space="preserve"><value>Acknowledge the losses of the report before creating.</value></data>
+  <data name="exchange.step.source" xml:space="preserve"><value>The source file changed or is no longer readable: import refused.</value></data>
+  <data name="exchange.created" xml:space="preserve"><value>Project imported from {0}: not saved, no path.</value></data>
+  <data name="exchange.applied" xml:space="preserve"><value>Import of {0} applied to the current project (one undo step).</value></data>
+  <data name="exchange.xml.filter" xml:space="preserve"><value>LammeCAD exchange XML (*.xml)|*.xml</value></data>
+  <data name="exchange.xml.extension" xml:space="preserve"><value>XML export requires the .xml extension.</value></data>
+  <data name="exchange.xml.busy" xml:space="preserve"><value>Export is not possible during a running operation.</value></data>
+  <data name="exchange.xml.done" xml:space="preserve"><value>Exchange XML: {0} elements written to {1}</value></data>
+  <data name="exchange.xml.confirm" xml:space="preserve"><value>Reading the file back would not restore everything:
+
+{0}
+
+Write the file anyway?</value></data>
+  <data name="exchange.xml.cancelled" xml:space="preserve"><value>XML export cancelled: nothing was written.</value></data>
+  <data name="exchange.xml.notes" xml:space="preserve"><value>Exchange XML: {0} elements written to {1}. Not covered by the format:
+
+{2}</value></data>
+  <data name="exchange.w.title" xml:space="preserve"><value>Import assistant</value></data>
+  <data name="exchange.w.hint" xml:space="preserve"><value>Choose a .dxf, .xlsx, .csv, .vcad or .xml file. The source is never modified.</value></data>
+  <data name="exchange.w.file" xml:space="preserve"><value>File</value></data>
+  <data name="exchange.w.browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="exchange.w.filter" xml:space="preserve"><value>Importable files|*.dxf;*.xlsx;*.csv;*.vcad;*.xml|All files|*.*</value></data>
+  <data name="exchange.w.target" xml:space="preserve"><value>Target</value></data>
+  <data name="exchange.w.kind" xml:space="preserve"><value>List kind</value></data>
+  <data name="exchange.w.profile" xml:space="preserve"><value>Column profile</value></data>
+  <data name="exchange.w.report" xml:space="preserve"><value>Conversion report</value></data>
+  <data name="exchange.w.ack" xml:space="preserve"><value>I have read what is not carried over</value></data>
+  <data name="exchange.w.preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="exchange.w.cancel" xml:space="preserve"><value>Stop</value></data>
+  <data name="exchange.w.save" xml:space="preserve"><value>Save report…</value></data>
+  <data name="exchange.w.csvfilter" xml:space="preserve"><value>CSV (*.csv)|*.csv</value></data>
+  <data name="exchange.w.validate" xml:space="preserve"><value>Validate</value></data>
+  <data name="exchange.w.create" xml:space="preserve"><value>Create</value></data>
+  <data name="exchange.w.close" xml:space="preserve"><value>Close</value></data>
+  <data name="exchange.w.busy" xml:space="preserve"><value>Reading…</value></data>
+  <data name="exchange.w.previewed" xml:space="preserve"><value>Preview ready: nothing has been created yet.</value></data>
+  <data name="exchange.w.refused" xml:space="preserve"><value>File refused: nothing is imported (see the report).</value></data>
+  <data name="exchange.w.cancelled" xml:space="preserve"><value>Preview stopped: nothing is imported.</value></data>
+  <data name="exchange.w.validated" xml:space="preserve"><value>Valid content: creation is possible.</value></data>
+  <data name="exchange.w.done" xml:space="preserve"><value>Import completed.</value></data>
+  <data name="exchange.w.saved" xml:space="preserve"><value>Report saved: {0}</value></data>
+  <data name="exchange.w.summary" xml:space="preserve"><value>{0} source items: {1} imported, {2} converted, {3} missing, {4} unrecognized, {5} errors; {6} electrical relation(s) not rebuilt.</value></data>
+  <data name="exchange.w.content" xml:space="preserve"><value>Created content:</value></data>
+  <data name="exchange.target.NewProject" xml:space="preserve"><value>New project</value></data>
+  <data name="exchange.target.CurrentDocument" xml:space="preserve"><value>Current project</value></data>
+  <data name="exchange.kind.Components" xml:space="preserve"><value>Devices</value></data>
+  <data name="exchange.kind.Terminals" xml:space="preserve"><value>Terminals</value></data>
+  <data name="exchange.kind.Cables" xml:space="preserve"><value>Cables</value></data>
+  <data name="exchange.col.outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="exchange.col.kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="exchange.col.source" xml:space="preserve"><value>Source item</value></data>
+  <data name="exchange.col.message" xml:space="preserve"><value>Detail</value></data>
+  <data name="exchange.lost" xml:space="preserve"><value>Lost relation</value></data>
+  <data name="exchange.outcome.Imported" xml:space="preserve"><value>Imported</value></data>
+  <data name="exchange.outcome.Converted" xml:space="preserve"><value>Converted</value></data>
+  <data name="exchange.outcome.Missing" xml:space="preserve"><value>Missing</value></data>
+  <data name="exchange.outcome.Unrecognized" xml:space="preserve"><value>Unrecognized</value></data>
+  <data name="exchange.outcome.Error" xml:space="preserve"><value>Error</value></data>
+</root>

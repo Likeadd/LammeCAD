@@ -3,7 +3,7 @@
 Relecteur indépendant, 2026-11-29. Périmètre : `MacroCodec`, `MacroRules`, `MacroService` (Create/Insert), `StarterMacros`, `LibraryFileStore`/`BlockLibraryStore`/`MacroLibraryStore`, UI (panneau, glisser-déposer, Ctrl+Maj+M), tests.
 
 Vérifications faites :
-- `dotnet build VoltCAD.slnx -warnaserror --artifacts-path artifacts/_rev20` : 0 avertissement, 0 erreur.
+- `dotnet build LammeCAD.slnx -warnaserror --artifacts-path artifacts/_rev20` : 0 avertissement, 0 erreur.
 - Tests ciblés (`Macro|Block|Epure`) : Domain 104/104, Application 57/57, Infrastructure 31/31, Rendering 7/7, UI 91/92 (1 ignoré). Tout passe.
 - Banc hostile hors dépôt (projet console jetable, macro de départ encodée puis mutée en JSON) : 22 mutations de la partie logique, injection de variables, fusion de bornier, gabarit de repère tiré, réglages invalides, double insertion + annulation/rétablissement, rotation + miroir.
 
@@ -15,7 +15,7 @@ Aucun.
 ## Important
 
 ### I1. Repères incohérents : « -X1 », « -W1 » avec tiret, « K1 », « Q1 », « S1 », « M1 » sans tiret (constat visuel a)
-- `src/VoltCAD.Application/Macros/StarterMacros.cs:214` (`Tag = "-X1"`), `:219`, `:235` (`Tag = "-W?"`) ; `src/VoltCAD.Domain/Macros/Macro.cs:159-171` (`NextFreeTag` garde le préfixe littéral) ; `MacroService.cs:185-201`, `:238-247`.
+- `src/LammeCAD.Application/Macros/StarterMacros.cs:214` (`Tag = "-X1"`), `:219`, `:235` (`Tag = "-W?"`) ; `src/LammeCAD.Domain/Macros/Macro.cs:159-171` (`NextFreeTag` garde le préfixe littéral) ; `MacroService.cs:185-201`, `:238-247`.
 - Scénario : projet neuf (gabarit par défaut `{L}{N}`, `TagSettings.cs:42-48`). Les équipements passent par `TagEngine` → « K1 » ; borniers et câbles gardent le préfixe écrit dans la macro → « -X1 », « -W1 ». Avec `tag.template = -{L}{N}`, le banc donne « -K1, -M1, -Q1, -S1, -S2 » et « -X1 » : cohérent dans ce seul cas. Le test `MacroServiceTests.cs:107,116,122` fige l’incohérence.
 - Correctif : dériver le préfixe des borniers et câbles des règles du projet (lettre « X » / « W » passée par `TagSettings.MapLetter` et le littéral de tête du gabarit effectif), ou écrire « X? » / « W? » dans les macros de départ et appliquer ce préfixe à l’insertion. Adapter les tests pour vérifier la cohérence avec le gabarit, au lieu de « -X1 » codé en dur.
 
@@ -25,7 +25,7 @@ Aucun.
 - Correctif : soit retirer `SECTION` et afficher la section réelle par un libellé lié au câble (repère + type + `4G2,5`, généré depuis l’entité, comme les autres annotations calculées), soit convertir la valeur à l’insertion (`double.TryParse` en culture fr/invariant, borne > 0, sinon refus) et l’écrire dans `CrossSection`. Le texte doit inclure le repère du câble. Ajouter un test : SECTION = 16 ⇒ `CrossSection == 16` et texte cohérent.
 
 ### I3. Repères de borniers et de câbles venus d’un fichier : caractères de contrôle, de format et U+2060 acceptés
-- `src/VoltCAD.Domain/Macros/MacroCodec.cs:229-257` (`ValidateLogic` vérifie la nullité, pas le contenu) ; `Scan` (`:184-205`) ne borne que la longueur.
+- `src/LammeCAD.Domain/Macros/MacroCodec.cs:229-257` (`ValidateLogic` vérifie la nullité, pas le contenu) ; `Scan` (`:184-205`) ne borne que la longueur.
 - Scénario (banc) : un `.vmacro` avec un bornier `-X<U+202E>1<U+0007>` (inversion bidi + BEL), `<U+2060>macro<U+2060>0` ou un câble `<U+2060>x` est décodé, importé puis inséré (ok=True). Le fragment refuse U+2060 dans un repère (`ClipboardCodec.cs:141-158`) et les variables refusent contrôle et format (`Macro.cs:43-51`), mais la partie logique contourne ces deux règles. Conséquences : repères visuellement identiques mais distincts (fusion de bornier contournée, doublons invisibles), caractère réservé aux repères provisoires présent dans le projet.
 - Correctif : dans `ValidateLogic`, refuser `MacroRules.IsForbidden` dans `Tag`, `Location`, `Description`, `FirstNumber`, `Number`, `ArticleRef`, `Reference`, `Type`, `Color`, `Marking`, les noms de niveau, ponts, cavaliers et les clés/valeurs d’`Attributes`. Refuser aussi un repère de plus de `TaggingService.MaxTagLength`. Ajouter ces cas aux tests hostiles.
 
@@ -35,12 +35,12 @@ Aucun.
 - Correctif : ne fusionner que si `Kind` (et `Gender`) sont égaux. Sinon, nouveau bornier au prochain repère libre, avec un avertissement dans `PasteResult.Warnings`. Ajouter un test.
 
 ### I5. Numéros de fils posés sur les points de jonction (constat b)
-- `StarterMacros.cs:254-259` : fils `(x,30)-(x,40)` et `(x,60)-(x,70)`. Les dérivations d’auto-maintien `(x,35)…` et `…(x,65)` y arrivent exactement au milieu. `src/VoltCAD.Domain/Drawing/DrawPlacement.cs:71-85` place le numéro au milieu du plus long segment, donc sur le point de jonction (« 11 », « 12 », « 20 », « 21 » du PNG). Le même placement sert au rendu papier/PDF.
+- `StarterMacros.cs:254-259` : fils `(x,30)-(x,40)` et `(x,60)-(x,70)`. Les dérivations d’auto-maintien `(x,35)…` et `…(x,65)` y arrivent exactement au milieu. `src/LammeCAD.Domain/Drawing/DrawPlacement.cs:71-85` place le numéro au milieu du plus long segment, donc sur le point de jonction (« 11 », « 12 », « 20 », « 21 » du PNG). Le même placement sert au rendu papier/PDF.
 - Correctif (macro) : déplacer la dérivation hors du milieu du fil, par exemple un fil 30-45 avec la dérivation à 35. Couper le fil au nœud ne suffit pas : chaque morceau de 5 mm porte alors son numéro à 2,5 mm de la jonction. Correctif (général, préférable) : dans `DrawPlacement.WireNumber`, décaler le libellé quand un point de jonction ou l’extrémité d’un autre fil tombe à moins d’une hauteur de texte du milieu (au tiers du segment, ou du côté opposé). Ajouter un test de rendu : aucun numéro à moins de 1,5 mm d’une jonction.
 
 ### I6. Tests qui ne prouvent pas ce que la spec demande
-- `tests/VoltCAD.Rendering.Tests/MacroRenderTests.cs:57-58` : la seule assertion du PNG est « plus de 500 pixels encrés » par zone. Aucun des constats a, b ou d n’aurait été détecté.
-- `tests/VoltCAD.Domain.Tests/Macros/MacroCodecTests.cs:129-154` : les 10 000 mutations d’octets cassent presque toujours le JSON. Aucune mutation structurelle (null, mauvais type, énumération hors domaine, chaînes interdites) n’atteint `ValidateLogic`. I3 passe donc à travers.
+- `tests/LammeCAD.Rendering.Tests/MacroRenderTests.cs:57-58` : la seule assertion du PNG est « plus de 500 pixels encrés » par zone. Aucun des constats a, b ou d n’aurait été détecté.
+- `tests/LammeCAD.Domain.Tests/Macros/MacroCodecTests.cs:129-154` : les 10 000 mutations d’octets cassent presque toujours le JSON. Aucune mutation structurelle (null, mauvais type, énumération hors domaine, chaînes interdites) n’atteint `ValidateLogic`. I3 passe donc à travers.
 - `MacroServiceTests.cs:107,116,122,144` figent « K1 » / « -X1 » / « -W1 » (I1).
 - Correctif : fuzz structurel par `JsonNode` (valeurs nulles, types croisés, énumérations hors domaine, chaînes à caractères interdits, sur chaque champ de la logique) avec un contrôle « aucune exception et, si accepté, `Insert` réussit ou refuse sans `ChangeSet` ». Ajouter des assertions sémantiques au test de rendu (repères attendus, distance numéro/jonction, texte du câble).
 

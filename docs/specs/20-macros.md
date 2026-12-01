@@ -13,9 +13,9 @@ Statut : spec, 2026-11-28. Ligne PROGRESS P2 « macros ». Références : ADR-00
 | Aperçu | rendu Skia du folio (`SceneRenderer`) dans un projet temporaire (`FragmentPreview`, extrait de `BlockPreview`) |
 | Pose interactive | `PasteTool` (fantôme, R / Maj+R / M, accrochage grille), nouveau constructeur à délégué de validation |
 
-Les **blocs** (spec 15) restent tels quels (format `voltcad.block` v1 inchangé). Une macro est un bloc enrichi : objets logiques (borniers, bornes, câbles, âmes), variables, point d'insertion, règle de repérage.
+Les **blocs** (spec 15) restent tels quels (format `lammecad.block` v1 inchangé). Une macro est un bloc enrichi : objets logiques (borniers, bornes, câbles, âmes), variables, point d'insertion, règle de repérage.
 
-## 1. Modèle (Domain, `VoltCAD.Domain/Macros`)
+## 1. Modèle (Domain, `LammeCAD.Domain/Macros`)
 ```csharp
 public sealed record MacroVariable(string Name, string Label, string Default);
 public sealed record MacroHeader(string Name, string Description, string Category, DateTimeOffset CreatedUtc,
@@ -29,7 +29,7 @@ public sealed record Macro(MacroHeader Header, ClipboardFragment Fragment, Macro
 - `Logic` : objets logiques **entièrement** rattachés au contenu : bornier dont au moins une borne a un niveau lié à un symbole de la macro ; bornes liées ; câble dont une âme vise un fil ou un symbole de la macro (toutes ses âmes). Les liens vers l'extérieur de la sélection sont remis à nul. Automates et voies d'E/S : non emportés, comptés (« liens non enregistrés »).
 
 ## 2. Format de fichier `.vmacro` (entrée non fiable)
-`{ "format": "voltcad.macro", "version": 1, "header": {…}, "fragment": <enveloppe voltcad.fragment complète>, "logic": { "strips": [...], "terminals": [...], "cables": [...], "cores": [...] } }`
+`{ "format": "lammecad.macro", "version": 1, "header": {…}, "fragment": <enveloppe lammecad.fragment complète>, "logic": { "strips": [...], "terminals": [...], "cables": [...], "cores": [...] } }`
 - Taille ≤ `ClipboardCodec.MaxBytes + 256 Kio` vérifiée **avant** lecture ; UTF-8 valide ; profondeur JSON ≤ 33 ; chaînes ≤ 4 096 et nombres finis (balayage de `logic`).
 - Version supérieure : message dédié. En-tête : nom 1-64 non vide, catégorie ≤ 64, description ≤ 1 024, point d'insertion fini |v| ≤ 1e6, variables comme § 1.
 - Fragment : confié tel quel à `ClipboardCodec.TryDecode` (aucune limite dupliquée).
@@ -38,7 +38,7 @@ public sealed record Macro(MacroHeader Header, ClipboardFragment Fragment, Macro
 - Écriture : déterministe, atomique (temporaire dans le même dossier puis remplacement), relue avant écriture.
 
 ## 3. Bibliothèques
-- **Utilisateur** : `%APPDATA%\VoltCAD\macros\*.vmacro` (mêmes règles que les blocs : nom unique insensible à la casse, fichier illisible ou en double omis et journalisé, ≤ 1 000 listés).
+- **Utilisateur** : `%APPDATA%\LammeCAD\macros\*.vmacro` (mêmes règles que les blocs : nom unique insensible à la casse, fichier illisible ou en double omis et journalisé, ≤ 1 000 listés).
 - **Macros de départ** : écrites en code (`StarterMacros`), lecture seule, symboles IEC du dépôt, articles `DEMO-…` fictifs, valeurs « À VALIDER ». Un nom de l'utilisateur identique à une macro de départ la masque.
 - **Favoris** : préférence d'interface (`ui.json` : `MacroFavorites`), jamais dans le projet.
 - Stockage dans le fichier projet : **non fait** (report, § 9) ; le `.vcad` est inchangé.

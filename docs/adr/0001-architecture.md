@@ -8,7 +8,7 @@ Application desktop Windows de CAO électrique, gros schémas (5 000 symboles / 
 ## Décision
 - C# 12 / .NET 8, WPF + MVVM, AvalonDock, thèmes clair/sombre. Windows uniquement en v1.
 - **Clean architecture** à 5 projets (voir `CLAUDE.md`). `Domain` et `Application` n'ont aucune dépendance UI/IO → portage possible (Qt/C++ documenté, non implémenté).
-- **Rendu 2D maison SkiaSharp** (pas de WPF Shapes). Le rendu vit dans `VoltCAD.Rendering`, indépendant de WPF : un `SKSurface` raster permet de produire des PNG en test, y compris sans session graphique. WPF n'héberge que l'`SKElement`.
+- **Rendu 2D maison SkiaSharp** (pas de WPF Shapes). Le rendu vit dans `LammeCAD.Rendering`, indépendant de WPF : un `SKSurface` raster permet de produire des PNG en test, y compris sans session graphique. WPF n'héberge que l'`SKElement`.
 - **Persistance** : un projet = un fichier SQLite `.vcad` (Microsoft.Data.Sqlite + Dapper), schéma versionné (`PRAGMA user_version`) + migrations ordonnées. Bibliothèques `.vlib` : SQLite séparée.
   - *Versions (P24)* : 0 sans meta, 1 meta/folio_id, 2 table des révisions, 3 contenu JSON postérieur à la v2 (schéma SQL identique). Écriture toujours dans la version courante ; lecture d'une version inférieure par migration sur copie temporaire ; version supérieure refusée (« version plus récente »), jamais lue partiellement. Toute nouvelle entité ou tout nouveau membre qu'un ancien lecteur ignorerait ou refuserait comme « entité illisible » impose d'incrémenter la version.
 - **Commandes** : un `ICommandRegistry` unique (ids stables `file.new`, `draw.wire`…) alimente menus, barre d'outils, palette Ctrl+Shift+P, raccourcis, menus contextuels et CLI.

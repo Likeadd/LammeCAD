@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>LammeCAD.Infrastructure</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LammeCAD.Infrastructure.Tests" />
+    <ProjectReference Include="..\LammeCAD.Domain\LammeCAD.Domain.csproj" />
+    <ProjectReference Include="..\LammeCAD.Application\LammeCAD.Application.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="QuestPDF" />
+  </ItemGroup>
+</Project>

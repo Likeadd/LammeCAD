@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.prot.surge_arrester4p", "name": "Parafoudre tétrapolaire (3P + N) avec PE commun", "standard": "iec", "category": "Protections",

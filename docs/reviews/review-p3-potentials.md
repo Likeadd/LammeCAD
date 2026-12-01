@@ -1,10 +1,10 @@
 # Relecture phase 3 : moteur de potentiels [CRITIQUE]
 
 Relecteur indépendant (n'a écrit aucun fichier du module). Date : 2026-11-11.
-Périmètre : `src/VoltCAD.Domain/Potentials/{PotentialModel.cs, PotentialEngine.cs}`, `tests/VoltCAD.Domain.Tests/Potentials/**`, comparés à ADR-0002, ADR-0004 et `docs/specs/phase-3.md`.
-Sondes jetables : `artifacts/review-p3/probe/Program.cs` (scénarios ciblés) et `artifacts/review-p3/fuzz/Program.cs` (fuzz différentiel contre une référence indépendante). Elles utilisent une copie de `VoltCAD.Domain.dll` (build Debug de 14:43).
+Périmètre : `src/LammeCAD.Domain/Potentials/{PotentialModel.cs, PotentialEngine.cs}`, `tests/LammeCAD.Domain.Tests/Potentials/**`, comparés à ADR-0002, ADR-0004 et `docs/specs/phase-3.md`.
+Sondes jetables : `artifacts/review-p3/probe/Program.cs` (scénarios ciblés) et `artifacts/review-p3/fuzz/Program.cs` (fuzz différentiel contre une référence indépendante). Elles utilisent une copie de `LammeCAD.Domain.dll` (build Debug de 14:43).
 
-État des tests : `dotnet test tests/VoltCAD.Domain.Tests --filter Potentials` donne 23/23 verts (perf : test complet 375 ms, échauffement compris).
+État des tests : `dotnet test tests/LammeCAD.Domain.Tests --filter Potentials` donne 23/23 verts (perf : test complet 375 ms, échauffement compris).
 
 Bilan : **1 bloquant, 2 majeurs, 9 mineurs.**
 
@@ -13,7 +13,7 @@ Bilan : **1 bloquant, 2 majeurs, 9 mineurs.**
 ## Bloquant
 
 ### B1. La grille est dimensionnée sur l'étendue des coordonnées : une seule entité éloignée rend tout le folio quadratique
-- **Fichier** : `src/VoltCAD.Domain/Potentials/PotentialEngine.cs:405-417` (taille de cellule ligne 410 : `Math.Max(r.Width, r.Height) / 1024`).
+- **Fichier** : `src/LammeCAD.Domain/Potentials/PotentialEngine.cs:405-417` (taille de cellule ligne 410 : `Math.Max(r.Width, r.Height) / 1024`).
 - **Scénario reproductible** (sonde `P2`) : on prend le scénario du test de performance (5 000 symboles, 5 001 fils, 20 001 segments, étendue d'environ 2 000 mm), puis on ajoute **un seul** fil court très loin.
 
   | fil isolé en | `Compute` (Debug, sur .NET 10) |
@@ -47,7 +47,7 @@ Bilan : **1 bloquant, 2 majeurs, 9 mineurs.**
 ## Mineurs
 
 ### m1. Fils « presque orthogonaux » : test d'appartenance à un segment faux, tolérance incohérente
-- `src/VoltCAD.Domain/Entities/Entities.cs:126-131` (`IsOrthogonal` utilise la constante `Point2.Tolerance`), `PotentialEngine.cs:89` et `:365-367` (`OnSegment` par boîte englobante).
+- `src/LammeCAD.Domain/Entities/Entities.cs:126-131` (`IsOrthogonal` utilise la constante `Point2.Tolerance`), `PotentialEngine.cs:89` et `:365-367` (`OnSegment` par boîte englobante).
 - Scénario `P3` : le fil (0,0)→(0.009,100) est accepté comme vertical. L'extrémité (0.019, 0) d'un autre fil est connectée (T) alors que sa distance réelle au segment en y = 0 vaut 0,019 mm, soit plus que la tolérance de 0,01. Scénario `P3b` : avec `Tolerance = 1`, un fil décalé de 0,5 mm est rejeté en `InvalidGeometry` alors qu'il est dans la tolérance. Le moteur dépend donc d'une constante globale au lieu de `Options.Tolerance`, contrairement à ADR-0004 § 7 (« exact pour des segments orthogonaux »).
 - Correction : tester `OnSegment` sur la droite du segment (pour un segment « vertical », comparer l'écart de X au X moyen du segment à `tol`), ou exiger l'orthogonalité exacte (écart ≤ 1e-9) et laisser l'Application aimanter les points.
 
@@ -67,7 +67,7 @@ Bilan : **1 bloquant, 2 majeurs, 9 mineurs.**
 - Correction : détecter les Id dupliqués et lever `ArgumentException`, ou ne garder que le premier et émettre une anomalie.
 
 ### m5. `NodeRef` : `Equals` et `CompareTo` divergent pour un `Pin` nul
-- `src/VoltCAD.Domain/Potentials/PotentialModel.cs:10-18`.
+- `src/LammeCAD.Domain/Potentials/PotentialModel.cs:10-18`.
 - Scénario : `new NodeRef(id, null!)` contre `new NodeRef(id)` donne `Equals = false` mais `CompareTo = 0`. Une recherche `ByNode` échoue alors que l'égalité avec `min(Members)` paraît vraie. Ce cas vient en pratique d'une désérialisation ou d'un appelant sans annotations nullables.
 - Correction : normaliser dans le record (propriété `Pin` initialisée à `Pin ?? ""`).
 
@@ -85,7 +85,7 @@ Bilan : **1 bloquant, 2 majeurs, 9 mineurs.**
 - Une broche de définition à position non finie est ignorée en silence (`:124`). C'est acceptable (spec : ressort de `SymbolValidator`), mais une broche dont la position **monde** déborde n'est pas couverte (voir M1).
 
 ### m9. Les tests ne couvrent pas ce que la spec annonce
-- `tests/VoltCAD.Domain.Tests/Potentials/PotentialPropertyTests.cs:19` : le mélange par `Guid.NewGuid()` et, ligne 45, `EntityId.New()` rendent un échec **non rejouable** par la graine, contrairement à ce qu'affirme le commentaire de classe. Utiliser `Random(seed)` pour le mélange et pour les Id.
+- `tests/LammeCAD.Domain.Tests/Potentials/PotentialPropertyTests.cs:19` : le mélange par `Guid.NewGuid()` et, ligne 45, `EntityId.New()` rendent un échec **non rejouable** par la graine, contrairement à ce qu'affirme le commentaire de classe. Utiliser `Random(seed)` pour le mélange et pour les Id.
 - `PotentialTestKit.cs:71-128` : la « référence naïve » recopie les règles du moteur (même `OnSeg` par boîte, même `Near`, tolérance par défaut seulement). Elle valide l'index et l'union-find, pas les règles. Elle ne compare **ni les jonctions, ni les anomalies, ni les noms, ni les numéros**.
 - `PotentialTestKit.cs:132-168` : le générateur reste sur une grille de 5 mm avec une étendue d'environ 60 mm au plus (taille de cellule toujours 10). Il n'y a jamais de miroir, de décalage proche de la tolérance, d'origine négative ou grande, de tolérance différente de 0,01, de broches en double, de symbole inconnu, de géométrie invalide, ni de point éloigné. B1 et M1 étaient donc invisibles.
 - La propriété Update ≡ Compute ne touche qu'un folio à la fois, n'ajoute que des fils, ne modifie jamais un label ni un symbole et ne déplace jamais une entité d'un folio à un autre.
@@ -111,7 +111,7 @@ Bilan : **1 bloquant, 2 majeurs, 9 mineurs.**
 
 ## Suites données
 
-Par l'architecte, 2026-11-11. Chaque correction a un test de non-régression ; tous ont été exécutés contre l'ancien code (fichiers d'origine remis temporairement en place) et y **échouent** (9 tests rouges sur l'ancien moteur, dont la propriété de référence), puis passent sur le nouveau. Sondes rejouées sur le nouveau `VoltCAD.Domain.dll` (copie de la sonde hors `artifacts/`) sous .NET 10.0.14 et 8.0.11.
+Par l'architecte, 2026-11-11. Chaque correction a un test de non-régression ; tous ont été exécutés contre l'ancien code (fichiers d'origine remis temporairement en place) et y **échouent** (9 tests rouges sur l'ancien moteur, dont la propriété de référence), puis passent sur le nouveau. Sondes rejouées sur le nouveau `LammeCAD.Domain.dll` (copie de la sonde hors `artifacts/`) sous .NET 10.0.14 et 8.0.11.
 
 | Point | Suite | Test(s) |
 |---|---|---|

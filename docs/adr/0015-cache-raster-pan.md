@@ -1,6 +1,6 @@
 # ADR-0015 — Cache raster de pan : décalage entier, bandes découpées, écart borné au rendu direct
 
-**Statut** : accepté · **Date** : 2026-11-19 · **Module** : rendu écran (`VoltCAD.Rendering`) · Lot : P11 L1 · Spec : `docs/specs/11-polish.md` § 3 · Suite de : PROGRESS P1 (écart 60 fps du pire cas)
+**Statut** : accepté · **Date** : 2026-11-19 · **Module** : rendu écran (`LammeCAD.Rendering`) · Lot : P11 L1 · Spec : `docs/specs/11-polish.md` § 3 · Suite de : PROGRESS P1 (écart 60 fps du pire cas)
 
 ## Contexte
 Pire cas (5 000 symboles + 20 000 segments, folio entier visible, 840 × 594 px, raster logiciel) : rendu complet **101 ms** (médiane de 11, commit 61d247e, avant le lot). La spec visait 60 fps sur les images de pan par un cache, avec une image cachée + décalée + bandes **égale pixel pour pixel** au rendu direct (A1).

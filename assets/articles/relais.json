@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-RL-1RT-12DC", "manufacturer": "DEMO", "family": "Relais", "designation": "Relais miniature embrochable 1 RT 16 A, bobine 12 V DC", "supplier": "DEMO Distribution", "unit": "Piece", "price": 8, "weight": 0.04, "size": {"width": 13, "height": 29, "depth": 28}, "characteristics": {"Contacts": "1 RT", "Ith": "16 A", "Tension bobine": "12 V DC", "Tension de commutation max.": "250 V AC", "Note": "Donnée de démonstration fictive"}, "symbolKeys": ["iec.relay.coil_dc", "iec.relay.contact_co_11_12_14"], "channels": [{"id": "bobine", "symbolKey": "iec.relay.coil_dc", "count": 1}, {"id": "11-12-14", "symbolKey": "iec.relay.contact_co_11_12_14", "count": 1}], "accessories": [{"reference": "DEMO-AX-SOC-1RT", "quantity": 1}]},

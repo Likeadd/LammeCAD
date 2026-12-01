@@ -1,9 +1,9 @@
 # Revue phase 6 — nomenclature, rapports, base d'articles, navigation
 
 **Date** : 2026-11-13 · **Relecteur** : agent `reviewer` indépendant (n'a écrit aucun des fichiers relus) · **Références** : ADR-0007, `docs/specs/phase-6.md`
-**Périmètre** : `src/VoltCAD.Domain/{Catalog,Reports,Navigation}/**`, `tests/VoltCAD.Domain.Tests/{Catalog,Reports,Navigation}/**` (+ lecture de `Terminals/GeneratedFolios.cs`, `Tagging/Devices.cs`, `SingleLine/SingleLineGenerator.cs`, `Application/Documents/ProjectDocument.cs` pour les interactions).
+**Périmètre** : `src/LammeCAD.Domain/{Catalog,Reports,Navigation}/**`, `tests/LammeCAD.Domain.Tests/{Catalog,Reports,Navigation}/**` (+ lecture de `Terminals/GeneratedFolios.cs`, `Tagging/Devices.cs`, `SingleLine/SingleLineGenerator.cs`, `Application/Documents/ProjectDocument.cs` pour les interactions).
 
-**Méthode** : lecture intégrale, recalcul manuel des valeurs dorées, exécution des tests existants (90/90 verts, filtre `Tests.Reports|Tests.Articles|Tests.Navigation`), puis sondes jetables dans `artifacts/review-p6/probe/` (`Program.cs`, exécutable contre `VoltCAD.Domain.dll` du 2026-11-12 09:10 ; `dotnet bin/Debug/net8.0/probe.dll json|fold|bom|plan|perf|big`). Chaque scénario ci-dessous marqué **[sonde]** a été reproduit ; les autres sont déduits de la lecture.
+**Méthode** : lecture intégrale, recalcul manuel des valeurs dorées, exécution des tests existants (90/90 verts, filtre `Tests.Reports|Tests.Articles|Tests.Navigation`), puis sondes jetables dans `artifacts/review-p6/probe/` (`Program.cs`, exécutable contre `LammeCAD.Domain.dll` du 2026-11-12 09:10 ; `dotnet bin/Debug/net8.0/probe.dll json|fold|bom|plan|perf|big`). Chaque scénario ci-dessous marqué **[sonde]** a été reproduit ; les autres sont déduits de la lecture.
 
 **Bilan** : 0 bloquant · 10 majeurs · 19 mineurs.
 Aucun point n'est classé bloquant : les valeurs dorées sont justes, les invariants de totaux tiennent en décimal exact et aucun plan n'écrit dans le document. Les majeurs M1 à M4 faussent toutefois silencieusement une quantité ou un rapport sur des saisies plausibles et devraient être corrigés avant de brancher l'Application/UI.
@@ -17,61 +17,61 @@ Néant.
 ## Majeur
 
 ### M1 — Double comptage d'un équipement dont les symboles portent le même article écrit différemment
-`src/VoltCAD.Domain/Catalog/ProjectArticles.cs:253-256` (`ChannelLinker.DeviceArticles`)
+`src/LammeCAD.Domain/Catalog/ProjectArticles.cs:253-256` (`ChannelLinker.DeviceArticles`)
 Les attributs `article` des membres sont dédoublonnés par **texte** (`Trim`, ordinal), alors que l'identité d'un article est la clé pliée (ADR-0007 § 2).
 **[sonde]** Équipement K5 sans composant, bobine `article = "CT-09"`, contact `article = "ct-09"` → nomenclature `CT-09 × 2, SUP-1 × 2` (attendu 1 et 1). Idem avec `"CT-09"` et `"CT-09;"`, ou `"CT-09"` et `"1*CT-09"`.
 Le test `Symbol_attributes_count_once_per_device_and_component_reference_prevails` ne couvre que deux textes strictement identiques.
 **Correction** : analyser chaque texte puis dédoublonner les **entrées** par clé pliée au niveau de l'équipement (même clé sur plusieurs membres = une occurrence ; quantités différentes : garder la plus grande et signaler un conflit). Ajouter le cas casse/espaces/`;` aux tests.
 
 ### M2 — Les symboles des folios générés (`gen.*`) sont comptés comme équipements
-`src/VoltCAD.Domain/Reports/ReportSources.cs:131-184` (Components, Symbols), `Bom.cs:70-88`, `Navigation/GoToResolver.cs:51`
+`src/LammeCAD.Domain/Reports/ReportSources.cs:131-184` (Components, Symbols), `Bom.cs:70-88`, `Navigation/GoToResolver.cs:51`
 Aucun collecteur ne filtre le calque `gen.*`. Or `SingleLineGenerator.cs:83-90` pose de vrais `SymbolInstance` (rôles `generic`/`protection`/`source`, repère vide, `tagLocked`) sur `gen.sld.<tableau>`.
 **[sonde]** Projet doré + 2 symboles `Layer = "gen.sld.x"` : « Symboles non repérés » passe de 0 à 2 lignes, « Liste des composants » de 5 à 7, et si l'un porte `article = CT-09` la nomenclature passe de 3 à 4. Après génération d'un unifilaire, le rapport « non repérés » est donc rempli de jeux de barres et de protections qui existent déjà comme circuits ; le compteur `symbols` du rapport Folios les inclut aussi.
 **Correction** : un prédicat unique (`Layer.StartsWith("gen.")`, à placer à côté de `PageBuilder`) appliqué dans `ReportContext` (vue filtrée des entités dessinées servant à `DeviceModel`, Symbols, Wires, compteurs de folios) et dans `GoToResolver` selon le besoin ; test doré avec un folio unifilaire généré.
 
 ### M3 — Édition en masse du repère : verrou contourné et équipement scindé
-`src/VoltCAD.Domain/Navigation/BulkEdit.cs:80-89, 112-116`
+`src/LammeCAD.Domain/Navigation/BulkEdit.cs:80-89, 112-116`
 a) `Locked` ne regarde que l'entité cible, alors que `Device.Locked` (`Tagging/Devices.cs:111`) est vrai si le composant **ou l'un des symboles** est verrouillé. **[sonde]** K1 dont le contact porte `tagLocked = true` : `DeviceModel` dit verrouillé, `BulkEdit.Plan(tag = "K9")` via le composant ou via la bobine → 1 changement, 0 rejet. De plus `attr.tagLocked = ""` est accepté sur une entité verrouillée (**[sonde]** 1 changement) : le verrou s'enlève par le même outil.
 b) Équipement sans composant regroupé par repère (bobine + contact « K5 ») : la ligne de l'explorateur a pour entité principale le plus petit Id de symbole ; renommer cette ligne ne renomme qu'un symbole. **[sonde]** après application : deux équipements `K5, K7` (contact orphelin). Sélectionner les deux symboles → les deux rejetés `AmbiguousTag`. Il n'existe donc aucun moyen de renommer un tel équipement.
 **Correction** : résoudre la ligne en équipement (`DeviceModel.DeviceOf`) : verrou = `Device.Locked` ; cible = composant, sinon **tous** les membres du groupe (un changement par membre, comptés comme un seul objet pour l'ambiguïté). Refuser `attr.tagLocked` (ou le soumettre à une confirmation côté Application).
 
 ### M4 — `ArticleRefText.Format` n'est pas l'inverse de `Parse` : la canonicalisation altère des quantités
-`src/VoltCAD.Domain/Catalog/Article.cs:109-132`, utilisé par `ProjectArticles.cs:154-158`
+`src/LammeCAD.Domain/Catalog/Article.cs:109-132`, utilisé par `ProjectArticles.cs:154-158`
 a) Format `"0.######"` : **[sonde]** `"0.0000001*a"` (valide, n > 0) → plan `"0*A"`, qui est ensuite **mal formé** (`errors = 1`) : l'article sort de la nomenclature. `"1.23456789*a"` → `"1.234568*A"` (quantité modifiée sans le dire).
 b) `IndexOf('*')` prend le premier `*` et la référence peut en contenir : `"1*3*A"` est lu (1 × « 3*A ») puis réécrit `"3*A"`, relu 3 × « A ». Même ambiguïté pour une référence de catalogue contenant `*` ou `;` : **[sonde]** remplacement explicite vers l'article `"3*X;Y"` (accepté par `ArticleValidator`) → texte relu `3 × X` et `1 × Y`.
 La spec annonce `Parse(Format(x)) = x` ; le test `Reference_text_round_trips_through_format` n'essaie que 2 décimales.
 **Correction** : formater avec `"0.############################"` (ou `G29`) ; refuser `*` et `;` dans une référence, dans `ArticleRefText.Parse` **et** `ArticleValidator.Error` (référence, accessoire, remplacement) ; propriété FsCheck d'aller-retour sur des quantités décimales arbitraires de ]0, 1e6].
 
 ### M5 — `ArticleUpdatePlanner` non idempotent avec des remplacements explicites
-`src/VoltCAD.Domain/Catalog/ProjectArticles.cs:166-170`
+`src/LammeCAD.Domain/Catalog/ProjectArticles.cs:166-170`
 La cible explicite est rendue telle quelle, sans appliquer ensuite la règle « obsolète → chaîne ».
 **[sonde]** `{A → B}`, B obsolète remplacé par C : plan 1 `A → B`, replanification avec les mêmes arguments `B → C` (invariant 4 de la spec violé). `{A → C, C → A}` : oscille `C, A, C…` à chaque exécution.
 **Correction** : après la cible explicite, poursuivre la chaîne d'obsolescence depuis elle ; résoudre la table de remplacements jusqu'au point fixe avec détection de cycle (`ReplacementCycle`) ; test « replanifier = vide » avec `replacements`.
 
 ### M6 — Entrées non fiables : exceptions autres que `JsonException`, et chaîne Unicode invalide qui casse tous les moteurs
-`src/VoltCAD.Domain/Catalog/ArticleJson.cs:85` ; `Catalog/Article.cs:64` (`CatalogText.Fold`)
-a) `StrictJson.CheckUniqueKeys` appelle `r.GetString()` hors de tout `try` : **[sonde]** un nom de propriété `"x\ud800"` dans `voltcad-articles/1` ou `voltcad-report/1` lève `InvalidOperationException` (« Cannot read incomplete UTF-16… »), pas `JsonException`. Un importateur qui n'attrape que `JsonException` (contrat documenté) plante.
+`src/LammeCAD.Domain/Catalog/ArticleJson.cs:85` ; `Catalog/Article.cs:64` (`CatalogText.Fold`)
+a) `StrictJson.CheckUniqueKeys` appelle `r.GetString()` hors de tout `try` : **[sonde]** un nom de propriété `"x\ud800"` dans `lammecad-articles/1` ou `lammecad-report/1` lève `InvalidOperationException` (« Cannot read incomplete UTF-16… »), pas `JsonException`. Un importateur qui n'attrape que `JsonException` (contrat documenté) plante.
 b) `string.Normalize` lève `ArgumentException` sur un substitut isolé. **[sonde]** un seul `Component.ArticleRef = "\uD800"` (ou un repère `"K\uD800"`) fait échouer `BomBuilder.Build`, `ObsoleteArticleDetector.Detect`, le rapport Composants (`InvalidOperationException: Failed to compare`), le constructeur de `GoToResolver`, `BulkEdit.Plan` ; `GoToResolver.Resolve("\uD800")` plante sur une simple saisie/collage. Les valeurs issues de JSON sont filtrées par System.Text.Json, mais pas celles venant de l'UI, d'un import DXF/Excel ou d'un collage.
 **Correction** : dans `CheckUniqueKeys`, envelopper la boucle (`catch (InvalidOperationException e) → JsonException`) ; dans `Fold`, neutraliser l'entrée invalide (`s.IsNormalized()` protégé, ou remplacer les substituts isolés par U+FFFD avant `Normalize`). Ajouter les deux cas aux théories « hostiles ».
 
 ### M7 — `ChannelLinker.Link` : allocation non bornée pilotée par le catalogue (déni de service)
-`src/VoltCAD.Domain/Catalog/ProjectArticles.cs:222-227, 237`
+`src/LammeCAD.Domain/Catalog/ProjectArticles.cs:222-227, 237`
 Emplacements = ⌈quantité⌉ (≤ 1 024) × canaux (≤ 256) × `Count` (≤ 1 024), soit jusqu'à 268 millions de tuples par entrée, tous matérialisés puis recopiés dans `Free`. `Link` est appelé par le rapport d'erreurs (`ReportSources.cs:364`).
 **[sonde]** article valide à 8 canaux × 1 024, composant `"1024*H"` : 8,4 M d'emplacements, ~3 s, plusieurs centaines de Mio ; au maximum admis par le validateur (× 32) : mémoire épuisée. Un catalogue importé suffit, avec une référence `1024*…` dans le projet.
 **Correction** : ne pas matérialiser : compteur d'emplacements libres par (article, canal) ; borner le total par équipement (p. ex. 4 096, au-delà anomalie) ; `Free` agrégé avec un nombre.
 
 ### M8 — Texte des montants : la somme des lignes affichées diffère du total affiché
-`src/VoltCAD.Domain/Reports/ReportModel.cs:99-104`, `Bom.cs:133`
+`src/LammeCAD.Domain/Reports/ReportModel.cs:99-104`, `Bom.cs:133`
 `TotalPrice = Price × q` garde toutes les décimales ; le texte arrondit chaque cellule à 2 décimales. **[sonde]** trois articles à 0,333 : lignes « 0.33 + 0.33 + 0.33 », total « 1.00 ». L'invariant « total = Σ lignes » n'est vrai que sur `Number`, alors que le folio de rapport et les exports n'impriment que `Text`. Fréquent avec les prix au mètre (2,105 × 12,5).
 **Correction** : arrondir le prix total de **ligne** à la précision monétaire (`Math.Round(price × q, 2, MidpointRounding.AwayFromZero)`) dans `BomBuilder.Aggregate`, le total restant la somme de ces valeurs ; documenter la règle dans la spec § Lignes.
 
 ### M9 — Débordement `decimal` non maîtrisé dans la nomenclature
-`src/VoltCAD.Domain/Reports/Bom.cs:61, 127, 133` ; `Bom.Total:29` ; `ReportEngine.cs:90`
+`src/LammeCAD.Domain/Reports/Bom.cs:61, 127, 133` ; `Bom.Total:29` ; `ReportEngine.cs:90`
 Le texte de référence n'a pas de longueur maximale et `Cable.Length` n'est borné que par ≥ 0 (`ProjectDocument.cs:362`). **[sonde]** un câble `Reference = "1000000*CAB;" × 100`, `Length = 1e12`, article au mètre à 1e9 → `OverflowException` dans `BomBuilder.Build` et `ReportEngine.Run`. Un seul objet rend la nomenclature impossible à produire.
 **Correction** : borner la quantité cumulée d'une occurrence et d'une ligne (saturation + anomalie `InvalidArticleRef`/drapeau `Error`), ou calculer les agrégats en `try`/saturation ; borner la longueur du texte de référence (p. ex. 2 000) dans `ArticleRefText.Parse`.
 
 ### M10 — Plans appliqués sur un état plus récent : écrasement silencieux
-`src/VoltCAD.Domain/Catalog/ProjectArticles.cs:115-122` ; `Navigation/BulkEdit.cs:34-41`
+`src/LammeCAD.Domain/Catalog/ProjectArticles.cs:115-122` ; `Navigation/BulkEdit.cs:34-41`
 `Apply` écrit `New` sans vérifier que la valeur courante vaut encore `Old`. **[sonde]** plan calculé (`b → C`), l'utilisateur saisit `A` entre-temps, `ApplyTo` → `C`. Une entité supprimée entre-temps est ignorée sans signal (**[sonde]** aucun rejet). `ApplyTo` matérialise par ailleurs une liste et ne dit pas quels changements ont réellement été appliqués.
 **Correction** : `Apply` compare `Read(e)` à `Old` et lève (ou `ApplyTo` rend la liste des changements périmés) ; l'Application applique dans une seule transaction et annule si un changement est périmé. À spécifier avant d'écrire les commandes `library.update` / édition en masse.
 
@@ -123,7 +123,7 @@ Le texte de référence n'a pas de longueur maximale et `Cable.Length` n'est bor
 
 ## Suites données
 
-**Date** : 2026-11-13 · **Par** : architecte (auteur du module, pas le relecteur). Spec `docs/specs/phase-6.md` et ADR-0007 § 13 mis à jour. Tests de non-régression : `tests/VoltCAD.Domain.Tests/Catalog/CatalogReviewTests.cs`, `Reports/ReportReviewTests.cs`, `Navigation/NavigationReviewTests.cs` (scénarios de la revue repris).
+**Date** : 2026-11-13 · **Par** : architecte (auteur du module, pas le relecteur). Spec `docs/specs/phase-6.md` et ADR-0007 § 13 mis à jour. Tests de non-régression : `tests/LammeCAD.Domain.Tests/Catalog/CatalogReviewTests.cs`, `Reports/ReportReviewTests.cs`, `Navigation/NavigationReviewTests.cs` (scénarios de la revue repris).
 
 | Point | Suite | Correction |
 |---|---|---|

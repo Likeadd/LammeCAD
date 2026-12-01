@@ -1,6 +1,6 @@
 # Vollständige Elektrodokumentation
 
-Eine Dokumentation umfasst in dieser Reihenfolge: **Deckblatt, Inhaltsverzeichnis, Schaltpläne, Klemmleisten, Kabel und Leitungen, Aufbau, Stückliste**. VoltCAD verwaltet die Blätter (anlegen, nummerieren, nach Abschnitten ordnen) und erzeugt Deckblatt, Inhaltsverzeichnis und Abschlussblätter automatisch; der PDF-Export übernimmt die Gliederung.
+Eine Dokumentation umfasst in dieser Reihenfolge: **Deckblatt, Inhaltsverzeichnis, Schaltpläne, Klemmleisten, Kabel und Leitungen, Aufbau, Stückliste**. LammeCAD verwaltet die Blätter (anlegen, nummerieren, nach Abschnitten ordnen) und erzeugt Deckblatt, Inhaltsverzeichnis und Abschlussblätter automatisch; der PDF-Export übernimmt die Gliederung.
 
 ## Blätter verwalten
 

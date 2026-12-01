@@ -1,7 +1,7 @@
 # Revue P20/d — Éditeur de symboles intégré (commit 70b4a9f)
 
 Relecteur indépendant, 2026-11-29. Spec : `docs/specs/21-editeur-symboles.md`.
-Build : `dotnet build VoltCAD.slnx -warnaserror` OK (0 avertissement). Tests ciblés `SymbolEditor|UserSymbol` : 30/30 verts
+Build : `dotnet build LammeCAD.slnx -warnaserror` OK (0 avertissement). Tests ciblés `SymbolEditor|UserSymbol` : 30/30 verts
 (Application 14, Infrastructure 7, UI 8, Rendering 1).
 Tests de rupture écrits dans un worktree jetable (supprimé) : **5 défauts reproduits** (B1, B2, B3, I1, I2 ci-dessous) ;
 13 entrées `.vsym` structurellement hostiles (point à 1 ou 3 coordonnées, `kind`/`type`/`role` inconnus, nuls, attributs
@@ -10,7 +10,7 @@ non textuels, 1e308) : toutes refusées proprement, aucune exception.
 ## Bloquant
 
 ### B1 — Connexion broche-sur-broche perdue sans avertissement [CRITIQUE]
-`src/VoltCAD.Application/SymbolEditing/SymbolOccurrences.cs:44-55` (via `SymbolReplace.ConnectedPins`, `SymbolReplace.cs:80-92`).
+`src/LammeCAD.Application/SymbolEditing/SymbolOccurrences.cs:44-55` (via `SymbolReplace.ConnectedPins`, `SymbolReplace.cs:80-92`).
 Le moteur de potentiels relie aussi les broches **coïncidentes de symboles différents** (`PotentialEngine.cs:219-229`), mais
 `ConnectedPins` ne voit que les extrémités de fil et les liens logiques ; et `moved` exige `touching.Count > 0` (fils seulement).
 Scénario reproduit : broche 2 de `user.a` posée sur la broche 1 de `user.b` (sans fil) ; on déplace la broche 2 de 5 mm dans
@@ -30,7 +30,7 @@ nouveau catalogue et comparer la partition des `NodeRef` (en ignorant les broche
 différence = refus avec liste (folio, repère, broche, fils).
 
 ### B3 — Changement de rôle d'un symbole utilisé non contrôlé [CRITIQUE]
-`src/VoltCAD.UI/ViewModels/MainViewModel.SymbolEditor.cs:97-103` + `SymbolOccurrences.Analyze` (ignore `Role` et `InternalLinks`).
+`src/LammeCAD.UI/ViewModels/MainViewModel.SymbolEditor.cs:97-103` + `SymbolOccurrences.Analyze` (ignore `Role` et `InternalLinks`).
 Le rôle pilote les potentiels (`Earth` : fusion PE ; `OffPageIn/Out` : liaison inter-folios, `PotentialEngine.cs:149`),
 les bornes, le tableau de contacts, les repères. Scénario reproduit : `Generic` vers `Earth` sur un symbole utilisé :
 `CanUpdate == true`. De même `OffPageIn` vers `Generic` coupe en silence les liaisons de renvoi de toutes les occurrences.
@@ -43,7 +43,7 @@ potentiels (B2) plus refus si la famille `DeviceModel.IsDeviceRole` change pour 
 ## Important
 
 ### I1 — « Modifier une copie » d'un symbole livré à broches 2,5 mm : enregistrement impossible
-`src/VoltCAD.Infrastructure/Libraries/UserSymbolStore.cs:110` : le validateur du magasin appelle `SymbolEditorRules.Check(s)`
+`src/LammeCAD.Infrastructure/Libraries/UserSymbolStore.cs:110` : le validateur du magasin appelle `SymbolEditorRules.Check(s)`
 **sans contexte** : les broches héritées sur 2,5 mm deviennent bloquantes ; `LibraryFileStore.Save` (l.189) et la relecture
 avant écriture (l.271) refusent, alors que l'éditeur n'affiche qu'un avertissement et active « Enregistrer ».
 Reproduit : copie de `iec.conn.twisted_pair` sans modification : « Symbole refusé : Broche 1a hors de la grille de

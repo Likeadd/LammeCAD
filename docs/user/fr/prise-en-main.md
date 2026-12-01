@@ -37,7 +37,7 @@ Les commandes sont regroupées par menus, dont « Rapports », « Catalogue d'ar
 
 ## Interface épurée (rail et dock)
 
-Au premier lancement, VoltCAD s'ouvre en interface **épurée** ; vos dispositions enregistrées ne sont pas modifiées. Le choix se fait dans Affichage › Interface (`view.interface.set`) : « Épuré » ou « Classique » (panneaux ancrés, deux rangées de domaines, barre d'état). Les dispositions « Édition schématique », « Implantation armoire », « Vérification » et « Câblage » reposent sur des panneaux ancrés et passent en habillage classique.
+Au premier lancement, LammeCAD s'ouvre en interface **épurée** ; vos dispositions enregistrées ne sont pas modifiées. Le choix se fait dans Affichage › Interface (`view.interface.set`) : « Épuré » ou « Classique » (panneaux ancrés, deux rangées de domaines, barre d'état). Les dispositions « Édition schématique », « Implantation armoire », « Vérification » et « Câblage » reposent sur des panneaux ancrés et passent en habillage classique.
 
 - **Barre supérieure** : projet et folio actifs (un clic renomme le folio, `folio.rename`), pastille d'enregistrement (verte : enregistré ; orange : modifié), recherche `tools.search` (Ctrl+K), annuler / rétablir, apparence, menu « ≡ » qui contient tous les menus.
 - **Rail** (`window.space.toggle`) : Projet, Symboles, Bornes, Câbles, Automates, Implantation, Rapports, Contrôle. Un clic ouvre le panneau volant de l'espace, un second clic ou Échap le ferme. Les tuiles lancent des commandes existantes du registre.

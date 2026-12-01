@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.mach.dc_generator", "name": "Génératrice à courant continu", "standard": "iec", "category": "Moteurs et générateurs",

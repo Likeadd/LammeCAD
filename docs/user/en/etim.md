@@ -1,6 +1,6 @@
 # ETIM model (classes)
 
-VoltCAD **ships no ETIM data**: classes and their descriptions are distributed by ETIM International upon registration. To display the ETIM class description of articles and filter by class, import the file you downloaded yourself.
+LammeCAD **ships no ETIM data**: classes and their descriptions are distributed by ETIM International upon registration. To display the ETIM class description of articles and filter by class, import the file you downloaded yourself.
 
 ## Importing the model
 

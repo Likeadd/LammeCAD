@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-conductor-diameters/1",
+  "format": "lammecad-conductor-diameters/1",
   "conductor": "Fil de câblage souple (classe 5), isolation PVC, un conducteur, type H07V-K (450/750 V)",
   "unit": "mm",
   "source": "Valeurs indicatives usuelles de fiches techniques de fils de câblage H07V-K, arrondies au dixième et non reprises d'un texte de norme : les diamètres extérieurs maximaux de la série NF EN 50525-2-31 (ex. IEC 60227-3) ne sont pas recopiés ici. Aucune valeur n'est présentée comme conforme.",

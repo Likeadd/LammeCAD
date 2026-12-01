@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.mach.motor_1ph", "name": "Moteur monophasé", "standard": "iec", "category": "Moteurs et générateurs",

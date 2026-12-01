@@ -5,18 +5,18 @@ Lecture ciblée du code, sans exécution ni modification. « Existe » signifie 
 ## 1. Cartographie
 | Sujet | Constat | Fichiers (`src/`) |
 |---|---|---|
-| Framework | WPF .NET 8, CommunityToolkit.Mvvm ; `MainViewModel` partiel (plus de 20 fichiers) ; `CommandRegistry` = source unique des menus, barres, raccourcis, palette | `VoltCAD.UI/ViewModels/MainViewModel*.cs`, `VoltCAD.Application/Commands/CommandRegistry.cs` |
-| Moteur de dessin | SkiaSharp 2.88, scène indexée (QuadTree), cache raster par folio, rendu testable sans écran | `VoltCAD.Rendering/{SceneRenderer,FolioRasterCache,Camera}.cs`, `VoltCAD.UI/FolioCanvas.cs` |
+| Framework | WPF .NET 8, CommunityToolkit.Mvvm ; `MainViewModel` partiel (plus de 20 fichiers) ; `CommandRegistry` = source unique des menus, barres, raccourcis, palette | `LammeCAD.UI/ViewModels/MainViewModel*.cs`, `LammeCAD.Application/Commands/CommandRegistry.cs` |
+| Moteur de dessin | SkiaSharp 2.88, scène indexée (QuadTree), cache raster par folio, rendu testable sans écran | `LammeCAD.Rendering/{SceneRenderer,FolioRasterCache,Camera}.cs`, `LammeCAD.UI/FolioCanvas.cs` |
 | Folios | Entités du document ; un `FolioViewModel` et un onglet AvalonDock par folio, en bas, **non fermable** | `ViewModels/FolioViewModel.cs`, `MainWindow.xaml(.cs)` |
 | Composants réutilisables | Gabarits à jetons, `FormWindow`, icônes par `MenuBuilder` ; **aucun UserControl** : tous les panneaux sont dans `MainWindow.xaml` | `Themes/Controls.xaml`, `FormWindow.cs`, `MenuBuilder.cs` |
 | Bibliothèque de symboles | `.vlib` SQLite construite depuis `assets/symbols` (environ 646 clés) ; catégories à un niveau, texte seul | `Infrastructure/Libraries/SymbolLibraryStore.cs`, `ViewModels/PanelViewModels.cs` |
 | Sauvegarde | `.vcad` SQLite schéma v2, écriture atomique, verrou, sauvegarde automatique, copies datées | `Infrastructure/{Persistence,Recovery,Locking}/*` |
 | Propriétés | Liste plate par réflexion sur le record | `ViewModels/PanelViewModels.cs` |
 | Docking | AvalonDock 4.72, 7 `ContentId`, espaces de travail validés, dernière disposition restaurée | `Workspaces/WorkspaceStore.cs`, `MainWindow.xaml.cs`, `Themes/VoltDockTheme.*` |
-| Thèmes | 5 modes, modèle pur, jetons `Volt.*`, `ThemeAudit`, cadre Native/Custom, folio indépendant | `VoltCAD.Application/Appearance/*`, `VoltCAD.UI/Themes/*` |
+| Thèmes | 5 modes, modèle pur, jetons `Volt.*`, `ThemeAudit`, cadre Native/Custom, folio indépendant | `LammeCAD.Application/Appearance/*`, `LammeCAD.UI/Themes/*` |
 
 ## 2. Exigences
-E = existe, P = partiel, A = absent. Chemins relatifs à `src/VoltCAD.UI` sauf mention.
+E = existe, P = partiel, A = absent. Chemins relatifs à `src/LammeCAD.UI` sauf mention.
 
 | Exigence | État | Fichier et écart |
 |---|---|---|
@@ -73,7 +73,7 @@ E = existe, P = partiel, A = absent. Chemins relatifs à `src/VoltCAD.UI` sauf m
 | Quatre préréglages | A | — |
 | **Compatibilité** modèle neutre, adaptateurs | A | `Domain/Exchange` propre au tableur et au DXF |
 | DXF / DWG refusé | E | `Application/Exchange/DxfImportService.cs`, `Domain/Exchange/Dxf` |
-| XML VoltCAD | A | — |
+| XML LammeCAD | A | — |
 | Tableur | E | `Application/Exchange/ImportService.cs`, `Infrastructure/Import/TabularReader.cs` |
 | Natif | P | `ProjectStore.OpenReadOnly`, sans adaptateur |
 | `.seeprj` détecté, rapport commun, assistant, empreinte source | A | Trois aperçus séparés, aucun hash |

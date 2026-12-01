@@ -1,9 +1,9 @@
-# Guide de création des symboles VoltCAD
+# Guide de création des symboles LammeCAD
 
 Symboles **originaux**, dessinés d'après les normes publiques (IEC 60617 / NF EN 60617, ANSI/NEMA, JIC/NFPA 79, NF C 15-100 pour l'unifilaire). Ne reprendre aucun fichier ni dessin d'une bibliothèque commerciale.
 
 ## Fichier
-`{ "format": "voltcad-symbols/1", "symbols": [ ... ] }` — un fichier JSON par catégorie dans `assets/symbols/<norme>/`. Référence de style : `assets/symbols/iec/_reference.json` (12 symboles validés) ; l'imiter.
+`{ "format": "lammecad-symbols/1", "symbols": [ ... ] }` — un fichier JSON par catégorie dans `assets/symbols/<norme>/`. Référence de style : `assets/symbols/iec/_reference.json` (12 symboles validés) ; l'imiter.
 
 ## Un symbole
 | Champ | Règle |
@@ -50,7 +50,7 @@ Un point s'écrit `[x, y]`.
 Dessin reconnaissable d'un électricien, proportions sobres, pas de décor. Chaque variante (NO/NF, 1P/2P/3P/4P) est un symbole distinct. Pas de doublon fonctionnel dans une même norme. Un symbole inconnu ou incertain : ne pas l'inventer, le lister dans le compte rendu.
 
 ### Conventions de dessin IEC (P19/a)
-Appliquées aux appareils de coupure et à la commande ; formes recréées par VoltCAD, conformité graphique **À VALIDER par un électricien/BE avant usage réel**.
+Appliquées aux appareils de coupure et à la commande ; formes recréées par LammeCAD, conformité graphique **À VALIDER par un électricien/BE avant usage réel**.
 - Pôle : conducteur fixe de la broche haute à `y = -5`, pivot en `(x, 5)`, lame inclinée vers la gauche ; liaison mécanique entre pôles et vers un actionneur = trait mixte formé de segments `line` (1,5 mm, intervalle 1 mm), les primitives n'ayant pas de style de trait.
 - Qualificatifs au contact fixe `(x, -5)` : croix = disjoncteur ; barre perpendiculaire = sectionneur ; petit cercle = interrupteur (coupure en charge) ; barre + cercle = interrupteur-sectionneur ; demi-cercle = contacteur ; rectangle porté par la lame + barre = sectionneur-fusible ; fusible = rectangle traversé par le conducteur ; disjoncteur moteur = croix + déclencheurs thermique (créneau) et magnétique (`I>`) à gauche.
 - Commande : poussoir = crochet ouvert vers le contact ; coup de poing = dôme (arc de 180°) ; bobine temporisée = case latérale à croix (retard à l'appel) ou pleine (retard à la chute) ; contact temporisé = « parachute » relié à la lame par deux traits, ouverture tournée vers le sens du mouvement retardé.
@@ -58,7 +58,7 @@ Appliquées aux appareils de coupure et à la commande ; formes recréées par V
 - Les broches (id, position, libellé) d'un symbole existant ne changent jamais : les projets `.vcad` restent raccordés (test `SymbolFolioRenderTests.Retouched_symbols_keep_their_keys_pin_ids_and_pin_positions`).
 
 ## Familles et sources
-Référence publique consultée par famille. Forme recréée par VoltCAD ; conformité graphique **À VALIDER par un électricien/BE avant usage réel**. Aucun numéro normatif n'est cité sans vérification.
+Référence publique consultée par famille. Forme recréée par LammeCAD ; conformité graphique **À VALIDER par un électricien/BE avant usage réel**. Aucun numéro normatif n'est cité sans vérification.
 
 | Norme | Familles (fichiers) | Source |
 |---|---|---|

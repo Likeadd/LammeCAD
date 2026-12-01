@@ -1,6 +1,6 @@
 # Spécification phase 3 — câblage et potentiels **[CRITIQUE]**
 
-Décision d'architecture : ADR-0004. Code : `src/VoltCAD.Domain/Potentials/` · Tests : `tests/VoltCAD.Domain.Tests/Potentials/`.
+Décision d'architecture : ADR-0004. Code : `src/LammeCAD.Domain/Potentials/` · Tests : `tests/LammeCAD.Domain.Tests/Potentials/`.
 
 ## Interfaces (Domain, aucune dépendance)
 

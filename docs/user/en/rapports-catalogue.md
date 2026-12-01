@@ -4,7 +4,7 @@
 
 - **Bill of materials** (`report.bom`, partial): grouping, totals, before/after comparison (`report.bom.compare`). An unknown price remains empty.
 - **Report templates** (`report.run`, partial): 11 templates, including cables, terminals, I/O, wires and sheets.
-- **Report definitions** (`report.definition.load`, partial): format `voltcad-report/1`. Graphical creation of definitions is not available.
+- **Report definitions** (`report.definition.load`, partial): format `lammecad-report/1`. Graphical creation of definitions is not available.
 - **Insert a report into sheets** (`report.insert`, partial): a warning signals that text added by hand on a generated sheet is deleted on regeneration.
 - **Export** (`report.export`): Excel (`.xlsx`, done) and CSV (done). Cells are protected against formula injection.
 
@@ -40,7 +40,7 @@ For a complete dossier (cover page, contents, classification by section, numberi
 - **Import a manufacturer catalogue (BMEcat)** (`catalog.import.bmecat`): reads a BMEcat 1.2 or 2005 file (ETIM included) as a stream, without DTD or external entity, bounded size. Choose the merge rule: *add only*, *update* (adds and merges, keeping local symbols, channels, prices and panel layout) or *replace* (overwrites entirely). "Analyse" displays the report (added, updated, unchanged, ignored with the reason, warnings). Imported parts carry `Statut = À VALIDER` (status: to be validated) and the ETIM class, the characteristics (name, value, unit) and the http(s) technical sheet. The family comes from the table `assets/etim/etim-classes-familles.json` (**shipped empty, to be completed and validated**; a class absent from the table leaves the family empty).
 - The import is a **catalogue version**: file saved before writing, reversible by "Revert to a catalogue version" (not by Ctrl+Z).
 - **CSV/Excel import**: any column can become a free characteristic (choice "Attribut:…" (Attribute:…) in the wizard); column "Articles associés" (Associated parts) in the format `[n*]RÉF; …`.
-- **Associated parts**: *suggested* parts (e.g. contactor → auxiliary block), distinct from the accessories counted automatically. They appear in the part record (catalogue window) and in the properties card; when a part is assigned, VoltCAD offers to add them to the component's reference (hence to the bill of materials), in the same undo step.
+- **Associated parts**: *suggested* parts (e.g. contactor → auxiliary block), distinct from the accessories counted automatically. They appear in the part record (catalogue window) and in the properties card; when a part is assigned, LammeCAD offers to add them to the component's reference (hence to the bill of materials), in the same undo step.
 - Catalogue writes do not go through the project's undo history.
 
 ## Limits

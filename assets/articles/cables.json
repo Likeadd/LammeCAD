@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-FL-1.5-NOIR", "manufacturer": "DEMO", "family": "Câbles", "designation": "Fil souple de câblage 1,5 mm² noir, 450/750 V, au mètre", "supplier": "DEMO Distribution", "unit": "Meter", "price": 0.3, "weight": 0.018, "characteristics": {"Section": "1,5 mm²", "Conducteurs": "1", "Couleur": "noir", "Tension assignée": "450/750 V", "Âme": "cuivre souple classe 5", "Intensité indicative": "20 A", "Note": "Donnée de démonstration fictive"}},

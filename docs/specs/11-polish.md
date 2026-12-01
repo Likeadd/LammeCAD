@@ -16,7 +16,7 @@ Statut : spec architecte, 2026-11-19. Référence : `docs/PROGRESS.md` (écarts 
 | L7 | Paquet MSIX (empaquetage + validation, pas d'installation) | Sonnet | L1-L6 livrés | partiel (paquet produit et dépaqueté) |
 | L8 | Revue de parité ligne par ligne + audit final | Opus | tous | oui |
 
-Règles communes : un lot = un commit ; `dotnet build VoltCAD.slnx -warnaserror` = 0 avertissement et tous les tests verts à la fin de chaque lot ; images de référence existantes inchangées **octet pour octet** sauf mention contraire du lot ; aucun calcul présenté comme conforme (les bandeaux `CalcDisclaimer` et d'implantation restent, traduits) ; écarts et reports notés dans `docs/PROGRESS.md` (ligne P11). Deux lots qui touchent le même fichier ne tournent pas en parallèle (L2 → L3 → L6 en série ; L1, L4, L5 en parallèle).
+Règles communes : un lot = un commit ; `dotnet build LammeCAD.slnx -warnaserror` = 0 avertissement et tous les tests verts à la fin de chaque lot ; images de référence existantes inchangées **octet pour octet** sauf mention contraire du lot ; aucun calcul présenté comme conforme (les bandeaux `CalcDisclaimer` et d'implantation restent, traduits) ; écarts et reports notés dans `docs/PROGRESS.md` (ligne P11). Deux lots qui touchent le même fichier ne tournent pas en parallèle (L2 → L3 → L6 en série ; L1, L4, L5 en parallèle).
 
 ## 2. Reports décidés (hors P11)
 
@@ -37,7 +37,7 @@ Règles communes : un lot = un commit ; `dotnet build VoltCAD.slnx -warnaserror`
 
 Décision : on ne vise pas 60 fps sur la **première** image du pire cas (non atteignable en raster logiciel sans perte d'exactitude). On vise 60 fps sur les **images d'interaction** (pan) par cache, et une baisse mesurée du coût de la première image.
 
-1. `FolioRasterCache` (nouveau, `src/VoltCAD.Rendering/FolioRasterCache.cs`) : image du contenu du folio (hors calque de sélection/aperçu d'outil) pour une caméra donnée. Clé = (folio, révision du document, zoom exact, thème, taille). Pan d'un nombre **entier** de pixels au même zoom : copie de l'image décalée + rendu des seules bandes découvertes (clip). Pan fractionnaire, changement de zoom, de thème, de taille ou de révision : rendu complet.
+1. `FolioRasterCache` (nouveau, `src/LammeCAD.Rendering/FolioRasterCache.cs`) : image du contenu du folio (hors calque de sélection/aperçu d'outil) pour une caméra donnée. Clé = (folio, révision du document, zoom exact, thème, taille). Pan d'un nombre **entier** de pixels au même zoom : copie de l'image décalée + rendu des seules bandes découvertes (clip). Pan fractionnaire, changement de zoom, de thème, de taille ou de révision : rendu complet.
    - Révision : compteur monotone exposé par `Document` (incrémenté à chaque `ChangeSet` appliqué, y compris undo/redo). Si absent, l'ajouter dans Application avec test (undo incrémente aussi).
 2. Enregistrement `SKPicture` des entités statiques par folio (réutilisé tant que la révision ne change pas) : autorisé seulement si les références restent octet pour octet.
 3. Regroupement par style (un `SKPath` pour plusieurs segments) : **interdit** s'il modifie un pixel des références (l'anticrénelage des recouvrements diffère). Si l'implémenteur le juge nécessaire, il le propose dans une note d'ADR et régénère les références après contrôle visuel ; sinon il s'abstient.
@@ -54,13 +54,13 @@ Hors périmètre : GPU, rendu multithread, LOD/simplification des symboles à fa
 ## 4. L2 — i18n (infrastructure, fr, en)
 
 Décisions (ADR-0013 « i18n et thèmes », rédigée par l'architecte avant implémentation) :
-- Ressources `.resx` dans `src/VoltCAD.Application/Localization/` : `Strings.resx` (neutre = **français**, `[assembly: NeutralResourcesLanguage("fr")]`) et `Strings.en.resx`. Accès via une classe `Text` (clé → chaîne, `CultureInfo` explicite, jamais `CurrentUICulture` implicite dans Application). Domain ne dépend de rien et n'est pas localisé en P11.
+- Ressources `.resx` dans `src/LammeCAD.Application/Localization/` : `Strings.resx` (neutre = **français**, `[assembly: NeutralResourcesLanguage("fr")]`) et `Strings.en.resx`. Accès via une classe `Text` (clé → chaîne, `CultureInfo` explicite, jamais `CurrentUICulture` implicite dans Application). Domain ne dépend de rien et n'est pas localisé en P11.
 - Titres de commandes : clé `cmd.<id>` ; `CommandDef.Title` reste la valeur française (repli) ; `CommandRegistry` expose `Title(id, culture)`. Menus : clé `menu.<nom>`.
-- UI : chaînes des fenêtres construites en code (`*.cs` de `src/VoltCAD.UI`, 30 fichiers) et de `MainWindow.xaml` remplacées par `Text.Get(...)` ; nombres et dates formatés avec la culture choisie ; les unités restent en mm.
+- UI : chaînes des fenêtres construites en code (`*.cs` de `src/LammeCAD.UI`, 30 fichiers) et de `MainWindow.xaml` remplacées par `Text.Get(...)` ; nombres et dates formatés avec la culture choisie ; les unités restent en mm.
 - Choix `env.language.set` : `fr` | `en`, persisté dans `UiSettings` (`Language`, défaut = culture du système si fr/en, sinon fr) ; appliqué au démarrage.
 - Raccourcis : inchangés quelle que soit la langue.
 
-Fichiers : `src/VoltCAD.Application/Localization/*`, `Commands/CommandRegistry.cs`, `src/VoltCAD.UI/**` (chaînes), `UiSettings.cs`, `App.xaml.cs`, tests `tests/VoltCAD.Application.Tests/Localization/*`, `tests/VoltCAD.UI.Tests/*`.
+Fichiers : `src/LammeCAD.Application/Localization/*`, `Commands/CommandRegistry.cs`, `src/LammeCAD.UI/**` (chaînes), `UiSettings.cs`, `App.xaml.cs`, tests `tests/LammeCAD.Application.Tests/Localization/*`, `tests/LammeCAD.UI.Tests/*`.
 
 Critères :
 - B1 Parité : ensembles de clés fr et en identiques ; aucune valeur vide ; même nombre et mêmes indices de paramètres `{n}` par clé ; mêmes raccourcis clavier `_X` présents (un par libellé de menu).
@@ -75,7 +75,7 @@ Hors périmètre : voir § 2 (de/es, Domain, docs en, langue à chaud).
 État : `Theme.Light`/`Theme.Dark` (Rendering) ; `UiSettings.DarkTheme` persisté ; thème sombre non appliqué aux menus/barre d'outils (écart P0).
 - Remplacer `DarkTheme` par `Theme` (`Light` | `Dark` | `HighContrast` | `System`), lecture compatible de l'ancien booléen (test). `System` suit `SystemParameters.HighContrast` puis le thème d'application Windows.
 - `Theme.HighContrast` (Rendering) : fond noir, encre blanche, fils jaunes, accent cyan.
-- Chrome WPF : un `ResourceDictionary` par thème (`src/VoltCAD.UI/Themes/*.xaml`) appliqué aux menus, barres d'outils, panneaux AvalonDock (thème AvalonDock fourni par le paquet existant). **Non vérifiable à l'écran.**
+- Chrome WPF : un `ResourceDictionary` par thème (`src/LammeCAD.UI/Themes/*.xaml`) appliqué aux menus, barres d'outils, panneaux AvalonDock (thème AvalonDock fourni par le paquet existant). **Non vérifiable à l'écran.**
 - Accessibilité : `AutomationProperties.Name` sur chaque élément de menu, bouton d'outil et champ de formulaire (dérivé du libellé localisé) ; ordre de tabulation des formulaires générés par `FormWindow` = ordre des champs ; tout outil accessible au clavier par la palette (déjà le cas, test de non-régression) ; le canevas expose le nom du folio et le nombre d'éléments sélectionnés.
 Critères :
 - C1 Contraste (test pur sur les couleurs) : encre/papier et texte d'interface ≥ 4,5:1 ; fils, broches, grille/papier ≥ 3:1 (WCAG 2.x, luminance relative) pour les trois thèmes. Couleurs ajustées si nécessaire ; dans ce cas seules les références du thème modifié changent, régénérées et contrôlées visuellement.
@@ -87,7 +87,7 @@ Hors périmètre : lecteur d'écran réel (Narrateur) non exercé ; thèmes pers
 
 Décision existante (revue P4, suites m3) : réglage blanc = non défini → gabarit du schéma (`EffectiveTemplate`). Le Domain est conforme et testé (`ReviewP4RegressionTests.M3_*`).
 Reste : la fenêtre de réglages de repérage (`TaggingViewModels.cs`) doit (a) enregistrer un champ vidé comme **absence de clé** (pas de chaîne vide persistée), (b) afficher en indication le gabarit effectif du schéma choisi, (c) refuser un gabarit non blanc invalide avec le message de `FormatException` (clé nommée).
-Critères : D1 vider le champ puis valider → `tag.template` absent de `ProjectInfo.Settings`, une seule transaction, annulable ; D2 l'indication suit le changement de schéma ; D3 gabarit `{X}` → erreur affichée, aucune transaction. Tests dans `tests/VoltCAD.UI.Tests` (ViewModel).
+Critères : D1 vider le champ puis valider → `tag.template` absent de `ProjectInfo.Settings`, une seule transaction, annulable ; D2 l'indication suit le changement de schéma ; D3 gabarit `{X}` → erreur affichée, aucune transaction. Tests dans `tests/LammeCAD.UI.Tests` (ViewModel).
 Hors périmètre : modifier la décision m3 ; m1 (écarté et documenté).
 
 ## 7. L5 — ADR-0014 extensions de code
@@ -105,8 +105,8 @@ Hors périmètre : didacticiel interactif, recherche dans l'aide, nouveautés, d
 ## 9. L7 — MSIX
 
 Outils présents : Windows SDK 10.0.26100 (`makeappx.exe`, `makepri.exe`, `signtool.exe`). L'empaquetage est donc dans le périmètre ; l'installation ne l'est pas.
-- `packaging/msix/` : `AppxManifest.xml` (identité, `uap:FileTypeAssociation` `.vcad`/`.vlib` reprenant l'association existante, alias d'exécution `voltcad` pour la CLI, ressources fr/en), logos PNG générés par un rendu Skia de `app.ico` ou d'un dessin vectoriel (aucun asset tiers), script `packaging/msix/build.ps1` : `dotnet publish` autonome win-x64 (UI + CLI) → `makepri` → `makeappx pack` → signature par certificat **de test** auto-signé créé dans le dossier de travail (jamais importé dans un magasin de certificats).
-Critères : F1 `makeappx pack` sans erreur (validation du manifeste) ; F2 `makeappx unpack` puis comparaison : exécutables UI et CLI, ressources satellites `en`, symboles, modèles et articles présents ; F3 la CLI publiée répond `voltcad --version` hors paquet ; F4 `signtool verify` rapporte une signature présente (chaîne non approuvée attendue, documentée).
+- `packaging/msix/` : `AppxManifest.xml` (identité, `uap:FileTypeAssociation` `.vcad`/`.vlib` reprenant l'association existante, alias d'exécution `lammecad` pour la CLI, ressources fr/en), logos PNG générés par un rendu Skia de `app.ico` ou d'un dessin vectoriel (aucun asset tiers), script `packaging/msix/build.ps1` : `dotnet publish` autonome win-x64 (UI + CLI) → `makepri` → `makeappx pack` → signature par certificat **de test** auto-signé créé dans le dossier de travail (jamais importé dans un magasin de certificats).
+Critères : F1 `makeappx pack` sans erreur (validation du manifeste) ; F2 `makeappx unpack` puis comparaison : exécutables UI et CLI, ressources satellites `en`, symboles, modèles et articles présents ; F3 la CLI publiée répond `lammecad --version` hors paquet ; F4 `signtool verify` rapporte une signature présente (chaîne non approuvée attendue, documentée).
 Hors périmètre : `Add-AppxPackage` (modifie le système), certificat de diffusion, Store, mise à jour automatique, ARM64. Si un outil manque à l'exécution : lot arrêté, écart documenté dans `PROGRESS.md`, pas de contournement.
 Décision utilisateur requise : identité d'éditeur (`Publisher`) et certificat de diffusion.
 

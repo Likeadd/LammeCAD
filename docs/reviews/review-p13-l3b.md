@@ -1,11 +1,11 @@
 # Revue [CRITIQUE] P13 L3-b — Connecteurs (commit d9af1e3)
 
 Relecteur indépendant (n'a pas écrit le lot). Référentiel : spec 14 § 4 (L3-b), § 2 (I7-I12), ADR-0003, ADR-0017 (§ 1 plans, § 6 connecteurs), CLAUDE.md.
-Fichiers relus : `src/VoltCAD.Domain/Terminals/ConnectorMating.cs`, `src/VoltCAD.Application/Terminals/ConnectorService.cs`,
-adaptateur `connector.*` de `src/VoltCAD.Domain/Verification/BuiltInAdapters.cs`, `src/VoltCAD.UI/ViewModels/MainViewModel.Connectors.cs`,
+Fichiers relus : `src/LammeCAD.Domain/Terminals/ConnectorMating.cs`, `src/LammeCAD.Application/Terminals/ConnectorService.cs`,
+adaptateur `connector.*` de `src/LammeCAD.Domain/Verification/BuiltInAdapters.cs`, `src/LammeCAD.UI/ViewModels/MainViewModel.Connectors.cs`,
 tests `ConnectorMatingTests`, `ConnectorServiceTests`, `ConnectorCommandsUiTests` (noms).
 
-Tests exécutés (ciblés) : `VoltCAD.Domain.Tests --filter ConnectorMating` 28/28 verts ; `VoltCAD.Application.Tests --filter ConnectorService` 19/19 verts.
+Tests exécutés (ciblés) : `LammeCAD.Domain.Tests --filter ConnectorMating` 28/28 verts ; `LammeCAD.Application.Tests --filter ConnectorService` 19/19 verts.
 Tentative de casse : programme jetable (scratchpad, contre les DLL compilées, aucun fichier du dépôt modifié) — scénario M1 reproduit.
 
 **Bilan : 0 bloquant, 1 majeur, 5 mineurs.**
@@ -23,8 +23,8 @@ Aucun.
 ## Majeurs
 
 ### M1 — Plan d'appariement appliqué alors qu'un nouveau pointeur vers A/B est apparu : symétrie rompue
-- `src/VoltCAD.Application/Terminals/ConnectorService.cs:92` (détection de péremption limitée à `plan.Edits`) ;
-  `src/VoltCAD.Domain/Terminals/ConnectorMating.cs:123` (ensemble des connecteurs à libérer figé sur l'instantané).
+- `src/LammeCAD.Application/Terminals/ConnectorService.cs:92` (détection de péremption limitée à `plan.Edits`) ;
+  `src/LammeCAD.Domain/Terminals/ConnectorMating.cs:123` (ensemble des connecteurs à libérer figé sur l'instantané).
 - Le plan `Mate(A, B)` n'est correct que si l'ensemble des connecteurs qui désignent A ou B est celui de l'instantané. Ce « garde » ne fait pas
   partie des `Edits`, donc la comparaison `Before` ne le protège pas. ADR-0017 § 1 (« entité visée ») est respectée à la lettre mais pas l'invariant [CRITIQUE].
 - Scénario reproduit (API publique) :
@@ -65,10 +65,10 @@ Aucun.
   d'effacer ce `MateId` (ou le refuser dans `ValidateElectrical`, ce qui rendrait les anciens fichiers illisibles : moins bon).
 
 ### m3 — Propriétés B3 affaiblies
-- `tests/VoltCAD.Application.Tests/ConnectorServiceTests.cs:292` : `catch (InvalidOperationException)` large — avale aussi `StalePlanException`
+- `tests/LammeCAD.Application.Tests/ConnectorServiceTests.cs:292` : `catch (InvalidOperationException)` large — avale aussi `StalePlanException`
   et toute exception de document inattendue ; la spec B3 dit « jamais d'exception ». Restreindre aux refus attendus (cible absente / plan refusé)
   et compter les autres comme échec.
-- `tests/VoltCAD.Domain.Tests/Terminals/ConnectorMatingTests.cs:370` : univers composé uniquement de connecteurs ; `MateNotConnector` et la libération
+- `tests/LammeCAD.Domain.Tests/Terminals/ConnectorMatingTests.cs:370` : univers composé uniquement de connecteurs ; `MateNotConnector` et la libération
   d'un bornier désignant A/B ne sont jamais tirés. `:422` : condition partielle (ne vérifie A que s'il n'est pas édité) — quasi redondante avec `:423`.
 
 ### m4 — Déterminisme (I11) non testé par FsCheck
@@ -76,7 +76,7 @@ Aucun.
   I11 exige une propriété FsCheck par permutation ; inclure des connecteurs non appariés, asymétriques et des broches en double (ordre des `Unmated`, des issues).
 
 ### m5 — UI : choix du partenaire par repère et contrôle affiché
-- `src/VoltCAD.UI/ViewModels/MainViewModel.Connectors.cs:113` : `others.First(o => o.Tag == chosen.Trim())` — si deux connecteurs ont le même repère
+- `src/LammeCAD.UI/ViewModels/MainViewModel.Connectors.cs:113` : `others.First(o => o.Tag == chosen.Trim())` — si deux connecteurs ont le même repère
   (possible via édition en masse du `Tag`), le premier est pris en silence ; proposer des libellés uniques (repère + Id court) ou refuser l'ambiguïté.
 - `MainViewModel.Connectors.cs:99` : `connector.pin.assign` affiche le contrôle `terminal` et non `connector` (un `PinWithoutCounterpart`/
   `MatedPinPotentialMismatch` causé par l'affectation n'est pas montré).

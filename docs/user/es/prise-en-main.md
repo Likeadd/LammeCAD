@@ -37,7 +37,7 @@ Los comandos están agrupados en menús, entre ellos «Informes», «Catálogo d
 
 ## Interfaz depurada (carril y dock)
 
-En el primer arranque, VoltCAD se abre con la interfaz **depurada**; sus disposiciones guardadas no se modifican. La elección se hace en Vista › Interfaz (`view.interface.set`): «Depurada» o «Clásica» (paneles anclados, dos filas de dominios, barra de estado). Las disposiciones «Edición esquemática», «Implantación de armario», «Verificación» y «Cableado» se basan en paneles anclados y pasan a la presentación clásica.
+En el primer arranque, LammeCAD se abre con la interfaz **depurada**; sus disposiciones guardadas no se modifican. La elección se hace en Vista › Interfaz (`view.interface.set`): «Depurada» o «Clásica» (paneles anclados, dos filas de dominios, barra de estado). Las disposiciones «Edición esquemática», «Implantación de armario», «Verificación» y «Cableado» se basan en paneles anclados y pasan a la presentación clásica.
 
 - **Barra superior**: proyecto y hoja activos (un clic cambia el nombre de la hoja, `folio.rename`), indicador de guardado (verde: guardado; naranja: modificado), búsqueda `tools.search` (Ctrl+K), deshacer / rehacer, apariencia, menú «≡» que contiene todos los menús.
 - **Carril** (`window.space.toggle`): Proyecto, Símbolos, Bornes, Cables, Autómatas, Implantación, Informes, Control. Un clic abre el panel flotante del espacio; un segundo clic o Esc lo cierra. Los mosaicos lanzan comandos existentes del registro.

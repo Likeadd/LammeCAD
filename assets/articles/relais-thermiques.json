@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-TH-0.63A", "manufacturer": "DEMO", "family": "Relais thermiques", "designation": "Relais thermique tripolaire, réglage 0,4 à 0,63 A, 1 F + 1 O", "supplier": "DEMO Distribution", "unit": "Piece", "price": 30, "weight": 0.15, "size": {"width": 45, "height": 70, "depth": 75}, "characteristics": {"Plage de réglage": "0,4-0,63 A", "Classe de déclenchement": "10", "Réarmement": "manuel ou automatique", "Contacts": "1 F + 1 O", "Note": "Donnée de démonstration fictive"}, "symbolKeys": ["iec.prot.thermal_relay3p", "iec.relay.contact_thermal_nc", "iec.relay.contact_thermal_no"], "channels": [{"id": "principal", "symbolKey": "iec.prot.thermal_relay3p", "count": 1}, {"id": "95-96", "symbolKey": "iec.relay.contact_thermal_nc", "count": 1}, {"id": "97-98", "symbolKey": "iec.relay.contact_thermal_no", "count": 1}]},

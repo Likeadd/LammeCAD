@@ -1,0 +1,217 @@
+namespace LammeCAD.Domain.Entities;
+
+/// <summary>
+/// Lien faible d'un objet logique vers sa représentation dessinée (ADR-0006 § 2-3). <see cref="Pin"/> vide = toutes les broches ;
+/// broche d'un <c>InternalLink</c> = les broches de ce lien ; sinon la broche seule.
+/// </summary>
+public sealed record SymbolLink(EntityId Symbol, string Pin = "");
+
+public enum TerminalStripKind { TerminalBlock, Connector }
+
+/// <summary>
+/// Genre des contacts d'un connecteur : mâle, femelle, ou non précisé. Convention de désignation publique « mâle/femelle » des contacts,
+/// sans référence à un connecteur du commerce (source : usage courant, ADR-0017). // À VALIDER par un électricien/BE avant usage réel
+/// </summary>
+public enum ConnectorGender { None, Male, Female }
+
+/// <summary>Bornier ou connecteur (repère « X1 », « -X2 »).</summary>
+public sealed record TerminalStrip : Entity
+{
+    /// <summary>Repère complet (comme <see cref="Component.Tag"/>).</summary>
+    public string Tag { get; init; } = "";
+    public TerminalStripKind Kind { get; init; }
+    /// <summary>Localisation (ex. « +CAB1 »).</summary>
+    public string Location { get; init; } = "";
+    public string Description { get; init; } = "";
+    /// <summary>Premier numéro de la numérotation automatique, incrémenté (« 1 », « 01 », « A »).</summary>
+    public string FirstNumber { get; init; } = "1";
+    public ValueMap Attributes { get; init; } = ValueMap.Empty;
+    /// <summary>Genre des contacts (connecteur seulement ; <see cref="ConnectorGender.None"/> pour un bornier).</summary>
+    public ConnectorGender Gender { get; init; }
+    /// <summary>Connecteur apparié (association : la cible peut être absente, anomalie signalée par le contrôle, ADR-0017).</summary>
+    public EntityId? MateId { get; init; }
+}
+
+public enum TerminalKind { Feedthrough, Protective, Neutral, Fuse, Disconnect, Diode, Sensor, Other }
+
+/// <summary>Niveau (étage) d'une borne. <see cref="Name"/> vide = nom incrémenté depuis le niveau précédent.</summary>
+public sealed record TerminalLevel
+{
+    public string Name { get; init; } = "";
+    /// <summary>Label de pont : les niveaux de même label, même indice et même bornier sont pontés.</summary>
+    public string Bridge { get; init; } = "";
+    /// <summary>
+    /// Label de cavalier (liaison filaire documentée entre niveaux quelconques du même bornier, ADR-0017) ; un niveau porte un seul label.
+    /// Comme le pont, il ne joint pas les potentiels.
+    /// </summary>
+    public string Jumper { get; init; } = "";
+    public SymbolLink? Symbol { get; init; }
+}
+
+/// <summary>Borne physique d'un bornier (1 à 16 niveaux).</summary>
+public sealed record Terminal : Entity
+{
+    public required EntityId StripId { get; init; }
+    public string Number { get; init; } = "";
+    public bool NumberLocked { get; init; }
+    /// <summary>Position imposée dans le bornier (croissante) ; à égalité, ordre du schéma.</summary>
+    public int Order { get; init; }
+    public TerminalKind Kind { get; init; }
+    public ValueList<TerminalLevel> Levels { get; init; } = ValueList.Of(new TerminalLevel());
+    /// <summary>Borne de réserve : numérotée, ne doit pas être raccordée.</summary>
+    public bool Reserved { get; init; }
+    public string? ArticleRef { get; init; }
+    public ValueMap Attributes { get; init; } = ValueMap.Empty;
+}
+
+/// <summary>Câble. <see cref="CrossSection"/> en mm², <see cref="Length"/> en m. <see cref="From"/>/<see cref="To"/> : bornier, composant ou automate.</summary>
+public sealed record Cable : Entity
+{
+    public string Tag { get; init; } = "";
+    /// <summary>Référence article.</summary>
+    public string Reference { get; init; } = "";
+    /// <summary>Type de câble (ex. « H07RN-F »).</summary>
+    public string Type { get; init; } = "";
+    public int CoreCount { get; init; } = 1;
+    public double CrossSection { get; init; } = 1.5;
+    /// <summary>Âme vert-jaune de protection (notation « G ») ; sinon « x ».</summary>
+    public bool HasProtectiveCore { get; init; }
+    public double Length { get; init; }
+    public EntityId? From { get; init; }
+    public EntityId? To { get; init; }
+    public ValueMap Attributes { get; init; } = ValueMap.Empty;
+}
+
+/// <summary>Âme d'un câble. <see cref="CrossSection"/> 0 = section du câble.</summary>
+public sealed record CableCore : Entity
+{
+    public required EntityId CableId { get; init; }
+    /// <summary>Numéro d'âme (1-based).</summary>
+    public int Index { get; init; } = 1;
+    /// <summary>Code couleur IEC 60757 (« BK », « GNYE ») ; vide si âme numérotée.</summary>
+    public string Color { get; init; } = "";
+    public string Marking { get; init; } = "";
+    public double CrossSection { get; init; }
+    public EntityId? Wire { get; init; }
+    public SymbolLink? From { get; init; }
+    public SymbolLink? To { get; init; }
+}
+
+public enum IoType { DI, DO, AI, AO }
+
+/// <summary>Bloc de voies d'une carte d'E/S.</summary>
+public sealed record IoBlock(IoType Type, int Count);
+
+/// <summary>
+/// Format d'adresse d'E/S : gabarits par type (<c>{B}</c> octet, <c>{b}</c> bit, <c>{N}</c> index linéaire), bits par octet,
+/// octets par voie analogique. Notations publiques (IEC 61131-3 § 2.4.1.1 et usages courants), aucune donnée de constructeur.
+/// </summary>
+public sealed record PlcAddressFormat(
+    string DigitalInput = "%IX{B}.{b}", string DigitalOutput = "%QX{B}.{b}",
+    string AnalogInput = "%IW{B}", string AnalogOutput = "%QW{B}",
+    int BitsPerByte = 8, int AnalogBytes = 2)
+{
+    public static readonly PlcAddressFormat Iec61131 = new();
+    public static readonly PlcAddressFormat Simple = new("I{B}.{b}", "Q{B}.{b}", "IW{B}", "QW{B}");
+    public static readonly PlcAddressFormat German = new("E{B}.{b}", "A{B}.{b}", "EW{B}", "AW{B}");
+
+    public string Pattern(IoType t) => t switch
+    {
+        IoType.DI => DigitalInput,
+        IoType.DO => DigitalOutput,
+        IoType.AI => AnalogInput,
+        IoType.AO => AnalogOutput,
+        _ => throw new ArgumentOutOfRangeException(nameof(t)),
+    };
+
+    public static bool IsDigital(IoType t) => t is IoType.DI or IoType.DO;
+    public static bool IsInput(IoType t) => t is IoType.DI or IoType.AI;
+
+    /// <summary>Message d'erreur, ou nul si le format est valide (règles : spec phase 5 § Format de fichier).</summary>
+    public string? Error()
+    {
+        if (BitsPerByte is < 1 or > 64) return $"bits par octet hors [1, 64] : {BitsPerByte}";
+        if (AnalogBytes is < 1 or > 64) return $"octets par voie analogique hors [1, 64] : {AnalogBytes}";
+        var all = new[] { DigitalInput, DigitalOutput, AnalogInput, AnalogOutput };
+        foreach (var t in Enum.GetValues<IoType>())
+        {
+            var p = Pattern(t);
+            if (p == null || p.Length is < 1 or > 64) return $"gabarit {t} vide ou trop long";
+            var rest = p.Replace("{B}", "", StringComparison.Ordinal).Replace("{b}", "", StringComparison.Ordinal).Replace("{N}", "", StringComparison.Ordinal);
+            if (rest.Contains('{') || rest.Contains('}')) return $"gabarit {t} : seuls {{B}}, {{b}}, {{N}} sont admis ({p})";
+            bool ok = IsDigital(t) ? p.Contains("{N}") || (p.Contains("{B}") && p.Contains("{b}")) : p.Contains("{B}") || p.Contains("{N}");
+            if (!ok) return $"gabarit {t} incomplet : {p}";
+            if (p.Trim().Length != p.Length || p.Any(char.IsControl)) return $"gabarit {t} : espace en tête/fin ou caractère de contrôle";
+            var parts = Split(p);
+            for (int i = 2; i + 1 < parts.Count; i += 2)
+                if (!parts[i].Any(ch => !char.IsAsciiDigit(ch)))
+                    return $"gabarit {t} : deux champs numériques sans séparateur non numérique ({p})";
+        }
+        if (all.Distinct(StringComparer.Ordinal).Count() != all.Length) return "les quatre gabarits doivent être distincts";
+        // préfixes littéraux : distincts, et aucun n'est le début d'un autre suivi d'un chiffre (« I{N} » / « I1{N} »)
+        var prefixes = all.Select(p => Split(p)[0]).ToArray();
+        for (int i = 0; i < prefixes.Length; i++)
+            for (int j = 0; j < prefixes.Length; j++)
+                if (i != j && prefixes[j].StartsWith(prefixes[i], StringComparison.Ordinal)
+                    && (prefixes[j].Length == prefixes[i].Length || char.IsAsciiDigit(prefixes[j][prefixes[i].Length])))
+                    return $"préfixes littéraux ambigus : « {prefixes[i]} » / « {prefixes[j]} »";
+        return null;
+    }
+
+    /// <summary>Découpe un gabarit : littéraux aux indices pairs, champs aux indices impairs (« %IX{B}.{b} » → %IX, {B}, ., {b}, « »).</summary>
+    private static List<string> Split(string p)
+    {
+        var parts = new List<string>();
+        int last = 0;
+        for (int i = 0; i + 3 <= p.Length; i++)
+        {
+            if (p[i] != '{' || p[i + 2] != '}' || p[i + 1] is not ('B' or 'b' or 'N')) continue;
+            parts.Add(p[last..i]);
+            parts.Add(p.Substring(i, 3));
+            last = i + 3;
+            i += 2;
+        }
+        parts.Add(p[last..]);
+        return parts;
+    }
+}
+
+/// <summary>Automate (unité centrale). Les cartes (<see cref="IoModule"/>) y sont rattachées.</summary>
+public sealed record PlcDevice : Entity
+{
+    public string Tag { get; init; } = "";
+    public string Family { get; init; } = "";
+    public string Manufacturer { get; init; } = "";
+    public PlcAddressFormat Addressing { get; init; } = PlcAddressFormat.Iec61131;
+    /// <summary>Premier octet de la zone d'entrée / de sortie.</summary>
+    public int InputStart { get; init; }
+    public int OutputStart { get; init; }
+    public ValueMap Attributes { get; init; } = ValueMap.Empty;
+}
+
+/// <summary>Carte d'E/S. <see cref="Blocks"/> vide = capacité déduite des voies. Débuts imposés : nul = automatique.</summary>
+public sealed record IoModule : Entity
+{
+    public required EntityId PlcId { get; init; }
+    public int Rack { get; init; }
+    public int Slot { get; init; }
+    public string Tag { get; init; } = "";
+    public string TemplateKey { get; init; } = "";
+    public string Designation { get; init; } = "";
+    public ValueList<IoBlock> Blocks { get; init; }
+    public int? InputStart { get; init; }
+    public int? OutputStart { get; init; }
+}
+
+/// <summary>Voie d'E/S. <see cref="Channel"/> est numéroté par type sur la carte (DI 0…15).</summary>
+public sealed record IoPoint : Entity
+{
+    public required EntityId ModuleId { get; init; }
+    public IoType Type { get; init; }
+    public int Channel { get; init; }
+    public string Address { get; init; } = "";
+    public bool AddressLocked { get; init; }
+    public string Signal { get; init; } = "";
+    public string Comment { get; init; } = "";
+    public SymbolLink? Symbol { get; init; }
+}

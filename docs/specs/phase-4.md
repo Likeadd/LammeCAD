@@ -1,20 +1,20 @@
 # Spécification phase 4 — repérage, numérotation des fils, renvois croisés **[CRITIQUE]** (F-05)
 
-Décision d'architecture : ADR-0005. Code : `src/VoltCAD.Domain/Tagging/`, `src/VoltCAD.Domain/CrossRef/` · Tests : `tests/VoltCAD.Domain.Tests/Tagging/`, `tests/VoltCAD.Domain.Tests/CrossRef/`.
+Décision d'architecture : ADR-0005. Code : `src/LammeCAD.Domain/Tagging/`, `src/LammeCAD.Domain/CrossRef/` · Tests : `tests/LammeCAD.Domain.Tests/Tagging/`, `tests/LammeCAD.Domain.Tests/CrossRef/`.
 
 Tout est **Domain pur** (aucune dépendance hors Domain), sans état, sans écriture : chaque moteur prend un instantané d'entités et rend un **plan** (changements proposés) ou un résultat immuable. L'Application applique un plan dans **une** transaction (undo exact, ADR-0003).
 
 ## Interfaces
 
 ```csharp
-namespace VoltCAD.Domain.Tagging;
+namespace LammeCAD.Domain.Tagging;
 
 // --- emplacement ---
 readonly record struct GridLocation(EntityId FolioId, int FolioNumber, int Column, int Row) : IComparable<GridLocation>
 {   string RowLetter { get; } }                                   // FolioFrame.RowLabel : A..Z, AA, AB…
 static class FolioGrid { GridLocation Locate(Folio? folio, EntityId folioId, Point2 p); }  // délègue à FolioFrame
 
-namespace VoltCAD.Domain.Geometry;                              // source unique du cadre (rendu + repérage)
+namespace LammeCAD.Domain.Geometry;                              // source unique du cadre (rendu + repérage)
 readonly record struct FolioFrame(double width, double height, int columns, int rows) {
     const double OuterMargin = 10, InnerMargin = 15; static FolioFrame Of(Folio);
     double Width, Height; int Columns, Rows;                     // Columns, Rows ≥ 1
@@ -69,7 +69,7 @@ sealed record WireNumberPlan(ValueList<WireNumberChange> Changes, ValueList<TagI
 static class WireNumbering {
     WireNumberPlan Plan(IEnumerable<Entity> entities, PotentialResult potentials, WireNumberSettings? settings = null, bool renumberExisting = true); }
 
-namespace VoltCAD.Domain.CrossRef;
+namespace LammeCAD.Domain.CrossRef;
 enum ContactKind { Power, NormallyOpen, NormallyClosed, Changeover }
 sealed record ContactCapacity(int Power, int NormallyOpen, int NormallyClosed, int Changeover) {
     int Of(ContactKind k); static bool TryParse(string? text, out ContactCapacity? capacity); }
@@ -170,4 +170,4 @@ Projet vide ; symbole sur folio absent (`MissingFolio`) ; deux folios de même n
 - Cas dorés : K1 (bobine folio 3 colonne 5) avec contacts 13-14 et 21-22 sur les folios 3 et 7 → `13-14 /3.5`, contact → `/3.5` ; relais multi-folios ; IEC 81346 `=A1+L2-K1` (aspects hérités du folio, surchargés par l'entité) ; ANSI `1CR`, `2CR`, `1M` ; PerFolio K301/K401 ; FolioColumn K305/K305.2 ; numérotation des fils par schéma.
 - FsCheck (graine `DoNotSize<int>`) : unicité, verrous respectés, permutation, idempotence (repères et fils).
 - Performance : 5 000 symboles (2 000 équipements) : `TagEngine.Plan` et `CrossReferenceEngine.Build` < 300 ms chacun en Debug ; `WireNumbering.Plan` sur 5 000 fils < 300 ms et sur un potentiel de 20 000 fils < 300 ms ; `TagEngine.Plan` avec 5 000 repères verrouillés + 5 000 nouveaux (séquentiel et folioColumn) < 300 ms. Mesuré : 42-49 ms, 40-47 ms, 75-77 ms.
-- `dotnet build VoltCAD.slnx -warnaserror` vert ; relecture par un `reviewer`.
+- `dotnet build LammeCAD.slnx -warnaserror` vert ; relecture par un `reviewer`.

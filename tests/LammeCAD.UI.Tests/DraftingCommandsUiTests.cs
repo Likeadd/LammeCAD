@@ -1,0 +1,209 @@
+using System.Globalization;
+using System.Windows.Input;
+using FluentAssertions;
+using LammeCAD.Application.Commands;
+using LammeCAD.Application.Localization;
+using LammeCAD.Application.Macros;
+using LammeCAD.Application.Tools;
+using LammeCAD.Domain;
+using LammeCAD.Domain.Entities;
+using LammeCAD.Domain.Geometry;
+using LammeCAD.Domain.Symbols;
+using LammeCAD.TestSupport;
+using LammeCAD.UI;
+using LammeCAD.UI.ViewModels;
+using Xunit;
+
+namespace LammeCAD.UI.Tests;
+
+/// <summary>P23 : commandes de dessin rapide (accrochage matériel, fils multiples, répétition, contact de bobine, alignement, macros du projet).</summary>
+public class DraftingCommandsUiTests
+{
+    private static readonly string[] Ids =
+    {
+        "view.snap.symbols.toggle", "view.snap.text.toggle", "draw.wire.multi", "edit.repeat.array", "contact.from.coil",
+        "edit.align.left", "edit.align.right", "edit.align.top", "edit.align.bottom", "edit.align.center.h", "edit.align.center.v",
+        "edit.distribute.h", "edit.distribute.v", "macro.create.project", "macro.project.save",
+    };
+
+    private static readonly Lazy<InMemorySymbolCatalog> Iec = new(RealSymbols.FullIec);
+
+    private static MainViewModel Vm(Rig rig)
+    {
+        var vm = rig.Vm();
+        vm.Catalog.Set(Iec.Value);
+        vm.MacroWindowOpener = null;
+        return vm;
+    }
+
+    private static void Click(FolioViewModel f, double x, double y)
+    {
+        f.PointerMove(new Point2(x, y), ModifierKeys.None);
+        f.PointerDown(new Point2(x, y), ModifierKeys.None);
+        f.PointerUp(new Point2(x, y), ModifierKeys.None);
+    }
+
+    private static SymbolInstance Add(MainViewModel vm, string key, double x, double y)
+    {
+        var s = new SymbolInstance { Id = EntityId.New(), FolioId = vm.ActiveFolio!.FolioId, SymbolKey = key, Position = new Point2(x, y) };
+        using var tx = vm.Doc.Begin("s");
+        tx.Add(s);
+        tx.Commit();
+        return s;
+    }
+
+    [Fact]
+    public void Commands_exist_in_both_languages_with_distinct_unprotected_shortcuts()
+    {
+        using var rig = new Rig();
+        var reg = Vm(rig).Registry;
+        var seen = new Dictionary<string, string>();
+        foreach (var id in Ids)
+        {
+            reg.Find(id).Should().NotBeNull(id);
+            Text.Get("cmd." + id, CultureInfo.GetCultureInfo("en")).Should().NotBe("cmd." + id);
+            Text.Get("cmd." + id, CultureInfo.GetCultureInfo("fr")).Should().NotBe("cmd." + id);
+            if (reg.Find(id)!.DefaultShortcut is not { } sc) continue;
+            ShortcutRules.TryParse(sc, out var canonical).Should().BeTrue(id);
+            canonical.Should().Be(sc, "forme canonique");
+            ShortcutRules.TouchesProtected(id, canonical, null).Should().BeFalse(id);
+            ShortcutRules.ReservedReason(canonical, id).Should().BeNull(id);
+            ShortcutRules.ToolKeys.Should().NotContainKey(canonical);
+            seen.TryAdd(canonical, id).Should().BeTrue($"{id} partage {canonical} avec {(seen.TryGetValue(canonical, out var o) ? o : "")}");
+            reg.All.Where(c => c.Id != id && c.DefaultShortcut is { } other && ShortcutRules.TryParse(other, out var oc) && oc == canonical).Should().BeEmpty($"{canonical} libre");
+        }
+        reg.Find("draw.wire.multi")!.IsTool.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Symbol_and_text_snap_toggles_are_independent_persisted_view_states()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        vm.Snapper.SymbolGridEnabled.Should().BeTrue();
+        vm.Registry.Execute("view.snap.symbols.toggle");
+        vm.Snapper.SymbolGridEnabled.Should().BeFalse();
+        vm.Snapper.GridEnabled.Should().BeTrue("l'accrochage des fils ne change pas");
+        vm.Snapper.TextGridEnabled.Should().BeTrue();
+        vm.UiPrefs.SnapSymbolsToGrid.Should().BeFalse();
+        vm.Registry.Execute("view.snap.text.toggle");
+        vm.Snapper.TextGridEnabled.Should().BeFalse();
+        vm.Registry.Execute("view.snap.symbols.toggle");
+        vm.Snapper.SymbolGridEnabled.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Multi_wire_command_starts_the_tool_and_draws_a_set_in_one_undo_step()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        var f = vm.ActiveFolio!;
+        vm.Registry.Execute("draw.wire.multi", new MultiWireArgs("l123n", 5)).Should().BeTrue();
+        f.Tool.Should().BeOfType<MultiWireTool>().Which.Preset.Count.Should().Be(4);
+        int steps = vm.Doc.UndoHistory.Count;
+        Click(f, 100, 50);
+        f.PointerMove(new Point2(100, 100), ModifierKeys.None);
+        f.PointerDown(new Point2(100, 100), ModifierKeys.None);
+        f.SendKey(ToolKey.Enter);
+        vm.Doc.All<Wire>().Should().HaveCount(4);
+        vm.Doc.UndoHistory.Count.Should().Be(steps + 1);
+        vm.Doc.All<Wire>().Select(w => w.Class).Should().BeEquivalentTo("power", "power", "power", "neutral");
+        vm.Registry.Execute("draw.wire.multi", new MultiWireArgs("inconnu", 5));
+        f.Tool.Should().BeOfType<MultiWireTool>("un jeu inconnu est refusé sans changer d'outil");
+    }
+
+    [Fact]
+    public void Repeat_command_copies_with_a_constant_pitch_and_incremented_tags()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        var f = vm.ActiveFolio!;
+        var k = Add(vm, "iec.coil.contactor", 50, 50);
+        vm.Tagging.AutoTag(false);
+        f.Selection.Set(new[] { k.Id });
+        vm.Registry.Execute("edit.repeat.array", new RepeatArgs(2, 40, 0)).Should().BeTrue();
+        vm.Doc.All<SymbolInstance>().OrderBy(s => s.Position.X).Select(s => s.Tag).Should().Equal("-K1", "-K2", "-K3");
+        f.Selection.Count.Should().Be(2);
+        vm.Doc.Undo();
+        vm.Doc.All<SymbolInstance>().Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Contact_command_offers_the_free_contacts_and_places_the_chosen_one_on_the_coil_tag()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        var f = vm.ActiveFolio!;
+        var k = Add(vm, "iec.coil.contactor", 50, 50);
+        vm.Tagging.AutoTag(false);
+        f.Selection.Set(new[] { k.Id });
+        vm.Registry.Execute("contact.from.coil", new ContactArgs("NormallyOpen")).Should().BeTrue();
+        f.Tool.Should().BeOfType<InsertSymbolTool>().Which.SymbolKey.Should().Be("iec.contact.no");
+        Click(f, 200, 100);
+        var contact = vm.Doc.All<SymbolInstance>().Single(s => s.SymbolKey == "iec.contact.no");
+        contact.Tag.Should().Be("-K1");
+        contact.ComponentId.Should().NotBeNull();
+        // sans bobine sélectionnée : refus, outil inchangé
+        var lamp = Add(vm, "iec.signal.lamp", 300, 50);
+        f.Selection.Set(new[] { lamp.Id });
+        f.SetTool(new SelectTool(f.Context));
+        vm.Registry.Execute("contact.from.coil", new ContactArgs("Power"));
+        f.Tool.Should().BeOfType<SelectTool>();
+    }
+
+    [Fact]
+    public void Align_and_distribute_commands_move_the_selection_in_one_step_each()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        var f = vm.ActiveFolio!;
+        var a = Add(vm, "iec.signal.lamp", 50, 50);
+        var b = Add(vm, "iec.signal.lamp", 90, 80);
+        var c = Add(vm, "iec.signal.lamp", 170, 20);
+        f.Selection.Set(new[] { a.Id, b.Id, c.Id });
+        int steps = vm.Doc.UndoHistory.Count;
+        vm.Registry.Execute("edit.align.top").Should().BeTrue();
+        vm.Doc.UndoHistory.Count.Should().Be(steps + 1);
+        vm.Doc.All<SymbolInstance>().Select(s => s.Position.Y).Distinct().Should().ContainSingle();
+        vm.Registry.Execute("edit.distribute.h");
+        var xs = vm.Doc.All<SymbolInstance>().Select(s => s.Position.X).Order().ToList();
+        (xs[1] - xs[0]).Should().BeApproximately(xs[2] - xs[1], 1e-6);
+        vm.Registry.Execute("edit.align.left");
+        vm.Doc.All<SymbolInstance>().Select(s => s.Position.X).Distinct().Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Project_macro_is_created_from_the_selection_listed_inserted_and_undone_with_the_document()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        var f = vm.ActiveFolio!;
+        vm.Registry.Execute("macro.insert", new MacroInsertArgs(StarterMacros.PilotLight, new Dictionary<string, string>()));
+        Click(f, 50, 50);
+        f.Selection.Set(vm.Doc.All<FolioEntity>().Select(e => e.Id));
+        vm.Registry.Execute("macro.create.project", new MacroCreateArgs("Voyant projet", "Signalisation", "copie")).Should().BeTrue();
+        Directory.Exists(Path.Combine(rig.Root, "macros")).Should().BeFalse("rien n'est écrit dans la bibliothèque utilisateur");
+        vm.Doc.All<ProjectMacro>().Should().ContainSingle();
+        vm.Macros.Items.Should().Contain(i => i.Name == "Voyant projet" && i.IsProject && !i.IsStarter);
+        vm.Macros.Items[0].IsProject.Should().BeTrue("source Projet en tête");
+        vm.FindMacro("Voyant projet").IsOk.Should().BeTrue();
+        vm.IsStarterMacro("Voyant projet").Should().BeFalse();
+
+        // enregistrer une macro de départ dans le projet : elle masque la macro de départ homonyme
+        vm.Registry.Execute("macro.project.save", new MacroFileArgs(StarterMacros.Supply24V));
+        vm.Doc.All<ProjectMacro>().Should().HaveCount(2);
+        vm.Macros.Items.Count(i => i.Name == StarterMacros.Supply24V).Should().Be(1);
+        vm.Macros.Items.Single(i => i.Name == StarterMacros.Supply24V).IsProject.Should().BeTrue();
+
+        // renommage en place (P24), puis suppression permise
+        vm.Registry.Execute("macro.rename", new MacroFileArgs("Voyant projet", "Autre"));
+        vm.Doc.All<ProjectMacro>().Select(m => m.Name).Should().Contain("Autre").And.NotContain("Voyant projet");
+        vm.Registry.Execute("macro.rename", new MacroFileArgs("Autre", "Voyant projet"));
+        vm.Registry.Execute("macro.delete", new MacroFileArgs("Voyant projet", Confirmed: true));
+        vm.Doc.All<ProjectMacro>().Select(m => m.Name).Should().Equal(StarterMacros.Supply24V);
+        vm.Doc.Undo();
+        vm.Macros.Items.Should().Contain(i => i.Name == "Voyant projet" && i.IsProject, "l'annulation rafraîchit le panneau");
+        while (vm.Doc.UndoHistory.Count > 0) vm.Doc.Undo();
+        vm.Macros.Items.Should().OnlyContain(i => !i.IsProject);
+    }
+}

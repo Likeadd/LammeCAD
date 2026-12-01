@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Éléments du cadre de fenêtre dessiné par LammeCAD (L6-e, option « cadre personnalisé ») : boutons de la barre de titre. Fusionné dans les ressources
+         d'APPLICATION avec Controls.xaml ; uniquement des jetons Volt.* (aucune couleur littérale hors Transparent). Survol = HoverFill, appui = Pressed,
+         fermeture = ErrorBg/ErrorText, focus clavier = contour Volt.Focus. -->
+
+    <Style x:Key="Volt.CaptionButton" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Width" Value="46" />
+        <Setter Property="Height" Value="{DynamicResource Volt.TitleBarHeight}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource Volt.TitleBarText}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Rectangle x:Name="FocusRing" Margin="3" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.HoverText}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible" /></Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Pressed}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.TitleBarText}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Volt.CaptionClose" TargetType="Button" BasedOn="{StaticResource Volt.CaptionButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" />
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Rectangle x:Name="FocusRing" Margin="3" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.ErrorBg}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.ErrorText}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="Visibility" Value="Visible" /></Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.ErrorBg}" />
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.7" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.ErrorText}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Titre du document dans la barre : atténué quand la fenêtre est inactive. -->
+    <Style x:Key="Volt.TitleText" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Volt.TitleBarText}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource Volt.TextMuted}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

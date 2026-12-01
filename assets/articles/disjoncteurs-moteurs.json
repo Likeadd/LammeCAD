@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-DM-0.63A", "manufacturer": "DEMO", "family": "Disjoncteurs-moteurs", "designation": "Disjoncteur-moteur magnétothermique tripolaire, réglage 0,4 à 0,63 A", "supplier": "DEMO Distribution", "unit": "Piece", "price": 45, "weight": 0.35, "size": {"width": 45, "height": 90, "depth": 75}, "characteristics": {"Plage de réglage": "0,4-0,63 A", "Pôles": "3", "Ue": "400 V AC", "Pouvoir de coupure": "50 kA", "Classe de déclenchement": "10", "Note": "Donnée de démonstration fictive"}, "symbolKeys": ["iec.prot.breaker_motor3p"], "channels": [{"id": "principal", "symbolKey": "iec.prot.breaker_motor3p", "count": 1}]},

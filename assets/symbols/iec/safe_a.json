@@ -1,10 +1,10 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.safe.light_curtain_emitter", "name": "Barrière immatérielle (émetteur)", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "B", "role": "sensor", "keywords": ["barrière immatérielle", "émetteur", "sécurité", "test"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-7.5, -6], [7.5, 6]] },
         { "kind": "text", "pts": [[-1.3, 1.3]], "text": "E", "h": 3 },
@@ -21,7 +21,7 @@
     {
       "key": "iec.safe.light_curtain_receiver", "name": "Barrière immatérielle (récepteur)", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "B", "role": "sensor", "keywords": ["barrière immatérielle", "récepteur", "OSSD", "sécurité"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-10, -6], [10, 6]] },
         { "kind": "text", "pts": [[-1.3, 1.3]], "text": "R", "h": 3 },
@@ -40,7 +40,7 @@
     {
       "key": "iec.safe.safety_mat", "name": "Tapis de sécurité", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "B", "role": "sensor", "keywords": ["tapis", "présence", "sécurité", "contact"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-10, -6], [10, 6]] },
         { "kind": "rect", "pts": [[-7.5, -3], [7.5, 3]] },
@@ -59,7 +59,7 @@
     {
       "key": "iec.safe.interlock_2nc", "name": "Verrouillage à 2 contacts NF à ouverture positive", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "B", "role": "generic", "keywords": ["verrouillage", "contact", "ouverture positive", "sécurité"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD ; marque d'ouverture positive à valider",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD ; marque d'ouverture positive à valider",
       "primitives": [
         { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
         { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
@@ -82,7 +82,7 @@
     {
       "key": "iec.safe.positive_opening_limit_nc", "name": "Fin de course NF à ouverture positive", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "B", "role": "contactNc", "keywords": ["fin de course", "ouverture positive", "NF", "sécurité"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD ; marque d'ouverture positive à valider",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD ; marque d'ouverture positive à valider",
       "primitives": [
         { "kind": "line", "pts": [[0, -10], [0, -5]] },
         { "kind": "line", "pts": [[0, 5], [0, 10]] },
@@ -98,7 +98,7 @@
     {
       "key": "iec.safe.guard_lock_coil", "name": "Électro-verrouillage de protecteur (bobine)", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "Y", "role": "coil", "keywords": ["verrouillage", "protecteur", "électroaimant", "bobine"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-5, -4], [5, 4]] },
         { "kind": "line", "pts": [[-3, 0], [3, 0]] },
@@ -113,7 +113,7 @@
     {
       "key": "iec.safe.two_hand_control", "name": "Commande bimanuelle (4 contacts NO)", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "S", "role": "generic", "keywords": ["bimanuelle", "commande", "deux mains", "sécurité"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "line", "pts": [[-7.5, -10], [-7.5, -5]] },
         { "kind": "line", "pts": [[-7.5, 5], [-7.5, 10]] },
@@ -142,7 +142,7 @@
     {
       "key": "iec.safe.estop_2nc", "name": "Arrêt d'urgence à 2 contacts NF", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "S", "role": "generic", "keywords": ["arrêt d'urgence", "coup de poing", "NF", "sécurité"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD : tête coup de poing, liaison mécanique en tirets ; marque d'ouverture positive non représentée, à valider",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD : tête coup de poing, liaison mécanique en tirets ; marque d'ouverture positive non représentée, à valider",
       "primitives": [
         { "kind": "line", "pts": [[-5, -10], [-5, -5]] },
         { "kind": "line", "pts": [[-5, 5], [-5, 10]] },
@@ -172,7 +172,7 @@
     {
       "key": "iec.safe.safety_relay_module", "name": "Module de relais de sécurité", "standard": "iec", "category": "Sécurité machine",
       "functionLetter": "K", "role": "generic", "keywords": ["relais de sécurité", "module", "contacts guidés", "sécurité"],
-      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par VoltCAD",
+      "source": "IEC 60617 (base de données publique), sécurité machine ; forme recréée par LammeCAD",
       "primitives": [
         { "kind": "rect", "pts": [[-12.5, -7.5], [12.5, 7.5]] },
         { "kind": "text", "pts": [[-4, 1.2]], "text": "SR", "h": 3 },

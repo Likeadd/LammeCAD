@@ -1,6 +1,6 @@
 # ETIM-Modell (Klassen)
 
-VoltCAD **liefert keine ETIM-Daten**: Die Klassen und ihre Bezeichnungen werden von ETIM International nach Registrierung bereitgestellt. Um die Bezeichnung der ETIM-Klasse der Artikel anzuzeigen und nach Klasse zu filtern, importieren Sie die Datei, die Sie selbst heruntergeladen haben.
+LammeCAD **liefert keine ETIM-Daten**: Die Klassen und ihre Bezeichnungen werden von ETIM International nach Registrierung bereitgestellt. Um die Bezeichnung der ETIM-Klasse der Artikel anzuzeigen und nach Klasse zu filtern, importieren Sie die Datei, die Sie selbst heruntergeladen haben.
 
 ## Modell importieren
 

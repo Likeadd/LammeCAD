@@ -1,9 +1,0 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Thème AvalonDock de VoltCAD (voir VoltDockTheme.cs) : gabarits structurels du paquet Dirkster.AvalonDock.Themes.VS2013 (sans ses jeux de couleurs
-         DarkBrushs/LightBrushs). Tous les pinceaux (ComponentResourceKey de ResourceKeys et MenuKeys) sont fournis par les ressources d'APPLICATION,
-         construites à partir des jetons Volt.* : aucune couleur littérale ici et rien à recharger lors d'une bascule d'apparence. -->
-    <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/AvalonDock.Themes.VS2013;component/Themes/Generic.xaml" />
-    </ResourceDictionary.MergedDictionaries>
-</ResourceDictionary>

@@ -7,9 +7,9 @@
          xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap uap3 desktop rescap">
-  <Identity Name="VoltCAD.DevUnsigned" Publisher="CN=VoltCAD Dev Untrusted (non signe)" Version="@VERSION@" ProcessorArchitecture="x64" />
+  <Identity Name="LammeCAD.DevUnsigned" Publisher="CN=LammeCAD Dev Untrusted (non signe)" Version="@VERSION@" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>VoltCAD (développement, non signé)</DisplayName>
+    <DisplayName>LammeCAD (développement, non signé)</DisplayName>
     <PublisherDisplayName>Développement local (non de confiance)</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -21,13 +21,13 @@
     <Resource Language="en-US" />
   </Resources>
   <Applications>
-    <Application Id="VoltCAD" Executable="app\VoltCAD.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="VoltCAD" Description="CAO électrique VoltCAD" BackgroundColor="transparent"
+    <Application Id="LammeCAD" Executable="app\LammeCAD.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="LammeCAD" Description="CAO électrique LammeCAD" BackgroundColor="transparent"
                           Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
-          <uap:FileTypeAssociation Name="voltcad">
-            <uap:DisplayName>Projet VoltCAD</uap:DisplayName>
+          <uap:FileTypeAssociation Name="lammecad">
+            <uap:DisplayName>Projet LammeCAD</uap:DisplayName>
             <uap:SupportedFileTypes>
               <uap:FileType>.vcad</uap:FileType>
               <uap:FileType>.vlib</uap:FileType>
@@ -36,13 +36,13 @@
         </uap:Extension>
       </Extensions>
     </Application>
-    <Application Id="VoltCADCli" Executable="cli\voltcad.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="VoltCAD CLI" Description="Ligne de commande VoltCAD" BackgroundColor="transparent"
+    <Application Id="LammeCADCli" Executable="cli\lammecad.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="LammeCAD CLI" Description="Ligne de commande LammeCAD" BackgroundColor="transparent"
                           Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" AppListEntry="none" />
       <Extensions>
-        <uap3:Extension Category="windows.appExecutionAlias" Executable="cli\voltcad.exe" EntryPoint="Windows.FullTrustApplication">
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="cli\lammecad.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias>
-            <desktop:ExecutionAlias Alias="voltcad.exe" />
+            <desktop:ExecutionAlias Alias="lammecad.exe" />
           </uap3:AppExecutionAlias>
         </uap3:Extension>
       </Extensions>

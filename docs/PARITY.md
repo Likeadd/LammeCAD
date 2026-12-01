@@ -1,13 +1,13 @@
-# Matrice de parité fonctionnelle — VoltCAD
+# Matrice de parité fonctionnelle — LammeCAD
 
-Objectif : suivre, commande par commande, la couverture fonctionnelle de VoltCAD face à un logiciel de CAO électrique professionnel de référence, en ne décrivant que des commandes génériques.
+Objectif : suivre, commande par commande, la couverture fonctionnelle de LammeCAD face à un logiciel de CAO électrique professionnel de référence, en ne décrivant que des commandes génériques.
 Légende des statuts : `à faire` (non implémenté) · `partiel` (implémenté avec lacunes) · `fait` (implémenté et testé) · `écart documenté` (différence volontaire, justifiée dans la doc).
 Conventions : l'id registre est en notation pointée minuscule ; la colonne Test renvoie au test automatisé qui valide la commande.
 Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests_and_the_registry` (revue L8, P11) : une ligne `fait` cite au moins un test existant (`Classe.Méthode` ou `Classe`) et son id est au registre ; une ligne `partiel` écrit sa lacune et son id est au registre, ou porte « (hors registre …) » si la fonction existe sans commande ; une ligne `à faire` commence par « hors v1 » (non planifié pour la v1) ou « report » (report décidé, renvoi à `PROGRESS.md`) et son id n'est pas au registre ; tout test cité existe. `AuditTests.G1_parity_matrix_names_no_proprietary_product_or_format` interdit les noms de produits et formats propriétaires.
 
 ## Fichier
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Nouveau projet | `file.new` | F-01 | partiel | dialogue WPF non exercé à l'écran ; projet vierge (modèles : `file.new.template`) ; `FileTests.New_project_has_one_folio_is_clean_and_titled`, `FileTests.New_project_when_modified_with_yes_saves_first_and_cancel_keeps_everything` |
 | Ouvrir un projet | `file.open` | F-01 | partiel | sélecteur de fichier WPF non exercé à l'écran ; `FileTests.Open_corrupt_file_reports_error_keeps_current_project_and_releases_the_lock`, `FileTests.Open_via_command_with_picker_when_modified_asks_and_honours_cancel_and_no` |
@@ -23,13 +23,13 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Exporter en PDF | `file.export.pdf` | F-14 | fait | `PdfExportTests.G6_three_folios_in_folio_size_give_three_pages_with_exact_media_boxes_and_no_image` ; `OutputUiTests.Acceptance_export_lists_edit_file_preview_skip_invalid_apply_undo_page_setup_pdf_dxf_and_print_preview` |
 | Exporter les données | `file.export.data` | F-14 | fait | `ListExportTests.G4_xlsx_round_trip_gives_zero_changes_for_every_nature_and_neutralizes_text` |
 | Importer des données | `file.import.data` | F-14 | fait | `ImportPlannerTests.G1_exact_messages_actions_and_field_changes` ; `ImportServiceTests.Invariant2_apply_is_one_undo_step_undo_restores_exactly_and_redo_replays` ; `TabularReaderHostileTests` (G3) |
-| Importer un dessin DXF | `file.import.dxf` | F-14 | partiel | ASCII seulement (lecteur borné sans bibliothèque tierce, refus intégral au-delà des bornes), géométrie inerte sur calques VoltCAD (I20), aperçu puis application en une étape d'annulation ; non pris en charge et comptés : SPLINE, HATCH, SOLID, cotes, espace papier ; fenêtre WPF et aperçu non affichés à l'écran en test ; DxfReaderTests.Line_circle_arc_are_read_with_layer_and_style_groups ; DxfImportPlannerTests.X2_explicit_table_of_expected_entities_and_ignored_counts ; DxfRoundTripTests.X1_export_then_import_gives_equal_shapes_and_texts_and_keeps_the_layers ; DxfReaderHostileTests.X8_ten_thousand_byte_mutations_never_throw_in_the_reader_or_the_planner ; DxfImportServiceTests.X5_apply_is_one_transaction_undo_restores_the_initial_state_and_redo_replays ; DxfImportServiceTests.X6_import_overlapping_pins_changes_neither_potentials_tags_wire_report_nor_verification ; DxfImportRenderTests.X10_fit_import_renders_non_empty_and_stays_inside_the_sheet_inner_area ; DxfImportUiTests.With_options_the_import_is_one_undo_step_and_the_result_is_logged |
+| Importer un dessin DXF | `file.import.dxf` | F-14 | partiel | ASCII seulement (lecteur borné sans bibliothèque tierce, refus intégral au-delà des bornes), géométrie inerte sur calques LammeCAD (I20), aperçu puis application en une étape d'annulation ; non pris en charge et comptés : SPLINE, HATCH, SOLID, cotes, espace papier ; fenêtre WPF et aperçu non affichés à l'écran en test ; DxfReaderTests.Line_circle_arc_are_read_with_layer_and_style_groups ; DxfImportPlannerTests.X2_explicit_table_of_expected_entities_and_ignored_counts ; DxfRoundTripTests.X1_export_then_import_gives_equal_shapes_and_texts_and_keeps_the_layers ; DxfReaderHostileTests.X8_ten_thousand_byte_mutations_never_throw_in_the_reader_or_the_planner ; DxfImportServiceTests.X5_apply_is_one_transaction_undo_restores_the_initial_state_and_redo_replays ; DxfImportServiceTests.X6_import_overlapping_pins_changes_neither_potentials_tags_wire_report_nor_verification ; DxfImportRenderTests.X10_fit_import_renders_non_empty_and_stays_inside_the_sheet_inner_area ; DxfImportUiTests.With_options_the_import_is_one_undo_step_and_the_result_is_logged |
 | Importer un format de dessin binaire propriétaire | `file.import.binary-drawing` | F-14 | à faire | report (PROGRESS.md P15) : format sous licence non publiquement documenté ; contournement : conversion externe en DXF ASCII puis `file.import.dxf` ; refus par signature avec ce message : DxfReaderHostileTests.X7_binary_dxf_and_proprietary_binary_signatures_give_the_conversion_message |
 | Aperçu avant impression | `file.print.preview` | F-14 | fait | `OutputUiTests.Acceptance_export_lists_edit_file_preview_skip_invalid_apply_undo_page_setup_pdf_dxf_and_print_preview` (fenêtre WPF non affichée en test) |
 | Imprimer | `file.print` | F-14 | partiel | `OutputUiTests.Paginator_gives_the_right_page_count_sizes_and_a_non_blank_render_without_a_printer` : impression vectorielle non exercée sur une imprimante réelle |
 | Mise en page d'impression | `file.page.setup` | F-14 | fait | `PrintLayoutTests.G7_fit_on_a4_landscape_gives_scale_and_centered_offset` ; `PrintServiceTests.Each_settings_change_is_one_undo_step_and_an_identical_value_writes_nothing` |
 | Assistant d'import | `file.import.assistant` | F-14 | fait | spec 18 § 8 ; fichier, format, aperçu, rapport, validation ; `ImportAssistantTests` ; fenêtre non vue à l'écran |
-| Exporter en XML d'échange | `file.export.xml` | F-14 | fait | `voltcad-exchange` 1 (`docs/formats/voltcad-exchange-1.md`) ; `ImportAssistantTests` ; `XmlDataAdapterTests` |
+| Exporter en XML d'échange | `file.export.xml` | F-14 | fait | `lammecad-exchange` 1 (`docs/formats/lammecad-exchange-1.md`) ; `ImportAssistantTests` ; `XmlDataAdapterTests` |
 | Réglages du cartouche (2 modèles intégrés + cartouches du projet) | `titleblock.settings` | F-14 | fait | `FolioDrawingTests.Extended_title_block_adds_a_row_with_drawn_by_and_folio_n_of_N` ; images de référence inchangées |
 | Propriétés du projet | `file.project.properties` | F-01 | partiel | une seule fenêtre (champs préfixés « Général » / « Réglages par défaut ») et non deux onglets ; `ProjectCommandsUiTests.Properties_apply_is_one_named_undo_step_and_undo_is_exact` ; `ProjectPropertiesServiceTests.Valid_change_is_one_named_undo_step_and_undo_restores_state` |
 | Nouveau projet depuis un modèle | `file.new.template` | F-01 | partiel | fenêtre WPF non exercée à l'écran ; modèles intégrés `iec-a3` et `ansi-b` (formats À VALIDER) ; `ProjectCommandsUiTests.A1_save_as_template_then_create_from_it_replaces_the_document_cleanly` ; `ProjectTemplateStoreTests.A1_save_then_instantiate_gives_same_entities_except_project_id_and_name` |
@@ -38,12 +38,12 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Édition
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Annuler | `edit.undo` | F-02 | partiel | historique non persistant (report P9) ; `EditingTests.Undo_redo_through_registry_commands_follow_document_state` |
 | Rétablir | `edit.redo` | F-02 | partiel | historique non persistant (report P9) ; `EditingTests.Undo_redo_through_registry_commands_follow_document_state` |
 | Couper | `edit.cut` | F-02 | fait | presse-papiers écrit puis suppression en 1 transaction (ADR-0016) ; `ClipboardServiceTests.A5_cut_then_paste_keeps_the_free_tag_and_two_undos_restore_the_original`, `ClipboardServiceTests.Cut_with_a_failing_clipboard_changes_nothing`, `EditCommandsUiTests.Cut_duplicate_and_paste_in_place_are_single_undo_steps` |
-| Copier | `edit.copy` | F-02 | partiel | format `VoltCAD.Fragment.v1` + texte ; objets logiques (bornes, câbles, automates) non copiés, liens perdus comptés ; copie vers d'autres logiciels (DXF/EMF) non faite ; `ClipboardServiceTests.Copy_does_not_change_the_document_and_writes_fragment_and_text`, `ClipboardCodecTests.A1_encode_decode_round_trip_is_lossless` |
+| Copier | `edit.copy` | F-02 | partiel | format `LammeCAD.Fragment.v1` + texte ; objets logiques (bornes, câbles, automates) non copiés, liens perdus comptés ; copie vers d'autres logiciels (DXF/EMF) non faite ; `ClipboardServiceTests.Copy_does_not_change_the_document_and_writes_fragment_and_text`, `ClipboardCodecTests.A1_encode_decode_round_trip_is_lossless` |
 | Coller | `edit.paste` | F-02 | partiel | outil de collage (fantôme, R/Maj+R, M) ; presse-papiers Windows non exercé (port en mémoire dans les tests) ; `ClipboardServiceTests.A4_copy_coil_and_two_contacts_pastes_a_new_device_with_a_new_tag_and_undo_restores_exactly`, `ClipboardServiceTests.Copy_paste_undo_restores_the_exact_state`, `ClipboardCodecTests.A3_ten_thousand_byte_mutations_never_crash`, `EditCommandsUiTests.Copy_then_paste_uses_the_paste_tool_one_click_one_step_then_returns_to_selection` |
 | Coller en place | `edit.paste.in.place` | F-02 | fait | `ClipboardServiceTests.Paste_in_place_warns_about_exact_overlap_and_off_sheet` |
 | Supprimer la sélection | `edit.delete` | F-02 | partiel | suppression de la sélection du folio actif seulement ; `EditingTests.Select_all_and_delete_selection_are_one_undo_step` |
@@ -55,7 +55,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Affichage
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Zoom avant | `view.zoom.in` | F-02 | partiel | commande exécutée en test sans assertion sur la caméra ; molette non exercée ; `EditingTests.Rendering_a_folio_to_an_offscreen_bitmap_uses_theme_and_stores_view_size` |
 | Zoom arrière | `view.zoom.out` | F-02 | partiel | commande exécutée en test sans assertion sur la caméra ; molette non exercée ; `EditingTests.Rendering_a_folio_to_an_offscreen_bitmap_uses_theme_and_stores_view_size` |
@@ -86,7 +86,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Insertion
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Insérer un symbole | `symbol.insert` | F-03 | partiel | outil d'insertion ; sans clé, ouvre la bibliothèque ; `EditingTests.Insert_symbol_needs_a_known_key_otherwise_it_shows_the_library`, `InsertSymbolToolTests` |
 | Parcourir la bibliothèque de symboles | (hors registre ; `symbol.library.browse` non créé) | F-03 | partiel | panneau Bibliothèque (affiché aussi par `symbol.insert` sans clé), sans commande dédiée ; panneau non exercé à l'écran ; `EditingTests.Insert_symbol_needs_a_known_key_otherwise_it_shows_the_library` |
@@ -123,7 +123,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Composants
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Modifier les propriétés du composant | `component.edit.properties` | F-05 | partiel | Alt+Entrée ; repère, code fonction, article, aspects « = » « + » ; multi-sélection « (divers) » ; manque : sélecteur de catalogue dans la fenêtre (article saisi), code fonction refusé sur un équipement sans composant ; `DailyWireAndComponentTests.Properties_read_mixed_values_and_write_only_changed_fields_in_one_step`, `DailyWireAndComponentTests.Properties_refusals_leave_no_changeset`, `DailyCommandsUiTests.Component_properties_and_tag_assign_through_the_forms` |
 | Affecter un repère | `component.tag.assign` | F-05 | fait | `DailyWireAndComponentTests.Tag_assign_attaches_a_contact_to_K1_cross_references_include_it_and_undo_restores_the_old_component`, `DailyCommandsUiTests.Component_properties_and_tag_assign_through_the_forms` |
@@ -138,7 +138,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Fils/Câbles
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Repérage automatique des fils | `wire.number.auto` | F-04 | fait | `TaggingUiTests.Acceptance_P4_two_folios_coil_and_three_contacts_tag_crossrefs_wire_numbers_undo_redo` |
 | Repérage manuel d'un fil | `wire.number.manual` | F-04 | fait | numéro porté par le potentiel, verrouillé ; `WireDailyTests.Manual_number_is_written_and_locked_on_every_wire_of_the_potential`, `WireDailyTests.Automatic_numbering_never_changes_a_locked_number`, `DailyWireAndComponentTests.Manual_number_locked_elsewhere_is_refused_without_changeset` |
@@ -156,7 +156,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Borniers/Connecteurs
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Générer une réglette de bornes | `terminal.strip.generate` | F-06 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Ajouter une borne | `terminal.add` | F-06 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
@@ -177,7 +177,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Automates
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Assistant d'entrées/sorties | `plc.io.wizard` | F-07 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Affecter une entrée/sortie | `plc.io.assign` | F-07 | fait | PlcCommandsUiTests.Io_assign_asks_before_forcing_and_edit_locks_the_address, PlcEditPlanTests.D5_input_channel_on_an_output_symbol_is_refused_and_force_applies_it_with_TypeMismatch |
@@ -196,7 +196,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Rapports
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Nomenclature (liste de matériel) | `report.bom` | F-08 | partiel | nomenclature groupée, totaux, prix inconnu vide, comparaison (`report.bom.compare`) ; manque : édition visuelle des colonnes ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates, ReportsUiTests.Bom_compare_needs_a_reference_then_lists_added_removed_and_changed_lines |
 | Liste des câbles | `report.run` (`report.cable.list`) | F-08 | partiel | modèle « câbles » via `report.run` (clé `cables`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
@@ -204,14 +204,14 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Liste des entrées/sorties | `report.run` (`report.plc.io`) | F-08 | partiel | modèle « E/S » via `report.run` (clé `io`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
 | Liste des fils | `report.run` (`report.wire.list`) | F-08 | partiel | modèle « fils » via `report.run` (clé `wires`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
 | Créer un rapport personnalisé | `report.custom.create` | F-23 | à faire | hors v1 |
-| Appliquer un modèle de rapport | `report.run` (`report.template.apply`) | F-23 | partiel | `report.run` (11 modèles) et `report.definition.load` (voltcad-report/1) ; manque : création graphique de définitions ; ReportsUiTests.Report_definition_load_and_errors |
+| Appliquer un modèle de rapport | `report.run` (`report.template.apply`) | F-23 | partiel | `report.run` (11 modèles) et `report.definition.load` (lammecad-report/1) ; manque : création graphique de définitions ; ReportsUiTests.Report_definition_load_and_errors |
 | Exporter vers tableur | `report.export` (.xlsx) | F-23 | fait | commande unique `report.export`, format par extension, anti-injection de formules ; `ReportsUiTests.Report_export_writes_the_file` |
 | Exporter en CSV | `report.export` (.csv) | F-23 | fait | commande unique `report.export`, format par extension ; `ReportsUiTests.Report_export_writes_the_file` |
 | Index des feuilles | `report.run` (`report.sheet.index`) | F-08 | partiel | modèle « folios » ; insertion en folios `report.insert` (avertissement de régénération, une étape d'annulation) ; ReportsUiTests.Report_insert_warns_about_hand_written_text_is_one_undo_step_and_idempotent |
 
 ## Implantation
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Placer une armoire | `layout.panel.place` | F-12 | fait | `LayoutUiTests.Acceptance_F12_enclosure_K1_on_a_rail_move_rail_undo_check_export` |
 | Modifier l'armoire | `layout.panel.edit` | F-12 | fait | `LayoutUiTests.Enclosure_form_has_no_default_dimension_and_is_prefilled_with_the_last_enclosure` |
@@ -237,7 +237,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 ## Outils
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Recherche globale | `tools.search` | F-17 | partiel | Ctrl+K ; non vu à l'écran ; `GlobalSearchTests`, `ShellTests`, `EndToEndTests` |
 | Vérifier le projet | `check.project` | F-15 | fait | VerificationRevisionUiTests.Acceptance_check_navigate_fix_revision_modify_compare_restore_undo_save_reopen |
@@ -249,7 +249,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Dimensionnement de disjoncteur | `power.calc` (`calc.breaker.sizing`) | F-11 | partiel | via `power.calc` (Icc réseau à saisir : `power.network.settings`) ; PowerServiceTests.Calculation_with_network_data_runs_every_engine |
 | Équilibrage des charges | `power.balance` (`calc.load.balance`) | F-11 | partiel | commande `power.balance` (aperçu puis application, une étape d'annulation) ; PowerUiTests.Acceptance_P7_board_circuits_balance_calc_single_line_with_banner_and_full_undo_redo |
 | Mettre à jour la bibliothèque | `library.update` | F-09 | partiel | mise à jour des références du projet depuis le catalogue d'articles (aperçu puis application, plan périmé refusé) ; la bibliothèque de symboles n'est pas concernée ; ReportsUiTests.Library_update_previews_then_applies_in_one_undo_step |
-| Importer un catalogue fabricant (CSV, Excel) | `catalog.import.table` | F-09 | fait | fenêtre d'import réglée sur les articles, profils de correspondance enregistrés (`%APPDATA%\VoltCAD\import-mappings`), option « obsolètes absents » désactivée par défaut, doublons probables et clés de symbole inconnues signalés sans bloquer ; ExampleCatalogTests.B1_import_with_the_profile_gives_20_articles_one_version_and_two_probable_duplicate_warnings ; ImportMappingTests.Ten_thousand_byte_mutations_never_throw ; ImportMappingStoreTests.Hostile_files_are_omitted_and_logged_never_thrown ; CatalogCommandsUiTests.Import_table_opens_the_import_window_preset_on_articles |
+| Importer un catalogue fabricant (CSV, Excel) | `catalog.import.table` | F-09 | fait | fenêtre d'import réglée sur les articles, profils de correspondance enregistrés (`%APPDATA%\LammeCAD\import-mappings`), option « obsolètes absents » désactivée par défaut, doublons probables et clés de symbole inconnues signalés sans bloquer ; ExampleCatalogTests.B1_import_with_the_profile_gives_20_articles_one_version_and_two_probable_duplicate_warnings ; ImportMappingTests.Ten_thousand_byte_mutations_never_throw ; ImportMappingStoreTests.Hostile_files_are_omitted_and_logged_never_thrown ; CatalogCommandsUiTests.Import_table_opens_the_import_window_preset_on_articles |
 | Versions du catalogue d'articles | `catalog.versions` | F-09 | fait | journal en ajout seul dans le `.vlib`, même transaction que les articles, rétention 200 ; CatalogVersioningTests.Each_write_adds_exactly_one_version_with_counters ; CatalogVersioningTests.B6_retention_keeps_200_versions_and_deletes_old_history_rows ; CatalogVersioningTests.B8_corrupted_history_row_opens_the_catalog_but_refuses_rollback ; CatalogCommandsUiTests.Versions_command_logs_the_journal_without_writing |
 | Revenir à une version du catalogue | `catalog.rollback` | F-09 | fait | retour = nouvelle version réversible, hors annulation du document, état attendu contrôlé dans la transaction ; CatalogRollbackTests.Restores_before_of_first_change_and_expects_after_of_last ; CatalogVersioningTests.B2_three_imports_then_rollback_to_version_one_restores_state_and_adds_a_rollback_version ; CatalogVersioningTests.Rollback_restores_the_exact_article_including_its_updated_date (propriété FsCheck B3 : CatalogVersioningTests) ; CatalogVersioningTests.B4_concurrent_modification_between_preview_and_apply_throws_stale_and_leaves_file_unchanged ; CatalogCommandsUiTests.Rollback_asks_confirmation_adds_a_version_and_leaves_the_document_history_alone |
 | Doublons probables du catalogue | `catalog.duplicates` | F-09 | fait | référence compacte et référence fournisseur, jamais fusionnés ; ArticleDuplicatesTests.Finds_compact_reference_groups ; CatalogCommandsUiTests.Duplicates_command_lists_groups_in_the_log_and_writes_nothing |
@@ -259,7 +259,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 
 Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par une personne compétente ») : le bandeau d'avertissement est permanent sur tout écran et tout export affichant un résultat. Les ids ci-dessous sont les ids du registre (menu « Tableaux et circuits »).
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Fenêtre tableaux et circuits | `power.boards` | F-10 | partiel | grille, bilan par tableau, anomalies, calcul par circuit ; fenêtre WPF non exercée à l'écran ; PowerUiTests.Acceptance_P7_board_circuits_balance_calc_single_line_with_banner_and_full_undo_redo |
 | Nouveau tableau | `power.board.new` | F-10 | fait | PowerUiTests.Forms_convert_french_numbers_and_refuse_invalid_input_with_a_french_message_and_write_nothing |
@@ -277,7 +277,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 
 ## Environnement
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Réglages généraux | `env.settings.general` | F-21 | à faire | hors v1 |
 | Choisir la langue | `env.language.set` | F-21 | partiel | fr/en, appliquée au démarrage ; messages Domain/Application en français (ADR-0013) ; `LocalizationUiTests.Language_command_persists_the_choice_without_changing_the_running_language` |
@@ -292,7 +292,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 
 ## Fenêtre
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Explorateur de données | `window.data.explorer` | F-20 | fait | listes, recherche, tri, double-clic, modification en masse avec aperçu ; ReportsUiTests.Bulk_edit_preview_apply_is_one_undo_step_and_reserved_fields_are_refused, ReportsUiTests.Bulk_edit_stale_plan_says_recalculate_and_changes_nothing |
 | Aller à un élément | `window.goto` | F-20 | fait | Ctrl+G ; ReportsUiTests.GoTo_resolves_folio_numbers_shows_a_list_and_centres_the_view |
@@ -317,7 +317,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 
 ## Aide
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Ouvrir la documentation | `help.docs.open` | F-17 | partiel | ouvre `docs/user/fr/index.md` par l'application associée du système (pas de rendu HTML) ; `HelpDocsTests.Docs_open_launches_index_when_present_and_warns_when_missing` |
 | Afficher les raccourcis | `help.shortcuts.show` | F-17 | fait | `HelpDocsTests.Help_commands_are_registered_and_show_the_expected_information` ; `HelpDocGeneratorTests.Shortcuts_generator_lists_only_default_shortcuts_sorted_by_menu_with_french_titles` |
@@ -326,7 +326,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Nouveautés de la version | `help.whats.new` | F-17 | à faire | hors v1 |
 | Ouvrir le journal d'événements | `help.log.open` | F-17 | à faire | report (PROGRESS.md P11 L6) : aucun journal d'événements |
 | Signaler un problème | `help.report.issue` | F-17 | à faire | hors v1 |
-| Informations sur la licence | `help.license.info` | F-17 | partiel | la licence de VoltCAD lui-même n'est pas définie ; composants tiers : `licences.md` généré ; `HelpDocGeneratorTests.E2_licences_md_equals_generator_output_and_no_commercial_license` |
+| Informations sur la licence | `help.license.info` | F-17 | partiel | la licence de LammeCAD lui-même n'est pas définie ; composants tiers : `licences.md` généré ; `HelpDocGeneratorTests.E2_licences_md_equals_generator_output_and_no_commercial_license` |
 | À propos | `help.about` | F-17 | fait | `HelpDocsTests.Help_commands_are_registered_and_show_the_expected_information` (version d'assemblage, mention QuestPDF Community à vérifier) |
 
 ## Raccourcis par défaut
@@ -353,7 +353,7 @@ Table d'objectif (plan initial), **pas** l'état du code : certaines commandes c
 
 Révisions et CLI sont rangées sous F-14 (Fichier) faute de module dédié ; vérificateur sous F-15.
 
-| Commande (nom générique) | Id registre VoltCAD | Module | Statut | Test |
+| Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
 | Exporter le rapport de vérification | `check.export` | F-15 | fait | VerificationRevisionUiTests.Check_export_recomputes_a_stale_report_and_writes_the_requested_format |
 | Réglages de vérification | `check.settings` | F-15 | fait | VerificationRevisionUiTests.Check_settings_are_one_undo_step_and_duplicate_tags_command_filters_the_rules |
@@ -362,6 +362,6 @@ Révisions et CLI sont rangées sous F-14 (Fichier) faute de module dédié ; v�
 | Comparer des révisions | `project.revision.compare` | F-14 | fait | VerificationRevisionUiTests.Acceptance_check_navigate_fix_revision_modify_compare_restore_undo_save_reopen |
 | Restaurer une révision | `project.revision.restore` | F-14 | fait | VerificationRevisionUiTests.Restore_is_cancelled_by_the_user_and_identical_state_restores_nothing |
 | Supprimer une révision | `project.revision.delete` | F-14 | fait | VerificationRevisionUiTests.Restore_is_cancelled_by_the_user_and_identical_state_restores_nothing |
-| CLI `voltcad check` | (hors registre) | F-15 | fait | CheckCommandTests.G5_check_json_on_G1_exits_1_and_matches_the_reference_byte_for_byte |
-| CLI `voltcad export` | (hors registre) | F-14 | fait | ExportCommandTests.G5_export_check_writes_then_refuses_to_overwrite_without_force |
-| CLI `voltcad diff` | (hors registre) | F-14 | fait | DiffCommandTests.G5_diff_of_G3_from_revision_R1_exits_1_and_matches_the_reference |
+| CLI `lammecad check` | (hors registre) | F-15 | fait | CheckCommandTests.G5_check_json_on_G1_exits_1_and_matches_the_reference_byte_for_byte |
+| CLI `lammecad export` | (hors registre) | F-14 | fait | ExportCommandTests.G5_export_check_writes_then_refuses_to_overwrite_without_force |
+| CLI `lammecad diff` | (hors registre) | F-14 | fait | DiffCommandTests.G5_diff_of_G3_from_revision_R1_exits_1_and_matches_the_reference |

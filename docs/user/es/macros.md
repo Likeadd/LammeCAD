@@ -44,7 +44,7 @@ Reglas aplicadas al colocar:
 3. Indicar el nombre, la categoría, la descripción, el punto de inserción (esquina inferior izquierda, superior izquierda o centro) y la renumeración de las designaciones.
 4. **Variables**: escribir `{{NOM}}` en un texto, una designación, un atributo o una referencia de artículo antes de crear la macro; cada token se convierte en una variable cuyo valor por defecto se introduce. `macro.edit` modifica después las etiquetas y los valores por defecto.
 
-La macro se guarda en `%APPDATA%\VoltCAD\macros` (archivo `.vmacro`); el proyecto no se modifica. `macro.import` y `macro.export` intercambian archivos `.vmacro`; un archivo importado se verifica por completo (tamaño, estructura, referencias) y se rechaza con un mensaje si no es válido.
+La macro se guarda en `%APPDATA%\LammeCAD\macros` (archivo `.vmacro`); el proyecto no se modifica. `macro.import` y `macro.export` intercambian archivos `.vmacro`; un archivo importado se verifica por completo (tamaño, estructura, referencias) y se rechaza con un mensaje si no es válido.
 
 ## Generar hojas desde una tabla
 

@@ -37,7 +37,7 @@ Die Befehle sind in Menüs gruppiert, darunter „Berichte“, „Artikelkatalog
 
 ## Reduzierte Oberfläche (Leiste und Dock)
 
-Beim ersten Start öffnet sich VoltCAD in der **reduzierten** Oberfläche; Ihre gespeicherten Layouts bleiben unverändert. Die Auswahl erfolgt unter Ansicht › Oberfläche (`view.interface.set`): „Reduziert“ oder „Klassisch“ (angedockte Bereiche, zwei Reihen von Bereichen, Statusleiste). Die Layouts „Schaltplanbearbeitung“, „Schaltschrankaufbau“, „Prüfung“ und „Verdrahtung“ beruhen auf angedockten Bereichen und wechseln zur klassischen Darstellung.
+Beim ersten Start öffnet sich LammeCAD in der **reduzierten** Oberfläche; Ihre gespeicherten Layouts bleiben unverändert. Die Auswahl erfolgt unter Ansicht › Oberfläche (`view.interface.set`): „Reduziert“ oder „Klassisch“ (angedockte Bereiche, zwei Reihen von Bereichen, Statusleiste). Die Layouts „Schaltplanbearbeitung“, „Schaltschrankaufbau“, „Prüfung“ und „Verdrahtung“ beruhen auf angedockten Bereichen und wechseln zur klassischen Darstellung.
 
 - **Obere Leiste**: aktives Projekt und Blatt (ein Klick benennt das Blatt um, `folio.rename`), Speicheranzeige (grün: gespeichert; orange: geändert), Suche `tools.search` (Ctrl+K), Rückgängig / Wiederherstellen, Darstellung, Menü „≡“, das alle Menüs enthält.
 - **Leiste** (`window.space.toggle`): Projekt, Symbole, Klemmen, Kabel, SPS, Aufbau, Berichte, Kontrolle. Ein Klick öffnet das schwebende Bedienfeld des Bereichs, ein zweiter Klick oder Esc schließt es. Die Kacheln starten vorhandene Befehle des Registers.

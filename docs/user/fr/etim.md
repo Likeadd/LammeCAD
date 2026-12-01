@@ -1,6 +1,6 @@
 # Modèle ETIM (classes)
 
-VoltCAD **ne livre aucune donnée ETIM** : les classes et leurs libellés sont distribués par ETIM International sous inscription. Pour afficher le libellé de la classe ETIM des articles et filtrer par classe, importez le fichier que vous avez téléchargé vous-même.
+LammeCAD **ne livre aucune donnée ETIM** : les classes et leurs libellés sont distribués par ETIM International sous inscription. Pour afficher le libellé de la classe ETIM des articles et filtrer par classe, importez le fichier que vous avez téléchargé vous-même.
 
 ## Importer le modèle
 

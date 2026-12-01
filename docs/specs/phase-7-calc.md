@@ -1,6 +1,6 @@
 # Spécification phase 7 (partie 1) — moteur de calcul câbles et protections **[CRITIQUE]** (F-11, module « Expert »)
 
-Décision d'architecture : ADR-0008. Code : `src/VoltCAD.Domain/Calc/` (moteurs) et `src/VoltCAD.Domain/Calc/Tables/` (tables normatives) · Tests : `tests/VoltCAD.Domain.Tests/Calc/`.
+Décision d'architecture : ADR-0008. Code : `src/LammeCAD.Domain/Calc/` (moteurs) et `src/LammeCAD.Domain/Calc/Tables/` (tables normatives) · Tests : `tests/LammeCAD.Domain.Tests/Calc/`.
 
 > **Avertissement (CLAUDE.md, règle « tables normatives »)** — Toutes les valeurs normatives ont été saisies de mémoire par l'architecte, sans accès au texte des normes pendant la rédaction. Chaque table porte `Source`, un niveau de confiance et le commentaire `// À VALIDER par un électricien/BE avant usage réel`. Aucun résultat n'est à présenter comme « conforme » à un utilisateur final avant relecture des tables (§ 7) par une personne compétente. Tout résultat porte `CalcConstants.CalcDisclaimer` : « Calculs d'aide à la conception, à valider par une personne compétente. »
 
@@ -24,7 +24,7 @@ Hors périmètre (→ `Verdict.NotEvaluable` ou non proposé) : méthodes E, F, 
 ## 2. Modèle commun
 
 ```csharp
-namespace VoltCAD.Domain.Calc;
+namespace LammeCAD.Domain.Calc;
 static class CalcConstants { const string CalcDisclaimer; }
 enum Verdict { Compliant, NonCompliant, NotEvaluable }
 sealed record CalcResult<T>(T? Value, Verdict Verdict, ValueList<string> Reasons, ValueList<string> Assumptions) { string Disclaimer; }
@@ -126,8 +126,8 @@ Ib exactement égal à un calibre ⇒ ce calibre. In = Iz exactement ⇒ conform
 | `TripCharacteristics` | I2 ; bandes B/C/D | IEC 60898-1 ; 60947-2 ; 60269-1 | élevée ; hypothèse pour 60947-2 |
 
 ## 6. Critères d'acceptation
-1. `dotnet build VoltCAD.slnx -warnaserror` sans avertissement ; aucune référence hors `VoltCAD.Domain` dans `Calc/`.
-2. ≥ 30 cas dorés (`CalcGoldenTests` G01-G49, `CalcReviewRegressionTests` G50-G59), chacun commenté : source précise **ou** « calcul manuel, non vérifié contre une publication », et le calcul détaillé ; tolérance 0,1 % relative pour les valeurs calculées, égalité exacte pour les lectures de table ; valeurs attendues recalculées indépendamment par `tests/VoltCAD.Domain.Tests/Calc/golden_recalc.py` (versionné). Aucun cas n'est confronté à une valeur publiée.
+1. `dotnet build LammeCAD.slnx -warnaserror` sans avertissement ; aucune référence hors `LammeCAD.Domain` dans `Calc/`.
+2. ≥ 30 cas dorés (`CalcGoldenTests` G01-G49, `CalcReviewRegressionTests` G50-G59), chacun commenté : source précise **ou** « calcul manuel, non vérifié contre une publication », et le calcul détaillé ; tolérance 0,1 % relative pour les valeurs calculées, égalité exacte pour les lectures de table ; valeurs attendues recalculées indépendamment par `tests/LammeCAD.Domain.Tests/Calc/golden_recalc.py` (versionné). Aucun cas n'est confronté à une valeur publiée.
 3. Propriétés FsCheck : section non décroissante avec Ib (toutes méthodes) ; chute strictement décroissante avec la section ; 0 < IkMin ≤ Ik3Max ; IkMin ≤ min(Ik2Min, Ik1Min) ; déterminisme.
 4. NaN/±∞ rejetés sur chaque moteur ; hors domaine ⇒ non évaluable avec raison ; cohérence interne des tables (croissance avec la section, 2 chargés ≥ 3, PRC > PVC).
 5. 4 000 calculs < 2 s.

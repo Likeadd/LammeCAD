@@ -1,12 +1,12 @@
-# VoltCAD — Benutzerdokumentation (Deutsch)
+# LammeCAD — Benutzerdokumentation (Deutsch)
 
-VoltCAD ist eine Windows-Anwendung für Stromlaufpläne (Elektro-CAD): Blätter, Symbole, Verdrahtung, Betriebsmittelkennzeichnung, Klemmleisten, Kabel, SPS, Berichte, Schaltschrankaufbau und Richtwertberechnungen.
+LammeCAD ist eine Windows-Anwendung für Stromlaufpläne (Elektro-CAD): Blätter, Symbole, Verdrahtung, Betriebsmittelkennzeichnung, Klemmleisten, Kabel, SPS, Berichte, Schaltschrankaufbau und Richtwertberechnungen.
 
 **Warnhinweis**: Die Berechnungen (Spannungsfall, Kurzschlussstrom, Dimensionierung, Selektivität, Leistungsbilanz) und die Prüfungen des Schaltschrankaufbaus sind **Richtwerte**. Keine Berechnung entspricht einer Norm. Die normativen Tabellen sind mit „À VALIDER“ (zu validieren) gekennzeichnet und müssen vor jeder realen Verwendung von einer Elektrofachkraft oder einem Planungsbüro geprüft werden.
 
 ## Inhalt
 
-- [VoltCAD installieren](installation.md)
+- [LammeCAD installieren](installation.md)
 - [Erste Schritte](prise-en-main.md)
 - [Zeichnen und Anzeige](dessin.md)
 - [Schnelles Zeichnen](dessin-rapide.md)

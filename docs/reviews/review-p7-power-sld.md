@@ -1,7 +1,7 @@
 # Revue P7 — tableaux, bilan de puissance, unifilaire [CRITIQUE]
 
 Relecteur indépendant (aucun fichier relu n'a été écrit par lui). Date : 2026-11-13.
-Périmètre : `src/VoltCAD.Domain/Entities/PowerEntities.cs`, `src/VoltCAD.Domain/Power/`, `src/VoltCAD.Domain/SingleLine/`, règles Board/Circuit de `src/VoltCAD.Application/Documents/ProjectDocument.cs`, tests associés. Références : ADR-0006, ADR-0009, `docs/specs/phase-7-power-sld.md`.
+Périmètre : `src/LammeCAD.Domain/Entities/PowerEntities.cs`, `src/LammeCAD.Domain/Power/`, `src/LammeCAD.Domain/SingleLine/`, règles Board/Circuit de `src/LammeCAD.Application/Documents/ProjectDocument.cs`, tests associés. Références : ADR-0006, ADR-0009, `docs/specs/phase-7-power-sld.md`.
 
 Tests exécutés : Domain `Power` + `SingleLine` 54/54 verts, Application `PowerIntegrity` 14/14 verts. Sondes jetables : `artifacts/review-p7-power/probe/Program.cs` (deux versions successives ; les sorties citées ci-dessous en proviennent, la première version — sondes P1 à P10 — a été remplacée par la seconde — sondes J, N, Q, T). Aucun fichier de `src/` ni de `tests/` modifié.
 
@@ -12,7 +12,7 @@ Bilan : **1 bloquant, 2 majeurs, 12 mineurs.**
 ## Bloquant
 
 ### B1 — Le courant des circuits non affectés disparaît de l'Ib du tableau et de l'Ib du départ amont
-`src/VoltCAD.Domain/Power/PowerBalance.cs:267` (courant rangé dans `un`), `:281` (`DesignCurrent = currents.Max`), `:285` (`BoardOverload` sur ce seul max), `:341` (départ tri : `Ib = max(cur)`, `un` transmis mais jamais compté).
+`src/LammeCAD.Domain/Power/PowerBalance.cs:267` (courant rangé dans `un`), `:281` (`DesignCurrent = currents.Max`), `:285` (`BoardOverload` sur ce seul max), `:341` (départ tri : `Ib = max(cur)`, `un` transmis mais jamais compté).
 
 `Phases = None` est l'état **par défaut** de tout circuit créé. Tant que l'équilibrage n'a pas été lancé, la charge mono/bi n'entre dans aucun courant de phase ; l'Ib du tableau, celui du départ qui l'alimente et les alertes de surcharge l'ignorent.
 
@@ -34,7 +34,7 @@ Dans les deux cas : ne pas émettre `PhaseImbalance` tant que `UnassignedCurrent
 ## Majeur
 
 ### M1 — Hiérarchie : courants de phase additionnés en ampères entre niveaux de tension différents, sans anomalie
-`src/VoltCAD.Domain/Power/PowerBalance.cs:333-341` (somme `r.Currents[p]` du tableau aval reprise telle quelle par le départ tri amont).
+`src/LammeCAD.Domain/Power/PowerBalance.cs:333-341` (somme `r.Currents[p]` du tableau aval reprise telle quelle par le départ tri amont).
 
 Reproduction (sonde P1) : TGBT 400/230 V → Q1 (tri, In 20 A) → TD-IT 230/133 V portant 10 kW tri.
 ```
@@ -49,7 +49,7 @@ Cas voisins non signalés :
 Correction proposée : anomalie `SupplyVoltageMismatch` (tension ou nombre de phases du tableau aval ≠ ceux du tableau amont / du départ) ; pour le départ tri, courants ramenés à la tension amont (× U aval / U amont) ou, à défaut, Ib = S / (√3·U amont) réparti sur les trois phases. Test doré à ajouter (le cas 230 → 400 V ci-dessus).
 
 ### M2 — Équilibreur : le glouton LPT laisse un déséquilibre très supérieur à l'optimum et déclenche `PhaseImbalance` sur un tableau équilibrable
-`src/VoltCAD.Domain/Power/PowerBalance.cs:391-408`.
+`src/LammeCAD.Domain/Power/PowerBalance.cs:391-408`.
 
 Sonde P3, 7 circuits mono de 23 / 23 / 18,4 / 18,4 / 13,8 / 13,8 / 13,8 A (rapport 5-5-4-4-3-3-3) : LPT → 50,6 / 36,8 / 36,8 A, déséquilibre **22,2 %**, anomalie `PhaseImbalance` ; optimum {5,4} {5,4} {3,3,3} = 41,4 A partout, **0 %**.
 Recherche aléatoire (sonde Q, 2 000 tableaux de 3 à 9 circuits mono de 2 à 32 A, optimum par énumération exhaustive) : pire écart `[30,26,26,17,19,16,19]` → glouton 47 / 61 / 45 A = **19,6 %**, optimum 52 / 49 / 52 = **2,0 %** (revérifié à la main) ; le seuil de 10 % est dépassé dans 879 cas avec le glouton contre 809 à l'optimum, soit 70 alertes de plus (3,5 % des tableaux).
@@ -61,18 +61,18 @@ Correction proposée (déterministe, idempotente, coût négligeable) : après l
 
 ## Mineur
 
-- **m1 — Réserve sans protection : le câble n'est pas chaîné à la barre.** `src/VoltCAD.Domain/SingleLine/SingleLineGenerator.cs:128` : le « trait » est un `GraphicShape`, qui ne porte aucun potentiel. Sonde P10 (vrais `sld_*.json`) : `câble.1 == barre ? False`. La spec annonce un chaînage par broches coïncidentes. Le test `Generated_symbols_exist_in_the_library_and_chain_by_coincident_pins` filtre ce cas (`tests/VoltCAD.Domain.Tests/SingleLine/SingleLineGeneratorTests.cs:86`, `Where(c => c.Protection.Kind != ProtectionKind.None)`) : il ne vérifie donc pas, pour la réserve, ce que son nom affirme. Correction : remonter câble et charge de 20 mm pour ce départ (broche du câble sur la barre), ou documenter l'exception dans la spec et l'asserter explicitement.
-- **m2 — `Voltage` et `PhaseVoltage` indépendants.** `src/VoltCAD.Domain/Entities/PowerEntities.cs:60-61` : un tableau 400/400 V est valide (sonde P9) ; Ib mono et Ib tri deviennent incohérents sans alerte. Correction : anomalie (pas un refus) si tableau tri et |U − √3·V| / U > 2 %.
-- **m3 — `PowerReport.Board(id)` / `Circuit(id)` linéaires.** `src/VoltCAD.Domain/Power/PowerBalance.cs:50-51` : 5 000 appels sur 5 000 circuits = 202 ms (sonde T) contre 31 ms pour plan + bilan complets. Un panneau qui interroge ligne par ligne sera quadratique. Correction : index paresseux.
-- **m4 — Le test « doré » recalcule les attendus avec les formules du code.** `tests/VoltCAD.Domain.Tests/Power/PowerBalanceTests.cs:25-46` et `:70-73` : la spec demande des valeurs « calculées à la main ». Valeurs littérales recalculées à la main pour cette revue (à figer dans le test) : M1 Pinst 8,3333 kW, Pu 6,25 kW, S 7,3529 kVA, Q 3,8734 kvar, Ib 10,613 A ; M2 Pu 4,7059 kW, S 5,8824 kVA, Q 3,5294 kvar, Ib 8,490 A ; C12 Ib 12,990 A ; ΣPu 36,1719 kW ; P 28,9375 kW ; Q 5,9222 kvar ; S 29,537 kVA ; cos φ 0,9797 ; après équilibrage L1 44,01 A, L2 44,81 A, L3 44,61 A, déséquilibre 0,74 %.
-- **m5 — Arrondi d'affichage.** `src/VoltCAD.Domain/Power/PowerBalance.cs:93-94` : `Math.Round` arrondit au pair par défaut (0,125 → « 0,12 ») et Ks est affiché à 2 décimales (lu dans le code, non sondé). Correction : `MidpointRounding.AwayFromZero`, Ks à 3 décimales.
-- **m6 — Colonne Phases « ? » sur tableau monophasé.** `src/VoltCAD.Domain/Power/CircuitTable.cs:113` : un circuit mono sans phase y est compté sur L1 sans anomalie (`PowerBalance.cs:308-309`) mais la table et l'unifilaire affichent « ? » (lu dans le code). Correction : afficher « L1 ».
-- **m7 — « Alimenté par … » affiché pour un lien ignoré.** `src/VoltCAD.Domain/SingleLine/SingleLineGenerator.cs:92-94` lit `SupplyCircuit` brut : le texte apparaît aussi quand le bilan écarte le lien (boucle `SupplyCycle`, circuit ou tableau amont invalide) (lu dans le code). Correction : s'appuyer sur les liens validés du modèle.
+- **m1 — Réserve sans protection : le câble n'est pas chaîné à la barre.** `src/LammeCAD.Domain/SingleLine/SingleLineGenerator.cs:128` : le « trait » est un `GraphicShape`, qui ne porte aucun potentiel. Sonde P10 (vrais `sld_*.json`) : `câble.1 == barre ? False`. La spec annonce un chaînage par broches coïncidentes. Le test `Generated_symbols_exist_in_the_library_and_chain_by_coincident_pins` filtre ce cas (`tests/LammeCAD.Domain.Tests/SingleLine/SingleLineGeneratorTests.cs:86`, `Where(c => c.Protection.Kind != ProtectionKind.None)`) : il ne vérifie donc pas, pour la réserve, ce que son nom affirme. Correction : remonter câble et charge de 20 mm pour ce départ (broche du câble sur la barre), ou documenter l'exception dans la spec et l'asserter explicitement.
+- **m2 — `Voltage` et `PhaseVoltage` indépendants.** `src/LammeCAD.Domain/Entities/PowerEntities.cs:60-61` : un tableau 400/400 V est valide (sonde P9) ; Ib mono et Ib tri deviennent incohérents sans alerte. Correction : anomalie (pas un refus) si tableau tri et |U − √3·V| / U > 2 %.
+- **m3 — `PowerReport.Board(id)` / `Circuit(id)` linéaires.** `src/LammeCAD.Domain/Power/PowerBalance.cs:50-51` : 5 000 appels sur 5 000 circuits = 202 ms (sonde T) contre 31 ms pour plan + bilan complets. Un panneau qui interroge ligne par ligne sera quadratique. Correction : index paresseux.
+- **m4 — Le test « doré » recalcule les attendus avec les formules du code.** `tests/LammeCAD.Domain.Tests/Power/PowerBalanceTests.cs:25-46` et `:70-73` : la spec demande des valeurs « calculées à la main ». Valeurs littérales recalculées à la main pour cette revue (à figer dans le test) : M1 Pinst 8,3333 kW, Pu 6,25 kW, S 7,3529 kVA, Q 3,8734 kvar, Ib 10,613 A ; M2 Pu 4,7059 kW, S 5,8824 kVA, Q 3,5294 kvar, Ib 8,490 A ; C12 Ib 12,990 A ; ΣPu 36,1719 kW ; P 28,9375 kW ; Q 5,9222 kvar ; S 29,537 kVA ; cos φ 0,9797 ; après équilibrage L1 44,01 A, L2 44,81 A, L3 44,61 A, déséquilibre 0,74 %.
+- **m5 — Arrondi d'affichage.** `src/LammeCAD.Domain/Power/PowerBalance.cs:93-94` : `Math.Round` arrondit au pair par défaut (0,125 → « 0,12 ») et Ks est affiché à 2 décimales (lu dans le code, non sondé). Correction : `MidpointRounding.AwayFromZero`, Ks à 3 décimales.
+- **m6 — Colonne Phases « ? » sur tableau monophasé.** `src/LammeCAD.Domain/Power/CircuitTable.cs:113` : un circuit mono sans phase y est compté sur L1 sans anomalie (`PowerBalance.cs:308-309`) mais la table et l'unifilaire affichent « ? » (lu dans le code). Correction : afficher « L1 ».
+- **m7 — « Alimenté par … » affiché pour un lien ignoré.** `src/LammeCAD.Domain/SingleLine/SingleLineGenerator.cs:92-94` lit `SupplyCircuit` brut : le texte apparaît aussi quand le bilan écarte le lien (boucle `SupplyCycle`, circuit ou tableau amont invalide) (lu dans le code). Correction : s'appuyer sur les liens validés du modèle.
 - **m8 — Mise en page non bornée en hauteur.** `SingleLineGenerator.cs:17` accepte `Height` ≥ 200 alors que le cartouche occupe y = 155 → 205 puis la désignation verticale à partir de y = 210 (`:146-151`, longueur libre) : débordement hors folio pour les petites hauteurs et pour une désignation longue (calculé, non rendu en PNG). Correction : relever le minimum de `Height`, tronquer la désignation à la hauteur disponible.
-- **m9 — Copie d'une entité générée laissée sur le folio généré.** Une copie qui garde le calque `gen.sld.<tableau>` est supprimée à la régénération suivante (`src/VoltCAD.Domain/Terminals/GeneratedFolios.cs:98`, `:114` ; lu dans le code). Limite admise par ADR-0006 § 11 révisé ; à traiter côté Application (changer de calque au collage) et à rappeler dans la spec P7.
-- **m10 — Folios générés orphelins après `RemoveCascade(tableau)`.** `src/VoltCAD.Application/Documents/ProjectDocument.cs:527-528` supprime les circuits mais pas les pages d'unifilaire ; elles ne disparaissent que si l'Application rappelle `SingleLineGenerator.Plan` avec l'Id du tableau supprimé (vérifié, sonde P6). À inscrire dans la spec de la commande Application (même transaction).
+- **m9 — Copie d'une entité générée laissée sur le folio généré.** Une copie qui garde le calque `gen.sld.<tableau>` est supprimée à la régénération suivante (`src/LammeCAD.Domain/Terminals/GeneratedFolios.cs:98`, `:114` ; lu dans le code). Limite admise par ADR-0006 § 11 révisé ; à traiter côté Application (changer de calque au collage) et à rappeler dans la spec P7.
+- **m10 — Folios générés orphelins après `RemoveCascade(tableau)`.** `src/LammeCAD.Application/Documents/ProjectDocument.cs:527-528` supprime les circuits mais pas les pages d'unifilaire ; elles ne disparaissent que si l'Application rappelle `SingleLineGenerator.Plan` avec l'Id du tableau supprimé (vérifié, sonde P6). À inscrire dans la spec de la commande Application (même transaction).
 - **m11 — « Puissance installée » = Pn / η.** `PowerBalance.cs:344`, colonne « Puissance (kW) » (`CircuitTable.cs:77`) : c'est une puissance absorbée, pas la somme des puissances nominales ; pour un départ de tableau c'est la somme de l'aval. Conforme à la spec, mais libellé à faire valider (`// À VALIDER par un électricien/BE avant usage réel`).
-- **m12 — Couverture de performance.** `tests/VoltCAD.Domain.Tests/Power/PowerPerformanceTests.cs:16-32` : hiérarchie de profondeur 1 seulement ; le cas « 50 tableaux en cascade » n'est pas mesuré (sonde P5 : 34 ms JIT compris, plan idempotent — rien à corriger, test à ajouter). `SingleLineGenerator.Plan` recalcule le bilan de tout le projet à chaque appel : régénérer n tableaux coûte n bilans.
+- **m12 — Couverture de performance.** `tests/LammeCAD.Domain.Tests/Power/PowerPerformanceTests.cs:16-32` : hiérarchie de profondeur 1 seulement ; le cas « 50 tableaux en cascade » n'est pas mesuré (sonde P5 : 34 ms JIT compris, plan idempotent — rien à corriger, test à ajouter). `SingleLineGenerator.Plan` recalcule le bilan de tout le projet à chaque appel : régénérer n tableaux coûte n bilans.
 
 ---
 

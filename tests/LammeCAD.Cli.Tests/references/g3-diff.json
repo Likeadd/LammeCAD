@@ -1,0 +1,67 @@
+{
+  "format": "lammecad-diff/1",
+  "from": {
+    "kind": "revision",
+    "revisionId": "11111111-2222-3333-4444-555555555555",
+    "revisionName": "R1",
+    "contentSha256": "b6f4331849251f2d018ff4f4fcb314e10223949d09251fc8ee36a5575d57c993"
+  },
+  "to": {
+    "kind": "current",
+    "path": "g3.vcad",
+    "contentSha256": "c4e00b65c58cf152945aa46389f54ec0f6430e8b9ee7253967e07b43cce395c2"
+  },
+  "summary": {
+    "added": 1,
+    "removed": 1,
+    "modified": 1,
+    "byType": {
+      "Component": {
+        "added": 0,
+        "removed": 0,
+        "modified": 1
+      },
+      "SymbolInstance": {
+        "added": 1,
+        "removed": 0,
+        "modified": 0
+      },
+      "Wire": {
+        "added": 0,
+        "removed": 1,
+        "modified": 0
+      }
+    }
+  },
+  "entries": [
+    {
+      "kind": "added",
+      "id": "00000017000000000000000000000000",
+      "type": "SymbolInstance",
+      "designation": "Q2",
+      "folio": 2,
+      "changedProperties": [],
+      "generated": false
+    },
+    {
+      "kind": "removed",
+      "id": "0000001f000000000000000000000000",
+      "type": "Wire",
+      "designation": "fil",
+      "folio": 2,
+      "changedProperties": [],
+      "generated": false
+    },
+    {
+      "kind": "modified",
+      "id": "0000000a000000000000000000000000",
+      "type": "Component",
+      "designation": "K2",
+      "folio": null,
+      "changedProperties": [
+        "Tag"
+      ],
+      "generated": false
+    }
+  ]
+}

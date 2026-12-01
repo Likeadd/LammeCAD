@@ -1,10 +1,10 @@
-using VoltCAD.Domain;
-using VoltCAD.Domain.Articles;
-using VoltCAD.Domain.Entities;
-using VoltCAD.Domain.Geometry;
-using VoltCAD.Domain.Symbols;
+using LammeCAD.Domain;
+using LammeCAD.Domain.Articles;
+using LammeCAD.Domain.Entities;
+using LammeCAD.Domain.Geometry;
+using LammeCAD.Domain.Symbols;
 
-namespace VoltCAD.TestSupport;
+namespace LammeCAD.TestSupport;
 
 /// <summary>
 /// Jeux de données de la phase 8 (implantation d'armoire) : articles fictifs « DEMO- » (aucune donnée de constructeur), armoire G2

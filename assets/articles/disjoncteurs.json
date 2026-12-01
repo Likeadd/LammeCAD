@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-DJ-1P-C06", "manufacturer": "DEMO", "family": "Disjoncteurs", "designation": "Disjoncteur modulaire 1P 6 A courbe C, 6 kA", "supplier": "DEMO Distribution", "unit": "Piece", "price": 9, "weight": 0.12, "size": {"width": 18, "height": 85, "depth": 72}, "characteristics": {"In": "6 A", "Courbe": "C", "Pôles": "1P", "Pouvoir de coupure": "6 kA", "Ue": "230 V AC", "Note": "Donnée de démonstration fictive"}, "symbolKeys": ["iec.prot.breaker1p"], "channels": [{"id": "principal", "symbolKey": "iec.prot.breaker1p", "count": 1}]},

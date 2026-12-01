@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-BN-2.5-G", "manufacturer": "DEMO", "family": "Bornes", "designation": "Borne de passage à vis 2,5 mm² grise", "supplier": "DEMO Distribution", "unit": "Piece", "price": 2, "weight": 0.011, "size": {"width": 5, "height": 45, "depth": 45}, "characteristics": {"Section nominale": "2,5 mm²", "In": "24 A", "Ue": "800 V", "Raccordement": "vis", "Pas": "5 mm", "Note": "Donnée de démonstration fictive"}, "symbolKeys": ["iec.term.single"], "channels": [{"id": "borne", "symbolKey": "iec.term.single", "count": 1}]},

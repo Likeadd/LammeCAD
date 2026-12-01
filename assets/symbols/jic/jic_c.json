@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "jic.pwr.motor_dc", "name": "Moteur à courant continu", "standard": "jic", "category": "Puissance",

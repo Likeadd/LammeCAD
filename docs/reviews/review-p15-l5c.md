@@ -3,17 +3,17 @@
 Relecteur indépendant (n'a pas écrit le lot). Référentiel : spec 16 § 2 (I14, I20), § 5 (L5-c), § 9, § 11 ; ADR-0003, ADR-0018, ADR-0019 ; CLAUDE.md.
 Tests exécutés (`--no-build`, filtre `Dxf`) : Domain 81/81, Application 13/13, Infrastructure 30/30, Rendering 3/3 — tous verts.
 Sonde : `C:\Users\ADMINI~1\AppData\Local\Temp\claude\d2b8e1b882f12eac\f9bd36ac-0089-4a83-b95e-372ba3516060\scratchpad\l5c-review\Program.cs`
-(console liée à `VoltCAD.Domain.dll` des tests ; `dotnet bin/Release/net8.0/l5cprobe.dll bomb|ignored|big|misc`).
+(console liée à `LammeCAD.Domain.dll` des tests ; `dotnet bin/Release/net8.0/l5cprobe.dll bomb|ignored|big|misc`).
 
 **Bilan : 1 bloquant, 2 majeurs, 10 mineurs.**
 
 ## Bloquant
 
 ### B1 — Bombe d'expansion non bornée : blocs qui ne produisent rien, développés cellule par cellule (gel infini de l'application)
-- `src/VoltCAD.Domain/Exchange/Dxf/DxfModel.cs:127-138` (`DxfExpansion.Walker`) ne borne que les **entités et points produits** : un bloc vide (ou ne contenant que des entités ignorées : `SPLINE`, `HATCH`, espace papier, `ATTRIB` invisibles, `INSERT` d'un bloc absent) vaut `(0, 0)` ; `cells × 0 = 0` passe toutes les bornes.
-- `src/VoltCAD.Domain/Exchange/Dxf/DxfImportPlanner.cs:530-543` développe ensuite **chaque cellule** de chaque `MINSERT` récursivement (`for j … for i … Walk2`) : coût = produit des cellules, jusqu'à 1000^9 itérations (8 niveaux + `ENTITIES`), chacune avec 5 produits de matrices et un appel récursif.
+- `src/LammeCAD.Domain/Exchange/Dxf/DxfModel.cs:127-138` (`DxfExpansion.Walker`) ne borne que les **entités et points produits** : un bloc vide (ou ne contenant que des entités ignorées : `SPLINE`, `HATCH`, espace papier, `ATTRIB` invisibles, `INSERT` d'un bloc absent) vaut `(0, 0)` ; `cells × 0 = 0` passe toutes les bornes.
+- `src/LammeCAD.Domain/Exchange/Dxf/DxfImportPlanner.cs:530-543` développe ensuite **chaque cellule** de chaque `MINSERT` récursivement (`for j … for i … Walk2`) : coût = produit des cellules, jusqu'à 1000^9 itérations (8 niveaux + `ENTITIES`), chacune avec 5 produits de matrices et un appel récursif.
 - Scénario mesuré (fichier < 1 Kio : bloc `B0` vide ; `Bi` = `INSERT Bi-1` avec `70 = 1000` ; `ENTITIES` = 1 `LINE` + `INSERT Bk` 1000 cellules) : `DxfReader.Read` accepte en 0-9 ms ; `DxfImportPlanner.Plan` **toujours en cours après 20 s** dès 3 niveaux (10^9 cellules) ; à 9 niveaux, 10^27 : ne termine jamais.
-- Effet : `DxfImportWindow` appelle `Preview` sur le fil de l'interface (`DxfImportWindow.cs:96,122`, `MainViewModel.DxfImport.cs:38`), sans annulation : VoltCAD est gelé, le travail non enregistré est perdu. Viole I14 et § 9 « toutes les bornes vérifiées avant allocation (expansion d'`INSERT` en saturation) » : la saturation existe mais ne compte pas le **travail**, seulement la production.
+- Effet : `DxfImportWindow` appelle `Preview` sur le fil de l'interface (`DxfImportWindow.cs:96,122`, `MainViewModel.DxfImport.cs:38`), sans annulation : LammeCAD est gelé, le travail non enregistré est perdu. Viole I14 et § 9 « toutes les bornes vérifiées avant allocation (expansion d'`INSERT` en saturation) » : la saturation existe mais ne compte pas le **travail**, seulement la production.
 - Tests : X7/X8 ne couvrent que des blocs qui produisent (`L` contient une `LINE`) ; aucun test de temps borné.
 - Correction proposée : dans `Walker`, compter aussi les **visites** : `visits += 1` par entité et `visits = Sat(visits + cells × (1 + b.Visits))` par `INSERT` (y compris bloc absent), refus au-delà d'une borne `MaxVisits` (p. ex. 1 000 000) ; ou, côté planificateur, ne pas développer un bloc dont `Ents == 0` (compter ses ignorés par multiplication, sans itérer). Ajouter un test X7 « 9 niveaux de `MINSERT` 1000 d'un bloc vide → refus en < 1 s » (et une variante bloc ne contenant que `SPLINE`). En défense en profondeur, exécuter `Preview`/`Replan` hors du fil d'interface ou avec un `CancellationToken`.
 
@@ -26,7 +26,7 @@ Sonde : `C:\Users\ADMINI~1\AppData\Local\Temp\claude\d2b8e1b882f12eac\f9bd36ac-0
 - Correction : le développement visite déjà chaque instance ; compter 1 par instance visitée (supprimer `mult`, `AddIgnored(block.Ignored, 1)` dans la boucle par cellule, `"INSERT"` += 1), ou ne jamais itérer et tout multiplier (cohérent avec B1). Test : le scénario ci-dessus, et `INSERT` 2 niveaux × 3 cellules d'un bloc à 1 `HATCH` → `HATCH = 9`.
 
 ### M2 — Tests d'acceptation hostiles incomplets sur le planificateur (X7/X8)
-- `tests/VoltCAD.Domain.Tests/Exchange/DxfReaderHostileTests.cs:84-142,229-269` : les fichiers adverses ne visent que `DxfReader` ; le planificateur n'est exercé que sur des mutations d'un petit fichier valide (`Sample`) sans blocs profonds. Aucun test ne borne le **temps** de `Plan` ni ne combine imbrication × tableaux × contenu vide/ignoré : c'est ce trou qui laisse passer B1 et M1.
+- `tests/LammeCAD.Domain.Tests/Exchange/DxfReaderHostileTests.cs:84-142,229-269` : les fichiers adverses ne visent que `DxfReader` ; le planificateur n'est exercé que sur des mutations d'un petit fichier valide (`Sample`) sans blocs profonds. Aucun test ne borne le **temps** de `Plan` ni ne combine imbrication × tableaux × contenu vide/ignoré : c'est ce trou qui laisse passer B1 et M1.
 - Correction : tests `Plan` sur modèles adverses (B1, M1) avec `Stopwatch` (< 2 s) ; étendre X8 à des mutations de la section `BLOCKS` (noms, `70/71`, `41/42` extrêmes).
 
 ## Mineurs

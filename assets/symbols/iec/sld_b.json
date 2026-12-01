@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.sld.motor_3p", "name": "Moteur triphasé (unifilaire)", "standard": "iec", "category": "Unifilaire",

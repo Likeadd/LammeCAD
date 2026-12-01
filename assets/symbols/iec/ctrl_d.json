@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.ctrl.pressure_switch", "name": "Pressostat (NO)", "standard": "iec", "category": "Commande",

@@ -37,7 +37,7 @@ Commands are grouped in menus, including "Reports" (Rapports), "Parts catalogue"
 
 ## Streamlined interface (rail and dock)
 
-At first launch, VoltCAD opens in the **streamlined** interface; your saved layouts are not modified. The choice is made in View › Interface (`view.interface.set`): "Streamlined" (Épuré) or "Classic" (Classique: docked panels, two rows of domains, status bar). The layouts "Schematic editing", "Panel layout", "Verification" and "Wiring" rely on docked panels and switch to the classic look.
+At first launch, LammeCAD opens in the **streamlined** interface; your saved layouts are not modified. The choice is made in View › Interface (`view.interface.set`): "Streamlined" (Épuré) or "Classic" (Classique: docked panels, two rows of domains, status bar). The layouts "Schematic editing", "Panel layout", "Verification" and "Wiring" rely on docked panels and switch to the classic look.
 
 - **Top bar**: active project and sheet (one click renames the sheet, `folio.rename`), save indicator (green: saved; orange: modified), search `tools.search` (Ctrl+K), undo / redo, appearance, "≡" menu containing all menus.
 - **Rail** (`window.space.toggle`): Project, Symbols, Terminals, Cables, PLCs, Panel layout, Reports, Check. One click opens the space's flyout panel; a second click or Esc closes it. The tiles launch existing commands from the registry.

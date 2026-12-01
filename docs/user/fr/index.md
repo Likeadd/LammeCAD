@@ -1,12 +1,12 @@
-# VoltCAD — Documentation utilisateur (français)
+# LammeCAD — Documentation utilisateur (français)
 
-VoltCAD est une application Windows de schémas électriques (CAO électrique) : folios, symboles, câblage, repérage, borniers, câbles, automates, rapports, implantation d'armoire et calculs indicatifs.
+LammeCAD est une application Windows de schémas électriques (CAO électrique) : folios, symboles, câblage, repérage, borniers, câbles, automates, rapports, implantation d'armoire et calculs indicatifs.
 
 **Avertissement** : les calculs (chute de tension, Icc, dimensionnement, sélectivité, bilan) et les contrôles d'implantation sont **indicatifs**. Aucun calcul n'est conforme à une norme. Les tables normatives sont marquées « À VALIDER » et doivent être vérifiées par un électricien ou un bureau d'études avant tout usage réel.
 
 ## Sommaire
 
-- [Installer VoltCAD](installation.md)
+- [Installer LammeCAD](installation.md)
 - [Prise en main](prise-en-main.md)
 - [Dessin et affichage](dessin.md)
 - [Dessin rapide](dessin-rapide.md)

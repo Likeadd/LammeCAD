@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-AX-CT-11", "manufacturer": "DEMO", "family": "Accessoires", "designation": "Bloc de contacts auxiliaires frontal 1 F + 1 O pour contacteur", "supplier": "DEMO Distribution", "unit": "Piece", "price": 8, "weight": 0.04, "size": {"width": 40, "height": 40, "depth": 35}, "characteristics": {"Contacts": "1 F + 1 O", "Ith": "10 A", "Montage": "frontal", "Note": "Donnée de démonstration fictive"}, "symbolKeys": ["iec.relay.aux_block_1no_1nc"], "channels": [{"id": "bloc", "symbolKey": "iec.relay.aux_block_1no_1nc", "count": 1}]},

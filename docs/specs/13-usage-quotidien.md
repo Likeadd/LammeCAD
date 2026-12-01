@@ -13,7 +13,7 @@ Décisions transverses de cette spec à consigner en **ADR-0016 « Presse-papier
 | L2-a | Propriétés et attributs du composant, `cable.properties`, couleur de fil, « Aller à » lié | Sonnet sous spec | oui (ViewModels) ; fenêtres non affichées |
 | L2-b | `component.tag.assign`, repère manuel de fil, coupure de fil **[CRITIQUE]** ; tracé ; longueur indicative | Opus | oui |
 
-Règles communes : un lot = un commit ; `dotnet build VoltCAD.slnx -warnaserror` = 0 avertissement et tous les tests verts ; images de référence inchangées octet pour octet ; titres de commandes en fr + en (ressources, test de parité P11) ; chaque ligne PARITY touchée passe à « fait »/« partiel » avec le nom du test ; écarts dans `docs/PROGRESS.md` (ligne P12). Les lots **[CRITIQUE]** sont relus par un `reviewer` qui ne les a pas écrits ; le commit suivant intègre la revue (`docs/reviews/review-p12-*.md`). L1-a précède L1-b et L1-c ; L2-b précède L2-a pour les fichiers de commandes UI partagés (pas deux agents sur un même fichier).
+Règles communes : un lot = un commit ; `dotnet build LammeCAD.slnx -warnaserror` = 0 avertissement et tous les tests verts ; images de référence inchangées octet pour octet ; titres de commandes en fr + en (ressources, test de parité P11) ; chaque ligne PARITY touchée passe à « fait »/« partiel » avec le nom du test ; écarts dans `docs/PROGRESS.md` (ligne P12). Les lots **[CRITIQUE]** sont relus par un `reviewer` qui ne les a pas écrits ; le commit suivant intègre la revue (`docs/reviews/review-p12-*.md`). L1-a précède L1-b et L1-c ; L2-b précède L2-a pour les fichiers de commandes UI partagés (pas deux agents sur un même fichier).
 
 ## 2. Invariants communs (testés dans chaque lot)
 
@@ -33,7 +33,7 @@ Règles communes : un lot = un commit ; `dotnet build VoltCAD.slnx -warnaserror`
 - `Anchor` = coin bas-gauche de l'enveloppe de la sélection, accroché à la grille source. `SourceProject` = identifiant du `ProjectInfo` (sert seulement à un avertissement inter-projets).
 
 ### 3.2 Sérialisation et entrée non fiable
-- Format Windows enregistré : **`VoltCAD.Fragment.v1`** (UTF-8, JSON `DomainJson.Options`, enveloppe `{ "format": "voltcad.fragment", "version": 1, ... }`). En complément, `CF_UNICODETEXT` = liste des repères et textes copiés (une ligne chacun), jamais relue.
+- Format Windows enregistré : **`LammeCAD.Fragment.v1`** (UTF-8, JSON `DomainJson.Options`, enveloppe `{ "format": "lammecad.fragment", "version": 1, ... }`). En complément, `CF_UNICODETEXT` = liste des repères et textes copiés (une ligne chacun), jamais relue.
 - Lecture (`ClipboardCodec.TryDecode(ReadOnlySpan<byte>) → Result<ClipboardFragment, string>`), refus **intégral** (rien n'est collé) si : taille > **4 Mio** ; profondeur JSON > 32 ; `format`/`version` absents ou version ≠ 1 (version supérieure : message « fragment d'une version plus récente ») ; > **5 000** entités ou > 2 000 composants ; chaîne > 4 096 caractères ; nombre non fini ou |coordonnée| > 10⁶ mm ; id en double ; type non autorisé (§ 3.1) ; référence interne pendante autre que `ComponentId` (remise à nul). Jamais d'exception brute : toute `JsonException`/`InvalidDataException` devient un refus avec message.
 - Le fragment remappé est validé par `ProjectDocument.ValidateWhole` sur le document + fragment **avant** la transaction ; échec = refus, document inchangé.
 - Presse-papiers interne : la dernière copie est aussi gardée en mémoire (même objet décodé) ; si le contenu Windows porte le même jeton (`Guid` dans l'enveloppe), le collage utilise la copie interne.

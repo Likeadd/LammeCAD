@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.nfc.distribution_board", "name": "Tableau de répartition (TD)", "standard": "iec", "category": "Tableau et communication",

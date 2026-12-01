@@ -1,6 +1,6 @@
 # Expediente eléctrico completo
 
-Un expediente agrupa, en este orden: **portada, índice, esquemas, regletas de bornes, cables e hilos, implantación, lista de materiales**. VoltCAD gestiona las hojas (crear, numerar, ordenar por sección) y genera automáticamente la portada, el índice y las hojas finales; la exportación a PDF respeta la estructura.
+Un expediente agrupa, en este orden: **portada, índice, esquemas, regletas de bornes, cables e hilos, implantación, lista de materiales**. LammeCAD gestiona las hojas (crear, numerar, ordenar por sección) y genera automáticamente la portada, el índice y las hojas finales; la exportación a PDF respeta la estructura.
 
 ## Gestionar las hojas
 

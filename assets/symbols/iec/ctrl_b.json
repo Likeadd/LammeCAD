@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.ctrl.foot_pedal", "name": "Pédale à contact (NO)", "standard": "iec", "category": "Commande",

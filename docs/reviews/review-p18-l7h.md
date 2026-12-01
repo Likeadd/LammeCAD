@@ -17,12 +17,12 @@ Aucun.
 
 ## Majeurs
 
-**M1 — Échec d'application d'une disposition : les onglets de folios disparaissent** — `src/VoltCAD.UI/MainWindow.xaml.cs:210-224`.
+**M1 — Échec d'application d'une disposition : les onglets de folios disparaissent** — `src/LammeCAD.UI/MainWindow.xaml.cs:210-224`.
 `Deserialize` annule tous les `LayoutDocument` (callback l. 238) ; seul le chemin nominal appelle `ReattachFolios()`. Dans le `catch`, la
 disposition précédente est rechargée par ce même `Deserialize` donc **sans documents**, et `ReattachFolios()` n'est pas appelé.
-Scénario : `%APPDATA%\VoltCAD\workspaces\x.layout.xml` = `<LayoutRoot><RootPanel Orientation="Diagonal"/></LayoutRoot>` (passe
+Scénario : `%APPDATA%\LammeCAD\workspaces\x.layout.xml` = `<LayoutRoot><RootPanel Orientation="Diagonal"/></LayoutRoot>` (passe
 `CheckXml` : bien formé, racine attendue) -> commande « charger l'espace x » -> `XmlSerializer` lève -> message d'échec, panneaux rétablis,
-plus aucun onglet de folio (I6 : « sans perdre ni panneau ni folio »). Le test D7 (`tests/VoltCAD.UI.Tests/WorkspaceStoreTests.cs:235-248`)
+plus aucun onglet de folio (I6 : « sans perdre ni panneau ni folio »). Le test D7 (`tests/LammeCAD.UI.Tests/WorkspaceStoreTests.cs:235-248`)
 ne contrôle que les panneaux après l'échec. Antérieur à L7-h mais dans le périmètre « restauration » du lot. Déduit du code, non exécuté.
 Correction : `ReattachFolios()` après la restauration dans le `catch` ; dans D7, `Docs().Should().Be(folios)` après l'échec, plus un cas
 « valide pour `CheckXml` mais refusé par AvalonDock » (enum invalide, `DockWidth="abc"`).
@@ -40,7 +40,7 @@ Correction : validation explicite de l'architecte notée dans PROGRESS, ou sorti
 voulait le voir et doit relancer la commande. Idem pour tout volet à onglets d'une disposition utilisateur. S14 ne le voit pas (double bascule).
 Correction : si montré mais `!IsSelected` (ou volet réduit), `IsSelected = IsActive = true` au lieu de `Hide()` ; test sur history/layers.
 
-**M4 — Correctif « onglet Vérification » partiel** — `src/VoltCAD.UI/ViewModels/MainViewModel.Verification.cs:83`.
+**M4 — Correctif « onglet Vérification » partiel** — `src/LammeCAD.UI/ViewModels/MainViewModel.Verification.cs:83`.
 Onglets : 0 constats, 1 repères, 2 électrique, 3 raccordements, 4 Vérification (`CheckPanel`), 5 Journal (inchangé depuis P9).
 `RunCheck` (`check.project`, y compris le bouton du panneau) appelle toujours `ResultsTabRequested(5)` = Journal, alors que les constats sont
 rafraîchis dans l'onglet 4. Inversement, `layout.check` (`MainViewModel.Layout.cs:308`) et les longueurs (`MainViewModel.Daily.cs:211`) écrivent
@@ -50,7 +50,7 @@ Correction : constantes nommées (`DiagnosticsTabs.Verification = 4`, `Journal =
 
 ## Mineurs
 
-- **m1 — `SkipDiskSync` : garde-fou non testé** (`src/VoltCAD.Infrastructure/Persistence/SqliteFile.cs:33-38`). Aucun test ne vérifie
+- **m1 — `SkipDiskSync` : garde-fou non testé** (`src/LammeCAD.Infrastructure/Persistence/SqliteFile.cs:33-38`). Aucun test ne vérifie
   qu'une connexion de production reste en `synchronous=FULL` (2) sans le drapeau : une régression (défaut inversé, drapeau resté à
   `true`) passerait inaperçue. Ajouter `Connect(...)` -> `PRAGMA synchronous` = 2, et le même contrôle dans un `Task.Run` lancé après
   le `finally` de B3.
@@ -88,7 +88,7 @@ Correction : constantes nommées (`DiagnosticsTabs.Verification = 4`, `Journal =
 ## Points vérifiés sans défaut
 
 - **P1 [CRITIQUE] `SkipDiskSync` en production** : il n'est pas activable sans réflexion. Le champ est `internal` et
-  `InternalsVisibleTo` ne vise que `VoltCAD.Infrastructure.Tests` (`src/VoltCAD.Infrastructure/VoltCAD.Infrastructure.csproj:4`).
+  `InternalsVisibleTo` ne vise que `LammeCAD.Infrastructure.Tests` (`src/LammeCAD.Infrastructure/LammeCAD.Infrastructure.csproj:4`).
   Par défaut il vaut `false` : `ApplyDurability` ne fait rien en production et `synchronous` reste au défaut SQLite (FULL).
   Restent intacts : l'écriture atomique (temporaire puis `File.Move`), `integrity_check` et `trusted_schema=OFF`. La portée
   `AsyncLocal` et `Pooling=false` empêchent toute fuite vers les tests parallèles ou les connexions en pool. Avec

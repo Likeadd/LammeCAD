@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject><NoWarn>$(NoWarn);CA1707</NoWarn></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="FluentAssertions" />
+    <ProjectReference Include="..\..\src\LammeCAD.Cli\LammeCAD.Cli.csproj" />
+    <ProjectReference Include="..\..\src\LammeCAD.Domain\LammeCAD.Domain.csproj" />
+    <ProjectReference Include="..\..\src\LammeCAD.Application\LammeCAD.Application.csproj" />
+    <ProjectReference Include="..\..\src\LammeCAD.Infrastructure\LammeCAD.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../_shared/VerificationFixtures.cs" Link="VerificationFixtures.cs" />
+    <Compile Include="../_shared/RevisionFixtures.cs" Link="RevisionFixtures.cs" />
+    <Compile Include="../_shared/RealSymbols.cs" Link="RealSymbols.cs" />
+    <Content Include="../LammeCAD.Infrastructure.Tests/plugins/**/*" Link="plugins/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="references/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

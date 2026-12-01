@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-BP-F-VERT", "manufacturer": "DEMO", "family": "Boutons et voyants", "designation": "Bouton-poussoir affleurant vert Ø 22 mm, 1 F", "supplier": "DEMO Distribution", "unit": "Piece", "price": 8, "weight": 0.04, "size": {"width": 30, "height": 30, "depth": 60}, "characteristics": {"Couleur": "vert", "Contacts": "1 F", "Perçage": "22 mm", "IP": "IP65", "Note": "Donnée de démonstration fictive"}, "symbolKeys": ["iec.ctrl.pb_no"], "channels": [{"id": "13-14", "symbolKey": "iec.ctrl.pb_no", "count": 1}]},

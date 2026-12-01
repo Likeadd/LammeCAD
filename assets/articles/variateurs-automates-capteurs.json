@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-articles/1",
+  "format": "lammecad-articles/1",
   "currency": "EUR",
   "articles": [
     {"reference": "DEMO-VF-T400-0.37", "manufacturer": "DEMO", "family": "Variateurs", "designation": "Variateur de fréquence triphasé 400 V, 0,37 kW, 1,5 A", "supplier": "DEMO Distribution", "unit": "Piece", "price": 230, "weight": 1.1, "size": {"width": 75, "height": 150, "depth": 150}, "characteristics": {"Alimentation": "3 × 380-480 V AC", "Puissance moteur": "0,37 kW", "Courant de sortie": "1,5 A", "Fréquence de sortie": "0-400 Hz", "IP": "IP20", "Note": "Donnée de démonstration fictive"}},

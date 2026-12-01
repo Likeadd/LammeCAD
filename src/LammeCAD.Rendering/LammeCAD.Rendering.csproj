@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>LammeCAD.Rendering</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\LammeCAD.Domain\LammeCAD.Domain.csproj" />
+    <ProjectReference Include="..\LammeCAD.Application\LammeCAD.Application.csproj" />
+    <PackageReference Include="SkiaSharp" />
+    <InternalsVisibleTo Include="LammeCAD.Rendering.Tests" />
+  </ItemGroup>
+</Project>

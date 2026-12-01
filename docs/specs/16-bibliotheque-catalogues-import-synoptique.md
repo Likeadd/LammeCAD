@@ -7,8 +7,8 @@ Décisions transverses à consigner en **ADR-0019 « Catalogues versionnés, imp
 
 | Domaine | Existant | Ce que P15 ajoute |
 |---|---|---|
-| Symboles | 581 symboles `voltcad-symbols/1` dans `assets/symbols/{iec,ansi,jic,nfc15100,fluid}` ; IEC : protections, unifilaire, commande, contacts, bornes/connecteurs, électronique, capteurs, automate, bobines/relais, moteurs, alimentations, actionneurs, transformateurs, signalisation, terre, renvois ; ANSI : protection, commande, transformateurs/sources, contacts, moteurs, signalisation, automate, bobines (≈ 80) ; JIC ≈ 50 ; `docs/symbols-guide.md` ; `tools/SymbolCheck` ; `LibraryBuilder.Build` reconstruit `library.vlib` si un asset est plus récent | familles manquantes § 3.2 ; aucune modification d'un symbole existant |
-| Articles | `Article` (références, `SymbolKeys`, `Channels`, `LayoutKey`, `Obsolete`, `Replacement`), `CatalogText.Key` (clé pliée), `ArticleValidator`, `ArticleFile` `voltcad-articles/1`, `SqliteArticleCatalog` (`.vlib` : `meta`, `articles`, `Upsert`, `Remove`, `UpsertMany` avec état attendu + `StaleCatalogException`, `Import(ArticleFile)`, copie `.bak`), `ArticleLibrary.BuildFromFolder` | versionnage, doublons probables, profils de correspondance, contrôle des clés de symboles, filtre article ↔ symbole |
+| Symboles | 581 symboles `lammecad-symbols/1` dans `assets/symbols/{iec,ansi,jic,nfc15100,fluid}` ; IEC : protections, unifilaire, commande, contacts, bornes/connecteurs, électronique, capteurs, automate, bobines/relais, moteurs, alimentations, actionneurs, transformateurs, signalisation, terre, renvois ; ANSI : protection, commande, transformateurs/sources, contacts, moteurs, signalisation, automate, bobines (≈ 80) ; JIC ≈ 50 ; `docs/symbols-guide.md` ; `tools/SymbolCheck` ; `LibraryBuilder.Build` reconstruit `library.vlib` si un asset est plus récent | familles manquantes § 3.2 ; aucune modification d'un symbole existant |
+| Articles | `Article` (références, `SymbolKeys`, `Channels`, `LayoutKey`, `Obsolete`, `Replacement`), `CatalogText.Key` (clé pliée), `ArticleValidator`, `ArticleFile` `lammecad-articles/1`, `SqliteArticleCatalog` (`.vlib` : `meta`, `articles`, `Upsert`, `Remove`, `UpsertMany` avec état attendu + `StaleCatalogException`, `Import(ArticleFile)`, copie `.bak`), `ArticleLibrary.BuildFromFolder` | versionnage, doublons probables, profils de correspondance, contrôle des clés de symboles, filtre article ↔ symbole |
 | Import tabulaire | `TabularReader` (CSV/xlsx, 20 Mio, 100 000 lignes, 256 colonnes, 1 000 000 cellules, 200 Mio décompressés, 1 000 entrées ZIP, formules refusées, DTD jamais résolue, encodage/séparateur détectés et forçables), `ImportPlanner.PlanArticles` (`ExchangeKind.Articles`, `ImportOptions.ColumnOverrides` = correspondance de colonnes), `ImportService` (aperçu, rejeu, application), `ImportWindow` (combos de correspondance), `SpreadsheetText.Neutralize/Restore` | profils de correspondance enregistrés, option « obsolètes absents », version de catalogue |
 | Commandes catalogue | `window.catalog`, `catalog.open/create/demo/new/edit/delete/import/export/check/channels`, `library.update`, `component.article.assign`, `file.import.data` | `catalog.import.table`, `catalog.versions`, `catalog.rollback`, `catalog.duplicates` |
 | Données d'exemple | `assets/articles/*.json` : fabricant « DEMO », références `DEMO-…`, caractéristique `Note` = « Donnée de démonstration fictive » | un CSV d'exemple fictif à colonnes « étrangères » + son profil de correspondance |
@@ -28,10 +28,10 @@ Décisions transverses à consigner en **ADR-0019 « Catalogues versionnés, imp
 | L5-d | Synoptique multi-tableaux (folio généré) | Sonnet sous spec ; revue Opus | — | non (affichage de résultats existants ; test doré exigé) |
 
 **Parallélisme** : L5-a ∥ L5-b ∥ L5-c ∥ L5-d (aucun fichier de code commun).
-**Fichiers d'intégration** (blocs ajoutés dans le **dernier commit** de chaque lot, un lot à la fois, après rebase) : `src/VoltCAD.Application/Localization/Strings.resx`, `Strings.en.resx`, `src/VoltCAD.UI/ViewModels/MainViewModel.cs` (une ligne `RegisterXxxCommands();` pour L5-c ; L5-b et L5-d étendent des méthodes `Register…` existantes de leurs fichiers), `docs/PARITY.md`, `docs/PROGRESS.md` (ligne P15 / lot).
+**Fichiers d'intégration** (blocs ajoutés dans le **dernier commit** de chaque lot, un lot à la fois, après rebase) : `src/LammeCAD.Application/Localization/Strings.resx`, `Strings.en.resx`, `src/LammeCAD.UI/ViewModels/MainViewModel.cs` (une ligne `RegisterXxxCommands();` pour L5-c ; L5-b et L5-d étendent des méthodes `Register…` existantes de leurs fichiers), `docs/PARITY.md`, `docs/PROGRESS.md` (ligne P15 / lot).
 Tout autre fichier appartient à un seul lot (tables § 3-6). `docs/symbols-guide.md` appartient à L5-a.
 
-Règles communes (identiques aux specs 13-15) : un lot = un commit + commit de revue `docs/reviews/review-p15-l5x.md` par un `reviewer` qui n'a pas écrit le lot ; `dotnet build VoltCAD.slnx -warnaserror` = 0 avertissement ; tous les tests verts (hors `MainLayoutTests.U4` environnemental connu) ; **images de référence existantes inchangées octet pour octet** ; titres `cmd.<id>` fr + en (test de parité P11) ; chaque ligne PARITY touchée passe à « fait »/« partiel » avec le test ; écarts dans `docs/PROGRESS.md` ; aucun raccourci par défaut ajouté ; pas de `TODO`, pas de `NotImplementedException` ; messages Domain/Application en français (ADR-0013), libellés UI par clés `Text.Get`.
+Règles communes (identiques aux specs 13-15) : un lot = un commit + commit de revue `docs/reviews/review-p15-l5x.md` par un `reviewer` qui n'a pas écrit le lot ; `dotnet build LammeCAD.slnx -warnaserror` = 0 avertissement ; tous les tests verts (hors `MainLayoutTests.U4` environnemental connu) ; **images de référence existantes inchangées octet pour octet** ; titres `cmd.<id>` fr + en (test de parité P11) ; chaque ligne PARITY touchée passe à « fait »/« partiel » avec le test ; écarts dans `docs/PROGRESS.md` ; aucun raccourci par défaut ajouté ; pas de `TODO`, pas de `NotImplementedException` ; messages Domain/Application en français (ADR-0013), libellés UI par clés `Text.Get`.
 
 ## 2. Invariants communs (testés dans chaque lot concerné)
 
@@ -49,7 +49,7 @@ Règles communes (identiques aux specs 13-15) : un lot = un commit + commit de r
 | `assets/symbols/iec/meas_a.json`, `iec/safe_a.json`, `iec/conn_a.json` (nouveaux) | familles IEC § 3.2 |
 | `assets/symbols/ansi/meas_a.json`, `ansi/sens_a.json`, `ansi/term_a.json`, `ansi/elec_a.json` (nouveaux) | familles ANSI/NEMA § 3.2 |
 | `docs/symbols-guide.md` | section « Familles et sources » (§ 3.3) ; catégories ajoutées |
-| tests : `tests/VoltCAD.Infrastructure.Tests/SymbolAssetsTests.cs`, `tests/VoltCAD.Rendering.Tests/SymbolSheetRenderTests.cs`, `tests/VoltCAD.Domain.Tests/Symbols/NewSymbolFamiliesTests.cs` (nouveaux) | |
+| tests : `tests/LammeCAD.Infrastructure.Tests/SymbolAssetsTests.cs`, `tests/LammeCAD.Rendering.Tests/SymbolSheetRenderTests.cs`, `tests/LammeCAD.Domain.Tests/Symbols/NewSymbolFamiliesTests.cs` (nouveaux) | |
 
 Aucun fichier `src/` modifié. Aucun symbole existant modifié ni renommé (clés stables : des projets les référencent).
 
@@ -72,7 +72,7 @@ Vérification préalable obligatoire par le lot : `Grep` de chaque clé et de ch
 - Format et contraintes inchangés (`docs/symbols-guide.md` : broches sur la grille de 2,5 mm, ≤ 60 × 60 mm, `coil`/`contactNo`/`contactNc` = 2 broches, `contactCo` = 3, `id` uniques, trait aboutissant à chaque broche). Chaque fichier passe `tools\SymbolCheck` avec code 0.
 - **Annotations sans broche** (`conn_a`) : autorisées par le format (`connectionPoints` vide) ; elles n'interviennent dans aucun moteur.
 - **Liens internes** : un symbole posé **en série** sur un conducteur (blindé, paire, coaxial, borne, épissure) porte des `internalLinks` pour que le potentiel traverse ; la fibre optique n'en porte pas.
-- **Sources** (section ajoutée au guide) : par famille, la référence publique consultée — « IEC 60617 (base de données publique), instruments de mesure / sécurité / conducteurs » ; « IEEE 315 / ANSI Y32.2, NEMA ICS 19 » pour `ansi` — avec la mention « Forme recréée par VoltCAD ; conformité graphique **À VALIDER par un électricien/BE avant usage réel** ». Aucun numéro d'identifiant normatif n'est cité s'il n'a pas été vérifié dans la source.
+- **Sources** (section ajoutée au guide) : par famille, la référence publique consultée — « IEC 60617 (base de données publique), instruments de mesure / sécurité / conducteurs » ; « IEEE 315 / ANSI Y32.2, NEMA ICS 19 » pour `ansi` — avec la mention « Forme recréée par LammeCAD ; conformité graphique **À VALIDER par un électricien/BE avant usage réel** ». Aucun numéro d'identifiant normatif n'est cité s'il n'a pas été vérifié dans la source.
 - Bibliothèque : reconstruite automatiquement (`LibraryBuilder`, date des assets) ; aucun changement de code.
 
 ### 3.4 Critères d'acceptation L5-a
@@ -83,23 +83,23 @@ SA1 tous les `assets/symbols/**/*.json` se chargent par `LibraryBuilder.Build` d
 ### 4.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Catalog/CatalogVersions.cs` (nouveau) | `CatalogVersion`, `CatalogChange`, `CatalogRollback.Plan` (pur) |
-| `src/VoltCAD.Domain/Catalog/ArticleDuplicates.cs` (nouveau) | doublons probables (pur) |
-| `src/VoltCAD.Domain/Catalog/CatalogDiff.cs` (nouveau) | aperçu d'un import JSON : ajoutés / modifiés / inchangés / rendus obsolètes |
-| `src/VoltCAD.Domain/Catalog/ArticleCatalog.cs` | `ArticleQuery.SymbolKey` (paramètre optionnel ajouté **en fin**, défaut « ») et filtre dans `ArticleSearch.Run` |
-| `src/VoltCAD.Domain/Exchange/ImportPlan.cs` | `ImportOptions.ObsoleteMissingOfManufacturer` (optionnel en fin, défaut `false`) |
-| `src/VoltCAD.Domain/Exchange/ImportPlanner.cs` | `ArticlePlanner` : avertissements `article.probable-duplicate`, `article.symbol-unknown` ; option « obsolètes absents » |
-| `src/VoltCAD.Domain/Exchange/ImportMapping.cs` (nouveau) | profil de correspondance `voltcad.import-mapping/1` : `TryDecode`, `Encode`, `Apply(TabularTable) → ColumnOverrides` |
-| `src/VoltCAD.Application/Exchange/ExchangePorts.cs` | `IArticleCatalogEditor` : `UpsertMany(…, CatalogVersionInfo info)`, `Versions`, `History(id)`, `Rollback(plan)` |
-| `src/VoltCAD.Application/Exchange/ImportService.cs` | passe `CatalogVersionInfo` (nom de fichier sans chemin, nombre de lignes, profil) à `UpsertMany` |
-| `src/VoltCAD.Application/Articles/CatalogVersionService.cs` (nouveau) | liste, aperçu et application d'un retour arrière ; aperçu et import JSON versionné |
-| `src/VoltCAD.Infrastructure/Articles/SqliteArticleCatalog.cs` | tables d'historique, version dans chaque écriture, rétention, `Rollback` |
-| `src/VoltCAD.Infrastructure/Import/ImportMappingStore.cs` (nouveau) | profils dans `%APPDATA%\VoltCAD\import-mappings` |
-| `src/VoltCAD.UI/ImportWindow.cs` | profils : charger / enregistrer / supprimer ; case « marquer obsolètes les articles absents du même fabricant » (articles seulement) |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Reports.cs` | commandes § 4.4 dans `RegisterReportCommands` ; `ImportArticles` (JSON) passe par l'aperçu versionné ; `AssignArticle` : filtre « compatibles avec le symbole » |
-| `src/VoltCAD.UI/CatalogVersionWindows.cs` (nouveau) | fenêtres Versions et Doublons |
+| `src/LammeCAD.Domain/Catalog/CatalogVersions.cs` (nouveau) | `CatalogVersion`, `CatalogChange`, `CatalogRollback.Plan` (pur) |
+| `src/LammeCAD.Domain/Catalog/ArticleDuplicates.cs` (nouveau) | doublons probables (pur) |
+| `src/LammeCAD.Domain/Catalog/CatalogDiff.cs` (nouveau) | aperçu d'un import JSON : ajoutés / modifiés / inchangés / rendus obsolètes |
+| `src/LammeCAD.Domain/Catalog/ArticleCatalog.cs` | `ArticleQuery.SymbolKey` (paramètre optionnel ajouté **en fin**, défaut « ») et filtre dans `ArticleSearch.Run` |
+| `src/LammeCAD.Domain/Exchange/ImportPlan.cs` | `ImportOptions.ObsoleteMissingOfManufacturer` (optionnel en fin, défaut `false`) |
+| `src/LammeCAD.Domain/Exchange/ImportPlanner.cs` | `ArticlePlanner` : avertissements `article.probable-duplicate`, `article.symbol-unknown` ; option « obsolètes absents » |
+| `src/LammeCAD.Domain/Exchange/ImportMapping.cs` (nouveau) | profil de correspondance `lammecad.import-mapping/1` : `TryDecode`, `Encode`, `Apply(TabularTable) → ColumnOverrides` |
+| `src/LammeCAD.Application/Exchange/ExchangePorts.cs` | `IArticleCatalogEditor` : `UpsertMany(…, CatalogVersionInfo info)`, `Versions`, `History(id)`, `Rollback(plan)` |
+| `src/LammeCAD.Application/Exchange/ImportService.cs` | passe `CatalogVersionInfo` (nom de fichier sans chemin, nombre de lignes, profil) à `UpsertMany` |
+| `src/LammeCAD.Application/Articles/CatalogVersionService.cs` (nouveau) | liste, aperçu et application d'un retour arrière ; aperçu et import JSON versionné |
+| `src/LammeCAD.Infrastructure/Articles/SqliteArticleCatalog.cs` | tables d'historique, version dans chaque écriture, rétention, `Rollback` |
+| `src/LammeCAD.Infrastructure/Import/ImportMappingStore.cs` (nouveau) | profils dans `%APPDATA%\LammeCAD\import-mappings` |
+| `src/LammeCAD.UI/ImportWindow.cs` | profils : charger / enregistrer / supprimer ; case « marquer obsolètes les articles absents du même fabricant » (articles seulement) |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Reports.cs` | commandes § 4.4 dans `RegisterReportCommands` ; `ImportArticles` (JSON) passe par l'aperçu versionné ; `AssignArticle` : filtre « compatibles avec le symbole » |
+| `src/LammeCAD.UI/CatalogVersionWindows.cs` (nouveau) | fenêtres Versions et Doublons |
 | `assets/articles/exemple-catalogue-fictif.csv`, `assets/articles/exemple-catalogue-fictif.mapping.json` (nouveaux) ; `assets/articles/README.md` | jeu d'exemple fictif (§ 4.3) |
-| tests : `tests/VoltCAD.Domain.Tests/Catalog/CatalogRollbackTests.cs`, `ArticleDuplicatesTests.cs`, `CatalogDiffTests.cs`, `ImportMappingTests.cs` ; `tests/VoltCAD.Infrastructure.Tests/CatalogVersioningTests.cs`, `ImportMappingStoreTests.cs`, `ExampleCatalogTests.cs` ; `tests/VoltCAD.Application.Tests/CatalogVersionServiceTests.cs` ; `tests/VoltCAD.UI.Tests/CatalogCommandsUiTests.cs` (nouveaux) ; tests `SqliteArticleCatalog`/`ImportPlanner` existants verts | |
+| tests : `tests/LammeCAD.Domain.Tests/Catalog/CatalogRollbackTests.cs`, `ArticleDuplicatesTests.cs`, `CatalogDiffTests.cs`, `ImportMappingTests.cs` ; `tests/LammeCAD.Infrastructure.Tests/CatalogVersioningTests.cs`, `ImportMappingStoreTests.cs`, `ExampleCatalogTests.cs` ; `tests/LammeCAD.Application.Tests/CatalogVersionServiceTests.cs` ; `tests/LammeCAD.UI.Tests/CatalogCommandsUiTests.cs` (nouveaux) ; tests `SqliteArticleCatalog`/`ImportPlanner` existants verts | |
 
 ### 4.2 API
 ```csharp
@@ -139,7 +139,7 @@ void Rollback(CatalogRollbackPlan plan);           // état attendu contrôlé d
 
 ### 4.3 Règles
 - **Le catalogue reste hors projet** (ADR-0007 § 1) et **hors annulation du document** (ADR-0012 § 7) ; le versionnage est son mécanisme de retour arrière. Le projet ne mémorise aucune version de catalogue (une base changée change la nomenclature : comportement voulu).
-- **Schéma** : tables ajoutées à la volée (`CREATE TABLE IF NOT EXISTS`) à la **première écriture** dans la même transaction SQLite : `catalog_versions(id INTEGER PRIMARY KEY, created_utc TEXT, kind TEXT, label TEXT, source TEXT, profile TEXT, added INT, changed INT, obsoleted INT, removed INT)` et `catalog_history(version INTEGER, key TEXT, before_json TEXT NULL, after_json TEXT NULL, PRIMARY KEY(version, key))` ; `meta.format` inchangé (`voltcad-articles-library`), `meta.history = 1`. Une version antérieure de VoltCAD ignore ces tables ; un `.vlib` P14 s'ouvre à l'identique (aucune version listée).
+- **Schéma** : tables ajoutées à la volée (`CREATE TABLE IF NOT EXISTS`) à la **première écriture** dans la même transaction SQLite : `catalog_versions(id INTEGER PRIMARY KEY, created_utc TEXT, kind TEXT, label TEXT, source TEXT, profile TEXT, added INT, changed INT, obsoleted INT, removed INT)` et `catalog_history(version INTEGER, key TEXT, before_json TEXT NULL, after_json TEXT NULL, PRIMARY KEY(version, key))` ; `meta.format` inchangé (`lammecad-articles-library`), `meta.history = 1`. Une version antérieure de LammeCAD ignore ces tables ; un `.vlib` P14 s'ouvre à l'identique (aucune version listée).
 - **Chaque écriture** (`Upsert`, `Remove`, `UpsertMany`, `Import`, `Rollback`) écrit sa version et ses lignes d'historique (avant/après, JSON ≤ `MaxRowBytes`) **dans la même transaction** que les articles : échec = rien d'écrit. `Create` écrit la version 1 (`Create`) sans lignes d'historique. Une écriture sans changement effectif n'écrit **aucune** version.
 - **Rétention** : au plus `MaxVersions` = 200 ; au-delà, les plus anciennes et leurs lignes sont supprimées dans la même transaction. La copie `.bak` (existante) reste faite avant chaque import.
 - **Retour arrière** vers la version `t` (état **après** `t`) : pour chaque clé touchée par une version > `t`, état cible = `before` de la **première** version > `t` qui la touche ; état attendu = `after` de la **dernière**. Cibles sélectionnables : toute version conservée, plus `min − 1` si la plus ancienne conservée n'est pas `Create`. Application : écart entre attendu et fichier → `StaleCatalogException`, rien d'écrit ; sinon écrit une **nouvelle** version `Rollback` (« Retour à la version n ») ; idempotent (retour vers l'état courant = aucune version). Le retour arrière est donc lui-même réversible.
@@ -148,9 +148,9 @@ void Rollback(CatalogRollbackPlan plan);           // état attendu contrôlé d
 - **Obsolètes absents** (option, défaut désactivée) : articles du catalogue dont le fabricant plié figure dans le fichier mais dont la clé en est absente → `Obsolete = true` (jamais supprimés ; `Replacement` inchangé) ; comptés « rendus obsolètes » dans l'aperçu et la version.
 - **Import JSON** (`catalog.import`) : `ArticleJson` existant (bornes ADR-0007 § 11) → `CatalogDiff.Compute` → aperçu (compteurs, doublons, erreurs) → confirmation → `Import` versionné (`ImportJson`). Devise différente : refus (inchangé).
 - **Import tableur** (`catalog.import.table` = `file.import.data` pré-réglé sur `ExchangeKind.Articles`) : bornes `TabularReader` inchangées (zip bombs, cellules, formules refusées, encodage affiché et forçable) ; `SpreadsheetText.Restore` appliqué comme aujourd'hui ; application = `UpsertMany(…, ImportTable)`.
-- **Profils de correspondance** : `{ "format": "voltcad.import-mapping", "version": 1, "name": "...", "kind": "articles", "columns": { "<en-tête>": "<champ>" } }` ; taille ≤ 64 Kio **avant** lecture, profondeur ≤ 8, ≤ 256 entrées, propriétés uniques (pré-passage `Utf8JsonReader`), en-tête ≤ `TabularReader.MaxCellLength` sans contrôle, champ ∈ `ExchangeSchema.Columns(kind)` sinon refus intégral ; version > 1 → « version plus récente ». Un en-tête du profil absent du fichier est ignoré et signalé ; un profil n'écrase jamais une correspondance saisie après son chargement. Nom 1-64 car., sans `<>:"/\|?*` ni contrôle ni nom réservé Windows ; fichier `<id-ascii>.mapping.json`, écriture atomique (I13).
+- **Profils de correspondance** : `{ "format": "lammecad.import-mapping", "version": 1, "name": "...", "kind": "articles", "columns": { "<en-tête>": "<champ>" } }` ; taille ≤ 64 Kio **avant** lecture, profondeur ≤ 8, ≤ 256 entrées, propriétés uniques (pré-passage `Utf8JsonReader`), en-tête ≤ `TabularReader.MaxCellLength` sans contrôle, champ ∈ `ExchangeSchema.Columns(kind)` sinon refus intégral ; version > 1 → « version plus récente ». Un en-tête du profil absent du fichier est ignoré et signalé ; un profil n'écrase jamais une correspondance saisie après son chargement. Nom 1-64 car., sans `<>:"/\|?*` ni contrôle ni nom réservé Windows ; fichier `<id-ascii>.mapping.json`, écriture atomique (I13).
 - **Liaison article ↔ symbole / équipement** : réutilise `Article.SymbolKeys`, `Channels`, `LayoutKey`, `component.article.assign`, `catalog.channels`. Ajouts : avertissement d'import `article.symbol-unknown` pour toute clé de symbole (ou de canal, ou `LayoutKey`) absente de la bibliothèque chargée ; `ArticleQuery.SymbolKey` filtre les articles dont `SymbolKeys` ou un canal citent la clé ; `component.article.assign` propose par défaut les articles compatibles avec le symbole sélectionné (case décochable).
-- **Exemple fictif** : `exemple-catalogue-fictif.csv` (UTF-8, `;`, 20 lignes) aux en-têtes volontairement non VoltCAD (« Code article », « Libellé », « Marque », « Prix HT », « Famille », « Réf. fournisseur »), fabricant `EXEMPLE FICTIF`, références `FICTIF-…`, désignations suffixées « (donnée fictive) », dont **deux doublons probables** et **une cellule commençant par `=`** (neutralisée à l'export, jamais évaluée) ; son profil `.mapping.json`. README mis à jour (I18).
+- **Exemple fictif** : `exemple-catalogue-fictif.csv` (UTF-8, `;`, 20 lignes) aux en-têtes volontairement non LammeCAD (« Code article », « Libellé », « Marque », « Prix HT », « Famille », « Réf. fournisseur »), fabricant `EXEMPLE FICTIF`, références `FICTIF-…`, désignations suffixées « (donnée fictive) », dont **deux doublons probables** et **une cellule commençant par `=`** (neutralisée à l'export, jamais évaluée) ; son profil `.mapping.json`. README mis à jour (I18).
 
 ### 4.4 Commandes (menu « Catalogue d'articles », F-09)
 | Id | Titre fr / en | Règle |
@@ -169,15 +169,15 @@ B1 import tableur de l'exemple fictif avec son profil → 20 articles, 1 version
 ### 5.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/Exchange/Dxf/DxfModel.cs` (nouveau) | modèle neutre lu (en-tête, calques, blocs, entités en unités DXF) |
-| `src/VoltCAD.Domain/Exchange/Dxf/DxfReader.cs` (nouveau) | analyse bornée d'un DXF ASCII (`ReadOnlySpan<byte>` → `Result<DxfModel, string>`) |
-| `src/VoltCAD.Domain/Exchange/Dxf/DxfColors.cs` (nouveau) | ACI 1-9 (mêmes valeurs que `DxfExport`), couleur vraie (code 420) |
-| `src/VoltCAD.Domain/Exchange/Dxf/DxfImportPlanner.cs` (nouveau) | `DxfImportOptions`, `DxfImportPlan`, `Plan` (pur) |
-| `src/VoltCAD.Application/Exchange/DxfImportService.cs` (nouveau) | `Preview`, `Replan`, `Apply` (1 transaction) |
-| `src/VoltCAD.Application/Exchange/DxfImportPorts.cs` (nouveau) | `IDxfFileSource` (lecture bornée) |
-| `src/VoltCAD.Infrastructure/Import/DxfFileSource.cs` (nouveau) | taille vérifiée avant lecture, détection des signatures binaires |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.DxfImport.cs` (nouveau), `src/VoltCAD.UI/DxfImportWindow.cs` (nouveau) | `RegisterDxfImportCommands()`, fenêtre d'aperçu |
-| tests : `tests/VoltCAD.Domain.Tests/Exchange/DxfReaderTests.cs`, `DxfReaderHostileTests.cs`, `DxfImportPlannerTests.cs` ; `tests/VoltCAD.Application.Tests/DxfImportServiceTests.cs` ; `tests/VoltCAD.Infrastructure.Tests/DxfRoundTripTests.cs` (export `DxfExport` puis import), `DxfFileSourceTests.cs` ; `tests/VoltCAD.Rendering.Tests/DxfImportRenderTests.cs` ; `tests/VoltCAD.UI.Tests/DxfImportUiTests.cs` (nouveaux) ; fichiers d'essai **écrits par les tests** (aucun DXF de tiers versionné) | |
+| `src/LammeCAD.Domain/Exchange/Dxf/DxfModel.cs` (nouveau) | modèle neutre lu (en-tête, calques, blocs, entités en unités DXF) |
+| `src/LammeCAD.Domain/Exchange/Dxf/DxfReader.cs` (nouveau) | analyse bornée d'un DXF ASCII (`ReadOnlySpan<byte>` → `Result<DxfModel, string>`) |
+| `src/LammeCAD.Domain/Exchange/Dxf/DxfColors.cs` (nouveau) | ACI 1-9 (mêmes valeurs que `DxfExport`), couleur vraie (code 420) |
+| `src/LammeCAD.Domain/Exchange/Dxf/DxfImportPlanner.cs` (nouveau) | `DxfImportOptions`, `DxfImportPlan`, `Plan` (pur) |
+| `src/LammeCAD.Application/Exchange/DxfImportService.cs` (nouveau) | `Preview`, `Replan`, `Apply` (1 transaction) |
+| `src/LammeCAD.Application/Exchange/DxfImportPorts.cs` (nouveau) | `IDxfFileSource` (lecture bornée) |
+| `src/LammeCAD.Infrastructure/Import/DxfFileSource.cs` (nouveau) | taille vérifiée avant lecture, détection des signatures binaires |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.DxfImport.cs` (nouveau), `src/LammeCAD.UI/DxfImportWindow.cs` (nouveau) | `RegisterDxfImportCommands()`, fenêtre d'aperçu |
+| tests : `tests/LammeCAD.Domain.Tests/Exchange/DxfReaderTests.cs`, `DxfReaderHostileTests.cs`, `DxfImportPlannerTests.cs` ; `tests/LammeCAD.Application.Tests/DxfImportServiceTests.cs` ; `tests/LammeCAD.Infrastructure.Tests/DxfRoundTripTests.cs` (export `DxfExport` puis import), `DxfFileSourceTests.cs` ; `tests/LammeCAD.Rendering.Tests/DxfImportRenderTests.cs` ; `tests/LammeCAD.UI.Tests/DxfImportUiTests.cs` (nouveaux) ; fichiers d'essai **écrits par les tests** (aucun DXF de tiers versionné) | |
 
 `DxfExport.cs`, `LayerTable.cs`, `LayerPlans.cs`, `Entities.cs` ne sont **pas** modifiés.
 
@@ -205,7 +205,7 @@ public sealed class DxfImportService { DxfImportPreview Preview(string path, Dxf
 - **Encodage** : UTF-8 si `$ACADVER` ≥ AC1021 ou BOM UTF-8 ; sinon `$DWGCODEPAGE` `ANSI_1252` (défaut) ; autre page de code → décodage Windows-1252 **signalé** ; `\U+XXXX` décodé ; substituts invalides → U+FFFD ; textes en NFC, contrôles C0/C1, bidi et largeur nulle retirés (règles ADR-0012 § 8).
 - **Entités supportées** (espace objet seulement ; espace papier `67 = 1` ignoré) : `LINE` → `GraphicShape.Line` ; `LWPOLYLINE`, `POLYLINE` 2D (+`VERTEX`/`SEQEND`) → `Polyline` (fermée : 1er point répété ; renflement approché par segments, écart ≤ 0,05 mm, ≤ 64 segments par renflement) ; `CIRCLE` → `Circle` ; `ARC` → `Arc` (angles convertis au repère Y vers le bas) ; `ELLIPSE` → `Polyline` (72 segments par tour) ; `TEXT`, `ATTRIB` visible → `TextItem` (hauteur, rotation, justification 72/73 → `TextAnchor`) ; `MTEXT` → un `TextItem` par paragraphe (`\P`), codes de mise en forme retirés, interligne 1,5 × hauteur ; `%%c`/`%%d`/`%%p` → Ø/°/± ; `INSERT` → développement du bloc (échelle, rotation, `BYBLOCK`). **Ignorées et comptées par type** (`IgnoredCounts`) : `SPLINE`, `HATCH`, `SOLID`, `POINT`, `DIMENSION` sans bloc anonyme, `ATTDEF`, `VIEWPORT`, `IMAGE`, `OLE*`, `ACAD_PROXY_ENTITY`, entités 3D, références externes, toute entité inconnue. Extrusion ≠ (0, 0, ±1) → ignorée et comptée ; (0, 0, −1) → miroir en X (OCS). Z ignoré.
 - **Unités et placement** : `$INSUNITS` 1 = 25,4 ; 2 = 304,8 ; 4 = 1 ; 5 = 10 ; 6 = 1 000 mm par unité ; 0, absent ou autre → `UnitlessMillimeters` (signalé). `Fit` (défaut) : boîte englobante mise à l'échelle uniforme dans la zone utile du folio (`FolioFrame.InnerMargin`), centrée ; `Scale` : `y_folio = Origin.Y − y·s`, `x_folio = Origin.X + x·s`. Hauteur de texte bornée à [0,5 ; 100] mm (signalé). Entités hors feuille acceptées, comptées et signalées. `ZOrder` au-dessus de l'existant, ordre du fichier conservé.
-- **Calques → calques VoltCAD (L4-e)** : `Keep` (défaut) : nom DXF assaini (contrôles retirés, rogné, ≤ 64 car.) ; `"0"` → `"0"` ; préfixe réservé `VC_` ou `gen.` → préfixé `DXF-` ; nom encore refusé par `LayerTable.CheckName` → `DXF-<n>` ; correspondance insensible à la casse (deux calques DXF « A »/« a » fusionnent, signalé). `Prefix` : `Prefix + nom`. `Single` : tout sur `SingleLayer`. Un calque **existant** n'est jamais modifié ; un calque **nouveau** reçoit une `LayerDefinition` seulement s'il porte au moins une entité importée : `Visible = false` si le calque DXF est éteint (couleur négative) ou gelé (bit 1 de 70) ; `Color` = ACI 1-6, 8, 9 (ACI 7 et ACI 10-255 → `null`, comptés « couleur ignorée ») ou couleur vraie ; jamais verrouillé. Dépassement de `LayerTable.MaxLayers` → refus intégral.
+- **Calques → calques LammeCAD (L4-e)** : `Keep` (défaut) : nom DXF assaini (contrôles retirés, rogné, ≤ 64 car.) ; `"0"` → `"0"` ; préfixe réservé `VC_` ou `gen.` → préfixé `DXF-` ; nom encore refusé par `LayerTable.CheckName` → `DXF-<n>` ; correspondance insensible à la casse (deux calques DXF « A »/« a » fusionnent, signalé). `Prefix` : `Prefix + nom`. `Single` : tout sur `SingleLayer`. Un calque **existant** n'est jamais modifié ; un calque **nouveau** reçoit une `LayerDefinition` seulement s'il porte au moins une entité importée : `Visible = false` si le calque DXF est éteint (couleur négative) ou gelé (bit 1 de 70) ; `Color` = ACI 1-6, 8, 9 (ACI 7 et ACI 10-255 → `null`, comptés « couleur ignorée ») ou couleur vraie ; jamais verrouillé. Dépassement de `LayerTable.MaxLayers` → refus intégral.
 - **Couleurs et traits d'entité** : `BYLAYER` → noir par défaut `0xFF000000` (la couleur du calque L4-e s'applique au dessin) ; `BYBLOCK` → couleur de l'`INSERT` ; ACI explicite 1-6, 8, 9 → ARGB ; 7 → noir ; 10-255 → noir, compté ; 420 → ARGB exact. Épaisseur (370) en 1/100 mm bornée [0,05 ; 2] ; `BYLAYER`/défaut → 0,25. Type de ligne (nom, motif ignoré) : contient `DASH`/`HIDDEN` → `Dash`, `CENTER`/`DASHDOT` → `DashDot`, `DOT` → `Dot`, sinon `Solid`.
 - **Application** : identifiants dérivés de `seed` (aperçu indépendant de l'ordre de rejeu) ; **une** transaction « Importer le DXF « nom » » qui ajoute le folio éventuel, les `LayerDefinition` et les entités ; plan refusé → aucun `ChangeSet` ; document modifié depuis l'aperçu → `StalePlanException`. Toute entité produite est validée par `ProjectDocument` (comme un collage). Undo = état initial exact.
 - **I20** : aucun objet électrique créé ; un `LINE` qui coïncide avec une broche n'est **pas** un fil.
@@ -221,11 +221,11 @@ X1 aller-retour : folio de formes et textes → `DxfExport` → import (`Scale`,
 ### 6.1 Fichiers
 | Fichier | Action |
 |---|---|
-| `src/VoltCAD.Domain/SingleLine/SynopticGenerator.cs` (nouveau) | `SynopticOptions`, `Plan` (pur, `PageBuilder` existant) |
-| `src/VoltCAD.Application/Power/PowerService.cs` | `GenerateSynoptic(SynopticOptions?)` (réutilise `ApplyPlan`) |
-| `src/VoltCAD.UI/ViewModels/MainViewModel.Power.cs` | `sld.synoptic.generate` dans `RegisterPowerCommands` |
-| `src/VoltCAD.UI/PowerWindow.cs` | bouton « Synoptique » à côté de `sld.generate` |
-| tests : `tests/VoltCAD.Domain.Tests/Power/SynopticGeneratorTests.cs` ; `tests/VoltCAD.Application.Tests/SynopticServiceTests.cs` ; `tests/VoltCAD.Rendering.Tests/SynopticRenderTests.cs` (nouveaux) | |
+| `src/LammeCAD.Domain/SingleLine/SynopticGenerator.cs` (nouveau) | `SynopticOptions`, `Plan` (pur, `PageBuilder` existant) |
+| `src/LammeCAD.Application/Power/PowerService.cs` | `GenerateSynoptic(SynopticOptions?)` (réutilise `ApplyPlan`) |
+| `src/LammeCAD.UI/ViewModels/MainViewModel.Power.cs` | `sld.synoptic.generate` dans `RegisterPowerCommands` |
+| `src/LammeCAD.UI/PowerWindow.cs` | bouton « Synoptique » à côté de `sld.generate` |
+| tests : `tests/LammeCAD.Domain.Tests/Power/SynopticGeneratorTests.cs` ; `tests/LammeCAD.Application.Tests/SynopticServiceTests.cs` ; `tests/LammeCAD.Rendering.Tests/SynopticRenderTests.cs` (nouveaux) | |
 
 ### 6.2 API
 ```csharp
@@ -276,7 +276,7 @@ Lecture du format de dessin binaire propriétaire (§ 7) ; `SPLINE`, `HATCH`, `S
 1. Versionnage du catalogue dans le `.vlib` lui-même (tables ajoutées sans migration), 200 versions, retour arrière par nouvelle version ; pas de version épinglée dans le projet.
 2. Doublons probables = avertissements non bloquants (référence compacte, référence fournisseur) ; doublons exacts = erreur.
 3. « Marquer obsolètes les absents du même fabricant » : option, **désactivée** par défaut ; jamais de suppression.
-4. Profils de correspondance utilisateur en JSON dans `%APPDATA%\VoltCAD\import-mappings`, hors projet.
+4. Profils de correspondance utilisateur en JSON dans `%APPDATA%\LammeCAD\import-mappings`, hors projet.
 5. Exemple fictif : un CSV « étranger » + profil, fabricant `EXEMPLE FICTIF` ; la base `DEMO` existante est conservée.
 6. DXF : ASCII seul ; placement « ajuster à la feuille » par défaut ; calques DXF conservés (`Keep`) ; entités non supportées ignorées et comptées ; dépassement de borne = refus intégral.
 7. Couleurs DXF : ACI 1-9 et couleur vraie seulement, le reste au noir par défaut (pas de palette 256 embarquée).

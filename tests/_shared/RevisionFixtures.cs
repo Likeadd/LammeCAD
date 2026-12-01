@@ -1,8 +1,8 @@
-using VoltCAD.Domain;
-using VoltCAD.Domain.Entities;
-using VoltCAD.Domain.Geometry;
+using LammeCAD.Domain;
+using LammeCAD.Domain.Entities;
+using LammeCAD.Domain.Geometry;
 
-namespace VoltCAD.TestSupport;
+namespace LammeCAD.TestSupport;
 
 /// <summary>
 /// Projet doré G3 de la phase 9 (comparaison) : 3 folios, révision « R1 » = l'état de <see cref="R1"/>, puis un symbole ajouté, un fil

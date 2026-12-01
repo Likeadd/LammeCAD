@@ -21,7 +21,7 @@ On reprend la **disposition générique** commune aux logiciels de CAO (panneaux
 Règles graduées autour du canevas, éditeur de bornier graphique 3D, gestionnaire d'extensions façon catalogue, faisceaux (non implémentés : pas d'onglet vide).
 
 ## 3. Critères d'acceptation
-- U1 : `dotnet build VoltCAD.slnx -warnaserror` à 0 avertissement ; tous les tests UI verts.
+- U1 : `dotnet build LammeCAD.slnx -warnaserror` à 0 avertissement ; tous les tests UI verts.
 - U2 : chaque bouton de barre d'outils correspond à un id de `CommandRegistry` (test) et chaque libellé ajouté a sa clé fr et en (test de parité existant).
 - U3 : la disposition AvalonDock sérialisée contient les panneaux explorateur, historique, propriétés, bibliothèque, aperçu (test).
 - U4 : **capture hors écran** : un test (ou outil) instancie `MainWindow` hors écran, la rend par `RenderTargetBitmap` en 1366 × 768 et 1920 × 1080, thème clair et sombre, et écrit les PNG dans `artifacts/ui-shots/`. Si le rendu WPF hors écran est impossible dans la session, le noter comme écart (pas de faux PNG).

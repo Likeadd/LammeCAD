@@ -1,5 +1,5 @@
 {
-  "format": "voltcad.import-mapping",
+  "format": "lammecad.import-mapping",
   "version": 1,
   "name": "Exemple catalogue fictif",
   "kind": "articles",

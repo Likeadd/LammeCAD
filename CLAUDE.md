@@ -1,24 +1,24 @@
-# VoltCAD — CAO électrique desktop (WPF / .NET 8)
+# LammeCAD — CAO électrique desktop (WPF / .NET 8)
 
 Application Windows de schémas électriques. Équivalent fonctionnel d'un logiciel de CAO électrique professionnel ; **aucun asset, symbole, format ni texte propriétaire repris** : tout est recréé à partir des normes publiques (IEC 60617 / NF EN 60617, ANSI/NEMA, JIC).
 Exception (autorisée par l'utilisateur le 2026-11-30) : export d'interopérabilité vers le format projet `.seexpprj` de SEE Electrical Expert, construit uniquement à partir de fichiers créés par l'utilisateur ; aucun symbole, asset ni texte de SEE n'est copié dans le dépôt.
 
 ## Commandes
 ```
-dotnet build VoltCAD.sln -warnaserror
-dotnet test  VoltCAD.sln
-dotnet run --project src/VoltCAD.UI
+dotnet build LammeCAD.sln -warnaserror
+dotnet test  LammeCAD.sln
+dotnet run --project src/LammeCAD.UI
 ```
 SDK installé : .NET 10 ; les projets ciblent `net8.0` (`RollForward=LatestMajor`, runtime 8.0.11 présent).
 
 ## Couches (Clean architecture) — les dépendances ne vont que vers le bas
 | Projet | Rôle | Dépend de |
 |---|---|---|
-| `VoltCAD.Domain` | Entités immuables, géométrie, moteur de potentiels, règles. **Aucune dépendance.** | — |
-| `VoltCAD.Application` | Document, transactions, undo/redo, commandes, registre de commandes, outils | Domain |
-| `VoltCAD.Infrastructure` | SQLite (`.vcad`/`.vlib`), import/export, fichiers | Domain, Application |
-| `VoltCAD.Rendering` | Rendu SkiaSharp (caméra, grille, hit-testing) — testable sans écran (raster → PNG) | Domain, Application |
-| `VoltCAD.UI` | WPF, MVVM (CommunityToolkit.Mvvm), AvalonDock | tous |
+| `LammeCAD.Domain` | Entités immuables, géométrie, moteur de potentiels, règles. **Aucune dépendance.** | — |
+| `LammeCAD.Application` | Document, transactions, undo/redo, commandes, registre de commandes, outils | Domain |
+| `LammeCAD.Infrastructure` | SQLite (`.vcad`/`.vlib`), import/export, fichiers | Domain, Application |
+| `LammeCAD.Rendering` | Rendu SkiaSharp (caméra, grille, hit-testing) — testable sans écran (raster → PNG) | Domain, Application |
+| `LammeCAD.UI` | WPF, MVVM (CommunityToolkit.Mvvm), AvalonDock | tous |
 
 ## Règles
 - **Document = magasin d'entités immuables** (`record`) ; toute modification passe par une `Transaction` qui produit un `ChangeSet` (avant/après) → undo/redo exact (ADR-0003). Jamais de mutation directe.
@@ -43,6 +43,6 @@ Note d'environnement : les définitions `.claude/agents/*.md` ne sont chargées 
 
 ## Pièges connus
 - `rm` sur joker refusé par le sandbox : supprimer par chemin explicite.
-- La session Windows de développement peut être déconnectée : ne pas compter sur une capture d'écran WPF ; **valider le rendu par Skia raster → PNG** (`VoltCAD.Rendering.Tests`).
+- La session Windows de développement peut être déconnectée : ne pas compter sur une capture d'écran WPF ; **valider le rendu par Skia raster → PNG** (`LammeCAD.Rendering.Tests`).
 - FluentAssertions fixé en 6.12.x (Apache-2.0) : la v8 est commerciale.
 - QuestPDF : licence Community, à vérifier avant diffusion commerciale.

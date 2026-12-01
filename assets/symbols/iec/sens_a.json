@@ -1,5 +1,5 @@
 {
-  "format": "voltcad-symbols/1",
+  "format": "lammecad-symbols/1",
   "symbols": [
     {
       "key": "iec.sens.prox_inductive_2w", "name": "Détecteur de proximité inductif 2 fils", "standard": "iec", "category": "Capteurs",

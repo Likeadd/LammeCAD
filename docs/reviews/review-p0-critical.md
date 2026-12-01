@@ -1,7 +1,7 @@
 # Revue P0 — modules [CRITIQUE] (document, undo/redo, persistance)
 
 **Relecteur** : agent `reviewer` (indépendant, n'a écrit aucun des modules relus) · **Date** : 2026-11-11
-**Périmètre** : `src/VoltCAD.Application/Documents/*`, `src/VoltCAD.Domain/ValueCollections.cs`, `src/VoltCAD.Domain/Entities/Entities.cs` (+ `EntityEdit.cs`), `src/VoltCAD.Infrastructure/{Persistence,Libraries,Recovery,Locking,Settings}/*`. Référentiel : `CLAUDE.md`, ADR-0001 à 0003.
+**Périmètre** : `src/LammeCAD.Application/Documents/*`, `src/LammeCAD.Domain/ValueCollections.cs`, `src/LammeCAD.Domain/Entities/Entities.cs` (+ `EntityEdit.cs`), `src/LammeCAD.Infrastructure/{Persistence,Libraries,Recovery,Locking,Settings}/*`. Référentiel : `CLAUDE.md`, ADR-0001 à 0003.
 
 **Tests existants** : Domain 20/20, Application 12/12, Infrastructure 30/30 réussis.
 **Sondes de revue** : `artifacts/review-tmp/ReviewProbe/` (projet xUnit jetable, 30 tests ; chaque `Bug_*` **réussit tant que le défaut est présent**, chaque `Ok_*` vérifie un comportement correct). Lancement : `dotnet test artifacts/review-tmp/ReviewProbe`.
@@ -13,7 +13,7 @@ Synthèse : **1 bloquant · 9 majeurs · 12 mineurs**.
 ## BLOQUANT
 
 ### B1. Coordonnées / cotes non finies (NaN, ±Infini) acceptées → projet définitivement impossible à enregistrer
-- **Où** : `ProjectDocument.cs:164-196` (`Validate` ne contrôle aucune valeur finie ; `Folio` : `f.Width <= 0` est faux pour NaN, ligne 193) ; `Entities.cs:151` (`NumberHandling = Strict` → `JsonSerializer` lève `ArgumentException` sur NaN/Infini) ; chemin d'entrée réel : `src/VoltCAD.UI/ViewModels/PanelViewModels.cs:146,151` (`double.Parse("1e999")` = +Infini, `"NaN"` accepté).
+- **Où** : `ProjectDocument.cs:164-196` (`Validate` ne contrôle aucune valeur finie ; `Folio` : `f.Width <= 0` est faux pour NaN, ligne 193) ; `Entities.cs:151` (`NumberHandling = Strict` → `JsonSerializer` lève `ArgumentException` sur NaN/Infini) ; chemin d'entrée réel : `src/LammeCAD.UI/ViewModels/PanelViewModels.cs:146,151` (`double.Parse("1e999")` = +Infini, `"NaN"` accepté).
 - **Scénario** : dans le panneau Propriétés, saisir `1e999` comme hauteur d'un texte (ou `NaN` dans une position). La transaction est validée. Ensuite *toute* sauvegarde échoue (`ProjectStore.Save` → `ArgumentException`, message « Échec de l'enregistrement ») et chaque tick d'autosave lève une exception non filtrée (`MainViewModel.Commands.cs:293` ne capture que `IOException`/`UnauthorizedAccessException`) → boîte d'erreur globale répétée. L'utilisateur ne sait pas quelle entité est fautive ; s'il ferme, tout le travail depuis la dernière sauvegarde est perdu. Reproduit : `Bug_NaNCoordinateAccepted_ThenSaveImpossible`, `Bug_InfinityInWire_PassesValidation`.
 - **Correction** : dans `Validate` (point unique par lequel passent `Add`/`Update`), rejeter toute valeur non finie : `Points`, `Position`, `Radius`, `StartAngle`, `SweepAngle`, `Height`, `Angle`, `Stroke.Width`, `Folio.Width/Height/GridSpacing` (`double.IsFinite`). Écrire `Folio` en `!(f.Width > 0)` pour attraper NaN. Le même contrôle s'appliquera à l'ouverture (voir M3).
 
@@ -46,7 +46,7 @@ Synthèse : **1 bloquant · 9 majeurs · 12 mineurs**.
 
 ### M5. Supprimer puis recréer la même entité dans une transaction est fusionné en « mise à jour » de type ou de folio → index spatial corrompu
 - **Où** : `ProjectDocument.cs:107-117` (`Coalesce`) ; règles contournées : `237` (type) et `170` (folio). Le message de la ligne 170 recommande justement « supprimer puis recréer ».
-- **Scénario** (reproduits : `Bug_RemoveThenAddSameIdDifferentType_CoalescesToTypeChange`, `Bug_RemoveThenAddSameId_OtherFolio_CoalescesToFolioChange`) : `tx.Remove(t.Id); tx.Add(t with { FolioId = f2 }); tx.Commit();` → un seul `EntityChange(Before: folio F1, After: folio F2)`. `SceneIndex.OnChanged` (`src/VoltCAD.Application/Scene/SceneIndex.cs:72-74`) fait `Put(fe)` dans l'arbre de F2 sans retirer de F1 : entité fantôme sélectionnable sur F1. Même chose à l'annulation (sens inverse).
+- **Scénario** (reproduits : `Bug_RemoveThenAddSameIdDifferentType_CoalescesToTypeChange`, `Bug_RemoveThenAddSameId_OtherFolio_CoalescesToFolioChange`) : `tx.Remove(t.Id); tx.Add(t with { FolioId = f2 }); tx.Commit();` → un seul `EntityChange(Before: folio F1, After: folio F2)`. `SceneIndex.OnChanged` (`src/LammeCAD.Application/Scene/SceneIndex.cs:72-74`) fait `Put(fe)` dans l'arbre de F2 sans retirer de F1 : entité fantôme sélectionnable sur F1. Même chose à l'annulation (sens inverse).
 - **Correction** : dans `Coalesce`, si `Before` et `After` sont non nuls et que le type ou le `FolioId` diffère, émettre deux changements (`Before→null`, puis `null→After`) ; l'annulation reste exacte puisque `SetRaw` est appliqué dans l'ordre inverse.
 
 ### M6. Enregistrer pendant une transaction ouverte marque comme « enregistré » un état qui n'existera plus
@@ -113,7 +113,7 @@ Synthèse : **1 bloquant · 9 majeurs · 12 mineurs**.
 
 ## Suites données (architecte, 2026-11-11)
 
-Tests de non-régression : `tests/VoltCAD.Application.Tests/ReviewP0RegressionTests.cs`, `tests/VoltCAD.Domain.Tests/JsonRobustnessTests.cs`, `tests/VoltCAD.Infrastructure.Tests/ReviewP0RegressionTests.cs` (repris des sondes ; les sondes `Bug_*` correspondantes échouent désormais). Décisions consignées dans l'amendement d'ADR-0003.
+Tests de non-régression : `tests/LammeCAD.Application.Tests/ReviewP0RegressionTests.cs`, `tests/LammeCAD.Domain.Tests/JsonRobustnessTests.cs`, `tests/LammeCAD.Infrastructure.Tests/ReviewP0RegressionTests.cs` (repris des sondes ; les sondes `Bug_*` correspondantes échouent désormais). Décisions consignées dans l'amendement d'ADR-0003.
 
 | # | Statut | Correction |
 |---|---|---|

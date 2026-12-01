@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>LammeCAD.Domain</RootNamespace></PropertyGroup>
+  <ItemGroup><InternalsVisibleTo Include="LammeCAD.Domain.Tests" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="..\..\assets\wires\conductor-outer-diameters.json" LogicalName="LammeCAD.Domain.conductor-outer-diameters.json" /></ItemGroup>
+</Project>
