@@ -190,6 +190,12 @@
       "origin": "builtIn"
     },
     {
+      "id": "layout.door-overlap",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
       "id": "layout.duplicate-enclosure-location",
       "module": "layout",
       "severity": "error",
