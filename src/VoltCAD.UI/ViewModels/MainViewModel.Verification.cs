@@ -167,6 +167,7 @@ public sealed partial class MainViewModel
         foreach (var f in Folios) ReturnToSelect(f);   // un outil en cours (aperçu de fil) est annulé avant la restauration
         var net = RevisionSvc.Restore(id);
         Log(Text.Format("mvm-verification.007", entry.Info.Name, net.Count(DiffKind.Added), net.Count(DiffKind.Removed), net.Count(DiffKind.Modified)));
+        foreach (var warning in RevisionSvc.LastRestoreWarnings) Log(warning);
     }
 
     /// <summary>Renomme une révision (nom et note saisis) ; hors historique d'annulation.</summary>

@@ -1,4 +1,5 @@
 using VoltCAD.Application.Documents;
+using VoltCAD.Application.Localization;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Revisions;
@@ -54,6 +55,9 @@ public sealed class RevisionService
 
     public RevisionLog Log => _log;
 
+    /// <summary>Avertissements de la dernière restauration (ex. clés d'identité de macro invalides écartées) ; vide sinon.</summary>
+    public IReadOnlyList<string> LastRestoreWarnings { get; private set; } = [];
+
     public RevisionEntry Create(string name, string note)
     {
         if (_doc.InTransaction) throw new InvalidOperationException("une opération est en cours : terminez-la avant de créer une révision");
@@ -98,7 +102,7 @@ public sealed class RevisionService
     }
 
     /// <summary>Aperçu d'une restauration : différences entre l'état courant (avant) et la révision (après). N'écrit rien.</summary>
-    public ProjectDiffReport PreviewRestore(Guid id) => ProjectDiff.Compare(_doc.Entities.ToList(), Load(Get(id)));
+    public ProjectDiffReport PreviewRestore(Guid id) => ProjectDiff.Compare(_doc.Entities.ToList(), ProjectDocument.WithoutInvalidIdentityKeys(Load(Get(id)), out _));
 
     /// <summary>
     /// Restaure la révision : une transaction « Restaurer la révision « nom » ». Refusé si la révision est corrompue ou si une transaction
@@ -109,7 +113,9 @@ public sealed class RevisionService
     {
         if (_doc.InTransaction) throw new InvalidOperationException("une opération est en cours : terminez-la avant de restaurer une révision");
         var entry = Get(id);
-        var target = Load(entry);
+        // clés d'identité de macro invalides (révision écrite par une version antérieure) : écartées avec avertissement, l'occurrence reste modifiable
+        var target = ProjectDocument.WithoutInvalidIdentityKeys(Load(entry), out var dropped);
+        LastRestoreWarnings = dropped > 0 ? [Text.Format("p26b.read.identitydropped", dropped)] : [];
         ChangeSet? committed = null;
         void OnChanged(object? s, DocumentChangedEventArgs e) { if (e.Kind == ChangeKind.Commit) committed = e.Effective; }
         _doc.Changed += OnChanged;

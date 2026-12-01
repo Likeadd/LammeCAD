@@ -2,6 +2,7 @@ using FluentAssertions;
 using VoltCAD.Application.Documents;
 using VoltCAD.Application.Localization;
 using VoltCAD.Application.Macros;
+using VoltCAD.Application.Revisions;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
 using VoltCAD.Domain.Geometry;
@@ -622,12 +623,40 @@ public class MacroIdentityUpdateTests
 
         ProjectDocument.ValidateWhole(list);   // lecture : clé indicative, jamais de refus du projet
         t.Doc.Load(list);
+        t.Doc.Get<MacroOccurrence>(o.Id)!.Keys.Should().NotContainKey(oldKey, "clé invalide écartée au chargement");
         using (var tx = t.Doc.Begin("t")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = t.Folio, Text = "v2", Position = new Point2(100, 50) }); tx.Commit(); }
         var v2 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Where(e => e is SymbolInstance s ? s.Position.X == 100 : e is TextItem).Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
 
         new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2).Updated.Should().Be(1);
         t.Doc.All<SymbolInstance>().Should().Contain(s => s.Position == new Point2(300, 200), "pose hors bornes ignorée : aucun décalage absurde");
         MacroOccurrence.Check(t.Doc.All<MacroOccurrence>().Single()).Should().BeNull("la mise à jour réécrit des clés valides");
+    }
+
+    [Fact]
+    public void Restoring_a_revision_with_an_invalid_identity_key_drops_it_with_a_warning_and_the_occurrence_stays_editable()
+    {
+        var t = new MacroEnv();
+        AddTo(t, No, 100, 200, null);
+        var v1 = t.Svc.Create(t.Folio, t.Doc.All<FolioEntity>().Select(e => e.Id).ToList(), new MacroDraft("m")).Value!;
+        t.Svc.Insert(v1, t.Folio, new Vector2(200, 0), 0, false, link: true).Ok.Should().BeTrue();
+        var o = t.Doc.All<MacroOccurrence>().Single();
+        var kv = o.Keys.Single(k => k.Key.StartsWith(MacroOccurrence.IdentityPrefix, StringComparison.Ordinal) && k.Key.Contains('@'));
+        var oldKey = kv.Key.Split('@')[0] + "@1500000,200";
+        var patched = o with { Keys = new ValueMap(o.Keys.Where(k => k.Key != kv.Key).Append(new KeyValuePair<string, string>(oldKey, kv.Value))) };
+        // révision écrite par une version antérieure (contenu lu tel quel, sans passer par la lecture du fichier projet)
+        var content = t.Doc.Entities.Select(e => e.Id == o.Id ? patched : e).ToList();
+        var info = new RevisionInfo(Guid.NewGuid(), "ancienne", "", DateTimeOffset.UnixEpoch, "", content.Count, "", false, null);
+        var log = new RevisionLog(new[] { new RevisionEntry(info, new MemoryRevisionContent(content)) });
+        var revisions = new RevisionService(t.Doc, log, new SystemClock(), () => "");
+
+        revisions.PreviewRestore(info.Id).IsEmpty.Should().BeFalse();
+        revisions.Restore(info.Id);
+
+        revisions.LastRestoreWarnings.Should().Equal(Text.Format("p26b.read.identitydropped", 1));
+        var restored = t.Doc.Get<MacroOccurrence>(o.Id)!;
+        restored.Keys.Should().NotContainKey(oldKey);
+        using (var tx = t.Doc.Begin("renommer")) { tx.Update(restored with { Macro = "autre" }); tx.Commit(); }   // contrôle strict à l'écriture : accepté
+        t.Doc.Get<MacroOccurrence>(o.Id)!.Macro.Should().Be("autre");
     }
 
     [Fact]

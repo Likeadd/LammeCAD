@@ -94,7 +94,7 @@ public class MacroOccurrencePersistenceTests
 
         var keys = opened.Document.Get<MacroOccurrence>(occ.Id)!.Keys;
         keys.Should().ContainKey(good).And.ContainKey("D:-K?#1").And.NotContainKey(bad);
-        opened.Warnings.Should().ContainSingle(w => w.Contains("clé(s) d'identité", StringComparison.Ordinal));
+        opened.Warnings.Should().ContainSingle(w => w == VoltCAD.Application.Localization.Text.Format("p26b.read.identitydropped", 1));
         MacroOccurrence.Check(occ, strictIdentity: false).Should().BeNull("contrôle de lecture : clés d'identité indicatives");
         MacroOccurrence.Check(occ).Should().NotBeNull("contrôle d'écriture strict");
     }

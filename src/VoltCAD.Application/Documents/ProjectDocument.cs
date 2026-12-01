@@ -142,13 +142,32 @@ public sealed class ProjectDocument
     {
         if (_active != null) throw new InvalidOperationException("transaction en cours");
         if (_notifying) throw new InvalidOperationException("chargement interdit pendant une notification Changed");
-        var list = entities.ToList();
+        var list = WithoutInvalidIdentityKeys(entities, out _);   // clés indicatives : jamais d'occurrence non modifiable après chargement
         ValidateWhole(list);
         _store.Clear(); _byFolio.Clear(); _byComponent.Clear(); _byType.Clear(); _undo.Clear(); _redo.Clear();
         foreach (var e in list) SetRaw(e.Id, e);
         _savedTop = _baseId = Guid.Empty;
         Revision++;
         Notify(new DocumentChangedEventArgs(new ChangeSet("Chargement", Array.Empty<EntityChange>()), ChangeKind.Load));
+    }
+
+    /// <summary>
+    /// Contenu lu (fichier, révision, import) dont les occurrences de macro sont privées de leurs clés d'identité « E: » invalides
+    /// (<see cref="MacroOccurrence.WithoutInvalidIdentityKeys"/>) : ces clés ne sont qu'indicatives, la mise à jour retombe alors sur les règles par position,
+    /// et l'occurrence reste modifiable (contrôle strict à l'écriture). <paramref name="dropped"/> = nombre de clés écartées, pour l'avertissement de l'appelant.
+    /// </summary>
+    public static List<Entity> WithoutInvalidIdentityKeys(IEnumerable<Entity> entities, out int dropped)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        dropped = 0;
+        var list = entities.ToList();
+        for (int i = 0; i < list.Count; i++)
+            if (list[i] is MacroOccurrence mo)
+            {
+                list[i] = MacroOccurrence.WithoutInvalidIdentityKeys(mo, out var n);
+                dropped += n;
+            }
+        return list;
     }
 
     /// <summary>

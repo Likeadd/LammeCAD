@@ -84,5 +84,6 @@
   <data name="p26b.update.moved.noidentity" xml:space="preserve"><value>{0} manual move(s) not carried over: the new version shares no identity with the occurrence (macro rebuilt without its sources)</value></data>
   <data name="p26b.update.movedwhole" xml:space="preserve"><value>occurrence moved as a whole: replayed at its current position</value></data>
   <data name="p26b.update.frame" xml:space="preserve"><value>new version taken from several occurrences, or from a rotated or mirrored occurrence: placement replayed as is (to be checked)</value></data>
+  <data name="p26b.read.identitydropped" xml:space="preserve"><value>{0} invalid macro identity key(s) dropped: updating these occurrences will use position rules</value></data>
   <data name="p26b.insert.noidentity" xml:space="preserve"><value>Identity not stored for {0} symbol(s) and wire(s) (macro too large): updating this occurrence will use position rules.</value></data>
 </root>
