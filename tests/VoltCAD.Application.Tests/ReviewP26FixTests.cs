@@ -51,9 +51,22 @@ public class ReviewP26FixTests
         var before = t.Snapshot();
         var report = new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2);
 
-        var linked = t.Doc.Get<Terminal>(term.Id)!.Levels[0]!.Symbol;
-        if (linked != null)
-            t.Doc.Get<SymbolInstance>(linked.Symbol)!.Position.Should().Be(new Point2(300, 200), "une liaison reportée suit le contact rejoué, jamais le rang");
+        // identité stable (clés « E: ») : la liaison suit le contact rejoué (Y = 200), jamais le rang
+        report.Updated.Should().Be(1);
+        var linked = t.Doc.Get<Terminal>(term.Id)!.Levels[0]!.Symbol!;
+        t.Doc.Get<SymbolInstance>(linked.Symbol)!.Position.Should().Be(new Point2(300, 200), "une liaison reportée suit le contact rejoué, jamais le rang");
+
+        // occurrence sans clés d'identité (posée avant elles) : la correspondance par rang reste ambiguë, l'occurrence est refusée, intacte
+        t.Doc.Undo();
+        t.Snapshot().Should().BeEquivalentTo(before);
+        var occ = t.Doc.All<MacroOccurrence>().Single();
+        using (var tx = t.Doc.Begin("ancienne"))
+        {
+            tx.Update(occ with { Keys = new ValueMap(occ.Keys.Where(kv => !kv.Key.StartsWith(MacroService.IdentityPrefix, StringComparison.Ordinal))) });
+            tx.Commit();
+        }
+        before = t.Snapshot();
+        report = new MacroOccurrenceService(t.Doc, t.Svc, t.Catalog).Update(v2);
         report.Skipped.Should().ContainSingle("la correspondance par rang est ambiguë : l'occurrence est refusée, intacte");
         t.Snapshot().Should().BeEquivalentTo(before);
     }

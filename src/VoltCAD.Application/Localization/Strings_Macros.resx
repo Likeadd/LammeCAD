@@ -77,4 +77,8 @@
   <data name="p20.menu.export" xml:space="preserve"><value>Exporter…</value></data>
   <data name="p20.insert.stripkind" xml:space="preserve"><value>Le bornier « {0} » existe déjà avec un autre genre (bornier/connecteur, mâle/femelle) : bornes placées dans le nouveau bornier « {1} ».</value></data>
   <data name="p20.insert.section" xml:space="preserve"><value>Section de câble invalide : « {0} » (nombre &gt; 0 et ≤ 1000 mm²).</value></data>
+  <data name="p26b.update.reason.ambiguous" xml:space="preserve"><value>{0} liaison(s) extérieure(s) (voies d'E/S, bornes, âmes) visent un élément dont l'identité est ambiguë dans la nouvelle version de la macro (élément présent plusieurs fois)</value></data>
+  <data name="p26b.update.moved" xml:space="preserve"><value>{0} symbole(s) déplacé(s) à la main conservé(s) à leur position (décalage par rapport à la pose)</value></data>
+  <data name="p26b.update.moved.cut" xml:space="preserve"><value>{0} extrémité(s) de fil interne n'ont pas pu suivre un symbole déplacé à la main (à reprendre)</value></data>
+  <data name="p26b.update.moved.lost" xml:space="preserve"><value>{0} déplacement(s) manuel(s) non repris : symbole retiré de la nouvelle version ou identité ambiguë</value></data>
 </root>
