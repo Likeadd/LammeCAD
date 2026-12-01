@@ -1,0 +1,117 @@
+# Revue indépendante P26b : macros, identité des occurrences [CRITIQUE]
+
+Relecteur : agent `reviewer` (n'a pas écrit le lot). Objet : merge 3b54507 (« macros : identité des occurrences »), commit 92de27e.
+Fichiers : `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs`, `MacroService.cs`, `Strings_Macros*.resx`,
+`tests/VoltCAD.Application.Tests/MacroIdentityUpdateTests.cs`, `ReviewP26FixTests.cs` (les fichiers source sont inchangés entre 3b54507 et HEAD : numéros de ligne valables sur HEAD).
+
+Tests exécutés (`-p:BaseOutputPath=artifacts/_rev/`) : `VoltCAD.Application.Tests` filtre `Macro|ReviewP26` : 68/68 verts.
+Sondes écrites hors dépôt (copie du projet de test dans le scratchpad, mêmes `MacroEnv`/symboles réels) ; base de comparaison des performances :
+`git archive a6f8130` (premier parent du merge). Chaque sonde ci-dessous reproduit le défaut et peut servir de test de non-régression.
+
+Vérifié sans défaut : undo/redo en une étape (y compris déplacement + retenue de câblage) ; aller-retour `IdentityKey`/`TryParseIdentityKey` en culture
+fr-FR (format « R » invariant, 0,1 + 0,2 restitué exactement) ; NaN/Infinity, `0x10`, `1_0`, chiffres arabes, 3 coordonnées, `@` vide, GUID entre accolades
+refusés ; longueur maximale d'une clé ≈ 67 car. (< `MaxKeyLength` 256) ; `keys.Count + identity.Count <= MaxKeys` respecté (Check ne refuse jamais une
+occurrence écrite) ; lecteur v4 antérieur : les clés « E: » ne sont lues que comme `KeepTags` jamais consultés (seules les clés D:/S:/C: sont cherchées) → ignorées sans effet ;
+pas de cumul du décalage sur mises à jour successives quand la nouvelle version vient des sources (position de pose réécrite = position rejouée avant décalage).
+
+## Bloquant
+
+### B1. Numéro de fil (verrouillé) donné à DEUX fils différents
+- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:179-185` remplit à la fois `keepNumbers` (par tracé) et `keepNumbersByItem` (par identité)
+  pour le même ancien fil ; `src/VoltCAD.Application/Macros/MacroService.cs:449-456` applique l'un OU l'autre à chaque nouveau fil, sans marquer le numéro comme consommé.
+- Scénario (sonde `Wire_number_can_be_given_to_two_wires`) : occurrence posée, son fil interne renuméroté « 7 » verrouillé. Dans la source, le fil garde son
+  identifiant mais est retracé (100,260)-(100,290), et un nouveau fil est tracé à l'ancien emplacement (100,210)-(100,250). Mise à jour : le fil retracé
+  reçoit « 7 » par identité, le nouveau fil reçoit aussi « 7 » par tracé → deux fils de potentiels différents portent le numéro verrouillé « 7 ». Aucun avertissement.
+  Avant ce lot, un seul fil (par tracé) recevait le numéro. Régression sur le repérage (module [CRITIQUE]) ; erreur de câblage possible en armoire.
+- Correction : ne mettre dans `keepNumbers` que les fils dont `match[w.Id].Kind != MatchKind.Item` ; dans `InsertCore`, tenir un ensemble des numéros déjà
+  attribués par identité et ignorer le repli par tracé pour ces numéros. Test : la sonde ci-dessus (`Count(Number == "7") == 1`).
+
+## Majeurs
+
+### M1. Occurrence source d'une nouvelle version : déplacement manuel appliqué deux fois
+- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:301-308` (décalage = position actuelle − position de pose) combiné au chaînage `Canon` (`:127-135`).
+- Scénario (sonde `Version_made_from_the_moved_occurrence_itself`, flux UI « Remplacer la macro par la sélection », `MainViewModel.Macros.cs:451`) :
+  occurrence posée à +200, contact A déplacé de −10 en Y, nouvelle version créée à partir du contenu de CETTE occurrence. La nouvelle version contient déjà A à −10 ;
+  la mise à jour applique encore −10 → écart A-B 120 au lieu de 110. Le rapport annonce « 1 symbole déplacé conservé ».
+  Hors périmètre du lot mais constaté dans la même sonde : toute l'occurrence saute de +200 (rejouée avec `occ.Offset` alors que la version a été prise
+  aux coordonnées déjà décalées) ; défaut P24 préexistant, à traiter ensemble.
+- Correction : si l'élément de la nouvelle version provient d'une entité posée (`origin` contient `item.Id`) et que cette entité a une position de pose,
+  soustraire le décalage déjà intégré (position de l'élément − pose de l'entité source) avant d'appliquer le décalage local ; à défaut, ne pas reprendre
+  le déplacement (note `moved.lost`). Pour le saut de l'occurrence : quand la version est issue de l'occurrence elle-même, rejouer avec un décalage calculé
+  sur les éléments appariés non déplacés (ou nul), pas avec `occ.Offset`.
+
+### M2. Régression : macro composite faite de deux occurrences d'une même macro = toutes ses liaisons refusées « ambiguës »
+- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:127-142` : `Canon` suit la chaîne `origin` jusqu'au bout et à travers les macros. Les deux
+  symboles de la macro « duo » (éléments distincts e et e2) ont pour origine le même élément de la macro « un » → même identité canonique → `Ambiguous`.
+- Scénario (sondes `Composite_macro_built_from_two_occurrences_of_one_macro` / `Composite_without_identity_keys`) : macro « un » posée deux fois, macro « duo »
+  créée depuis ces deux occurrences et posée, une borne liée à un contact du duo, nouvelle version de « duo » (+ un texte). Avec les clés E : 0 mise à jour,
+  motif `p26b.update.reason.ambiguous`. Mêmes données sans clés E (règles B2) : mise à jour acceptée. Cas courant (schéma type assemblé à partir de macros élémentaires).
+- Correction : résoudre d'abord sans chaînage (identifiant d'élément de la pose = identifiant d'élément de la nouvelle version) ; ne chaîner qu'en
+  second recours, d'un seul pas, et seulement via des occurrences de la MÊME macro (même nom) ; une identité canonique partagée par plusieurs éléments
+  distincts de l'ancienne version doit être départagée par l'identifiant direct avant de conclure à l'ambiguïté. Ajouter la sonde en test.
+
+### M3. Performances : index de scène complet reconstruit pour chaque occurrence ayant un symbole déplacé
+- `src/VoltCAD.Application/Macros/MacroOccurrenceService.cs:314` (`new SceneIndex(_doc, _catalog)` → `Rebuild()` de TOUS les folios) et `:327`
+  (`_doc.EntitiesOf(folio)` pour construire `exclude`).
+- Mesure (sonde `Perf`, Debug, 40 occurrences d'une macro de 150 symboles + 150 fils, 20 000 symboles sur un autre folio) :
+  base a6f8130 : 31,4 s sans déplacement / 29,5 s avec un symbole déplacé par occurrence ; ce lot : 34,1 s / **81,6 s** (+52 s, ≈ 1,3 s par occurrence).
+  La base elle-même est lente (≈ 0,75 s par occurrence, `ValidateWhole` + `DeviceModel.Build` sur tout le document) : préexistant, à suivre.
+- Correction : la retenue de câblage ne concerne que les fils de la nouvelle occurrence ; les chercher directement dans `replayed.OfType<Wire>()` du folio
+  (requête linéaire sur quelques fils) ou construire un index restreint à ces fils, au lieu d'un `SceneIndex` global ; a minima un seul index par `Update`.
+
+### M4. Occurrence déplacée en bloc : symboles conservés, textes et formes ramenés à la pose
+- `src/VoltCAD.Application/Macros/MacroService.cs:460-463` : la position de pose n'est enregistrée que pour les symboles ; `MacroOccurrenceService.cs:301-335`
+  ne décale que les symboles.
+- Scénario (sonde `Whole_occurrence_moved`) : occurrence (contact + libellé) déplacée en bloc de +50 en X. Après mise à jour, le contact est à X = 350,
+  son libellé et le nouveau texte de la version à X = 300 : le schéma est éclaté, le rapport ne signale que « 1 symbole déplacé conservé ».
+  Avant ce lot, tout revenait ensemble à la pose (cohérent, raccordements extérieurs signalés perdus).
+- Correction : si tous les symboles identifiés ont le même décalage (à la tolérance près), le traiter comme un déplacement de l'occurrence (rejouer avec
+  `Offset + d`, mettre à jour `occ.Offset`) ; sinon enregistrer aussi la pose des textes/formes et les décaler, ou signaler explicitement les entités non suivies.
+
+## Mineurs
+
+### m1. Clés « E: » non validées par `MacroOccurrence.Check` (fichier modifié ou corrompu)
+- `src/VoltCAD.Domain/Entities/MacroOccurrence.cs:52-54` ne contrôle que longueur, caractères de contrôle et GUID de la valeur ;
+  `MacroOccurrenceService.cs:72-80` construit `origin` sur toutes les occurrences avec `TryAdd` (premier gagnant, ordre d'énumération).
+- Scénarios : (a) sonde `Hostile_posed_position` : clé `E:<id>@1e308,-1e308` acceptée → après mise à jour le symbole est posé en (−1e308 ; 1e308), document
+  accepté et enregistrable (seule la finitude est vérifiée) ; (b) une clé E d'une occurrence qui vise une entité d'une AUTRE occurrence empoisonne `origin`
+  (premier gagnant) et peut faire reporter une liaison sur un autre symbole de même type. Pas d'escalade par rapport à un fichier forgé qui modifierait
+  directement les liaisons, mais incohérent avec le contrôle de `Offset` (≤ 1e6).
+- Correction : dans `Check`, si la clé commence par « E: », exiger `TryParseIdentityKey` vrai, |x| et |y| ≤ 1e6 et valeur présente dans `Content` ; à la
+  lecture, ne retenir dans `origin`/`posed` que des entités du `Content` de l'occurrence, et ignorer une entité revendiquée par deux occurrences ;
+  borner le décalage local aux dimensions du folio.
+
+### m2. Analyse des coordonnées trop permissive
+- `src/VoltCAD.Application/Macros/MacroService.cs:548-549` (`NumberStyles.Float`) : « @ 1 , 2 » et « @1,2 » suivi du caractère NUL sont acceptés (blancs et NUL
+  de fin tolérés par .NET), GUID en majuscules accepté. Sans effet aujourd'hui (Check refuse les caractères de contrôle, écriture toujours en « R ») ; format non canonique.
+- Correction : styles `AllowLeadingSign`, `AllowDecimalPoint`, `AllowExponent` seulement, et exiger `IdentityKey(item, posed) == key` (forme canonique).
+
+### m3. Message trompeur quand l'identité ne fait pas foi
+- `MacroOccurrenceService.cs:303-309` : sans identité commune (`authoritative` faux, macro refaite sans lien), tout symbole déplacé compte dans
+  `p26b.update.moved.lost` dont le texte dit « symbole retiré de la nouvelle version ou identité ambiguë ».
+- Correction : motif distinct « nouvelle version sans identité commune : déplacements manuels non repris ».
+
+### m4. L'identité fait foi dès le premier élément commun : refus là où la règle B2 aurait suffi
+- `MacroOccurrenceService.cs:136-139` : dès qu'un élément est commun, un élément sans correspondance devient `Absent` et refuse l'occurrence s'il est lié,
+  même si la règle positionnelle B2 l'apparierait sans ambiguïté (ex. contact supprimé puis redessiné au même endroit dans la source). Sûr, mais le motif
+  « sans correspondance » ne dit pas quoi faire.
+- Correction : pour `Absent`, tenter la règle B2 stricte (même position, même effectif) avant de refuser, ou préciser le motif (« élément redessiné dans la source »).
+
+### m5. Grosse macro : identité abandonnée en bloc sans avertissement
+- `src/VoltCAD.Application/Macros/MacroService.cs:464` : au-delà de `MaxKeys` (4 096) les clés E sont omises en silence alors que `MaxContent` vaut 12 000 ;
+  l'occurrence retombe sur les règles B2 sans que l'utilisateur le sache.
+- Correction : avertissement à la pose (« identité non mémorisée : macro trop grande ») ; ou ne mémoriser que les symboles et fils pouvant porter une liaison.
+
+### m6. Retenue de câblage sur une broche partagée (lecture de code, non reproduit)
+- `MacroOccurrenceService.cs:317-328` : les broches « avant » du symbole déplacé servent de points d'accroche ; si une broche coïncide avec celle d'un symbole
+  voisin non déplacé (contact broche à broche dans la macro), l'extrémité du fil interne commun est entraînée et quitte le voisin.
+- Correction : exclure de `pins` les points qui sont aussi une broche d'un symbole non déplacé de l'occurrence, et compter ces cas dans `moved.cut`.
+
+### m7. Couverture de tests
+- Aucun test du chaînage `Canon` via une version refaite depuis une occurrence (seul le cas ambigu l'exerce), ni de macro composite, ni de numéro de fil
+  double, ni d'occurrence tournée/miroir ou multi-folio avec déplacement, ni de `Check` sur clés E hostiles, ni de mesure de performance.
+- Correction : reprendre les sondes de cette revue (B1, M1, M2, M4, m1) et ajouter un cas tourné (quarts de tour = 1, miroir) avec symbole déplacé et borne liée.
+
+## Hors périmètre constaté
+- Saut de l'occurrence source de +`Offset` à la mise à jour (P24, voir M1).
+- Coût de base d'une mise à jour ≈ 0,75 s par occurrence sur un projet de 30 000 entités (Debug), indépendamment de ce lot (voir M3).
