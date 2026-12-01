@@ -80,5 +80,9 @@
   <data name="p26b.update.reason.ambiguous" xml:space="preserve"><value>{0} liaison(s) extérieure(s) (voies d'E/S, bornes, âmes) visent un élément dont l'identité est ambiguë dans la nouvelle version de la macro (élément présent plusieurs fois)</value></data>
   <data name="p26b.update.moved" xml:space="preserve"><value>{0} symbole(s) déplacé(s) à la main conservé(s) à leur position (décalage par rapport à la pose)</value></data>
   <data name="p26b.update.moved.cut" xml:space="preserve"><value>{0} extrémité(s) de fil interne n'ont pas pu suivre un symbole déplacé à la main (à reprendre)</value></data>
-  <data name="p26b.update.moved.lost" xml:space="preserve"><value>{0} déplacement(s) manuel(s) non repris : symbole retiré de la nouvelle version ou identité ambiguë</value></data>
+  <data name="p26b.update.moved.lost" xml:space="preserve"><value>{0} déplacement(s) manuel(s) non repris : symbole retiré de la nouvelle version, identité ambiguë ou déplacement plus grand que le folio</value></data>
+  <data name="p26b.update.moved.noidentity" xml:space="preserve"><value>{0} déplacement(s) manuel(s) non repris : la nouvelle version n'a aucune identité commune avec l'occurrence (macro refaite sans ses sources)</value></data>
+  <data name="p26b.update.movedwhole" xml:space="preserve"><value>occurrence déplacée en bloc : rejouée à sa position actuelle</value></data>
+  <data name="p26b.update.frame" xml:space="preserve"><value>nouvelle version prise sur plusieurs occurrences, ou sur une occurrence tournée ou en miroir : position de pose reprise telle quelle (à vérifier)</value></data>
+  <data name="p26b.insert.noidentity" xml:space="preserve"><value>Identité non mémorisée pour {0} symbole(s) et fil(s) (macro trop grande) : la mise à jour de cette occurrence utilisera les règles par position.</value></data>
 </root>

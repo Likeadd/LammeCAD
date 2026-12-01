@@ -446,23 +446,35 @@ public sealed class MacroService
             Wire = k.Wire is { } w && map.TryGetValue(w, out var nw) ? nw : null, From = Link(k.From), To = Link(k.To),
         }).ToList();
 
-        // numéros de fils conservés d'une occurrence mise à jour : même élément de la macro (identité), sinon fil de même tracé (page + points)
+        // numéros de fils conservés d'une occurrence mise à jour : même élément de la macro (identité) d'abord ; le tracé (page + points) ne sert qu'aux fils
+        // restés sans numéro, et jamais pour un numéro déjà redonné par identité (un numéro conservé ne va qu'à un seul fil)
         var kw = options.KeepWireNumbers;
         var kwItem = options.KeepWireNumbersByItem;
         if (kw is { Count: > 0 } || kwItem is { Count: > 0 })
+        {
+            var given = new HashSet<string>(StringComparer.Ordinal);
+            var numbered = new HashSet<EntityId>();
             for (int i = 0; i < inst.Items.Count; i++)
-                if (inst.Items[i] is Wire w && ((kwItem != null && kwItem.TryGetValue(frag.Items[i].Id, out var wn))
-                        || (kw != null && kw.TryGetValue(WireKey(pageFolios.IndexOf(w.FolioId), w), out wn))))
+                if (inst.Items[i] is Wire w && kwItem != null && kwItem.TryGetValue(frag.Items[i].Id, out var wn) && given.Add(wn.Number))
+                {
                     rewrite[w.Id] = w with { Number = wn.Number, NumberLocked = wn.Locked };
+                    numbered.Add(w.Id);
+                }
+            if (kw != null)
+                foreach (var w in inst.Items.OfType<Wire>())
+                    if (!numbered.Contains(w.Id) && kw.TryGetValue(WireKey(pageFolios.IndexOf(w.FolioId), w), out var wn) && given.Add(wn.Number))
+                        rewrite[w.Id] = w with { Number = wn.Number, NumberLocked = wn.Locked };
+        }
 
         // identité stable des symboles et fils (« E:<élément de la macro>[@x,y de pose] » → entité posée) : la mise à jour retrouve un élément par son
-        // identifiant dans la macro, pas par sa position ; omise en bloc si elle dépasserait le nombre de clés autorisé (repli sur les règles positionnelles)
+        // identifiant dans la macro, pas par sa position ; omise en bloc (avec avertissement) si elle dépasserait le nombre de clés autorisé
         var identity = new List<(string Key, EntityId Id)>();
         for (int i = 0; i < inst.Items.Count; i++)
             if (frag.Items[i] is SymbolInstance or Wire)
-                identity.Add((IdentityKey(frag.Items[i].Id, inst.Items[i] is SymbolInstance ps ? ps.Position : null), inst.Items[i].Id));
+                identity.Add((MacroOccurrence.IdentityKey(frag.Items[i].Id, inst.Items[i] is SymbolInstance ps && MacroOccurrence.InBounds(ps.Position) ? ps.Position : null), inst.Items[i].Id));
         if (keys.Count + identity.Count <= MacroOccurrence.MaxKeys)
             foreach (var (k, id) in identity) keys[k] = id;
+        else if (options.Link) warnings.Add(Text.Format("p26b.insert.noidentity", identity.Count));
         var itemMap = new Dictionary<EntityId, EntityId>();
         for (int i = 0; i < inst.Items.Count; i++) itemMap[frag.Items[i].Id] = inst.Items[i].Id;
 
@@ -523,34 +535,6 @@ public sealed class MacroService
         }
         var pasted = items.Select(i => i.Id).ToList();
         return new MacroInsertOutcome(new PasteResult(true, Text.Format("p20.insert.done", m.Header.Name, pasted.Count), pasted, renamed, 0, warnings), occurrence, keys, itemMap);
-    }
-
-    /// <summary>Préfixe des clés d'identité d'une occurrence (symboles et fils) dans <see cref="MacroOccurrence.Keys"/>.</summary>
-    public const string IdentityPrefix = "E:";
-
-    /// <summary>Clé d'identité : identifiant de l'élément dans la macro, et position de pose pour un symbole (repère des déplacements manuels).</summary>
-    public static string IdentityKey(EntityId item, Point2? posed) =>
-        IdentityPrefix + item.Value.ToString("N", CultureInfo.InvariantCulture)
-        + (posed is { } p ? "@" + p.X.ToString("R", CultureInfo.InvariantCulture) + "," + p.Y.ToString("R", CultureInfo.InvariantCulture) : "");
-
-    /// <summary>Lit une clé d'identité ; faux pour toute autre clé ou une clé mal formée (alors ignorée : pas d'identité).</summary>
-    public static bool TryParseIdentityKey(string key, out EntityId item, out Point2? posed)
-    {
-        item = default;
-        posed = null;
-        if (key == null || !key.StartsWith(IdentityPrefix, StringComparison.Ordinal) || key.Length < IdentityPrefix.Length + 32) return false;
-        if (!Guid.TryParseExact(key.AsSpan(IdentityPrefix.Length, 32), "N", out var g)) return false;
-        var rest = key.AsSpan(IdentityPrefix.Length + 32);
-        if (rest.Length > 0)
-        {
-            if (rest[0] != '@') return false;
-            var xy = rest[1..].ToString().Split(',');
-            if (xy.Length != 2 || !double.TryParse(xy[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
-                || !double.TryParse(xy[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y) || !double.IsFinite(x) || !double.IsFinite(y)) return false;
-            posed = new Point2(x, y);
-        }
-        item = new EntityId(g);
-        return true;
     }
 
     /// <summary>Clé de tracé d'un fil d'occurrence : page + points arrondis au micromètre (même pose = même clé, quels que soient les identifiants).</summary>

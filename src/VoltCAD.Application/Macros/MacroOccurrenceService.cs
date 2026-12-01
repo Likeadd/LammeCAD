@@ -1,7 +1,6 @@
 using System.Globalization;
 using VoltCAD.Application.Documents;
 using VoltCAD.Application.Localization;
-using VoltCAD.Application.Scene;
 using VoltCAD.Application.Tools;
 using VoltCAD.Domain;
 using VoltCAD.Domain.Entities;
@@ -72,18 +71,13 @@ public sealed class MacroOccurrenceService
         var fingerprint = MacroRules.Fingerprint(macro);
         int updated = 0, upToDate = 0;
         bool changed = false;
-        // origine des entités posées (instantané avant toute écriture) : entité posée → élément de la macro dont elle vient, pour toutes les occurrences ;
-        // une macro refaite depuis une occurrence garde ainsi l'identité de la version dont elle vient
-        var origin = new Dictionary<EntityId, EntityId>();
-        foreach (var o in _doc.All<MacroOccurrence>())
-            foreach (var (k, v) in o.Keys)
-                if (MacroService.TryParseIdentityKey(k, out var item, out _) && Guid.TryParse(v, out var g)) origin.TryAdd(new EntityId(g), item);
+        var context = Context(macro, occurrences);
         using var tx = _doc.Begin(Text.Format("p24.tx.update", macro.Header.Name));
         foreach (var occ in occurrences)
         {
             if (occ.Fingerprint == fingerprint) { upToDate++; continue; }
             var where = Where(occ.Folios[0]);
-            var (reason, notes) = UpdateOne(macro, occ, autoNumberWires, origin);
+            var (reason, notes) = UpdateOne(macro, occ, autoNumberWires, context);
             if (reason != null) skipped.Add(new OccurrenceSkip(occ.Id, where, reason));
             else updated++;
             if (reason == null || !_doc.Contains(occ.Id)) changed = true;   // remplacée, ou lien retiré parce que son contenu a disparu
@@ -94,10 +88,44 @@ public sealed class MacroOccurrenceService
         return new OccurrenceUpdateReport(updated, upToDate, skipped, warnings);
     }
 
+    /// <summary>Entité posée par une occurrence de la macro : occurrence, élément de la version posée, position de pose (symboles).</summary>
+    private sealed record Origin(MacroOccurrence Occurrence, EntityId Item, Point2? Posed);
+
+    /// <summary>
+    /// Données communes à toutes les occurrences d'une mise à jour (instantané avant toute écriture) : origine des entités posées par les occurrences
+    /// de CETTE macro (une entité revendiquée par deux occurrences est ignorée) et, si la nouvelle version a été prise sur une occurrence posée,
+    /// cette occurrence (repère des coordonnées de la nouvelle version) ; <c>Frame</c> faux si ce repère est inconnu (plusieurs occurrences, rotation, miroir).
+    /// </summary>
+    private sealed record UpdateContext(IReadOnlyDictionary<EntityId, Origin> Origins, MacroOccurrence? Source, bool Frame);
+
+    private static UpdateContext Context(Macro macro, IReadOnlyList<MacroOccurrence> occurrences)
+    {
+        var origin = new Dictionary<EntityId, Origin>();
+        var contested = new HashSet<EntityId>();
+        foreach (var o in occurrences)
+        {
+            var content = o.Content.ToHashSet();
+            foreach (var (k, v) in o.Keys)
+            {
+                if (!MacroOccurrence.TryParseIdentityKey(k, out var item, out var at) || !Guid.TryParse(v, out var g)) continue;
+                var id = new EntityId(g);
+                if (!content.Contains(id) || contested.Contains(id)) continue;
+                if (origin.Remove(id)) { contested.Add(id); continue; }
+                origin[id] = new Origin(o, item, at);
+            }
+        }
+        var sources = macro.Fragment.Items.Select(i => origin.GetValueOrDefault(i.Id)?.Occurrence).Where(o => o != null).Select(o => o!).DistinctBy(o => o.Id).ToList();
+        if (sources.Count == 0) return new UpdateContext(origin, null, true);
+        var source = sources.Count == 1 ? sources[0] : null;
+        return new UpdateContext(origin, source, source is { QuarterTurns: 0, Mirror: false });
+    }
+
     /// <summary>Correspondance d'un ancien symbole ou fil dans la nouvelle version : élément de la macro, ambiguë, absente, ou sans identité (règles positionnelles).</summary>
     private enum MatchKind { Item, Ambiguous, Absent, Positional }
 
-    private (string? Reason, List<string> Notes) UpdateOne(Macro macro, MacroOccurrence occ, bool autoNumberWires, IReadOnlyDictionary<EntityId, EntityId> origin)
+    private const double MoveTolerance = 1e-6;
+
+    private (string? Reason, List<string> Notes) UpdateOne(Macro macro, MacroOccurrence occ, bool autoNumberWires, UpdateContext context)
     {
         var notes = new List<string>();
         using var sub = _doc.Begin("occurrence");
@@ -118,38 +146,84 @@ public sealed class MacroOccurrenceService
             var symbolIds = symbols.Select(s => s.Id).ToHashSet();
             var wireIds = wires.Select(w => w.Id).ToHashSet();
 
-            // ----- identité stable (clés « E: » posées avec l'occurrence) : ancien symbole/fil → élément de la nouvelle macro, sans regarder la position.
-            // L'identité fait foi dès qu'au moins un élément de l'occurrence se retrouve dans la nouvelle version ; sinon (occurrence posée avant les clés
-            // d'identité, macro refaite sans lien avec ses sources) on revient aux règles positionnelles de la revue B2.
-            var posed = new Dictionary<EntityId, Point2?>();
-            foreach (var (k, v) in occ.Keys)
-                if (MacroService.TryParseIdentityKey(k, out _, out var at) && Guid.TryParse(v, out var g)) posed[new EntityId(g)] = at;
-            EntityId Canon(EntityId id)
+            // ----- identité stable (clés « E: ») : ancien symbole/fil → élément de la nouvelle version, sans regarder la position. Élément candidat : même
+            // identifiant que l'élément de la version posée, ou entité posée par une occurrence de la MÊME macro à partir de cet élément (version refaite
+            // depuis une occurrence) — un seul pas, jamais à travers d'autres macros. L'identité fait foi dès qu'un élément de l'occurrence a un candidat ;
+            // sinon (occurrence sans clés, version sans lien avec ses sources) règles positionnelles de la revue B2.
+            var origin = context.Origins;
+            var ident = alive.Where(e => e is SymbolInstance or Wire && origin.TryGetValue(e.Id, out var o) && o.Occurrence.Id == occ.Id)
+                .ToDictionary(e => e.Id, e => origin[e.Id]);
+            var candidates = new Dictionary<EntityId, List<FolioEntity>>();
+            void Candidate(EntityId key, FolioEntity x)
             {
-                var seen = new HashSet<EntityId>();
-                while (origin.TryGetValue(id, out var next) && seen.Add(id)) id = next;
-                return id;
+                if (!candidates.TryGetValue(key, out var list)) candidates[key] = list = [];
+                if (!list.Contains(x)) list.Add(x);
             }
-            var identified = alive.Where(e => e is SymbolInstance or Wire && posed.ContainsKey(e.Id)).ToList();
-            var oldByIdentity = identified.GroupBy(e => Canon(e.Id)).ToDictionary(g => g.Key, g => g.Count());
-            var newByIdentity = macro.Fragment.Items.Where(i => i is SymbolInstance or Wire).GroupBy(i => Canon(i.Id)).ToDictionary(g => g.Key, g => g.ToList());
-            bool authoritative = oldByIdentity.Keys.Any(newByIdentity.ContainsKey);
+            foreach (var x in macro.Fragment.Items.Where(i => i is SymbolInstance or Wire))
+            {
+                Candidate(x.Id, x);
+                if (origin.TryGetValue(x.Id, out var ox)) Candidate(ox.Item, x);
+            }
+            bool authoritative = ident.Values.Any(o => candidates.ContainsKey(o.Item));
+            var claims = new Dictionary<EntityId, int>();   // élément de la nouvelle version → nombre d'anciennes entités qui le revendiquent
+            foreach (var o in ident.Values)
+                if (candidates.TryGetValue(o.Item, out var list) && list.Count == 1) claims[list[0].Id] = claims.GetValueOrDefault(list[0].Id) + 1;
             (MatchKind Kind, FolioEntity? Item) Resolve(Entity old)
             {
-                if (!authoritative || !posed.ContainsKey(old.Id)) return (MatchKind.Positional, null);
-                var id = Canon(old.Id);
-                newByIdentity.TryGetValue(id, out var items);
-                if (oldByIdentity[id] > 1 || items is { Count: > 1 }) return (MatchKind.Ambiguous, null);
-                var item = items?[0];
-                bool same = (old, item) switch
+                if (!authoritative || !ident.TryGetValue(old.Id, out var o)) return (MatchKind.Positional, null);
+                if (!candidates.TryGetValue(o.Item, out var list)) return (MatchKind.Absent, null);
+                if (list.Count > 1 || claims.GetValueOrDefault(list[0].Id) > 1) return (MatchKind.Ambiguous, null);
+                bool same = (old, list[0]) switch
                 {
-                    (SymbolInstance o, SymbolInstance n) => string.Equals(o.SymbolKey, n.SymbolKey, StringComparison.Ordinal),
+                    (SymbolInstance a, SymbolInstance n) => string.Equals(a.SymbolKey, n.SymbolKey, StringComparison.Ordinal),
                     (Wire, Wire) => true,
                     _ => false,
                 };
-                return same ? (MatchKind.Item, item) : (MatchKind.Absent, null);
+                return same ? (MatchKind.Item, list[0]) : (MatchKind.Absent, null);
             }
             var match = alive.Where(e => e is SymbolInstance or Wire).ToDictionary(e => e.Id, Resolve);
+
+            // ----- décalage de pose : celui de l'occurrence, sauf si la nouvelle version a été prise sur une occurrence posée (ses coordonnées incluent déjà
+            // la pose de cette occurrence) : la pose est alors recalée sur un élément apparié, ou sur la différence des décalages (sans rotation)
+            var offset = new Vector2(occ.Offset.X, occ.Offset.Y);
+            if (context.Source is { } src)
+            {
+                if (!context.Frame) notes.Add(Text.Get("p26b.update.frame"));
+                else
+                {
+                    var pair = symbols.OrderBy(s => s.Id.Value)
+                        .Select(s => (Own: ident.GetValueOrDefault(s.Id)?.Posed, Item: match[s.Id].Item))
+                        .FirstOrDefault(p => p.Own != null && p.Item != null && origin.TryGetValue(p.Item.Id, out var ox) && ox.Occurrence.Id == src.Id && ox.Posed != null);
+                    if (pair.Own is { } own && pair.Item is { } item)
+                    {
+                        var at = Replay(macro, occ, origin[item.Id].Posed!.Value);
+                        offset = new Vector2(own.X - at.X, own.Y - at.Y);
+                    }
+                    else if (occ is { QuarterTurns: 0, Mirror: false }) offset = new Vector2(occ.Offset.X - src.Offset.X, occ.Offset.Y - src.Offset.Y);
+                    else notes.Add(Text.Get("p26b.update.frame"));
+                }
+            }
+
+            // ----- déplacements manuels : décalage local = position actuelle − position de pose. Un symbole dont la nouvelle version a été prise sur LUI-MÊME
+            // a déjà son déplacement dans la version (jamais appliqué deux fois). Même décalage pour tous les symboles identifiés = occurrence déplacée en bloc :
+            // rejouée avec ce décalage en plus (textes, formes et fils suivent).
+            var moved = new List<(SymbolInstance Old, double Dx, double Dy)>();
+            foreach (var s in symbols)
+            {
+                if (ident.GetValueOrDefault(s.Id)?.Posed is not { } p0) continue;
+                if (match[s.Id] is (MatchKind.Item, { } x) && x.Id == s.Id) continue;
+                moved.Add((s, s.Position.X - p0.X, s.Position.Y - p0.Y));
+            }
+            bool Zero(double dx, double dy) => Math.Abs(dx) <= MoveTolerance && Math.Abs(dy) <= MoveTolerance;
+            bool whole = moved.Count > 0 && !Zero(moved[0].Dx, moved[0].Dy)
+                && moved.All(m => Math.Abs(m.Dx - moved[0].Dx) <= MoveTolerance && Math.Abs(m.Dy - moved[0].Dy) <= MoveTolerance)
+                && MacroOccurrence.InBounds(new Point2(offset.X + moved[0].Dx, offset.Y + moved[0].Dy));
+            if (whole)
+            {
+                offset = new Vector2(offset.X + moved[0].Dx, offset.Y + moved[0].Dy);
+                notes.Add(Text.Get("p26b.update.movedwhole"));
+            }
+            moved.RemoveAll(m => whole || Zero(m.Dx, m.Dy));
 
             // liaisons extérieures (voies d'E/S, bornes, âmes) visant le contenu : détachées avant le remplacement, reportées sur les nouveaux symboles
             // par identité (sinon clé de macro : équipement, type de symbole, rang) ; une liaison sans correspondance sûre fait refuser l'occurrence
@@ -163,13 +237,13 @@ public sealed class MacroOccurrenceService
             var oldSlots = external ? Slots(symbols, DeviceModel.Build(_doc.Entities, _catalog), oldKeys, occ.Folios.ToList()) : [];
             var oldWireKey = wires.ToDictionary(w => w.Id, w => MacroService.WireKey(occ.Folios.ToList().IndexOf(w.FolioId), w));
 
-            // ----- à conserver : repères (relus sur les entités), composants, numéros de fils
+            // ----- à conserver : repères (relus sur les entités), composants, numéros de fils (par identité ; par tracé seulement sans identité)
             var keepTags = new Dictionary<string, string>(StringComparer.Ordinal);
             var keepComponents = new Dictionary<string, Component>(StringComparer.Ordinal);
             var oldKeyOf = new Dictionary<EntityId, string>();
             foreach (var (key, text) in occ.Keys)
             {
-                if (key.StartsWith(MacroService.IdentityPrefix, StringComparison.Ordinal) || !Guid.TryParse(text, out var g)) continue;
+                if (key.StartsWith(MacroOccurrence.IdentityPrefix, StringComparison.Ordinal) || !Guid.TryParse(text, out var g)) continue;
                 var id = new EntityId(g);
                 var tag = _doc.Get(id) switch { Component c => c.Tag, SymbolInstance s => s.Tag, TerminalStrip t => t.Tag, Cable c => c.Tag, _ => "" };
                 if (tag.Trim().Length > 0) keepTags[key] = tag.Trim();
@@ -180,8 +254,8 @@ public sealed class MacroOccurrenceService
             var keepNumbersByItem = new Dictionary<EntityId, (string, bool)>();
             foreach (var w in wires.Where(w => !string.IsNullOrWhiteSpace(w.Number)))
             {
-                keepNumbers[MacroService.WireKey(occ.Folios.ToList().IndexOf(w.FolioId), w)] = (w.Number!, w.NumberLocked);
                 if (match[w.Id] is (MatchKind.Item, { } item)) keepNumbersByItem[item.Id] = (w.Number!, w.NumberLocked);
+                else keepNumbers[oldWireKey[w.Id]] = (w.Number!, w.NumberLocked);
             }
             var layout = _doc.All<LayoutItem>().Where(i => i.Target is { } t && oldKeyOf.ContainsKey(t)).ToList();
 
@@ -204,7 +278,7 @@ public sealed class MacroOccurrenceService
             foreach (var e in alive.OfType<Cable>()) sub.Remove(e.Id);
             foreach (var e in alive.OfType<TerminalStrip>()) if (!_doc.ChildrenOf(e.Id).Any()) sub.Remove(e.Id);
 
-            // ----- remplacement par la nouvelle version, mêmes paramètres de pose
+            // ----- remplacement par la nouvelle version, mêmes paramètres de pose (décalage recalé ci-dessus)
             var values = macro.Header.Variables.ToDictionary(v => v.Name, v => occ.Values.TryGetValue(v.Name, out var val) ? val : v.Default, StringComparer.OrdinalIgnoreCase);
             var options = new MacroInsertOptions
             {
@@ -212,7 +286,7 @@ public sealed class MacroOccurrenceService
                 KeepTags = keepTags, KeepComponents = keepComponents, KeepWireNumbers = keepNumbers.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal),
                 KeepWireNumbersByItem = keepNumbersByItem,
             };
-            var outcome = _macros.InsertCore(macro, occ.Folios[0], new Vector2(occ.Offset.X, occ.Offset.Y), occ.QuarterTurns, occ.Mirror, values, autoNumberWires, allowNested: true, options);
+            var outcome = _macros.InsertCore(macro, occ.Folios[0], offset, occ.QuarterTurns, occ.Mirror, values, autoNumberWires, allowNested: true, options);
             if (!outcome.Result.Ok || outcome.Occurrence == null) return (outcome.Result.Message, notes);
             notes.AddRange(outcome.Result.Warnings);
             var itemMap = outcome.ItemMap ?? new Dictionary<EntityId, EntityId>();
@@ -231,8 +305,8 @@ public sealed class MacroOccurrenceService
             }
             if (orphaned > 0) notes.Add(Text.Format("p24.update.layoutorphans", orphaned));
             var replayed = outcome.Occurrence.Content.Select(_doc.Get).Where(e => e != null).Select(e => e!).ToList();
-            int unmatched = wires.Count(w => !string.IsNullOrWhiteSpace(w.Number) && Fresh(w.Id) == null
-                && !replayed.OfType<Wire>().Any(nw => MacroService.WireKey(outcome.Occurrence.Folios.ToList().IndexOf(nw.FolioId), nw) == oldWireKey[w.Id]));
+            var replayedWires = replayed.OfType<Wire>().ToList();
+            int unmatched = wires.Count(w => !string.IsNullOrWhiteSpace(w.Number) && !replayedWires.Any(nw => nw.Number == w.Number));
             if (unmatched > 0) notes.Add(Text.Format("p24.update.wirenumbers", unmatched));
             if (external)
             {
@@ -244,35 +318,32 @@ public sealed class MacroOccurrenceService
                 var bySlot = new Dictionary<SymbolSlot, SymbolInstance>();
                 foreach (var s in newSymbols) if (newSlots.TryGetValue(s.Id, out var slot)) bySlot.TryAdd(slot, s);
                 var newWires = new Dictionary<string, EntityId>(StringComparer.Ordinal);
-                foreach (var w in replayed.OfType<Wire>()) newWires.TryAdd(MacroService.WireKey(outcome.Occurrence.Folios.ToList().IndexOf(w.FolioId), w), w.Id);
+                foreach (var w in replayedWires) newWires.TryAdd(MacroService.WireKey(outcome.Occurrence.Folios.ToList().IndexOf(w.FolioId), w), w.Id);
+                var claimed = match.Keys.Select(Fresh).Where(n => n != null).Select(n => n!.Value).ToHashSet();   // déjà attribués par identité
                 // sans identité, le rang n'est pas une identité : une correspondance n'est retenue que si elle est non ambiguë (groupe équipement/type seul
-                // de son espèce, ou même effectif avant/après et symbole resté à la même position) ; sinon la liaison est « sans correspondance »
+                // de son espèce, ou même effectif avant/après et symbole resté à la même position) ; sinon la liaison est « sans correspondance ».
+                // Élément absent par identité (ex. redessiné dans la source) : seule la règle stricte (même effectif ET même position) s'applique.
                 var oldCount = oldSlots.Values.GroupBy(s => (s.Device, s.SymbolKey)).ToDictionary(g => g.Key, g => g.Count());
                 var newCount = newSlots.Values.GroupBy(s => (s.Device, s.SymbolKey)).ToDictionary(g => g.Key, g => g.Count());
                 var oldById = symbols.ToDictionary(s => s.Id);
-                bool Unambiguous(SymbolSlot slot, SymbolInstance oldSym, SymbolInstance ns)
+                bool Unambiguous(SymbolSlot slot, SymbolInstance oldSym, SymbolInstance ns, bool strict)
                 {
                     var g = (slot.Device, slot.SymbolKey);
                     if (oldCount.GetValueOrDefault(g) != newCount.GetValueOrDefault(g)) return false;
-                    if (oldCount[g] == 1 && slot.Device.Length > 0) return true;
+                    if (!strict && oldCount[g] == 1 && slot.Device.Length > 0) return true;
                     return oldSym.FolioId == ns.FolioId && Math.Abs(oldSym.Position.X - ns.Position.X) < 1e-3 && Math.Abs(oldSym.Position.Y - ns.Position.Y) < 1e-3;
                 }
                 int links = 0, missing = 0, ambiguous = 0;
-                bool Refused(EntityId oldId)   // identité ambiguë ou absente : jamais de repli sur la position
-                {
-                    var kind = match[oldId].Kind;
-                    if (kind == MatchKind.Positional) return false;
-                    if (kind == MatchKind.Ambiguous) ambiguous++; else missing++;
-                    return true;
-                }
                 SymbolLink? Map(SymbolLink? l)
                 {
                     if (!Hit(l)) return l;
                     links++;
                     if (Fresh(l!.Symbol) is { } id && _doc.Get<SymbolInstance>(id) is { } ns && PinExists(ns, l.Pin)) return l with { Symbol = ns.Id };
-                    if (Refused(l.Symbol)) return null;
-                    if (oldSlots.TryGetValue(l.Symbol, out var slot) && bySlot.TryGetValue(slot, out var ps) && PinExists(ps, l.Pin)
-                        && oldById.TryGetValue(l.Symbol, out var oldSym) && Unambiguous(slot, oldSym, ps)) return l with { Symbol = ps.Id };
+                    var kind = match[l.Symbol].Kind;
+                    if (kind == MatchKind.Ambiguous) { ambiguous++; return null; }
+                    if (kind is MatchKind.Positional or MatchKind.Absent
+                        && oldSlots.TryGetValue(l.Symbol, out var slot) && bySlot.TryGetValue(slot, out var ps) && !claimed.Contains(ps.Id) && PinExists(ps, l.Pin)
+                        && oldById.TryGetValue(l.Symbol, out var oldSym) && Unambiguous(slot, oldSym, ps, strict: kind == MatchKind.Absent)) return l with { Symbol = ps.Id };
                     missing++;
                     return null;
                 }
@@ -281,8 +352,9 @@ public sealed class MacroOccurrenceService
                     if (w is not { } id || !wireIds.Contains(id)) return w;
                     links++;
                     if (Fresh(id) is { } nw) return nw;
-                    if (Refused(id)) return null;
-                    if (oldWireKey.TryGetValue(id, out var wk) && newWires.TryGetValue(wk, out var pw)) return pw;
+                    if (match[id].Kind == MatchKind.Ambiguous) { ambiguous++; return null; }
+                    if (match[id].Kind is MatchKind.Positional or MatchKind.Absent
+                        && oldWireKey.TryGetValue(id, out var wk) && newWires.TryGetValue(wk, out var pw) && !claimed.Contains(pw)) return pw;
                     missing++;
                     return null;
                 }
@@ -296,24 +368,30 @@ public sealed class MacroOccurrenceService
                 notes.Add(Text.Format("p26.update.relinked", links));
             }
 
-            // ----- déplacements manuels conservés : décalage local (position actuelle − position de pose) rejoué sur le symbole de même identité ;
-            // les fils internes de la nouvelle version raccordés à ses broches suivent (retenue de câblage), les extérieurs restent en place
+            // ----- déplacements manuels conservés symbole par symbole (décalage local rejoué sur le symbole de même identité, borné au folio) ; les fils
+            // internes de la nouvelle version raccordés à ses broches suivent (retenue de câblage limitée aux fils de l'occurrence), les extérieurs restent
             var shifts = new List<(SymbolInstance Symbol, double Dx, double Dy)>();
             int notKept = 0;
-            foreach (var s in symbols)
+            foreach (var (s, dx, dy) in moved)
             {
-                if (!posed.TryGetValue(s.Id, out var at) || at is not { } p0 || (Math.Abs(s.Position.X - p0.X) <= 1e-6 && Math.Abs(s.Position.Y - p0.Y) <= 1e-6)) continue;
-                if (Fresh(s.Id) is { } nid && _doc.Get<SymbolInstance>(nid) is { } ns) shifts.Add((ns, s.Position.X - p0.X, s.Position.Y - p0.Y));
-                else notKept++;   // symbole retiré de la nouvelle version, ou identité ambiguë : rien sur quoi reporter le déplacement
+                var folio = _doc.Get<Folio>(s.FolioId);
+                if (Fresh(s.Id) is { } nid && _doc.Get<SymbolInstance>(nid) is { } ns && folio != null && Math.Abs(dx) <= folio.Width && Math.Abs(dy) <= folio.Height)
+                    shifts.Add((ns, dx, dy));
+                else notKept++;
             }
-            if (notKept > 0) notes.Add(Text.Format("p26b.update.moved.lost", notKept));
+            if (notKept > 0) notes.Add(Text.Format(authoritative ? "p26b.update.moved.lost" : "p26b.update.moved.noidentity", notKept));
             if (shifts.Count > 0)
             {
                 int cut = 0;
-                var newIds = outcome.Occurrence.Content.ToHashSet();
-                using var index = new SceneIndex(_doc, _catalog);
+                var newWireIds = replayedWires.Select(w => w.Id).ToList();
+                var shiftedIds = shifts.Select(x => x.Symbol.Id).ToHashSet();
                 foreach (var group in shifts.GroupBy(x => x.Symbol.FolioId))
                 {
+                    // broche partagée avec un symbole non déplacé (contact broche à broche) : le fil commun reste sur le voisin, compté comme coupé
+                    var fixedPins = new List<Point2>();
+                    foreach (var other in replayed.OfType<SymbolInstance>().Where(o => o.FolioId == group.Key && !shiftedIds.Contains(o.Id)))
+                        if (_catalog.Find(other.SymbolKey) is { } od) fixedPins.AddRange(od.ConnectionPoints.Select(p => other.Transform.Apply(p.Position)));
+                    var folioWires = replayedWires.Where(w => w.FolioId == group.Key).ToList();
                     var pins = new List<Point2>();
                     var pairs = new List<(Point2 Before, Point2 After)>();
                     foreach (var (s, dx, dy) in group)
@@ -321,11 +399,16 @@ public sealed class MacroOccurrenceService
                             foreach (var pin in def.ConnectionPoints)
                             {
                                 var b = s.Transform.Apply(pin.Position);
+                                if (fixedPins.Any(f => f.Near(b)))
+                                {
+                                    if (folioWires.Any(w => w.Points[0].Near(b) || w.Points[^1].Near(b))) cut++;
+                                    continue;
+                                }
                                 pins.Add(b);
                                 pairs.Add((b, new Point2(b.X + dx, b.Y + dy)));
                             }
-                    var exclude = _doc.EntitiesOf(group.Key).Where(e => e is not Wire || !newIds.Contains(e.Id)).Select(e => e.Id).ToHashSet();
-                    var rubber = WireRubberBand.Compute(_doc, index, group.Key, exclude, pins, WireRubberBand.FromPairs(pairs));
+                    var candidatesOnFolio = folioWires.Select(w => w.Id).ToList();
+                    var rubber = WireRubberBand.Compute(_doc, (_, _) => candidatesOnFolio, group.Key, shiftedIds, pins, WireRubberBand.FromPairs(pairs));
                     foreach (var (s, dx, dy) in group) sub.Update(s with { Position = new Point2(s.Position.X + dx, s.Position.Y + dy) });
                     foreach (var w in rubber.Moved) sub.Update(w);
                     cut += rubber.Disconnected;
@@ -347,6 +430,16 @@ public sealed class MacroOccurrenceService
         {
             return (Text.Format("p24.update.reason.refused", ex.Message), notes);   // ex. équipement encore utilisé par du contenu extérieur : sub est annulée par Dispose
         }
+    }
+
+    /// <summary>Position d'un point de la macro rejoué avec la rotation et le miroir de l'occurrence, sans translation (comme <c>ClipboardFragment.Instantiate</c>).</summary>
+    private static Point2 Replay(Macro macro, MacroOccurrence occ, Point2 p)
+    {
+        var anchor = macro.Header.InsertionPoint;
+        Entity probe = new SymbolInstance { Id = EntityId.New(), FolioId = occ.Folios[0], SymbolKey = "", Position = p };
+        if (occ.Mirror) probe = probe.MirrorAcross(anchor.X);
+        probe = probe.RotateAround(anchor, occ.QuarterTurns);
+        return ((SymbolInstance)probe).Position;
     }
 
     /// <summary>Emplacement d'un symbole dans une occurrence : clé de macro de son équipement (vide si non repéré), type de symbole et rang (page, Y, X).</summary>
