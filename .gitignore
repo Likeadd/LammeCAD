@@ -7,3 +7,6 @@ tools/SymbolCheck/obj/
 TestResults/
 *.vcad.tmp-*
 artifacts/
+
+# graphify
+graphify-out/
