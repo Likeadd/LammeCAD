@@ -97,7 +97,7 @@ public sealed class GlobalSearchViewModel : ObservableObject
         var reg = _main.Registry;
         foreach (var d in reg.All.Where(d => d.Id != "tools.search"))
         {
-            var shortcut = reg.ShortcutOf(d.Id);
+            var shortcut = LammeCAD.Application.Commands.ShortcutRules.Display(reg.ShortcutOf(d.Id));
             yield return new SearchEntry(d.IsTool ? SearchKind.Tool : SearchKind.Command, reg.Title(d.Id),
                 reg.MenuTitle(d.Menu) + (shortcut == null ? "" : $"  [{shortcut}]"), new SearchTarget.Command(d.Id), reg.CanExecute(d.Id), d.Id);
         }

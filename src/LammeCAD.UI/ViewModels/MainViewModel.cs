@@ -265,6 +265,14 @@ public sealed partial class MainViewModel : ObservableObject
         while (Results.Count > MaxJournalLines) Results.RemoveAt(0);
     }
 
+    /// <summary>Retire un projet de la liste des récents (fichier déplacé ou supprimé) et enregistre la liste.</summary>
+    internal void ForgetRecent(string path)
+    {
+        if (Settings.RecentProjects.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)) == 0) return;
+        SaveSettings();
+        MenusChanged?.Invoke();
+    }
+
     private void SaveSettings()
     {
         try { Settings.Save(_opt.SettingsDirectory); }

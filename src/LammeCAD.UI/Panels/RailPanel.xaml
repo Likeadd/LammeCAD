@@ -8,12 +8,12 @@
             <Setter Property="Foreground" Value="{DynamicResource Volt.TextMuted}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
-            <Setter Property="Margin" Value="4,2" />
+            <Setter Property="Margin" Value="4,1" />
             <Setter Property="Focusable" Value="True" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2" CornerRadius="10" Padding="0,6">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="2" CornerRadius="10" Padding="0,2">
                             <StackPanel HorizontalAlignment="Center">
                                 <ContentPresenter HorizontalAlignment="Center" />
                                 <TextBlock x:Name="Label" Text="{TemplateBinding Tag}" Foreground="{TemplateBinding Foreground}" FontSize="10" HorizontalAlignment="Center"
@@ -42,6 +42,11 @@
         </Style>
     </UserControl.Resources>
     <Border Background="{DynamicResource Volt.Bg}">
-        <StackPanel x:Name="Buttons" Margin="0,6" />
+        <DockPanel>
+            <ContentControl x:Name="Actions" DockPanel.Dock="Bottom" Focusable="False" />
+            <ScrollViewer VerticalScrollBarVisibility="Hidden" Focusable="False">
+                <StackPanel x:Name="Buttons" Margin="0,2" />
+            </ScrollViewer>
+        </DockPanel>
     </Border>
 </UserControl>

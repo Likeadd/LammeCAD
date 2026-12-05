@@ -16,7 +16,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="6" SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1.5" CornerRadius="6" SnapsToDevicePixels="True">
                             <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" VerticalAlignment="Center" Focusable="False" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -28,8 +28,10 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Border CornerRadius="12" Background="{DynamicResource Volt.Surface}" Effect="{DynamicResource Volt.Shadow}" Padding="12,10,12,10" Focusable="False">
+    <Border x:Name="Root" CornerRadius="12" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" Effect="{DynamicResource Volt.Shadow}" Padding="12,10,12,10" Focusable="False">
         <StackPanel>
+            <TextBlock x:Name="CardCaption" Text="{local:T chrome.card.caption}" Foreground="{DynamicResource Volt.TextMuted}" FontSize="{DynamicResource Volt.FontSecondary}"
+                       FontWeight="SemiBold" Margin="0,0,0,2" />
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -41,6 +43,7 @@
                     <Path x:Name="PinIcon" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" StrokeThickness="1.3" Width="14" Height="14" />
                 </ToggleButton>
             </Grid>
+            <TextBlock x:Name="EmptyText" Text="{local:T chrome.card.empty}" Foreground="{DynamicResource Volt.TextMuted}" TextWrapping="Wrap" Margin="0,10,0,4" Visibility="Collapsed" />
             <ItemsControl x:Name="Fields" Margin="0,8,0,4" Focusable="False" />
             <TextBlock x:Name="ArticleInfo" TextWrapping="Wrap" FontSize="11" Margin="2,0,0,4" Visibility="Collapsed" />
             <Button x:Name="AllProperties" Focusable="False" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"

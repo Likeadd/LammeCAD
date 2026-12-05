@@ -64,6 +64,11 @@ public interface IUiServices
     bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate);
     void UpdateJumpList(IEnumerable<string> recent);
     void RegisterFileAssociation(string exePath);
+    /// <summary>
+    /// Dialogue « Nouveau projet » (nom, client, emplacement, modèle, aperçu) : vrai = créer avec <paramref name="form"/> rempli, faux = annulé,
+    /// nul = dialogue non fourni par cette implémentation (le formulaire générique des propriétés est alors utilisé).
+    /// </summary>
+    bool? AskNewProject(NewProjectForm form) => null;
     /// <summary>Assistant d'import (L7-g) ; sans effet tant qu'aucune implémentation ne le fournit.</summary>
     void ShowImportAssistant(MainViewModel vm) { }
     /// <summary>Recherche globale Ctrl+K (L7-c) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
@@ -74,6 +79,9 @@ public interface IUiServices
     void ShowSettingsWindow(MainViewModel vm) { }
     /// <summary>Aide-mémoire imprimable des raccourcis ; sans effet par défaut.</summary>
     void ShowShortcutSheet(MainViewModel vm) { }
+
+    /// <summary>Écran d'accueil (nouveau projet, ouverture, projets récents).</summary>
+    void ShowStartScreen(MainViewModel vm) { }
     /// <summary>Dossier proposé d'abord par les sélecteurs de fichiers (nul : celui du système).</summary>
     void SetDefaultDirectory(string? directory) { }
 }
@@ -159,6 +167,7 @@ public sealed class WpfUiServices : IUiServices
     public void ShowAppearanceWindow(MainViewModel vm) => new AppearanceWindow(new AppearanceViewModel(vm, AppearanceViewModel.InstalledFontNames())) { Owner = Owner }.ShowDialog();
 
     public bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate) => new FormWindow(title, fields, validate) { Owner = Owner }.ShowDialog() == true;
+    public bool? AskNewProject(NewProjectForm form) => new NewProjectWindow(form) { Owner = Owner }.ShowDialog() == true;
 
     public bool EditAttributes(AttributeGridViewModel grid, Func<string?> validate) => new AttributesWindow(grid, validate) { Owner = Owner }.ShowDialog() == true;
 
@@ -168,5 +177,6 @@ public sealed class WpfUiServices : IUiServices
     public void ShowGlobalSearch(MainViewModel vm) => UiFactories.GlobalSearch?.Invoke(vm, Owner);
     public bool ShowSymbolSearch(MainViewModel vm) => SymbolQuickPicker.Show(vm, Owner);
     public void ShowSettingsWindow(MainViewModel vm) => SettingsWindow.ShowSingle(vm, Owner);
+    public void ShowStartScreen(MainViewModel vm) => StartWindow.Run(vm, Owner);
     public void ShowShortcutSheet(MainViewModel vm) => new ShortcutSheetWindow(vm) { Owner = Owner }.ShowDialog();
 }

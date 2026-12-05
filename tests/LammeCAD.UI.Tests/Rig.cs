@@ -23,6 +23,10 @@ public sealed class FakeUi : IUiServices
     /// <summary>Simule la saisie dans la fenêtre des réglages de repérage ; nul = fenêtre annulée.</summary>
     public Action<TagSettingsDraft>? TagSettingsEdit { get; set; }
 
+    /// <summary>Simule le dialogue « Nouveau projet » (remplit le formulaire et rend vrai/faux) ; nul = dialogue non fourni (formulaire générique).</summary>
+    public Func<NewProjectForm, bool>? NewProject { get; set; }
+    public bool? AskNewProject(NewProjectForm form) => NewProject?.Invoke(form);
+
     public void Info(string text) => Messages.Add("info: " + text);
     public void Warn(string text) => Messages.Add("warn: " + text);
     public void Error(string text) => Messages.Add("error: " + text);

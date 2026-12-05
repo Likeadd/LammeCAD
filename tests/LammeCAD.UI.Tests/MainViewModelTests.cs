@@ -549,7 +549,7 @@ public class EditingTests
         bmp.GetPixel(2, 2).Should().Be(Theme.Light.Background);
         vm.Registry.Execute("view.theme.toggle");
         using (var canvas = new SKCanvas(bmp)) f.Render(canvas, 400, 300);
-        bmp.GetPixel(2, 2).Should().Be(Theme.Dark.Background);
+        bmp.GetPixel(2, 2).Should().Be(AppThemes.Dark.Background, "palette sombre de l'interface");
         f.ZoomBy(1.25);
         vm.Registry.Execute("view.zoom.in"); vm.Registry.Execute("view.zoom.out"); vm.Registry.Execute("view.zoom.fit");
     }

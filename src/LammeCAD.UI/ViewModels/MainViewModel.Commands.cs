@@ -33,6 +33,7 @@ public sealed partial class MainViewModel
         const string F = "Fichier", E = "Édition", V = "Affichage", I = "Insertion", T = "Outils", W = "Fenêtre", H = "Aide";
         Reg("file.new", "Nouveau projet", F, "F-01", "Ctrl+N", _ => NewProject());
         Reg("file.open", "Ouvrir un projet…", F, "F-01", "Ctrl+O", p => Open(p as string));
+        Reg("file.home", "Écran d'accueil…", F, "F-01", null, _ => Ui.ShowStartScreen(this));
         Reg("file.save", "Enregistrer", F, "F-01", "Ctrl+S", _ => Save(), sep: true);
         Reg("file.save.as", "Enregistrer sous…", F, "F-01", "Ctrl+Shift+S", _ => SaveAs());
         Reg("file.exit", "Quitter", F, "F-01", "Alt+F4", _ => ExitRequested?.Invoke(), sep: true);
@@ -219,6 +220,7 @@ public sealed partial class MainViewModel
 
     private void NewProject()
     {
+        if (NewProjectByDialog()) return;
         if (!ConfirmDiscard()) return;
         _autosave.Discard(_path);
         SetDocument(NewProjectDocument(), null, null, false);
@@ -372,7 +374,11 @@ public sealed partial class MainViewModel
             return;
         }
         var entries = _autosave.FindRecoverable();
-        if (entries.Count == 0) return;
+        if (entries.Count == 0)
+        {
+            if (argPath == null && ShowStartScreenAtLaunch) Ui.ShowStartScreen(this);
+            return;
+        }
         if (entries.Count > 1) { RecoveryList(entries); return; }   // liste de récupération : ouvrir, supprimer ou plus tard
         var entry = entries[0];
         string src = entry.SourcePath;

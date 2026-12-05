@@ -7,15 +7,15 @@ namespace LammeCAD.Rendering.Tests;
 public class DeviceScaleTests
 {
     [Theory]
-    [InlineData(5, 3.0, 1.0, 5)]     // 15 px ≥ 7 px : pas du folio
-    [InlineData(5, 1.0, 1.0, 10)]    // 5 px < 7 px : doublé
-    [InlineData(5, 2.0, 1.5, 10)]    // 10 px < 10,5 px (7 px logiques à 150 %) : doublé
-    public void Grid_step_keeps_at_least_seven_logical_pixels(double spacing, double zoom, double scale, double expectedMin)
+    [InlineData(5, 3.0, 1.0, 5)]     // 15 px ≥ 10 px : pas du folio
+    [InlineData(5, 1.0, 1.0, 10)]    // 5 px < 10 px : doublé
+    [InlineData(5, 2.0, 1.5, 10)]    // 10 px < 15 px (10 px logiques à 150 %) : doublé
+    public void Grid_step_keeps_at_least_ten_logical_pixels(double spacing, double zoom, double scale, double expectedMin)
     {
         double step = SceneRenderer.GridStep(spacing, zoom, scale);
-        (step * zoom).Should().BeGreaterThanOrEqualTo(7 * scale);
+        (step * zoom).Should().BeGreaterThanOrEqualTo(SceneRenderer.MinGridPixels * scale);
         step.Should().BeGreaterThanOrEqualTo(expectedMin);
-        (step / 2 * zoom < 7 * scale || step == spacing).Should().BeTrue("le pas est le plus petit multiple suffisant");
+        (step / 2 * zoom < SceneRenderer.MinGridPixels * scale || step == spacing).Should().BeTrue("le pas est le plus petit multiple suffisant");
     }
 
     [Fact]

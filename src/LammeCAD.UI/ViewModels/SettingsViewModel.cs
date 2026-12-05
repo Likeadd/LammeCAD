@@ -114,17 +114,20 @@ public sealed class SettingsViewModel : ObservableObject
     public const int MaxImportChars = 256 * 1024;
     public const string Format = "lammecad-settings";
 
+    /// <summary>Sections par module, dans l'ordre d'affichage (les raccourcis viennent ensuite).</summary>
+    public static readonly IReadOnlyList<string> SectionIds = new[] { "general", "draw", "wires", "symbols", "project", "tagging", "interface", "files", "catalog", "cables", "cabinet", "outputs" };
+
     private readonly MainViewModel _main;
     private readonly List<SettingDef> _defs;
     private string _search = "";
-    private string _selected = "draw";
+    private string _selected = "general";
 
     public SettingsViewModel(MainViewModel main)
     {
         _main = main;
         _defs = Definitions(main);
         var sections = new List<SettingsSection>();
-        foreach (var id in new[] { "draw", "project", "interface", "files" })
+        foreach (var id in SectionIds)
             sections.Add(new SettingsSection(id, _defs.Where(d => d.Section == id).Select(d => new SettingItem(d)).ToList()));
         sections.Add(new SettingsSection("shortcuts", Array.Empty<SettingItem>(), isShortcuts: true));
         Sections = sections;
@@ -361,69 +364,98 @@ public sealed class SettingsViewModel : ObservableObject
     private static List<SettingDef> Definitions(MainViewModel m)
     {
         var chrome = m.Chrome;
-        const string Draw = "draw", Project = "project", Ui = "interface", Files = "files";
+        const string General = "general", Draw = "draw", Wires = "wires", Symbols = "symbols", Project = "project", Tagging = "tagging", Ui = "interface", Files = "files",
+            Catalog = "catalog", Cables = "cables", Cabinet = "cabinet", Outputs = "outputs";
         SettingDef Toggle(string key, string section, bool def, string? pref = null, Func<string>? get = null, Action<string>? apply = null) =>
             new() { Key = key, Section = section, Kind = SettingKind.Toggle, Default = B(def), PrefKey = pref, Get = get, Apply = apply };
-        SettingDef Display(string key, string pref, Action<string>? apply = null) => Toggle(key, Draw, true, pref, apply: apply ?? (_ => m.ApplyRenderPrefs()));
+        SettingDef Display(string key, string section, string pref) => Toggle(key, section, true, pref, apply: _ => m.ApplyRenderPrefs());
+        SettingDef Run(string key, string section, string command) => new() { Key = key, Section = section, Kind = SettingKind.Action, CommandId = command };
         // Hauteur d'un texte généré du projet ouvert (repère, numéro de fil, numéro de borne) : lue et écrite dans le projet, annulable.
-        SettingDef ProjectTextSize(string key, string settingKey, double def, Func<TextSizes, double> pick) => new()
+        SettingDef ProjectTextSize(string key, string section, string settingKey, double def, Func<TextSizes, double> pick) => new()
         {
-            Key = key, Section = Project, Kind = SettingKind.Number, Default = def.ToString(CultureInfo.InvariantCulture), Min = TextSizes.Min, Max = TextSizes.Max,
+            Key = key, Section = section, Kind = SettingKind.Number, Default = def.ToString(CultureInfo.InvariantCulture), Min = TextSizes.Min, Max = TextSizes.Max,
             Get = () => pick(TextSizes.Of(m.Doc.Info)).ToString(CultureInfo.InvariantCulture), Apply = v => m.SetProjectTextSize(settingKey, v),
         };
         return new List<SettingDef>
         {
-            // ----- Dessin -----
+            // ----- Général -----
+            new() { Key = "interface.language", Section = General, Kind = SettingKind.Choice, Default = Text.DefaultLanguage(CultureInfo.InstalledUICulture), Get = () => m.UiPrefs.EffectiveLanguage(),
+                    Apply = v => m.SetLanguage(v), Reset = () => m.ResetLanguage(), Choices = Languages },
+            new() { Key = "interface.theme", Section = General, Kind = SettingKind.Choice, Default = "light", Get = () => m.InterfaceThemeId, Apply = v => m.ApplyInterfaceTheme(v),
+                    Choices = () => MainViewModel.InterfaceThemeIds.Select(i => C(i, "appearance.mode." + i)).ToList() },
+            Toggle("interface.startscreen", General, true, PrefKeys.StartScreen),
+            Run("general.home", General, "file.home"),
+            Run("general.docs", General, "help.docs.open"),
+            Run("general.about", General, "help.about"),
+
+            // ----- Dessin et grille -----
             Toggle("draw.grid.show", Draw, true, get: () => B(m.Options.ShowGrid), apply: v => m.SetShowGrid(v == "true")),
+            new() { Key = "draw.grid.style", Section = Draw, Kind = SettingKind.Choice, Default = "lines", PrefKey = PrefKeys.GridStyle, Apply = _ => m.ApplyRenderPrefs(),
+                    Choices = () => new[] { C("lines", "set.choice.grid.lines"), C("dots", "set.choice.grid.dots") } },
+            new() { Key = "draw.grid.intensity", Section = Draw, Kind = SettingKind.Choice, Default = "normal", PrefKey = PrefKeys.GridIntensity, Apply = _ => m.ApplyRenderPrefs(),
+                    Choices = () => new[] { C("low", "set.choice.grid.low"), C("normal", "set.choice.grid.normal"), C("high", "set.choice.grid.high") } },
+            new() { Key = "draw.grid.major", Section = Draw, Kind = SettingKind.Number, Default = "5", Min = 2, Max = 10, Integer = true, PrefKey = PrefKeys.GridMajor, Apply = _ => m.ApplyRenderPrefs() },
+            new() { Key = "draw.grid.step", Section = Draw, Kind = SettingKind.Number, Default = "5", Min = 0.5, Max = 50, PrefKey = PrefKeys.GridStep },
             Toggle("draw.grid.snap", Draw, true, get: () => B(m.Snapper.GridEnabled), apply: v => m.SetSnapGrid(v == "true")),
+            Toggle("draw.snap.symbols", Draw, true, get: () => B(m.Snapper.SymbolGridEnabled), apply: v => m.SetSymbolSnap(v == "true")),
+            Toggle("draw.snap.text", Draw, true, get: () => B(m.Snapper.TextGridEnabled), apply: v => m.SetTextSnap(v == "true")),
             Toggle("draw.snap.objects", Draw, true, get: () => B(m.ObjectSnapEnabled), apply: v => m.SetObjectSnapPref(v == "true")),
             Toggle("draw.rulers", Draw, false, get: () => B(m.Options.ShowRulers), apply: v => m.SetShowRulers(v == "true")),
-            new() { Key = "draw.grid.step", Section = Draw, Kind = SettingKind.Number, Default = "5", Min = 0.5, Max = 50, PrefKey = PrefKeys.GridStep },
             Toggle("draw.ortho", Draw, false, get: () => B(m.OrthoMode), apply: v => m.OrthoMode = v == "true"),
-            new() { Key = "draw.wire.color", Section = Draw, Kind = SettingKind.Choice, Default = "", PrefKey = PrefKeys.WireColor, Apply = _ => m.ApplyToolPrefs(),
-                    Choices = () => new[] { C("", "set.choice.none") }.Concat(WireColors.Codes.Select(c => new SettingChoice(c, c))).ToList() },
-            Toggle("draw.wire.autonumber", Draw, false, PrefKeys.WireAuto, apply: _ => m.ApplyToolPrefs()),
-            Toggle("draw.insert.onwire", Draw, true, PrefKeys.InsertOnWire, apply: _ => m.ApplyToolPrefs()),
-            new() { Key = "draw.text.height", Section = Draw, Kind = SettingKind.Number, Default = "3.5", Min = 1, Max = 50, PrefKey = PrefKeys.TextHeight, Apply = _ => m.ApplyToolPrefs() },
-            Display("draw.show.tags", PrefKeys.ShowTags),
-            Display("draw.show.wirenumbers", PrefKeys.ShowWireNumbers),
-            Display("draw.show.pinlabels", PrefKeys.ShowPinLabels),
-            Display("draw.show.crossrefs", PrefKeys.ShowCrossRefs),
-            Display("draw.show.junctions", PrefKeys.ShowJunctions),
-            Display("draw.show.unconnected", PrefKeys.ShowUnconnected),
 
-            // ----- Projet (appliqué à chaque nouveau projet) -----
+            // ----- Fils et potentiels -----
+            new() { Key = "draw.wire.color", Section = Wires, Kind = SettingKind.Choice, Default = "", PrefKey = PrefKeys.WireColor, Apply = _ => m.ApplyToolPrefs(),
+                    Choices = () => new[] { C("", "set.choice.none") }.Concat(WireColors.Codes.Select(c => new SettingChoice(c, c))).ToList() },
+            Toggle("draw.wire.autonumber", Wires, false, PrefKeys.WireAuto, apply: _ => m.ApplyToolPrefs()),
+            new() { Key = "project.wire.scheme", Section = Wires, Kind = SettingKind.Choice, Default = nameof(WireNumberScheme.Sequential), PrefKey = PrefKeys.WireScheme,
+                    Choices = () => Enum.GetValues<WireNumberScheme>().Zip(TagSettingsDraft.WireSchemeLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
+            Display("draw.show.wirenumbers", Wires, PrefKeys.ShowWireNumbers),
+            ProjectTextSize("project.text.wirenumber", Wires, TextSizes.WireNumberKey, TextSizes.Default.WireNumber, s => s.WireNumber),
+            Display("draw.show.junctions", Wires, PrefKeys.ShowJunctions),
+            Display("draw.show.unconnected", Wires, PrefKeys.ShowUnconnected),
+
+            // ----- Symboles et textes -----
+            Toggle("draw.insert.onwire", Symbols, true, PrefKeys.InsertOnWire, apply: _ => m.ApplyToolPrefs()),
+            new() { Key = "draw.text.height", Section = Symbols, Kind = SettingKind.Number, Default = "3.5", Min = 1, Max = 50, PrefKey = PrefKeys.TextHeight, Apply = _ => m.ApplyToolPrefs() },
+            Display("draw.show.tags", Symbols, PrefKeys.ShowTags),
+            ProjectTextSize("project.text.tag", Symbols, TextSizes.TagKey, TextSizes.Default.Tag, s => s.Tag),
+            Display("draw.show.pinlabels", Symbols, PrefKeys.ShowPinLabels),
+            ProjectTextSize("project.text.pin", Symbols, TextSizes.PinLabelKey, TextSizes.Default.PinLabel, s => s.PinLabel),
+            Run("symbols.blocks", Symbols, "block.library"),
+            new() { Key = "files.library.path", Section = Symbols, Kind = SettingKind.Info, Get = () => m.LibraryLocation },
+
+            // ----- Projet et folios (nouveaux projets) -----
             new() { Key = "project.folio.format", Section = Project, Kind = SettingKind.Choice, Default = "A3", PrefKey = PrefKeys.FolioFormat, Choices = () => PrefKeys.Formats.Keys.Select(k => new SettingChoice(k, k)).ToList() },
             new() { Key = "project.folio.orientation", Section = Project, Kind = SettingKind.Choice, Default = "landscape", PrefKey = PrefKeys.FolioOrientation,
                     Choices = () => new[] { C("landscape", "set.choice.landscape"), C("portrait", "set.choice.portrait") } },
-            new() { Key = "project.titleblock", Section = Project, Kind = SettingKind.Choice, Default = "standard", PrefKey = PrefKeys.TitleBlock,
-                    Choices = () => new[] { C("standard", "set.choice.tb.standard"), C("extended", "set.choice.tb.extended") } },
-            new() { Key = "project.tag.scheme", Section = Project, Kind = SettingKind.Choice, Default = nameof(TagScheme.Sequential), PrefKey = PrefKeys.TagScheme,
-                    Choices = () => Enum.GetValues<TagScheme>().Zip(TagSettingsDraft.TagSchemeLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
-            new() { Key = "project.wire.scheme", Section = Project, Kind = SettingKind.Choice, Default = nameof(WireNumberScheme.Sequential), PrefKey = PrefKeys.WireScheme,
-                    Choices = () => Enum.GetValues<WireNumberScheme>().Zip(TagSettingsDraft.WireSchemeLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
-            new() { Key = "project.xref.format", Section = Project, Kind = SettingKind.Choice, Default = nameof(CrossRefFormat.SlashDot), PrefKey = PrefKeys.XrefFormat,
-                    Choices = () => Enum.GetValues<CrossRefFormat>().Zip(TagSettingsDraft.XrefFormatLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
             new() { Key = "project.frame.style", Section = Project, Kind = SettingKind.Choice, Default = "Columns", PrefKey = PrefKeys.FrameStyle,
                     Choices = () => new[] { C("Columns", "set.choice.frame.columns"), C("Grid", "set.choice.frame.grid") } },
-            ProjectTextSize("project.text.tag", TextSizes.TagKey, TextSizes.Default.Tag, s => s.Tag),
-            ProjectTextSize("project.text.wirenumber", TextSizes.WireNumberKey, TextSizes.Default.WireNumber, s => s.WireNumber),
-            ProjectTextSize("project.text.pin", TextSizes.PinLabelKey, TextSizes.Default.PinLabel, s => s.PinLabel),
+            new() { Key = "project.titleblock", Section = Project, Kind = SettingKind.Choice, Default = "standard", PrefKey = PrefKeys.TitleBlock,
+                    Choices = () => new[] { C("standard", "set.choice.tb.standard"), C("extended", "set.choice.tb.extended") } },
+            Run("project.properties", Project, "file.project.properties"),
+            Run("project.titleblock.edit", Project, "titleblock.settings"),
+
+            // ----- Repérage et renvois -----
+            new() { Key = "project.tag.scheme", Section = Tagging, Kind = SettingKind.Choice, Default = nameof(TagScheme.Sequential), PrefKey = PrefKeys.TagScheme,
+                    Choices = () => Enum.GetValues<TagScheme>().Zip(TagSettingsDraft.TagSchemeLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
+            new() { Key = "project.xref.format", Section = Tagging, Kind = SettingKind.Choice, Default = nameof(CrossRefFormat.SlashDot), PrefKey = PrefKeys.XrefFormat,
+                    Choices = () => Enum.GetValues<CrossRefFormat>().Zip(TagSettingsDraft.XrefFormatLabels, (v, l) => new SettingChoice(v.ToString(), l)).ToList() },
+            Display("draw.show.crossrefs", Tagging, PrefKeys.ShowCrossRefs),
 
             // ----- Interface -----
             new() { Key = "interface.mode", Section = Ui, Kind = SettingKind.Choice, Default = "epure", Get = () => chrome.IsEpure ? "epure" : "classic", Apply = v => m.ApplyInterface(v),
                     Choices = () => new[] { C("epure", "layouts.preset.epure"), C("classic", "layouts.preset.classic") } },
+            Run("interface.appearance", Ui, "appearance.open"),
             Toggle("interface.dock", Ui, true, get: () => B(chrome.ShowDock), apply: v => chrome.ShowDock = v == "true"),
             Toggle("interface.card", Ui, true, get: () => B(chrome.ShowCard), apply: v => chrome.ShowCard = v == "true"),
+            Toggle("interface.cardpinned", Ui, true, get: () => B(chrome.CardPinned), apply: v => chrome.CardPinned = v == "true"),
             Toggle("interface.minibar", Ui, true, get: () => B(chrome.ShowMiniBar), apply: v => chrome.ShowMiniBar = v == "true"),
             Toggle("interface.statusbar", Ui, false, get: () => B(chrome.ShowStatusBar), apply: v => chrome.ShowStatusBar = v == "true"),
             Toggle("interface.raillabels", Ui, true, get: () => B(chrome.ShowRailLabels), apply: v => chrome.ShowRailLabels = v == "true"),
-            new() { Key = "interface.language", Section = Ui, Kind = SettingKind.Choice, Default = Text.DefaultLanguage(CultureInfo.InstalledUICulture), Get = () => m.UiPrefs.EffectiveLanguage(),
-                    Apply = v => m.SetLanguage(v), Reset = () => m.ResetLanguage(), Choices = Languages },
-            new() { Key = "interface.appearance", Section = Ui, Kind = SettingKind.Action, CommandId = "appearance.open" },
-            new() { Key = "interface.dock.reset", Section = Ui, Kind = SettingKind.Action, CommandId = "view.dock.reset" },
+            Run("interface.dock.reset", Ui, "view.dock.reset"),
+            Run("interface.workspace.reset", Ui, "window.workspace.reset"),
 
-            // ----- Fichiers -----
+            // ----- Fichiers et sauvegarde -----
             Toggle("files.autosave.enabled", Files, true, get: () => B(m.Settings.AutosaveEnabled), apply: v => m.SetAutosave(enabled: v == "true")),
             new() { Key = "files.autosave.interval", Section = Files, Kind = SettingKind.Number, Default = AppSettings.DefaultAutosaveSeconds.ToString(CultureInfo.InvariantCulture), Integer = true,
                     Min = AppSettings.MinAutosaveSeconds, Max = AppSettings.MaxAutosaveSeconds, Get = () => m.Settings.AutosaveIntervalSeconds.ToString(CultureInfo.InvariantCulture),
@@ -431,10 +463,40 @@ public sealed class SettingsViewModel : ObservableObject
             new() { Key = "files.backup.keep", Section = Files, Kind = SettingKind.Number, Default = AppSettings.DefaultBackupKeep.ToString(CultureInfo.InvariantCulture), Integer = true, Min = 1, Max = 100,
                     Get = () => m.Settings.BackupKeep.ToString(CultureInfo.InvariantCulture), Apply = v => m.SetAutosave(keep: int.Parse(v, CultureInfo.InvariantCulture)) },
             new() { Key = "files.defaultdir", Section = Files, Kind = SettingKind.Path, Default = "", PrefKey = PrefKeys.DefaultDir, Apply = _ => m.ApplyDefaultDirectory() },
-            new() { Key = "files.articles.path", Section = Files, Kind = SettingKind.Info, Get = () => m.Settings.ArticleCatalogPath is { Length: > 0 } p ? p : Text.Get("set.none") },
-            new() { Key = "files.articles.open", Section = Files, Kind = SettingKind.Action, CommandId = "catalog.open" },
-            new() { Key = "files.articles.starter", Section = Files, Kind = SettingKind.Action, CommandId = "catalog.starter" },
-            new() { Key = "files.library.path", Section = Files, Kind = SettingKind.Info, Get = () => m.LibraryLocation },
+            Run("files.backup.create", Files, "file.backup.create"),
+            Run("files.backup.restore", Files, "file.backup.restore"),
+            Run("files.recovery", Files, "file.recovery.list"),
+
+            // ----- Catalogue d'articles -----
+            new() { Key = "files.articles.path", Section = Catalog, Kind = SettingKind.Info, Get = () => m.Settings.ArticleCatalogPath is { Length: > 0 } p ? p : Text.Get("set.none") },
+            Run("files.articles.open", Catalog, "catalog.open"),
+            Run("files.articles.starter", Catalog, "catalog.starter"),
+            Run("catalog.table", Catalog, "catalog.import.table"),
+            Run("catalog.bmecat", Catalog, "catalog.import.bmecat"),
+            Run("catalog.etim", Catalog, "catalog.import.etim"),
+            Run("catalog.versions", Catalog, "catalog.versions"),
+
+            // ----- Borniers, câbles, automates -----
+            Run("cables.strip", Cables, "terminal.strip.new"),
+            Run("cables.new", Cables, "cable.new"),
+            Run("cables.check", Cables, "cable.check"),
+            Run("cables.plc", Cables, "plc.new"),
+            Run("cables.plc.wizard", Cables, "plc.io.wizard"),
+            Run("cables.plc.check", Cables, "plc.io.check"),
+
+            // ----- Armoire et puissance -----
+            Run("cabinet.layout", Cabinet, "window.layout"),
+            Run("cabinet.thermal", Cabinet, "layout.thermal.settings"),
+            Run("cabinet.ducts", Cabinet, "layout.ductfill.settings"),
+            Run("cabinet.boards", Cabinet, "power.boards"),
+            Run("cabinet.network", Cabinet, "power.network.settings"),
+
+            // ----- Impression et export -----
+            Run("outputs.pagesetup", Outputs, "file.page.setup"),
+            Run("outputs.pdf", Outputs, "file.export.pdf"),
+            Run("outputs.dxf", Outputs, "file.export.dxf"),
+            Run("outputs.data", Outputs, "file.export.data"),
+            Run("outputs.dossier", Outputs, "report.dossier.generate"),
         };
     }
 }

@@ -102,7 +102,7 @@ public static class MenuBuilder
         {
             if (id == "-") { if (result.Count > 0 && result[^1] is not Separator) result.Add(new Separator()); continue; }
             if (reg.Find(id) == null) continue;
-            var sc = reg.ShortcutOf(id);
+            var sc = LammeCAD.Application.Commands.ShortcutRules.Display(reg.ShortcutOf(id));
             var title = reg.Title(id);
             var button = new Button
             {
@@ -206,7 +206,7 @@ public static class MenuBuilder
     /// <summary>Bouton d'une commande pour la rangée des domaines : icône si elle existe, sinon libellé ; infobulle avec raccourci.</summary>
     internal static Button BuildCommandButton(MainViewModel vm, ResourceDictionary icons, string id)
     {
-        var sc = vm.Registry.ShortcutOf(id);
+        var sc = LammeCAD.Application.Commands.ShortcutRules.Display(vm.Registry.ShortcutOf(id));
         var title = vm.Registry.Title(id);
         var plain = PlainName(title).Replace("…", "");
         var button = new Button
@@ -229,7 +229,7 @@ public static class MenuBuilder
     internal static MenuItem MakeItem(MainViewModel vm, string id, ResourceDictionary icons)
     {
         var title = vm.Registry.Title(id);
-        var sc = vm.Registry.ShortcutOf(id);
+        var sc = LammeCAD.Application.Commands.ShortcutRules.Display(vm.Registry.ShortcutOf(id));
         var item = new MenuItem { Header = title, Command = vm.Cmd[id], InputGestureText = sc ?? "" };
         if (icons[IconKey(id)] is Geometry g) item.Icon = IconVisual(icons, id, g, typeof(MenuItem));
         AutomationProperties.SetName(item, PlainName(title).Replace("…", ""));

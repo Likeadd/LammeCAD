@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using LammeCAD.Application.Exchange;
@@ -27,83 +28,220 @@ internal static class Input
     }
 }
 
-/// <summary>Export : listes (Excel/CSV), PDF ou DXF. Sélection de folios (<c>tous</c>, <c>1-3;5;7-</c>), dossier ou fichier, remplacement explicite.</summary>
+/// <summary>
+/// Export : listes (Excel/CSV), PDF ou DXF. À gauche l'aperçu des folios (même rendu que le canevas, papier blanc), à droite le format (tuiles, changeable dans
+/// la fenêtre), la sélection de folios (<c>tous</c>, <c>1-3;5;7-</c>) et les options du format ; dossier ou fichier demandés à la validation, remplacement explicite.
+/// </summary>
 public sealed class ExportWindow : Window
 {
+    private readonly MainViewModel _vm;
+    private readonly StackPanel _options = new();
+    private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBlock _title = new() { FontSize = 22, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
+    private readonly Image _preview = new() { Stretch = System.Windows.Media.Stretch.Uniform };
+    private readonly TextBlock _page = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 10, 0) };
+    private readonly List<(Button Tile, Border Frame, ExportMode Mode)> _tiles = new();
+    private readonly List<(CheckBox Box, ExchangeKind Kind)> _kinds = new();
+    private readonly List<LammeCAD.Domain.Entities.Folio> _folios;
+    private int _folioIndex;
+
+    internal ComboBox Format { get; } = new() { Margin = new Thickness(0, 4, 0, 8) };
+    internal TextBox Selection { get; } = new() { Text = "tous", Margin = new Thickness(0, 4, 0, 10) };
+    internal CheckBox Layout { get; } = new() { Margin = new Thickness(0, 4, 0, 4) };
+    internal CheckBox Mono { get; } = new() { Margin = new Thickness(0, 4, 0, 4) };
+    internal CheckBox Overwrite { get; } = new() { Margin = new Thickness(0, 4, 0, 4) };
+    internal CheckBox Bookmarks { get; } = new() { IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
+    internal CheckBox Links { get; } = new() { IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
+    internal CheckBox PdfA { get; } = new() { Margin = new Thickness(0, 4, 0, 4) };
+    internal Button ExportButton { get; } = new() { IsDefault = true, MinWidth = 130, Padding = new Thickness(16, 7, 16, 7) };
+    internal ExportMode Mode { get; private set; }
+    internal IReadOnlyList<Button> FormatTiles => _tiles.Select(t => t.Tile).ToList();
+    internal IEnumerable<CheckBox> KindBoxes => _kinds.Select(k => k.Box);
+    internal bool HasPreview => _preview.Source != null;
+
     public ExportWindow(MainViewModel vm, ExportMode mode)
     {
-        Title = mode switch { ExportMode.Lists => Text.Get("outputwindows.037"), ExportMode.Pdf => Text.Get("outputwindows.035"), _ => Text.Get("outputwindows.046") };
-        Width = 520; SizeToContent = SizeToContent.Height;
+        _vm = vm;
+        _folios = vm.Doc.Folios.ToList();
+        Resources.MergedDictionaries.Add(Visuals.Styles());
+        Width = 960; Height = 640; MinWidth = 820; MinHeight = 540;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        var panel = new StackPanel { Margin = new Thickness(12) };
-        var error = new TextBlock { Foreground = System.Windows.Media.Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+        ShowInTaskbar = false;
+        SetResourceReference(BackgroundProperty, "Volt.Bg");
+        SetResourceReference(ForegroundProperty, "Volt.Text");
+        SetResourceReference(FontFamilyProperty, "Volt.FontFamily");
+        SetResourceReference(FontSizeProperty, "Volt.FontSize");
+        _error.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorText");
 
-        var kinds = new List<(CheckBox Box, ExchangeKind Kind)>();
-        var format = new ComboBox { ItemsSource = new[] { Text.Get("outputwindows.045"), Text.Get("outputwindows.044") }, SelectedIndex = 0, Margin = new Thickness(0, 4, 0, 4) };
-        var selection = new TextBox { Text = "tous", Margin = new Thickness(0, 4, 0, 4) };
-        var layout = new CheckBox { Content = Text.Get("outputwindows.043"), Margin = new Thickness(0, 4, 0, 4) };
-        var mono = new CheckBox { Content = Text.Get("outputwindows.032"), Margin = new Thickness(0, 4, 0, 4) };
-        var overwrite = new CheckBox { Content = Text.Get("outputwindows.042"), Margin = new Thickness(0, 4, 0, 4) };
-        var bookmarks = new CheckBox { Content = Text.Get("pdf.bookmarks"), IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
-        var links = new CheckBox { Content = Text.Get("pdf.links"), IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
-        var pdfA = new CheckBox { Content = Text.Get("pdf.pdfa"), Margin = new Thickness(0, 4, 0, 4), ToolTip = Text.Get("p26.pdf.pdfa.note") };
+        Format.ItemsSource = new[] { Text.Get("outputwindows.045"), Text.Get("outputwindows.044") };
+        Format.SelectedIndex = 0;
+        // libellés longs : retour à la ligne (la colonne des réglages a une largeur fixe)
+        static TextBlock Wrap(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 300 };   // le modèle de case à cocher ne contraint pas la largeur
+        foreach (var (box, key) in new[] { (Layout, "outputwindows.043"), (Mono, "outputwindows.032"), (Overwrite, "outputwindows.042"), (Bookmarks, "pdf.bookmarks"), (Links, "pdf.links"), (PdfA, "pdf.pdfa") })
+        {
+            box.Content = Wrap(Text.Get(key));
+            box.VerticalContentAlignment = VerticalAlignment.Top;
+            System.Windows.Automation.AutomationProperties.SetName(box, Text.Get(key));
+        }
+        PdfA.ToolTip = Text.Get("p26.pdf.pdfa.note");
+        foreach (var (label, k) in new[] { (Text.Get("importwindow.037"), ExchangeKind.Components), (Text.Get("importwindow.036"), ExchangeKind.Terminals), (Text.Get("importwindow.035"), ExchangeKind.Cables), (Text.Get("outputwindows.041"), ExchangeKind.Articles) })
+            _kinds.Add((new CheckBox { Content = label, IsChecked = true, Margin = new Thickness(0, 4, 0, 4) }, k));
+
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(380) });
+        var left = PreviewColumn();
+        var right = SettingsColumn();
+        Grid.SetColumn(right, 1);
+        grid.Children.Add(left);
+        grid.Children.Add(right);
+        Content = grid;
+        SetMode(mode);
+        ShowFolio(0);
+    }
+
+    private FrameworkElement PreviewColumn()
+    {
+        var caption = new TextBlock { Text = Text.Get("export.preview"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 10) };
+        caption.SetResourceReference(TextBlock.ForegroundProperty, "Volt.TextMuted");
+        var paper = new Border { Child = _preview, Padding = new Thickness(10), CornerRadius = new CornerRadius(8) };
+        paper.SetResourceReference(Border.BackgroundProperty, "Volt.SurfaceAlt");
+        Button Nav(string glyph, int delta, string key)
+        {
+            var b = new Button { Content = glyph, MinWidth = 34, Padding = new Thickness(8, 3, 8, 3) };
+            b.Style = (Style)Resources["Modern.Outline"];
+            System.Windows.Automation.AutomationProperties.SetName(b, Text.Get(key));
+            b.Click += (_, _) => ShowFolio(_folioIndex + delta);
+            return b;
+        }
+        var nav = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 10, 0, 0), Children = { Nav("‹", -1, "export.prev"), _page, Nav("›", 1, "export.next") } };
+        var dock = new DockPanel();
+        DockPanel.SetDock(caption, Dock.Top);
+        DockPanel.SetDock(nav, Dock.Bottom);
+        dock.Children.Add(caption);
+        dock.Children.Add(nav);
+        dock.Children.Add(paper);
+        return new Border { Padding = new Thickness(28, 26, 14, 22), Child = Visuals.Card(dock, new Thickness(16)) };
+    }
+
+    private FrameworkElement SettingsColumn()
+    {
+        var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 18), Children = { StartWindow.Logo(28), _title } };
+        var tiles = new UniformGrid { Columns = 3, Margin = new Thickness(-4, 0, -4, 14) };
+        foreach (var (m, icon, key) in new[] { (ExportMode.Pdf, "file.export.pdf", "export.format.pdf"), (ExportMode.Dxf, "view.layers.panel", "export.format.dxf"), (ExportMode.Lists, "cable.list.report", "export.format.lists") })
+            tiles.Children.Add(FormatTile(m, icon, Text.Get(key)));
+        var formatLabel = new TextBlock { Text = Text.Get("export.format"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) };
+
+        var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 100, Padding = new Thickness(16, 7, 16, 7), Margin = new Thickness(0, 0, 10, 0) };
+        ExportButton.Content = Text.Get("export.go");
+        ExportButton.Click += (_, _) => Export();
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { cancel, ExportButton } };
+
+        var stack = new StackPanel { Children = { head, formatLabel, tiles, _options, _error } };
+        var dock = new DockPanel { Margin = new Thickness(14, 26, 28, 22) };
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        dock.Children.Add(buttons);
+        dock.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 0, 0, 14) });
+        return dock;
+    }
+
+    private Button FormatTile(ExportMode mode, string icon, string label)
+    {
+        var glyph = Visuals.Icon(icon, 22, "Volt.Accent");
+        glyph.HorizontalAlignment = HorizontalAlignment.Center;
+        var frame = new Border { CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1.5), Padding = new Thickness(8, 12, 8, 10), Height = 78,
+            Child = new StackPanel { Children = { glyph, new TextBlock { Text = label, HorizontalAlignment = HorizontalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 8, 0, 0) } } } };
+        frame.SetResourceReference(Border.BackgroundProperty, "Volt.Surface");
+        var tile = new Button { Content = frame, Padding = new Thickness(0), Margin = new Thickness(4), ToolTip = label, Tag = mode, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        tile.Style = (Style)Resources["Modern.Flat"];
+        System.Windows.Automation.AutomationProperties.SetName(tile, label);
+        tile.Click += (_, _) => SetMode(mode);
+        _tiles.Add((tile, frame, mode));
+        return tile;
+    }
+
+    /// <summary>Change de format sans fermer la fenêtre : titre, tuile mise en évidence et options du format.</summary>
+    internal void SetMode(ExportMode mode)
+    {
+        Mode = mode;
+        Title = mode switch { ExportMode.Lists => Text.Get("outputwindows.037"), ExportMode.Pdf => Text.Get("outputwindows.035"), _ => Text.Get("outputwindows.046") };
+        _title.Text = Title;
+        System.Windows.Automation.AutomationProperties.SetName(this, Title);
+        foreach (var (_, frame, m) in _tiles) frame.SetResourceReference(Border.BorderBrushProperty, m == mode ? "Volt.Accent" : "Volt.Border");
+        foreach (var child in _options.Children.OfType<Panel>()) child.Children.Clear();
+        _options.Children.Clear();
+        TextBlock Label(string text) => new() { Text = text, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 2), TextWrapping = TextWrapping.Wrap };
         if (mode == ExportMode.Lists)
         {
-            foreach (var (label, k) in new[] { (Text.Get("importwindow.037"), ExchangeKind.Components), (Text.Get("importwindow.036"), ExchangeKind.Terminals), (Text.Get("importwindow.035"), ExchangeKind.Cables), (Text.Get("outputwindows.041"), ExchangeKind.Articles) })
-            {
-                var b = new CheckBox { Content = label, IsChecked = true };
-                kinds.Add((b, k));
-                panel.Children.Add(b);
-            }
-            panel.Children.Add(format);
+            _options.Children.Add(Label(Text.Get("export.lists")));
+            foreach (var (box, _) in _kinds) _options.Children.Add(box);
+            _options.Children.Add(Label(Text.Get("export.fileformat")));
+            _options.Children.Add(Format);
         }
         else
         {
-            panel.Children.Add(new TextBlock { Text = Text.Get("outputwindows.040") });
-            panel.Children.Add(selection);
-            panel.Children.Add(mode == ExportMode.Pdf ? layout : mono);
-            if (mode == ExportMode.Pdf)
-            {
-                panel.Children.Add(bookmarks);
-                panel.Children.Add(links);
-                panel.Children.Add(pdfA);
-            }
+            _options.Children.Add(Label(Text.Get("outputwindows.040")));
+            _options.Children.Add(Selection);
+            _options.Children.Add(Label(Text.Get("export.options")));
+            if (mode == ExportMode.Pdf) { _options.Children.Add(Layout); _options.Children.Add(Bookmarks); _options.Children.Add(Links); _options.Children.Add(PdfA); }
+            else _options.Children.Add(Mono);
         }
-        panel.Children.Add(overwrite);
-        panel.Children.Add(error);
+        _options.Children.Add(Overwrite);
+        _error.Text = "";
+    }
 
-        var ok = new Button { Content = Text.Get("dialogs.014"), IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
-        ok.Click += (_, _) =>
+    private void ShowFolio(int index)
+    {
+        if (_folios.Count == 0) { _page.Text = "—"; _preview.Source = null; return; }
+        _folioIndex = Math.Clamp(index, 0, _folios.Count - 1);
+        var folio = _folios[_folioIndex];
+        _page.Text = Text.Format("export.page", _folioIndex + 1, _folios.Count, folio.Name);
+        try
         {
-            try
+            const int w = 900, h = 636;
+            var cam = new Camera();
+            cam.Fit(new LammeCAD.Domain.Geometry.Rect2(0, 0, folio.Width, folio.Height), w, h, 4);
+            var png = new SceneRenderer(_vm.Doc, _vm.Index).RenderPng(folio.Id, w, h, cam,
+                new RenderOptions { Theme = Theme.Light with { Background = SkiaSharp.SKColors.White }, ShowGrid = false, ShowUnconnectedPins = false });
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.StreamSource = new MemoryStream(png);
+            bmp.EndInit();
+            bmp.Freeze();
+            _preview.Source = bmp;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { _preview.Source = null; }   // aperçu indisponible : l'export reste possible
+    }
+
+    /// <summary>Demande le fichier ou le dossier puis exécute la commande d'export du format choisi ; une erreur reste affichée dans la fenêtre.</summary>
+    internal void Export()
+    {
+        try
+        {
+            switch (Mode)
             {
-                switch (mode)
-                {
-                    case ExportMode.Lists:
-                        var chosen = kinds.Where(k => k.Box.IsChecked == true).Select(k => k.Kind).ToList();
-                        bool xlsx = format.SelectedIndex == 0;
-                        var path = vm.Ui.PickSaveFile(xlsx ? Text.Get("outputwindows.039") : Text.Get("outputwindows.038"), Text.Get("outputwindows.037"), xlsx ? ".xlsx" : ".csv", "listes");
-                        if (path == null) return;
-                        vm.Registry.Execute("file.export.data", new ExportListsArgs(path, chosen, xlsx ? ListFormat.Xlsx : ListFormat.Csv, overwrite.IsChecked == true));
-                        break;
-                    case ExportMode.Pdf:
-                        var pdf = vm.Ui.PickSaveFile(Text.Get("outputwindows.036"), Text.Get("outputwindows.035"), ".pdf", vm.Doc.Info?.Name ?? "projet");
-                        if (pdf == null) return;
-                        vm.Registry.Execute("file.export.pdf", new ExportPdfArgs(pdf, selection.Text, layout.IsChecked == true, true, bookmarks.IsChecked == true, links.IsChecked == true, pdfA.IsChecked == true));
-                        break;
-                    default:
-                        var dlg = new OpenFolderDialog { Title = Text.Get("outputwindows.034") };
-                        if (dlg.ShowDialog(this) != true) return;
-                        vm.Registry.Execute("file.export.dxf", new ExportDxfArgs(dlg.FolderName, selection.Text, mono.IsChecked == true, overwrite.IsChecked == true));
-                        break;
-                }
-                DialogResult = true;
+                case ExportMode.Lists:
+                    var chosen = _kinds.Where(k => k.Box.IsChecked == true).Select(k => k.Kind).ToList();
+                    bool xlsx = Format.SelectedIndex == 0;
+                    var path = _vm.Ui.PickSaveFile(xlsx ? Text.Get("outputwindows.039") : Text.Get("outputwindows.038"), Text.Get("outputwindows.037"), xlsx ? ".xlsx" : ".csv", "listes");
+                    if (path == null) return;
+                    _vm.Registry.Execute("file.export.data", new ExportListsArgs(path, chosen, xlsx ? ListFormat.Xlsx : ListFormat.Csv, Overwrite.IsChecked == true));
+                    break;
+                case ExportMode.Pdf:
+                    var pdf = _vm.Ui.PickSaveFile(Text.Get("outputwindows.036"), Text.Get("outputwindows.035"), ".pdf", _vm.Doc.Info?.Name ?? "projet");
+                    if (pdf == null) return;
+                    _vm.Registry.Execute("file.export.pdf", new ExportPdfArgs(pdf, Selection.Text, Layout.IsChecked == true, true, Bookmarks.IsChecked == true, Links.IsChecked == true, PdfA.IsChecked == true));
+                    break;
+                default:
+                    var dlg = new OpenFolderDialog { Title = Text.Get("outputwindows.034") };
+                    if (dlg.ShowDialog(this) != true) return;
+                    _vm.Registry.Execute("file.export.dxf", new ExportDxfArgs(dlg.FolderName, Selection.Text, Mono.IsChecked == true, Overwrite.IsChecked == true));
+                    break;
             }
-            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { error.Text = ex.Message; }
-        };
-        var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 90 };
-        panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0), Children = { ok, cancel } });
-        Content = panel;
+            if (IsVisible) DialogResult = true;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { _error.Text = ex.Message; }
     }
 }
 
@@ -149,7 +287,8 @@ public sealed class PageSetupWindow : Window
             Grid.SetRow(l, i); Grid.SetRow(rows[i].Item2, i); Grid.SetColumn(rows[i].Item2, 1);
             grid.Children.Add(l); grid.Children.Add(rows[i].Item2);
         }
-        var error = new TextBlock { Foreground = System.Windows.Media.Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Text = string.Join("\n", warnings) };
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = string.Join("\n", warnings) };
+        error.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorText");
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
         ok.Click += (_, _) =>
         {
@@ -196,7 +335,7 @@ public sealed class PrintPreviewWindow : Window
 {
     private readonly MainViewModel _vm;
     private readonly Image _image = new() { Stretch = System.Windows.Media.Stretch.Uniform };
-    private readonly TextBox _selection = new() { Text = "tous", Width = 160 };
+    private readonly TextBox _selection = new() { Text = "tous", Width = 90 };
     private readonly TextBlock _status = new() { Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
     private Application.Printing.PrintPlan? _plan;
     private int _index;
@@ -207,19 +346,44 @@ public sealed class PrintPreviewWindow : Window
         Title = Text.Get("outputwindows.005");
         Width = 1000; Height = 760;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        var prev = new Button { Content = "◀", MinWidth = 36 };
-        var next = new Button { Content = "▶", MinWidth = 36 };
-        var refresh = new Button { Content = Text.Get("outputwindows.004"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
-        var print = new Button { Content = Text.Get("outputwindows.003"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+        Resources.MergedDictionaries.Add(Visuals.Styles());
+        SetResourceReference(BackgroundProperty, "Volt.Bg");
+        SetResourceReference(ForegroundProperty, "Volt.Text");
+        SetResourceReference(FontFamilyProperty, "Volt.FontFamily");
+        SetResourceReference(FontSizeProperty, "Volt.FontSize");
+        Button Make(string text, string style, double left = 8)
+        {
+            var b = new Button { Content = text, Margin = new Thickness(left, 0, 0, 0), Padding = new Thickness(12, 5, 12, 5), MinWidth = 36 };
+            b.Style = (Style)Resources[style];
+            return b;
+        }
+        var prev = Make("‹", "Modern.Outline");
+        var next = Make("›", "Modern.Outline", 4);
+        var refresh = Make(Text.Get("outputwindows.004"), "Modern.Outline");
+        var print = Make(Text.Get("outputwindows.003"), "Modern.Primary", 16);
+        System.Windows.Automation.AutomationProperties.SetName(prev, Text.Get("export.prev"));
+        System.Windows.Automation.AutomationProperties.SetName(next, Text.Get("export.next"));
         prev.Click += (_, _) => Go(-1);
         next.Click += (_, _) => Go(1);
         refresh.Click += (_, _) => Load();
         print.Click += (_, _) => { if (_plan != null) vm.Ui.PrintPages(vm, _plan); };
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6), Children = { new TextBlock { Text = Text.Get("outputwindows.002"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) }, _selection, refresh, prev, next, _status, print } };
+        var title = new TextBlock { Text = Title, FontSize = 18, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 20, 0) };
+        _status.SetResourceReference(TextBlock.ForegroundProperty, "Volt.TextMuted");
+        var label = new TextBlock { Text = Text.Get("outputwindows.002"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var leftBar = new StackPanel { Orientation = Orientation.Horizontal, Children = { StartWindow.Logo(26), title, label, _selection, refresh, prev, next, _status } };
+        var bar = new DockPanel { Margin = new Thickness(16, 12, 16, 12) };
+        DockPanel.SetDock(print, Dock.Right);
+        bar.Children.Add(print);
+        bar.Children.Add(leftBar);
+        var barHost = new Border { Child = bar, BorderThickness = new Thickness(0, 0, 0, 1) };
+        barHost.SetResourceReference(Border.BackgroundProperty, "Volt.Surface");
+        barHost.SetResourceReference(Border.BorderBrushProperty, "Volt.Border");
         var root = new DockPanel();
-        DockPanel.SetDock(bar, Dock.Top);
-        root.Children.Add(bar);
-        root.Children.Add(new Border { Background = System.Windows.Media.Brushes.Gray, Padding = new Thickness(8), Child = _image });
+        DockPanel.SetDock(barHost, Dock.Top);
+        root.Children.Add(barHost);
+        var stage = new Border { Padding = new Thickness(24), Child = _image };
+        stage.SetResourceReference(Border.BackgroundProperty, "Volt.SurfaceAlt");
+        root.Children.Add(stage);
         Content = root;
         Loaded += (_, _) => Load();
     }

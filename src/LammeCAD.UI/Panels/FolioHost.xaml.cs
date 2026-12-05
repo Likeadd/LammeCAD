@@ -36,6 +36,9 @@ public partial class FolioHost : UserControl
         OverlayObjects.Click += (_, _) => { if (_folio != null) { _folio.Owner.ObjectSnapEnabled = !_folio.Owner.ObjectSnapEnabled; UpdateFloating(); } };
         Canvas.LostMouseCapture += (_, _) => EndPress();
         Canvas.SizeChanged += (_, _) => Queue(force: true);
+        BottomRow.SizeChanged += (_, _) => { if (_folio != null) _folio.BottomInset = BottomRow.ActualHeight + BottomRow.Margin.Bottom; };
+        Card.SizeChanged += (_, _) => SyncRightInset();
+        Card.IsVisibleChanged += (_, _) => SyncRightInset();
         // la surimpression « position » vit même quand la barre d'état est masquée : le pointeur est relu ici
         Canvas.MouseMove += (_, e) =>
         {
@@ -75,7 +78,17 @@ public partial class FolioHost : UserControl
         _folio.ToolChanged += OnToolChanged;
         _folio.Selection.Changed += OnSelectionChanged;
         _folio.Owner.Chrome.PropertyChanged += OnChromeChanged;
+        _folio.BottomInset = BottomRow.ActualHeight + BottomRow.Margin.Bottom;
+        SyncRightInset();
         UpdateFloating();
+    }
+
+    /// <summary>Panneau Propriétés ancré : le cadrage de la feuille et la rangée du bas (dock, état) s'arrêtent à son bord gauche.</summary>
+    private void SyncRightInset()
+    {
+        double inset = Card.IsVisible && Card.IsDocked ? Card.ActualWidth : 0;
+        BottomRow.Margin = new Thickness(14, 0, 14 + inset, 12);
+        if (_folio != null) _folio.RightInset = inset;
     }
 
     private void OnRedraw() => Queue(force: false);
@@ -131,6 +144,9 @@ public partial class FolioHost : UserControl
         var chrome = folio.Owner.Chrome;
         ToolDock.Visibility = chrome.IsEpure && chrome.ShowDock ? Visibility.Visible : Visibility.Collapsed;
         OverlayObjectsText.Text = Text.Get(folio.Owner.ObjectSnapEnabled ? "chrome.overlay.objects.on" : "chrome.overlay.objects.off");
+        bool empty = chrome.IsEpure && !folio.Owner.Index.Query(folio.FolioId, new Rect2(-1e7, -1e7, 2e7, 2e7)).Any();
+        if (empty) EmptyHintText.Text = Text.Get("chrome.empty.hint");
+        EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         UpdateMiniBar(chrome);
     }
 

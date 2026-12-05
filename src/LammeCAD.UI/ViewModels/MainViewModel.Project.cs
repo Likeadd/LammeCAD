@@ -5,12 +5,49 @@ using LammeCAD.Application.Projects;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Projects;
+using LammeCAD.Infrastructure.Locking;
 using LammeCAD.Infrastructure.Projects;
 
 namespace LammeCAD.UI.ViewModels;
 
 /// <summary>Paramètre de <c>file.new.template</c> (tests, scripts) : identifiant du modèle (intégré ou utilisateur) et nom du projet.</summary>
 public sealed record NewFromTemplateArgs(string TemplateId, string Name);
+
+/// <summary>
+/// Saisie du dialogue « Nouveau projet » : nom, client, modèle (vide = projet vierge), dossier d'enregistrement (vide = projet non enregistré).
+/// <see cref="Validate"/> rend le message d'erreur ou nul ; <see cref="TargetPath"/> le fichier qui sera créé.
+/// </summary>
+public sealed class NewProjectForm
+{
+    public string Name { get; set; } = "";
+    public string Client { get; set; } = "";
+    public string TemplateId { get; set; } = "";
+    public string Folder { get; set; } = "";
+    /// <summary>Modèles proposés (identifiant, libellé), le projet vierge en tête avec un identifiant vide.</summary>
+    public IReadOnlyList<(string Id, string Label)> Templates { get; init; } = Array.Empty<(string, string)>();
+
+    /// <summary>Nom de fichier sûr tiré du nom du projet (caractères interdits remplacés par « _ »).</summary>
+    public static string FileNameOf(string name)
+    {
+        var bad = Path.GetInvalidFileNameChars();
+        var clean = new string(name.Trim().Select(c => bad.Contains(c) ? '_' : c).ToArray()).Trim('.', ' ');
+        return clean.Length == 0 ? "projet" : clean;
+    }
+
+    public string? TargetPath => Folder.Trim().Length == 0 ? null : Path.Combine(Folder.Trim(), FileNameOf(Name) + ".vcad");
+
+    public string? Validate()
+    {
+        if (Name.Trim().Length == 0) return Text.Get("newproj.err.name");
+        if (Templates.Count > 0 && !Templates.Any(t => t.Id == TemplateId)) return Text.Get("p14.l4a.tpl.bad");
+        if (TargetPath is { } path)
+        {
+            if (!Directory.Exists(Folder.Trim())) return Text.Format("newproj.err.folder", Folder.Trim());
+            if (File.Exists(path)) return Text.Format("newproj.err.exists", path);
+        }
+        return null;
+    }
+}
 
 /// <summary>Paramètre de <c>file.template.save</c> : nom, description, conservation du contenu des folios ; <c>Overwrite</c> : remplacement déjà confirmé.</summary>
 public sealed record SaveTemplateArgs(string Name, string Description = "", bool KeepFolioContent = true, bool Overwrite = false);
@@ -81,6 +118,43 @@ public sealed partial class MainViewModel
         _autosave.Discard(_path);
         SetDocument(fresh, null, null, false);
         Log(Text.Format("p14.l4a.tpl.done", fresh.Info!.Name, id));
+    }
+
+    /// <summary>
+    /// Nouveau projet par le dialogue dédié : saisie d'abord (rien ne change si l'on annule), puis confirmation d'abandon du projet courant, création
+    /// (vierge ou depuis un modèle), propriétés appliquées hors historique, enregistrement immédiat si un dossier a été choisi. Faux = dialogue non fourni.
+    /// </summary>
+    private bool NewProjectByDialog()
+    {
+        var choices = TemplateChoices();
+        var form = new NewProjectForm
+        {
+            Name = Text.Get("mvm-commands.026"),
+            Templates = new[] { ("", Text.Get("newproj.blank")) }.Concat(choices.Select(c => (c.Info.Id, c.Label))).ToList(),
+        };
+        var answer = Ui.AskNewProject(form);
+        if (answer == null) return false;
+        if (answer == false || form.Validate() != null) return true;
+        ProjectDocument fresh;
+        if (form.TemplateId.Length == 0) fresh = NewProjectDocument();
+        else { fresh = new ProjectDocument(); fresh.Load(ProjectTemplates.Instantiate(TemplateEntities(form.TemplateId), form.Name.Trim(), EntityId.New())); }
+        ProjectFileLock? lk = null;
+        if (form.TargetPath is { } target)
+        {
+            lk = ProjectFileLock.TryAcquire(target);
+            if (lk == null) { Ui.Warn(Text.Get("mvm-commands.018")); return true; }
+        }
+        if (!ConfirmDiscard()) { lk?.Dispose(); return true; }
+        _autosave.Discard(_path);
+        SetDocument(fresh, null, null, false);
+        if (Doc.Info is { } info)
+        {
+            EditProjectProperties(new ProjectProperties(form.Name.Trim(), form.Client.Trim(), info.Job, info.Standard, info.Language, info.Settings));
+            Doc.ClearHistory();
+            History.Rebuild();
+        }
+        if (form.TargetPath is { } path && lk != null) SaveTo(path, lk);
+        return true;
     }
 
     private void SaveAsTemplate(SaveTemplateArgs? given)

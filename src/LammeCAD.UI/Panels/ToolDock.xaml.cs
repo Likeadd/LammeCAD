@@ -75,11 +75,11 @@ public partial class ToolDock : UserControl
         foreach (var id in vm.Chrome.DockTools)
         {
             var title = vm.Registry.Title(id);
-            var sc = vm.Registry.ShortcutOf(id);
+            var sc = LammeCAD.Application.Commands.ShortcutRules.Display(vm.Registry.ShortcutOf(id));
             var plain = MenuBuilder.PlainName(title).Replace("…", "");
             var button = new ToggleButton
             {
-                Command = vm.Cmd[id], Tag = sc ?? "", Focusable = false, ToolTip = sc == null ? plain : $"{plain} ({sc})",
+                Command = vm.Cmd[id], Tag = DockLabel(id, plain), Focusable = false, ToolTip = sc == null ? plain : $"{plain} ({sc})",
                 Content = icons[MenuBuilder.IconKey(id)] is Geometry g ? MenuBuilder.IconSized(MenuBuilder.IconVisual(icons, id, g, typeof(ButtonBase)), 20, 1.8) : new TextBlock { Text = plain, FontSize = 9 },
                 ContextMenu = ToolMenu(vm, id),
             };
@@ -92,6 +92,15 @@ public partial class ToolDock : UserControl
             Row.Children.Insert(index++, button);
         }
         SyncActive();
+    }
+
+    /// <summary>Nom court sous l'icône (« Fil », « Symbole »…) : le raccourci reste dans l'infobulle et le nom d'automatisation.</summary>
+    internal static string DockLabel(string id, string plain)
+    {
+        var key = "dock.label." + id;
+        if (Text.Has(key, Text.Current)) return Text.Get(key);
+        var first = plain.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? plain;
+        return first.Length > 9 ? first[..8] + "." : first;
     }
 
     /// <summary>Surligne l'outil actif ; un bouton de commande qui ne pose pas d'outil ne reste jamais « enfoncé ».</summary>

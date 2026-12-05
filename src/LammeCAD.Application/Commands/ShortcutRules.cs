@@ -27,6 +27,42 @@ public static class ShortcutRules
         return d;
     }
 
+    /// <summary>
+    /// Forme AFFICHÉE d'un raccourci (menus, infobulles, listes) : noms de touches lisibles dans la langue de l'interface. La forme canonique reste
+    /// la seule enregistrée et analysée.
+    /// </summary>
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(shortcut))]
+    public static string? Display(string? shortcut)
+    {
+        if (string.IsNullOrEmpty(shortcut)) return shortcut;
+        bool fr = Localization.Text.Current.TwoLetterISOLanguageName == "fr";
+        return string.Join('+', shortcut.Split('+').Select(k => k switch
+        {
+            "Shift" => fr ? "Maj" : k,
+            "Escape" => fr ? "Échap" : "Esc",
+            "Delete" => fr ? "Suppr" : "Del",
+            "Enter" => fr ? "Entrée" : k,
+            "Space" => fr ? "Espace" : k,
+            "Back" => fr ? "Retour arrière" : "Backspace",
+            "Insert" => fr ? "Inser" : k,
+            "Home" => fr ? "Début" : k,
+            "End" => fr ? "Fin" : k,
+            "PageUp" => fr ? "Pg préc" : "Page Up",
+            "PageDown" => fr ? "Pg suiv" : "Page Down",
+            "Up" => fr ? "Haut" : k,
+            "Down" => fr ? "Bas" : k,
+            "Left" => fr ? "Gauche" : k,
+            "Right" => fr ? "Droite" : k,
+            "Add" or "OemPlus" => "+",
+            "Subtract" or "OemMinus" => "−",
+            "Multiply" => "*",
+            "Divide" => "/",
+            "OemComma" => ",",
+            "OemPeriod" => ".",
+            _ => k,
+        }));
+    }
+
     /// <summary>Longueur maximale d'une saisie de raccourci (au-delà : refus sans analyse).</summary>
     public const int MaxLength = 40;
 

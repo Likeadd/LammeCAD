@@ -167,7 +167,7 @@ public class EpureP18cTests
     }
 
     [Fact]
-    public void Dock_buttons_are_48_by_44_with_20px_icons_and_a_shortcut_only_when_the_registry_has_one()
+    public void Dock_buttons_are_48_by_44_with_20px_icons_a_name_and_the_registry_shortcut_in_the_tooltip()
     {
         using var rig = new Rig();
         var vm = Vm(rig);
@@ -180,7 +180,9 @@ public class EpureP18cTests
                 button.Width.Should().Be(48, id);
                 button.Height.Should().Be(44, id);
                 ((FrameworkElement)button.Content).Width.Should().Be(20, id);
-                button.Tag.Should().Be(vm.Registry.ShortcutOf(id) ?? "", "le raccourci vient du registre : " + id);
+                var sc = LammeCAD.Application.Commands.ShortcutRules.Display(vm.Registry.ShortcutOf(id));
+                ((string)button.Tag).Should().NotBeNullOrWhiteSpace("nom court de l'outil : " + id);
+                ((string)button.ToolTip).Should().EndWith(sc == null ? MenuBuilder.PlainName(vm.Registry.Title(id)).Replace("…", "") : $"({sc})", "le raccourci vient du registre : " + id);
             }
         });
     }

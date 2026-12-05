@@ -18,6 +18,32 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- bascules visibilité / verrouillage : icônes (œil ouvert/barré, cadenas fermé/ouvert) au lieu de cases à cocher ; restent des CheckBox (clavier, automatisation) -->
+        <Style x:Key="IconToggle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource Volt.TextMuted}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Width="24" Height="20" BorderThickness="1.5" BorderBrush="Transparent">
+                            <Path x:Name="Glyph" Data="{TemplateBinding Content}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.3" Width="14" Height="14" Stretch="Uniform"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="False"><Setter TargetName="Glyph" Property="Data" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" /><Setter TargetName="Glyph" Property="Opacity" Value="0.55" /></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Hover}" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Geometry x:Key="EyeOpen">M1,8 C3,4 13,4 15,8 C13,12 3,12 1,8 Z M8,6 A2,2 0 1 1 7.99,6</Geometry>
+        <Geometry x:Key="EyeClosed">M1,8 C3,4 13,4 15,8 C13,12 3,12 1,8 Z M2.5,13.5 L13.5,2.5</Geometry>
+        <Geometry x:Key="LockClosed">M3.5,7.5 H12.5 V14 H3.5 Z M5.5,7.5 V5 A2.5,2.5 0 0 1 10.5,5 V7.5</Geometry>
+        <Geometry x:Key="LockOpen">M3.5,7.5 H12.5 V14 H3.5 Z M5.5,7.5 V5 A2.5,2.5 0 0 1 10.5,5</Geometry>
     </UserControl.Resources>
     <DockPanel x:Name="LayersRoot">
         <WrapPanel DockPanel.Dock="Top" Margin="2">
@@ -33,12 +59,24 @@
                         <GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding ModifiedMarker}" ToolTip="{local:T explorer.modified}" /></DataTemplate></GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="{local:T p14.l4e.col.visible}" Width="52">
-                        <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsVisible, Mode=TwoWay}" /></DataTemplate></GridViewColumn.CellTemplate>
+                        <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsVisible, Mode=TwoWay}" Style="{StaticResource IconToggle}" Content="{StaticResource EyeOpen}" Tag="{StaticResource EyeClosed}" ToolTip="{local:T p14.l4e.col.visible}" /></DataTemplate></GridViewColumn.CellTemplate>
                     </GridViewColumn>
                     <GridViewColumn Header="{local:T p14.l4e.col.locked}" Width="62">
-                        <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsLocked, Mode=TwoWay}" /></DataTemplate></GridViewColumn.CellTemplate>
+                        <GridViewColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding IsLocked, Mode=TwoWay}" Style="{StaticResource IconToggle}" Content="{StaticResource LockClosed}" Tag="{StaticResource LockOpen}" ToolTip="{local:T p14.l4e.col.locked}" /></DataTemplate></GridViewColumn.CellTemplate>
                     </GridViewColumn>
-                    <GridViewColumn Header="{local:T p14.l4e.col.color}" DisplayMemberBinding="{Binding ColorText}" Width="70" />
+                    <GridViewColumn Header="{local:T p14.l4e.col.color}" Width="84">
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="Dot" Width="10" Height="10" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{Binding ColorText}" Stroke="{DynamicResource Volt.Border}" StrokeThickness="1" />
+                                    <TextBlock Text="{Binding ColorText}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding ColorText}" Value=""><Setter TargetName="Dot" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
                     <GridViewColumn Header="{local:T p14.l4e.col.count}" DisplayMemberBinding="{Binding Count}" Width="56" />
                 </GridView>
             </ListView.View>

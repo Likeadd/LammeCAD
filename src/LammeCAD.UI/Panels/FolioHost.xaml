@@ -34,14 +34,18 @@
         <local:FolioCanvas x:Name="Canvas" />
         <panels:ContextToolbar x:Name="Toolbar" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="28,28,8,0" />
         <panels:PropertyCard x:Name="Card" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0" />
-        <!-- bas du canevas : surimpression à gauche, dock d'outils au centre de la place restante (jamais l'un sur l'autre) -->
+        <!-- bas du canevas : dock d'outils centré, surimpression à gauche sur la ligne du dessous (jamais l'un sur l'autre, dock jamais rogné) -->
         <Grid x:Name="BottomRow" VerticalAlignment="Bottom" Margin="14,0,14,12">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <panels:ToolDock x:Name="ToolDock" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Visibility="Collapsed" />
-        <StackPanel x:Name="StatusOverlay" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="0,0,0,4"
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <panels:ToolDock x:Name="ToolDock" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6" Visibility="Collapsed" />
+        <!-- surimpression d'état sur une pastille de surface : jamais de texte posé à nu sur le dessin -->
+        <Border x:Name="StatusPill" Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Bottom" CornerRadius="8" BorderThickness="1" Padding="10,4"
+                Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}"
+                Visibility="{Binding Visibility, ElementName=StatusOverlay}">
+        <StackPanel x:Name="StatusOverlay" Orientation="Horizontal"
                     Visibility="{Binding Owner.Chrome.IsEpure, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
                     TextElement.Foreground="{DynamicResource Volt.TextMuted}" TextElement.FontSize="{DynamicResource Volt.FontSecondary}"
                     AutomationProperties.Name="{local:T chrome.overlay.name}">
@@ -56,11 +60,18 @@
             <Button x:Name="OverlayObjects" Style="{StaticResource OverlayLink}" ToolTip="{local:T ctx.snap.objects.tip}">
                 <TextBlock x:Name="OverlayObjectsText" />
             </Button>
-            <TextBlock Text="{Binding Owner.StatusBarState.ToolText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <Border Width="1" Margin="12,2,2,2" Background="{DynamicResource Volt.Border}" />
+            <!-- contexte (outil, calque, sélection) : secondaire ; la classe de fil passe en infobulle de l'outil -->
+            <TextBlock Text="{Binding Owner.StatusBarState.ToolText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Owner.CurrentWireClassText, Mode=OneWay}" />
             <TextBlock Text="{Binding Owner.StatusBarState.LayerText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding Owner.CurrentWireClassText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="{local:T cmd.wire.class.auto}" />
-            <TextBlock Text="{Binding Owner.StatusBarState.SelectionText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
+            <TextBlock x:Name="OverlaySelection" Text="{Binding Owner.StatusBarState.SelectionText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
         </StackPanel>
+        </Border>
         </Grid>
+        <!-- folio vide : indique quoi faire en premier (masqué dès qu'un élément est posé) -->
+        <Border x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,80" CornerRadius="8" BorderThickness="1" Padding="14,8"
+                Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="EmptyHintText" Foreground="{DynamicResource Volt.TextMuted}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center" />
+        </Border>
     </Grid>
 </UserControl>

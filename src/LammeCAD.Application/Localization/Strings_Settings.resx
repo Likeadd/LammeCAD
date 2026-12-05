@@ -64,10 +64,10 @@
   <data name="set.import.done" xml:space="preserve"><value>Import : {0} réglage(s) appliqué(s), {1} ignoré(s).</value></data>
   <data name="set.import.bad" xml:space="preserve"><value>Fichier de paramètres illisible : rien n'a été changé.</value></data>
   <data name="set.none" xml:space="preserve"><value>(aucune)</value></data>
-  <data name="set.section.draw" xml:space="preserve"><value>Dessin</value></data>
-  <data name="set.section.project" xml:space="preserve"><value>Projet</value></data>
+  <data name="set.section.draw" xml:space="preserve"><value>Dessin et grille</value></data>
+  <data name="set.section.project" xml:space="preserve"><value>Projet et folios</value></data>
   <data name="set.section.interface" xml:space="preserve"><value>Interface</value></data>
-  <data name="set.section.files" xml:space="preserve"><value>Fichiers</value></data>
+  <data name="set.section.files" xml:space="preserve"><value>Fichiers et sauvegarde</value></data>
   <data name="set.section.shortcuts" xml:space="preserve"><value>Raccourcis</value></data>
   <data name="set.choice.none" xml:space="preserve"><value>(non renseignée)</value></data>
   <data name="set.choice.landscape" xml:space="preserve"><value>Paysage</value></data>
@@ -100,7 +100,7 @@
   <data name="set.project.tag.scheme" xml:space="preserve"><value>Règle de repérage par défaut</value></data>
   <data name="set.project.tag.scheme.hint" xml:space="preserve"><value>Appliquée à chaque nouveau projet ; modifiable ensuite dans les réglages de repérage du projet.</value></data>
   <data name="set.project.wire.scheme" xml:space="preserve"><value>Numérotation des fils par défaut</value></data>
-  <data name="set.interface.mode" xml:space="preserve"><value>Interface</value></data>
+  <data name="set.interface.mode" xml:space="preserve"><value>Disposition de l’interface</value></data>
   <data name="set.interface.dock" xml:space="preserve"><value>Dock d'outils</value></data>
   <data name="set.interface.card" xml:space="preserve"><value>Carte de propriétés</value></data>
   <data name="set.interface.minibar" xml:space="preserve"><value>Mini-barre contextuelle</value></data>
@@ -136,4 +136,150 @@
   <data name="set.project.text.pin" xml:space="preserve"><value>Hauteur des numéros de bornes (mm)</value></data>
   <data name="set.project.text.pin.hint" xml:space="preserve"><value>Projet ouvert ; 2,5 mm par défaut.</value></data>
   <data name="set.project.text.undo" xml:space="preserve"><value>Hauteur de texte du projet</value></data>
+  <data name="cmd.file.home" xml:space="preserve"><value>Écran d'accueil…</value></data>
+  <data name="set.section.general" xml:space="preserve"><value>Général</value></data>
+  <data name="set.section.wires" xml:space="preserve"><value>Fils et potentiels</value></data>
+  <data name="set.section.symbols" xml:space="preserve"><value>Symboles et textes</value></data>
+  <data name="set.section.tagging" xml:space="preserve"><value>Repérage et renvois</value></data>
+  <data name="set.section.catalog" xml:space="preserve"><value>Catalogue d'articles</value></data>
+  <data name="set.section.cables" xml:space="preserve"><value>Borniers, câbles, automates</value></data>
+  <data name="set.section.cabinet" xml:space="preserve"><value>Armoire et puissance</value></data>
+  <data name="set.section.outputs" xml:space="preserve"><value>Impression et export</value></data>
+  <data name="set.interface.startscreen" xml:space="preserve"><value>Écran d'accueil au démarrage</value></data>
+  <data name="set.general.home" xml:space="preserve"><value>Ouvrir l'écran d'accueil…</value></data>
+  <data name="set.general.docs" xml:space="preserve"><value>Documentation…</value></data>
+  <data name="set.general.about" xml:space="preserve"><value>À propos de LammeCAD…</value></data>
+  <data name="set.draw.grid.style" xml:space="preserve"><value>Style de grille</value></data>
+  <data name="set.draw.grid.intensity" xml:space="preserve"><value>Intensité de la grille</value></data>
+  <data name="set.draw.grid.major" xml:space="preserve"><value>Ligne principale toutes les N lignes</value></data>
+  <data name="set.draw.snap.symbols" xml:space="preserve"><value>Accrocher les symboles à la grille</value></data>
+  <data name="set.draw.snap.text" xml:space="preserve"><value>Accrocher les textes à la grille</value></data>
+  <data name="set.choice.grid.lines" xml:space="preserve"><value>Quadrillage</value></data>
+  <data name="set.choice.grid.dots" xml:space="preserve"><value>Points</value></data>
+  <data name="set.choice.grid.low" xml:space="preserve"><value>Faible</value></data>
+  <data name="set.choice.grid.normal" xml:space="preserve"><value>Normale</value></data>
+  <data name="set.choice.grid.high" xml:space="preserve"><value>Forte</value></data>
+  <data name="set.symbols.blocks" xml:space="preserve"><value>Bibliothèque de blocs…</value></data>
+  <data name="set.project.properties" xml:space="preserve"><value>Propriétés du projet ouvert…</value></data>
+  <data name="set.project.titleblock.edit" xml:space="preserve"><value>Cartouche du projet…</value></data>
+  <data name="set.interface.theme" xml:space="preserve"><value>Thème</value></data>
+  <data name="set.interface.cardpinned" xml:space="preserve"><value>Panneau Propriétés ancré à droite</value></data>
+  <data name="set.interface.workspace.reset" xml:space="preserve"><value>Rétablir la disposition par défaut</value></data>
+  <data name="set.files.backup.create" xml:space="preserve"><value>Créer une sauvegarde de secours</value></data>
+  <data name="set.files.backup.restore" xml:space="preserve"><value>Restaurer une sauvegarde…</value></data>
+  <data name="set.files.recovery" xml:space="preserve"><value>Copies de récupération…</value></data>
+  <data name="set.catalog.table" xml:space="preserve"><value>Importer un catalogue (CSV, Excel)…</value></data>
+  <data name="set.catalog.bmecat" xml:space="preserve"><value>Importer un catalogue fabricant (BMEcat)…</value></data>
+  <data name="set.catalog.etim" xml:space="preserve"><value>Importer un modèle ETIM…</value></data>
+  <data name="set.catalog.versions" xml:space="preserve"><value>Versions du catalogue…</value></data>
+  <data name="set.cables.strip" xml:space="preserve"><value>Nouveau bornier…</value></data>
+  <data name="set.cables.new" xml:space="preserve"><value>Nouveau câble…</value></data>
+  <data name="set.cables.check" xml:space="preserve"><value>Contrôler les câbles</value></data>
+  <data name="set.cables.plc" xml:space="preserve"><value>Nouvel automate…</value></data>
+  <data name="set.cables.plc.wizard" xml:space="preserve"><value>Assistant d'E/S d'automate…</value></data>
+  <data name="set.cables.plc.check" xml:space="preserve"><value>Vérifier les entrées/sorties</value></data>
+  <data name="set.cabinet.layout" xml:space="preserve"><value>Implantation d'armoire…</value></data>
+  <data name="set.cabinet.thermal" xml:space="preserve"><value>Réglages thermiques…</value></data>
+  <data name="set.cabinet.ducts" xml:space="preserve"><value>Remplissage des goulottes…</value></data>
+  <data name="set.cabinet.boards" xml:space="preserve"><value>Tableaux et circuits…</value></data>
+  <data name="set.cabinet.network" xml:space="preserve"><value>Données de réseau pour les calculs…</value></data>
+  <data name="set.outputs.pagesetup" xml:space="preserve"><value>Mise en page…</value></data>
+  <data name="set.outputs.pdf" xml:space="preserve"><value>Exporter en PDF…</value></data>
+  <data name="set.outputs.dxf" xml:space="preserve"><value>Exporter en DXF…</value></data>
+  <data name="set.outputs.data" xml:space="preserve"><value>Exporter les données (listes)…</value></data>
+  <data name="set.outputs.dossier" xml:space="preserve"><value>Générer le dossier…</value></data>
+  <data name="start.title" xml:space="preserve"><value>Accueil — LammeCAD</value></data>
+  <data name="start.tagline" xml:space="preserve"><value>CAO électrique : schémas, borniers, armoires et dossiers</value></data>
+  <data name="start.begin" xml:space="preserve"><value>Commencer</value></data>
+  <data name="start.new" xml:space="preserve"><value>Nouveau projet</value></data>
+  <data name="start.new.hint" xml:space="preserve"><value>Projet vierge avec vos réglages de folio</value></data>
+  <data name="start.template" xml:space="preserve"><value>Nouveau depuis un modèle</value></data>
+  <data name="start.template.hint" xml:space="preserve"><value>Partir d’une structure prête à remplir</value></data>
+  <data name="start.open" xml:space="preserve"><value>Ouvrir un projet</value></data>
+  <data name="start.open.hint" xml:space="preserve"><value>Reprendre un fichier .vcad existant</value></data>
+  <data name="start.readonly" xml:space="preserve"><value>Ouvrir en lecture seule</value></data>
+  <data name="start.readonly.hint" xml:space="preserve"><value>Consulter sans rien modifier</value></data>
+  <data name="start.import" xml:space="preserve"><value>Importer des données</value></data>
+  <data name="start.import.hint" xml:space="preserve"><value>Assistant d’import de listes et de projets</value></data>
+  <data name="start.recent" xml:space="preserve"><value>Projets récents</value></data>
+  <data name="start.recent.none" xml:space="preserve"><value>Aucun projet récent pour le moment.</value></data>
+  <data name="start.recent.missing" xml:space="preserve"><value>Fichier introuvable</value></data>
+  <data name="start.recovery" xml:space="preserve"><value>Copies de récupération</value></data>
+  <data name="start.settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="start.shortcuts" xml:space="preserve"><value>Raccourcis clavier</value></data>
+  <data name="start.show" xml:space="preserve"><value>Afficher au démarrage</value></data>
+  <data name="start.close" xml:space="preserve"><value>Continuer sans projet</value></data>
+  <data name="start.version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="start.intro" xml:space="preserve"><value>Créez un projet ou reprenez votre travail.</value></data>
+  <data name="start.docs" xml:space="preserve"><value>Documentation</value></data>
+  <data name="set.search.placeholder" xml:space="preserve"><value>Rechercher un réglage…</value></data>
+  <data name="set.group.settings" xml:space="preserve"><value>Réglages</value></data>
+  <data name="set.group.actions" xml:space="preserve"><value>Actions rapides</value></data>
+  <data name="set.section.general.desc" xml:space="preserve"><value>Langue, thème et écran d’accueil.</value></data>
+  <data name="set.section.draw.desc" xml:space="preserve"><value>Grille, accrochage et aides au tracé sur le folio.</value></data>
+  <data name="set.section.wires.desc" xml:space="preserve"><value>Couleur, numérotation et affichage des fils et des jonctions.</value></data>
+  <data name="set.section.symbols.desc" xml:space="preserve"><value>Pose des symboles, textes, repères et numéros de bornes.</value></data>
+  <data name="set.section.project.desc" xml:space="preserve"><value>Format, orientation, cadre et cartouche des nouveaux projets.</value></data>
+  <data name="set.section.tagging.desc" xml:space="preserve"><value>Schéma de repérage des appareils et format des renvois.</value></data>
+  <data name="set.section.interface.desc" xml:space="preserve"><value>Disposition, éléments flottants et panneaux.</value></data>
+  <data name="set.section.files.desc" xml:space="preserve"><value>Enregistrement automatique, sauvegardes et dossier par défaut.</value></data>
+  <data name="set.section.catalog.desc" xml:space="preserve"><value>Base d'articles et import de catalogues fabricants.</value></data>
+  <data name="set.section.cables.desc" xml:space="preserve"><value>Borniers, câbles et automates du projet.</value></data>
+  <data name="set.section.cabinet.desc" xml:space="preserve"><value>Implantation d'armoire, thermique, tableaux et calculs.</value></data>
+  <data name="set.section.outputs.desc" xml:space="preserve"><value>Mise en page, impression, exports et dossier.</value></data>
+  <data name="set.section.shortcuts.desc" xml:space="preserve"><value>Personnalisez les raccourcis clavier de chaque commande.</value></data>
+  <data name="start.recent.forget" xml:space="preserve"><value>Retirer</value></data>
+  <data name="start.nav.home" xml:space="preserve"><value>Accueil</value></data>
+  <data name="start.nav.projects" xml:space="preserve"><value>Projets</value></data>
+  <data name="start.nav.library" xml:space="preserve"><value>Bibliothèque</value></data>
+  <data name="start.nav.settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="start.search" xml:space="preserve"><value>Rechercher un projet…</value></data>
+  <data name="start.hello" xml:space="preserve"><value>Bonjour {0},</value></data>
+  <data name="start.ready" xml:space="preserve"><value>Prêt à dessiner votre prochain projet ?</value></data>
+  <data name="start.recent.title" xml:space="preserve"><value>Mes projets récents</value></data>
+  <data name="start.recent.all" xml:space="preserve"><value>Voir tout</value></data>
+  <data name="start.card.menu" xml:space="preserve"><value>Actions sur {0}</value></data>
+  <data name="start.card.open" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="start.ago.now" xml:space="preserve"><value>Modifié à l’instant</value></data>
+  <data name="start.ago.minutes" xml:space="preserve"><value>Modifié il y a {0} min</value></data>
+  <data name="start.ago.hours" xml:space="preserve"><value>Modifié il y a {0} h</value></data>
+  <data name="start.ago.days" xml:space="preserve"><value>Modifié il y a {0} j</value></data>
+  <data name="start.ago.date" xml:space="preserve"><value>Modifié le {0}</value></data>
+  <data name="start.projects.sub" xml:space="preserve"><value>Créez, ouvrez ou importez un projet, ou reprenez un projet récent.</value></data>
+  <data name="splash.tagline" xml:space="preserve"><value>Schématisez. Câblez. Livrez.</value></data>
+  <data name="splash.loading" xml:space="preserve"><value>Chargement…</value></data>
+  <data name="newproj.title" xml:space="preserve"><value>Nouveau projet</value></data>
+  <data name="newproj.sub" xml:space="preserve"><value>Donnez un nom à votre projet, choisissez où l'enregistrer et partez d'un projet vierge ou d'un modèle.</value></data>
+  <data name="newproj.name" xml:space="preserve"><value>Nom du projet</value></data>
+  <data name="newproj.client" xml:space="preserve"><value>Client</value></data>
+  <data name="newproj.location" xml:space="preserve"><value>Emplacement</value></data>
+  <data name="newproj.browse" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="newproj.location.hint" xml:space="preserve"><value>Laissez vide pour enregistrer plus tard.</value></data>
+  <data name="newproj.template" xml:space="preserve"><value>Modèle</value></data>
+  <data name="newproj.blank" xml:space="preserve"><value>Projet vierge</value></data>
+  <data name="newproj.preview" xml:space="preserve"><value>APERÇU</value></data>
+  <data name="newproj.file" xml:space="preserve"><value>Fichier</value></data>
+  <data name="newproj.file.none" xml:space="preserve"><value>Non enregistré (à enregistrer plus tard)</value></data>
+  <data name="newproj.cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="newproj.create" xml:space="preserve"><value>Créer le projet</value></data>
+  <data name="newproj.err.name" xml:space="preserve"><value>Le nom du projet est obligatoire.</value></data>
+  <data name="newproj.err.folder" xml:space="preserve"><value>Le dossier « {0} » est introuvable.</value></data>
+  <data name="newproj.err.exists" xml:space="preserve"><value>Le fichier « {0} » existe déjà : choisissez un autre nom ou un autre dossier.</value></data>
+  <data name="export.preview" xml:space="preserve"><value>APERÇU</value></data>
+  <data name="export.prev" xml:space="preserve"><value>Folio précédent</value></data>
+  <data name="export.next" xml:space="preserve"><value>Folio suivant</value></data>
+  <data name="export.page" xml:space="preserve"><value>Folio {0} / {1} · {2}</value></data>
+  <data name="export.format" xml:space="preserve"><value>Format</value></data>
+  <data name="export.format.pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="export.format.dxf" xml:space="preserve"><value>DXF</value></data>
+  <data name="export.format.lists" xml:space="preserve"><value>Listes</value></data>
+  <data name="export.lists" xml:space="preserve"><value>Listes à exporter</value></data>
+  <data name="export.fileformat" xml:space="preserve"><value>Format de fichier</value></data>
+  <data name="export.options" xml:space="preserve"><value>Options</value></data>
+  <data name="export.go" xml:space="preserve"><value>Exporter</value></data>
+  <data name="keys.sheet.search" xml:space="preserve"><value>Rechercher une commande ou une touche…</value></data>
+  <data name="keys.sheet.sub" xml:space="preserve"><value>Raccourcis en vigueur, redéfinitions comprises. Maj+F1 rouvre cette fenêtre.</value></data>
+  <data name="keys.sheet.none" xml:space="preserve"><value>Aucun raccourci ne correspond à la recherche.</value></data>
+  <data name="keys.sheet.customize" xml:space="preserve"><value>Personnaliser…</value></data>
+  <data name="keys.sheet.then" xml:space="preserve"><value>puis</value></data>
 </root>

@@ -69,7 +69,7 @@ public sealed class PaletteWindow : Window
     {
         _list.ItemsSource = _registry.Search(_query.Text).Select(d =>
         {
-            var sc = _registry.ShortcutOf(d.Id);
+            var sc = LammeCAD.Application.Commands.ShortcutRules.Display(_registry.ShortcutOf(d.Id));
             return new Row(d.Id, $"{_registry.MenuTitle(d.Menu)} › {_registry.Title(d.Id)}" + (sc == null ? "" : $"   [{sc}]"));
         }).ToList();
         if (_list.Items.Count > 0) _list.SelectedIndex = 0;

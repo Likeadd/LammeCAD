@@ -34,6 +34,12 @@ public sealed class RenderOptions
     public double DeviceScale { get => _deviceScale; set => _deviceScale = double.IsFinite(value) ? Math.Clamp(value, 1, 4) : 1; }
     private double _deviceScale = 1;
     public bool ShowGrid { get; set; } = true;
+    /// <summary>Grille en points au lieu du quadrillage.</summary>
+    public bool GridDots { get; set; }
+    /// <summary>Une ligne principale toutes les <c>GridMajorEvery</c> lignes (2 à 10).</summary>
+    public int GridMajorEvery { get; set; } = SceneRenderer.MajorEvery;
+    /// <summary>Intensité de la grille (1 = normale).</summary>
+    public double GridIntensity { get; set; } = 1;
     /// <summary>Règles graduées haut/gauche (mm du folio), dessinées par <see cref="SceneRenderer.RenderRulers"/> hors cache de contenu.</summary>
     public bool ShowRulers { get; set; }
     public bool ShowPinLabels { get; set; } = true;
@@ -259,7 +265,7 @@ public sealed class SceneRenderer
         var view = cam.VisibleWorld(widthPx, heightPx);
 
         DrawPaper(canvas, folio, th, px);
-        if (options.ShowGrid) DrawGrid(canvas, folio, th, cam, view, options.DeviceScale);
+        if (options.ShowGrid) DrawGrid(canvas, folio, th, cam, view, options);
         DrawFrame(canvas, folio, th, px);
 
         if (_picsPx != px) { ClearPics(); _picsPx = px; }
@@ -394,24 +400,44 @@ public sealed class SceneRenderer
     {
         double step = spacing;
         if (step <= 0) return 0;
-        while (step * zoom < 7 * deviceScale) step *= 2;   // pas minimal de 7 pixels logiques à l'écran
+        while (step * zoom < MinGridPixels * deviceScale) step *= 2;   // pas minimal à l'écran : une grille plus serrée brouille le dessin
         return step;
     }
 
-    private static void DrawGrid(SKCanvas c, Folio f, Theme th, Camera cam, Rect2 view, double deviceScale)
+    /// <summary>Une ligne de grille principale toutes les <c>MajorEvery</c> lignes.</summary>
+    internal const int MajorEvery = 5;
+
+    /// <summary>Écart minimal, en pixels logiques, entre deux lignes de grille affichées.</summary>
+    internal const double MinGridPixels = 10;
+
+    /// <summary>Quadrillage : lignes fines au pas d'accrochage, lignes principales plus marquées tous les 5 pas, alignées sur l'origine du folio.</summary>
+    private static void DrawGrid(SKCanvas c, Folio f, Theme th, Camera cam, Rect2 view, RenderOptions o)
     {
+        double deviceScale = o.DeviceScale;
+        int every = Math.Clamp(o.GridMajorEvery, 2, 10);
         double step = GridStep(f.GridSpacing, cam.Zoom, deviceScale);
         if (step <= 0) return;
-        double dot = deviceScale / cam.Zoom;               // point de 1 pixel logique
-        using var p = Stroke(th.Grid, (0.25 / Math.Max(cam.Zoom, 1)) + dot, dot);
-        p.StrokeCap = SKStrokeCap.Round;
-        double x0 = Math.Max(Math.Ceiling(Math.Max(view.X, 5) / step) * step, step), x1 = Math.Min(view.Right, f.Width - 5);
-        double y0 = Math.Max(Math.Ceiling(Math.Max(view.Y, 5) / step) * step, step), y1 = Math.Min(view.Bottom, f.Height - 5);
-        var pts = new List<SKPoint>();
-        for (double x = x0; x <= x1; x += step)
-            for (double y = y0; y <= y1; y += step) pts.Add(new SKPoint((float)x, (float)y));
-        if (pts.Count > 0 && pts.Count < 200_000) c.DrawPoints(SKPointMode.Points, pts.ToArray(), p);
+        double left = Math.Max(view.X, 5), right = Math.Min(view.Right, f.Width - 5);
+        double top = Math.Max(view.Y, 5), bottom = Math.Min(view.Bottom, f.Height - 5);
+        if (right <= left || bottom <= top) return;
+        double hairline = deviceScale / cam.Zoom;          // 1 pixel logique
+        byte Alpha(int a) => (byte)Math.Clamp(a * o.GridIntensity, 0, 255);
+        using var minor = Stroke(th.Grid.WithAlpha(Alpha(0x24)), hairline, hairline);
+        using var major = Stroke(th.Grid.WithAlpha(Alpha(0x5C)), hairline, hairline);
+        if (o.GridDots)
+        {
+            using var dot = new SKPaint { Color = th.Grid.WithAlpha(Alpha(0xC0)), IsAntialias = true };
+            for (long i = (long)Math.Ceiling(left / step); i * step <= right; i++)
+                for (long j = (long)Math.Ceiling(top / step); j * step <= bottom; j++)
+                    c.DrawCircle((float)(i * step), (float)(j * step), (float)(hairline * (i % every == 0 && j % every == 0 ? 1.5 : 0.9)), dot);
+            return;
+        }
+        for (long i = (long)Math.Ceiling(left / step); i * step <= right; i++)
+            c.DrawLine((float)(i * step), (float)top, (float)(i * step), (float)bottom, i % every == 0 ? major : minor);
+        for (long i = (long)Math.Ceiling(top / step); i * step <= bottom; i++)
+            c.DrawLine((float)left, (float)(i * step), (float)right, (float)(i * step), i % every == 0 ? major : minor);
     }
+
 
 
     /// <summary>Cadre avec repères de colonnes (1…N) et de lignes (A…) : éléments de <see cref="DrawPlacement.Frame"/>, source unique écran / papier.</summary>

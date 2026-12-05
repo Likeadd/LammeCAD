@@ -272,7 +272,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     {
         if (_owner.Doc.Get<Folio>(FolioId) is not { } f) return;
         _fitting = true;
-        try { Camera.Fit(new Rect2(0, 0, f.Width, f.Height), ViewWidth, ViewHeight, FitMargin); }
+        try { Camera.Fit(new Rect2(0, 0, f.Width, f.Height), Math.Max(ViewWidth - (RightInset * _deviceScale), ViewWidth / 2), Math.Max(ViewHeight - (BottomInset * _deviceScale), ViewHeight / 2), FitMargin); }
         finally { _fitting = false; }
         _autoFit = true; _fitW = ViewWidth; _fitH = ViewHeight;
     }
@@ -309,6 +309,37 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         }
     }
     private double _deviceScale = 1;
+
+    /// <summary>
+    /// Hauteur (pixels logiques) occupée en bas du canevas par le dock d'outils et la surimpression d'état : le cadrage de la feuille la laisse libre, pour que
+    /// le dock ne masque jamais le cartouche.
+    /// </summary>
+    public double BottomInset
+    {
+        get => _bottomInset;
+        set
+        {
+            double v = double.IsFinite(value) ? Math.Max(0, value) : 0;
+            if (Math.Abs(v - _bottomInset) < 0.5) return;
+            _bottomInset = v;
+            if (_autoFit) { _fitW = -1; Redraw?.Invoke(); }
+        }
+    }
+    private double _bottomInset;
+
+    /// <summary>Largeur (pixels logiques) occupée à droite du canevas par le panneau Propriétés ancré : le cadrage de la feuille la laisse libre.</summary>
+    public double RightInset
+    {
+        get => _rightInset;
+        set
+        {
+            double v = double.IsFinite(value) ? Math.Max(0, value) : 0;
+            if (Math.Abs(v - _rightInset) < 0.5) return;
+            _rightInset = v;
+            if (_autoFit) { _fitW = -1; Redraw?.Invoke(); }
+        }
+    }
+    private double _rightInset;
 
     /// <summary>Marge autour de la feuille cadrée (24 pixels logiques, règles comprises quand elles sont affichées).</summary>
     private double FitMargin => (24 + (_owner.Options.ShowRulers ? SceneRenderer.RulerSize : 0)) * _deviceScale;

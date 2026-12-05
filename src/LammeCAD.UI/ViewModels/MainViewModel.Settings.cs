@@ -18,7 +18,8 @@ public static class PrefKeys
         TextHeight = "draw.text.height", ShowTags = "draw.show.tags", ShowWireNumbers = "draw.show.wirenumbers", ShowPinLabels = "draw.show.pinlabels",
         ShowCrossRefs = "draw.show.crossrefs", ShowJunctions = "draw.show.junctions", ShowUnconnected = "draw.show.unconnected",
         FolioFormat = "project.folio.format", FolioOrientation = "project.folio.orientation", TitleBlock = "project.titleblock", TagScheme = "project.tag.scheme",
-        WireScheme = "project.wire.scheme", XrefFormat = "project.xref.format", FrameStyle = "project.frame.style", DefaultDir = "files.defaultdir";
+        WireScheme = "project.wire.scheme", XrefFormat = "project.xref.format", FrameStyle = "project.frame.style", DefaultDir = "files.defaultdir",
+        StartScreen = "interface.startscreen", GridStyle = "draw.grid.style", GridMajor = "draw.grid.major", GridIntensity = "draw.grid.intensity";
 
     /// <summary>Formats de folio proposés (ISO 216, mm, dimension longue × courte).</summary>
     public static readonly IReadOnlyDictionary<string, (double Long, double Short)> Formats = new Dictionary<string, (double, double)>
@@ -85,8 +86,14 @@ public sealed partial class MainViewModel
         Options.ShowCrossRefs = UiPrefs.PrefBool(PrefKeys.ShowCrossRefs, true);
         Options.ShowJunctions = UiPrefs.PrefBool(PrefKeys.ShowJunctions, true);
         Options.ShowUnconnectedPins = UiPrefs.PrefBool(PrefKeys.ShowUnconnected, true);
+        Options.GridDots = UiPrefs.PrefText(PrefKeys.GridStyle, "lines") == "dots";
+        Options.GridMajorEvery = (int)Math.Clamp(UiPrefs.PrefNumber(PrefKeys.GridMajor, 5), 2, 10);
+        Options.GridIntensity = UiPrefs.PrefText(PrefKeys.GridIntensity, "normal") switch { "low" => 0.6, "high" => 1.7, _ => 1.0 };
         foreach (var f in Folios) f.RaiseRedraw();
     }
+
+    /// <summary>Écran d'accueil à l'ouverture du logiciel.</summary>
+    public bool ShowStartScreenAtLaunch => UiPrefs.PrefBool(PrefKeys.StartScreen, true);
 
     /// <summary>Couleur de fil par défaut : code IEC 60757 canonique ou vide.</summary>
     public string DefaultWireColor => WireColors.Normalize(UiPrefs.PrefText(PrefKeys.WireColor, "")) ?? "";
@@ -185,6 +192,25 @@ public sealed partial class MainViewModel
         Snapper.GridEnabled = UiPrefs.SnapToGrid = on;
         SaveUiPrefs();
         OnPropertyChanged(nameof(SnapStatusText));
+    }
+
+    internal void SetSymbolSnap(bool on)
+    {
+        if (Snapper.SymbolGridEnabled != on) ToggleSymbolSnap();
+    }
+
+    internal void SetTextSnap(bool on)
+    {
+        if (Snapper.TextGridEnabled != on) ToggleTextSnap();
+    }
+
+    internal string InterfaceThemeId => InterfaceIds.First(i => i.Mode == _appearance.Interface.Mode).Id;
+
+    internal static IReadOnlyList<string> InterfaceThemeIds => InterfaceIds.Select(i => i.Id).ToList();
+
+    internal void ApplyInterfaceTheme(string id)
+    {
+        if (id != InterfaceThemeId) SetInterfaceTheme(id);
     }
 
     internal void SetShowRulers(bool on)

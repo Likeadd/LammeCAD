@@ -51,7 +51,8 @@ public static class AppThemes
 
     // Grille éclaircie/assombrie par rapport aux palettes du moteur de rendu (non modifié) pour atteindre 3:1 sur le papier (WCAG, P11/L3 C1).
     public static Theme Light { get; } = Theme.Light with { Grid = new SKColor(0x7A, 0x86, 0x92) };
-    public static Theme Dark { get; } = Theme.Dark with { Grid = new SKColor(0x4A, 0x5F, 0x99) };
+    /// <summary>Sombre : grille gris-bleu peu saturée, fond autour de la feuille plus clair que le papier pour bien détacher le folio.</summary>
+    public static Theme Dark { get; } = Theme.Dark with { Grid = new SKColor(0x56, 0x60, 0x7A), Background = new SKColor(0x26, 0x28, 0x2D) };
 
     /// <summary>Palette d'un thème effectif (<see cref="ThemeMode.System"/> doit avoir été résolu avant).</summary>
     public static Theme For(ThemeMode resolved) => resolved switch

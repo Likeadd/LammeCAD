@@ -557,7 +557,7 @@ public class SettingsModelTests
     {
         using var rig = new Rig();
         var model = new SettingsViewModel(rig.Vm());
-        model.Sections.Select(s => s.Id).Should().Equal("draw", "project", "interface", "files", "shortcuts");
+        model.Sections.Select(s => s.Id).Should().Equal("general", "draw", "wires", "symbols", "project", "tagging", "interface", "files", "catalog", "cables", "cabinet", "outputs", "shortcuts");
         model.Definitions().Select(d => d.Key).Should().Contain(new[]
         {
             "draw.grid.step", "draw.grid.snap", "draw.ortho", "draw.wire.color", "draw.wire.autonumber", "draw.text.height", "draw.show.unconnected",
@@ -712,6 +712,8 @@ public class SettingsModelTests
         model.Set("interface.dock", "false");
         model.Set("files.autosave.interval", "300");
         model.ResetSection("draw");
+        vm.Options.ShowTags.Should().BeFalse("autre section");
+        model.ResetSection("symbols");
         vm.Options.ShowTags.Should().BeTrue();
         vm.Options.ShowGrid.Should().BeTrue();
         vm.OrthoMode.Should().BeFalse();

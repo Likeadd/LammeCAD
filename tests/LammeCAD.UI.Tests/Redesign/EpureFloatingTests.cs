@@ -164,13 +164,13 @@ public class EpureFloatingTests
         using var rig = new Rig();
         var vm = Vm(rig);
         var c = vm.Chrome;
-        (c.ShowDock, c.ShowCard, c.ShowMiniBar, c.ShowStatusBar, c.ShowRailLabels, c.CardPinned).Should().Be((true, true, true, false, true, false));
+        (c.ShowDock, c.ShowCard, c.ShowMiniBar, c.ShowStatusBar, c.ShowRailLabels, c.CardPinned).Should().Be((true, true, true, false, true, true));
         foreach (var id in new[] { "view.dock.toggle", "view.card.toggle", "view.minibar.toggle", "view.statusbar.toggle", "view.rail.labels.toggle" })
             vm.Registry.Execute(id).Should().BeTrue(id);
         (c.ShowDock, c.ShowCard, c.ShowMiniBar, c.ShowStatusBar, c.ShowRailLabels).Should().Be((false, false, false, true, false));
-        c.CardPinned = true;
+        c.CardPinned = false;
         var again = Vm(rig).Chrome;
-        (again.ShowDock, again.ShowCard, again.ShowMiniBar, again.ShowStatusBar, again.ShowRailLabels, again.CardPinned).Should().Be((false, false, false, true, false, true));
+        (again.ShowDock, again.ShowCard, again.ShowMiniBar, again.ShowStatusBar, again.ShowRailLabels, again.CardPinned).Should().Be((false, false, false, true, false, false));
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public class EpureFloatingTests
             dock.Visibility.Should().Be(Visibility.Visible);
             dock.ToolButtons.Should().HaveCount(DockCatalog.Defaults.Count);
             var wire = dock.ToolButtons[DockCatalog.Defaults.ToList().IndexOf("draw.wire")];
-            wire.Tag.Should().Be("W", "raccourci du registre");
+            wire.Tag.Should().Be("Fil", "nom de l'outil sous l'icône ; le raccourci est dans l'infobulle");
             wire.ToolTip.Should().Be("Fil (W)");
             wire.Command.Should().BeSameAs(vm.Cmd["draw.wire"]);
             wire.Content.Should().BeOfType<Viewbox>("icône");
@@ -366,10 +366,42 @@ public class EpureFloatingTests
         PropertyCard.ShouldShow(epure, enabled, active, selected, pinned).Should().Be(expected);
 
     [Fact]
+    public void Docked_card_is_a_full_height_right_panel_with_an_empty_state_and_the_sheet_fit_leaves_it_free()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        vm.Chrome.CardPinned.Should().BeTrue("panneau Propriétés ancré par défaut");
+        var s = Symbol(vm, 100, 100, "K1");
+        InWindow(vm, win =>
+        {
+            var host = Host(win);
+            var card = host.PropertyCardView;
+            ThemeHotSwitchTests.Flush();
+            card.Visibility.Should().Be(Visibility.Visible, "ancré : visible sans sélection");
+            card.IsDocked.Should().BeTrue();
+            card.VerticalAlignment.Should().Be(VerticalAlignment.Stretch);
+            card.ActualHeight.Should().BeApproximately(host.ActualHeight, 1);
+            card.EmptyText.Visibility.Should().Be(Visibility.Visible);
+            card.AllPropertiesButton.Visibility.Should().Be(Visibility.Collapsed);
+            vm.ActiveFolio!.RightInset.Should().BeApproximately(card.ActualWidth, 1);
+            Select(vm, s);
+            ThemeHotSwitchTests.Flush();
+            card.EmptyText.Visibility.Should().Be(Visibility.Collapsed);
+            card.ShownRows.Count.Should().BeGreaterThan(0);
+            vm.Chrome.CardPinned = false;
+            ThemeHotSwitchTests.Flush();
+            card.IsDocked.Should().BeFalse();
+            card.VerticalAlignment.Should().Be(VerticalAlignment.Top);
+            vm.ActiveFolio!.RightInset.Should().Be(0, "carte flottante : la feuille occupe toute la largeur");
+        });
+    }
+
+    [Fact]
     public void Card_shows_the_essential_fields_of_the_selection_edits_through_the_inspector_rules_and_links_to_the_full_inspector()
     {
         using var rig = new Rig();
         var vm = Vm(rig);
+        vm.Chrome.CardPinned = false;   // carte flottante (non ancrée)
         var s = Symbol(vm, 100, 100, "K1");
         InWindow(vm, win =>
         {

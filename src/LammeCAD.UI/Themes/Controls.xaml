@@ -50,6 +50,23 @@
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Highlight}" />
                             <Setter Property="Foreground" Value="{DynamicResource Volt.HighlightText}" />
                         </Trigger>
+                        <!-- bouton par défaut d'un dialogue (« Créer », « Appliquer », « Exporter ») : rempli de l'accent, y compris au survol -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsDefault" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Accent}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Accent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.OnAccent}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsDefault" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
+                        </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Surface}" />
                             <Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" />
@@ -208,7 +225,7 @@
                             </ToggleButton.Template>
                         </ToggleButton>
                         <ContentPresenter x:Name="SelectionBox" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}"
-                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" HorizontalAlignment="Left" VerticalAlignment="Center" />
                         <!-- Liste éditable (IsEditable) : champ de saisie par-dessus la sélection -->
                         <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Background="Transparent" BorderThickness="0" Margin="4,1,20,1" Padding="0"
                                  VerticalContentAlignment="Center" IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">

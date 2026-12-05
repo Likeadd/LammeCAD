@@ -1,8 +1,11 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using LammeCAD.Application.Localization;
 using LammeCAD.UI.ViewModels;
 
@@ -190,26 +193,49 @@ internal static class ControlExtensions
 }
 
 /// <summary>
-/// Fenêtre « Paramètres » (P19/c) : sections, recherche, effet immédiat. Non modale et unique par fenêtre principale ; se met à jour quand un réglage change ailleurs.
-/// Aucune couleur posée à la main : tout vient des jetons <c>Volt.*</c>.
+/// Fenêtre « Paramètres » (P19/c) : barre latérale (recherche, sections par module avec icône), en-tête de section, réglages en cartes, actions rapides ; effet immédiat.
+/// Non modale et unique par fenêtre principale ; se met à jour quand un réglage change ailleurs. Aucune couleur posée à la main : tout vient des jetons <c>Volt.*</c>.
 /// </summary>
 public sealed class SettingsWindow : Window
 {
     private static SettingsWindow? _current;
 
-    private readonly StackPanel _panel = new() { Margin = new Thickness(12, 8, 12, 8) };
+    /// <summary>Icône de chaque section (clés de <c>Themes/Icons*.xaml</c>).</summary>
+    internal static readonly IReadOnlyDictionary<string, string> SectionIcons = new Dictionary<string, string>
+    {
+        ["general"] = "shell.settings", ["draw"] = "view.grid.toggle", ["wires"] = "draw.wire", ["symbols"] = "symbol.insert", ["project"] = "rail.project",
+        ["tagging"] = "tag.auto", ["interface"] = "view.theme.toggle", ["files"] = "file.save", ["catalog"] = "report.bom", ["cables"] = "rail.terminals",
+        ["cabinet"] = "rail.layout", ["outputs"] = "file.print", ["shortcuts"] = "shell.keyboard",
+    };
+
+    /// <summary>Icône d'une action rapide dont la commande n'a pas d'icône propre (sinon toutes les cartes porteraient la même icône de section).</summary>
+    internal static readonly IReadOnlyDictionary<string, string> ActionIcons = new Dictionary<string, string>
+    {
+        ["file.home"] = "shell.home", ["help.docs.open"] = "shell.book", ["help.about"] = "shell.info", ["block.library"] = "macro.insert",
+        ["file.project.properties"] = "rail.project", ["appearance.open"] = "view.theme.toggle", ["view.dock.reset"] = "shell.restore", ["window.workspace.reset"] = "shell.restore",
+        ["file.backup.create"] = "file.save", ["file.backup.restore"] = "shell.restore", ["file.recovery.list"] = "shell.clock", ["catalog.open"] = "report.bom",
+        ["catalog.starter"] = "shell.template", ["catalog.import.table"] = "file.import.assistant", ["catalog.import.bmecat"] = "file.import.assistant",
+        ["catalog.import.etim"] = "file.import.assistant", ["catalog.versions"] = "shell.clock", ["cable.check"] = "check.project", ["plc.new"] = "plc.module.add",
+        ["plc.io.wizard"] = "plc.address.auto", ["plc.io.check"] = "check.project", ["window.layout"] = "rail.layout", ["layout.thermal.settings"] = "layout.check",
+        ["layout.ductfill.settings"] = "layout.duct.add", ["power.boards"] = "rail.layout", ["power.network.settings"] = "draw.wire", ["file.page.setup"] = "file.print",
+        ["file.export.dxf"] = "file.export.pdf", ["file.export.data"] = "file.export.xml",
+    };
+
+    internal static string IconOf(string sectionId) => SectionIcons.TryGetValue(sectionId, out var icon) ? icon : "shell.settings";
+
+    private readonly StackPanel _panel = new() { Margin = new Thickness(32, 24, 32, 16) };
     private readonly List<Action> _syncs = new();
     private readonly Func<string?>? _pickOpen;
     private readonly Func<string, string?>? _pickSave;
     private bool _syncing;
 
     public SettingsViewModel Model { get; }
-    internal TextBox SearchBox { get; } = new() { Margin = new Thickness(0, 0, 0, 8) };
-    internal ListBox SectionList { get; } = new() { BorderThickness = new Thickness(0), Width = 170, Margin = new Thickness(0, 0, 8, 0) };
+    internal TextBox SearchBox { get; } = new() { Padding = new Thickness(28, 5, 6, 5), VerticalContentAlignment = VerticalAlignment.Center };
+    internal ListBox SectionList { get; } = new() { BorderThickness = new Thickness(0), Background = null, Margin = new Thickness(0, 10, 0, 0) };
     internal Button ResetSectionButton { get; } = new();
     internal Button ImportButton { get; } = new();
     internal Button ExportButton { get; } = new();
-    internal TextBlock MessageText { get; } = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+    internal TextBlock MessageText { get; } = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 8, 0) };
     internal ShortcutEditorView? ShortcutsView { get; private set; }
     internal IReadOnlyList<FrameworkElement> Editors => _editors;
     private readonly List<FrameworkElement> _editors = new();
@@ -219,18 +245,36 @@ public sealed class SettingsWindow : Window
         _pickOpen = pickOpen;
         _pickSave = pickSave;
         Model = new SettingsViewModel(main);
+        Resources.MergedDictionaries.Add(Visuals.Styles());
         Title = Text.Get("set.title");
-        Width = 900; Height = 680; MinWidth = 720; MinHeight = 480;
+        Width = 1060; Height = 720; MinWidth = 820; MinHeight = 520;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
         AutomationProperties.SetName(this, Text.Get("set.title"));
+        SetResourceReference(BackgroundProperty, "Volt.Bg");
+        SetResourceReference(ForegroundProperty, "Volt.Text");
 
         AutomationProperties.SetName(SearchBox, Text.Get("set.search"));
         SearchBox.ToolTip = Text.Get("set.search");
-        SearchBox.TextChanged += (_, _) => { Model.Search = SearchBox.Text; Rebuild(); };
+        var placeholder = Visuals.Muted(Text.Get("set.search.placeholder"));
+        placeholder.IsHitTestVisible = false;
+        placeholder.VerticalAlignment = VerticalAlignment.Center;
+        placeholder.Margin = new Thickness(30, 0, 0, 0);
+        SearchBox.TextChanged += (_, _) =>
+        {
+            placeholder.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            Model.Search = SearchBox.Text;
+            Rebuild();
+        };
+        var searchIcon = Visuals.Icon("tools.search", 14, "Volt.TextMuted");
+        searchIcon.HorizontalAlignment = HorizontalAlignment.Left;
+        searchIcon.Margin = new Thickness(9, 0, 0, 0);
+        var search = new Grid { Children = { SearchBox, searchIcon, placeholder } };
 
         SectionList.ItemsSource = Model.Sections;
-        SectionList.DisplayMemberPath = nameof(SettingsSection.Title);
+        SectionList.ItemTemplate = SectionTemplate();
+        SectionList.ItemContainerStyle = (Style)Resources["Modern.NavItem"];
+        ScrollViewer.SetHorizontalScrollBarVisibility(SectionList, ScrollBarVisibility.Disabled);
         AutomationProperties.SetName(SectionList, Text.Get("set.sections"));
         SectionList.SelectedItem = Model.Sections.First(s => s.Id == Model.SelectedSectionId);
         SectionList.SelectionChanged += (_, _) =>
@@ -238,34 +282,49 @@ public sealed class SettingsWindow : Window
             if (SectionList.SelectedItem is SettingsSection s) { Model.SelectedSectionId = s.Id; Rebuild(); }
         };
 
-        SetButton(ResetSectionButton, Text.Get("set.resetsection"), () => { Model.ResetSection(Model.SelectedSectionId); Rebuild(); Say(Text.Get("set.reset.done"), false); });
-        SetButton(ImportButton, Text.Get("set.import"), Import);
-        SetButton(ExportButton, Text.Get("set.export"), Export);
-        var close = new Button { Content = Text.Get("set.close"), MinWidth = 80, IsCancel = true, Padding = new Thickness(8, 2, 8, 2) };
+        var brand = Visuals.IconText("shell.settings", Text.Get("set.title"));
+        ((TextBlock)brand.Children[1]).FontSize = 18;
+        ((TextBlock)brand.Children[1]).FontWeight = FontWeights.SemiBold;
+        brand.Margin = new Thickness(4, 0, 0, 14);
+        var sideTop = new StackPanel { Children = { brand, search } };
+        var side = new DockPanel { Margin = new Thickness(14, 18, 14, 14) };
+        DockPanel.SetDock(sideTop, Dock.Top);
+        side.Children.Add(sideTop);
+        side.Children.Add(SectionList);
+        var sidebar = new Border { Width = 260, Child = side, BorderThickness = new Thickness(0, 0, 1, 0) };
+        sidebar.SetResourceReference(Border.BackgroundProperty, "Volt.SurfaceAlt");
+        sidebar.SetResourceReference(Border.BorderBrushProperty, "Volt.Border");
+
+        SetButton(ResetSectionButton, "shell.restore", Text.Get("set.resetsection"), () => { Model.ResetSection(Model.SelectedSectionId); Rebuild(); Say(Text.Get("set.reset.done"), false); });
+        SetButton(ImportButton, "file.open", Text.Get("set.import"), Import);
+        SetButton(ExportButton, "file.save", Text.Get("set.export"), Export);
+        var close = new Button { Content = Text.Get("set.close"), MinWidth = 96, IsCancel = true };
+        close.Style = (Style)Resources["Modern.Primary"];
         AutomationProperties.SetName(close, Text.Get("set.close"));
         close.Click += (_, _) => Close();
         MessageText.SetResourceReference(TextBlock.ForegroundProperty, "Volt.TextMuted");
 
         var left = new StackPanel { Orientation = Orientation.Horizontal, Children = { ResetSectionButton, ImportButton, ExportButton } };
-        var footer = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var footerRow = new DockPanel { Margin = new Thickness(24, 10, 24, 10) };
         DockPanel.SetDock(close, Dock.Right);
         DockPanel.SetDock(left, Dock.Left);
-        footer.Children.Add(close);
-        footer.Children.Add(left);
-        footer.Children.Add(MessageText);
+        footerRow.Children.Add(close);
+        footerRow.Children.Add(left);
+        footerRow.Children.Add(MessageText);
+        var footer = new Border { Child = footerRow, BorderThickness = new Thickness(0, 1, 0, 0) };
+        footer.SetResourceReference(Border.BackgroundProperty, "Volt.Surface");
+        footer.SetResourceReference(Border.BorderBrushProperty, "Volt.Border");
 
-        var scroll = new ScrollViewer { Content = _panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var body = new DockPanel();
-        DockPanel.SetDock(SectionList, Dock.Left);
-        body.Children.Add(SectionList);
-        body.Children.Add(scroll);
-
-        var root = new DockPanel { Margin = new Thickness(12) };
-        DockPanel.SetDock(SearchBox, Dock.Top);
+        var scroll = new ScrollViewer { Content = _panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+        var content = new DockPanel();
         DockPanel.SetDock(footer, Dock.Bottom);
-        root.Children.Add(SearchBox);
-        root.Children.Add(footer);
-        root.Children.Add(body);
+        content.Children.Add(footer);
+        content.Children.Add(scroll);
+
+        var root = new DockPanel();
+        DockPanel.SetDock(sidebar, Dock.Left);
+        root.Children.Add(sidebar);
+        root.Children.Add(content);
         Content = root;
 
         Model.Changed += SyncAll;
@@ -294,9 +353,36 @@ public sealed class SettingsWindow : Window
         Dispatcher.BeginInvoke(new Action(() => { Model.Refresh(); }));
     }
 
-    private void SetButton(Button b, string text, Action click)
+    /// <summary>Élément de la liste des sections : icône puis titre.</summary>
+    private static DataTemplate SectionTemplate()
     {
-        b.Content = text; b.Padding = new Thickness(8, 2, 8, 2); b.Margin = new Thickness(0, 0, 6, 0); b.MinWidth = 70;
+        var row = new FrameworkElementFactory(typeof(StackPanel));
+        row.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+        var icon = new FrameworkElementFactory(typeof(ContentControl));
+        icon.SetBinding(ContentControl.ContentProperty, new Binding(nameof(SettingsSection.Id)) { Converter = new SectionIconConverter() });
+        icon.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 0, 10, 0));
+        icon.SetValue(UIElement.FocusableProperty, false);
+        icon.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        row.AppendChild(icon);
+        var title = new FrameworkElementFactory(typeof(TextBlock));
+        title.SetBinding(TextBlock.TextProperty, new Binding(nameof(SettingsSection.Title)));
+        title.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+        title.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        row.AppendChild(title);
+        return new DataTemplate { VisualTree = row };
+    }
+
+    private sealed class SectionIconConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => Visuals.Icon(IconOf(value as string ?? ""), 17, "Volt.TextMuted", 1.5);
+        public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => Binding.DoNothing;
+    }
+
+    private void SetButton(Button b, string icon, string text, Action click)
+    {
+        b.Content = Visuals.IconText(icon, text);
+        b.Style = (Style)Resources["Modern.Outline"];
+        b.Margin = new Thickness(0, 0, 8, 0);
         AutomationProperties.SetName(b, text);
         b.Click += (_, _) => click();
     }
@@ -316,6 +402,32 @@ public sealed class SettingsWindow : Window
         finally { _syncing = false; }
     }
 
+    private static string Description(SettingsSection s) => Text.Has("set.section." + s.Id + ".desc", Text.Current) ? Text.Get("set.section." + s.Id + ".desc") : "";
+
+    /// <summary>En-tête d'une section : grande pastille d'icône, titre et description (petite version pendant une recherche).</summary>
+    private static FrameworkElement Header(SettingsSection s, bool compact)
+    {
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(compact ? 10 : 16, 0, 0, 0) };
+        var title = Visuals.Title(s.Title, compact ? 15 : 22);
+        AutomationProperties.SetName(title, s.Title);
+        text.Children.Add(title);
+        if (!compact && Description(s) is { Length: > 0 } d) text.Children.Add(Visuals.Muted(d, wrap: true));
+        var row = new DockPanel { Margin = new Thickness(0, compact ? 8 : 0, 0, compact ? 8 : 20) };
+        var tile = Visuals.Tile(IconOf(s.Id), compact ? 30 : 52, compact ? 16 : 26);
+        DockPanel.SetDock(tile, Dock.Left);
+        row.Children.Add(tile);
+        row.Children.Add(text);
+        return row;
+    }
+
+    private static TextBlock GroupTitle(string text)
+    {
+        var t = Visuals.Muted(text.ToUpper(CultureInfo.CurrentCulture));
+        t.FontWeight = FontWeights.SemiBold;
+        t.Margin = new Thickness(4, 0, 0, 6);
+        return t;
+    }
+
     private void Rebuild()
     {
         _panel.Children.Clear();
@@ -326,41 +438,83 @@ public sealed class SettingsWindow : Window
         bool multiple = views.Count > 1 || Model.Search.Trim().Length > 0;
         foreach (var view in views)
         {
-            if (multiple || view.Section.IsShortcuts)
-            {
-                var header = new TextBlock { Text = view.Section.Title, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 4) };
-                header.SetResourceReference(TextBlock.FontSizeProperty, "Volt.FontSection");
-                AutomationProperties.SetName(header, view.Section.Title);
-                _panel.Children.Add(header);
-            }
+            _panel.Children.Add(Header(view.Section, multiple));
             if (view.Section.IsShortcuts)
             {
-                ShortcutsView = new ShortcutEditorView(Model.Shortcuts, _pickOpen, _pickSave) { MinHeight = 380 };
-                _panel.Children.Add(ShortcutsView);
+                ShortcutsView = new ShortcutEditorView(Model.Shortcuts, _pickOpen, _pickSave) { MinHeight = 420, Margin = new Thickness(12) };
+                _panel.Children.Add(Visuals.Card(ShortcutsView));
                 continue;
             }
-            foreach (var item in view.Items) _panel.Children.Add(Row(item));
+            var settings = view.Items.Where(i => i.Def.Kind != SettingKind.Action).ToList();
+            var actions = view.Items.Where(i => i.Def.Kind == SettingKind.Action).ToList();
+            if (settings.Count > 0)
+            {
+                if (!multiple) _panel.Children.Add(GroupTitle(Text.Get("set.group.settings")));
+                var list = new StackPanel();
+                for (int i = 0; i < settings.Count; i++)
+                {
+                    if (i > 0) list.Children.Add(Visuals.Rule());
+                    list.Children.Add(Row(settings[i]));
+                }
+                _panel.Children.Add(Visuals.Card(list, new Thickness(0, 4, 0, 4)));
+            }
+            if (actions.Count > 0)
+            {
+                if (!multiple) _panel.Children.Add(GroupTitle(Text.Get("set.group.actions")));
+                var grid = new UniformGrid { Columns = 2, Margin = new Thickness(-5, -5, -5, 9) };
+                foreach (var item in actions) grid.Children.Add(ActionCard(item));
+                _panel.Children.Add(grid);
+            }
         }
         if (views.Count == 0)
         {
-            var none = new TextBlock { Text = Text.Get("set.nomatch"), Margin = new Thickness(0, 12, 0, 0) };
-            none.SetResourceReference(TextBlock.ForegroundProperty, "Volt.TextMuted");
+            var none = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 60, 0, 0) };
+            var icon = Visuals.Icon("tools.search", 36, "Volt.TextMuted", 1.4);
+            icon.Margin = new Thickness(0, 0, 0, 10);
+            none.Children.Add(icon);
+            none.Children.Add(Visuals.Muted(Text.Get("set.nomatch")));
             _panel.Children.Add(none);
         }
         SyncAll();
     }
 
+    /// <summary>Action rapide : carte avec l'icône de la commande, son libellé et une flèche.</summary>
+    private FrameworkElement ActionCard(SettingItem item)
+    {
+        var icons = MenuBuilder.LoadIcons();
+        var id = item.Def.CommandId ?? "";
+        var tile = Visuals.Tile(icons[MenuBuilder.IconKey(id)] is Geometry ? id : ActionIcons.TryGetValue(id, out var own) ? own : IconOf(item.Def.Section), 32, 17);
+        var chevron = Visuals.Icon("shell.chevron", 14, "Volt.TextMuted");
+        var label = new TextBlock { Text = item.Label, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 8, 0) };
+        var row = new DockPanel();
+        DockPanel.SetDock(tile, Dock.Left);
+        DockPanel.SetDock(chevron, Dock.Right);
+        row.Children.Add(tile);
+        row.Children.Add(chevron);
+        row.Children.Add(label);
+        var button = new Button { Content = row, Margin = new Thickness(5), Padding = new Thickness(10, 8, 12, 8) };
+        button.Style = (Style)Resources["Modern.Card"];
+        button.Click += (_, _) => Model.RunAction(item.Key);
+        AutomationProperties.SetName(button, item.Label);
+        AutomationProperties.SetAutomationId(button, item.Key);
+        if (item.Hint.Length > 0) { button.ToolTip = item.Hint; AutomationProperties.SetHelpText(button, item.Hint); }
+        _editors.Add(button);
+        return button;
+    }
+
     private UIElement Row(SettingItem item)
     {
         var def = item.Def;
-        var grid = new Grid { Margin = new Thickness(0, 3, 0, 3) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(300) });
+        var grid = new Grid { Margin = new Thickness(16, 10, 10, 10), MinHeight = 32 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        var label = new TextBlock { Text = def.Kind == SettingKind.Action ? "" : item.Label, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 8, 0) };
+        var label = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
+        label.Children.Add(new TextBlock { Text = item.Label, TextWrapping = TextWrapping.Wrap });
+        if (item.Hint.Length > 0) label.Children.Add(Visuals.Muted(item.Hint, wrap: true));
         grid.Children.Add(label);
 
         FrameworkElement editor;
@@ -368,7 +522,8 @@ public sealed class SettingsWindow : Window
         {
             case SettingKind.Toggle:
             {
-                var cb = new CheckBox { VerticalAlignment = VerticalAlignment.Center };
+                var cb = new CheckBox { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
+                cb.Style = (Style)Resources["Modern.Switch"];
                 cb.Click += (_, _) => { if (!_syncing) Model.Set(item.Key, cb.IsChecked == true ? "true" : "false"); };
                 _syncs.Add(() => cb.IsChecked = item.BoolValue);
                 editor = cb;
@@ -376,7 +531,7 @@ public sealed class SettingsWindow : Window
             }
             case SettingKind.Choice:
             {
-                var combo = new ComboBox { DisplayMemberPath = nameof(SettingChoice.Label), SelectedValuePath = nameof(SettingChoice.Value), HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 180 };
+                var combo = new ComboBox { DisplayMemberPath = nameof(SettingChoice.Label), SelectedValuePath = nameof(SettingChoice.Value), Width = 230, VerticalAlignment = VerticalAlignment.Center };
                 combo.ItemsSource = def.Choices!();
                 combo.SelectionChanged += (_, _) => { if (!_syncing && combo.SelectedValue is string v && v != item.Value) Model.Set(item.Key, v); };
                 _syncs.Add(() => combo.SelectedValue = item.Value);
@@ -385,7 +540,8 @@ public sealed class SettingsWindow : Window
             }
             case SettingKind.Number or SettingKind.Text or SettingKind.Path:
             {
-                var box = new TextBox { HorizontalAlignment = HorizontalAlignment.Left, MinWidth = def.Kind == SettingKind.Number ? 100 : 360 };
+                var box = new TextBox { Width = def.Kind == SettingKind.Number ? 110 : 320, VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(6, 4, 6, 4) };
+                if (def.Kind == SettingKind.Number) box.TextAlignment = TextAlignment.Right;
                 void Commit() { if (!_syncing && box.Text != item.Value) Model.Set(item.Key, box.Text); }
                 box.LostFocus += (_, _) => Commit();
                 box.KeyDown += (_, e) => { if (e.Key == Key.Enter) { Commit(); e.Handled = true; } };
@@ -393,19 +549,12 @@ public sealed class SettingsWindow : Window
                 editor = box;
                 break;
             }
-            case SettingKind.Info:
+            default:
             {
-                var info = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+                var info = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, MaxWidth = 380, TextAlignment = TextAlignment.Right };
                 info.SetResourceReference(TextBlock.ForegroundProperty, "Volt.TextMuted");
                 _syncs.Add(() => info.Text = item.Value);
                 editor = info;
-                break;
-            }
-            default:
-            {
-                var button = new Button { Content = item.Label, Padding = new Thickness(8, 2, 8, 2), HorizontalAlignment = HorizontalAlignment.Left };
-                button.Click += (_, _) => Model.RunAction(item.Key);
-                editor = button;
                 break;
             }
         }
@@ -418,17 +567,18 @@ public sealed class SettingsWindow : Window
 
         if (def.IsEditable)
         {
-            var reset = new Button { Content = "↺", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), ToolTip = Text.Get("set.reset") };
+            var reset = new Button { Content = Visuals.Icon("shell.restore", 14, "Volt.TextMuted"), Padding = new Thickness(6), Margin = new Thickness(6, 0, 0, 0), ToolTip = Text.Get("set.reset"), VerticalAlignment = VerticalAlignment.Center };
+            reset.Style = (Style)Resources["Modern.Flat"];
             AutomationProperties.SetName(reset, Text.Get("set.reset") + " : " + item.Label);
             reset.Click += (_, _) => Model.Reset(item.Key);
             Grid.SetColumn(reset, 2);
             grid.Children.Add(reset);
         }
 
-        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+        var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 4, 0, 0) };
         error.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorText");
         Grid.SetRow(error, 1);
-        Grid.SetColumn(error, 1);
+        Grid.SetColumnSpan(error, 2);
         grid.Children.Add(error);
         _syncs.Add(() => { error.Text = item.Error ?? ""; error.Visibility = item.Error == null ? Visibility.Collapsed : Visibility.Visible; });
         return grid;

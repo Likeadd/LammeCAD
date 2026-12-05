@@ -43,7 +43,7 @@
         <panels:StatusPanel x:Name="Status" DockPanel.Dock="Bottom" />
 
         <!-- Corps : rail et panneau volant (habillage Épuré, spec 19) puis la zone d'ancrage ; le panneau volant pousse le canevas, il ne le recouvre pas. -->
-        <Grid x:Name="Body">
+        <Grid x:Name="Body" Background="{DynamicResource Volt.Bg}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />

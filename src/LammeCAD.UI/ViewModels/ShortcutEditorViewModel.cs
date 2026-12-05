@@ -19,7 +19,7 @@ public sealed class ShortcutRow : ObservableObject
     public string Menu { get; }
     public string Shortcut { get => _shortcut; internal set { if (SetProperty(ref _shortcut, value)) OnPropertyChanged(nameof(Display)); } }
     public bool IsCustomized { get => _customized; internal set => SetProperty(ref _customized, value); }
-    public string Display => _shortcut.Length == 0 ? Text.Get("keys.none") : _shortcut;
+    public string Display => _shortcut.Length == 0 ? Text.Get("keys.none") : LammeCAD.Application.Commands.ShortcutRules.Display(_shortcut);
 }
 
 /// <summary>

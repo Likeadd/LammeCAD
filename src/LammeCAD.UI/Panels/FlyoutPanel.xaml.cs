@@ -93,7 +93,7 @@ public partial class FlyoutPanel : UserControl
     private Button Tile(MainViewModel vm, ResourceDictionary icons, string id)
     {
         var title = vm.Chrome.TileTitle(id);
-        var sc = vm.Registry.ShortcutOf(id);
+        var sc = LammeCAD.Application.Commands.ShortcutRules.Display(vm.Registry.ShortcutOf(id));
         var full = vm.Registry.Title(id);
         var button = new Button
         {

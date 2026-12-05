@@ -45,12 +45,13 @@
             </TreeView.ItemContainerStyle>
             <TreeView.Resources>
                 <HierarchicalDataTemplate DataType="{x:Type vm:CategoryNode}" ItemsSource="{Binding Children}">
-                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Margin="0,3" />
                 </HierarchicalDataTemplate>
                 <DataTemplate DataType="{x:Type vm:SymbolNode}">
                     <StackPanel Orientation="Horizontal" ToolTip="{Binding Display}">
-                        <Border BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1" Margin="0,1,6,1">
-                            <Image Source="{Binding Thumbnail}" Width="40" Height="40" Stretch="Uniform" />
+                        <!-- vignette en tuile arrondie, comme les tuiles d'outils -->
+                        <Border BorderBrush="{DynamicResource Volt.Border}" Background="{DynamicResource Volt.SurfaceAlt}" BorderThickness="1" CornerRadius="8" Padding="3" Margin="0,2,8,2">
+                            <Image Source="{Binding Thumbnail}" Width="38" Height="38" Stretch="Uniform" />
                         </Border>
                         <TextBlock x:Name="Star" Text="★" Margin="0,0,4,0" VerticalAlignment="Center" />
                         <StackPanel VerticalAlignment="Center">

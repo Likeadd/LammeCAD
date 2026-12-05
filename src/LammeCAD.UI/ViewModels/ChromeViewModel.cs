@@ -43,7 +43,7 @@ public sealed class ChromeViewModel : ObservableObject
         _showMiniBar = p.ShowMiniBar ?? true;
         _showStatusBar = p.ShowStatusBar ?? false;
         _showRailLabels = p.ShowRailLabels ?? true;
-        _cardPinned = p.CardPinned ?? false;
+        _cardPinned = p.CardPinned ?? true;   // panneau Propriétés ancré par défaut
         _dock = p.DockTools?.ToList();
     }
 

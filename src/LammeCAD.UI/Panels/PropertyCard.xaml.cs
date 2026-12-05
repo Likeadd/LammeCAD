@@ -107,6 +107,10 @@ public partial class PropertyCard : UserControl
             Visibility = Visibility.Collapsed;
             return;
         }
+        ApplyDock(chrome.CardPinned);
+        bool none = _folio.Selection.Count == 0;
+        EmptyText.Visibility = none ? Visibility.Visible : Visibility.Collapsed;
+        AllProperties.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
         var rows = PropertyCardRows.Pick(vm.Properties.Rows);
         CardHeader.Text = TitleOf(_folio);
         AllProperties.Content = Text.Format("chrome.card.all", vm.Properties.Rows.Count);
@@ -121,6 +125,23 @@ public partial class PropertyCard : UserControl
         }
         ShowArticle(vm);
         Visibility = Visibility.Visible;
+    }
+
+    /// <summary>
+    /// Carte épinglée = panneau Propriétés ancré au bord droit sur toute la hauteur (angles droits, filet à gauche, sans ombre) ; sinon carte flottante en haut à droite.
+    /// </summary>
+    internal bool IsDocked { get; private set; }
+
+    private void ApplyDock(bool docked)
+    {
+        if (IsDocked == docked && Root.ReadLocalValue(Border.CornerRadiusProperty) != DependencyProperty.UnsetValue) return;
+        IsDocked = docked;
+        VerticalAlignment = docked ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+        Margin = docked ? new Thickness(0) : new Thickness(0, 14, 14, 0);
+        Root.CornerRadius = new CornerRadius(docked ? 0 : 12);
+        Root.BorderThickness = new Thickness(docked ? 1 : 0, 0, 0, 0);
+        Root.Padding = docked ? new Thickness(16, 14, 14, 14) : new Thickness(12, 10, 12, 10);
+        if (docked) Root.Effect = null; else Root.SetResourceReference(EffectProperty, "Volt.Shadow");
     }
 
     /// <summary>Indicateur de la référence affectée à l'élément sélectionné (un seul) : article trouvé (fabricant, référence, désignation) ou absent de la base.</summary>

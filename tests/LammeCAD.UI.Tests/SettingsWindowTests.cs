@@ -52,19 +52,20 @@ public class SettingsWindowTests
     // ---------- dock et touches ----------
 
     [Fact]
-    public void Every_default_dock_button_shows_the_real_shortcut_in_its_tag_and_tooltip()
+    public void Every_default_dock_button_shows_its_name_and_the_real_shortcut_in_its_tooltip()
     {
         using var rig = new Rig();
         InWindow(rig, (vm, win, _) =>
         {
             var dock = Descendants(win.Dock).OfType<FolioHost>().First().Dock;
             dock.ToolButtons.Should().HaveCount(DockCatalog.Defaults.Count);
-            var expected = new Dictionary<string, string> { ["draw.select"] = "Escape", ["symbol.insert"] = "S", ["draw.wire"] = "W", ["cable.new"] = "C", ["draw.text"] = "T", ["tag.auto"] = "N" };
+            var expected = new Dictionary<string, string> { ["draw.select"] = "Échap", ["symbol.insert"] = "S", ["draw.wire"] = "W", ["cable.new"] = "C", ["draw.text"] = "T", ["tag.auto"] = "N" };
+            var names = new Dictionary<string, string> { ["draw.select"] = "Sélection", ["symbol.insert"] = "Symbole", ["draw.wire"] = "Fil", ["cable.new"] = "Câble", ["draw.text"] = "Texte", ["tag.auto"] = "Repérer" };
             for (int i = 0; i < DockCatalog.Defaults.Count; i++)
             {
                 var id = DockCatalog.Defaults[i];
                 var b = dock.ToolButtons[i];
-                b.Tag.Should().Be(expected[id], id);
+                b.Tag.Should().Be(names[id], "nom court sous l'icône : " + id);
                 b.ToolTip.Should().Be($"{MenuBuilder.PlainName(vm.Registry.Title(id)).Replace("…", "")} ({expected[id]})", id);
                 AutomationProperties.GetAcceleratorKey(b).Should().Be(expected[id]);
             }
@@ -80,7 +81,9 @@ public class SettingsWindowTests
             var dock = Descendants(win.Dock).OfType<FolioHost>().First().Dock;
             vm.Registry.Assign("draw.wire", "Q");
             ThemeHotSwitchTests.Flush();
-            dock.ToolButtons[DockCatalog.Defaults.ToList().IndexOf("draw.wire")].Tag.Should().Be("Q");
+            var wire = dock.ToolButtons[DockCatalog.Defaults.ToList().IndexOf("draw.wire")];
+            wire.ToolTip.Should().Be("Fil (Q)");
+            AutomationProperties.GetAcceleratorKey(wire).Should().Be("Q");
         });
     }
 
@@ -225,21 +228,12 @@ public class SettingsWindowTests
             ThemeHotSwitchTests.Flush();
             try
             {
-                win.SectionList.Items.Count.Should().Be(5);
-                var drawKeys = win.Editors.Select(AutomationProperties.GetAutomationId).ToList();
-                drawKeys.Should().Contain(new[] { "draw.grid.step", "draw.ortho", "draw.wire.color", "draw.show.unconnected" });
-                win.Editors.Should().OnlyContain(e => AutomationProperties.GetName(e).Length > 0, "chaque éditeur porte un nom d'automatisation");
-
-                var tags = (CheckBox)Editor(win, "draw.show.tags");
-                tags.IsChecked.Should().BeTrue();
-                tags.IsChecked = false;
-                Click(tags);
-                vm.Options.ShowTags.Should().BeFalse("appliqué à l'instant");
-
-                var color = (ComboBox)Editor(win, "draw.wire.color");
-                color.SelectedValue = "BU";
+                win.SectionList.Items.Count.Should().Be(13);
+                win.SectionList.SelectedIndex = 1;   // Dessin et grille
                 ThemeHotSwitchTests.Flush();
-                vm.DefaultWireColor.Should().Be("BU");
+                var drawKeys = win.Editors.Select(AutomationProperties.GetAutomationId).ToList();
+                drawKeys.Should().Contain(new[] { "draw.grid.step", "draw.ortho", "draw.grid.style", "draw.snap.symbols" });
+                win.Editors.Should().OnlyContain(e => AutomationProperties.GetName(e).Length > 0, "chaque éditeur porte un nom d'automatisation");
 
                 var step = (TextBox)Editor(win, "draw.grid.step");
                 step.Text = "10";
@@ -250,6 +244,21 @@ public class SettingsWindowTests
                 step.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
                 step.Text.Should().Be("10", "valeur invalide : l'éditeur revient à la valeur enregistrée");
                 win.Model.Find("draw.grid.step")!.Error.Should().NotBeNull();
+
+                win.SectionList.SelectedIndex = 3;   // Symboles et textes
+                ThemeHotSwitchTests.Flush();
+                var tags = (CheckBox)Editor(win, "draw.show.tags");
+                tags.IsChecked.Should().BeTrue();
+                tags.IsChecked = false;
+                Click(tags);
+                vm.Options.ShowTags.Should().BeFalse("appliqué à l'instant");
+
+                win.SectionList.SelectedIndex = 2;   // Fils et potentiels
+                ThemeHotSwitchTests.Flush();
+                var color = (ComboBox)Editor(win, "draw.wire.color");
+                color.SelectedValue = "BU";
+                ThemeHotSwitchTests.Flush();
+                vm.DefaultWireColor.Should().Be("BU");
             }
             finally { win.Close(); }
         });
@@ -266,7 +275,7 @@ public class SettingsWindowTests
             ThemeHotSwitchTests.Flush();
             try
             {
-                win.SectionList.SelectedIndex = 3;
+                win.SectionList.SelectedIndex = 7;   // Fichiers et sauvegarde
                 ThemeHotSwitchTests.Flush();
                 win.Editors.Select(AutomationProperties.GetAutomationId).Should().Contain(new[] { "files.autosave.enabled", "files.autosave.interval", "files.backup.keep", "files.defaultdir" });
                 win.Editors.Select(AutomationProperties.GetAutomationId).Should().NotContain("draw.grid.step");
@@ -297,12 +306,14 @@ public class SettingsWindowTests
             win.Show();
             try
             {
-                win.Model.Set("draw.show.tags", "false");
+                win.SectionList.SelectedIndex = 1;
+                ThemeHotSwitchTests.Flush();
+                win.Model.Set("draw.rulers", "true");
                 win.Model.Set("draw.grid.step", "20");
                 Click(win.ResetSectionButton);
-                vm.Options.ShowTags.Should().BeTrue();
+                vm.Options.ShowRulers.Should().BeFalse();
                 win.Model.Find("draw.grid.step")!.Value.Should().Be("5");
-                ((CheckBox)Editor(win, "draw.show.tags")).IsChecked.Should().BeTrue("l'éditeur suit");
+                ((CheckBox)Editor(win, "draw.rulers")).IsChecked.Should().BeFalse("l'éditeur suit");
             }
             finally { win.Close(); }
         });
@@ -318,7 +329,8 @@ public class SettingsWindowTests
             win.Show();
             try
             {
-                win.SectionList.SelectedIndex = 0;
+                win.SectionList.SelectedIndex = 1;
+                ThemeHotSwitchTests.Flush();
                 vm.Registry.Execute("view.grid.toggle").Should().BeTrue();   // F7 pendant que la fenêtre est ouverte
                 ThemeHotSwitchTests.Flush();
                 ((CheckBox)Editor(win, "draw.grid.show")).IsChecked.Should().BeFalse();
@@ -370,7 +382,7 @@ public class SettingsWindowTests
             win.Show();
             try
             {
-                win.SectionList.SelectedIndex = 4;
+                win.SectionList.SelectedIndex = 12;
                 ThemeHotSwitchTests.Flush();
                 var view = win.ShortcutsView!;
                 view.Should().NotBeNull();
@@ -467,7 +479,7 @@ public class SettingsWindowTests
         {
             var doc = ShortcutSheetWindow.BuildDocument(vm, forPrint: true);
             var text = Plain(doc);
-            text.Should().Contain("Raccourcis clavier").And.Contain("Fil").And.Contain("Ctrl+S").And.Contain("Shift+F1");
+            text.Should().Contain("Raccourcis clavier").And.Contain("Fil").And.Contain("Ctrl+S").And.Contain("Maj+F1");
             doc.ReadLocalValue(FlowDocument.ForegroundProperty).Should().Be(DependencyProperty.UnsetValue, "impression noir sur blanc quel que soit le thème");
             doc.Blocks.OfType<Table>().Should().NotBeEmpty();
 
@@ -480,8 +492,16 @@ public class SettingsWindowTests
             after.Should().Contain(("Fil", "Q"), "le raccourci EFFECTIF").And.NotContain(r => r.Title == "Enregistrer", "raccourci retiré : la commande n'est plus listée");
 
             var win = new ShortcutSheetWindow(vm);
-            win.Viewer.Document.Should().NotBeNull();
-            win.Viewer.Document.ReadLocalValue(FlowDocument.ForegroundProperty).Should().NotBe(DependencyProperty.UnsetValue, "à l'écran : jeton Volt.Text");
+            win.VisibleCards.Should().NotBeEmpty("une carte par menu");
+            int all = win.VisibleRows;
+            win.Search.Text = "Fil";
+            win.VisibleRows.Should().BeGreaterThan(0).And.BeLessThan(all, "recherche par commande");
+            win.Search.Text = "zzzz-introuvable";
+            win.VisibleCards.Should().BeEmpty();
+            win.Search.Text = "";
+            win.VisibleRows.Should().Be(all);
+            ShortcutSheetWindow.KeyParts("Ctrl+Maj+S").Should().Equal("Ctrl", "Maj", "S");
+            ShortcutSheetWindow.KeyParts("Ctrl++").Should().Equal("Ctrl", "+");
         });
     }
 

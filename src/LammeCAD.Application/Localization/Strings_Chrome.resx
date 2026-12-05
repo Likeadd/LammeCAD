@@ -8,8 +8,8 @@
   <data name="chrome.space.symbols" xml:space="preserve"><value>Symboles</value></data>
   <data name="chrome.space.terminals" xml:space="preserve"><value>Bornes</value></data>
   <data name="chrome.space.cables" xml:space="preserve"><value>Câbles</value></data>
-  <data name="chrome.space.plcs" xml:space="preserve"><value>Autom.</value></data>
-  <data name="chrome.space.layout" xml:space="preserve"><value>Implant.</value></data>
+  <data name="chrome.space.plcs" xml:space="preserve"><value>Automates</value></data>
+  <data name="chrome.space.layout" xml:space="preserve"><value>Armoire</value></data>
   <data name="chrome.space.reports" xml:space="preserve"><value>Rapports</value></data>
   <data name="chrome.space.check" xml:space="preserve"><value>Contrôle</value></data>
   <data name="chrome.space.project.title" xml:space="preserve"><value>Projet</value></data>
@@ -66,7 +66,8 @@
   <data name="chrome.dock.remove" xml:space="preserve"><value>Retirer du dock</value></data>
   <data name="chrome.dock.reset" xml:space="preserve"><value>Réinitialiser le dock</value></data>
   <data name="chrome.card.name" xml:space="preserve"><value>Propriétés</value></data>
-  <data name="chrome.card.pin" xml:space="preserve"><value>Épingler la carte (reste ouverte sans sélection)</value></data>
+  <data name="chrome.card.pin" xml:space="preserve"><value>Ancrer le panneau à droite (reste ouvert sans sélection)</value></data>
+  <data name="chrome.card.empty" xml:space="preserve"><value>Sélectionnez un élément du schéma pour afficher et modifier ses propriétés.</value></data>
   <data name="chrome.card.all" xml:space="preserve"><value>Toutes les propriétés ({0}) ›</value></data>
   <data name="chrome.interface.pick" xml:space="preserve"><value>Interface</value></data>
   <data name="chrome.interface.menu" xml:space="preserve"><value>Interface</value></data>
@@ -79,11 +80,25 @@
   <data name="cmd.view.dock.reset" xml:space="preserve"><value>Réinitialiser le dock d'outils</value></data>
   <data name="chrome.search.prompt" xml:space="preserve"><value>Que voulez-vous faire ?</value></data>
   <data name="chrome.tabs.close" xml:space="preserve"><value>Fermer l'onglet</value></data>
-  <data name="chrome.overlay.objects.on" xml:space="preserve"><value>Objets : actif</value></data>
-  <data name="chrome.overlay.objects.off" xml:space="preserve"><value>Objets : inactif</value></data>
+  <data name="chrome.overlay.objects.on" xml:space="preserve"><value>Accroche objets</value></data>
+  <data name="chrome.overlay.objects.off" xml:space="preserve"><value>Accroche objets : non</value></data>
   <data name="chrome.card.field.Tag" xml:space="preserve"><value>Repère</value></data>
   <data name="chrome.library.hint" xml:space="preserve"><value>Rechercher un symbole…</value></data>
   <data name="chrome.layout.previous" xml:space="preserve"><value>Disposition précédente</value></data>
   <data name="chrome.tile.report.endfolios.generate" xml:space="preserve"><value>Fin de dossier</value></data>
   <data name="chrome.tile.report.endfolios.update" xml:space="preserve"><value>Mettre à jour</value></data>
+  <data name="chrome.empty.hint" xml:space="preserve"><value>Folio vide : ouvrez Symboles dans le rail pour poser un composant, ou choisissez Fil dans la barre d’outils.</value></data>
+  <data name="chrome.rail.settings" xml:space="preserve"><value>Thème</value></data>
+  <data name="chrome.rail.menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="dock.label.draw.select" xml:space="preserve"><value>Sélection</value></data>
+  <data name="dock.label.symbol.insert" xml:space="preserve"><value>Symbole</value></data>
+  <data name="dock.label.draw.wire" xml:space="preserve"><value>Fil</value></data>
+  <data name="dock.label.cable.new" xml:space="preserve"><value>Câble</value></data>
+  <data name="dock.label.draw.text" xml:space="preserve"><value>Texte</value></data>
+  <data name="dock.label.tag.auto" xml:space="preserve"><value>Repérer</value></data>
+  <data name="dock.label.draw.line" xml:space="preserve"><value>Ligne</value></data>
+  <data name="dock.label.draw.rect" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="dock.label.draw.circle" xml:space="preserve"><value>Cercle</value></data>
+  <data name="dock.label.terminal.add" xml:space="preserve"><value>Borne</value></data>
+  <data name="chrome.card.caption" xml:space="preserve"><value>PROPRIÉTÉS</value></data>
 </root>
