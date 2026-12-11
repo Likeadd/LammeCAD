@@ -43,6 +43,17 @@ Espacio «Informes» del carril (mosaicos «Final de expediente» y «Actualizar
 - **Artículos asociados**: artículos *sugeridos* (p. ej. contactor → bloque auxiliar), distintos de los accesorios contados de oficio. Figuran en la ficha del artículo (ventana del catálogo) y en la tarjeta de propiedades; al asignar un artículo, LammeCAD propone añadirlos a la referencia del componente (y por tanto a la lista de materiales), en el mismo paso de deshacer.
 - Las escrituras del catálogo no pasan por el historial de deshacer del proyecto.
 
+### Elegir el material
+
+- **Doble clic en un símbolo** (herramienta Selección) o Alt+Enter: se abre la ventana «Propiedades del componente». Permite cambiar el nombre (designación), las referencias y sus cantidades, el código de función, la función y la ubicación. «Guardar» lo escribe todo en un solo paso de deshacer. El doble clic en otro objeto abre el inspector.
+- **Añadir…** (junto a las referencias) o **Elegir el material** (`component.article.choose`, ficha de propiedades, clic derecho, módulo Componentes): ventana de selección.
+  - Arriba: escribir una referencia o palabras clave. Una referencia que no está en el catálogo puede usarse tal cual.
+  - Izquierda: categorías (interruptores automáticos, guardamotores, relés, contactores, variadores, bornes, cables, canaletas, armarios…) con su número de artículos. La categoría y el número de polos proceden del símbolo seleccionado cuando se conocen.
+  - Centro: criterios propios de la categoría (polos, calibre, curva, tensión de bobina, sección, dimensiones…). Solo se ofrecen valores compatibles con las demás elecciones.
+  - Un material con una característica desconocida desaparece en cuanto se elige ese criterio.
+- **Catálogo incluido**: unas 10 300 referencias de WAGO, Doepke y Fibox recogidas en la web, **POR VALIDAR** antes de un uso real, además de la base inicial (Schneider, Siemens, ABB, Legrand…). Se añaden una sola vez a la base articles.vlib; un artículo existente nunca se modifica y uno eliminado no vuelve. `catalog.starter` añade de nuevo las referencias que falten.
+- No se incluye ninguna canaleta y los únicos cables son latiguillos prefabricados: importar el catálogo oficial del fabricante (`catalog.import.bmecat`, Excel o CSV).
+
 ## Limitaciones
 
 - La creación de un informe personalizado (`report.custom.create`) no está disponible.

@@ -42,4 +42,5 @@
   <data name="library.pins.none" xml:space="preserve"><value>Aucune broche</value></data>
   <data name="library.pins.list" xml:space="preserve"><value>{0} broche(s) : {1}</value></data>
   <data name="library.err.save" xml:space="preserve"><value>Préférences de bibliothèque non enregistrées : </value></data>
+  <data name="inspector.search.hint" xml:space="preserve"><value>Rechercher une propriété…</value></data>
 </root>

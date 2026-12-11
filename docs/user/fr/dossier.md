@@ -19,6 +19,7 @@ Commandes du menu Insertion et Édition, et du menu contextuel d'un folio dans l
 Le **numéro** d'un folio est un entier (il sert à l'ordre, aux renvois et à l'impression). Le **numéro affiché** (cartouche, explorateur, sommaire, signets PDF) en est dérivé :
 
 - **Préfixe et chiffres** : dans Paramètres du projet (`file.project.properties`), « Préfixe de numérotation des folios » (ex. `E-`) et « Chiffres du numéro de folio » (0 à 4 : 2 donne 01, 02…). Le numéro 2 s'affiche « E-02 ».
+- **À partir d'un folio** (`folio.renumber.from`) : donne son numéro au folio choisi, puis numérote les suivants avec le pas voulu (100, 110, 120…). Les folios précédents ne changent pas ; la numérotation automatique est alors coupée.
 - **Indice** : `folio.number.set` ajoute un indice au numéro calculé (folio 2, indice « a » : « 2a »).
 - **Numéro libre** : le même dialogue accepte un numéro affiché libre (« Annexe 1 ») qui remplace le numéro calculé.
 - **Mode** : « libre » (défaut, comportement historique : les trous sont conservés, `folio.renumber` renumérote à la demande) ou « automatique » (insertion, duplication, déplacement et suppression renumérotent aussitôt de 1 à n dans la même étape d'annulation).
@@ -46,6 +47,26 @@ Espace « Rapports » du rail (tuiles « Dossier complet » et « Mettre à jour
 - Comme tous les folios générés, la garde et les tableaux **ne sont jamais écrasés s'ils ont été modifiés à la main** : l'opération est refusée et les folios sont listés ; on peut les **détacher** (ils deviennent des folios ordinaires). Une garde détachée n'est plus mise à jour ; si une garde détachée (ou modifiée à la main) existe, « Générer le dossier » **demande** : *Oui* la remplace par une nouvelle garde générée (l'ancienne est supprimée avec son contenu), *Non* la garde et ne génère pas de nouvelle garde, *Annuler* n'écrit rien. Jamais de doublon silencieux.
 - Le choix **« Trier les folios de chaque section par numéro affiché »** du formulaire est un **réglage du projet** (enregistré avec la génération, dans la même étape d'annulation) : « Mettre à jour le dossier » l'applique ensuite sans redemander.
 - Pour ne générer que des folios de fin **sans** renuméroter les folios dessinés, utiliser les commandes de [fin de dossier](rapports-catalogue.md#folios-de-fin-de-dossier).
+
+## Variantes
+
+Une **variante** est une version d'une même armoire : 4 kW ou 7,5 kW, avec ou sans option. Toutes restent dans un seul projet.
+
+- **Créer** : `variant.manage` (menu Révisions), puis Nouvelle variante. Dupliquer reprend les absences et le matériel d'une variante existante.
+- **Présence** : clic droit sur un symbole, un fil ou un folio, puis `variant.assign`. Sans réglage, un élément est présent partout ; un folio absent emporte son contenu.
+- **Matériel** : `variant.article` donne un autre matériel à l'équipement sélectionné, dans la variante active seulement. Le même repère garde son matériel commun ailleurs.
+- **Choisir** : bouton « Variante : … » de la barre d'état, ou la fenêtre. Les éléments absents sont atténués sur les folios ; ils restent sélectionnables.
+- **Ce qui suit la variante active** : impression, PDF, DXF, XML, listes, nomenclature, folios générés, contrôles d'armoire et vérification. Un même repère utilisé dans deux variantes différentes n'est pas un doublon.
+- **Comparer** : la fenêtre montre les écarts de nomenclature entre deux variantes et les exporte.
+- **Séparer** : `variant.extract` écrit une variante dans son propre projet.
+- **Cartouche** : la variable `VARIANTE` affiche le nom de la variante active.
+
+À savoir :
+
+- Un élément dessiné, copié ou dupliqué est présent partout tant que sa présence n'est pas réglée.
+- Les numéros de folio ne changent pas : une variante peut avoir des numéros manquants. La renumérotation générale des folios générés est alors suspendue.
+- Après un changement de variante, mettez à jour les folios de listes générées (menu Rapports).
+- L'explorateur, la recherche et le contenu des vues d'armoire à l'écran montrent toujours tout le projet.
 
 ## Export PDF
 

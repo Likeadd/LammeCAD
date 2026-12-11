@@ -19,6 +19,7 @@ Commands of the Insert and Edit menus, and of the context menu of a sheet in the
 The **number** of a sheet is an integer (it is used for order, cross-references and printing). The **displayed number** (title block, explorer, contents, PDF bookmarks) is derived from it:
 
 - **Prefix and digits**: in Project settings (`file.project.properties`), "Sheet numbering prefix" (e.g. `E-`) and "Sheet number digits" (0 to 4: 2 gives 01, 02…). Number 2 is displayed as "E-02".
+- **From a sheet** (`folio.renumber.from`): gives the chosen sheet its number, then numbers the following ones with the step you want (100, 110, 120…). The previous sheets do not change; automatic numbering is then turned off.
 - **Revision letter**: `folio.number.set` adds a suffix to the calculated number (sheet 2, suffix "a": "2a").
 - **Free number**: the same dialog accepts a free displayed number ("Annex 1") that replaces the calculated number.
 - **Mode**: "free" (default, historical behaviour: gaps are kept, `folio.renumber` renumbers on demand) or "automatic" (insertion, duplication, move and deletion renumber immediately from 1 to n in the same undo step).
@@ -45,6 +46,26 @@ The project explorer groups sheets by section, in the dossier order; the content
 - **Bill of materials**: one line per part, grouped by manufacturer then reference, with complete device tags, sheets, designation from the parts database, quantity (with "m" for parts sold by the metre). A part absent from the database is listed with "(article inconnu)" (unknown part); nothing is omitted (devices, terminals, cables, PLCs, panel layout elements, accessories). A symbol without a part is not hardware and does not appear.
 - As with all generated sheets, the cover and the tables are **never overwritten if they have been modified by hand**: the operation is refused and the sheets are listed; they can be **detached** (they become ordinary sheets). A detached cover is no longer updated; "Generate the dossier" creates a new one.
 - To generate only closing sheets **without** renumbering the drawn sheets, use the commands of [end-of-dossier sheets](rapports-catalogue.md#end-of-dossier-sheets).
+
+## Variants
+
+A **variant** is one version of the same cabinet: 4 kW or 7.5 kW, with or without an option. They all stay in a single project.
+
+- **Create**: `variant.manage` (Revisions menu), then New variant. Duplicate takes over the absences and equipment of an existing variant.
+- **Presence**: right-click a symbol, a wire or a sheet, then `variant.assign`. Without a setting, an item is present everywhere; an absent sheet takes its content with it.
+- **Equipment**: `variant.article` gives the selected device other equipment, in the active variant only. The same tag keeps its common equipment elsewhere.
+- **Choose**: the “Variant: …” button in the status bar, or the window. Absent items are dimmed on the sheets; they can still be selected.
+- **What follows the active variant**: printing, PDF, DXF, XML, lists, bill of materials, generated sheets, cabinet checks and verification. The same tag used in two different variants is not a duplicate.
+- **Compare**: the window shows the bill of materials differences between two variants and exports them.
+- **Separate**: `variant.extract` writes a variant to its own project.
+- **Title block**: the variable `VARIANTE` shows the name of the active variant.
+
+Good to know:
+
+- An item you draw, copy or duplicate is present everywhere until you set its presence.
+- Sheet numbers do not change: a variant may have missing numbers. General renumbering by the generated sheets is then suspended.
+- After changing variant, update the generated list sheets (Reports menu).
+- The explorer, search and the content of cabinet views on screen always show the whole project.
 
 ## PDF export
 

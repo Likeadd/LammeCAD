@@ -10,19 +10,15 @@
 
 ## Nicht verfügbare Funktionen
 
-- Projekt schließen, automatisches Speichern, Sicherung und Wiederherstellung, Projekteigenschaften.
-- Ausschneiden, Kopieren, Einfügen, Duplizieren, Suchen und Ersetzen, Umbenennen, Auswahl umkehren.
-- Umschalten von Raster und Fangen, Ebenenbereich, Kacheln und Kaskadieren der Fenster, Befehlspalette.
-- Sammelschiene, Leitung auftrennen, Leitung verfolgen, Leitungsfarben, Leitungslängen.
-- Symboleditor, Symbolersetzung, Blöcke.
-- Makros: kein Makro über mehrere Blätter (Leistung und Steuerung müssen auf demselben Blatt liegen), kein im Projekt gespeichertes Makro, keine Aktualisierung bereits gesetzter Vorkommen, keine Befehlsaufzeichnung (`macro.record`); SPS und E/A-Kanäle werden nicht mitgenommen (siehe [Makros](macros.md)).
-- Steckverbinder, Brücken, Steckbrücken, Schemaansicht der Klemmen.
-- Anlegen eines benutzerdefinierten Berichts, Mehrverteiler-Übersicht.
-- Zonen, automatische Anordnung, Isolationsabstände.
-- Einheiten, Zeichnungsnorm, Pfade und allgemeine Einstellungen (Parameter).
-- Aktualisierung, Suchhilfe, Tutorial, Neuigkeiten.
-- Projektreparatur.
-- Import von DXF, PDF oder Bildern; proprietäre Formate.
+- Sammelschiene, Schemaansicht der Klemmen, Isolationsabstände.
+- Gleichzeitiges Arbeiten mehrerer Personen im selben Projekt, 3D-Schaltschrank, ERP- oder PDM-Anbindung.
+- Aufzeichnung von Befehlen (`macro.record`).
+- Verknüpfung mit einem SPS-Programm.
+- Grafische Erstellung eines Berichts.
+- Wahl der Einheiten und der Zeichnungsnorm.
+- Nebeneinander und überlappend angeordnete Fenster.
+- Projektreparatur; Suche nach Aktualisierungen, Suche in der Hilfe, Tutorial.
+- PDF-Import und proprietäre binäre Zeichnungsformate.
 
 ## Teilweise und nicht am Bildschirm geprüft
 

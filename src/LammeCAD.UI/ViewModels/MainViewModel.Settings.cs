@@ -153,11 +153,15 @@ public sealed partial class MainViewModel
         if (grid < ProjectPropertiesRules.MinGrid || grid > ProjectPropertiesRules.MaxGrid) grid = 5;   // valeur enregistrée hors plage : défaut
         var map = info.Settings;
         void Put(string key, string value, string builtin) { if (value != builtin) map = map.With(key, value); }
+        Put(LammeCAD.Application.SymbolEditing.ProjectSymbolBases.SettingKey, Settings.SymbolBasesDefault, "");
         Put(ProjectKeys.FolioWidth, Num(width), "420");
         Put(ProjectKeys.FolioHeight, Num(height), "297");
         Put(ProjectKeys.FolioGrid, Num(grid), "5");
-        var titleBlock = UiPrefs.PrefText(PrefKeys.TitleBlock, "standard");
-        Put(LammeCAD.Domain.Drawing.TitleBlocks.SettingTemplate, titleBlock is "extended" ? "extended" : "standard", "standard");
+        var titleBlock = UiPrefs.PrefText(PrefKeys.TitleBlock, LammeCAD.Domain.Drawing.TitleBlocks.Default.Id);
+        var tbId = LammeCAD.Domain.Drawing.TitleBlocks.IsBuiltInId(titleBlock) ? titleBlock.Trim().ToLowerInvariant() : LammeCAD.Domain.Drawing.TitleBlocks.Default.Id;
+        Put(LammeCAD.Domain.Drawing.TitleBlocks.SettingTemplate, tbId, LammeCAD.Domain.Drawing.TitleBlocks.Fallback.Id);
+        // Style B : palette verte pour les projets neufs (les projets existants, sans clé, gardent le noir et blanc).
+        Put(LammeCAD.Domain.Drawing.DrawingThemes.PresetKey, LammeCAD.Domain.Drawing.DrawingThemes.Default.Id, "");
         var tag = UiPrefs.PrefText(PrefKeys.TagScheme, nameof(TagScheme.Sequential));
         Put(TagSettings.SchemeKey, Enum.TryParse<TagScheme>(tag, false, out var ts) && Enum.IsDefined(ts) ? ts.ToString() : nameof(TagScheme.Sequential), nameof(TagScheme.Sequential));
         if (!map.ContainsKey(TagSettings.SchemeKey)) map = map.With(TagSettings.TemplateKey, TagSettings.NewProjectTemplate);   // schéma séquentiel : « -{L}{N} » (projets neufs seulement)

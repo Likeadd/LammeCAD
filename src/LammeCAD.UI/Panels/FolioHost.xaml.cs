@@ -33,11 +33,14 @@ public partial class FolioHost : UserControl
         Canvas.AddHandler(MouseDownEvent, new MouseButtonEventHandler(OnCanvasDown), handledEventsToo: true);
         Canvas.AddHandler(MouseMoveEvent, new MouseEventHandler(OnCanvasMove), handledEventsToo: true);
         Canvas.AddHandler(MouseUpEvent, new MouseButtonEventHandler((_, _) => EndPress()), handledEventsToo: true);
+        OverlayVariant.Click += (_, _) => { if (_folio != null) VariantMenu.Open(OverlayVariant, _folio.Owner); };
         OverlayObjects.Click += (_, _) => { if (_folio != null) { _folio.Owner.ObjectSnapEnabled = !_folio.Owner.ObjectSnapEnabled; UpdateFloating(); } };
         Canvas.LostMouseCapture += (_, _) => EndPress();
         Canvas.SizeChanged += (_, _) => Queue(force: true);
-        BottomRow.SizeChanged += (_, _) => { if (_folio != null) _folio.BottomInset = BottomRow.ActualHeight + BottomRow.Margin.Bottom; };
+        BottomRow.SizeChanged += (_, _) => { if (_folio != null) _folio.BottomInset = BottomRow.ActualHeight + BottomRow.Margin.Bottom; PlaceMap(); };
         Card.SizeChanged += (_, _) => SyncRightInset();
+        Toolbar.SizeChanged += (_, _) => SyncTopInset();
+        Toolbar.IsVisibleChanged += (_, _) => SyncTopInset();
         Card.IsVisibleChanged += (_, _) => SyncRightInset();
         // la surimpression « position » vit même quand la barre d'état est masquée : le pointeur est relu ici
         Canvas.MouseMove += (_, e) =>
@@ -71,16 +74,26 @@ public partial class FolioHost : UserControl
             _folio.ToolChanged -= OnToolChanged;
             _folio.Selection.Changed -= OnSelectionChanged;
             _folio.Owner.Chrome.PropertyChanged -= OnChromeChanged;
+            _folio.Owner.PropertyChanged -= OnOwnerChanged;
         }
         _folio = folio;
+        Map.Folio = folio;
         if (_folio == null) return;
+        _folio.Owner.PropertyChanged += OnOwnerChanged;
         _folio.Redraw += OnRedraw;
         _folio.ToolChanged += OnToolChanged;
         _folio.Selection.Changed += OnSelectionChanged;
         _folio.Owner.Chrome.PropertyChanged += OnChromeChanged;
         _folio.BottomInset = BottomRow.ActualHeight + BottomRow.Margin.Bottom;
         SyncRightInset();
+        SyncTopInset();
         UpdateFloating();
+    }
+
+    /// <summary>Barre contextuelle visible : le cadrage de la feuille commence sous elle.</summary>
+    private void SyncTopInset()
+    {
+        if (_folio != null) _folio.TopInset = Toolbar.IsVisible ? Toolbar.ActualHeight + Toolbar.Margin.Top : 0;
     }
 
     /// <summary>Panneau Propriétés ancré : le cadrage de la feuille et la rangée du bas (dock, état) s'arrêtent à son bord gauche.</summary>
@@ -89,6 +102,19 @@ public partial class FolioHost : UserControl
         double inset = Card.IsVisible && Card.IsDocked ? Card.ActualWidth : 0;
         BottomRow.Margin = new Thickness(14, 0, 14 + inset, 12);
         if (_folio != null) _folio.RightInset = inset;
+        PlaceMap();
+    }
+
+    private void OnOwnerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.MiniMapVisible)) Queue(force: true);
+    }
+
+    /// <summary>Mini-carte au-dessus de la rangée du bas, à gauche du panneau Propriétés ancré.</summary>
+    private void PlaceMap()
+    {
+        double inset = Card.IsVisible && Card.IsDocked ? Card.ActualWidth : 0;
+        Map.Margin = new Thickness(0, 0, 14 + inset, BottomRow.ActualHeight + BottomRow.Margin.Bottom + 8);
     }
 
     private void OnRedraw() => Queue(force: false);
@@ -147,6 +173,7 @@ public partial class FolioHost : UserControl
         bool empty = chrome.IsEpure && !folio.Owner.Index.Query(folio.FolioId, new Rect2(-1e7, -1e7, 2e7, 2e7)).Any();
         if (empty) EmptyHintText.Text = Text.Get("chrome.empty.hint");
         EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        Map.Visibility = folio.Owner.MiniMapVisible && !empty ? Visibility.Visible : Visibility.Collapsed;
         UpdateMiniBar(chrome);
     }
 

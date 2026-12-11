@@ -31,6 +31,7 @@ public partial class PropertyCard : UserControl
         PinIcon.Data = MenuBuilder.IconGeometry("card.pin");
         PinButton.Click += (_, _) => { if (_folio != null) _folio.Owner.Chrome.CardPinned = PinButton.IsChecked == true; };
         AllProperties.Click += (_, _) => _folio?.Owner.ShowPanel?.Invoke("properties");
+        ChooseArticle.Click += (_, _) => _folio?.Owner.Registry.Execute("component.article.choose");
         DataContextChanged += (_, e) => Bind(e.NewValue as FolioViewModel);
         Loaded += (_, _) => Bind(DataContext as FolioViewModel);
         Unloaded += (_, _) => Bind(null);
@@ -147,7 +148,8 @@ public partial class PropertyCard : UserControl
     /// <summary>Indicateur de la référence affectée à l'élément sélectionné (un seul) : article trouvé (fabricant, référence, désignation) ou absent de la base.</summary>
     private void ShowArticle(MainViewModel vm)
     {
-        if (_folio!.Selection.Count != 1 || vm.Doc.Get(_folio.Selection.Ids.First()) is not { } entity || !LammeCAD.Domain.Articles.ProjectArticleRefs.CanHold(entity)) { ArticleInfo.Visibility = Visibility.Collapsed; return; }
+        if (_folio!.Selection.Count != 1 || vm.Doc.Get(_folio.Selection.Ids.First()) is not { } entity || !LammeCAD.Domain.Articles.ProjectArticleRefs.CanHold(entity)) { ArticleInfo.Visibility = ChooseArticle.Visibility = Visibility.Collapsed; return; }
+        ChooseArticle.Visibility = vm.ArticleCatalog != null ? Visibility.Visible : Visibility.Collapsed;
         // symbole d'un appareil : la référence est portée par le composant (comme l'affectation et la nomenclature)
         if (entity is LammeCAD.Domain.Entities.SymbolInstance { ComponentId: { } c } && vm.Doc.Get<LammeCAD.Domain.Entities.Component>(c) is { } component) entity = component;
         var info = ArticleIndicator.Describe(LammeCAD.Domain.Articles.ProjectArticleRefs.Read(entity), vm.ArticleCatalog);

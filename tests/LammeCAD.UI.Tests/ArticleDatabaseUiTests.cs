@@ -31,7 +31,7 @@ public class ArticleDatabaseUiTests
         try
         {
             vm.ArticleCatalog.Should().NotBeNull();
-            vm.ArticleCatalog!.Count.Should().Be(183);
+            vm.ArticleCatalog!.Count.Should().Be(190);
             Path.GetFileName(vm.ArticleCatalogPath).Should().Be(MainViewModel.StarterCatalogFile);
             vm.IsDemoCatalog.Should().BeFalse();
             vm.ArticleCatalog.Upsert(new Article { Reference = "PERSO-1", Designation = "ajout utilisateur" });
@@ -52,7 +52,7 @@ public class ArticleDatabaseUiTests
         {
             vm.Registry.Execute("catalog.starter").Should().BeTrue();
             var p = vm.CatalogPanel;
-            p.Articles.Count.Should().Be(183);
+            p.Articles.Count.Should().Be(190);
 
             p.Text = "atv320u04";
             p.Articles.Select(a => a.Reference).Should().Equal("ATV320U04N4B");

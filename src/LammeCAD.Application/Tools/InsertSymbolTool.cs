@@ -41,7 +41,17 @@ public sealed class InsertSymbolTool : Tool
         return def == null ? new() : def.ConnectionPoints.Select(p => t.Apply(p.Position)).ToList();
     }
 
+    /// <summary>Position accrochée puis repoussée hors du cartouche (le corps du symbole, pas seulement ses broches).</summary>
     private void Place()
+    {
+        PlaceCore();
+        var ghost = GhostSymbol;
+        if (ghost == null) return;
+        var d = C.Snapper.PushOut(C.FolioId, EntityGeometry.SymbolBounds(ghost, C.Index.Catalog));
+        if (d.X != 0 || d.Y != 0) { _pos = new Point2(_pos.X + d.X, _pos.Y + d.Y); _onWire = false; }
+    }
+
+    private void PlaceCore()
     {
         _onWire = false;
         var offs = PinOffsets();

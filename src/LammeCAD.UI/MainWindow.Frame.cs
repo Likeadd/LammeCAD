@@ -155,5 +155,29 @@ public partial class MainWindow
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
     /// <summary>Agrandir/Restaurer (bouton de la barre de titre) : bascule entre plein écran et taille normale.</summary>
+    private (WindowStyle Style, WindowState State, ResizeMode Resize)? _beforeFullScreen;
+
+    internal bool IsFullScreen => _beforeFullScreen != null;
+
+    /// <summary>Plein écran (F11) : la fenêtre couvre aussi la barre des tâches ; F11 rend l'état précédent.</summary>
+    internal void ToggleFullScreen()
+    {
+        if (_beforeFullScreen is { } before)
+        {
+            _beforeFullScreen = null;
+            (WindowStyle, ResizeMode) = (before.Style, before.Resize);
+            WindowState = before.State;
+        }
+        else
+        {
+            _beforeFullScreen = (WindowStyle, WindowState, ResizeMode);
+            WindowState = WindowState.Normal;   // une fenêtre déjà agrandie ne recouvrirait pas la barre des tâches
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+        }
+        ApplyFrame();
+    }
+
     internal void ToggleMaximize() => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 }

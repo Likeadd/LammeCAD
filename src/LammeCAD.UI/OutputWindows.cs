@@ -62,7 +62,7 @@ public sealed class ExportWindow : Window
     public ExportWindow(MainViewModel vm, ExportMode mode)
     {
         _vm = vm;
-        _folios = vm.Doc.Folios.ToList();
+        _folios = LammeCAD.Application.Variants.VariantProjection.Current(vm.Doc).Folios.ToList();
         Resources.MergedDictionaries.Add(Visuals.Styles());
         Width = 960; Height = 640; MinWidth = 820; MinHeight = 540;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -202,7 +202,7 @@ public sealed class ExportWindow : Window
             var cam = new Camera();
             cam.Fit(new LammeCAD.Domain.Geometry.Rect2(0, 0, folio.Width, folio.Height), w, h, 4);
             var png = new SceneRenderer(_vm.Doc, _vm.Index).RenderPng(folio.Id, w, h, cam,
-                new RenderOptions { Theme = Theme.Light with { Background = SkiaSharp.SKColors.White }, ShowGrid = false, ShowUnconnectedPins = false });
+                new RenderOptions { Theme = Theme.Light with { Background = SkiaSharp.SKColors.White }, ShowGrid = false, ShowUnconnectedPins = false, HideAbsent = true });
             var bmp = new BitmapImage();
             bmp.BeginInit();
             bmp.CacheOption = BitmapCacheOption.OnLoad;
@@ -265,7 +265,7 @@ public sealed class PageSetupWindow : Window
         TextBox Box(string key, string text) => _t[key] = new TextBox { Text = text };
         var info = vm.Doc.Info;
         var tbDefs = vm.PrintSvc.Definitions;
-        var template = new ComboBox { ItemsSource = new[] { "standard", "extended", "full" }.Concat(tbDefs.Select(d => d.Template.Id)).ToList(), SelectedItem = (info != null && info.Settings.TryGetValue(TitleBlocks.SettingTemplate, out var tbId) ? TitleBlocks.Find(tbId, tbDefs) : null)?.Id ?? TitleBlocks.Standard.Id };
+        var template = new ComboBox { ItemsSource = TitleBlocks.BuiltIns.Select(t => t.Id).Concat(tbDefs.Select(d => d.Template.Id)).ToList(), SelectedItem = (info != null && info.Settings.TryGetValue(TitleBlocks.SettingTemplate, out var tbId) ? TitleBlocks.Find(tbId, tbDefs) : null)?.Id ?? TitleBlocks.Fallback.Id };
 
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(210) });

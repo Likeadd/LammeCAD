@@ -18,7 +18,7 @@ public static class Text
     /// <summary>Dictionnaires de domaine (spec 18 § 2) : un par lot de la refonte UI, en plus de <c>Strings</c> ; le souligné évite toute lecture comme une culture.</summary>
     public static readonly IReadOnlyList<string> Dictionaries = new[]
     {
-        "Strings", "Strings_Theme", "Strings_Shell", "Strings_Explorer", "Strings_Inspector", "Strings_Canvas", "Strings_Exchange", "Strings_Layouts", "Strings_Chrome", "Strings_Settings", "Strings_Macros", "Strings_SymbolEditor", "Strings_Pdf", "Strings_TitleBlock", "Strings_Generation", "Strings_CatalogImport", "Strings_LayoutPro", "Strings_Dossier", "Strings_Drafting", "Strings_Etim", "Strings_Cabinet",
+        "Strings", "Strings_Theme", "Strings_Shell", "Strings_Explorer", "Strings_Inspector", "Strings_Canvas", "Strings_Exchange", "Strings_Layouts", "Strings_Chrome", "Strings_Settings", "Strings_Macros", "Strings_SymbolEditor", "Strings_Pdf", "Strings_TitleBlock", "Strings_Generation", "Strings_CatalogImport", "Strings_LayoutPro", "Strings_Dossier", "Strings_Drafting", "Strings_Etim", "Strings_Cabinet", "Strings_Equipment", "Strings_Bases", "Strings_Variants",
     };
 
     private static readonly ResourceManager[] Managers = Dictionaries.Select(n => new ResourceManager("LammeCAD.Application.Localization." + n, typeof(Text).Assembly)).ToArray();

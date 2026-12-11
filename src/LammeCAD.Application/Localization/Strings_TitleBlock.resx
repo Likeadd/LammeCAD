@@ -100,4 +100,27 @@
   <data name="tbd.images.select" xml:space="preserve"><value>Sélectionnez d'abord une image.</value></data>
   <data name="tbd.images.noaddress" xml:space="preserve"><value>(nom non adressable : renommer)</value></data>
   <data name="tbd.images.logo" xml:space="preserve"><value>logo du projet</value></data>
+  <data name="tbd.tool.fill" xml:space="preserve"><value>Aplat</value></data>
+  <data name="tbd.tool.fill.hint" xml:space="preserve"><value>Tracer un aplat de couleur (rectangle) : glisser d&apos;un coin à l&apos;autre</value></data>
+  <data name="tbd.outline" xml:space="preserve"><value>Cadre extérieur</value></data>
+  <data name="tbd.kx" xml:space="preserve"><value>Zone interdite X (mm, 0 = tout le gabarit)</value></data>
+  <data name="tbd.ky" xml:space="preserve"><value>Zone interdite Y (mm)</value></data>
+  <data name="tbd.kw" xml:space="preserve"><value>Zone interdite largeur (mm)</value></data>
+  <data name="tbd.kh" xml:space="preserve"><value>Zone interdite hauteur (mm)</value></data>
+  <data name="tbd.group.fill" xml:space="preserve"><value>Aplat</value></data>
+  <data name="tbd.fillcolor" xml:space="preserve"><value>Couleur de l&apos;aplat</value></data>
+  <data name="tbd.fx" xml:space="preserve"><value>X (mm)</value></data>
+  <data name="tbd.fy" xml:space="preserve"><value>Y (mm)</value></data>
+  <data name="tbd.fw" xml:space="preserve"><value>Largeur (mm)</value></data>
+  <data name="tbd.fh" xml:space="preserve"><value>Hauteur (mm)</value></data>
+  <data name="tbd.maxlines" xml:space="preserve"><value>Lignes au plus</value></data>
+  <data name="tbd.color" xml:space="preserve"><value>Couleur</value></data>
+  <data name="tbd.showif" xml:space="preserve"><value>Afficher seulement si renseigné</value></data>
+  <data name="tbd.showif.hint" xml:space="preserve"><value>La cellule n&apos;est dessinée que si ce champ a une valeur (aucun = toujours)</value></data>
+  <data name="tbd.color.default" xml:space="preserve"><value>Par défaut (libellé discret, valeur en encre)</value></data>
+  <data name="tbd.color.accent" xml:space="preserve"><value>Accent de la palette</value></data>
+  <data name="tbd.color.onAccent" xml:space="preserve"><value>Texte sur accent</value></data>
+  <data name="tbd.color.tint" xml:space="preserve"><value>Fond teinté</value></data>
+  <data name="tbd.color.ink" xml:space="preserve"><value>Texte</value></data>
+  <data name="tbd.color.label" xml:space="preserve"><value>Libellé discret</value></data>
 </root>

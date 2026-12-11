@@ -60,6 +60,9 @@
             <Button x:Name="OverlayObjects" Style="{StaticResource OverlayLink}" ToolTip="{local:T ctx.snap.objects.tip}">
                 <TextBlock x:Name="OverlayObjectsText" />
             </Button>
+            <Button x:Name="OverlayVariant" Style="{StaticResource OverlayLink}" ToolTip="{local:T variant.status.tip}" Visibility="{Binding Owner.StatusBarState.HasVariants, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding Owner.StatusBarState.VariantText, Mode=OneWay}" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+            </Button>
             <Border Width="1" Margin="12,2,2,2" Background="{DynamicResource Volt.Border}" />
             <!-- contexte (outil, calque, sélection) : secondaire ; la classe de fil passe en infobulle de l'outil -->
             <TextBlock Text="{Binding Owner.StatusBarState.ToolText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="{Binding Owner.CurrentWireClassText, Mode=OneWay}" />
@@ -68,6 +71,8 @@
         </StackPanel>
         </Border>
         </Grid>
+        <!-- mini-carte : bas droite, au-dessus de la rangée du bas (Ctrl+M) -->
+        <panels:MiniMap x:Name="Map" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,60" Visibility="Collapsed" />
         <!-- folio vide : indique quoi faire en premier (masqué dès qu'un élément est posé) -->
         <Border x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,80" CornerRadius="8" BorderThickness="1" Padding="14,8"
                 Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" Visibility="Collapsed" IsHitTestVisible="False">

@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
 using LammeCAD.Application.Localization;
+using System.Windows.Controls;
 using System.Windows.Input;
 using SkiaSharp.Views.Desktop;
 using LammeCAD.Application.Commands;
@@ -16,7 +17,6 @@ public sealed class FolioCanvas : SKElement
     private double _scale = 1;
     private bool _panning;
     private System.Windows.Point _last;
-    private readonly System.Windows.Threading.DispatcherTimer _wheelRest = new() { Interval = TimeSpan.FromMilliseconds(200) };
 
     public FolioCanvas()
     {
@@ -27,18 +27,30 @@ public sealed class FolioCanvas : SKElement
         DataContextChanged += (_, e) => Bind(e.NewValue as FolioViewModel);
         Loaded += (_, _) => Bind(DataContext as FolioViewModel);
         Unloaded += (_, _) => Bind(null);
-        _wheelRest.Tick += (_, _) => { _wheelRest.Stop(); _vm?.EndZoomPreview(); };   // zoom au repos : rendu complet
     }
 
     private void Bind(FolioViewModel? vm)
     {
         if (ReferenceEquals(_vm, vm)) return;
-        _wheelRest.Stop();
-        if (_vm != null) { _vm.Redraw -= Repaint; _vm.EndZoomPreview(); }
+        if (_vm != null) { _vm.Redraw -= Repaint; _vm.Owner.CanvasMenuRequested -= OnMenuKey; _vm.StopZoomAnimation(); _vm.EndZoomPreview(); }
         _vm = vm;
         if (_vm != null) _vm.Redraw += Repaint;
+        if (vm != null) { vm.Owner.CanvasMenuRequested -= OnMenuKey; vm.Owner.CanvasMenuRequested += OnMenuKey; }
         UpdateAutomationName();
         InvalidateVisual();
+    }
+
+    /// <summary>Maj+F10 : seul le canevas du folio actif ouvre le menu, au centre de la vue.</summary>
+    private void OnMenuKey()
+    {
+        if (_vm == null || !ReferenceEquals(_vm.Owner.ActiveFolio, _vm) || !IsVisible) return;
+        if (_vm.Tool is not LammeCAD.Application.Tools.SelectTool)
+        {
+            var m = BuildMenu(_vm.Owner, _vm.Owner.ContextCommands(_vm, null));
+            if (m.Items.Count > 0) { m.PlacementTarget = this; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Center; m.IsOpen = true; }
+            return;
+        }
+        OpenContextMenu(new System.Windows.Point(ActualWidth / 2, ActualHeight / 2));
     }
 
     private void Repaint() { UpdateAutomationName(); InvalidateVisual(); }
@@ -110,9 +122,13 @@ public sealed class FolioCanvas : SKElement
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         if (_vm == null) return;
-        var (x, y) = Px(e);
-        _vm.ZoomPreviewAt(x, y, Math.Pow(1.15, e.Delta / 120.0));
-        _wheelRest.Stop(); _wheelRest.Start();
+        if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+            _vm.PanByPixels(e.Delta * _scale, 0);   // Maj + molette : défilement horizontal
+        else
+        {
+            var (x, y) = Px(e);
+            _vm.ZoomSmoothAt(x, y, Math.Pow(1.2, e.Delta / 120.0));   // zoom animé autour du curseur
+        }
         e.Handled = true;
     }
 
@@ -121,9 +137,17 @@ public sealed class FolioCanvas : SKElement
         base.OnMouseDown(e);
         if (_vm == null) return;
         Focus();
+        if (e.ChangedButton == MouseButton.Middle && e.ClickCount == 2) { _vm.ZoomExtents(); e.Handled = true; return; }   // double clic molette : zoom étendu
         if (e.ChangedButton == MouseButton.Middle || (e.ChangedButton == MouseButton.Left && Keyboard.IsKeyDown(Key.Space)))
         {
             _panning = true; _last = e.GetPosition(this); Cursor = Cursors.SizeAll; CaptureMouse();
+            _vm.PushView();   // début d'un déplacement : Alt+← y revient
+        }
+        else if (e.ChangedButton == MouseButton.Left && e.ClickCount == 2 && Keyboard.Modifiers == ModifierKeys.None && _vm.Tool is LammeCAD.Application.Tools.SelectTool)
+        {
+            // double-clic : propriétés de l'objet visé ; ouverture différée pour que le relâchement du bouton arrive avant la fenêtre
+            var (vm, at) = (_vm, World(e));
+            Dispatcher.BeginInvoke(() => vm.Owner.OpenPropertiesAt(vm, at), System.Windows.Threading.DispatcherPriority.Input);
         }
         else if (e.ChangedButton == MouseButton.Left)
         {
@@ -159,7 +183,71 @@ public sealed class FolioCanvas : SKElement
             ReleaseMouseCapture();
             _vm.PointerUp(World(e), Keyboard.Modifiers);
         }
-        else if (e.ChangedButton == MouseButton.Right) _vm.ExitTool();
+        else if (e.ChangedButton == MouseButton.Right)
+        {
+            if (_vm.Tool is LammeCAD.Application.Tools.SelectTool) OpenContextMenu(e.GetPosition(this));
+            else _vm.ExitTool();   // outil en cours : le clic droit le quitte (habitude CAO)
+        }
         e.Handled = true;
+    }
+
+    // ---------- menu du clic droit (selon l'objet visé) ----------
+
+    /// <summary>Ouvre le menu contextuel au point donné (pixels logiques du canevas) : l'objet visé est sélectionné s'il ne l'était pas.</summary>
+    internal ContextMenu? OpenContextMenu(System.Windows.Point at)
+    {
+        if (_vm == null) return null;
+        var vm = _vm;
+        var world = vm.Camera.ViewToWorld(at.X * _scale, at.Y * _scale);
+        var hit = vm.Owner.Index.HitTest(vm.FolioId, world, vm.Context.PickToleranceMm);
+        if (hit is { } id) { if (!vm.Selection.Contains(id)) vm.Selection.Set(new[] { id }); }
+        else vm.Selection.Clear();
+        vm.RaiseRedraw();
+        var menu = BuildMenu(vm.Owner, vm.Owner.ContextCommands(vm, hit));
+        if (menu.Items.Count == 0) return null;
+        menu.PlacementTarget = this;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.RelativePoint;
+        menu.HorizontalOffset = at.X; menu.VerticalOffset = at.Y;
+        menu.Closed += (_, _) => Focus();
+        menu.IsOpen = true;
+        return menu;
+    }
+
+    internal static ContextMenu BuildMenu(MainViewModel owner, IReadOnlyList<string> ids)
+    {
+        var menu = new ContextMenu();
+        foreach (var id in ids)
+        {
+            if (id == "-") { menu.Items.Add(new Separator()); continue; }
+            if (id == MainViewModel.RecentSymbolsMarker)
+            {
+                var sub = new MenuItem { Header = Text.Get("ctxmenu.recent.symbols") };
+                foreach (var (cmd, name) in owner.RecentSymbolEntries()) sub.Items.Add(Item(owner, cmd, name));
+                sub.IsEnabled = sub.Items.Count > 0;
+                menu.Items.Add(sub);
+                continue;
+            }
+            menu.Items.Add(Item(owner, id, null));
+        }
+        return menu;
+    }
+
+    private static MenuItem Item(MainViewModel owner, string id, string? header)
+    {
+        var item = new MenuItem
+        {
+            Header = header ?? owner.Registry.Title(id),
+            InputGestureText = owner.Registry.ShortcutOf(id) ?? "",
+            IsEnabled = owner.Registry.CanExecute(id),
+            Tag = id,
+        };
+        if (System.Windows.Application.Current?.TryFindResource("Icon." + id) is System.Windows.Media.Geometry g)
+        {
+            var path = new System.Windows.Shapes.Path { Data = g, Width = 16, Height = 16, StrokeThickness = 1.3, Stretch = System.Windows.Media.Stretch.Uniform };
+            path.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Volt.Text");
+            item.Icon = path;
+        }
+        item.Click += (_, _) => owner.Guard(() => owner.Registry.Execute(id));
+        return item;
     }
 }

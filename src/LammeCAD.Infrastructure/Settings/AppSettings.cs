@@ -14,6 +14,8 @@ public sealed class AppSettings
     /// <summary>Base d'articles courante (.vlib) et refus de la base de démonstration (ne plus la proposer).</summary>
     public string ArticleCatalogPath { get; set; } = "";
     public bool ArticleDemoDeclined { get; set; }
+    /// <summary>Version du catalogue de matériel livré déjà ajoutée à la base de l'utilisateur (0 : jamais) : ajouté une seule fois, un article supprimé ne revient pas.</summary>
+    public int ShippedCatalogVersion { get; set; }
 
     /// <summary>Identifiant de commande vers raccourci (ex. <c>file.save</c> vers <c>Ctrl+S</c>).</summary>
     public Dictionary<string, string> ShortcutOverrides { get; set; } = new();
@@ -21,11 +23,19 @@ public sealed class AppSettings
     /// <summary>Extensions approuvées : identifiant vers empreinte SHA-256 de leur contenu (ADR-0011 § 3). Toute modification désactive l'extension.</summary>
     public Dictionary<string, string> ApprovedPlugins { get; set; } = new();
 
+    /// <summary>Dossiers des bases de symboles partagées (réseau compris), base où vont les nouveaux symboles, et bases actives des nouveaux projets (vide : toutes).</summary>
+    public List<string> SymbolBaseFolders { get; set; } = new();
+    public string SymbolBaseCurrent { get; set; } = "";
+    public string SymbolBasesDefault { get; set; } = "";
+
     public const int MinAutosaveSeconds = 30, MaxAutosaveSeconds = 1800, DefaultAutosaveSeconds = 60, DefaultBackupKeep = 10;
 
     /// <summary>Enregistrement automatique (copie de récupération) : bascule et intervalle en secondes (bornés à [30, 1 800]).</summary>
     public bool AutosaveEnabled { get; set; } = true;
     public int AutosaveIntervalSeconds { get; set; } = DefaultAutosaveSeconds;
+
+    /// <summary>Assistant de cohérence : vérification du projet relancée en arrière-plan après chaque modification.</summary>
+    public bool LiveCheckEnabled { get; set; } = true;
 
     /// <summary>Nombre de sauvegardes de secours conservées par projet (bornées à [1, 100]).</summary>
     public int BackupKeep { get; set; } = DefaultBackupKeep;
@@ -44,6 +54,9 @@ public sealed class AppSettings
             s.AutosaveIntervalSeconds = ClampAutosaveSeconds(s.AutosaveIntervalSeconds);
             s.BackupKeep = Math.Clamp(s.BackupKeep, 1, 100);
             s.RecentProjects = (s.RecentProjects ?? new()).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+            s.SymbolBaseFolders = (s.SymbolBaseFolders ?? new()).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+            s.SymbolBaseCurrent ??= "";
+            s.SymbolBasesDefault ??= "";
             s.ShortcutOverrides = (s.ShortcutOverrides ?? new()).Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value);
             s.ApprovedPlugins = (s.ApprovedPlugins ?? new()).Where(kv => !string.IsNullOrEmpty(kv.Key) && !string.IsNullOrEmpty(kv.Value)).ToDictionary(kv => kv.Key, kv => kv.Value);
             return s;

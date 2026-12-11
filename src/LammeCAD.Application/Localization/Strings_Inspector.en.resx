@@ -42,4 +42,5 @@
   <data name="library.pins.none" xml:space="preserve"><value>No pin</value></data>
   <data name="library.pins.list" xml:space="preserve"><value>{0} pin(s): {1}</value></data>
   <data name="library.err.save" xml:space="preserve"><value>Library preferences not saved: </value></data>
+  <data name="inspector.search.hint" xml:space="preserve"><value>Search properties…</value></data>
 </root>

@@ -101,4 +101,260 @@
   <data name="dock.label.draw.circle" xml:space="preserve"><value>Circle</value></data>
   <data name="dock.label.terminal.add" xml:space="preserve"><value>Terminal</value></data>
   <data name="chrome.card.caption" xml:space="preserve"><value>PROPERTIES</value></data>
+  <data name="viewbar.name" xml:space="preserve"><value>View bar</value></data>
+  <data name="viewbar.folio" xml:space="preserve"><value>Displayed folio</value></data>
+  <data name="viewbar.folio.first" xml:space="preserve"><value>First folio</value></data>
+  <data name="viewbar.folio.last" xml:space="preserve"><value>Last folio</value></data>
+  <data name="viewbar.zoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="viewbar.zoom.tip" xml:space="preserve"><value>Zoom (100 % = actual size): pick or type a percentage, then Enter</value></data>
+  <data name="viewbar.zoom.page" xml:space="preserve"><value>Whole page</value></data>
+  <data name="viewbar.zoom.width" xml:space="preserve"><value>Page width</value></data>
+  <data name="cmd.window.folio.explorer" xml:space="preserve"><value>Folio explorer…</value></data>
+  <data name="folioexplorer.title" xml:space="preserve"><value>Folio explorer</value></data>
+  <data name="folioexplorer.col.label" xml:space="preserve"><value>Reference</value></data>
+  <data name="folioexplorer.col.name" xml:space="preserve"><value>Name (double-click or F2 to edit)</value></data>
+  <data name="folioexplorer.col.elements" xml:space="preserve"><value>Elements</value></data>
+  <data name="folioexplorer.filter" xml:space="preserve"><value>Filter:</value></data>
+  <data name="folioexplorer.hint" xml:space="preserve"><value>Enter open · F2 rename · Ctrl+↑/↓ move · Ctrl+D duplicate · Ins insert · Del delete · drag to reorder · Ctrl/Shift+click: several</value></data>
+  <data name="folioexplorer.open" xml:space="preserve"><value>Open</value></data>
+  <data name="folioexplorer.rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="ctxmenu.recent.symbols" xml:space="preserve"><value>Recent symbols</value></data>
+  <data name="minimap.name" xml:space="preserve"><value>Folio mini-map</value></data>
+  <data name="minimap.tip" xml:space="preserve"><value>Mini-map: click or drag to move the view (Ctrl+M to hide)</value></data>
+  <data name="folioexplorer.delete.many" xml:space="preserve"><value>Delete the {0} selected folios and all their content?</value></data>
+  <data name="folioexplorer.delete.all" xml:space="preserve"><value>All folios cannot be deleted: the project must keep at least one.</value></data>
+  <data name="cmd.view.back" xml:space="preserve"><value>Previous view</value></data>
+  <data name="cmd.view.forward" xml:space="preserve"><value>Next view</value></data>
+  <data name="cmd.view.minimap.toggle" xml:space="preserve"><value>Mini-map</value></data>
+  <data name="cmd.window.canvas.menu" xml:space="preserve"><value>Canvas context menu</value></data>
+  <data name="cmd.terminal.designate" xml:space="preserve"><value>Designate terminal (e.g. XALIM:1)…</value></data>
+  <data name="cmd.terminal.strip.rename" xml:space="preserve"><value>Rename terminal strip…</value></data>
+  <data name="cmd.cable.terminals.connect" xml:space="preserve"><value>Connect a cable to terminals…</value></data>
+  <data name="term.designate.nosymbol" xml:space="preserve"><value>Symbol not found.</value></data>
+  <data name="term.designate.notterminal" xml:space="preserve"><value>"{0}" is not a terminal symbol: only a terminal is designated as "strip:number".</value></data>
+  <data name="term.designate.syntax" xml:space="preserve"><value>"{0}" is not a terminal designation. Expected: strip:number, e.g. XALIM:1, X1:PE or X2:4.2 (level 2).</value></data>
+  <data name="term.designate.tx" xml:space="preserve"><value>Designate terminal {0}</value></data>
+  <data name="term.designate.taken" xml:space="preserve"><value>Terminal {0} is already connected to another schematic symbol: pick another number or free it first.</value></data>
+  <data name="term.designate.nolevel" xml:space="preserve"><value>Level "{0}" does not exist on terminal {1}.</value></data>
+  <data name="term.designate.select" xml:space="preserve"><value>Select a single terminal symbol on the schematic.</value></data>
+  <data name="term.designate.prompt" xml:space="preserve"><value>Strip and terminal number (e.g. XALIM:1). The strip and terminal are created if missing.</value></data>
+  <data name="term.designate.done" xml:space="preserve"><value>Terminal designated: {0}.</value></data>
+  <data name="term.rename.invalid" xml:space="preserve"><value>"{0}" is not a valid strip tag (not empty, no space or ":").</value></data>
+  <data name="term.rename.taken" xml:space="preserve"><value>Strip "{0}" already exists.</value></data>
+  <data name="term.rename.tx" xml:space="preserve"><value>Rename strip {0} to {1}</value></data>
+  <data name="term.rename.select" xml:space="preserve"><value>Choose a strip (explorer) or select one of its terminals on the schematic.</value></data>
+  <data name="term.rename.prompt" xml:space="preserve"><value>New tag for strip {0} (schematic terminals follow):</value></data>
+  <data name="term.rename.done" xml:space="preserve"><value>Strip {0} renamed to {1}: {2} schematic symbol(s) updated.</value></data>
+  <data name="cable.range.unknown" xml:space="preserve"><value>Strip {0}: terminal {1} or {2} does not exist.</value></data>
+  <data name="cable.range.nope" xml:space="preserve"><value>Cable {0} has no green-yellow core for the protective terminal in the range.</value></data>
+  <data name="cable.range.cores" xml:space="preserve"><value>Cable {0} has {1} core(s), the range needs {2} terminals.</value></data>
+  <data name="cable.range.undrawn" xml:space="preserve"><value>Terminal {0} is not drawn on the schematic: designate its symbol first (e.g. {0}).</value></data>
+  <data name="cable.range.tx" xml:space="preserve"><value>Cable {0} on {1}:{2}…{3}</value></data>
+  <data name="cable.range.nostrip" xml:space="preserve"><value>Strip "{0}" does not exist.</value></data>
+  <data name="cable.range.nocable" xml:space="preserve"><value>Cable "{0}" does not exist. To create it, type its full designation, e.g. "W2 4G1.5".</value></data>
+  <data name="cable.range.done" xml:space="preserve"><value>Cable {0} connected (core → terminal): {1}; {2} spare core(s).</value></data>
+  <data name="cable.range.side.from" xml:space="preserve"><value>Cable origin</value></data>
+  <data name="cable.range.side.to" xml:space="preserve"><value>Cable destination</value></data>
+  <data name="cable.range.field.cable" xml:space="preserve"><value>Cable (existing tag, or "W2 4G1.5" to create it)</value></data>
+  <data name="cable.range.field.strip" xml:space="preserve"><value>Terminal strip</value></data>
+  <data name="cable.range.field.from" xml:space="preserve"><value>From terminal</value></data>
+  <data name="cable.range.field.to" xml:space="preserve"><value>To terminal</value></data>
+  <data name="cable.range.field.side" xml:space="preserve"><value>Cable end at the strip</value></data>
+  <data name="cable.range.required" xml:space="preserve"><value>All fields are required.</value></data>
+  <data name="folioexplorer.delete.tx" xml:space="preserve"><value>Delete {0} folios</value></data>
+  <data name="folioexplorer.duplicate.tx" xml:space="preserve"><value>Duplicate {0} folios</value></data>
+  <data name="folioexplorer.move.tx" xml:space="preserve"><value>Move folios</value></data>
+  <data name="cmd.layout.pebar.add" xml:space="preserve"><value>Add an earth (PE) bar…</value></data>
+  <data name="cmd.layout.handle.add" xml:space="preserve"><value>Door handle for the switch-disconnector</value></data>
+  <data name="cmd.layout.handle.align" xml:space="preserve"><value>Align handles with their switch-disconnectors</value></data>
+  <data name="cab.pebar.points" xml:space="preserve"><value>Number of points (suggested: incoming, doors, plates, cables with PE core + 20 %)</value></data>
+  <data name="cab.pebar.pitch" xml:space="preserve"><value>Pitch between points (mm)</value></data>
+  <data name="cab.pebar.plate" xml:space="preserve"><value>Mounting plate</value></data>
+  <data name="cab.pebar.invalid" xml:space="preserve"><value>Points, pitch and plate must be numbers.</value></data>
+  <data name="cab.pebar.done" xml:space="preserve"><value>PE bar with {0} points placed ({1} mm) at the bottom of the plate — move it if needed. Indicative dimensions, to be validated.</value></data>
+  <data name="cab.handle.select" xml:space="preserve"><value>Select a single switch-disconnector placed on a mounting plate.</value></data>
+  <data name="cab.handle.done" xml:space="preserve"><value>Handle of {0} placed on door {1}, in line with the switch-disconnector; it now follows it.</value></data>
+  <data name="cab.handle.aligned" xml:space="preserve"><value>{0} handle(s) realigned with their switch-disconnector.</value></data>
+  <data name="cmd.layout.routes.toggle" xml:space="preserve"><value>Show wire routing</value></data>
+  <data name="cmd.layout.routes.report" xml:space="preserve"><value>Wire routing through ducts (table)</value></data>
+  <data name="route.summary" xml:space="preserve"><value>Routing: {0} wire(s) in ducts, {1} off-network (ducts not connected, red path), {2} without duct, {3} not routable (end not placed or on another face).</value></data>
+  <data name="route.none" xml:space="preserve"><value>Routing unavailable: no layout.</value></data>
+  <data name="route.duct" xml:space="preserve"><value>duct</value></data>
+  <data name="route.manual" xml:space="preserve"><value>(manual attachment)</value></data>
+  <data name="route.disconnected" xml:space="preserve"><value>direct path — ducts not connected between both ends</value></data>
+  <data name="route.direct" xml:space="preserve"><value>direct path — no duct</value></data>
+  <data name="route.row" xml:space="preserve"><value>{0} mm (path, no reserve) via {1}</value></data>
+  <data name="route.load" xml:space="preserve"><value>  {0}: {1} wire(s)</value></data>
+  <data name="cmd.catalog.reference.build" xml:space="preserve"><value>Build the reference base (BMEcat or .vlib)…</value></data>
+  <data name="cmd.catalog.reference.search" xml:space="preserve"><value>Search the reference base…</value></data>
+  <data name="cmd.catalog.reference.adopt" xml:space="preserve"><value>Adopt missing articles from the reference</value></data>
+  <data name="cmd.check.live.toggle" xml:space="preserve"><value>Continuous checking (consistency assistant)</value></data>
+  <data name="cmd.check.fix" xml:space="preserve"><value>Fix the next finding (assistant)</value></data>
+  <data name="coh.tooltip" xml:space="preserve"><value>Consistency assistant: click to check the project; Ctrl+Alt+K fixes the next finding.</value></data>
+  <data name="coh.status" xml:space="preserve"><value>⚠ {0} error(s), {1} warning(s)</value></data>
+  <data name="coh.status.ok" xml:space="preserve"><value>✓ Project consistent</value></data>
+  <data name="coh.notice" xml:space="preserve"><value>Assistant: {0} — {1}{2}</value></data>
+  <data name="coh.fix" xml:space="preserve"><value>Suggested fix: &quot;{0}&quot;{1}.</value></data>
+  <data name="coh.more" xml:space="preserve"><value>Assistant: {0} more new finding(s) in the Verification panel.</value></data>
+  <data name="coh.error" xml:space="preserve"><value>Assistant: continuous checking interrupted ({0}).</value></data>
+  <data name="coh.on" xml:space="preserve"><value>Continuous checking enabled.</value></data>
+  <data name="coh.off" xml:space="preserve"><value>Continuous checking disabled.</value></data>
+  <data name="coh.fix.none" xml:space="preserve"><value>Assistant: no finding with a suggested fix.</value></data>
+  <data name="coh.fix.unavailable" xml:space="preserve"><value>Assistant: fix unavailable here for &quot;{0}&quot; (missing selection or context).</value></data>
+  <data name="coh.fix.run" xml:space="preserve"><value>Assistant: fixing &quot;{0}&quot;.</value></data>
+  <data name="ref.open.error" xml:space="preserve"><value>Unreadable reference base: {0}</value></data>
+  <data name="ref.none" xml:space="preserve"><value>No reference base: build it from a BMEcat catalogue or a .vlib base.</value></data>
+  <data name="ref.pick.filter" xml:space="preserve"><value>Catalogues (*.xml;*.vlib)|*.xml;*.vlib|All files (*.*)|*.*</value></data>
+  <data name="ref.pick.title" xml:space="preserve"><value>Reference base source</value></data>
+  <data name="ref.build.start" xml:space="preserve"><value>Building the reference base from {0}…</value></data>
+  <data name="ref.build.done" xml:space="preserve"><value>Reference base: {0} article(s) indexed, {1} rejected — {2}</value></data>
+  <data name="ref.build.error" xml:space="preserve"><value>Cannot build the reference base: {0}</value></data>
+  <data name="ref.search.title" xml:space="preserve"><value>Reference base</value></data>
+  <data name="ref.search.label" xml:space="preserve"><value>Search words (reference, designation, manufacturer…):</value></data>
+  <data name="ref.search.pick" xml:space="preserve"><value>Article to adopt</value></data>
+  <data name="ref.search.count" xml:space="preserve"><value>{0} result(s) for &quot;{1}&quot; among {2} reference article(s).</value></data>
+  <data name="ref.adopt.none" xml:space="preserve"><value>No missing article found in the reference base.</value></data>
+  <data name="ref.adopt.done" xml:space="preserve"><value>{0} article(s) adopted into the working base: {1}</value></data>
+  <data name="cmd.plc.configure" xml:space="preserve"><value>PLC configurator (cards, symbolic names, sheets)…</value></data>
+  <data name="cmd.plc.configure.new" xml:space="preserve"><value>New PLC (configurator)…</value></data>
+  <data name="cmd.plc.folios.cards" xml:space="preserve"><value>Update PLC card sheets</value></data>
+  <data name="plccfg.title" xml:space="preserve"><value>PLC configurator</value></data>
+  <data name="plccfg.title.new" xml:space="preserve"><value>New PLC — configurator</value></data>
+  <data name="plccfg.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="plccfg.cpu" xml:space="preserve"><value>CPU reference</value></data>
+  <data name="plccfg.maker" xml:space="preserve"><value>Manufacturer</value></data>
+  <data name="plccfg.format" xml:space="preserve"><value>Addressing</value></data>
+  <data name="plccfg.in" xml:space="preserve"><value>1st input byte</value></data>
+  <data name="plccfg.out" xml:space="preserve"><value>1st output byte</value></data>
+  <data name="plccfg.col.slot" xml:space="preserve"><value>Slot</value></data>
+  <data name="plccfg.col.ref" xml:space="preserve"><value>Reference</value></data>
+  <data name="plccfg.col.des" xml:space="preserve"><value>Designation</value></data>
+  <data name="plccfg.col.ch" xml:space="preserve"><value>Channels (DI16 DO8…)</value></data>
+  <data name="plccfg.col.card" xml:space="preserve"><value>Card</value></data>
+  <data name="plccfg.col.channel" xml:space="preserve"><value>Channel</value></data>
+  <data name="plccfg.col.addr" xml:space="preserve"><value>Address</value></data>
+  <data name="plccfg.col.mn" xml:space="preserve"><value>Symbolic name</value></data>
+  <data name="plccfg.col.comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="plccfg.add" xml:space="preserve"><value>Add a card</value></data>
+  <data name="plccfg.remove" xml:space="preserve"><value>Remove the card</value></data>
+  <data name="plccfg.complete" xml:space="preserve"><value>Complete from references</value></data>
+  <data name="plccfg.paste" xml:space="preserve"><value>Paste from Excel (name ⇥ comment)</value></data>
+  <data name="plccfg.tab.cards" xml:space="preserve"><value>Cards</value></data>
+  <data name="plccfg.tab.mn" xml:space="preserve"><value>Symbolic names</value></data>
+  <data name="plccfg.cards.hint" xml:space="preserve"><value>Enter each card reference: designation and channels are completed from the article base or cards already used. Otherwise enter the channels (e.g. DI16, DO8, DI8 DO8, AI4). Slot 0 = CPU with built-in I/O.</value></data>
+  <data name="plccfg.mn.hint" xml:space="preserve"><value>One symbolic name per used channel. Channels without a name are drawn as &quot;spare&quot; (no symbol). Paste a column copied from Excel starting at the selected channel.</value></data>
+  <data name="plccfg.apply" xml:space="preserve"><value>Apply and generate sheets</value></data>
+  <data name="plccfg.found" xml:space="preserve"><value>{0}: completed from {1}.</value></data>
+  <data name="plccfg.unknown" xml:space="preserve"><value>{0}: unknown reference, enter the channels (e.g. DI16).</value></data>
+  <data name="plccfg.completed" xml:space="preserve"><value>{0} card(s) out of {1} completed from their reference.</value></data>
+  <data name="plccfg.pasted" xml:space="preserve"><value>{0} channel(s) filled from the clipboard.</value></data>
+  <data name="plccfg.done" xml:space="preserve"><value>PLC {0}: {1} card(s), {2} named channel(s), {3} sheet(s) created, {4} updated (configuration and cards).</value></data>
+  <data name="plccfg.folios.updated" xml:space="preserve"><value>PLC card sheets updated ({0} item(s)).</value></data>
+  <data name="plccfg.folios.uptodate" xml:space="preserve"><value>PLC card sheets already up to date.</value></data>
+  <data name="plccfg.iolist.updated" xml:space="preserve"><value>I/O list sheets of {0} updated.</value></data>
+  <data name="plccfg.err.tag" xml:space="preserve"><value>Empty PLC tag.</value></data>
+  <data name="plccfg.err.exists" xml:space="preserve"><value>PLC “{0}” already exists.</value></data>
+  <data name="plccfg.err.start" xml:space="preserve"><value>Start byte outside [0, 1,000,000].</value></data>
+  <data name="plccfg.err.format" xml:space="preserve"><value>Addressing format: {0}</value></data>
+  <data name="plccfg.err.nocard" xml:space="preserve"><value>Add at least one card.</value></data>
+  <data name="plccfg.err.slot" xml:space="preserve"><value>Slot {0} outside [0, {1}].</value></data>
+  <data name="plccfg.err.channels" xml:space="preserve"><value>Slot {0}: {1}</value></data>
+  <data name="plccfg.err.slottwice" xml:space="preserve"><value>Slot {0} used twice.</value></data>
+  <data name="plccfg.err.mntwice" xml:space="preserve"><value>Mnemonic “{0}” used on several channels.</value></data>
+  <data name="bar.group.more" xml:space="preserve"><value>More commands: {0}</value></data>
+  <data name="bar.group.file" xml:space="preserve"><value>File</value></data>
+  <data name="bar.group.edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="bar.group.folios" xml:space="preserve"><value>Folios</value></data>
+  <data name="bar.group.view" xml:space="preserve"><value>View</value></data>
+  <data name="bar.group.revisions" xml:space="preserve"><value>Revisions</value></data>
+  <data name="bar.group.tools" xml:space="preserve"><value>Tools</value></data>
+  <data name="bar.group.window" xml:space="preserve"><value>Window</value></data>
+  <data name="bar.group.help" xml:space="preserve"><value>Help</value></data>
+  <data name="bar.group.draw" xml:space="preserve"><value>Drawing</value></data>
+  <data name="bar.group.macros" xml:space="preserve"><value>Macros and blocks</value></data>
+  <data name="bar.group.symbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="bar.group.power" xml:space="preserve"><value>Boards and circuits</value></data>
+  <data name="bar.group.tags" xml:space="preserve"><value>Tagging</value></data>
+  <data name="bar.group.components" xml:space="preserve"><value>Components</value></data>
+  <data name="bar.group.catalog" xml:space="preserve"><value>Catalogue</value></data>
+  <data name="bar.group.strips" xml:space="preserve"><value>Terminal strips</value></data>
+  <data name="bar.group.connectors" xml:space="preserve"><value>Connectors</value></data>
+  <data name="bar.group.lists" xml:space="preserve"><value>Lists</value></data>
+  <data name="bar.group.wires" xml:space="preserve"><value>Wires</value></data>
+  <data name="bar.group.classes" xml:space="preserve"><value>Wire classes</value></data>
+  <data name="bar.group.cables" xml:space="preserve"><value>Cables</value></data>
+  <data name="bar.group.plcs" xml:space="preserve"><value>PLCs</value></data>
+  <data name="bar.group.cards" xml:space="preserve"><value>Cards</value></data>
+  <data name="bar.group.io" xml:space="preserve"><value>Inputs/outputs</value></data>
+  <data name="bar.group.cabinet" xml:space="preserve"><value>Cabinet</value></data>
+  <data name="bar.group.equipment" xml:space="preserve"><value>Equipment</value></data>
+  <data name="bar.group.checks" xml:space="preserve"><value>Checks</value></data>
+  <data name="bar.group.exports" xml:space="preserve"><value>Exports</value></data>
+  <data name="bar.group.reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="bar.group.dossier" xml:space="preserve"><value>Document set</value></data>
+  <data name="bar.group.plugins" xml:space="preserve"><value>Extensions</value></data>
+  <data name="bar.group.other" xml:space="preserve"><value>Other</value></data>
+  <data name="bar.file.new" xml:space="preserve"><value>New</value></data>
+  <data name="bar.file.open" xml:space="preserve"><value>Open</value></data>
+  <data name="bar.file.save" xml:space="preserve"><value>Save</value></data>
+  <data name="bar.file.print" xml:space="preserve"><value>Print</value></data>
+  <data name="bar.file.export.pdf" xml:space="preserve"><value>PDF</value></data>
+  <data name="bar.edit.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="bar.view.zoom.fit" xml:space="preserve"><value>Fit all</value></data>
+  <data name="bar.view.grid.toggle" xml:space="preserve"><value>Grid</value></data>
+  <data name="bar.view.theme.toggle" xml:space="preserve"><value>Theme</value></data>
+  <data name="bar.draw.select" xml:space="preserve"><value>Select</value></data>
+  <data name="bar.symbol.insert" xml:space="preserve"><value>Symbol</value></data>
+  <data name="bar.folio.add" xml:space="preserve"><value>Folio</value></data>
+  <data name="bar.macro.insert" xml:space="preserve"><value>Insert macro</value></data>
+  <data name="bar.macro.create" xml:space="preserve"><value>Create macro</value></data>
+  <data name="bar.symbol.editor.new" xml:space="preserve"><value>New symbol</value></data>
+  <data name="bar.power.boards" xml:space="preserve"><value>Boards</value></data>
+  <data name="bar.tag.auto" xml:space="preserve"><value>Tag all</value></data>
+  <data name="bar.tag.auto.selection" xml:space="preserve"><value>Tag selection</value></data>
+  <data name="bar.component.edit.properties" xml:space="preserve"><value>Properties</value></data>
+  <data name="bar.component.replace" xml:space="preserve"><value>Replace</value></data>
+  <data name="bar.contact.from.coil" xml:space="preserve"><value>Contact</value></data>
+  <data name="bar.window.catalog" xml:space="preserve"><value>Catalogue</value></data>
+  <data name="bar.catalog.check" xml:space="preserve"><value>Check parts</value></data>
+  <data name="bar.terminal.strip.new" xml:space="preserve"><value>Strip</value></data>
+  <data name="bar.terminal.add" xml:space="preserve"><value>Terminals</value></data>
+  <data name="bar.terminal.number.auto" xml:space="preserve"><value>Number</value></data>
+  <data name="bar.terminal.bridge" xml:space="preserve"><value>Bridge</value></data>
+  <data name="bar.terminal.strip.generate" xml:space="preserve"><value>Strip folio</value></data>
+  <data name="bar.connector.create" xml:space="preserve"><value>Connector</value></data>
+  <data name="bar.report.connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="bar.wire.number.auto" xml:space="preserve"><value>Number</value></data>
+  <data name="bar.wire.break" xml:space="preserve"><value>Break</value></data>
+  <data name="bar.wire.color.assign" xml:space="preserve"><value>Colour</value></data>
+  <data name="bar.wire.trace" xml:space="preserve"><value>Trace</value></data>
+  <data name="bar.wire.class.check" xml:space="preserve"><value>Check classes</value></data>
+  <data name="bar.cable.new" xml:space="preserve"><value>Cable</value></data>
+  <data name="bar.cable.wire.assign" xml:space="preserve"><value>Assign wires</value></data>
+  <data name="bar.cable.list.report" xml:space="preserve"><value>Cable list</value></data>
+  <data name="bar.plc.configure" xml:space="preserve"><value>Configurator</value></data>
+  <data name="bar.plc.configure.new" xml:space="preserve"><value>New PLC</value></data>
+  <data name="bar.plc.new" xml:space="preserve"><value>Empty PLC</value></data>
+  <data name="bar.plc.module.add" xml:space="preserve"><value>Card</value></data>
+  <data name="bar.plc.address.auto" xml:space="preserve"><value>Address</value></data>
+  <data name="bar.plc.assign-symbols" xml:space="preserve"><value>Assign channels</value></data>
+  <data name="bar.plc.io.generate" xml:space="preserve"><value>I/O list</value></data>
+  <data name="bar.layout.panel.place" xml:space="preserve"><value>Cabinet</value></data>
+  <data name="bar.layout.component.place" xml:space="preserve"><value>Device</value></data>
+  <data name="bar.layout.rail.add" xml:space="preserve"><value>DIN rail</value></data>
+  <data name="bar.layout.duct.add" xml:space="preserve"><value>Duct</value></data>
+  <data name="bar.layout.accessory.add" xml:space="preserve"><value>Accessory</value></data>
+  <data name="bar.layout.dimension.add" xml:space="preserve"><value>Dimension</value></data>
+  <data name="bar.layout.check" xml:space="preserve"><value>Check</value></data>
+  <data name="bar.layout.export" xml:space="preserve"><value>Layout list</value></data>
+  <data name="bar.report.run" xml:space="preserve"><value>Reports</value></data>
+  <data name="bar.report.bom" xml:space="preserve"><value>Bill of materials</value></data>
+  <data name="bar.report.insert" xml:space="preserve"><value>Insert report</value></data>
+  <data name="bar.report.endfolios.generate" xml:space="preserve"><value>End folios</value></data>
+  <data name="bar.report.dossier.generate" xml:space="preserve"><value>Build set</value></data>
+  <data name="bar.report.dossier.update" xml:space="preserve"><value>Update set</value></data>
+  <data name="bar.check.project" xml:space="preserve"><value>Check</value></data>
+  <data name="bar.check.duplicate.tags" xml:space="preserve"><value>Duplicates</value></data>
+  <data name="bar.check.live.toggle" xml:space="preserve"><value>Live</value></data>
+  <data name="bar.check.fix" xml:space="preserve"><value>Fix</value></data>
 </root>

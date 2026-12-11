@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Domain;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Layout;
@@ -213,7 +214,7 @@ public sealed class PrintService
     public FolioDrawing Drawing(Folio folio)
     {
         ArgumentNullException.ThrowIfNull(folio);
-        var entities = _doc.Entities.ToList();
+        var entities = VariantProjection.Current(_doc).Entities.ToList();
         bool cacheable = !_doc.InTransaction;
         if (!cacheable || _cacheRevision != _doc.Revision || !ReferenceEquals(_cacheSymbols, _symbols))
         {
@@ -235,9 +236,10 @@ public sealed class PrintService
     private FolioDrawing Build(Folio folio, List<Entity> entities, (PotentialResult Potentials, CrossReferences CrossRefs) c)
     {
         DrawingsBuilt++;
-        var info = _doc.Info;
+        var view = VariantProjection.Current(_doc);
+        var info = view.Info;
         var layout = _layout();
-        var inputs = new DrawingInputs(c.Potentials, c.CrossRefs, layout?.Context, _doc.Folios.Count(), TitleBlocks.Resolve(info, folio, Definitions), layout?.DuctFill);
+        var inputs = new DrawingInputs(c.Potentials, c.CrossRefs, layout?.OutputContext, view.Folios.Count(), TitleBlocks.Resolve(info, folio, Definitions), layout?.OutputDuctFill);
         return FolioDrawingBuilder.Build(folio, entities, _symbols, inputs);
     }
 
@@ -253,7 +255,7 @@ public sealed class PrintService
             s = read;
             warnings.AddRange(w);
         }
-        var (folios, selWarnings, selError) = selection.Check(_doc.Folios);
+        var (folios, selWarnings, selError) = selection.Check(VariantProjection.Current(_doc).Folios);
         warnings.AddRange(selWarnings);
         if (selError != null) throw new InvalidOperationException(selError);
         var job = PrintLayout.Plan(folios.ToList(), s, _doc.Info?.Name ?? "", LammeCAD.Domain.Dossier.FolioNumbering.Of(_doc.Info));

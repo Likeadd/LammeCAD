@@ -114,7 +114,7 @@ public static class ChromeResources
         else merged.Insert(0, fresh);
         if (!merged.Any(d => d.Source == ControlsUri)) merged.Add(new ResourceDictionary { Source = ControlsUri });
         if (!merged.Any(d => d.Source == ChromeUri)) merged.Add(new ResourceDictionary { Source = ChromeUri });
-        if (!merged.Any(d => d.Source == IconsUri)) merged.Add(new ResourceDictionary { Source = IconsUri });
+        if (!merged.Any(d => d.Source == IconsUri)) merged.Add(MenuBuilder.LoadIcons());   // avec les dictionnaires de domaine (Shell, Canvas…)
         Current = tokens;
         ApplyCount++;
     }

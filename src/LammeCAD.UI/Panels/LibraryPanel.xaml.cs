@@ -22,10 +22,58 @@ public partial class LibraryPanel : UserControl
         InitializeComponent();
         Loaded += (_, _) => { if (Vm is { } vm) vm.ThumbnailDpi = VisualTreeHelper.GetDpi(this).DpiScaleX; };
         SearchIcon.Data = MenuBuilder.IconGeometry("tools.search");
+        DataContextChanged += (_, e) =>
+        {
+            if (e.OldValue is MainViewModel old) old.Library.PropertyChanged -= OnLibraryChanged;
+            if (e.NewValue is MainViewModel vm) { vm.Library.PropertyChanged += OnLibraryChanged; ShowBases(); }
+        };
         LibSearch.TextChanged += (_, _) => SearchHint.Visibility = LibSearch.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
+
+    private void OnLibraryChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(LibraryViewModel.StatusText)) ShowBases();
+    }
+
+    /// <summary>« Bases : toutes », ou la liste des bases actives du projet ouvert.</summary>
+    internal void ShowBases()
+    {
+        if (Vm is not { Doc: not null } vm) return;
+        var active = vm.ActiveBases();
+        BasesText.Text = Text.Format("bases.button.text", active.Count == vm.KnownBases().Count ? Text.Get("bases.all") : string.Join(", ", active.Select(b => b.Name)));
+    }
+
+    /// <summary>Menu des bases : une case par base (le menu reste ouvert pour en cocher plusieurs), puis la fenêtre complète.</summary>
+    internal ContextMenu BuildBasesMenu(MainViewModel vm)
+    {
+        var menu = new ContextMenu { PlacementTarget = BasesButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var b in vm.KnownBases())
+        {
+            var item = new MenuItem { Header = new TextBlock { Text = b.Name }, IsCheckable = true, StaysOpenOnClick = true, IsChecked = vm.ActiveBases().Any(a => a.Id == b.Id) };
+            System.Windows.Automation.AutomationProperties.SetName(item, b.Name);
+            item.Click += (_, _) =>
+            {
+                var ids = vm.ActiveBases().Select(a => a.Id).Where(i => i != b.Id).ToList();
+                if (item.IsChecked) ids.Add(b.Id);
+                if (vm.SetActiveBases(ids) is not { } refused) return;
+                item.IsChecked = !item.IsChecked;
+                vm.Ui.Warn(refused);
+            };
+            menu.Items.Add(item);
+        }
+        menu.Items.Add(new Separator());
+        var manage = new MenuItem { Header = Text.Get("bases.manage") };
+        manage.Click += (_, _) => vm.Registry.Execute("symbol.bases");
+        menu.Items.Add(manage);
+        return menu;
+    }
+
+    private void Bases_Click(object sender, RoutedEventArgs e)
+    {
+        if (Vm is { Doc: not null } vm) BuildBasesMenu(vm).IsOpen = true;
+    }
 
     private bool _airy;
 

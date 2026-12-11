@@ -226,6 +226,12 @@
       "origin": "builtIn"
     },
     {
+      "id": "layout.handle-misaligned",
+      "module": "layout",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
       "id": "layout.invalid-enclosure",
       "module": "layout",
       "severity": "error",

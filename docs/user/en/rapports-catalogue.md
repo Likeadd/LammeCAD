@@ -43,6 +43,17 @@ For a complete dossier (cover page, contents, classification by section, numberi
 - **Associated parts**: *suggested* parts (e.g. contactor → auxiliary block), distinct from the accessories counted automatically. They appear in the part record (catalogue window) and in the properties card; when a part is assigned, LammeCAD offers to add them to the component's reference (hence to the bill of materials), in the same undo step.
 - Catalogue writes do not go through the project's undo history.
 
+### Choosing equipment
+
+- **Double-click a symbol** (Select tool) or press Alt+Enter: the "Component properties" window opens. Edit the name (tag), the references and their quantities, the function code, function and location. "Save" writes everything in a single undo step. Double-clicking any other object opens the inspector.
+- **Add…** (next to the references), or **Choose equipment** (`component.article.choose`, property card, right-click, Components module): selection window.
+  - Top: type a reference or keywords. A reference that is not in the catalogue can be used as is.
+  - Left: categories (circuit breakers, motor circuit breakers, relays, contactors, drives, terminal blocks, cables, wiring ducts, enclosures…) with the number of items. The category and the number of poles come from the selected symbol when they are known.
+  - Centre: criteria specific to the category (poles, rated current, curve, coil voltage, cross-section, dimensions…). Only values compatible with the other choices are offered.
+  - An item with an unknown characteristic disappears as soon as that criterion is chosen.
+- **Shipped catalogue**: about 10,300 WAGO, Doepke and Fibox references collected from the web, **TO BE VALIDATED** before real use, plus the starter database (Schneider, Siemens, ABB, Legrand…). They are added only once to the articles.vlib database; an existing article is never modified and a deleted one does not come back. `catalog.starter` adds the missing references again.
+- No wiring duct is shipped, and the only cables are pre-assembled leads: import the manufacturer's official catalogue (`catalog.import.bmecat`, Excel or CSV).
+
 ## Limits
 
 - Creating a custom report (`report.custom.create`) not available.

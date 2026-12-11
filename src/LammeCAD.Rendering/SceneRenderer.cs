@@ -4,6 +4,7 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Application.Layout;
 using LammeCAD.Application.Scene;
 using LammeCAD.Application.Tools;
+using LammeCAD.Application.Variants;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.CrossRef;
@@ -43,6 +44,8 @@ public sealed class RenderOptions
     /// <summary>Règles graduées haut/gauche (mm du folio), dessinées par <see cref="SceneRenderer.RenderRulers"/> hors cache de contenu.</summary>
     public bool ShowRulers { get; set; }
     public bool ShowPinLabels { get; set; } = true;
+    /// <summary>Éléments absents de la variante active : non dessinés (aperçus et images) au lieu d'être atténués (édition, hors clé du cache raster).</summary>
+    public bool HideAbsent { get; set; }
     /// <summary>Repère complet du composant à côté du symbole.</summary>
     public bool ShowTags { get; set; } = true;
     /// <summary>Numéro des fils au milieu de leur plus long segment.</summary>
@@ -272,11 +275,26 @@ public sealed class SceneRenderer
         _visible.Clear();
         var ids = _cull == null ? _index.Query(folioId, view.Inflate(2)) : _index.Query(folioId, CullQuery(folioId, view.Inflate(2), options));
         _layers = LayersFor();
+        var variants = VariantTable.Of(_doc.Info);
+        _absent.Clear();
         foreach (var id in ids)
             if (_doc.Get(id) is FolioEntity fe && (!_layers.HasEffect || _layers.IsVisible(fe))) _visible.Add((fe.ZOrder, _visible.Count, fe));   // calque masqué : non dessiné (P14 L4-e)
         _visible.Sort(static (a, b) => a.Z != b.Z ? a.Z.CompareTo(b.Z) : a.Seq.CompareTo(b.Seq));   // tri stable par ZOrder
+        // absents de la variante active : sous le reste, atténués d'un bloc ; ils restent sélectionnables
+        if (variants.Active is { } active)
+        {
+            foreach (var v in _visible) if (!VariantTable.IsGenerated(v.E) && !variants.Includes(active.Id, v.E)) _absent.Add(v.E.Id);
+            if (_absent.Count > 0 && !options.HideAbsent)
+            {
+                using var faded = new SKPaint { Color = SKColors.White.WithAlpha(AbsentAlpha) };
+                canvas.SaveLayer(faded);
+                foreach (var v in _visible) if (_absent.Contains(v.E.Id) && (_cull == null || InCull(v.E, options))) DrawEntity(canvas, v.E, th, px, cam, options, null);
+                canvas.Restore();
+            }
+        }
         foreach (var v in _visible)
         {
+            if (_absent.Count > 0 && _absent.Contains(v.E.Id)) continue;
             if (_cull != null && !InCull(v.E, options))
             {
                 // entité hors bande : non dessinée, mais le lot courant est coupé là où le rendu direct le couperait
@@ -410,7 +428,10 @@ public sealed class SceneRenderer
     /// <summary>Écart minimal, en pixels logiques, entre deux lignes de grille affichées.</summary>
     internal const double MinGridPixels = 10;
 
-    /// <summary>Quadrillage : lignes fines au pas d'accrochage, lignes principales plus marquées tous les 5 pas, alignées sur l'origine du folio.</summary>
+    /// <summary>
+    /// Quadrillage : lignes fines au pas affiché, lignes principales tous les <c>GridMajorEvery</c> pas d'accrochage (fixes dans le folio, quel que soit le zoom),
+    /// alignées sur l'origine du folio. Quand le pas affiché double, les lignes intermédiaires s'estompent progressivement au lieu de disparaître d'un coup.
+    /// </summary>
     private static void DrawGrid(SKCanvas c, Folio f, Theme th, Camera cam, Rect2 view, RenderOptions o)
     {
         double deviceScale = o.DeviceScale;
@@ -420,22 +441,50 @@ public sealed class SceneRenderer
         double left = Math.Max(view.X, 5), right = Math.Min(view.Right, f.Width - 5);
         double top = Math.Max(view.Y, 5), bottom = Math.Min(view.Bottom, f.Height - 5);
         if (right <= left || bottom <= top) return;
+        long mult = Math.Max(1, (long)Math.Round(step / f.GridSpacing));   // pas affiché, en pas d'accrochage (puissance de 2)
+        double majorStep = GridStep(every * f.GridSpacing, cam.Zoom, deviceScale);
+        long majorMult = Math.Max(1, (long)Math.Round(majorStep / f.GridSpacing));
+        // écart à l'écran ∈ [Min, 2·Min[ quand le pas a doublé : les lignes impaires apparaissent de 0 à 100 % sur cet intervalle
+        double fade = mult == 1 ? 1 : Math.Clamp(((step * cam.Zoom / deviceScale) - MinGridPixels) / MinGridPixels, 0, 1);
         double hairline = deviceScale / cam.Zoom;          // 1 pixel logique
-        byte Alpha(int a) => (byte)Math.Clamp(a * o.GridIntensity, 0, 255);
-        using var minor = Stroke(th.Grid.WithAlpha(Alpha(0x24)), hairline, hairline);
-        using var major = Stroke(th.Grid.WithAlpha(Alpha(0x5C)), hairline, hairline);
+        byte Alpha(double a) => (byte)Math.Clamp(a * o.GridIntensity, 0, 255);
+        bool IsMajor(long i) => (i * mult) % majorMult == 0;
+        bool IsCoarse(long i) => mult == 1 || i % 2 == 0;
+        long i0 = (long)Math.Ceiling(left / step), j0 = (long)Math.Ceiling(top / step);
         if (o.GridDots)
         {
             using var dot = new SKPaint { Color = th.Grid.WithAlpha(Alpha(0xC0)), IsAntialias = true };
-            for (long i = (long)Math.Ceiling(left / step); i * step <= right; i++)
-                for (long j = (long)Math.Ceiling(top / step); j * step <= bottom; j++)
-                    c.DrawCircle((float)(i * step), (float)(j * step), (float)(hairline * (i % every == 0 && j % every == 0 ? 1.5 : 0.9)), dot);
+            using var faintDot = new SKPaint { Color = th.Grid.WithAlpha(Alpha(0xC0 * fade)), IsAntialias = true };
+            for (long i = i0; i * step <= right; i++)
+                for (long j = j0; j * step <= bottom; j++)
+                {
+                    bool big = IsMajor(i) && IsMajor(j), coarse = big || (IsCoarse(i) && IsCoarse(j));
+                    if (!coarse && fade <= 0) continue;
+                    c.DrawCircle((float)(i * step), (float)(j * step), (float)(hairline * (big ? 1.5 : 0.9)), coarse ? dot : faintDot);
+                }
             return;
         }
-        for (long i = (long)Math.Ceiling(left / step); i * step <= right; i++)
-            c.DrawLine((float)(i * step), (float)top, (float)(i * step), (float)bottom, i % every == 0 ? major : minor);
-        for (long i = (long)Math.Ceiling(top / step); i * step <= bottom; i++)
-            c.DrawLine((float)left, (float)(i * step), (float)right, (float)(i * step), i % every == 0 ? major : minor);
+        using var minor = Stroke(th.Grid.WithAlpha(Alpha(0x24)), hairline, hairline);
+        using var faint = Stroke(th.Grid.WithAlpha(Alpha(0x24 * fade)), hairline, hairline);
+        using var major = Stroke(th.Grid.WithAlpha(Alpha(0x5C)), hairline, hairline);
+        bool drawFaint = fade > 0;
+        for (long i = i0; i * step <= right; i++)
+        {
+            if (IsMajor(i)) continue;
+            bool coarse = IsCoarse(i);
+            if (coarse || drawFaint) c.DrawLine((float)(i * step), (float)top, (float)(i * step), (float)bottom, coarse ? minor : faint);
+        }
+        for (long j = j0; j * step <= bottom; j++)
+        {
+            if (IsMajor(j)) continue;
+            bool coarse = IsCoarse(j);
+            if (coarse || drawFaint) c.DrawLine((float)left, (float)(j * step), (float)right, (float)(j * step), coarse ? minor : faint);
+        }
+        // lignes principales : fixes dans le folio (tous les GridMajorEvery pas d'accrochage), dessinées par-dessus
+        for (long k = (long)Math.Ceiling(left / majorStep); k * majorStep <= right; k++)
+            c.DrawLine((float)(k * majorStep), (float)top, (float)(k * majorStep), (float)bottom, major);
+        for (long k = (long)Math.Ceiling(top / majorStep); k * majorStep <= bottom; k++)
+            c.DrawLine((float)left, (float)(k * majorStep), (float)right, (float)(k * majorStep), major);
     }
 
 
@@ -451,7 +500,7 @@ public sealed class SceneRenderer
     private void DrawTitleBlock(SKCanvas c, Folio f, Theme th, double px)
     {
         var info = _doc.Info;
-        var items = TitleBlocks.Draw(TitleBlocks.Resolve(info, f, _doc.All<TitleBlockDefinition>().ToList()), TitleBlocks.Fields(info, f, _doc.Folios.Count()), f.Width, f.Height, TitleBlocks.Logo(_doc.All<ImageAsset>(), info), _doc.All<ImageAsset>().ToList());
+        var items = TitleBlocks.Draw(TitleBlocks.Resolve(info, f, _doc.All<TitleBlockDefinition>().ToList()), TitleBlocks.Fields(info, f, _doc.Folios.Count()), f.Width, f.Height, TitleBlocks.Logo(_doc.All<ImageAsset>(), info), _doc.All<ImageAsset>().ToList(), DrawingThemes.Of(info));
         using var painter = new DrawingPainter(false, th, _face);
         painter.PaintItems(c, items, px);
     }
@@ -471,6 +520,11 @@ public sealed class SceneRenderer
 
 
     // ---------- calques (P14 L4-e) ----------
+
+    /// <summary>Opacité (sur 255) des éléments absents de la variante active.</summary>
+    public const byte AbsentAlpha = 70;
+
+    private readonly HashSet<EntityId> _absent = new();
 
     private LayerTable? _layerTable;
     private int _layerRevision = -1;
@@ -572,7 +626,12 @@ public sealed class SceneRenderer
                 var r = Rect2.FromPoints(pts[0], pts[1]);
                 var sk = SKRect.Create((float)r.X, (float)r.Y, (float)r.Width, (float)r.Height);
                 if (f != null) c.DrawRect(sk, f);
-                c.DrawRect(sk, p); break;
+                c.DrawRect(sk, p);
+                // cadre de localisation : « +LOC » dans l'angle haut gauche, couleur du trait
+                if (s.IsLocationFrame)
+                    DrawText(c, new TextItem { Id = s.Id, FolioId = s.FolioId, Position = new Point2(r.X + 1.5, r.Y + 1.5), Text = "+" + s.Location!.Trim(), Height = 3, Anchor = TextAnchor.TopLeft,
+                        Color = s.Stroke.Color }, th, tint ?? col);
+                break;
             case ShapeKind.Circle when pts.Count == 1:
                 if (f != null) c.DrawCircle((float)pts[0].X, (float)pts[0].Y, (float)s.Radius, f);
                 c.DrawCircle((float)pts[0].X, (float)pts[0].Y, (float)s.Radius, p); break;
@@ -647,7 +706,7 @@ public sealed class SceneRenderer
 
     /// <summary>Repère complet affiché : celui du composant s'il y a un composant, sinon celui du symbole.</summary>
     private string DisplayTag(SymbolInstance i) =>
-        i.ComponentId is { } cid && _doc.Get<Component>(cid) is { } comp && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim()
+        DrawPlacement.TagHidden(i) ? "" : i.ComponentId is { } cid && _doc.Get<Component>(cid) is { } comp && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim()
         : TerminalLabels().TryGetValue(i.Id, out var term) ? term : i.Tag;
 
     private Dictionary<EntityId, string>? _terminalLabels;
@@ -845,7 +904,7 @@ public sealed class SceneRenderer
         foreach (var v in views)
         {
             if (!_layoutScenes.TryGetValue(v.Id, out var cached) || !ReferenceEquals(cached.Ctx, ctx) || !ReferenceEquals(cached.Report, report) || cached.View != v)
-                _layoutScenes[v.Id] = cached = (ctx, report, v, LayoutProjector.Project(v, ctx, report, svc.DuctFill));
+                _layoutScenes[v.Id] = cached = (ctx, report, v, LayoutProjector.Project(v, ctx, report, svc.DuctFill, svc.ShownRoutes));
             var face = cached.Scene.Hits.Where(h => h.Source == v.Id).Select(h => h.PaperBounds).DefaultIfEmpty(Rect2.Empty).First();
             if (!face.IsEmpty && !face.Inflate(20).Intersects(visible)) continue;      // hors du champ (cotes hors-tout à moins de 20 mm de la face)
             foreach (var p in cached.Scene.Primitives)
@@ -884,8 +943,14 @@ public sealed class SceneRenderer
         if (o.ShowJunctions)
         {
             float r = (float)Math.Max(DrawPlacement.JunctionRadius, 2.5 * px);
-            var brush = Brush(th.Wire);
-            foreach (var j in pr.JunctionsOf(folioId)) c.DrawCircle((float)j.X, (float)j.Y, r, brush);
+            // disque de la couleur de la classe du fil qui y aboutit (rouge sur la commande AC, bleu sur le neutre…), sinon couleur de fil du thème
+            List<Wire>? wires = null;
+            foreach (var j in pr.JunctionsOf(folioId))
+            {
+                wires ??= _doc.EntitiesOf(folioId).OfType<Wire>().Where(w => w.Points.Count >= 2).ToList();
+                var at = wires.FirstOrDefault(w => w.Points[0].DistanceTo(j) < 1e-6 || w.Points[^1].DistanceTo(j) < 1e-6);
+                c.DrawCircle((float)j.X, (float)j.Y, r, Brush(at != null ? WirePen(at, th, px).Color : th.Wire));
+            }
         }
         if (o.ShowUnconnectedPins)
         {

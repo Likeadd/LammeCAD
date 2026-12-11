@@ -10,19 +10,15 @@
 
 ## Functions not available
 
-- Closing a project, automatic saving, backup and emergency restoration, project properties.
-- Cut, copy, paste, duplicate, find and replace, rename, invert selection.
-- Grid and snap toggle, layers panel, tile and cascade of windows, command palette.
-- Bus, wire cut, wire tracing, wire colours, wire length.
-- Symbol editor, symbol replacement, blocks.
-- Macros: no macro over several sheets (power and control must be on the same sheet), no macro stored in the project, no update of occurrences already placed, no command recording (`macro.record`); PLCs and I/O channels are not carried (see [Macros](macros.md)).
-- Connectors, bridges, jumpers, schematic view of the terminals.
-- Creating a custom report, multi-table synoptic.
-- Zones, automatic arrangement, clearance distances.
-- Units, drawing standard, paths and general settings (preferences).
-- Update, search help, tutorial, what's new.
-- Project repair.
-- DXF, PDF or image import; proprietary formats.
+- Bus, schematic view of the terminals, clearance distances.
+- Several people working in the same project at once, 3D cabinet, ERP or PDM link.
+- Command recording (`macro.record`).
+- Link with a PLC program.
+- Graphical creation of a report.
+- Choice of units and drawing standard.
+- Tiled and cascaded windows.
+- Project repair; update check, search in the help, tutorial.
+- PDF import and proprietary binary drawing formats.
 
 ## Partial and not checked on screen
 

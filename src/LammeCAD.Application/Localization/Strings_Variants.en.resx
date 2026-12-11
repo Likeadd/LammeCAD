@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.variant.manage" xml:space="preserve"><value>Project variants…</value></data>
+  <data name="cmd.variant.activate" xml:space="preserve"><value>Whole project (no active variant)</value></data>
+  <data name="cmd.variant.extract" xml:space="preserve"><value>Save the variant as a separate project…</value></data>
+  <data name="cmd.variant.assign" xml:space="preserve"><value>Presence in variants…</value></data>
+  <data name="cmd.variant.article" xml:space="preserve"><value>Equipment specific to the active variant…</value></data>
+  <data name="bar.group.variants" xml:space="preserve"><value>Variants</value></data>
+  <data name="variant.title" xml:space="preserve"><value>Project variants</value></data>
+  <data name="variant.subtitle" xml:space="preserve"><value>Several versions of one cabinet in a single project. The active variant is the one that is printed, exported, priced and checked.</value></data>
+  <data name="variant.all" xml:space="preserve"><value>Whole project</value></data>
+  <data name="variant.all.desc" xml:space="preserve"><value>All variants together, handy for drawing. Items that belong to a single variant are included too.</value></data>
+  <data name="variant.detail.all" xml:space="preserve"><value>{0} sheet(s)</value></data>
+  <data name="variant.detail" xml:space="preserve"><value>{0} sheet(s), {1} absent item(s), {2} specific equipment item(s)</value></data>
+  <data name="variant.new" xml:space="preserve"><value>New variant</value></data>
+  <data name="variant.new.name" xml:space="preserve"><value>Variant {0}</value></data>
+  <data name="variant.copy" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="variant.copy.name" xml:space="preserve"><value>{0} (copy)</value></data>
+  <data name="variant.rename" xml:space="preserve"><value>Rename</value></data>
+  <data name="variant.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="variant.use" xml:space="preserve"><value>Use this variant</value></data>
+  <data name="variant.extract.button" xml:space="preserve"><value>Save as a separate project…</value></data>
+  <data name="variant.extract.title" xml:space="preserve"><value>Save the variant as a separate project</value></data>
+  <data name="variant.name" xml:space="preserve"><value>Variant name:</value></data>
+  <data name="variant.ask.delete" xml:space="preserve"><value>Delete the variant “{0}”?
+
+Nothing is removed from the sheets, but items that were only in this variant will no longer be in any.</value></data>
+  <data name="variant.ask.first" xml:space="preserve"><value>This project has no variant yet. Create one now?</value></data>
+  <data name="variant.ask.common" xml:space="preserve"><value>“{0}” is specific to the variant “{1}”.
+
+Yes: go back to the project's common equipment.
+No: choose other equipment.</value></data>
+  <data name="variant.empty" xml:space="preserve"><value>No variant yet. Create one, then right-click a symbol or a sheet: “Presence in variants…”.</value></data>
+  <data name="variant.compare" xml:space="preserve"><value>Compare the bill of materials with:</value></data>
+  <data name="variant.compare.same" xml:space="preserve"><value>Choose a version other than the one selected in the list to compare bills of materials.</value></data>
+  <data name="variant.compare.none" xml:space="preserve"><value>Same bill of materials.</value></data>
+  <data name="variant.compare.changed" xml:space="preserve"><value>Changed</value></data>
+  <data name="variant.compare.summary" xml:space="preserve"><value>{0} difference(s). Total: {1} → {2} ({3}).</value></data>
+  <data name="variant.compare.export" xml:space="preserve"><value>Export differences…</value></data>
+  <data name="variant.assign.title" xml:space="preserve"><value>Presence in variants: {0}</value></data>
+  <data name="variant.assign.folio" xml:space="preserve"><value>sheet “{0}”</value></data>
+  <data name="variant.article.title" xml:space="preserve"><value>Equipment for variant “{0}”</value></data>
+  <data name="variant.everywhere" xml:space="preserve"><value>all variants</value></data>
+  <data name="variant.nowhere" xml:space="preserve"><value>no variant</value></data>
+  <data name="variant.warn.generated" xml:space="preserve"><value>Generated list sheets always follow the active variant: their presence cannot be set.</value></data>
+  <data name="variant.warn.noactive" xml:space="preserve"><value>First choose an active variant (Revisions &gt; Project variants…).</value></data>
+  <data name="variant.info.common" xml:space="preserve"><value>The project's common equipment is changed. The active variant “{0}” keeps its own equipment.</value></data>
+  <data name="variant.status" xml:space="preserve"><value>Variant: {0}</value></data>
+  <data name="variant.status.tip" xml:space="preserve"><value>Choose the variant shown, printed and exported</value></data>
+  <data name="variant.log.active" xml:space="preserve"><value>Active variant: {0}. Absent items are dimmed on the sheets.</value></data>
+  <data name="variant.log.all" xml:space="preserve"><value>No active variant: the whole project is shown and exported.</value></data>
+  <data name="variant.log.lists" xml:space="preserve"><value>The generated list sheets were built for the previous variant: update them from the Reports menu.</value></data>
+  <data name="variant.log.assigned" xml:space="preserve"><value>{0} item(s): present in {1}.</value></data>
+  <data name="variant.log.article" xml:space="preserve"><value>Equipment {0} assigned in variant “{1}”.</value></data>
+  <data name="variant.log.common" xml:space="preserve"><value>Back to the project's common equipment for variant “{0}”.</value></data>
+  <data name="variant.log.extract" xml:space="preserve"><value>Variant “{0}” saved to {1}.</value></data>
+</root>

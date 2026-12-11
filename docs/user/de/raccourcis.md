@@ -14,11 +14,15 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Raster anzeigen | `view.grid.toggle` | `F7` |
 | Darstellung… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Orthogonalmodus | `view.ortho.toggle` | `F8` |
+| Vollbild | `view.fullscreen` | `F11` |
 | Lineale | `view.rulers.toggle` | `Ctrl+R` |
 | Design: hell / dunkel / hoher Kontrast / System | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Verkleinern | `view.zoom.out` | `Ctrl+Subtract` |
 | Vergrößern | `view.zoom.in` | `Ctrl+Add` |
 | Auf Auswahl zoomen | `view.zoom.selection` | `Z` |
+| Minikarte | `view.minimap.toggle` | `Ctrl+M` |
+| Nächste Ansicht | `view.forward` | `Alt+Right` |
+| Vorherige Ansicht | `view.back` | `Alt+Left` |
 | Gesamtansicht | `view.zoom.fit` | `Ctrl+0` |
 
 ## Hilfe
@@ -33,6 +37,13 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Befehl | Kennung | Kürzel |
 |---|---|---|
 | Klemmen hinzufügen… | `terminal.add` | `B` |
+| Klemme bezeichnen (z. B. XALIM:1)… | `terminal.designate` | `Ctrl+Shift+B` |
+
+## Artikelkatalog
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| In der Referenzdatenbank suchen… | `catalog.reference.search` | `Ctrl+Alt+F` |
 
 ## Bauteile
 
@@ -50,6 +61,8 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Gehe zu… | `window.goto` | `Ctrl+G` |
 | Vorheriges Blatt | `window.folio.previous` | `Ctrl+PageUp` |
 | Nächstes Blatt | `window.folio.next` | `Ctrl+PageDown` |
+| Kontextmenü der Zeichenfläche | `window.canvas.menu` | `Shift+F10` |
+| Blatt-Explorer… | `window.folio.explorer` | `Ctrl+Shift+E` |
 
 ## Datei
 
@@ -68,6 +81,7 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Leitung: 0 V DC | `wire.class.zero-volt` | `Alt+4` |
 | Leitung: Steuerung AC | `wire.class.control-ac` | `Alt+2` |
 | Leitung: Steuerung DC + | `wire.class.control-dc` | `Alt+3` |
+| Leitung: Steuerung SELV AC (≤ 50 V) | `wire.class.elv-ac` | `Alt+9` |
 | Leitung: Hochspannung | `wire.class.hv` | `Alt+7` |
 | Leitung: Neutralleiter | `wire.class.neutral` | `Alt+5` |
 | Leitung: Schutzleiter PE | `wire.class.pe` | `Alt+6` |
@@ -105,6 +119,12 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Befehlspalette… | `tools.command-palette` | `Ctrl+Shift+P` |
 | Einstellungen… | `settings.open` | `Ctrl+OemComma` |
 | Suchen… | `tools.search` | `Ctrl+K` |
+
+## Prüfung
+
+| Befehl | Kennung | Kürzel |
+|---|---|---|
+| Nächsten Befund korrigieren (Assistent) | `check.fix` | `Ctrl+Alt+K` |
 
 ## Bearbeiten
 

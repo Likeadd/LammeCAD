@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Layout;
 using LammeCAD.Application.Printing;
@@ -49,7 +50,7 @@ public sealed class ExportService
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentNullException.ThrowIfNull(kinds);
         if (kinds.Count == 0) throw new ArgumentException("aucune nature de liste choisie", nameof(kinds));
-        var entities = _doc.Entities.ToList();
+        var entities = VariantProjection.Current(_doc).Entities.ToList();
         var tables = kinds.Distinct().OrderBy(k => k).Select(k => ExchangeTables.Build(k, entities, _articles(), _symbols)).ToList();
         var files = _lists.Write(path, tables, format, overwrite);
         return new ExportReport(files, [], []);
@@ -68,7 +69,7 @@ public sealed class ExportService
             string.Join(" – ", new[] { info?.Client.Trim() ?? "", info?.Job.Trim() ?? "" }.Where(t => t.Length > 0)));
         if (options is { IsPlain: false })
         {
-            var byId = _doc.Folios.ToDictionary(f => f.Id);
+            var byId = VariantProjection.Current(_doc).Folios.ToDictionary(f => f.Id);
             var numbering = LammeCAD.Domain.Dossier.FolioNumbering.Of(info);
             var exported = plan.Pages.Select(p => p.Page.FolioId).Distinct().Where(byId.ContainsKey).Select(id => byId[id]).ToList();
             var refs = LammeCAD.Domain.Dossier.FolioSections.Sorted(exported)
@@ -87,7 +88,7 @@ public sealed class ExportService
     public ExportReport ExportDxf(string folder, FolioSelection selection, DxfOptions options, bool overwrite = false)
     {
         ArgumentException.ThrowIfNullOrEmpty(folder);
-        var (folios, warnings, error) = selection.Check(_doc.Folios);
+        var (folios, warnings, error) = selection.Check(VariantProjection.Current(_doc).Folios);
         if (error != null) throw new InvalidOperationException(error);
         var root = Path.GetFullPath(folder);
         Directory.CreateDirectory(root);
@@ -120,11 +121,11 @@ public sealed class ExportService
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         var svc = _layout() ?? throw new InvalidOperationException("implantation indisponible");
-        var ctx = svc.Context;
+        var ctx = svc.OutputContext;
         if (ctx.Entities.GetValueOrDefault(enclosure) is not Enclosure enc) throw new InvalidOperationException("armoire introuvable");
         var view = new LayoutView { Id = EntityId.New(), FolioId = default, EnclosureId = enclosure, Face = face, Sheet = sheet, Origin = new Point2(0, 0), ScaleDenominator = 1 };
         if (view.Error() is { } e) throw new InvalidOperationException(e);
-        var scene = LayoutProjector.Project(view, ctx, null, svc.DuctFill);
+        var scene = LayoutProjector.Project(view, ctx, null, svc.OutputDuctFill);
         if (scene.Primitives.Count == 0) throw new InvalidOperationException($"armoire « {enc.Location} » : face sans contenu à exporter");
         var items = FolioDrawingBuilder.Primitives(scene.Primitives, DrawPlacement.LayerLayout);
         double maxY = scene.Hits.Select(h => h.PaperBounds.Bottom).DefaultIfEmpty(0).Max();

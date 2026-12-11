@@ -43,6 +43,17 @@ Bereich „Berichte“ der Leiste (Kacheln „Dokumentationsabschluss“ und „
 - **Zugehörige Artikel**: *vorgeschlagene* Artikel (z. B. Schütz → Hilfsschalterblock), getrennt vom automatisch gezählten Zubehör. Sie erscheinen im Datenblatt des Artikels (Katalogfenster) und in der Eigenschaftenkarte; bei der Zuweisung eines Artikels bietet LammeCAD an, sie der Referenz des Bauteils (und damit der Stückliste) hinzuzufügen, im selben Rückgängig-Schritt.
 - Schreibvorgänge des Katalogs laufen nicht über den Rückgängig-Verlauf des Projekts.
 
+### Betriebsmittel auswählen
+
+- **Doppelklick auf ein Symbol** (Werkzeug Auswahl) oder Alt+Enter: Das Fenster „Bauteileigenschaften“ öffnet sich. Dort lassen sich Name (Kennzeichen), Artikelnummern mit Mengen, Funktionscode, Funktion und Aufstellungsort ändern. „Speichern“ schreibt alles in einem einzigen Rückgängig-Schritt. Ein Doppelklick auf ein anderes Objekt öffnet den Inspektor.
+- **Hinzufügen…** (neben den Artikelnummern) oder **Betriebsmittel auswählen** (`component.article.choose`, Eigenschaftenkarte, Rechtsklick, Modul Bauteile): Auswahlfenster.
+  - Oben: Artikelnummer oder Stichwörter eingeben. Eine Nummer, die nicht im Katalog steht, kann unverändert übernommen werden.
+  - Links: Kategorien (Leitungsschutzschalter, Motorschutzschalter, Relais, Schütze, Frequenzumrichter, Klemmen, Kabel, Verdrahtungskanäle, Gehäuse…) mit Anzahl. Kategorie und Polzahl stammen vom ausgewählten Symbol, sofern bekannt.
+  - Mitte: Kriterien der Kategorie (Pole, Nennstrom, Charakteristik, Spulenspannung, Querschnitt, Abmessungen…). Es werden nur Werte angeboten, die zu den übrigen Angaben passen.
+  - Ein Betriebsmittel mit unbekanntem Merkmal entfällt, sobald dieses Kriterium gewählt wird.
+- **Mitgelieferter Katalog**: etwa 10 300 im Web erfasste Artikel von WAGO, Doepke und Fibox, vor dem realen Einsatz **ZU PRÜFEN**, dazu die Startdatenbank (Schneider, Siemens, ABB, Legrand…). Sie werden nur einmal in die Datenbank articles.vlib übernommen; vorhandene Artikel werden nie geändert, gelöschte kommen nicht zurück. `catalog.starter` ergänzt fehlende Artikel erneut.
+- Verdrahtungskanäle sind nicht enthalten, und die einzigen Kabel sind vorkonfektionierte Leitungen: den offiziellen Herstellerkatalog importieren (`catalog.import.bmecat`, Excel oder CSV).
+
 ## Einschränkungen
 
 - Das Anlegen eines benutzerdefinierten Berichts (`report.custom.create`) ist nicht verfügbar.

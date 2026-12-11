@@ -201,6 +201,37 @@ public sealed class FolioService
         return n;
     }
 
+    /// <summary>Motif du refus de <see cref="RenumberFrom"/>, ou nul : le numéro doit dépasser celui du folio précédent (l'ordre ne change pas).</summary>
+    public string? CheckRenumberFrom(EntityId from, int first, int step)
+    {
+        Require(from);
+        var list = _doc.Folios.ToList();
+        int i = list.FindIndex(f => f.Id == from);
+        if (first < 1 || step is < 1 or > 1000 || first + ((long)step * (list.Count - i - 1)) > MaxFolioNumber) return Text.Format("renumber.err.range", MaxFolioNumber);
+        return i > 0 && first <= list[i - 1].Number ? Text.Format("renumber.err.order", list[i - 1].Number) : null;
+    }
+
+    public const int MaxFolioNumber = 99_999;
+
+    /// <summary>
+    /// Renumérote ce folio et les suivants : <paramref name="first"/>, puis de <paramref name="step"/> en <paramref name="step"/> ; les folios
+    /// précédents gardent leur numéro. La numérotation automatique (1…n) est coupée, sinon elle effacerait ce choix. Retourne le nombre de folios modifiés.
+    /// </summary>
+    public int RenumberFrom(EntityId from, int first, int step = 1)
+    {
+        if (CheckRenumberFrom(from, first, step) is { } bad) throw new ArgumentException(bad);
+        using var tx = _doc.Begin(Text.Get("renumber.tx"));
+        int changed = 0, number = first;
+        foreach (var f in _doc.Folios.ToList().SkipWhile(f => f.Id != from))
+        {
+            if (f.Number != number) { tx.Update(f with { Number = number }); changed++; }
+            number += step;
+        }
+        if (changed > 0 && Numbering.Auto && _doc.Info is { } info) tx.Update(info with { Settings = info.Settings.Without(ProjectKeys.FolioNumAuto) });
+        tx.Commit();
+        return changed;
+    }
+
     private int RenumberCore(Transaction tx)
     {
         int i = 1, changed = 0;
@@ -249,4 +280,67 @@ public sealed class FolioService
         tx.Commit();
         return true;
     }
+
+    // ---------- propriétés du folio ----------
+
+    /// <summary>Aspects IEC 81346 propres au folio (« + » localisation, « = » fonction) ; vides : ceux du projet s'appliquent.</summary>
+    public (string Location, string Function) Aspects(EntityId id)
+    {
+        var settings = _doc.Info?.Settings ?? ValueMap.Empty;
+        string Get(string aspect) => settings.TryGetValue(AspectKey(id, aspect), out var v) ? v.Trim() : "";
+        return (Get("location"), Get("function"));
+    }
+
+    private static string AspectKey(EntityId id, string aspect) => LammeCAD.Domain.Tagging.TagSettings.FolioPrefix + id + "." + aspect;
+
+    /// <summary>
+    /// Nom, titre, type, numéro affiché et aspects IEC 81346 (localisation : où l'armoire, le coffret ou l'installation se trouve) d'un folio, en UNE transaction.
+    /// Les aspects sont écrits dans les réglages du projet (<c>tag.folio.&lt;id&gt;.location|function</c>, lus par le repérage) ; vide = retire.
+    /// Retourne faux si rien ne change.
+    /// </summary>
+    public bool SetProperties(EntityId id, FolioProperties wanted)
+    {
+        ArgumentNullException.ThrowIfNull(wanted);
+        var f = Require(id);
+        var name = (wanted.Name ?? "").Trim();
+        if (name.Length == 0) throw new ArgumentException(Text.Get("folioprops.err.name"));
+        if (name.Length > 128 || name.Any(char.IsControl)) throw new ArgumentException(Text.Get("folioprops.err.text"));
+        var title = (wanted.Title ?? "").Trim();
+        if (title.Length > 256 || title.Any(char.IsControl)) throw new ArgumentException(Text.Get("folioprops.err.text"));
+        if (!Enum.IsDefined(wanted.Kind)) throw new ArgumentException(Text.Get("folioprops.err.kind"));
+        var label = (wanted.Label ?? "").Trim();
+        if (FolioNumbering.CheckLabel(label) is { } bad) throw new ArgumentException(bad);
+        var location = CheckAspect(wanted.Location);
+        var function = CheckAspect(wanted.Function);
+
+        var props = label.Length == 0 ? f.Properties.Without(FolioProps.Label) : f.Properties.With(FolioProps.Label, label);
+        var next = f with { Name = name, Title = title, Kind = wanted.Kind, Properties = props };
+        var info = _doc.Info;
+        ValueMap? settings = null;
+        if (info != null)
+        {
+            var s = info.Settings;
+            s = location.Length == 0 ? s.Without(AspectKey(id, "location")) : s.With(AspectKey(id, "location"), location);
+            s = function.Length == 0 ? s.Without(AspectKey(id, "function")) : s.With(AspectKey(id, "function"), function);
+            if (!s.Equals(info.Settings)) settings = s;
+        }
+        else if (location.Length > 0 || function.Length > 0) throw new InvalidOperationException(Text.Get("p14.l4a.props.noinfo"));
+        if (next == f && settings == null) return false;
+        using var tx = _doc.Begin(Text.Get("folioprops.tx"));
+        if (next != f) tx.Update(next);
+        if (settings != null) tx.Update(info! with { Settings = settings.Value });
+        tx.Commit();
+        return true;
+    }
+
+    /// <summary>Segment d'aspect IEC 81346 sans son signe (« +A2 » → « A2 ») : lettres, chiffres, point, tiret bas ; 32 caractères au plus.</summary>
+    internal static string CheckAspect(string? raw)
+    {
+        var v = (raw ?? "").Trim().TrimStart('+', '=').Trim();
+        if (v.Length > 32 || v.Any(c => !(char.IsLetterOrDigit(c) || c is '.' or '_' or '-'))) throw new ArgumentException(Text.Format("folioprops.err.aspect", raw));
+        return v;
+    }
 }
+
+/// <summary>Propriétés voulues d'un folio (voir <see cref="FolioService.SetProperties"/>) ; <c>Label</c> vide = numéro calculé.</summary>
+public sealed record FolioProperties(string Name, string Title, FolioKind Kind, string Label, string Location, string Function);

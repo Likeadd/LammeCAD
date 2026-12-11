@@ -28,6 +28,15 @@ public sealed record SymbolReplacePlan(string NewKey, bool Force, ValueList<Symb
 /// </summary>
 public static class SymbolReplace
 {
+    /// <summary>Broches raccordées (fil ou lien logique) d'un symbole posé : un remplaçant doit toutes les avoir.</summary>
+    public static IReadOnlySet<string> ConnectedPins(IEnumerable<Entity> entities, ISymbolCatalog catalog, SymbolInstance symbol)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        ArgumentNullException.ThrowIfNull(symbol);
+        var all = entities.ToList();
+        return ConnectedPins(symbol, catalog.Find(symbol.SymbolKey), all.OfType<Wire>().Where(w => w.FolioId == symbol.FolioId).ToList(), LinkedPins(all).GetValueOrDefault(symbol.Id)).ToHashSet(StringComparer.Ordinal);
+    }
+
     public static SymbolReplacePlan Plan(IEnumerable<Entity> entities, ISymbolCatalog catalog, IEnumerable<EntityId> symbols, string newKey, bool force)
     {
         ArgumentNullException.ThrowIfNull(entities);

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.variant.manage" xml:space="preserve"><value>Variantes du projet…</value></data>
+  <data name="cmd.variant.activate" xml:space="preserve"><value>Tout le projet (aucune variante active)</value></data>
+  <data name="cmd.variant.extract" xml:space="preserve"><value>Enregistrer la variante en projet séparé…</value></data>
+  <data name="cmd.variant.assign" xml:space="preserve"><value>Présence dans les variantes…</value></data>
+  <data name="cmd.variant.article" xml:space="preserve"><value>Matériel propre à la variante active…</value></data>
+  <data name="bar.group.variants" xml:space="preserve"><value>Variantes</value></data>
+  <data name="variant.title" xml:space="preserve"><value>Variantes du projet</value></data>
+  <data name="variant.subtitle" xml:space="preserve"><value>Plusieurs versions d'une même armoire dans un seul projet. La variante active est celle qui est imprimée, exportée, chiffrée et vérifiée.</value></data>
+  <data name="variant.all" xml:space="preserve"><value>Tout le projet</value></data>
+  <data name="variant.all.desc" xml:space="preserve"><value>Toutes les variantes ensemble : utile pour dessiner. Les éléments présents dans une seule variante y figurent aussi.</value></data>
+  <data name="variant.detail.all" xml:space="preserve"><value>{0} folio(s)</value></data>
+  <data name="variant.detail" xml:space="preserve"><value>{0} folio(s), {1} élément(s) absent(s), {2} matériel(s) propre(s)</value></data>
+  <data name="variant.new" xml:space="preserve"><value>Nouvelle variante</value></data>
+  <data name="variant.new.name" xml:space="preserve"><value>Variante {0}</value></data>
+  <data name="variant.copy" xml:space="preserve"><value>Dupliquer</value></data>
+  <data name="variant.copy.name" xml:space="preserve"><value>{0} (copie)</value></data>
+  <data name="variant.rename" xml:space="preserve"><value>Renommer</value></data>
+  <data name="variant.delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="variant.use" xml:space="preserve"><value>Utiliser cette variante</value></data>
+  <data name="variant.extract.button" xml:space="preserve"><value>Enregistrer en projet séparé…</value></data>
+  <data name="variant.extract.title" xml:space="preserve"><value>Enregistrer la variante en projet séparé</value></data>
+  <data name="variant.name" xml:space="preserve"><value>Nom de la variante :</value></data>
+  <data name="variant.ask.delete" xml:space="preserve"><value>Supprimer la variante « {0} » ?
+
+Aucun élément n'est effacé des folios, mais ceux qui n'étaient que dans cette variante ne seront plus dans aucune.</value></data>
+  <data name="variant.ask.first" xml:space="preserve"><value>Ce projet n'a pas encore de variante. En créer une maintenant ?</value></data>
+  <data name="variant.ask.common" xml:space="preserve"><value>« {0} » est le matériel propre à la variante « {1} ».
+
+Oui : revenir au matériel commun du projet.
+Non : choisir un autre matériel.</value></data>
+  <data name="variant.empty" xml:space="preserve"><value>Aucune variante pour l'instant. Créez-en une, puis faites un clic droit sur un symbole ou un folio : « Présence dans les variantes… ».</value></data>
+  <data name="variant.compare" xml:space="preserve"><value>Comparer la nomenclature avec :</value></data>
+  <data name="variant.compare.same" xml:space="preserve"><value>Choisissez une autre version que celle de la liste pour comparer les nomenclatures.</value></data>
+  <data name="variant.compare.none" xml:space="preserve"><value>Même nomenclature.</value></data>
+  <data name="variant.compare.changed" xml:space="preserve"><value>Modifié</value></data>
+  <data name="variant.compare.summary" xml:space="preserve"><value>{0} écart(s). Total : {1} → {2} ({3}).</value></data>
+  <data name="variant.compare.export" xml:space="preserve"><value>Exporter les écarts…</value></data>
+  <data name="variant.assign.title" xml:space="preserve"><value>Présence dans les variantes : {0}</value></data>
+  <data name="variant.assign.folio" xml:space="preserve"><value>folio « {0} »</value></data>
+  <data name="variant.article.title" xml:space="preserve"><value>Matériel de la variante « {0} »</value></data>
+  <data name="variant.everywhere" xml:space="preserve"><value>toutes les variantes</value></data>
+  <data name="variant.nowhere" xml:space="preserve"><value>aucune variante</value></data>
+  <data name="variant.warn.generated" xml:space="preserve"><value>Les folios de listes générées suivent toujours la variante active : leur présence ne se règle pas.</value></data>
+  <data name="variant.warn.noactive" xml:space="preserve"><value>Choisissez d'abord une variante active (Révisions &gt; Variantes du projet…).</value></data>
+  <data name="variant.info.common" xml:space="preserve"><value>Le matériel commun du projet est modifié. La variante active « {0} » garde son matériel propre.</value></data>
+  <data name="variant.status" xml:space="preserve"><value>Variante : {0}</value></data>
+  <data name="variant.status.tip" xml:space="preserve"><value>Choisir la variante affichée, imprimée et exportée</value></data>
+  <data name="variant.log.active" xml:space="preserve"><value>Variante active : {0}. Les éléments absents sont atténués sur les folios.</value></data>
+  <data name="variant.log.all" xml:space="preserve"><value>Aucune variante active : tout le projet est affiché et exporté.</value></data>
+  <data name="variant.log.lists" xml:space="preserve"><value>Les folios de listes générées datent de la variante précédente : mettez-les à jour depuis le menu Rapports.</value></data>
+  <data name="variant.log.assigned" xml:space="preserve"><value>{0} élément(s) : présence dans {1}.</value></data>
+  <data name="variant.log.article" xml:space="preserve"><value>Matériel {0} affecté dans la variante « {1} ».</value></data>
+  <data name="variant.log.common" xml:space="preserve"><value>Retour au matériel commun du projet pour la variante « {0} ».</value></data>
+  <data name="variant.log.extract" xml:space="preserve"><value>Variante « {0} » enregistrée dans {1}.</value></data>
+</root>

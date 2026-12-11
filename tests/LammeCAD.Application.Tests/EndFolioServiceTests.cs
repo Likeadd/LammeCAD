@@ -169,26 +169,32 @@ public sealed class EndFolioServiceTests
     }
 
     [Fact]
-    public void A_generated_folio_modified_by_hand_is_refused_without_writing_anything()
+    public void An_annotation_added_by_hand_is_kept_by_the_update_and_a_legacy_edited_folio_is_refused_without_writing_anything()
     {
         var p = new EndFolioProject();
         p.Service.Generate(All());
         var bom = p.GroupFolios("bom").First();
-        using (var tx = p.Doc.Begin("annotation")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = bom.Id, Layer = "0", Position = new Point2(40, 200), Text = "À vérifier" }); tx.Commit(); }
+        var note = new TextItem { Id = EntityId.New(), FolioId = bom.Id, Layer = "0", Position = new Point2(40, 200), Text = "À vérifier" };
+        using (var tx = p.Doc.Begin("annotation")) { tx.Add(note); tx.Commit(); }
+
+        var update = p.Service.Generate(new EndFolioRequest(EndFolioRequest.AllKinds, Update: true));
+        update.Result.IsRefused.Should().BeFalse("un ajout fait à la main ne bloque plus la mise à jour");
+        p.Doc.Get<TextItem>(note.Id).Should().Be(note);
+
+        p.MakeLegacyAndEdit(bom.Id);
         var state = p.Snapshot();
         var revision = p.Doc.Revision;
-
         var outcome = p.Service.Generate(new EndFolioRequest(EndFolioRequest.AllKinds, Update: true));
 
         outcome.Result.IsRefused.Should().BeTrue();
         outcome.Changes.Should().Be(0);
-        outcome.Result.Blocked.Should().ContainSingle(m => m.Folio == bom.Id && EndFolioMarks.BaseOf(m.Group) == "bom" && m.Reason == "added");
+        outcome.Result.Blocked.Should().ContainSingle(m => m.Folio == bom.Id && EndFolioMarks.BaseOf(m.Group) == "bom" && m.Reason == "modified");
         p.Doc.Revision.Should().Be(revision);
         p.Snapshot().Should().BeEquivalentTo(state);
     }
 
     [Fact]
-    public void Editing_a_generated_entity_also_counts_as_a_manual_modification()
+    public void Editing_a_generated_entity_is_kept_by_regeneration_until_the_retouches_are_reset()
     {
         var p = new EndFolioProject();
         p.Service.Generate(All());
@@ -198,8 +204,14 @@ public sealed class EndFolioServiceTests
 
         var outcome = p.Service.Generate(All());
 
-        outcome.Result.IsRefused.Should().BeTrue();
-        outcome.Result.Blocked.Should().ContainSingle(m => m.Folio == cables.Id && m.Reason == "modified");
+        outcome.Result.IsRefused.Should().BeFalse();
+        p.Doc.Get<TextItem>(text.Id)!.Text.Should().Be("W01 modifié", "la retouche est conservée");
+        EndFolioGenerator.Retouches(p.Doc.Get<Folio>(cables.Id)!, p.Doc.Entities.ToList()).Edited.Should().ContainSingle(e => e.Id == text.Id);
+
+        var (reset, remove) = EndFolioGenerator.ResetRetouches(p.Doc.Get<Folio>(cables.Id)!, p.Doc.Entities.ToList());
+        using (var tx = p.Doc.Begin("rétablir")) { foreach (var id in remove) tx.Remove(id); tx.Update(reset); tx.Commit(); }
+        p.Service.Generate(All());
+        Texts(p, cables).Should().Contain(t => t.Text == text.Text, "le contenu généré est rétabli");
     }
 
     [Fact]
@@ -215,6 +227,7 @@ public sealed class EndFolioServiceTests
         using (var tx = p.Doc.Begin("fil")) { tx.Add(userWire); tx.Commit(); }
         var cable = p.Doc.All<Cable>().OrderBy(c => c.Tag, StringComparer.Ordinal).Last();
         p.Cables.AssignWires(cable.Id, new List<EntityId> { userWire.Id });
+        p.MakeLegacyAndEdit(wires.Id);   // seul un folio ancien retouché est encore détaché
         int steps = p.Doc.UndoHistory.Count;
 
         var outcome = p.Service.Generate(All() with { Detach = true });

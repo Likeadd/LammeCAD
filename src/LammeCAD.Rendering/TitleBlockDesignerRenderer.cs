@@ -66,6 +66,12 @@ public static class TitleBlockDesignerRenderer
         using var p = new SKPaint { Color = th.Muted, Style = SKPaintStyle.Stroke, StrokeWidth = (float)(1 / view.Scale), IsAntialias = true, PathEffect = SKPathEffect.CreateDash(new[] { (float)(4 / view.Scale), (float)(3 / view.Scale) }, 0) };
         using var tp = new SKPaint { Color = th.Muted, IsAntialias = true };
         using var font = new SKFont(SKTypeface.FromFamilyName("Arial") ?? SKTypeface.Default, (float)(Math.Min(2.2, 11 / view.Scale)));
+        // zone interdite au dessin réduite (page de garde) : contour pointillé
+        if (d.Template.KeepOut.Width > 0 && d.Template.KeepOut.Height > 0)
+        {
+            var k = d.Template.KeepOut;
+            c.DrawRect((float)k.X, (float)k.Y, (float)k.Width, (float)k.Height, p);
+        }
         foreach (var cell in d.Template.Cells)
         {
             if (!TitleBlocks.IsImageField(cell.Field)) continue;
@@ -89,6 +95,11 @@ public static class TitleBlockDesignerRenderer
             var l = d.Template.Lines[sel.Index];
             p.StrokeWidth = (float)(2.5 / view.Scale);
             c.DrawLine((float)l.X, (float)l.Y, (float)(l.X + l.Width), (float)(l.Y + l.Height), p);
+        }
+        else if (sel.Kind == DesignKind.Fill && sel.Index < d.Template.Fills.Count)
+        {
+            var b = d.Template.Fills[sel.Index].Box;
+            c.DrawRect((float)b.X, (float)b.Y, (float)b.Width, (float)b.Height, p);
         }
         using var fill = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill };
         float r = (float)(4 / view.Scale);

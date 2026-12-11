@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
@@ -52,7 +53,8 @@ public sealed class LayoutService
         var key = (_doc.Revision, _catalogRevision, articles, symbols);
         if (!_doc.InTransaction && _key.HasValue && _key.Value.Equals(key) && _context != null) return;
         _context = LayoutContext.Create(_doc.Entities.ToList(), symbols, articles ?? new InMemoryArticleCatalog());
-        _report = null; _table = null; _toPlace = null; _fill = null; _fillDone = false;
+        _outputContext = null; _outputFill = null;
+        _report = null; _table = null; _toPlace = null; _fill = null; _fillDone = false; _routes = null; _routesDone = false;
         _key = _doc.InTransaction ? null : key;
     }
 
@@ -85,16 +87,76 @@ public sealed class LayoutService
     /// <summary>Instantané indexé de l'état courant.</summary>
     public LayoutContext Context { get { Ensure(); return _context!; } }
 
+    private LayoutContext? _outputContext;
+    private DuctFillReport? _outputFill;
+
+    /// <summary>Armoires de la variante active (impression, exports, contrôles, nomenclatures) ; sans variante active : <see cref="Context"/>.</summary>
+    public LayoutContext OutputContext
+    {
+        get
+        {
+            Ensure();
+            var view = Variants.VariantProjection.Current(_doc);
+            if (ReferenceEquals(view, _doc)) return _context!;
+            return _outputContext ??= LayoutContext.Create(view.Entities.ToList(), _symbols(), _articles() ?? new InMemoryArticleCatalog());
+        }
+    }
+
+    public DuctFillReport? OutputDuctFill
+    {
+        get
+        {
+            var ctx = OutputContext;
+            if (ReferenceEquals(ctx, _context)) return DuctFill;
+            if (_outputFill != null || DuctFillSource == null || ctx.Items.All(i => i.Kind != LayoutItemKind.Duct)) return _outputFill;
+            try { return _outputFill = DuctFillSource(ctx); }
+            catch (FormatException) { return null; }
+        }
+    }
+
+    private Domain.Cables.WireRouteReport? _routes;
+    private bool _routesDone, _showRoutes;
+
+    /// <summary>Source du routage des fils (listes de raccordement fournies par l'application) : nulle = non calculé.</summary>
+    public Func<LayoutContext, Domain.Cables.WireRouteReport?>? RoutesSource { get; set; }
+
+    /// <summary>Tracés des fils superposés aux vues d'implantation (bascule d'affichage, non persistée).</summary>
+    public bool ShowRoutes
+    {
+        get => _showRoutes;
+        set
+        {
+            if (_showRoutes == value) return;
+            _showRoutes = value;
+            InvalidateCatalog();   // nouveau contexte : les scènes d'implantation en cache sont recalculées
+        }
+    }
+
+    /// <summary>Routage des fils de l'état courant (mis en cache comme le contexte) ; nul sans source.</summary>
+    public Domain.Cables.WireRouteReport? Routes
+    {
+        get
+        {
+            Ensure();
+            if (_routesDone) return _routes;
+            _routesDone = true;
+            return _routes = RoutesSource?.Invoke(_context!);
+        }
+    }
+
+    /// <summary>Tracés à dessiner : <see cref="Routes"/> si <see cref="ShowRoutes"/>, sinon nul.</summary>
+    public Domain.Cables.WireRouteReport? ShownRoutes => ShowRoutes ? Routes : null;
+
     /// <summary>Anomalies de toutes les armoires.</summary>
-    public LayoutReport Report { get { Ensure(); return _report ??= LayoutChecker.Check(_context!, null, DuctFill); } }
+    public LayoutReport Report { get { Ensure(); return _report ??= LayoutChecker.Check(OutputContext, null, OutputDuctFill); } }
 
     /// <summary>Anomalies d'une armoire (contrôle à la demande, non mis en cache).</summary>
-    public LayoutReport ReportFor(EntityId enclosure) => LayoutChecker.Check(Context, enclosure, DuctFill);
+    public LayoutReport ReportFor(EntityId enclosure) => LayoutChecker.Check(OutputContext, enclosure, OutputDuctFill);
 
     /// <summary>Liste d'implantation de toutes les armoires.</summary>
-    public LayoutTable Table { get { Ensure(); return _table ??= LayoutTable.Build(_context!, Report); } }
+    public LayoutTable Table { get { Ensure(); return _table ??= LayoutTable.Build(OutputContext, Report); } }
 
-    public LayoutTable TableFor(EntityId enclosure) => LayoutTable.Build(Context, Report, enclosure);
+    public LayoutTable TableFor(EntityId enclosure) => LayoutTable.Build(OutputContext, Report, enclosure);
 
     public IReadOnlyList<Enclosure> Enclosures => Context.Enclosures;
 

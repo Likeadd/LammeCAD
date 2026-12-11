@@ -15,6 +15,8 @@ internal static class CheckCommand
 
         CliCommon.ValidateBuiltInRules(a.Value("--rules"));
         var file = CliCommon.Open(path, withRevisions: false, io);
+        var sha = RevisionPayload.Hash(file.Document.Entities);
+        CliCommon.SelectVariant(file, a.Value("--variant"));
         var symbols = CliCommon.LoadSymbols(a.Value("--symbols"), io.Env);
         var articles = CliCommon.LoadCatalog(a.Value("--catalog"));
         var extra = CliCommon.LoadPlugins(a.Value("--plugins"), io);
@@ -25,7 +27,6 @@ internal static class CheckCommand
 
         if (format == "json")
         {
-            var sha = RevisionPayload.Hash(file.Document.Entities);
             io.Out.Write(VerificationJson.Write(report, new VerificationJsonOptions(path, sha, file.SchemaVersion, ctx)) + "\n");
         }
         else io.Out.Write(Text(report, ctx));

@@ -110,13 +110,13 @@ public class DuctRoutesTests
     }
 
     [Fact]
-    public void Without_attachment_the_automatic_path_is_unchanged()
+    public void Without_attachment_every_wire_enters_the_nearest_duct()
     {
         var (es, duct, _) = Scene();
         var (ctx, conn) = Build(es);
         var r = DuctFill.Compute(ctx, conn, new DuctFillSettings());
-        r.Of(duct.Id)!.Wires.Should().Be(1);
-        r.Unrouted.Should().Be(1);
+        r.Of(duct.Id)!.Wires.Should().Be(2, "routage par le réseau : K1, K2 et K3 sont à 80 mm de l'axe de G1");
+        r.Unrouted.Should().Be(0);
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public class DuctRoutesTests
         es.Add(g2);
         var (ctx, conn) = Build(es);
         var r = DuctFill.Compute(ctx, conn, new DuctFillSettings());
-        r.Of(g1.Id)!.Wires.Should().Be(0);
+        r.Of(g1.Id)!.Wires.Should().Be(1, "A1 seul, par le réseau automatique ; A2 ne passe plus que par G2");
         r.Of(g2.Id)!.Wires.Should().Be(1, "numéro comparé sans tenir compte de la casse");
     }
 
@@ -145,22 +145,22 @@ public class DuctRoutesTests
         var (ctx, conn) = Build(es);
         var r = DuctFill.Compute(ctx, conn, new DuctFillSettings());
         r.Of(other.Id)!.Wires.Should().Be(0, "les extrémités sont sur la plaque 1");
-        r.Of(g1.Id)!.Wires.Should().Be(1, "repli sur le chemin automatique");
+        r.Of(g1.Id)!.Wires.Should().Be(2, "repli sur le routage automatique : A1 et A2 par G1");
     }
 
     [Fact]
     public void Lengths_go_through_the_duct_and_are_marked_estimated()
     {
-        // A1 (K1–K2) rattaché : (120 ; 140) → (120 ; 200) 60 + (120 → 225) 105 + (225 ; 200) → (225 ; 140) 60 = 225 + 2 × 150
+        // A1 (K1–K2) rattaché : (120 ; 140) → axe de G1 (120 ; 220) 80 + (120 → 225) 105 + (225 ; 220) → (225 ; 140) 80 = 265 + 2 × 150
         var (es, _, _) = Scene(d => d with { Attributes = DuctWires.WithAttached(d.Attributes, new[] { "A1" }) });
         var (ctx, conn) = Build(es);
         var rows = WireLengths.Estimate(ctx, conn, 150).Rows;
         var a1 = rows.Single(r => r.WireNumber == "A1");
-        a1.Length.Should().BeApproximately(525, 1e-9);
+        a1.Length.Should().BeApproximately(565, 1e-9);
         a1.ViaDucts.Should().Be(1);
         a1.Estimated.Should().BeTrue();
         var a2 = rows.Single(r => r.WireNumber == "A2");
-        a2.Estimated.Should().BeTrue("chemin en L automatique par la goulotte");
+        a2.Estimated.Should().BeTrue("routage automatique par la goulotte");
         a2.Length.Should().BeGreaterThanOrEqualTo(Math.Abs(225 - 220) + Math.Abs(140 - 330) + 300, "jamais inférieur au trajet direct");
     }
 

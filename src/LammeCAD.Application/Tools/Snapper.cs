@@ -1,6 +1,7 @@
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Scene;
 using LammeCAD.Domain;
+using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;
@@ -39,7 +40,32 @@ public sealed class Snapper
     public static Point2 ToGrid(Point2 p, double spacing) =>
         spacing <= 0 ? p : new Point2(Math.Round(p.X / spacing) * spacing, Math.Round(p.Y / spacing) * spacing);
 
+    /// <summary>Le cartouche n'est pas une zone de dessin : les points accrochés en sont repoussés (vrai par défaut).</summary>
+    public bool KeepOutEnabled { get; set; } = true;
+
+    /// <summary>Cadre intérieur et cartouche du folio (nul : folio inconnu ou exclusion désactivée).</summary>
+    public (Rect2 Inner, Rect2 TitleBlock)? Zone(EntityId folio)
+    {
+        if (!KeepOutEnabled || _doc.Get<Folio>(folio) is not { } f) return null;
+        return DrawingZone.Of(f, TitleBlocks.Resolve(_doc.Info, f, _doc.All<TitleBlockDefinition>().ToList()));
+    }
+
+    /// <summary>Déplacement qui sort <paramref name="box"/> du cartouche (multiple de la grille).</summary>
+    public Vector2 PushOut(EntityId folio, Rect2 box)
+    {
+        if (Zone(folio) is not { } z) return default;
+        return DrawingZone.Push(box, z.Inner, z.TitleBlock, _doc.Get<Folio>(folio)?.GridSpacing ?? 0, clampToInner: false);
+    }
+
     public SnapResult Snap(Point2 raw, EntityId folio, IEnumerable<EntityId>? exclude = null, SnapFor purpose = SnapFor.Wire)
+    {
+        var r = SnapCore(raw, folio, exclude, purpose);
+        if (Zone(folio) is not { } z) return r;
+        var p = DrawingZone.Constrain(r.Point, z.Inner, z.TitleBlock, _doc.Get<Folio>(folio)?.GridSpacing ?? 0, clampToInner: false);
+        return p == r.Point ? r : new SnapResult(p, r.Kind == SnapKind.None ? SnapKind.None : SnapKind.Grid);
+    }
+
+    private SnapResult SnapCore(Point2 raw, EntityId folio, IEnumerable<EntityId>? exclude, SnapFor purpose)
     {
         var f = _doc.Get<Folio>(folio);
         double grid = f?.GridSpacing ?? 0;

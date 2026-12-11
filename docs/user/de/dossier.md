@@ -19,6 +19,7 @@ Befehle aus dem Menü Einfügen und Bearbeiten sowie aus dem Kontextmenü eines 
 Die **Nummer** eines Blatts ist eine ganze Zahl (sie dient der Reihenfolge, den Querverweisen und dem Druck). Die **angezeigte Nummer** (Schriftfeld, Explorer, Inhaltsverzeichnis, PDF-Lesezeichen) wird daraus abgeleitet:
 
 - **Präfix und Stellen**: in den Projekteinstellungen (`file.project.properties`) „Präfix der Blattnummerierung“ (z. B. `E-`) und „Stellen der Blattnummer“ (0 bis 4: 2 ergibt 01, 02…). Die Nummer 2 wird als „E-02“ angezeigt.
+- **Ab einem Blatt** (`folio.renumber.from`): gibt dem gewählten Blatt seine Nummer und nummeriert die folgenden mit dem gewünschten Schritt (100, 110, 120…). Die vorherigen Blätter ändern sich nicht; die automatische Nummerierung wird dann ausgeschaltet.
 - **Index**: `folio.number.set` fügt der berechneten Nummer einen Index hinzu (Blatt 2, Index „a“: „2a“).
 - **Freie Nummer**: Derselbe Dialog akzeptiert eine frei gewählte angezeigte Nummer („Anhang 1“), die die berechnete Nummer ersetzt.
 - **Modus**: „frei“ (Standard, bisheriges Verhalten: Lücken bleiben erhalten, `folio.renumber` nummeriert auf Anforderung neu) oder „automatisch“ (Einfügen, Duplizieren, Verschieben und Löschen nummerieren sofort von 1 bis n im selben Rückgängig-Schritt neu).
@@ -46,6 +47,26 @@ Bereich „Berichte“ der Leiste (Kacheln „Vollständige Dokumentation“ und
 - Wie alle erzeugten Blätter werden das Deckblatt und die Tabellen **nie überschrieben, wenn sie von Hand geändert wurden**: Der Vorgang wird abgelehnt, und die Blätter werden aufgelistet; man kann sie **lösen** (sie werden zu gewöhnlichen Blättern). Ein gelöstes Deckblatt wird nicht mehr aktualisiert; existiert ein gelöstes (oder von Hand geändertes) Deckblatt, **fragt** „Dokumentation erzeugen“: *Ja* ersetzt es durch ein neu erzeugtes Deckblatt (das alte wird mit seinem Inhalt gelöscht), *Nein* behält es und erzeugt kein neues Deckblatt, *Abbrechen* schreibt nichts. Nie ein stilles Duplikat.
 - Die Auswahl **„Blätter jedes Abschnitts nach angezeigter Nummer sortieren“** des Formulars ist eine **Projekteinstellung** (mit der Erzeugung gespeichert, im selben Rückgängig-Schritt): „Dokumentation aktualisieren“ wendet sie anschließend ohne erneute Nachfrage an.
 - Um nur Abschlussblätter **ohne** Neunummerierung der gezeichneten Blätter zu erzeugen, verwenden Sie die Befehle des [Dokumentationsabschlusses](rapports-catalogue.md#abschlussblätter-der-dokumentation).
+
+## Varianten
+
+Eine **Variante** ist eine Ausführung desselben Schaltschranks: 4 kW oder 7,5 kW, mit oder ohne Option. Alle bleiben in einem einzigen Projekt.
+
+- **Anlegen**: `variant.manage` (Menü Revisionen), dann Neue Variante. Duplizieren übernimmt die Abwesenheiten und das Material einer vorhandenen Variante.
+- **Vorhandensein**: Rechtsklick auf ein Symbol, eine Leitung oder ein Blatt, dann `variant.assign`. Ohne Einstellung ist ein Element überall vorhanden; ein fehlendes Blatt nimmt seinen Inhalt mit.
+- **Material**: `variant.article` gibt dem ausgewählten Betriebsmittel anderes Material, nur in der aktiven Variante. Dasselbe Kennzeichen behält sonst sein gemeinsames Material.
+- **Auswählen**: Schaltfläche „Variante: …“ in der Statusleiste oder das Fenster. Fehlende Elemente sind auf den Blättern abgeblendet und bleiben auswählbar.
+- **Der aktiven Variante folgen**: Druck, PDF, DXF, XML, Listen, Stückliste, erzeugte Blätter, Schrankprüfungen und Projektprüfung. Dasselbe Kennzeichen in zwei verschiedenen Varianten gilt nicht als doppelt.
+- **Vergleichen**: Das Fenster zeigt die Stücklistenunterschiede zweier Varianten und exportiert sie.
+- **Trennen**: `variant.extract` schreibt eine Variante in ein eigenes Projekt.
+- **Schriftfeld**: Die Variable `VARIANTE` zeigt den Namen der aktiven Variante.
+
+Gut zu wissen:
+
+- Ein gezeichnetes, kopiertes oder dupliziertes Element ist überall vorhanden, bis sein Vorhandensein eingestellt wird.
+- Blattnummern ändern sich nicht: In einer Variante können Nummern fehlen. Die allgemeine Neunummerierung durch erzeugte Blätter ist dann ausgesetzt.
+- Nach einem Variantenwechsel die erzeugten Listenblätter aktualisieren (Menü Berichte).
+- Explorer, Suche und der Inhalt der Schrankansichten am Bildschirm zeigen immer das ganze Projekt.
 
 ## PDF-Export
 

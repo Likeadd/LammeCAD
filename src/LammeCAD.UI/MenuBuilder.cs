@@ -63,28 +63,57 @@ public static class MenuBuilder
         var reg = vm.Registry;
         var result = new List<MenuItem>();
         var icons = LoadIcons();
+        var groupOf = GroupIndex(vm);
         foreach (var name in MenuNames.Concat(reg.All.Select(d => d.Menu)).Distinct())
         {
             var title = reg.MenuTitle(name);
             var top = new MenuItem { Header = title };
             AutomationProperties.SetName(top, PlainName(title));
-            foreach (var id in vm.MenuOrder.Where(i => reg.Find(i)?.Menu == name))
+            var ids = vm.MenuOrder.Where(i => reg.Find(i)?.Menu == name).ToList();
+            // plusieurs sous-catégories dans ce menu : regroupées (ordre des groupes, puis ordre d'origine) sous un titre chacune
+            var keyed = ids.Select(i => groupOf.TryGetValue(i, out var g) ? g : (Order: int.MaxValue, Title: "")).ToList();
+            bool titled = keyed.Select(k => k.Order).Distinct().Count() > 1;
+            if (titled) ids = ids.Select((i, n) => (i, n)).OrderBy(p => keyed[p.n].Order).ThenBy(p => p.n).Select(p => p.i).ToList();
+            string? currentGroup = null;
+            foreach (var id in ids)
             {
+                bool headed = false;
+                if (titled && groupOf.TryGetValue(id, out var group) && group.Title != currentGroup)
+                {
+                    if (top.Items.Count > 0) top.Items.Add(new Separator());
+                    top.Items.Add(GroupHeader(group.Title));
+                    currentGroup = group.Title;
+                    headed = true;   // le titre tient lieu de séparateur
+                }
                 if (AppearanceSubmenuIds.Contains(id)) { if (id == "appearance.open") top.Items.Add(MakeAppearanceMenu(vm, icons)); continue; }
                 if (InterfaceSubmenuIds.Contains(id))
                 {
                     if (id != "view.interface.set") continue;
-                    if (top.Items.Count > 0) top.Items.Add(new Separator());
+                    if (!headed && top.Items.Count > 0) top.Items.Add(new Separator());
                     top.Items.Add(MakeInterfaceMenu(vm));
                     continue;
                 }
-                if (vm.SeparatorBefore(id) && top.Items.Count > 0) top.Items.Add(new Separator());
+                if (!headed && vm.SeparatorBefore(id) && top.Items.Count > 0) top.Items.Add(new Separator());
                 top.Items.Add(MakeItem(vm, id, icons));
                 if (id == "file.open") top.Items.Add(MakeRecents(vm));
             }
             if (top.Items.Count > 0) result.Add(top);
         }
         return result;
+    }
+
+    /// <summary>Sous-catégorie de chaque commande (rang global et titre), d'après les groupes des domaines ; le premier domaine qui la cite l'emporte.</summary>
+    private static Dictionary<string, (int Order, string Title)> GroupIndex(MainViewModel vm)
+    {
+        var map = new Dictionary<string, (int, string)>(StringComparer.Ordinal);
+        int order = 0;
+        foreach (var domain in LammeCAD.Application.Navigation.NavigationCatalog.Domains)
+            foreach (var group in Panels.CommandGroups.For(domain.Id, vm.DomainCommandIds(domain)))
+            {
+                foreach (var id in group.All) map.TryAdd(id, (order, group.Title));
+                order++;
+            }
+        return map;
     }
 
     public static IReadOnlyList<object> BuildToolbar(MainViewModel vm) => BuildFileToolbar(vm).Concat(BuildDrawToolbar(vm)).ToList();
@@ -225,6 +254,15 @@ public static class MenuBuilder
     /// <summary>Pictogramme du domaine Shell dans un hôte de menu, sinon texte.</summary>
     private static object IconOrText(ResourceDictionary icons, string id, string text) =>
         icons[IconKey(id)] is Geometry g ? IconVisual(icons, id, g, typeof(MenuItem)) : text;
+
+    /// <summary>Titre de sous-catégorie dans un menu (petites capitales grisées, ni focalisable ni cliquable).</summary>
+    internal static MenuItem GroupHeader(string title)
+    {
+        var item = new MenuItem { Header = title.ToUpper(Text.Current), Focusable = false, IsHitTestVisible = false };
+        item.SetResourceReference(FrameworkElement.StyleProperty, "Volt.MenuGroupHeader");
+        AutomationProperties.SetName(item, title);
+        return item;
+    }
 
     internal static MenuItem MakeItem(MainViewModel vm, string id, ResourceDictionary icons)
     {

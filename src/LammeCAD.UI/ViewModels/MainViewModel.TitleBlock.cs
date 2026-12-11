@@ -30,9 +30,10 @@ public sealed partial class MainViewModel
         Reg("titleblock.delete", "Supprimer un cartouche du projet", F, "F-14", null, p => RunExchange(() => DeleteTitleBlock(p as string)),
             _ => PrintSvc.Definitions.Count > 0);
         RegisterTitleBlockEditingCommands();
+        RegisterFolioAppearanceCommands();
     }
 
-    private static readonly string[] BuiltInTitleBlocks = { TitleBlocks.Standard.Id, TitleBlocks.Extended.Id, TitleBlocks.Full.Id };
+    private static readonly string[] BuiltInTitleBlocks = TitleBlocks.BuiltIns.Select(t => t.Id).ToArray();
 
     private List<string> TitleBlockIds() => BuiltInTitleBlocks.Concat(PrintSvc.Definitions.Select(d => d.Template.Id)).ToList();
 

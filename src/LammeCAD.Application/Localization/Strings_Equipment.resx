@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.component.article.choose" xml:space="preserve"><value>Choisir le matériel (catégories, filtres)…</value></data>
+  <data name="equip.title" xml:space="preserve"><value>Choisir le matériel</value></data>
+  <data name="equip.sub.browse" xml:space="preserve"><value>Consultation du catalogue : aucun élément n'est sélectionné sur le folio.</value></data>
+  <data name="equip.sub.current" xml:space="preserve"><value>Référence actuelle : {0}</value></data>
+  <data name="equip.sub.none" xml:space="preserve"><value>Choisissez la référence à ajouter.</value></data>
+  <data name="equip.search" xml:space="preserve"><value>Référence ou mot-clé</value></data>
+  <data name="equip.search.hint" xml:space="preserve"><value>Tapez une référence (2002-1401) ou des mots-clés (borne grise 4 mm²)…</value></data>
+  <data name="equip.free" xml:space="preserve"><value>Utiliser « {0} » telle quelle</value></data>
+  <data name="equip.free.hint" xml:space="preserve"><value>Référence absente du catalogue : elle est affectée sans caractéristiques.</value></data>
+  <data name="equip.categories" xml:space="preserve"><value>Catégories</value></data>
+  <data name="equip.clear" xml:space="preserve"><value>Effacer les filtres</value></data>
+  <data name="equip.widen" xml:space="preserve"><value>Chercher dans tout le catalogue</value></data>
+  <data name="equip.results" xml:space="preserve"><value>Matériel trouvé</value></data>
+  <data name="equip.col.ref" xml:space="preserve"><value>Référence</value></data>
+  <data name="equip.col.maker" xml:space="preserve"><value>Fabricant</value></data>
+  <data name="equip.col.des" xml:space="preserve"><value>Désignation</value></data>
+  <data name="equip.col.specs" xml:space="preserve"><value>Caractéristiques</value></data>
+  <data name="equip.any" xml:space="preserve"><value>Tous ({0} valeurs)</value></data>
+  <data name="equip.chip.on" xml:space="preserve"><value>{0} matériel(s) : cliquer pour filtrer</value></data>
+  <data name="equip.chip.off" xml:space="preserve"><value>{0} matériel(s) : cliquer pour retirer ce filtre</value></data>
+  <data name="equip.pickcategory" xml:space="preserve"><value>Choisissez une catégorie à gauche pour filtrer par pôles, courant, courbe, section…</value></data>
+  <data name="equip.quantity" xml:space="preserve"><value>Quantité</value></data>
+  <data name="equip.replace" xml:space="preserve"><value>Remplacer {0} au lieu d'ajouter</value></data>
+  <data name="equip.cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="equip.accept.add" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="equip.accept.replace" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="equip.copy" xml:space="preserve"><value>Copier la référence</value></data>
+  <data name="equip.copy.failed" xml:space="preserve"><value>Presse-papiers occupé par une autre application : réessayez.</value></data>
+  <data name="equip.sheet.size" xml:space="preserve"><value>Dimensions (L × H × P)</value></data>
+  <data name="equip.sheet.weight" xml:space="preserve"><value>Masse</value></data>
+  <data name="equip.sheet.empty" xml:space="preserve"><value>Sélectionnez un matériel pour voir sa fiche.</value></data>
+  <data name="equip.sheet.none" xml:space="preserve"><value>Aucun matériel à afficher.</value></data>
+  <data name="equip.status.count" xml:space="preserve"><value>{0} matériel(s)</value></data>
+  <data name="equip.status.nocatalog" xml:space="preserve"><value>La base d'articles est vide.</value></data>
+  <data name="equip.status.emptycategory" xml:space="preserve"><value>Aucun matériel de cette catégorie dans votre base : importez le catalogue officiel d'un fabricant (BMEcat, Excel ou CSV), ou tapez la référence en haut.</value></data>
+  <data name="equip.status.elsewhere" xml:space="preserve"><value>Rien avec ces filtres, mais {0} matériel(s) correspondent ailleurs dans le catalogue.</value></data>
+  <data name="equip.status.none" xml:space="preserve"><value>Aucun matériel ne correspond.</value></data>
+  <data name="equip.context.one" xml:space="preserve"><value>Élément sélectionné</value></data>
+  <data name="equip.context.many" xml:space="preserve"><value>{0} éléments sélectionnés</value></data>
+  <data name="equip.props.title" xml:space="preserve"><value>Propriétés du composant</value></data>
+  <data name="equip.props.tag" xml:space="preserve"><value>Nom (repère)</value></data>
+  <data name="equip.props.references" xml:space="preserve"><value>Références de matériel</value></data>
+  <data name="equip.props.add" xml:space="preserve"><value>Ajouter…</value></data>
+  <data name="equip.props.add.hint" xml:space="preserve"><value>Saisir une référence ou la chercher dans le catalogue</value></data>
+  <data name="equip.props.remove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="equip.props.empty" xml:space="preserve"><value>Aucune référence. « Ajouter… » ouvre le catalogue, déjà filtré sur ce type d'appareil.</value></data>
+  <data name="equip.props.mixed" xml:space="preserve"><value>Les composants sélectionnés ont des références différentes. Une référence ajoutée ici les remplace toutes.</value></data>
+  <data name="equip.props.invalid" xml:space="preserve"><value>Référence illisible : {0}. Une référence ajoutée ici la remplace.</value></data>
+  <data name="equip.props.unknown" xml:space="preserve"><value>Référence absente du catalogue : caractéristiques inconnues.</value></data>
+  <data name="equip.props.quantity.invalid" xml:space="preserve"><value>Quantité invalide : nombre supérieur à 0 attendu.</value></data>
+  <data name="equip.props.code" xml:space="preserve"><value>Code fonction</value></data>
+  <data name="equip.props.function" xml:space="preserve"><value>Fonction (=)</value></data>
+  <data name="equip.props.location" xml:space="preserve"><value>Emplacement (+)</value></data>
+  <data name="equip.props.save" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="equip.cat.all" xml:space="preserve"><value>Tout le catalogue</value></data>
+  <data name="equip.group.protection" xml:space="preserve"><value>Protection</value></data>
+  <data name="equip.group.control" xml:space="preserve"><value>Commande et relayage</value></data>
+  <data name="equip.group.power" xml:space="preserve"><value>Puissance et alimentation</value></data>
+  <data name="equip.group.automation" xml:space="preserve"><value>Automatisme</value></data>
+  <data name="equip.group.wiring" xml:space="preserve"><value>Raccordement et câblage</value></data>
+  <data name="equip.group.enclosure" xml:space="preserve"><value>Coffrets et armoires</value></data>
+  <data name="equip.group.other" xml:space="preserve"><value>Divers</value></data>
+  <data name="equip.cat.breaker" xml:space="preserve"><value>Disjoncteurs</value></data>
+  <data name="equip.cat.motorbreaker" xml:space="preserve"><value>Disjoncteurs moteur</value></data>
+  <data name="equip.cat.rcbo" xml:space="preserve"><value>Disjoncteurs différentiels</value></data>
+  <data name="equip.cat.rccb" xml:space="preserve"><value>Interrupteurs différentiels</value></data>
+  <data name="equip.cat.electronicbreaker" xml:space="preserve"><value>Disjoncteurs électroniques</value></data>
+  <data name="equip.cat.thermalrelay" xml:space="preserve"><value>Relais thermiques</value></data>
+  <data name="equip.cat.fuse" xml:space="preserve"><value>Fusibles et porte-fusibles</value></data>
+  <data name="equip.cat.surge" xml:space="preserve"><value>Parafoudres</value></data>
+  <data name="equip.cat.switch" xml:space="preserve"><value>Interrupteurs-sectionneurs</value></data>
+  <data name="equip.cat.contactor" xml:space="preserve"><value>Contacteurs</value></data>
+  <data name="equip.cat.auxcontact" xml:space="preserve"><value>Contacts auxiliaires</value></data>
+  <data name="equip.cat.relay" xml:space="preserve"><value>Relais</value></data>
+  <data name="equip.cat.staticrelay" xml:space="preserve"><value>Relais statiques</value></data>
+  <data name="equip.cat.timerrelay" xml:space="preserve"><value>Relais temporisés</value></data>
+  <data name="equip.cat.impulserelay" xml:space="preserve"><value>Télérupteurs</value></data>
+  <data name="equip.cat.safetyrelay" xml:space="preserve"><value>Relais de sécurité</value></data>
+  <data name="equip.cat.monitoring" xml:space="preserve"><value>Contrôleurs et surveillance</value></data>
+  <data name="equip.cat.pushbutton" xml:space="preserve"><value>Boutons et voyants</value></data>
+  <data name="equip.cat.clock" xml:space="preserve"><value>Horloges et programmateurs</value></data>
+  <data name="equip.cat.sensor" xml:space="preserve"><value>Capteurs et détecteurs</value></data>
+  <data name="equip.cat.drive" xml:space="preserve"><value>Variateurs et démarreurs</value></data>
+  <data name="equip.cat.psu" xml:space="preserve"><value>Alimentations</value></data>
+  <data name="equip.cat.transformer" xml:space="preserve"><value>Transformateurs</value></data>
+  <data name="equip.cat.plc" xml:space="preserve"><value>Automates et E/S</value></data>
+  <data name="equip.cat.network" xml:space="preserve"><value>Réseau et communication</value></data>
+  <data name="equip.cat.building" xml:space="preserve"><value>Automatisme du bâtiment</value></data>
+  <data name="equip.cat.terminal" xml:space="preserve"><value>Bornes</value></data>
+  <data name="equip.cat.terminalacc" xml:space="preserve"><value>Accessoires de bornes</value></data>
+  <data name="equip.cat.connector" xml:space="preserve"><value>Connecteurs</value></data>
+  <data name="equip.cat.busbar" xml:space="preserve"><value>Jeux de barres et peignes</value></data>
+  <data name="equip.cat.cable" xml:space="preserve"><value>Câbles et cordons</value></data>
+  <data name="equip.cat.duct" xml:space="preserve"><value>Goulottes</value></data>
+  <data name="equip.cat.socket" xml:space="preserve"><value>Prises de courant</value></data>
+  <data name="equip.cat.box" xml:space="preserve"><value>Boîtiers</value></data>
+  <data name="equip.cat.cabinet" xml:space="preserve"><value>Coffrets et armoires</value></data>
+  <data name="equip.cat.boxacc" xml:space="preserve"><value>Accessoires de coffrets</value></data>
+  <data name="equip.cat.accessory" xml:space="preserve"><value>Accessoires divers</value></data>
+  <data name="equip.cat.other" xml:space="preserve"><value>Autre matériel</value></data>
+  <data name="equip.facet.manufacturer" xml:space="preserve"><value>Fabricant</value></data>
+  <data name="equip.facet.poles" xml:space="preserve"><value>Pôles</value></data>
+  <data name="equip.facet.rating" xml:space="preserve"><value>Calibre</value></data>
+  <data name="equip.facet.range" xml:space="preserve"><value>Plage de réglage</value></data>
+  <data name="equip.facet.curve" xml:space="preserve"><value>Courbe</value></data>
+  <data name="equip.facet.sensitivity" xml:space="preserve"><value>Sensibilité</value></data>
+  <data name="equip.facet.rcdtype" xml:space="preserve"><value>Type différentiel</value></data>
+  <data name="equip.facet.breakingcapacity" xml:space="preserve"><value>Pouvoir de coupure</value></data>
+  <data name="equip.facet.channels" xml:space="preserve"><value>Voies</value></data>
+  <data name="equip.facet.coilvoltage" xml:space="preserve"><value>Tension de bobine</value></data>
+  <data name="equip.facet.contacts" xml:space="preserve"><value>Contacts</value></data>
+  <data name="equip.facet.motorpower" xml:space="preserve"><value>Puissance moteur</value></data>
+  <data name="equip.facet.voltage" xml:space="preserve"><value>Tension</value></data>
+  <data name="equip.facet.inputvoltage" xml:space="preserve"><value>Tension d'entrée</value></data>
+  <data name="equip.facet.outputvoltage" xml:space="preserve"><value>Tension de sortie</value></data>
+  <data name="equip.facet.outputcurrent" xml:space="preserve"><value>Courant de sortie</value></data>
+  <data name="equip.facet.phases" xml:space="preserve"><value>Phases</value></data>
+  <data name="equip.facet.kind" xml:space="preserve"><value>Type</value></data>
+  <data name="equip.facet.conductors" xml:space="preserve"><value>Conducteurs</value></data>
+  <data name="equip.facet.polecount" xml:space="preserve"><value>Nombre de pôles</value></data>
+  <data name="equip.facet.levels" xml:space="preserve"><value>Étages</value></data>
+  <data name="equip.facet.sectionmax" xml:space="preserve"><value>Section max.</value></data>
+  <data name="equip.facet.pitch" xml:space="preserve"><value>Pas</value></data>
+  <data name="equip.facet.connection" xml:space="preserve"><value>Raccordement</value></data>
+  <data name="equip.facet.color" xml:space="preserve"><value>Couleur</value></data>
+  <data name="equip.facet.length" xml:space="preserve"><value>Longueur</value></data>
+  <data name="equip.facet.width" xml:space="preserve"><value>Largeur</value></data>
+  <data name="equip.facet.height" xml:space="preserve"><value>Hauteur</value></data>
+  <data name="equip.facet.depth" xml:space="preserve"><value>Profondeur</value></data>
+  <data name="equip.facet.material" xml:space="preserve"><value>Matière</value></data>
+  <data name="equip.facet.cover" xml:space="preserve"><value>Couvercle</value></data>
+  <data name="equip.facet.ip" xml:space="preserve"><value>Indice de protection</value></data>
+  <data name="equip.facet.series" xml:space="preserve"><value>Gamme</value></data>
+  <data name="equip.card" xml:space="preserve"><value>Choisir le matériel…</value></data>
+</root>

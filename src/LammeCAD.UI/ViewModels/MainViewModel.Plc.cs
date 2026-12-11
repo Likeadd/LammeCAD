@@ -1,6 +1,7 @@
 using System.Globalization;
 using LammeCAD.Application;
 using LammeCAD.Application.Localization;
+using LammeCAD.Application.Plc;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;
@@ -40,6 +41,60 @@ public sealed partial class MainViewModel
         Reg("plc.io.list.report", "Liste des entrées/sorties", A, M, null, p => RunExchange(() => IoListReport(p as string)), _ => PlcSvc.Plcs.Any(), sep: true);
         Reg("plc.address.report", "Rapport d'adresses", A, M, null, p => RunExchange(() => AddressReport(p as string)), _ => PlcSvc.Plcs.Any());
         Reg("plc.io.check", "Vérifier les entrées/sorties", A, M, null, _ => RunTagging(CheckPlcIo), _ => PlcSvc.Plcs.Any());
+        Reg("plc.configure", "Configurateur d'automate (cartes, mnémoniques, folios)…", A, M, null, p => RunTagging(() => ConfigurePlc(p, false)), sep: true);
+        Reg("plc.configure.new", "Nouvel automate (configurateur)…", A, M, null, p => RunTagging(() => ConfigurePlc(p, true)));
+        Reg("plc.folios.cards", "Mettre à jour les folios de cartes automate", A, M, null, _ => RunTagging(UpdateCardFolios), _ => PlcSvc.Plcs.Any());
+    }
+
+    // ---------- configurateur ----------
+
+    /// <summary>Configurateur pour l'automate sélectionné (ou le seul), sinon un nouvel automate ; un <see cref="PlcConfigurator"/> en paramètre est appliqué tel quel (scripts, tests).</summary>
+    public PlcConfigurator NewPlcConfigurator(EntityId? plc = null) => new(Doc, Catalog, () => ArticleCatalog, PlcSvc.Library, plc);
+
+    private void ConfigurePlc(object? p, bool forceNew)
+    {
+        var cfg = p as PlcConfigurator;
+        if (cfg == null)
+        {
+            cfg = NewPlcConfigurator(forceNew ? null : PlcFor(p));
+            if (!Ui.EditPlcConfiguration(cfg)) return;
+        }
+        var before = Doc.Folios.Select(f => f.Id).ToHashSet();
+        int steps = Doc.UndoHistory.Count;
+        var plc = cfg.Apply();
+        int cards = Doc.All<IoModule>().Count(m => m.PlcId == plc.Id);
+        int named = Doc.All<IoPoint>().Count(x => x.Signal.Trim().Length > 0 && Doc.Get<IoModule>(x.ModuleId)?.PlcId == plc.Id);
+        var (created, updated) = FolioCounts(before, steps);
+        Log(Text.Format("plccfg.done", plc.Tag, cards, named, created, updated));
+        RefreshIoListFolios(plc.Id);
+        SelectLogical(plc.Id);
+    }
+
+    private void UpdateCardFolios()
+    {
+        int n = PlcSvc.GenerateCardFolios();
+        Log(n > 0 ? Text.Format("plccfg.folios.updated", n) : Text.Get("plccfg.folios.uptodate"));
+        foreach (var plc in PlcSvc.Plcs.ToList()) RefreshIoListFolios(plc.Id);
+    }
+
+    /// <summary>Folios créés et folios existants modifiés par la dernière étape (aucun si rien n'a été écrit).</summary>
+    private (int Created, int Updated) FolioCounts(HashSet<EntityId> before, int steps)
+    {
+        if (Doc.UndoHistory.Count == steps) return (0, 0);
+        var changes = Doc.UndoHistory[^1].Changes;
+        int created = Doc.Folios.Count(f => !before.Contains(f.Id));
+        var touched = changes.Select(c => c.Id).Where(before.Contains)
+            .Concat(changes.Select(c => (c.After ?? c.Before) as FolioEntity).OfType<FolioEntity>().Select(e => e.FolioId).Where(before.Contains))
+            .ToHashSet();
+        return (created, touched.Count(id => Doc.Get<Folio>(id) != null));
+    }
+
+    /// <summary>Folios « liste d'E/S » déjà générés pour l'automate : remis à jour (repère, mnémoniques) ; jamais créés ici.</summary>
+    private void RefreshIoListFolios(EntityId plc)
+    {
+        if (!PlcSvc.HasIoListFolios(plc)) return;
+        int n = PlcSvc.GenerateFolios(plc);
+        if (n > 0) Log(Text.Format("plccfg.iolist.updated", Doc.Get<PlcDevice>(plc)?.Tag ?? "?"));
     }
 
     private EntityId? PlcModuleFor(object? p) => p is EntityId id && Doc.Get<IoModule>(id) != null ? id

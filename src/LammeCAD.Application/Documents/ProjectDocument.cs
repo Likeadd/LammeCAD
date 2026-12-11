@@ -466,6 +466,8 @@ public sealed class ProjectDocument
                     _ => false,
                 };
                 if (!ok) throw new ArgumentException($"forme {s.Kind} invalide");
+                if (s.Location is { } loc && (s.Kind != ShapeKind.Rect || loc.Length > 32 || loc.Any(char.IsControl)))
+                    throw new ArgumentException("cadre de localisation : rectangle uniquement, 32 caractères au plus, sans caractère de contrôle");
                 break;
             case TextItem t:
                 Finite(t.Position, "position");
@@ -485,7 +487,9 @@ public sealed class ProjectDocument
                 foreach (var kv in f.Properties)
                 {
                     if (kv.Key == null || kv.Key.Length > 64 || kv.Key.Any(char.IsControl)) throw new ArgumentException("propriété de folio : clé de 64 caractères au plus, sans caractère de contrôle");
-                    if (kv.Value == null || kv.Value.Length > 256 || kv.Value.Any(char.IsControl)) throw new ArgumentException($"propriété de folio « {kv.Key} » : 256 caractères au plus, sans caractère de contrôle");
+                    // relevé des éléments générés (une entrée courte par élément) : donnée interne du générateur, plafond plus large
+                    int max = kv.Key == LammeCAD.Domain.Reports.EndFolioMarks.ItemsKey ? 262_144 : 256;
+                    if (kv.Value == null || kv.Value.Length > max || kv.Value.Any(char.IsControl)) throw new ArgumentException($"propriété de folio « {kv.Key} » : {max} caractères au plus, sans caractère de contrôle");
                 }
                 break;
             case EmbeddedSymbol es:

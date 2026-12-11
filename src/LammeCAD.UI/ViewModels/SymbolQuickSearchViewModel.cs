@@ -33,7 +33,7 @@ public sealed class SymbolQuickSearchViewModel : ObservableObject
 
     private IReadOnlyList<SymbolHit> Compute()
     {
-        var catalog = _main.Catalog;
+        var catalog = _main.VisibleSymbols;   // bases actives du projet
         var words = _query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (words.Length == 0)
             return _main.Library.Recent.Select(k => catalog.Find(k)).Where(d => d != null).Take(MaxResults)

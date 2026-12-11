@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Reports;
@@ -49,8 +50,16 @@ public sealed class PlcService
     public void RemovePlc(EntityId plc)
     {
         if (_doc.Get<PlcDevice>(plc) == null) throw new InvalidOperationException("automate introuvable");
+        // folios dessinés (configurateur et liste d'E/S) et symboles de voie partent avec l'automate ; un folio qui porte du contenu utilisateur reste
+        var rest = _doc.Entities.Where(e => e.Id != plc).ToList();
+        var plans = new[] { PlcCardFolios.PlanRemoval(rest, plc), PlcIoFolioGenerator.Plan(rest, plc, BuildTable()) };
         using var tx = _doc.Begin("Supprimer l'automate");
         tx.RemoveCascade(plc);
+        foreach (var plan in plans)
+        {
+            foreach (var id in plan.Removed) if (_doc.Contains(id)) tx.Remove(id);
+            foreach (var e in plan.Updated) if (_doc.Contains(e.Id)) tx.Update(e);
+        }
         tx.Commit();
     }
 
@@ -152,10 +161,29 @@ public sealed class PlcService
     public GeneratedFolioPlan PlanFolios(EntityId plcId, IoTable? table = null, GeneratedFolioOptions? options = null)
     {
         if (_doc.Get<PlcDevice>(plcId) == null) throw new InvalidOperationException("automate introuvable");
-        return PlcIoFolioGenerator.Plan(_doc.Entities.ToList(), plcId, table ?? BuildTable(), options);
+        if (table != null || !VariantProjection.Current(_doc).Contains(plcId)) return PlcIoFolioGenerator.Plan(_doc.Entities.ToList(), plcId, table ?? BuildTable(), options);
+        var s = ElectricalSnapshot.TakeOutput(_doc, _catalog, _potentials);
+        return PlcIoFolioGenerator.Plan(VariantProjection.PlanningEntities(_doc), plcId, IoTable.Build(s.Entities, _catalog, s.Potentials), options);
+    }
+
+    /// <summary>Vrai si les folios « liste d'E/S » de l'automate ont déjà été générés.</summary>
+    public bool HasIoListFolios(EntityId plcId)
+    {
+        string layer = PlcIoFolioGenerator.LayerOf(plcId);
+        return _doc.All<FolioEntity>().Any(e => e.Layer == layer);
     }
 
     /// <summary>Génère ou régénère les folios d'E/S ; retourne le nombre d'entités ajoutées, mises à jour ou retirées (0 = déjà à jour).</summary>
     public int GenerateFolios(EntityId plcId, GeneratedFolioOptions? options = null) =>
         FolioPlanApplier.Apply(_doc, PlanFolios(plcId, null, options), "Générer les folios d'E/S");
+
+    /// <summary>Met à jour le folio de configuration et les folios de cartes de tous les automates (UNE transaction) ; retourne le nombre d'entités touchées.</summary>
+    public int GenerateCardFolios()
+    {
+        var entities = _doc.Entities.ToList();
+        var plans = Plcs.Select(p => PlcCardFolios.Plan(entities, p.Id)).Where(p => !p.IsEmpty).ToList();
+        if (plans.Count == 0) return 0;
+        var merged = new GeneratedFolioPlan(plans.SelectMany(p => p.Added).ToValueList(), plans.SelectMany(p => p.Updated).ToValueList(), plans.SelectMany(p => p.Removed).ToValueList());
+        return FolioPlanApplier.Apply(_doc, merged, "Folios de cartes automate");
+    }
 }

@@ -14,6 +14,7 @@ Default shortcuts; they can be modified in Settings › Shortcuts (`settings.ope
 | Show grid | `view.grid.toggle` | `F7` |
 | Appearance… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Orthogonal mode | `view.ortho.toggle` | `F8` |
+| Full screen | `view.fullscreen` | `F11` |
 | Rulers | `view.rulers.toggle` | `Ctrl+R` |
 | Theme: light / dark / high contrast / system | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Zoom out | `view.zoom.out` | `Ctrl+Subtract` |

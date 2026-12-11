@@ -102,7 +102,15 @@ public class EndFolioUiTests
         var vm = Scene(rig, ui);
         vm.Registry.Execute("report.endfolios.generate", new EndFolioRequest(EndFolioRequest.AllKinds));
         var folio = vm.Doc.Folios.First(f => EndFolioMarks.GroupOf(f) == "cables");
-        using (var tx = vm.Doc.Begin("annotation")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = folio.Id, Layer = "0", Position = new Point2(30, 200), Text = "note" }); tx.Commit(); }
+        // un ajout seul est conservé ; un folio ANCIEN (sans relevé gen.items) dont le contenu généré est retouché est refusé
+        var generated = vm.Doc.EntitiesOf(folio.Id).OfType<TextItem>().First(t => t.Layer.StartsWith("gen.", StringComparison.Ordinal));
+        using (var tx = vm.Doc.Begin("annotation"))
+        {
+            tx.Add(new TextItem { Id = EntityId.New(), FolioId = folio.Id, Layer = "0", Position = new Point2(30, 200), Text = "note" });
+            tx.Update(folio with { Properties = folio.Properties.Without(EndFolioMarks.ItemsKey) });
+            tx.Update(generated with { Text = "retouché" });
+            tx.Commit();
+        }
         var state = Snap(vm);
 
         ui.YesNo = false;

@@ -1,5 +1,7 @@
+using System.Globalization;
 using LammeCAD.Application.Localization;
 using LammeCAD.Domain;
+using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Layout;
@@ -25,6 +27,11 @@ public sealed record ThermalSettingsArgs(EntityId Enclosure, double? K, Enclosur
 /// <summary>Paramètre de <c>layout.drilling.export</c> et <c>layout.thermal.export</c> : fichier (.xlsx, .csv ou .pdf) et armoire facultative.</summary>
 public sealed record CabinetExportArgs(string Path, EntityId? Enclosure = null);
 
+/// <summary>Paramètre de <c>layout.pebar.add</c> : armoire, nombre de points, pas (mm) et plaque.</summary>
+public sealed record EarthBarArgs(EntityId Enclosure, int Points, double Pitch = LayoutAccessories.DefaultEarthPitch, int Plate = 1);
+/// <summary>Paramètre de <c>layout.handle.add</c> : sectionneur posé sur une plaque, porte (nulle = celle devant son axe) et taille de la poignée (mm).</summary>
+public sealed record HandleArgs(EntityId Item, int? Door = null, double Size = LayoutAccessories.DefaultHandleSize);
+
 public sealed partial class MainViewModel
 {
     private void RegisterCabinetCommands()
@@ -40,7 +47,86 @@ public sealed partial class MainViewModel
         Reg("layout.thermal.settings", "Réglages thermiques de l'armoire (k, pose)…", L, "F-22", null, SetThermalSettings, p => p is ThermalSettingsArgs || EnclosureFor(p) != null);
         Reg("layout.thermal", "Estimation thermique de l'armoire (simplifiée)", L, "F-22", null, ShowThermal, _ => LayoutSvc.Enclosures.Count > 0);
         Reg("layout.thermal.export", "Exporter l'estimation thermique (Excel, CSV, PDF)…", L, "F-22", null, ExportThermal, _ => LayoutSvc.Enclosures.Count > 0);
+        Reg("layout.pebar.add", "Ajouter une barrette de terre (PE)…", L, "F-22", null, AddEarthBar, p => p is EarthBarArgs || EnclosureFor(p) != null, sep: true);
+        Reg("layout.handle.add", "Poignée du sectionneur en porte", L, "F-22", null, AddHandle, p => p is HandleArgs || SelectedPlateDevice() != null);
+        Reg("layout.handle.align", "Aligner les poignées sur leurs sectionneurs", L, "F-22", null, AlignHandles,
+            _ => Doc.All<LayoutItem>().Any(LayoutAccessories.IsHandle));
+        Reg("layout.routes.toggle", "Afficher le routage des fils", L, "F-22", null, _ => ToggleRoutes(), _ => LayoutSvc.Enclosures.Count > 0, sep: true);
+        Reg("layout.routes.report", "Routage des fils dans les goulottes (tableau)", L, "F-22", null, _ => Guard(ReportRoutes), _ => LayoutSvc.Enclosures.Count > 0);
     }
+
+    // ---------- routage des fils dans les goulottes ----------
+
+    private void ToggleRoutes()
+    {
+        LayoutSvc.ShowRoutes = !LayoutSvc.ShowRoutes;
+        ActiveFolio?.Context.Invalidate();
+        if (LayoutSvc.ShowRoutes && LayoutSvc.Routes is { } r) LogRouteSummary(r);
+    }
+
+    private void LogRouteSummary(WireRouteReport r) =>
+        Log(Text.Format("route.summary", r.Routes.Count(x => x.Status == WireRouteStatus.Routed), r.Routes.Count(x => x.Status == WireRouteStatus.Disconnected),
+            r.Routes.Count(x => x.Status == WireRouteStatus.NoDuct), r.Skipped));
+
+    private void ReportRoutes()
+    {
+        var r = LayoutSvc.Routes ?? throw new InvalidOperationException(Text.Get("route.none"));
+        var names = Doc.All<LayoutItem>().Where(i => i.Kind == LayoutItemKind.Duct)
+            .ToDictionary(i => i.Id, i => i.Label.Trim().Length > 0 ? i.Label.Trim() : Text.Get("route.duct"));
+        Log(Text.Get("x.disclaimer.calc") + " " + Text.Get("x.disclaimer.indicative"));
+        foreach (var w in r.Routes.OrderBy(w => w.WireNumber, StringComparer.OrdinalIgnoreCase).ThenBy(w => w.From, StringComparer.Ordinal))
+        {
+            string via = w.Status switch
+            {
+                WireRouteStatus.Routed => string.Join(" → ", w.Ducts.Select(d => names.GetValueOrDefault(d, "?"))) + (w.Manual ? " " + Text.Get("route.manual") : ""),
+                WireRouteStatus.Disconnected => Text.Get("route.disconnected"),
+                _ => Text.Get("route.direct"),
+            };
+            Log($"  {w.From} → {w.To}{(w.WireNumber.Length > 0 ? $" ({w.WireNumber})" : "")} : "
+                + Text.Format("route.row", Math.Round(w.Length, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.CurrentCulture), via));
+        }
+        foreach (var (duct, n) in r.LoadByDuct().OrderByDescending(x => x.Value))
+            Log(Text.Format("route.load", names.GetValueOrDefault(duct, "?"), n));
+        LogRouteSummary(r);
+        ResultsTabRequested?.Invoke(JournalTab);
+    }
+
+    // ---------- barrette PE, poignée de sectionneur ----------
+
+    /// <summary>Appareil unique sélectionné, posé sur une plaque de montage (nul sinon).</summary>
+    private EntityId? SelectedPlateDevice() =>
+        LayoutTargets(null).Select(i => Doc.Get<LayoutItem>(i)).Where(i => i is { IsOwn: false, Face: LayoutFace.MountingPlate }).ToList() is { Count: 1 } one ? one[0]!.Id : null;
+
+    private void AddEarthBar(object? p) => Guard(() =>
+    {
+        var args = p as EarthBarArgs;
+        if (args == null)
+        {
+            var enc = EnclosureOrThrow(p);
+            string points = LayoutCmds.SuggestEarthPoints(enc.Id).ToString(CultureInfo.CurrentCulture), pitch = LayoutAccessories.DefaultEarthPitch.ToString(CultureInfo.CurrentCulture), plate = "1";
+            var fields = new List<FormField>
+            {
+                new(Text.Get("cab.pebar.points"), () => points, v => points = v),
+                new(Text.Get("cab.pebar.pitch"), () => pitch, v => pitch = v),
+                new(Text.Get("cab.pebar.plate"), () => plate, v => plate = v, Enumerable.Range(1, enc.Plates).Select(i => i.ToString(CultureInfo.CurrentCulture)).ToList()),
+            };
+            if (!Ui.EditForm(Text.Get("cmd.layout.pebar.add"), fields, () =>
+                    int.TryParse(points, out _) && double.TryParse(pitch, NumberStyles.Float, CultureInfo.CurrentCulture, out _) && int.TryParse(plate, out _) ? null : Text.Get("cab.pebar.invalid")))
+                return;
+            args = new EarthBarArgs(enc.Id, int.Parse(points, CultureInfo.CurrentCulture), double.Parse(pitch, CultureInfo.CurrentCulture), int.Parse(plate, CultureInfo.CurrentCulture));
+        }
+        var bar = LayoutCmds.AddEarthBar(args.Enclosure, args.Points, args.Pitch, args.Plate);
+        Log(Text.Format("cab.pebar.done", args.Points, bar.Size!.Width.ToString("0", CultureInfo.CurrentCulture)));
+    });
+
+    private void AddHandle(object? p) => Guard(() =>
+    {
+        var args = p as HandleArgs ?? new HandleArgs(SelectedPlateDevice() ?? throw new InvalidOperationException(Text.Get("cab.handle.select")));
+        var h = LayoutCmds.AddHandle(args.Item, args.Door, args.Size);
+        Log(Text.Format("cab.handle.done", h.Label, h.Sheet));
+    });
+
+    private void AlignHandles(object? p) => Guard(() => Log(Text.Format("cab.handle.aligned", LayoutCmds.AlignHandles(p is EntityId e ? EnclosureFor(e) : null))));
 
     private static string CabinetFilter => Text.Get("lp26.filter.table");
 
@@ -233,7 +319,7 @@ public sealed partial class MainViewModel
             }
             tx.Commit();
         }
-        var report = DoorDrilling.Compute(LayoutSvc.Context, enc.Id);
+        var report = DoorDrilling.Compute(LayoutSvc.OutputContext, enc.Id);
         Log(Text.Format("lp26.drill.done", count, scale, report.Rows.Count, report.Unknown));
         if (report.Outside > 0) Log(Text.Format("cab.drill.outside", report.Outside));
         Log(Text.Get("x.disclaimer.layout"));
@@ -256,7 +342,7 @@ public sealed partial class MainViewModel
         var path = PickCabinetFile(p, "lp26.drill.export.title", "percage");
         if (path == null) return;
         var enclosure = (p as CabinetExportArgs)?.Enclosure;
-        var report = DoorDrilling.Compute(LayoutSvc.Context, enclosure);
+        var report = DoorDrilling.Compute(LayoutSvc.OutputContext, enclosure);
         var table = CabinetExport.Drilling(report, EnclosureNames());
         WriteCabinetTable(table, path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? DrillingPlanPng() : null, path);
         Log(Text.Format("lp26.drill.exported", path, report.Rows.Count, report.Unknown));
@@ -275,7 +361,7 @@ public sealed partial class MainViewModel
     {
         var path = PickCabinetFile(p, "lp26.thermal.export.title", "thermique");
         if (path == null) return;
-        var report = ThermalEstimate.Compute(LayoutSvc.Context, (p as CabinetExportArgs)?.Enclosure);
+        var report = ThermalEstimate.Compute(LayoutSvc.OutputContext, (p as CabinetExportArgs)?.Enclosure);
         WriteCabinetTable(CabinetExport.Thermal(report, EnclosureNames()), null, path);
         Log(Text.Format("lp26.thermal.exported", path, Text.Get("lp26.thermal.disclaimer")));
     });
@@ -321,7 +407,7 @@ public sealed partial class MainViewModel
     private void ShowThermal(object? p) => Guard(() =>
     {
         var enclosure = p is CabinetExportArgs c ? c.Enclosure : EnclosureFor(p);
-        var report = ThermalEstimate.Compute(LayoutSvc.Context, enclosure);
+        var report = ThermalEstimate.Compute(LayoutSvc.OutputContext, enclosure);
         if (report.Summaries.Count == 0) throw new InvalidOperationException(Text.Get("mvm-layout.020"));
         Log(Text.Get("lp26.thermal.disclaimer"));
         foreach (var s in report.Summaries)

@@ -121,8 +121,12 @@ public sealed class DeviceModel
 {
     private readonly Dictionary<EntityId, Device> _bySymbol;
 
-    private DeviceModel(ProjectInfo? info, Dictionary<EntityId, Folio> folios, List<Device> devices, Dictionary<EntityId, Device> bySymbol, List<TagIssue> issues, List<Component> unused)
+    private readonly ILookup<EntityId, GraphicShape> _frames;
+
+    private DeviceModel(ProjectInfo? info, Dictionary<EntityId, Folio> folios, List<Device> devices, Dictionary<EntityId, Device> bySymbol, List<TagIssue> issues, List<Component> unused,
+        ILookup<EntityId, GraphicShape> frames)
     {
+        _frames = frames;
         Info = info;
         Folios = folios.AsReadOnly();
         Devices = devices.AsReadOnly();
@@ -140,6 +144,9 @@ public sealed class DeviceModel
     /// <summary>Composants sans symbole (pas des équipements), triés par Id ; leur repère reste réservé au repérage.</summary>
     public IReadOnlyList<Component> UnusedComponents { get; }
     public Device? DeviceOf(EntityId symbol) => _bySymbol.GetValueOrDefault(symbol);
+
+    /// <summary>Localisation du cadre (le plus petit) qui contient <paramref name="p"/> sur le folio, ou nul.</summary>
+    public string? FrameLocation(EntityId folio, Point2 p) => LocationFrames.Find(_frames[folio], p)?.Location!.Trim();
 
     /// <summary>Rôles qui ne sont pas des équipements (bornes, ponts, renvois, terre).</summary>
     public static bool IsDeviceRole(SymbolRole r) =>
@@ -206,7 +213,8 @@ public sealed class DeviceModel
         }
         SortIssues(issues);
         var unused = components.Values.Where(c => !byComponent.ContainsKey(c.Id)).OrderBy(c => c.Id.Value).ToList();
-        return new DeviceModel(info, folios, devices, bySymbol, issues, unused);
+        var frames = all.Values.OfType<GraphicShape>().Where(g => g.IsLocationFrame).ToLookup(g => g.FolioId);
+        return new DeviceModel(info, folios, devices, bySymbol, issues, unused, frames);
     }
 
     internal static void SortIssues(List<TagIssue> issues) => issues.Sort((a, b) =>

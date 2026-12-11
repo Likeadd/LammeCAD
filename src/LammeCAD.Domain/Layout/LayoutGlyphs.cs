@@ -4,7 +4,7 @@ using LammeCAD.Domain.Entities;
 namespace LammeCAD.Domain.Layout;
 
 /// <summary>Famille d'un appareil pour le graphisme générique d'implantation (primitives simples dessinées dans l'emprise, aucun graphisme de constructeur).</summary>
-public enum LayoutFamily { Generic, Breaker, Contactor, Relay, TerminalBlock, PowerSupply, Plc, Pushbutton, Pilot, Hmi }
+public enum LayoutFamily { Generic, Breaker, Contactor, Relay, TerminalBlock, PowerSupply, Plc, Pushbutton, Pilot, Hmi, Disconnector, EarthBar, Handle }
 
 /// <summary>
 /// Détermination de la famille graphique d'un élément placé. Ordre : nature de l'élément (bornier, automate), puis clé de vue de l'article
@@ -18,6 +18,8 @@ public static class LayoutGlyphs
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(ctx);
+        if (LayoutAccessories.IsEarthBar(item)) return LayoutFamily.EarthBar;
+        if (LayoutAccessories.IsHandle(item)) return LayoutFamily.Handle;
         if (item.IsOwn) return LayoutFamily.Generic;
         if (item.Kind == LayoutItemKind.TerminalStrip) return LayoutFamily.TerminalBlock;
         if (item.Kind == LayoutItemKind.Plc) return LayoutFamily.Plc;
@@ -36,10 +38,13 @@ public static class LayoutGlyphs
         ("BREAKER", LayoutFamily.Breaker), ("CONTACTOR", LayoutFamily.Contactor), ("RELAY", LayoutFamily.Relay),
         ("TERMINAL", LayoutFamily.TerminalBlock), ("POWERSUPPLY", LayoutFamily.PowerSupply), ("PLC", LayoutFamily.Plc),
         ("PUSHBUTTON", LayoutFamily.Pushbutton), ("PILOT", LayoutFamily.Pilot), ("HMI", LayoutFamily.Hmi),
+        ("DISCONNECTOR", LayoutFamily.Disconnector), ("SWITCHDISCONNECTOR", LayoutFamily.Disconnector),
     };
 
     private static readonly (string Prefix, LayoutFamily Family)[] Words =
     {
+        // sectionneur avant disjoncteur : « interrupteur-sectionneur » se lit en un seul mot sur le jeton « SECTIONNEUR »
+        ("SECTIONN", LayoutFamily.Disconnector), ("DISCONNECT", LayoutFamily.Disconnector), ("ISOLATOR", LayoutFamily.Disconnector),
         ("DISJONCT", LayoutFamily.Breaker), ("MCB", LayoutFamily.Breaker), ("BREAKER", LayoutFamily.Breaker),
         ("CONTACTEUR", LayoutFamily.Contactor), ("CONTACTOR", LayoutFamily.Contactor),
         ("RELAIS", LayoutFamily.Relay), ("RELAY", LayoutFamily.Relay),

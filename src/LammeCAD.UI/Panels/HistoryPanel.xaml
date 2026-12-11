@@ -21,8 +21,20 @@
     </UserControl.Resources>
     <DockPanel x:Name="HistoryRoot">
         <WrapPanel DockPanel.Dock="Top" Margin="2">
-            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[edit.undo]}" Content="{local:T cmd.edit.undo}" />
-            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[edit.redo]}" Content="{local:T cmd.edit.redo}" />
+            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[edit.undo]}" Content="{local:T cmd.edit.undo}" Padding="6,3">
+                <Button.ContentTemplate><DataTemplate><StackPanel Orientation="Horizontal">
+                    <Path Data="{DynamicResource Icon.edit.undo}" Width="14" Height="14" Stretch="Uniform" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    <TextBlock Text="{Binding}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                </StackPanel></DataTemplate></Button.ContentTemplate>
+            </Button>
+            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[edit.redo]}" Content="{local:T cmd.edit.redo}" Padding="6,3">
+                <Button.ContentTemplate><DataTemplate><StackPanel Orientation="Horizontal">
+                    <Path Data="{DynamicResource Icon.edit.redo}" Width="14" Height="14" Stretch="Uniform" StrokeThickness="1.6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    <TextBlock Text="{Binding}" Margin="5,0,0,0" VerticalAlignment="Center" />
+                </StackPanel></DataTemplate></Button.ContentTemplate>
+            </Button>
         </WrapPanel>
         <ListView x:Name="HistoryList" AutomationProperties.Name="{local:T a11y.history.list}" Style="{StaticResource HistoryView}" ItemsSource="{Binding History.Rows}" MouseDoubleClick="HistoryList_DoubleClick" ToolTip="{local:T mainwindowui.037}">
             <ListView.View>

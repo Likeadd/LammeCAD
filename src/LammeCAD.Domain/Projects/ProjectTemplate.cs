@@ -20,13 +20,50 @@ public static class ProjectTemplates
             Make("00000000-0000-4000-8000-0000000a3001", "00000000-0000-4000-8000-0000000a3002", "IEC", 420, 297)),
         (new TemplateInfo("ansi-b", "ANSI — taille B", "Folio ANSI B (431,8 × 279,4 mm), grille 5 mm, 20 colonnes × 8 rangées, cartouche standard.", true, "ASME Y14.1 (taille B)"),
             Make("00000000-0000-4000-8000-0000000b0001", "00000000-0000-4000-8000-0000000b0002", "ANSI", 431.8, 279.4)),
+        (new TemplateInfo("cabinet-a3", "Dossier d'armoire type — A3",
+            "Exemple de dossier complet : garde, sommaire, synoptique, unifilaire, puissance, commande, automate, équipements extérieurs (+EXT), borniers, implantation, nomenclature. Armoire localisée +A1.",
+            true, "Pratique courante des dossiers électriques (IEC 61082-1, IEC 81346-1) ; recréé"),
+            Cabinet()),
     };
+
+    /// <summary>Dossier d'armoire type : un folio par type usuel, armoire « +A1 », folio des équipements extérieurs « +EXT » (identifiants fixes).</summary>
+    private static IReadOnlyList<Entity> Cabinet()
+    {
+        var baseEntities = Make("00000000-0000-4000-8000-0000000c0001", "00000000-0000-4000-8000-0000000c0100", "IEC", 420, 297);
+        var info = (ProjectInfo)baseEntities[0];
+        var sheets = new (string Name, string Title, FolioKind Kind)[]
+        {
+            ("Page de garde", "Page de garde", FolioKind.Cover),
+            ("Sommaire", "Sommaire du dossier", FolioKind.Other),
+            ("Synoptique", "Synoptique de l'installation", FolioKind.Synoptic),
+            ("Unifilaire", "Schéma unifilaire — arrivée et départs", FolioKind.SingleLine),
+            ("Puissance", "Distribution puissance", FolioKind.Multiwire),
+            ("Commande", "Circuits de commande", FolioKind.Multiwire),
+            ("Automate E", "Automate — entrées TOR", FolioKind.Plc),
+            ("Automate S", "Automate — sorties TOR", FolioKind.Plc),
+            ("Extérieur", "Équipements extérieurs à l'armoire", FolioKind.Multiwire),
+            ("Borniers", "Plan de borniers", FolioKind.Terminal),
+            ("Implantation", "Implantation de l'armoire", FolioKind.Layout),
+            ("Nomenclature", "Nomenclature du matériel", FolioKind.Bom),
+        };
+        var list = new List<Entity>();
+        var settings = info.Settings.With(Tagging.TagSettings.LocationKey, "A1");
+        for (int i = 0; i < sheets.Length; i++)
+        {
+            var id = new EntityId(Guid.Parse($"00000000-0000-4000-8000-0000000c{0x100 + i:x4}"));
+            list.Add(new Folio { Id = id, Name = sheets[i].Name, Title = sheets[i].Title, Kind = sheets[i].Kind, Number = i + 1, Width = 420, Height = 297, GridSpacing = 5, Columns = 20, Rows = 8 });
+            if (sheets[i].Name == "Extérieur") settings = settings.With(Tagging.TagSettings.FolioPrefix + id + ".location", "EXT");
+        }
+        list.Insert(0, info with { Settings = settings });
+        return list;
+    }
 
     private static IReadOnlyList<Entity> Make(string projectId, string folioId, string standard, double width, double height)
     {
         var settings = new ValueMap(new Dictionary<string, string>
         {
-            ["titleblock.template"] = "standard",
+            ["titleblock.template"] = Drawing.TitleBlocks.Default.Id,
+            [Drawing.DrawingThemes.PresetKey] = Drawing.DrawingThemes.Default.Id,
             [ProjectKeys.FolioWidth] = width.ToString(System.Globalization.CultureInfo.InvariantCulture),
             [ProjectKeys.FolioHeight] = height.ToString(System.Globalization.CultureInfo.InvariantCulture),
             [ProjectKeys.FolioGrid] = "5", [ProjectKeys.FolioColumns] = "20", [ProjectKeys.FolioRows] = "8",

@@ -18,6 +18,13 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     private SKBitmap? _content;                 // dernière image du cache (appartient au cache, valide tant que PreviewTransform est non nul)
     private bool _zoomPreview;
     private double _panRestX, _panRestY;
+    // zoom animé : facteur restant (logarithme), point d'ancrage écran, repos avant le rendu net
+    private double _zoomLeft, _zoomAnchorX, _zoomAnchorY;
+    private bool _animating;
+    private System.Windows.Threading.DispatcherTimer? _zoomRest;
+    // historique de vue (Alt+← / Alt+→) : cadrages successifs, le plus récent en fin de liste
+    private readonly List<(Point2 Origin, double Zoom)> _viewBack = new(), _viewForward = new();
+    internal const int MaxViewHistory = 50;
     private bool _needsFit = true;
     /// <summary>Recadrage automatique tant que l'utilisateur n'a ni zoomé ni déplacé la vue : la feuille reste centrée quand la zone de dessin change de taille (ouverture, panneaux, fenêtre).</summary>
     private bool _autoFit = true, _fitting;
@@ -101,6 +108,8 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Selection.Changed -= OnRedraw;
         Context.Invalidated -= Repaint;
         _owner.Doc.Changed -= OnDocChanged;
+        StopZoomAnimation();
+        _zoomRest?.Stop();
         Tool.Cancel();
         DropHeldTool();
         _content = null;
@@ -258,6 +267,8 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     /// </summary>
     public void PanByPixels(double dx, double dy)
     {
+        StopZoomAnimation();
+        _zoomRest?.Stop();
         EndZoomPreview();
         _panRestX += dx; _panRestY += dy;
         double ix = Math.Truncate(_panRestX), iy = Math.Truncate(_panRestY);
@@ -267,12 +278,159 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
 
     public void ZoomBy(double factor) => Camera.ZoomAt(ViewWidth / 2, ViewHeight / 2, factor);
 
+    /// <summary>Pixels physiques par millimètre à 100 % : 1 mm du folio = 1 mm à l'écran (96 ppp × mise à l'échelle Windows).</summary>
+    public double PixelsPerMmAt100 => 96 / 25.4 * _deviceScale;
+
+    /// <summary>Zoom en pourcentage de l'échelle réelle.</summary>
+    public double ZoomPercent => Camera.Zoom / PixelsPerMmAt100 * 100;
+
+    /// <summary>Durée du repos, après la fin d'un zoom animé, avant le rendu net.</summary>
+    internal static readonly TimeSpan ZoomRestDelay = TimeSpan.FromMilliseconds(110);
+
+    /// <summary>
+    /// Zoom animé autour d'un point de la vue (molette, boutons) : les demandes successives s'additionnent et la caméra rejoint la cible en quelques images
+    /// (aperçu mis à l'échelle depuis le cache), puis rendu net au repos.
+    /// </summary>
+    public void ZoomSmoothAt(double viewX, double viewY, double factor)
+    {
+        if (!double.IsFinite(factor) || factor <= 0) return;
+        if (!_animating && _zoomRest?.IsEnabled != true) PushView();   // début d'un geste de zoom : une seule entrée d'historique
+        _zoomAnchorX = viewX; _zoomAnchorY = viewY;
+        _zoomLeft += Math.Log(factor);
+        _zoomRest?.Stop();
+        if (_animating) return;
+        _animating = true;
+        System.Windows.Media.CompositionTarget.Rendering += OnZoomFrame;
+        OnZoomFrame(this, EventArgs.Empty);   // première image tout de suite : aucune latence perçue
+    }
+
+    /// <summary>Applique d'un coup le reste du zoom animé en cours (rendu net au repos inchangé).</summary>
+    public void FinishZoomAnimation()
+    {
+        if (!_animating) return;
+        double left = _zoomLeft;
+        StopZoomAnimation();
+        if (left != 0) ZoomPreviewAt(_zoomAnchorX, _zoomAnchorY, Math.Exp(left));
+        (_zoomRest ??= CreateZoomRest()).Start();
+    }
+
+    /// <summary>Zoom animé centré sur la vue (boutons, raccourcis).</summary>
+    public void ZoomSmooth(double factor) => ZoomSmoothAt(ViewWidth / 2, ViewHeight / 2, factor);
+
+    /// <summary>Zoom animé jusqu'à un pourcentage de l'échelle réelle, centré sur la vue.</summary>
+    public void ZoomToPercent(double percent)
+    {
+        if (!double.IsFinite(percent) || percent <= 0) return;
+        double target = Math.Clamp(percent / 100 * PixelsPerMmAt100, Camera.MinZoom, Camera.MaxZoom);
+        _zoomLeft = 0;
+        ZoomSmooth(target / Camera.Zoom);
+    }
+
+    /// <summary>Largeur de page : la largeur de la feuille occupe la vue, le haut de la feuille reste visible.</summary>
+    public void ZoomPageWidth()
+    {
+        if (_owner.Doc.Get<Folio>(FolioId) is not { } f || ViewWidth <= 0) return;
+        StopZoomAnimation();
+        PushView();
+        double w = Math.Max(ViewWidth - (RightInset * _deviceScale), ViewWidth / 2);
+        double zoom = Math.Max(w - (2 * FitMargin), 1) / f.Width;
+        _autoFit = false;
+        Camera.SetView(new Point2(-((w / zoom) - f.Width) / 2, -FitMargin / zoom), zoom);
+    }
+
+    private void OnZoomFrame(object? sender, EventArgs e)
+    {
+        // 35 % du reste par image : ~8 images pour un cran de molette, arrêt net sous 0,2 %
+        double step = Math.Abs(_zoomLeft) < 0.002 ? _zoomLeft : _zoomLeft * 0.35;
+        _zoomLeft -= step;
+        double before = Camera.Zoom;
+        ZoomPreviewAt(_zoomAnchorX, _zoomAnchorY, Math.Exp(step));
+        if (Camera.Zoom == before) _zoomLeft = 0;   // butée min/max atteinte
+        if (_zoomLeft != 0) return;
+        StopZoomAnimation();
+        _zoomRest ??= CreateZoomRest();
+        _zoomRest.Start();
+    }
+
+    private System.Windows.Threading.DispatcherTimer CreateZoomRest()
+    {
+        var t = new System.Windows.Threading.DispatcherTimer { Interval = ZoomRestDelay };
+        t.Tick += (_, _) => { t.Stop(); EndZoomPreview(); };
+        return t;
+    }
+
+    // ---------- historique de vue ----------
+
+    /// <summary>Vrai s'il existe un cadrage précédent (Alt+←).</summary>
+    public bool CanViewBack => _viewBack.Count > 0;
+
+    /// <summary>Vrai s'il existe un cadrage suivant (Alt+→).</summary>
+    public bool CanViewForward => _viewForward.Count > 0;
+
+    /// <summary>Mémorise le cadrage courant avant un changement de vue (zoom, cadrage, début d'un déplacement) ; vide l'historique « suivant ».</summary>
+    public void PushView()
+    {
+        var v = (Camera.Origin, Camera.Zoom);
+        if (_viewBack.Count > 0 && SameView(_viewBack[^1], v)) return;
+        _viewBack.Add(v);
+        if (_viewBack.Count > MaxViewHistory) _viewBack.RemoveAt(0);
+        _viewForward.Clear();
+    }
+
+    /// <summary>Revient au cadrage précédent. Faux s'il n'y en a pas.</summary>
+    public bool ViewBack() => Travel(_viewBack, _viewForward);
+
+    /// <summary>Repart vers le cadrage suivant. Faux s'il n'y en a pas.</summary>
+    public bool ViewForward() => Travel(_viewForward, _viewBack);
+
+    private bool Travel(List<(Point2 Origin, double Zoom)> from, List<(Point2 Origin, double Zoom)> to)
+    {
+        StopZoomAnimation();
+        _zoomRest?.Stop();
+        var current = (Camera.Origin, Camera.Zoom);
+        while (from.Count > 0 && SameView(from[^1], current)) from.RemoveAt(from.Count - 1);   // entrée identique à la vue actuelle : sautée
+        if (from.Count == 0) return false;
+        var target = from[^1];
+        from.RemoveAt(from.Count - 1);
+        to.Add(current);
+        Camera.SetView(target.Origin, target.Zoom);
+        EndZoomPreview();
+        return true;
+    }
+
+    private static bool SameView((Point2 Origin, double Zoom) a, (Point2 Origin, double Zoom) b) =>
+        Math.Abs(a.Zoom - b.Zoom) <= 1e-6 * b.Zoom && Math.Abs(a.Origin.X - b.Origin.X) * b.Zoom < 0.5 && Math.Abs(a.Origin.Y - b.Origin.Y) * b.Zoom < 0.5;
+
+    /// <summary>Centre la vue sur un point du folio sans changer le zoom (mini-carte).</summary>
+    public void CenterOn(Point2 world)
+    {
+        StopZoomAnimation();
+        Camera.SetView(new Point2(world.X - (ViewWidth / 2 / Camera.Zoom), world.Y - (ViewHeight / 2 / Camera.Zoom)), Camera.Zoom);
+    }
+
+    /// <summary>Arrête le zoom animé en cours (la caméra reste où elle est).</summary>
+    public void StopZoomAnimation()
+    {
+        _zoomLeft = 0;
+        if (!_animating) return;
+        _animating = false;
+        System.Windows.Media.CompositionTarget.Rendering -= OnZoomFrame;
+    }
+
     /// <summary>Zoom étendu : cadre toute la feuille.</summary>
     public void ZoomExtents()
     {
         if (_owner.Doc.Get<Folio>(FolioId) is not { } f) return;
+        StopZoomAnimation();
+        if (!_autoFit) PushView();   // recadrage automatique (taille de la vue) : pas d'historique
         _fitting = true;
-        try { Camera.Fit(new Rect2(0, 0, f.Width, f.Height), Math.Max(ViewWidth - (RightInset * _deviceScale), ViewWidth / 2), Math.Max(ViewHeight - (BottomInset * _deviceScale), ViewHeight / 2), FitMargin); }
+        try
+        {
+            double top = Math.Min(TopInset * _deviceScale, ViewHeight / 4);
+            Camera.Fit(new Rect2(0, 0, f.Width, f.Height), Math.Max(ViewWidth - (RightInset * _deviceScale), ViewWidth / 2), Math.Max(ViewHeight - (BottomInset * _deviceScale) - top, ViewHeight / 2), FitMargin);
+            // barre contextuelle en haut à gauche : la feuille commence sous elle
+            if (top > 0) Camera.SetView(new Point2(Camera.Origin.X, Camera.Origin.Y - (top / Camera.Zoom)), Camera.Zoom);
+        }
         finally { _fitting = false; }
         _autoFit = true; _fitW = ViewWidth; _fitH = ViewHeight;
     }
@@ -290,6 +448,8 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
 
     private void ApplyFocus()
     {
+        StopZoomAnimation();
+        if (_focus != null && ViewWidth > 0) PushView();
         if (_focus is { } r) { _autoFit = false; Camera.Fit(r, ViewWidth, ViewHeight, FitMargin); }
         _focus = null;
         _needsFit = false;
@@ -326,6 +486,20 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         }
     }
     private double _bottomInset;
+
+    /// <summary>Hauteur (pixels logiques) occupée en haut du canevas par la barre contextuelle flottante : le cadrage de la feuille la laisse libre.</summary>
+    public double TopInset
+    {
+        get => _topInset;
+        set
+        {
+            double v = double.IsFinite(value) ? Math.Max(0, value) : 0;
+            if (Math.Abs(v - _topInset) < 0.5) return;
+            _topInset = v;
+            if (_autoFit) { _fitW = -1; Redraw?.Invoke(); }
+        }
+    }
+    private double _topInset;
 
     /// <summary>Largeur (pixels logiques) occupée à droite du canevas par le panneau Propriétés ancré : le cadrage de la feuille la laisse libre.</summary>
     public double RightInset

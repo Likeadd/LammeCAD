@@ -69,22 +69,21 @@ public static class WireLengthSettings
 /// Longueur indicative des fils (spec P12 § 7, <c>wire.length.calc</c>), recalculée à chaque demande comme les potentiels, jamais stockée.
 /// Par ligne raccordée des listes de raccordement (borniers puis composants, chaque paire de broches une seule fois) : si les deux
 /// extrémités (équipement ou bornier) ont un élément d'implantation d'encombrement connu, dans la même armoire et sur la même face,
-/// L = distance de Manhattan entre les centres d'emprise + 2 × réserve ; sinon « non calculable » avec le motif. Si le fil emprunte des
-/// goulottes (<see cref="DuctIndex"/> : rattachement manuel, sinon chemin en L), L = trajet extrémité → goulotte(s) → extrémité en distances de
-/// Manhattan (jamais inférieur au trajet direct) + 2 × réserve, ligne marquée estimée. Cheminements réels non modélisés. Fonction pure.
+/// L = distance de Manhattan entre les centres d'emprise + 2 × réserve ; sinon « non calculable » avec le motif. Si la plaque/porte porte des
+/// goulottes reliées entre les deux extrémités, L = longueur du tracé du routage (<see cref="DuctIndex.Path"/> : appareil → axes des goulottes →
+/// appareil, jamais inférieure au trajet direct) + 2 × réserve, ligne marquée estimée. Même tracé que l'affichage et le remplissage. Fonction pure.
 /// // À VALIDER par un électricien/BE avant usage réel
 /// </summary>
 public static class WireLengths
 {
-    public const string Source = "Hypothèses LammeCAD, spec P12 § 7 (aucune source normative) : Manhattan entre centres d'emprise + réserve par extrémité";
+    public const string Source = "Hypothèses LammeCAD, spec P12 § 7 (aucune source normative) : tracé dans le réseau des goulottes (sinon Manhattan) entre centres d'emprise + réserve par extrémité";
 
-    public static WireLengthReport Estimate(LayoutContext layout, ConnectionReport connections, double endReserve)
+    /// <summary>
+    /// Élément d'implantation d'une extrémité de fil (bornier de la borne, sinon équipement de l'élément), ou motif de refus : non placé, placé
+    /// plusieurs fois, encombrement inconnu. Partagé par les longueurs et le routage (<see cref="WireRouting"/>).
+    /// </summary>
+    internal static Func<NodeRef, (LayoutItem? Item, WireLengthReason? Refusal)> EndResolver(LayoutContext layout)
     {
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(connections);
-        if (!double.IsFinite(endReserve) || endReserve < 0 || endReserve > WireLengthSettings.MaxReserve)
-            throw new ArgumentOutOfRangeException(nameof(endReserve), endReserve, "réserve hors [0, 10 000] mm");
-
         var stripOfSymbol = new Dictionary<EntityId, EntityId>();
         foreach (var t in layout.Entities.Values.OfType<Terminal>().OrderBy(t => t.Id.Value))
             foreach (var l in t.Levels)
@@ -96,7 +95,24 @@ public static class WireLengths
                 if (!placements.TryGetValue(key, out var l)) placements[key] = l = new List<LayoutItem>();
                 l.Add(i);
             }
+        return n =>
+        {
+            EntityId? key = stripOfSymbol.TryGetValue(n.Entity, out var s) ? s : layout.Report.Devices.DeviceOf(n.Entity)?.Id;
+            if (key == null || !placements.TryGetValue(key.Value, out var items)) return (null, WireLengthReason.EndNotPlaced);
+            if (items.Count > 1) return (null, WireLengthReason.PlacedTwice);
+            if (!LayoutSizes.Resolve(items[0], layout).IsKnown) return (null, WireLengthReason.UnknownSize);
+            return (items[0], null);
+        };
+    }
 
+    public static WireLengthReport Estimate(LayoutContext layout, ConnectionReport connections, double endReserve)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(connections);
+        if (!double.IsFinite(endReserve) || endReserve < 0 || endReserve > WireLengthSettings.MaxReserve)
+            throw new ArgumentOutOfRangeException(nameof(endReserve), endReserve, "réserve hors [0, 10 000] mm");
+
+        var End = EndResolver(layout);
         var index = DuctIndex.Build(layout);
         var rows = new List<WireLengthRow>();
         var done = new HashSet<(NodeRef, NodeRef)>();
@@ -122,39 +138,17 @@ public static class WireLengths
                     rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, Manhattan(ca, la) + SheetLinks.Gap(enc) + Manhattan(lb, cb) + (2 * endReserve), WireLengthReason.None, "", 0, true, key));
                 continue;
             }
-            var route = index.Route(ia, ca, cb, key, out _);
-            if (route.Count == 0)
+            // tracé du routage (réseau des goulottes, DuctNetwork) : même chemin que l'affichage et le taux de remplissage
+            if (index.Path(ia, ca, cb, key, out _) is not { } path)
             {
-                double direct = Math.Abs(ca.X - cb.X) + Math.Abs(ca.Y - cb.Y) + (2 * endReserve);
-                rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, direct, WireLengthReason.None, "", 0, false, key));
+                rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, Manhattan(ca, cb) + (2 * endReserve), WireLengthReason.None, "", 0, false, key));
                 continue;
             }
-            // goulottes dans l'ordre de parcours (de A vers B), entrée = point le plus proche de la position courante, sortie = point le plus proche de B
-            double length = 2 * endReserve;
-            var cur = ca;
-            foreach (var d in route.OrderBy(d => Manhattan(ca, Clamp(ca, d.Rect))).ThenBy(d => d.Item.Id.Value))
-            {
-                var enter = Clamp(cur, d.Rect);
-                var exit = Clamp(cb, d.Rect);
-                length += Manhattan(cur, enter) + Manhattan(enter, exit);
-                cur = exit;
-            }
-            length += Manhattan(cur, cb);
-            rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, length, WireLengthReason.None, "", route.Count, false, key));
+            rows.Add(new WireLengthRow(r.From, r.To, r.WireNumber, path.Length + (2 * endReserve), WireLengthReason.None, "", path.Ducts.Count, false, key));
         }
         return new WireLengthReport(rows.ToValueList(), endReserve);
 
-        (LayoutItem? Item, WireLengthReason? Refusal) End(NodeRef n)
-        {
-            EntityId? key = stripOfSymbol.TryGetValue(n.Entity, out var s) ? s : layout.Report.Devices.DeviceOf(n.Entity)?.Id;
-            if (key == null || !placements.TryGetValue(key.Value, out var items)) return (null, WireLengthReason.EndNotPlaced);
-            if (items.Count > 1) return (null, WireLengthReason.PlacedTwice);
-            if (!LayoutSizes.Resolve(items[0], layout).IsKnown) return (null, WireLengthReason.UnknownSize);
-            return (items[0], null);
-        }
-
         static double Manhattan(Geometry.Point2 p, Geometry.Point2 q) => Math.Abs(p.X - q.X) + Math.Abs(p.Y - q.Y);
-        static Geometry.Point2 Clamp(Geometry.Point2 p, Geometry.Rect2 r) => new(Math.Clamp(p.X, r.X, r.Right), Math.Clamp(p.Y, r.Y, r.Bottom));
         Geometry.Point2 Center(LayoutItem i) => LayoutSizes.Footprint(i, LayoutSizes.Resolve(i, layout)).Center;
     }
 }

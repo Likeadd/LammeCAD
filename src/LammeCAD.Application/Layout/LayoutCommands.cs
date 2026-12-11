@@ -224,6 +224,9 @@ public sealed class LayoutCommands
         var dragged = new List<LayoutItem>();
         foreach (var it in _doc.All<LayoutItem>())
             if (!moving.ContainsKey(it.Id) && it.MountedOn is { } r && railIds.Contains(r)) { moving[it.Id] = it; dragged.Add(it); }
+        // la poignée en porte suit son sectionneur (report plaque → porte = translation : même déplacement)
+        foreach (var h in _doc.All<LayoutItem>())
+            if (!moving.ContainsKey(h.Id) && LayoutAccessories.HandleTarget(h) is { } ht && moving.ContainsKey(ht)) moving[h.Id] = h;
         var newPos = moving.Values.ToDictionary(i => i.Id, i => new Point2(i.Position.X + delta.X, i.Position.Y + delta.Y));
         var dims = chosen.Select(i => _doc.Get<LayoutDimension>(i)).Where(d => d != null).Select(d => d!).ToList();
         if (moving.Count == 0 && dims.Count == 0) throw new InvalidOperationException("aucun élément d'implantation à déplacer");
@@ -377,6 +380,8 @@ public sealed class LayoutCommands
         ArgumentNullException.ThrowIfNull(ids);
         var doomed = ids.Distinct().Where(i => _doc.Get(i) is LayoutItem or LayoutDimension).ToList();
         if (doomed.Count == 0) throw new InvalidOperationException("aucun élément d'implantation à supprimer");
+        // la poignée d'un sectionneur supprimé part avec lui
+        doomed.AddRange(_doc.All<LayoutItem>().Where(h => LayoutAccessories.HandleTarget(h) is { } t && doomed.Contains(t) && !doomed.Contains(h.Id)).Select(h => h.Id).ToList());
         var set = doomed.ToHashSet();
         using var tx = _doc.Begin("Supprimer des éléments d'implantation");
         foreach (var other in _doc.All<LayoutItem>().Where(i => !set.Contains(i.Id) && i.MountedOn is { } r && set.Contains(r)).ToList())
@@ -691,6 +696,117 @@ public sealed class LayoutCommands
         var orphans = _svc.Orphans.Where(i => enclosure == null || i.EnclosureId == enclosure).Select(i => i.Id).ToList();
         if (orphans.Count == 0) return 0;
         return DeleteItems(orphans);
+    }
+
+    // ---------- barrette PE, poignée de sectionneur ----------
+
+    /// <summary>Câbles à âme PE dont une extrémité (bornier, appareil, automate) est placée dans l'armoire.</summary>
+    public int CablesWithPeInto(EntityId enclosure)
+    {
+        var ctx = _svc.Context;
+        var placed = new HashSet<EntityId>();
+        foreach (var it in _doc.All<LayoutItem>().Where(i => i.EnclosureId == enclosure && !i.IsOwn && i.Target != null))
+        {
+            placed.Add(it.Target!.Value);
+            if (ctx.Target(it).DeviceId is { } d) placed.Add(d);
+        }
+        return _doc.All<Cable>().Count(c => c.HasProtectiveCore && ((c.From is { } f && placed.Contains(f)) || (c.To is { } t && placed.Contains(t))));
+    }
+
+    /// <summary>Nombre de points proposé pour la barrette PE de l'armoire (<see cref="LayoutAccessories.SuggestEarthPoints"/>).</summary>
+    public int SuggestEarthPoints(EntityId enclosure)
+    {
+        var enc = RequireEnclosure(enclosure);
+        return LayoutAccessories.SuggestEarthPoints(CablesWithPeInto(enclosure), enc.Doors, enc.Plates);
+    }
+
+    /// <summary>
+    /// Barrette de terre (PE) de <paramref name="points"/> points au pas <paramref name="pitch"/> sur la plaque <paramref name="sheet"/> ; sans position :
+    /// centrée en bas de plaque, 20 mm au-dessus du bord. Refus si elle est plus longue que la plaque. Une transaction.
+    /// </summary>
+    public LayoutItem AddEarthBar(EntityId enclosure, int points, double pitch = LayoutAccessories.DefaultEarthPitch, int sheet = 1, Point2? position = null)
+    {
+        var enc = RequireEnclosure(enclosure);
+        RequireSheet(enc, LayoutFace.MountingPlate, sheet);
+        var size = LayoutAccessories.EarthBarSize(points, pitch);
+        var (pw, ph) = enc.PlateSize(sheet);
+        if (size.Width > pw)
+            throw new InvalidOperationException($"barrette PE de {size.Width:0} mm plus longue que la plaque ({pw:0} mm) : réduire le pas ou le nombre de points");
+        var at = position ?? new Point2(Math.Max(0, (pw - size.Width) / 2), Math.Max(0, ph - size.Height - 20));
+        var item = new LayoutItem
+        {
+            Id = EntityId.New(), EnclosureId = enclosure, Face = LayoutFace.MountingPlate, Sheet = sheet, Kind = LayoutItemKind.Accessory, Position = at, Size = size,
+            Label = "PE",
+            Attributes = ValueMap.Empty.With(LayoutAccessories.RoleKey, LayoutAccessories.EarthBar)
+                .With(LayoutAccessories.PointsKey, points.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        };
+        if (item.Error() is { } err) throw new ArgumentException("barrette PE invalide : " + err);
+        using var tx = _doc.Begin("Ajouter une barrette PE");
+        tx.Add(item);
+        tx.Commit();
+        return item;
+    }
+
+    /// <summary>
+    /// Poignée en porte <paramref name="door"/> du sectionneur <paramref name="device"/> (élément posé sur une plaque) : centrée sur son axe reporté en porte,
+    /// repère du sectionneur pour libellé. Elle suit ensuite le sectionneur (déplacement, suppression). Une transaction.
+    /// </summary>
+    public LayoutItem AddHandle(EntityId device, int? door = null, double size = LayoutAccessories.DefaultHandleSize)
+    {
+        var dev = _doc.Get<LayoutItem>(device) ?? throw new InvalidOperationException("élément d'implantation introuvable");
+        if (dev.IsOwn || dev.Face != LayoutFace.MountingPlate) throw new InvalidOperationException("une poignée se rapporte à un appareil posé sur une plaque de montage");
+        var ctx = _svc.Context;
+        string tag = ctx.Target(dev).Tag.Trim();
+        if (_doc.All<LayoutItem>().Any(h => LayoutAccessories.HandleTarget(h) == device)) throw new InvalidOperationException($"{tag} a déjà une poignée en porte");
+        if (!(size is >= 20 and <= 300)) throw new ArgumentOutOfRangeException(nameof(size), "taille de poignée hors [20, 300] mm");
+        var enc = RequireEnclosure(dev.EnclosureId);
+        if (door is { } given) RequireSheet(enc, LayoutFace.Front, given);
+        if (HandleAxis(enc, dev, 1, ctx) == null) throw new InvalidOperationException($"{tag} : encombrement inconnu, axe de commande impossible à situer");
+        // porte demandée, sinon la première porte devant l'axe du sectionneur
+        bool Inside(int d) => HandleAxis(enc, dev, d, ctx) is { } a && enc.DoorSize(d) is var (dw, dh) && a.X >= 0 && a.Y >= 0 && a.X <= dw && a.Y <= dh;
+        int chosen = door ?? Enumerable.Range(1, enc.Doors).FirstOrDefault(Inside);
+        if (chosen == 0 || !Inside(chosen))
+            throw new InvalidOperationException(door is { } g ? $"{tag} : l'axe du sectionneur tombe hors de la porte {g}" : $"{tag} : aucune porte devant l'axe du sectionneur");
+        var axis = HandleAxis(enc, dev, chosen, ctx)!.Value;
+        var item = new LayoutItem
+        {
+            Id = EntityId.New(), EnclosureId = enc.Id, Face = LayoutFace.Front, Sheet = chosen, Kind = LayoutItemKind.Accessory,
+            Position = new Point2(axis.X - (size / 2), axis.Y - (size / 2)), Size = new Dimensions(size, size, LayoutAccessories.HandleDepth), Label = tag,
+            Attributes = ValueMap.Empty.With(LayoutAccessories.RoleKey, LayoutAccessories.Handle).With(LayoutAccessories.HandleOfKey, device.Value.ToString()),
+        };
+        if (item.Error() is { } err) throw new ArgumentException("poignée invalide : " + err);
+        using var tx = _doc.Begin("Ajouter une poignée de sectionneur");
+        tx.Add(item);
+        tx.Commit();
+        return item;
+    }
+
+    /// <summary>Recentre les poignées décalées sur l'axe de leur sectionneur (<paramref name="enclosure"/> nul : toutes). Une transaction ; rend le nombre corrigé.</summary>
+    public int AlignHandles(EntityId? enclosure = null)
+    {
+        var ctx = _svc.Context;
+        var moves = new List<LayoutItem>();
+        foreach (var h in _doc.All<LayoutItem>().Where(h => LayoutAccessories.IsHandle(h) && (enclosure == null || h.EnclosureId == enclosure) && h.Size != null))
+        {
+            if (LayoutAccessories.HandleTarget(h) is not { } t || _doc.Get<LayoutItem>(t) is not { Face: LayoutFace.MountingPlate } dev || dev.EnclosureId != h.EnclosureId) continue;
+            if (_doc.Get<Enclosure>(h.EnclosureId) is not { } enc || HandleAxis(enc, dev, h.Sheet, ctx) is not { } axis) continue;
+            var f = LayoutSizes.Footprint(h, LayoutSizes.Resolve(h, ctx));
+            var to = new Point2(h.Position.X + axis.X - (f.X + (f.Width / 2)), h.Position.Y + axis.Y - (f.Y + (f.Height / 2)));
+            if (Math.Abs(to.X - h.Position.X) > 1e-6 || Math.Abs(to.Y - h.Position.Y) > 1e-6) moves.Add(h with { Position = to });
+        }
+        if (moves.Count == 0) return 0;
+        using var tx = _doc.Begin("Aligner les poignées de sectionneur");
+        foreach (var m in moves) tx.Update(m);
+        tx.Commit();
+        return moves.Count;
+    }
+
+    private static Point2? HandleAxis(Enclosure enc, LayoutItem dev, int door, LayoutContext ctx)
+    {
+        var rs = LayoutSizes.Resolve(dev, ctx);
+        if (!rs.IsKnown) return null;
+        var f = LayoutSizes.Footprint(dev, rs);
+        return LayoutAccessories.PlateToDoor(enc, dev.Sheet, door, new Point2(f.X + (f.Width / 2), f.Y + (f.Height / 2)));
     }
 
     // ---------- contrôles communs ----------

@@ -88,7 +88,7 @@ public sealed class SourceSnapshotFactory : ISourceSnapshotFactory
         if ((attributes & FileAttributes.Directory) != 0) return "un dossier n'est pas un fichier à importer";
         if ((attributes & FileAttributes.ReparsePoint) != 0) return "lien ou point d'analyse refusé";
         // base SQLite en cours d'écriture : sa copie seule serait incohérente
-        if (Path.GetExtension(full).Equals(".vcad", StringComparison.OrdinalIgnoreCase))
+        if (Path.GetExtension(full) is var ext && (ext.Equals(".vcad", StringComparison.OrdinalIgnoreCase) || ext.Equals(SeeExpertProjectAdapter.Extension, StringComparison.OrdinalIgnoreCase)))
             foreach (var side in new[] { full + "-journal", full + "-wal" })
                 if (new FileInfo(side) is { Exists: true, Length: > 0 }) return "projet en cours d'écriture : fermez-le avant de l'importer";
         return null;

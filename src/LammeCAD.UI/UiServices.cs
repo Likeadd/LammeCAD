@@ -35,6 +35,16 @@ public interface IUiServices
     bool EditAttributes(AttributeGridViewModel grid, Func<string?> validate);
     /// <summary>Assistant d'E/S d'automate : modifie l'assistant pas à pas, vrai si l'utilisateur demande l'application.</summary>
     bool RunPlcWizard(LammeCAD.Application.Plc.PlcIoWizard wizard);
+    /// <summary>Configurateur d'automate (cartes par référence, mnémoniques) : vrai = appliquer.</summary>
+    bool EditPlcConfiguration(LammeCAD.Application.Plc.PlcConfigurator configurator) => false;
+    /// <summary>Choix guidé du matériel (catégories, critères, référence) : vrai = validé, <see cref="EquipmentPickerViewModel.Result"/> renseigné.</summary>
+    bool PickEquipment(EquipmentPickerViewModel picker) => false;
+    /// <summary>Choix d'un symbole par son dessin : clé choisie, nul = annulé, vide = fenêtre non fournie (saisie de la clé).</summary>
+    string? PickSymbol(SymbolPickerViewModel picker) => "";
+    /// <summary>Choix d'un dossier, ou nul.</summary>
+    string? PickFolder(string title) => null;
+    /// <summary>Propriétés du composant (nom, références) : vrai = appliquées, faux = annulé, nul = fenêtre non fournie (formulaire générique utilisé).</summary>
+    bool? EditComponentProperties(ComponentPropertiesForm form) => null;
     /// <summary>Fenêtre « Tableaux et circuits » (non modale).</summary>
     void ShowPowerWindow(MainViewModel vm);
     /// <summary>Fenêtre d'implantation d'armoire : liste « À placer », liste d'implantation, anomalies et exports (non modale).</summary>
@@ -77,6 +87,8 @@ public interface IUiServices
     bool ShowSymbolSearch(MainViewModel vm) => false;
     /// <summary>Fenêtre « Paramètres » (non modale) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
     void ShowSettingsWindow(MainViewModel vm) { }
+    /// <summary>Explorateur de folios (liste et actions de dossier), une seule fenêtre à la fois.</summary>
+    void ShowFolioExplorer(MainViewModel vm) { }
     /// <summary>Aide-mémoire imprimable des raccourcis ; sans effet par défaut.</summary>
     void ShowShortcutSheet(MainViewModel vm) { }
 
@@ -137,6 +149,17 @@ public sealed class WpfUiServices : IUiServices
     public bool EditTagSettings(TagSettingsDraft draft) => new TagSettingsWindow(draft) { Owner = Owner }.ShowDialog() == true;
 
     public bool RunPlcWizard(LammeCAD.Application.Plc.PlcIoWizard wizard) => new PlcWizardWindow(wizard) { Owner = Owner }.ShowDialog() == true;
+    public bool EditPlcConfiguration(LammeCAD.Application.Plc.PlcConfigurator configurator) => new PlcConfiguratorWindow(configurator) { Owner = Owner }.ShowDialog() == true;
+    /// <summary>Ouverte depuis les propriétés du composant, la fenêtre est posée au-dessus d'elles.</summary>
+    public string? PickSymbol(SymbolPickerViewModel picker) => new SymbolPickerWindow(picker) { Owner = Owner }.ShowDialog() == true ? picker.Selected?.Key : null;
+    public string? PickFolder(string title)
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = title };
+        return dlg.ShowDialog(Owner) == true ? dlg.FolderName : null;
+    }
+    public bool PickEquipment(EquipmentPickerViewModel picker) =>
+        new EquipmentPickerWindow(picker) { Owner = System.Windows.Application.Current?.Windows.OfType<ComponentPropertiesWindow>().FirstOrDefault(w => w.IsActive) ?? Owner }.ShowDialog() == true;
+    public bool? EditComponentProperties(ComponentPropertiesForm form) => new ComponentPropertiesWindow(form) { Owner = Owner }.ShowDialog() == true;
 
     public void ShowPowerWindow(MainViewModel vm)
     {
@@ -177,6 +200,7 @@ public sealed class WpfUiServices : IUiServices
     public void ShowGlobalSearch(MainViewModel vm) => UiFactories.GlobalSearch?.Invoke(vm, Owner);
     public bool ShowSymbolSearch(MainViewModel vm) => SymbolQuickPicker.Show(vm, Owner);
     public void ShowSettingsWindow(MainViewModel vm) => SettingsWindow.ShowSingle(vm, Owner);
+    public void ShowFolioExplorer(MainViewModel vm) => FolioExplorerWindow.ShowSingle(vm, Owner);
     public void ShowStartScreen(MainViewModel vm) => StartWindow.Run(vm, Owner);
     public void ShowShortcutSheet(MainViewModel vm) => new ShortcutSheetWindow(vm) { Owner = Owner }.ShowDialog();
 }

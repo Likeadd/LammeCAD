@@ -111,7 +111,7 @@ public sealed class ConnectorService
 
     public ConnectorConnectionList BuildConnections()
     {
-        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        var s = ElectricalSnapshot.TakeOutput(_doc, _catalog, _potentials);
         return ConnectorConnectionList.Build(s.Entities, ConnectionLists.Build(s.Entities, _catalog, s.Potentials));
     }
 

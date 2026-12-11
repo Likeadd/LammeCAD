@@ -67,13 +67,43 @@ public sealed class SymbolEditorViewModel : ObservableObject
     private SymbolEditorContext _context;
     private bool _showPlacement = true;
 
-    public SymbolEditorViewModel(MainViewModel main, SymbolEditorModel model)
+    public SymbolEditorViewModel(MainViewModel main, SymbolEditorModel model, SymbolSaveTarget? target = null)
     {
+        _target = target ?? new SymbolSaveTarget();
         _main = main ?? throw new ArgumentNullException(nameof(main));
         Model = model ?? throw new ArgumentNullException(nameof(model));
         _context = main.SymbolContext(model);
+        Destinations = new[] { new SymbolBaseRef("", Text.Get("bases.dest.project")) }
+            .Concat(main.UserBases.Where(b => b.IsAvailable).Select(b => new SymbolBaseRef(b.Id, b.Name))).ToList();
+        if (!_target.ProjectOnly && Destinations.All(d => d.Id != _target.BaseId)) _target = _target with { BaseId = main.WorkingBase.Id };
         Model.Changed += OnModelChanged;
         Refresh();
+    }
+
+    private SymbolSaveTarget _target;
+
+    /// <summary>Destinations d'enregistrement : ce projet seulement (identifiant vide), puis les bases de l'utilisateur.</summary>
+    public IReadOnlyList<SymbolBaseRef> Destinations { get; }
+
+    public SymbolBaseRef Destination
+    {
+        get => Destinations.First(d => d.Id == (_target.ProjectOnly ? "" : _target.BaseId));
+        set
+        {
+            if (value == null || value == Destination) return;
+            _target = _target with { ProjectOnly = value.Id.Length == 0, BaseId = value.Id.Length == 0 ? null : value.Id };
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Symboles identiques du projet que le nouveau dessin peut remplacer ; 0 : le dessin ne vient pas d'un symbole posé.</summary>
+    public int SameOnFolios => _main.ReplacedBy(_target with { AllOccurrences = true }, "").Count;
+
+    /// <summary>Remplacer toutes les occurrences du projet, et pas seulement le symbole sélectionné.</summary>
+    public bool ReplaceAll
+    {
+        get => _target.AllOccurrences;
+        set { if (value == _target.AllOccurrences) return; _target = _target with { AllOccurrences = value }; OnPropertyChanged(); }
     }
 
     public SymbolEditorModel Model { get; }
@@ -357,7 +387,7 @@ public sealed class SymbolEditorViewModel : ObservableObject
     /// <summary>Enregistre dans la bibliothèque utilisateur ; refus (anomalies, occurrences) affiché dans <see cref="Status"/> et signalé.</summary>
     public bool Save(bool confirmed = false)
     {
-        var err = _main.SaveUserSymbol(Model, confirmed);
+        var err = _main.SaveUserSymbol(Model, confirmed, _target);
         if (err != null)
         {
             Status = err;

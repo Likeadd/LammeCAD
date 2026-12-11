@@ -12,7 +12,7 @@
 7. **Recherche** : nouvelle commande `tools.search` (Ctrl+K) ; `tools.command-palette` garde Ctrl+Shift+P. Une surcharge utilisateur de raccourci prime toujours sur un défaut.
 8. **Cadre** : `Native` reste le défaut pendant toute la refonte. L7-h passe à `Custom` seulement si la porte F1 (spec § 10 : B1 à 1366 px, capture réelle) est franchie ; sinon il reste natif. Un choix enregistré n'est jamais changé.
 9. **Échanges** : modèle neutre pur `Domain/Exchange/Neutral`, port `IProjectAdapter` dans Application, implémentations dans Infrastructure. Lecture d'une copie privée de la source, empreinte contrôlée avant et après.
-10. **SEE** : `SeePrjAdapter` reconnaît l'extension `.seeprj` et n'ouvre pas le fichier ; aucune rétro-ingénierie, aucun renommage, aucun export. Toute lecture future exige documentation, API ou SDK autorisé, et un nouvel ADR. `.sep` n'est jamais traité comme `.seeprj`.
+10. **SEE** : `SeePrjAdapter` reconnaît l'extension `.seeprj` et n'ouvre pas le fichier ; aucune rétro-ingénierie, aucun renommage, aucun export. Toute lecture future exige documentation, API ou SDK autorisé, et un nouvel ADR. `.sep` n'est jamais traité comme `.seeprj`. Voir ADR-0022 pour `.seexpprj`.
 11. **XML** : `lammecad-exchange` version 1, entrée non fiable (flux, DTD interdite, sans résolveur, bornes), refus intégral, nouveau projet seulement, validations existantes du document.
 
 ## Conséquences

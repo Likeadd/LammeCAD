@@ -151,14 +151,14 @@ public sealed record DuctFillReport(ValueList<DuctFillRow> Ducts, double MaxRati
 
 /// <summary>
 /// Taux de remplissage des goulottes. Rattachement des fils : pour chaque liaison entre deux éléments d'implantation de même armoire, même face
-/// et même plaque/porte, chemin orthogonal en L entre les centres d'emprise (deux variantes : horizontal puis vertical, vertical puis horizontal ;
-/// celle qui traverse le plus de goulottes est retenue, à égalité la première) ; toute goulotte dont l'emprise est coupée par le chemin porte le fil.
+/// et même plaque/porte, tracé du routage (<see cref="DuctIndex.Path"/> : plus court chemin dans le réseau des goulottes, <see cref="DuctNetwork"/>) ;
+/// chaque goulotte parcourue porte le fil. Même tracé que l'affichage du routage et les longueurs de fils.
 /// Section du fil : celle de la ligne de raccordement, sinon la section supposée des réglages. Diamètre : <see cref="ConductorDiameterTable"/>.
 /// Fonction pure et déterministe. Hypothèses LammeCAD sans source normative. // À VALIDER par un électricien/BE avant usage réel
 /// </summary>
 public static class DuctFill
 {
-    public const string Source = "Hypothèses LammeCAD (aucune source normative) : chemin orthogonal en L entre centres d'emprise, aire de goulotte = hauteur × profondeur, parois ignorées";
+    public const string Source = "Hypothèses LammeCAD (aucune source normative) : plus court chemin dans le réseau des goulottes entre centres d'emprise, aire de goulotte = hauteur × profondeur, parois ignorées";
 
     public static DuctFillReport Compute(LayoutContext layout, ConnectionReport connections, DuctFillSettings settings, ConductorDiameterTable? table = null)
     {

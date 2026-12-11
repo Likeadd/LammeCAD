@@ -8,8 +8,32 @@
 
 ## Ersetzen
 
-- **Symbol ersetzen** (`symbol.replace`, teilweise): ändert das Symbol eines Elements und behält dabei Kennzeichen, Bauteil, Position und Leitungen. Die Anschlüsse werden über ihren Namen zugeordnet; existiert ein angeschlossener Anschluss nicht mehr, wird das Ersetzen abgelehnt, sofern nicht bestätigt wird (die Verknüpfungen werden dann gelöst).
+- **Symbol ersetzen** (`symbol.replace`): ändert das Symbol eines Elements und behält dabei Kennzeichen, Bauteil, Position und Leitungen. Die Anschlüsse werden über ihren Namen zugeordnet; existiert ein angeschlossener Anschluss nicht mehr, wird das Ersetzen abgelehnt, sofern nicht bestätigt wird (die Verknüpfungen werden dann gelöst). Ein Fenster zeigt die Symbole als Zeichnung; zuerst kommen diejenigen, die die angeschlossenen Leitungen behalten.
 - **Bauteil ersetzen** (`component.replace`): dieselbe Operation für alle Vorkommen eines Symbols in der Auswahl, auf dem Blatt oder im Projekt, in einem Rückgängig-Schritt.
+
+## Symbolbibliotheken
+
+Eine **Bibliothek** ist eine Sammlung von Symbolen, Blöcken und Makros. Jedes Projekt wählt seine eigenen: nur deren Inhalt wird in den Listen und in der Suche angeboten.
+
+- **Öffnen**: `symbol.bases` (Bereich Symbole der Leiste, Menü ≡ Einfügen); zum schnellen Wechsel die Schaltfläche oben im Bibliotheksbereich.
+- **Mitgelieferte Bibliotheken**: IEC, ANSI, JIC und ISO, schreibgeschützt. **Eigene Bibliothek**: Ihre Symbole, Blöcke und Makros auf diesem Rechner (nichts wurde verschoben). **Neue Bibliothek**: je Kunde, Gewerk oder Maschine. **Gemeinsame Bibliothek**: ein Netzwerk- oder synchronisierter Ordner, den das ganze Team liest und erweitert.
+- **Kontrollkästchen**: aktiviert die Bibliothek im geöffneten Projekt (ein Rückgängig-Schritt). Die Pfeile legen die Priorität fest: bei gleicher Kennung gewinnt die obere Bibliothek. Die Auswahl kann für neue Projekte übernommen werden.
+- **Inhalt**: Symbole, Blöcke oder Makros wählen, dann einfügen, bearbeiten oder umbenennen, in eine andere Bibliothek kopieren oder verschieben, löschen; Strg oder Umschalt + Klick für mehrere. Der Vergleich zeigt die Unterschiede zwischen zwei Bibliotheken.
+- **Entfernen**: die Dateien einer lokalen Bibliothek werden im Ordner `_retirees` abgelegt; eine gemeinsame wird nur vergessen. Bereits verwendete Symbole bleiben im Projekt gespeichert.
+- **Projektsymbole aktualisieren** (`symbol.project.update`): übernimmt nach Bestätigung die Version der Bibliotheken. Ein Symbol, dessen verdrahteter Anschluss sich geändert hat, bleibt unverändert und wird gemeldet.
+- **Blöcke und Makros**: `block.create` und `macro.create` speichern in der Standardbibliothek; sind mehrere Ihrer Bibliotheken aktiv, lässt sich im Formular eine andere wählen. Bei gleichem Namen gewinnt die obere Bibliothek.
+- Ein Block oder Makro **nimmt die eigenen Symbole mit**, die der Zielbibliothek fehlen; ein vorhandenes Symbol wird nie ersetzt.
+- Die Start-Makros folgen der IEC-Bibliothek, deren Symbole sie verwenden. Zum Ändern in eine eigene Bibliothek kopieren.
+- Im Ordner einer Bibliothek: Symbole im Hauptordner, Unterordner `blocs` und `macros`.
+
+## Zeichnung eines platzierten Symbols ändern
+
+`symbol.edit.drawing` (Rechtsklick auf das Symbol) öffnet den Editor. Als Ziel wählen Sie **nur dieses Projekt** oder eine Bibliothek; ein Kontrollkästchen ersetzt alle gleichen Vorkommen im Projekt. Ein mitgeliefertes Symbol wird nie geändert: eine Kopie ersetzt es.
+
+## Verknüpfung und Datenblatt
+
+- **Verknüpfung** (`component.link.set`): http(s)-Adresse oder Dokument (PDF, Bild, Word, Excel, DXF…). Ein Dokument im Projektordner wird als relativer Pfad gespeichert. `component.link.open` öffnet es; bei einem Dokument wird nachgefragt, ein Programm wird immer abgelehnt.
+- **Datenblatt** (`component.datasheet.open`): öffnet die im zugewiesenen Artikel gespeicherte Adresse.
 
 ## Symbol erstellen oder ändern (Symboleditor)
 

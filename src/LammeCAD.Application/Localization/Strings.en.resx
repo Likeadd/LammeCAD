@@ -87,10 +87,10 @@ PDF generation: QuestPDF, Community license (MIT) under conditions, paid above U
   <data name="cmd.plc.assign-symbols" xml:space="preserve"><value>Assign channels to the selected symbols</value></data>
   <data name="cmd.plc.delete" xml:space="preserve"><value>Delete PLC</value></data>
   <data name="cmd.plc.io.export" xml:space="preserve"><value>Export the I/O table…</value></data>
-  <data name="cmd.plc.io.generate" xml:space="preserve"><value>Generate I/O sheets</value></data>
+  <data name="cmd.plc.io.generate" xml:space="preserve"><value>Generate I/O list (table sheets)</value></data>
   <data name="cmd.plc.io.import" xml:space="preserve"><value>Import I/O comments…</value></data>
   <data name="cmd.plc.io.wizard" xml:space="preserve"><value>PLC I/O wizard…</value></data>
-  <data name="cmd.plc.new" xml:space="preserve"><value>New PLC…</value></data>
+  <data name="cmd.plc.new" xml:space="preserve"><value>New empty PLC…</value></data>
   <data name="cmd.power.balance" xml:space="preserve"><value>Balance phases…</value></data>
   <data name="cmd.power.board.delete" xml:space="preserve"><value>Delete board</value></data>
   <data name="cmd.power.board.edit" xml:space="preserve"><value>Edit board…</value></data>
@@ -1536,6 +1536,7 @@ Remove them?</value></data>
   <data name="cmd.wire.class.pe" xml:space="preserve"><value>Wire: Protective earth</value></data>
   <data name="cmd.wire.class.hv" xml:space="preserve"><value>Wire: High voltage</value></data>
   <data name="cmd.wire.class.signal" xml:space="preserve"><value>Wire: Signal / bus</value></data>
+  <data name="cmd.wire.class.elv-ac" xml:space="preserve"><value>Wire: ELV AC control (≤ 50 V)</value></data>
   <data name="cmd.wire.class.check" xml:space="preserve"><value>Check wire classes</value></data>
   <data name="wclass.current" xml:space="preserve"><value>Wire: {0} {1}</value></data>
   <data name="wclass.auto" xml:space="preserve"><value>Wire: automatic class</value></data>

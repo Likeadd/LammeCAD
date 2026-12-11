@@ -13,8 +13,6 @@ namespace LammeCAD.UI.ViewModels;
 /// </summary>
 public sealed class StatusViewModel : ObservableObject
 {
-    /// <summary>Pixels par millimètre d'un zoom de 100 % (96 points par pouce).</summary>
-    private const double PixelsPerMmAt100 = 96 / 25.4;
     private const string None = "—";
 
     private readonly MainViewModel _main;
@@ -34,7 +32,7 @@ public sealed class StatusViewModel : ObservableObject
         : Text.Format("shell.status.cursor", None, None);
 
     public string ZoomText => Text.Format("shell.status.zoom",
-        _folio == null ? None : Math.Round(_folio.Camera.Zoom / PixelsPerMmAt100 * 100).ToString("0", CultureInfo.InvariantCulture) + " %");
+        _folio == null ? None : Math.Round(_folio.ZoomPercent).ToString("0", CultureInfo.InvariantCulture) + " %");
 
     /// <summary>« 1:n » quand le folio porte des vues d'implantation de même échelle, sinon « — ».</summary>
     public string ScaleText
@@ -52,6 +50,10 @@ public sealed class StatusViewModel : ObservableObject
     public string GridText => Text.Get(_main.Options.ShowGrid ? "shell.status.grid.on" : "shell.status.grid.off");
     public string SnapText => Text.Get(_main.Snapper.GridEnabled ? "shell.status.snap.on" : "shell.status.snap.off");
     public string LayerText => Text.Format("shell.status.layer", _main.CurrentLayers.Current);
+    /// <summary>Variante affichée et exportée ; le bouton n'existe que dans un projet à variantes.</summary>
+    public bool HasVariants => _main.Doc != null && LammeCAD.Application.Variants.VariantTable.Of(_main.Doc.Info).Variants.Count > 0;
+    public string VariantText => Text.Format("variant.status",
+        _main.Doc == null ? None : LammeCAD.Application.Variants.VariantTable.Of(_main.Doc.Info).Active?.Name ?? Text.Get("variant.all"));
     public string ToolText => Text.Format("mainwindowui.028", _folio?.ToolName ?? None);
     public string SelectionText => _main.SelectionText;
 

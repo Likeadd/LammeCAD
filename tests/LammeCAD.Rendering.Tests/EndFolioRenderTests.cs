@@ -109,6 +109,25 @@ public class EndFolioRenderTests
     }
 
     [Fact]
+    public void Minimal_cover_summary_and_bom_have_no_reference_grid()
+    {
+        var p = new EndFolioProject();
+        using (var tx = p.Doc.Begin("palette"))
+        {
+            tx.Update(p.Doc.Info! with { Settings = p.Doc.Info!.Settings.With(DrawingThemes.PresetKey, "vert").With(TitleBlocks.SettingTemplate, "minimal") });
+            tx.Commit();
+        }
+        p.Service.Generate(new EndFolioRequest(new HashSet<EndFolioKind> { EndFolioKind.Cover, EndFolioKind.Summary, EndFolioKind.Bom }));
+        foreach (var group in new[] { "cover", "summary", "bom" })
+        {
+            var folio = p.GroupFolios(group)[0];
+            using var bmp = Render(p, folio, "minimal-" + group);
+            // bande des repères de colonnes (entre le bord extérieur et le bord intérieur du haut) : vide
+            Ink(bmp, FolioFrame.OuterMargin + 1, FolioFrame.OuterMargin + 0.5, folio.Width - FolioFrame.OuterMargin - 1, FolioFrame.InnerMargin - 1).Should().Be(0, $"{group} : pas de grille de repérage");
+        }
+    }
+
+    [Fact]
     public void Generated_folios_are_exported_to_pdf_like_any_other_folio()
     {
         var p = new EndFolioProject();

@@ -64,6 +64,9 @@ public sealed record TagSettings
     public (string Function, string Location) FolioAspects(EntityId folio) =>
         (FolioGet(folio, "function") ?? Get(FunctionKey) ?? "", FolioGet(folio, "location") ?? Get(LocationKey) ?? "");
 
+    /// <summary>Localisation saisie sur le folio lui-même (sans repli sur le projet), ou nul.</summary>
+    public string? FolioLocation(EntityId folio) => FolioGet(folio, "location");
+
     private string? Get(string key) => Raw.TryGetValue(key, out var v) && v.Trim().Length > 0 ? v.Trim() : null;
 
     /// <summary><c>tag.folio.&lt;GUID&gt;.&lt;aspect&gt;</c> : clé canonique (format « N »), sinon tout format de GUID accepté par <see cref="Guid.TryParse(string?, out Guid)"/>.</summary>

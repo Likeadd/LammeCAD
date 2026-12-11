@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Terminals;
@@ -31,14 +32,18 @@ public sealed class ReportService
     /// <summary>Exécute une définition (modèle prédéfini ou personnalisée). Définition invalide → <see cref="ArgumentException"/>.</summary>
     public ReportTable Run(ReportDefinition definition)
     {
-        var s = ElectricalSnapshot.Take(_doc, _symbols, _potentials);
+        var s = ElectricalSnapshot.TakeOutput(_doc, _symbols, _potentials);
         var xref = CrossReferenceEngine.Build(s.Entities, _symbols, s.Potentials);
         return ReportEngine.Run(s.Entities, _symbols, _articles(), s.Potentials, xref, definition);
     }
 
     /// <summary>Nomenclature courante ; <paramref name="filter"/> porte sur les occurrences (avant regroupement).</summary>
     public Bom BuildBom(Func<BomOccurrence, bool>? filter = null) =>
-        BomBuilder.Build(_doc.Entities.ToList(), _symbols, Catalog, filter);
+        BomBuilder.Build(VariantProjection.Current(_doc).Entities.ToList(), _symbols, Catalog, filter);
+
+    /// <summary>Nomenclature d'une variante, active ou non ; nul : tout le projet.</summary>
+    public Bom BuildBomOf(string? variant) =>
+        BomBuilder.Build((variant == null ? _doc : VariantProjection.Build(_doc, variant)).Entities.ToList(), _symbols, Catalog, null);
 
     /// <summary>Écarts entre une nomenclature de référence (enregistrée avant) et la nomenclature courante. Devises différentes → <see cref="ArgumentException"/>.</summary>
     public BomDiff CompareTo(Bom reference)
@@ -51,7 +56,7 @@ public sealed class ReportService
     public GeneratedFolioPlan PlanFolios(ReportDefinition definition, GeneratedFolioOptions? options = null)
     {
         var table = Run(definition);
-        return ReportFolioGenerator.Plan(_doc.Entities.ToList(), ReportFolioGenerator.OwnerOf(table.Key), table, options);
+        return ReportFolioGenerator.Plan(VariantProjection.PlanningEntities(_doc), ReportFolioGenerator.OwnerOf(table.Key), table, options);
     }
 
     /// <summary>

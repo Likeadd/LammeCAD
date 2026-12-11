@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Application.Commands;
 using LammeCAD.Application.Documents;
 using LammeCAD.Domain.Articles;
@@ -7,6 +8,9 @@ using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Verification;
 
 namespace LammeCAD.Application.Verification;
+
+/// <summary>Instantané pour une vérification en arrière-plan : révision du document et contexte figé.</summary>
+public sealed record VerificationSnapshot(int Revision, VerificationContext Context);
 
 /// <summary>
 /// Vérificateur de projet branché sur le document (F-15) : exécute <see cref="ProjectVerifier"/> sur l'état courant avec les potentiels déjà
@@ -50,14 +54,40 @@ public sealed class VerificationService
 
     public VerificationReport Run(Func<string, bool>? filter = null)
     {
-        var ctx = new VerificationContext(_doc.Entities.ToList(), _symbols(), _articles(), _potentials(), null, null, null, _extra());
-        var report = ProjectVerifier.Run(ctx, filter);
-        LastReport = report;
-        LastContext = ctx;
-        LastFilter = filter;
-        _reportRevision = _doc.Revision;
-        Updated?.Invoke(this, EventArgs.Empty);
+        var snap = Snapshot();
+        var report = ProjectVerifier.Run(snap.Context, filter);
+        Store(snap, report, filter);
         return report;
+    }
+
+    /// <summary>État figé du document (entités immuables copiées) et révision : à prendre sur le fil de l'interface, hors transaction.</summary>
+    public VerificationSnapshot Snapshot() =>
+        new(_doc.Revision, new VerificationContext(VariantProjection.Current(_doc).Entities.ToList(), _symbols(), _articles(),
+            VariantProjection.Potentials(_doc, _symbols()) ?? _potentials(), null, null, null, _extra()));
+
+    /// <summary>Calcul seul, sans état : peut tourner hors du fil de l'interface sur un instantané.</summary>
+    public static VerificationReport Evaluate(VerificationSnapshot snapshot) => ProjectVerifier.Run(snapshot.Context, null);
+
+    /// <summary>
+    /// Adopte un rapport calculé en arrière-plan s'il porte encore sur la révision courante (sinon il est ignoré : le document a changé entre-temps).
+    /// Retourne vrai si le rapport est devenu le dernier rapport.
+    /// </summary>
+    public bool Accept(VerificationSnapshot snapshot, VerificationReport report)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(report);
+        if (snapshot.Revision != _doc.Revision) return false;
+        Store(snapshot, report, null);
+        return true;
+    }
+
+    private void Store(VerificationSnapshot snap, VerificationReport report, Func<string, bool>? filter)
+    {
+        LastReport = report;
+        LastContext = snap.Context;
+        LastFilter = filter;
+        _reportRevision = snap.Revision;
+        Updated?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Règles connues (intégrées et d'extension), triées par identifiant.</summary>

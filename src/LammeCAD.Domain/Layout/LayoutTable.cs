@@ -140,6 +140,7 @@ public sealed record LayoutTable(ValueList<LayoutRow> Rows)
         LayoutIssueKind.DuctFillExceeded => "Goulotte trop remplie",
         LayoutIssueKind.DuctWireOrphan => "Fil rattaché introuvable",
         LayoutIssueKind.DoorOverlap => "Portes qui se chevauchent",
+        LayoutIssueKind.HandleMisaligned => "Poignée non alignée sur le sectionneur",
         _ => k.ToString(),
     };
 }

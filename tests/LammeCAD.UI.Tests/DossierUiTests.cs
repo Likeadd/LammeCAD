@@ -166,8 +166,15 @@ public class DossierUiTests
         vm.Registry.Execute("report.dossier.update").Should().BeFalse("commande désactivée sans dossier");
 
         vm.Registry.Execute("report.dossier.generate", new DossierRequest(DossierRequest.AllKinds, Today: "2026-11-30"));
-        var cover = vm.Doc.Folios.First();
-        using (var tx = vm.Doc.Begin("annotation")) { tx.Add(new TextItem { Id = EntityId.New(), FolioId = cover.Id, Position = new(30, 200), Text = "note" }); tx.Commit(); }
+        // folio généré ANCIEN (sans relevé gen.items) dont le contenu généré est retouché : seul ce cas bloque encore la mise à jour
+        var summary = vm.Doc.Folios.First(f => EndFolioMarks.GroupOf(f) is { } g && EndFolioMarks.KindOf(g) == EndFolioKind.Summary);
+        var generated = vm.Doc.EntitiesOf(summary.Id).OfType<TextItem>().First(t => t.Layer.StartsWith("gen.", StringComparison.Ordinal));
+        using (var tx = vm.Doc.Begin("retouche"))
+        {
+            tx.Update(summary with { Properties = summary.Properties.Without(EndFolioMarks.ItemsKey) });
+            tx.Update(generated with { Text = "retouché" });
+            tx.Commit();
+        }
         var state = Snap(vm);
         ui.YesNo = false;
         vm.Registry.Execute("report.dossier.update").Should().BeTrue();

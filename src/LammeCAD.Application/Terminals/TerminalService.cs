@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Reports;
@@ -151,13 +152,13 @@ public sealed class TerminalService
 
     public TerminalStripReport BuildStripReport(EntityId strip)
     {
-        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        var s = VariantProjection.Current(_doc).Contains(strip) ? ElectricalSnapshot.TakeOutput(_doc, _catalog, _potentials) : ElectricalSnapshot.Take(_doc, _catalog, _potentials);
         return TerminalStripReport.Build(s.Entities, strip, ConnectionLists.Build(s.Entities, _catalog, s.Potentials));
     }
 
     public IReadOnlyList<TerminalIssue> CheckCoherence()
     {
-        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        var s = ElectricalSnapshot.TakeOutput(_doc, _catalog, _potentials);
         return TerminalCoherence.Run(s.Entities, _catalog, s.Potentials);
     }
 
@@ -202,20 +203,124 @@ public sealed class TerminalService
         return n;
     }
 
+    // ---------- désignation depuis le schéma (« XALIM:1 ») ----------
+
+    /// <summary>Désignation actuelle d'un symbole de borne (« X1:5 »), nulle s'il n'est lié à aucune borne.</summary>
+    public string? DesignationOf(EntityId symbol)
+    {
+        foreach (var t in _doc.All<Terminal>())
+            for (int lv = 1; lv <= t.Levels.Count; lv++)
+                if (t.Levels[lv - 1].Symbol?.Symbol == symbol)
+                    return TerminalNumbering.Designation(_doc.Get<TerminalStrip>(t.StripId), t, lv);
+        return null;
+    }
+
+    /// <summary>Symbole de rôle « borne » dans la bibliothèque.</summary>
+    public bool IsTerminalSymbol(EntityId symbol) =>
+        _doc.Get<SymbolInstance>(symbol) is { } s && _catalog.Find(s.SymbolKey)?.Role == SymbolRole.Terminal;
+
+    /// <summary>
+    /// Désigne un symbole de borne du schéma par « bornier:numéro[.niveau] » en UNE transaction : le bornier et la borne sont créés s'ils n'existent pas
+    /// (numéro verrouillé, rang dans l'ordre naturel des numéros), l'ancien lien du symbole est retiré et son repère affiché suit le bornier.
+    /// Refus (rien n'écrit) : saisie illisible, symbole qui n'est pas une borne, niveau absent, borne déjà raccordée à un autre symbole du schéma.
+    /// </summary>
+    public TerminalAddress Designate(EntityId symbol, string text)
+    {
+        var sym = _doc.Get<SymbolInstance>(symbol) ?? throw new InvalidOperationException(Localization.Text.Get("term.designate.nosymbol"));
+        if (!IsTerminalSymbol(symbol)) throw new InvalidOperationException(Localization.Text.Format("term.designate.notterminal", sym.SymbolKey));
+        if (!TerminalDesignation.TryParse(text, out var a)) throw new ArgumentException(Localization.Text.Format("term.designate.syntax", text ?? ""));
+
+        using var tx = _doc.Begin(Localization.Text.Format("term.designate.tx", a));
+        var strip = _doc.All<TerminalStrip>().FirstOrDefault(s => TerminalDesignation.SameStrip(s.Tag, a.Strip));
+        if (strip == null)
+        {
+            strip = new TerminalStrip { Id = EntityId.New(), Tag = a.Strip };
+            tx.Add(strip);
+        }
+        var ordered = TerminalNumbering.Ordered(_doc.Entities, strip.Id);
+        var terminal = ordered.FirstOrDefault(t => TerminalDesignation.SameNumber(t.Number, a.Number));
+        if (terminal == null)
+        {
+            int levels = a.Level != null && int.TryParse(a.Level, out int lv) && lv is >= 1 and <= 16 ? lv : 1;
+            var (order, shifted) = TerminalDesignation.PlaceNew(ordered, a.Number);
+            foreach (var t in shifted) tx.Update(t);
+            terminal = new Terminal
+            {
+                Id = EntityId.New(), StripId = strip.Id, Number = a.Number, NumberLocked = true, Order = order,
+                Levels = Enumerable.Range(0, levels).Select(_ => new TerminalLevel()).ToValueList(),
+            };
+            tx.Add(terminal);
+        }
+        int level = LevelFor(terminal, a, symbol);
+        if (terminal.Levels[level - 1].Symbol is { } other && other.Symbol != symbol && _doc.Get<SymbolInstance>(other.Symbol) != null)
+            throw new InvalidOperationException(Localization.Text.Format("term.designate.taken", TerminalNumbering.Designation(strip, terminal, level)));
+
+        // l'ancien lien du symbole est retiré (une borne n'est désignée que par un symbole, un symbole ne désigne qu'une borne)
+        foreach (var t in _doc.All<Terminal>().ToList())
+        {
+            var cur = t.Id == terminal.Id ? terminal : t;
+            if (!cur.Levels.Any(l => l.Symbol?.Symbol == symbol)) continue;
+            var cleared = cur with { Levels = cur.Levels.Select(l => l.Symbol?.Symbol == symbol ? l with { Symbol = null } : l).ToValueList() };
+            tx.Update(cleared);
+            if (t.Id == terminal.Id) terminal = cleared;
+        }
+        terminal = terminal with { Levels = terminal.Levels.SetItem(level - 1, terminal.Levels[level - 1] with { Symbol = new SymbolLink(symbol) }) };
+        tx.Update(terminal);
+        if (sym.Tag != strip.Tag) tx.Update(sym with { Tag = strip.Tag });
+        tx.Commit();
+        return new TerminalAddress(strip.Tag, terminal.Number, terminal.Levels.Count > 1 ? TerminalNumbering.LevelName(terminal, level) : null);
+    }
+
+    /// <summary>Niveau visé : celui nommé dans la saisie, sinon le niveau déjà lié à ce symbole, sinon le premier niveau libre, sinon le niveau 1.</summary>
+    private int LevelFor(Terminal t, TerminalAddress a, EntityId symbol)
+    {
+        if (a.Level != null)
+        {
+            for (int lv = 1; lv <= t.Levels.Count; lv++)
+                if (string.Equals(TerminalNumbering.LevelName(t, lv), a.Level, StringComparison.OrdinalIgnoreCase)) return lv;
+            throw new ArgumentException(Localization.Text.Format("term.designate.nolevel", a.Level, TerminalNumbering.Designation(_doc.Get<TerminalStrip>(t.StripId), t)));
+        }
+        for (int lv = 1; lv <= t.Levels.Count; lv++) if (t.Levels[lv - 1].Symbol?.Symbol == symbol) return lv;
+        for (int lv = 1; lv <= t.Levels.Count; lv++)
+            if (t.Levels[lv - 1].Symbol is not { } l || _doc.Get<SymbolInstance>(l.Symbol) == null) return lv;
+        return 1;
+    }
+
+    /// <summary>
+    /// Renomme un bornier en UNE transaction : son repère et celui de tous les symboles du schéma liés à ses bornes (le schéma suit toujours le bornier).
+    /// Refus : repère vide ou déjà pris par un autre bornier.
+    /// </summary>
+    public int RenameStrip(EntityId stripId, string tag)
+    {
+        var strip = _doc.Get<TerminalStrip>(stripId) ?? throw new InvalidOperationException("bornier introuvable");
+        tag = tag?.Trim() ?? "";
+        if (tag.Length == 0 || tag.Any(char.IsWhiteSpace) || tag.Contains(':')) throw new ArgumentException(Localization.Text.Format("term.rename.invalid", tag));
+        if (_doc.All<TerminalStrip>().Any(s => s.Id != stripId && TerminalDesignation.SameStrip(s.Tag, tag)))
+            throw new InvalidOperationException(Localization.Text.Format("term.rename.taken", tag));
+        var symbols = _doc.All<Terminal>().Where(t => t.StripId == stripId)
+            .SelectMany(t => t.Levels).Select(l => l.Symbol?.Symbol).OfType<EntityId>().Distinct()
+            .Select(id => _doc.Get<SymbolInstance>(id)).OfType<SymbolInstance>().Where(s => s.Tag != tag).ToList();
+        using var tx = _doc.Begin(Localization.Text.Format("term.rename.tx", strip.Tag, tag));
+        tx.Update(strip with { Tag = tag });
+        foreach (var s in symbols) tx.Update(s with { Tag = tag });
+        tx.Commit();
+        return symbols.Count;
+    }
+
     // ---------- rapports (à la demande) ----------
 
     public IReadOnlyList<TerminalIssue> Check() => TerminalNumbering.Check(_doc.Entities.ToList());
 
     public ConnectionReport BuildReport()
     {
-        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        var s = ElectricalSnapshot.TakeOutput(_doc, _catalog, _potentials);
         return ConnectionLists.Build(s.Entities, _catalog, s.Potentials);
     }
 
     public GeneratedFolioPlan PlanFolios(EntityId stripId, ConnectionReport? report = null, GeneratedFolioOptions? options = null)
     {
         if (_doc.Get<TerminalStrip>(stripId) == null) throw new InvalidOperationException("bornier introuvable");
-        return TerminalStripFolioGenerator.Plan(_doc.Entities.ToList(), stripId, report ?? BuildReport(), options);
+        return TerminalStripFolioGenerator.Plan(VariantProjection.Current(_doc).Contains(stripId) ? VariantProjection.PlanningEntities(_doc) : _doc.Entities.ToList(), stripId, report ?? BuildReport(), options);
     }
 
     /// <summary>Génère ou régénère le folio de bornier ; retourne le nombre d'entités ajoutées, mises à jour ou retirées (0 = déjà à jour).</summary>

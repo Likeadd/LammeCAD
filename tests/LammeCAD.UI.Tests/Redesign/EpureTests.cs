@@ -72,7 +72,7 @@ public class EpureTests
         RailCatalog.Spaces.SelectMany(s => s.TileCommands).Where(id => vm.Registry.Find(id) == null).Should().BeEmpty();
         // une commande absente du registre ne produit pas de tuile
         vm.Chrome.TilesOf(new RailSpace("x", new[] { "folio.add", "commande.inconnue" }, null)).Should().Equal("folio.add");
-        vm.Chrome.TilesOf(RailCatalog.Find("symbols")!).Should().Equal("symbol.editor.new", "symbol.user.import");
+        vm.Chrome.TilesOf(RailCatalog.Find("symbols")!).Should().Equal("symbol.editor.new", "symbol.bases", "symbol.user.import");
         vm.Chrome.TilesOf(RailCatalog.Find("project")!).Should().HaveCount(4);
         vm.Chrome.TileTitle("folio.add").Should().NotBeNullOrWhiteSpace();
         vm.Chrome.TileTitle("window.layout").Should().Be(MenuBuilder.PlainName(vm.Registry.Title("window.layout")).Replace("…", ""), "repli sur le titre du registre");
@@ -254,7 +254,7 @@ public class EpureTests
         {
             Run(vm, "window.space.toggle", "symbols");
             win.Flyout.LibraryPanelInstance.Should().NotBeNull();
-            win.Flyout.TileButtons.Should().HaveCount(2, "spec 21 : Nouveau symbole, Importer");
+            win.Flyout.TileButtons.Should().HaveCount(3, "Nouveau symbole, Bases de symboles, Importer");
             win.Flyout.Tiles.Visibility.Should().Be(Visibility.Visible);
             foreach (var (id, view) in new[] { ("terminals", ExplorerView.Terminals), ("cables", ExplorerView.Cables), ("plcs", ExplorerView.Plcs) })
             {

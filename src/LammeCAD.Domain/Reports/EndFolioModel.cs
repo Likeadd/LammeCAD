@@ -35,6 +35,12 @@ public sealed record EndFolioLabels
     public string Reference { get; init; } = "Référence";
     public string Manufacturer { get; init; } = "Fabricant";
     public string Quantity { get; init; } = "Qté";
+    /// <summary>En-têtes des colonnes facultatives (liste des folios : nom ; nomenclature : famille, fournisseur, référence fournisseur, localisation).</summary>
+    public string Name { get; init; } = "Nom";
+    public string Family { get; init; } = "Famille";
+    public string Supplier { get; init; } = "Fournisseur";
+    public string SupplierReference { get; init; } = "Réf. fournisseur";
+    public string Location { get; init; } = "Localisation";
     public string TypeSection { get; init; } = "Type / section";
     public string Cores { get; init; } = "Âmes";
     public string Length { get; init; } = "Longueur (m)";
@@ -88,6 +94,8 @@ public sealed record EndFolioOptions
     /// borniers, câbles, implantation, nomenclature) et numérotés 1…n ; sinon les folios dessinés ne sont jamais renumérotés.
     /// </summary>
     public bool Renumber { get; init; }
+    /// <summary>Numéros déjà pris par des folios que le plan ne voit pas (absents de la variante active).</summary>
+    public ValueList<int> ReservedNumbers { get; init; }
     /// <summary>Avec <see cref="Renumber"/> : dans chaque section, les folios dessinés sont classés par numéro affiché (ordre naturel) avant la numérotation 1…n.</summary>
     public bool SortSections { get; init; }
 }
@@ -113,6 +121,13 @@ public static class EndFolioMarks
     public const string PageKey = "gen.page";
     /// <summary>Titre produit par le générateur : un titre différent a été saisi par l'utilisateur et n'est jamais réécrit.</summary>
     public const string TitleKey = "gen.title";
+    /// <summary>
+    /// Empreinte de chaque élément généré du folio (<c>id:empreinte;…</c>, identifiant abrégé) : un élément dont l'état diffère de son empreinte a été
+    /// retouché (conservé tel quel à la régénération) ; une empreinte sans élément = élément supprimé à la main (pas recréé). Absente d'un ancien folio.
+    /// </summary>
+    public const string ItemsKey = "gen.items";
+    /// <summary>Date du dossier portée par la page de garde générée (champ <c>dossier.date</c> du modèle de page de garde).</summary>
+    public const string DateKey = "gen.date";
 
     /// <summary>Clé de base d'un groupe : une clé détachée puis régénérée porte un suffixe <c>~n</c> (nouvel espace d'identifiants).</summary>
     public static string BaseOf(string group) => group.Contains('~') ? group[..group.IndexOf('~')] : group;

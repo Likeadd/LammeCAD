@@ -101,7 +101,7 @@ public sealed partial class MainViewModel
         Reg("cable.assign-cores", "Affecter les âmes aux fils sélectionnés", W, "F-06", null, AssignCores, _ => CableSvc.Cables.Any());
         Reg("cable.check", "Contrôler les câbles", W, "F-06", null, _ => RunTagging(CheckCables));
 
-        Reg("plc.new", "Nouvel automate…", A, "F-07", null, NewPlc);
+        Reg("plc.new", "Nouvel automate vide…", A, "F-07", null, NewPlc);
         Reg("plc.io.wizard", "Assistant d'E/S d'automate…", A, "F-07", null, _ => RunTagging(RunWizard));
         Reg("plc.delete", "Supprimer l'automate", A, "F-07", null, _ => RunTagging(DeletePlc), p => PlcFor(p) != null);
         Reg("plc.address.auto", "Adresser les E/S automatiquement", A, "F-07", null, _ => RunTagging(() =>
@@ -111,7 +111,7 @@ public sealed partial class MainViewModel
             ShowIssues(ElectricalIssueRow.PlcOrigin, PlcIssueRows(PlcSvc.Check()));
         }), _ => PlcSvc.Plcs.Any());
         Reg("plc.assign-symbols", "Affecter les voies aux symboles sélectionnés", A, "F-07", null, AssignPoints, _ => PlcSvc.Plcs.Any());
-        Reg("plc.io.generate", "Générer les folios d'E/S", A, "F-07", null, GeneratePlc, p => PlcFor(p) != null);
+        Reg("plc.io.generate", "Générer la liste d'E/S (folios tableau)", A, "F-07", null, GeneratePlc, p => PlcFor(p) != null);
     }
 
     // ---------- sélection logique ----------

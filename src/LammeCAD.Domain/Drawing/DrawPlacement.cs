@@ -135,6 +135,11 @@ public static class DrawPlacement
     /// <summary>Repère d'un symbole : à gauche de sa boîte, aligné à droite, centré verticalement sur la boîte.</summary>
     public static Point2 TagPosition(Rect2 bounds) => TagPosition(bounds, TagHeight);
 
+    /// <summary>Attribut de symbole : « 1 » masque son repère (symboles générés dont le repère est déjà écrit ailleurs, ex. voies d'automate).</summary>
+    public const string HideTagKey = "tag.hidden";
+
+    public static bool TagHidden(SymbolInstance s) => s.Attributes.TryGetValue(HideTagKey, out var v) && v.Trim() == "1";
+
     /// <summary>Repère de hauteur <paramref name="height"/> (réglage <see cref="TextSizes.Tag"/>).</summary>
     public static Point2 TagPosition(Rect2 bounds, double height) => new(bounds.X - 1.5, bounds.Center.Y + (height * 0.35));
 
@@ -242,13 +247,21 @@ public static class DrawPlacement
         var fr = FolioFrame.Of(f);
         double m = FolioFrame.OuterMargin, inner = FolioFrame.InnerMargin;
         var items = new List<DrawItem>();
-        DrawItem Line(double x1, double y1, double x2, double y2) => new DrawLine(LayerFrame, InkColor, FrameWidth, DashStyle.Solid, new Point2(x1, y1), new Point2(x2, y2));
-        DrawItem Rect(Rect2 r) => new DrawPolyline(LayerFrame, InkColor, FrameWidth, DashStyle.Solid,
-            ValueList.Of(new Point2(r.X, r.Y), new Point2(r.Right, r.Y), new Point2(r.Right, r.Bottom), new Point2(r.X, r.Bottom)), true, false);
-        DrawItem Label(string t, double x, double y) => new DrawText(LayerFrame, InkColor, 0, DashStyle.Solid, new Point2(x, y), t, FrameTextHeight, 0, TextAnchor.BottomCenter, false);
-        if (FolioFrameStyles.Of(f, info) == FolioFrameStyle.Columns)
+        var th = DrawingThemes.Of(info);
+        DrawItem Line(double x1, double y1, double x2, double y2) => new DrawLine(LayerFrame, th.Frame, FrameWidth, DashStyle.Solid, new Point2(x1, y1), new Point2(x2, y2));
+        ValueList<Point2> Pts(Rect2 r) => ValueList.Of(new Point2(r.X, r.Y), new Point2(r.Right, r.Y), new Point2(r.Right, r.Bottom), new Point2(r.X, r.Bottom));
+        DrawItem Rect(Rect2 r) => new DrawPolyline(LayerFrame, th.Frame, FrameWidth, DashStyle.Solid, Pts(r), true, false);
+        DrawItem Label(string t, double x, double y) => new DrawText(LayerFrame, th.FrameText, 0, DashStyle.Solid, new Point2(x, y), t, FrameTextHeight, 0, TextAnchor.BottomCenter, false);
+        var style = FolioFrameStyles.Of(f, info);
+        if (style == FolioFrameStyle.Plain)
+        {
+            items.Add(Rect(fr.Inner));
+            return items.ToValueList();
+        }
+        if (style == FolioFrameStyle.Columns)
         {
             // Bande de colonnes : entre le bord extérieur et le bord intérieur du haut, une case numérotée par colonne.
+            if (th.FrameBand != 0) items.Add(new DrawPolyline(LayerFrame, th.FrameBand, 0, DashStyle.Solid, Pts(new Rect2(m, m, f.Width - (2 * m), inner - m)), true, true));
             items.Add(Rect(fr.Outer));
             items.Add(Line(m, inner, f.Width - m, inner));
             for (int i = 1; i <= fr.Columns; i++)
@@ -259,6 +272,10 @@ public static class DrawPlacement
             }
             return items.ToValueList();
         }
+        if (th.FrameBand != 0)
+            foreach (var band in new[] { new Rect2(m, m, f.Width - (2 * m), inner - m), new Rect2(m, f.Height - inner, f.Width - (2 * m), inner - m),
+                         new Rect2(m, inner, inner - m, f.Height - (2 * inner)), new Rect2(f.Width - inner, inner, inner - m, f.Height - (2 * inner)) })
+                items.Add(new DrawPolyline(LayerFrame, th.FrameBand, 0, DashStyle.Solid, Pts(band), true, true));
         items.Add(Rect(fr.Outer));
         items.Add(Rect(fr.Inner));
         for (int i = 1; i <= fr.Columns; i++)
@@ -284,6 +301,8 @@ public enum FolioFrameStyle
     Grid,
     /// <summary>Bande de colonnes numérotées en haut, sans rangées.</summary>
     Columns,
+    /// <summary>Simple rectangle intérieur, sans repères : page de garde, liste des folios et nomenclature générées d'un projet avec palette.</summary>
+    Plain,
 }
 
 /// <summary>Lecture du style de cadre : <see cref="Folio.Properties"/>, sinon <see cref="ProjectInfo.Settings"/>, sinon <see cref="FolioFrameStyle.Grid"/>.</summary>
@@ -295,9 +314,18 @@ public static class FolioFrameStyles
         v?.Trim() is { Length: > 0 } t && char.IsAsciiLetter(t[0]) && Enum.TryParse<FolioFrameStyle>(t, true, out var s) && Enum.IsDefined(s) ? s : null;
 
     public static FolioFrameStyle Of(Folio f, ProjectInfo? info) =>
-        Parse(f.Properties.TryGetValue(SettingKey, out var fv) ? fv : null)
+        (IsPlainGenerated(f, info) ? FolioFrameStyle.Plain : (FolioFrameStyle?)null)
+        ?? Parse(f.Properties.TryGetValue(SettingKey, out var fv) ? fv : null)
         ?? Parse(info != null && info.Settings.TryGetValue(SettingKey, out var pv) ? pv : null)
         ?? FolioFrameStyle.Grid;
+
+    /// <summary>
+    /// Page de garde, liste des folios et nomenclature générées d'un projet avec palette : cadre sans grille de repérage (écran, PDF, impression).
+    /// Un projet sans palette garde son cadre d'origine.
+    /// </summary>
+    public static bool IsPlainGenerated(Folio f, ProjectInfo? info) =>
+        DrawingThemes.IsStyled(info) && Reports.EndFolioMarks.GroupOf(f) is { } g
+        && Reports.EndFolioMarks.KindOf(g) is Reports.EndFolioKind.Cover or Reports.EndFolioKind.Summary or Reports.EndFolioKind.Bom;
 }
 
 /// <summary>

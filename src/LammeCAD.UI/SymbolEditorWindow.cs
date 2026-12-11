@@ -207,7 +207,20 @@ public sealed class SymbolEditorWindow : Window
         save.Click += (_, _) => _vm.Save();
         var close = new Button { Content = Text.Get("symed.close"), MinWidth = 90, IsCancel = false };
         close.Click += (_, _) => Close();
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Children = { save, close } };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+        if (_vm.SameOnFolios > 1)
+        {
+            var all = new CheckBox { Content = Text.Format("bases.dest.all", _vm.SameOnFolios), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+            all.SetBinding(ToggleButton.IsCheckedProperty, new Binding(nameof(SymbolEditorViewModel.ReplaceAll)));
+            buttons.Children.Add(all);
+        }
+        var into = new ComboBox { ItemsSource = _vm.Destinations, DisplayMemberPath = "Name", MinWidth = 170, Margin = new Thickness(0, 0, 8, 0), VerticalContentAlignment = VerticalAlignment.Center };
+        into.SetBinding(Selector.SelectedItemProperty, new Binding(nameof(SymbolEditorViewModel.Destination)));
+        AutomationProperties.SetName(into, Text.Get("bases.dest"));
+        buttons.Children.Add(Label("bases.dest"));
+        buttons.Children.Add(into);
+        buttons.Children.Add(save);
+        buttons.Children.Add(close);
         var dock = new DockPanel { Margin = new Thickness(6) };
         DockPanel.SetDock(buttons, Dock.Right);
         dock.Children.Add(buttons);

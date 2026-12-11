@@ -16,16 +16,14 @@ public sealed record SymbolFileArgs(string Key = "", string Path = "", bool Conf
 /// <summary>Éditeur de symboles (spec 21) : bibliothèque utilisateur, catalogue composé, ouverture de l'éditeur, enregistrement contrôlé.</summary>
 public sealed partial class MainViewModel
 {
-    private UserSymbolStore? _symbolStore;
-
     /// <summary>Ouvre la fenêtre de l'éditeur ; nul = aucune fenêtre (tests : <see cref="LastSymbolEditor"/>).</summary>
     public Action<SymbolEditorViewModel>? SymbolEditorOpener { get; set; } = SymbolEditorWindow.Show;
 
     /// <summary>Dernier éditeur ouvert (tests, scripts).</summary>
     public SymbolEditorViewModel? LastSymbolEditor { get; private set; }
 
-    /// <summary>Bibliothèque des symboles utilisateur ; fichiers omis journalisés dans le panneau Résultats.</summary>
-    public UserSymbolStore SymbolStore => _symbolStore ??= new UserSymbolStore(_opt.SymbolsDirectory, Log);
+    /// <summary>Symboles de la base de travail (<see cref="WorkingBase"/>) ; fichiers omis journalisés dans le panneau Résultats.</summary>
+    public UserSymbolStore SymbolStore => SymbolBases.Store(WorkingBase);
 
     /// <summary>Catalogue livré (sans les symboles utilisateur).</summary>
     public ISymbolCatalog ShippedCatalog => LayeredSymbolCatalog.ShippedOf(Catalog.Inner);
@@ -50,11 +48,14 @@ public sealed partial class MainViewModel
     public bool IsUserSymbol(string? key) =>
         key != null && key.StartsWith(SymbolEditorRules.UserPrefix, StringComparison.Ordinal) && ShippedCatalog.Find(key) == null && Catalog.Find(key) != null;
 
-    private bool KeyTaken(string key) => Catalog.Find(key) != null || SymbolStore.List().Any(s => string.Equals(s.Key, key, StringComparison.OrdinalIgnoreCase));
+    private bool KeyTaken(string key) => Catalog.Find(key) != null || AllBaseKeys().Contains(key);
 
-    private void Open(SymbolEditorModel model)
+    /// <summary>Clés de toutes les bases disponibles, actives ou non : un nouveau symbole ne reprend jamais la clé d'un autre.</summary>
+    private HashSet<string> AllBaseKeys() => UserBases.Where(b => b.IsAvailable).SelectMany(b => SymbolBases.Store(b).List()).Select(s => s.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+    private void Open(SymbolEditorModel model, SymbolSaveTarget? target = null)
     {
-        var editor = new SymbolEditorViewModel(this, model);
+        var editor = new SymbolEditorViewModel(this, model, target);
         LastSymbolEditor = editor;
         SymbolEditorOpener?.Invoke(editor);
     }
@@ -73,14 +74,14 @@ public sealed partial class MainViewModel
     {
         var k = ChosenSymbol(key);
         if (!IsUserSymbol(k)) { Refuse(Text.Format("symed.notuser", k ?? "")); return; }
-        Open(new SymbolEditorModel(Catalog.Find(k!)!, k));
+        Open(new SymbolEditorModel(Catalog.Find(k!)!, k), new SymbolSaveTarget(BaseId: OwnerBase(k)?.Id));
     }
 
     /// <summary>Contexte de validation d'un modèle : clés livrées, autres symboles utilisateur, broches héritées.</summary>
     public SymbolEditorContext SymbolContext(SymbolEditorModel model)
     {
         var shipped = ShippedCatalog;
-        var user = SymbolStore.List().Select(s => s.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var user = AllBaseKeys();
         return new SymbolEditorContext(k => shipped.Find(k) != null,
             k => user.Contains(k) && !string.Equals(k, model.OriginalKey, StringComparison.OrdinalIgnoreCase), model.InheritedPins);
     }
@@ -88,15 +89,17 @@ public sealed partial class MainViewModel
     /// <summary>
     /// Enregistre le symbole du modèle (spec 21 § 4) : refus tant qu'une anomalie est bloquante ; symbole utilisateur déjà utilisé dans le projet :
     /// refus si une broche raccordée disparaît ou bouge sous un fil (liste), sinon question avant de mettre à jour les occurrences
-    /// (<paramref name="confirmed"/> : sans question). Retourne le motif du refus (nul : enregistré, bibliothèque et recherche rafraîchies).
+    /// (<paramref name="confirmed"/> : sans question). <paramref name="target"/> : base ou projet seul, et symboles du folio à remplacer. Retourne le motif du refus (nul : enregistré, bibliothèque et recherche rafraîchies).
     /// </summary>
-    public string? SaveUserSymbol(SymbolEditorModel model, bool confirmed = false)
+    public string? SaveUserSymbol(SymbolEditorModel model, bool confirmed = false, SymbolSaveTarget? target = null)
     {
         ArgumentNullException.ThrowIfNull(model);
         var def = model.Symbol;
         var blocking = SymbolEditorRules.Check(def, SymbolContext(model)).Where(i => i.IsBlocking).ToList();
         if (blocking.Count > 0) return Text.Format("symed.save.blocked", blocking.Count, blocking[0].Message);
         bool sameKey = string.Equals(model.OriginalKey, def.Key, StringComparison.OrdinalIgnoreCase);
+        bool projectOnly = target?.ProjectOnly == true;
+        if (projectOnly && Doc.IsReadOnly) return Text.Get("bases.err.readonly");
         bool updatesOccurrences = false;
         if (sameKey && Catalog.Find(def.Key) is { } before && SymbolOccurrences.Count(Doc.Entities, def.Key) > 0)
         {
@@ -106,11 +109,38 @@ public sealed partial class MainViewModel
             updatesOccurrences = true;
         }
         if (Doc.InTransaction) return Text.Get("symed.save.busy");
-        if (SymbolStore.Save(def, overwrite: sameKey) is { } err) return err;
+        var replaced = ReplacedBy(target, def.Key);
+        LammeCAD.Domain.Symbols.SymbolReplacePlan? plan = null;
+        if (replaced.Count > 0)
+        {
+            // Le nouveau dessin est connu du catalogue avant le plan ; un refus remet le catalogue en place, rien n'est enregistré.
+            var previous = Catalog.Inner;
+            Catalog.Set(new LayeredSymbolCatalog(ShippedCatalog, ProjectUserSymbols().Append(def)));
+            plan = SymbolReplacer.Plan(replaced, def.Key, force: false);
+            Catalog.Set(previous);
+            if (plan.Refused.FirstOrDefault() is { } no) return Text.Format("p12.replace.refusedone", no.Refusal ?? "");
+        }
+        SymbolBase? stored = null;
+        if (!projectOnly)
+        {
+            var into = UserBases.FirstOrDefault(b => b.Id == target?.BaseId && b.IsAvailable) ?? (sameKey ? OwnerBase(def.Key) : null) ?? WorkingBase;
+            if (SymbolBases.Store(into).Save(def, overwrite: sameKey) is { } err) return err;
+            stored = into;
+        }
         model.MarkSaved();
         // La définition embarquée dans le projet suit ; les étapes d'annulation passées, calculées avec l'ancien dessin, ne sont plus
         // rejouables (elles pourraient laisser des fils en l'air : revue P20 I2).
         if (updatesOccurrences) { UpdateEmbedded(def); Doc.ClearHistory(); History.Rebuild(); }   // étapes effacées : le panneau Historique suit
+        else if ((projectOnly && plan == null) || Doc.All<EmbeddedSymbol>().Any(e => e.Definition.Key == def.Key)) UpdateEmbedded(def);
+        if (plan != null)
+        {
+            Catalog.Set(new LayeredSymbolCatalog(ShippedCatalog, ProjectUserSymbols().Append(def)));
+            using var tx = Doc.Begin(Text.Get("bases.tx.redraw"));
+            if (projectOnly) AddEmbedded(tx, new[] { def });
+            SymbolReplacer.Apply(plan, Text.Get("bases.tx.redraw"));
+            tx.Commit();
+        }
+        if (stored != null) EnsureActive(stored);
         RefreshUserSymbols();
         Log(Text.Format("symed.save.done", def.Key));
         return null;
@@ -133,17 +163,26 @@ public sealed partial class MainViewModel
     /// Catalogue composé : livré, puis bibliothèque utilisateur locale, puis symboles embarqués dans le projet ouvert, qui l'emportent pour
     /// ce projet (jamais de rebranchement silencieux sur une version locale différente ; revue P20 symed I3).
     /// </summary>
-    private LayeredSymbolCatalog ComposeCatalog(ISymbolCatalog shipped) =>
-        new(shipped, SymbolStore.List().Concat(Doc?.All<EmbeddedSymbol>().Select(e => e.Definition) ?? Enumerable.Empty<SymbolDefinition>()));
+    private LayeredSymbolCatalog ComposeCatalog(ISymbolCatalog shipped)
+    {
+        NoteAppliedBases();
+        return new LayeredSymbolCatalog(shipped, ProjectUserSymbols());
+    }
+
+    /// <summary>Symboles des bases actives puis ceux du projet, qui l'emportent.</summary>
+    private IEnumerable<SymbolDefinition> ProjectUserSymbols() =>
+        ActiveUserSymbols().Concat(Doc?.All<EmbeddedSymbol>().Select(e => e.Definition) ?? Enumerable.Empty<SymbolDefinition>());
 
     /// <summary>À l'ouverture : symboles du projet dont la bibliothèque locale a une autre version, et symboles utilisés introuvables.</summary>
     private void ReportEmbeddedSymbols()
     {
         if (Doc == null) return;
+        ReportMissingBases();
         var embedded = Doc.All<EmbeddedSymbol>().Select(e => e.Definition).ToDictionary(d => d.Key, StringComparer.Ordinal);
         if (embedded.Count > 0)
         {
-            var local = SymbolStore.List().ToDictionary(s => s.Key, StringComparer.Ordinal);
+            var local = new Dictionary<string, SymbolDefinition>(StringComparer.Ordinal);
+            foreach (var s in ActiveUserSymbols()) local[s.Key] = s;
             var differ = embedded.Keys.Where(k => local.TryGetValue(k, out var l) && !SameDrawing(l, embedded[k])).Order(StringComparer.Ordinal).ToList();
             if (differ.Count > 0) Log(Text.Format("symed.embed.differs", string.Join(", ", differ)));
         }
@@ -161,13 +200,10 @@ public sealed partial class MainViewModel
     internal void EmbedUserSymbols()
     {
         if (Doc.IsReadOnly || Doc.InTransaction) return;
-        var have = Doc.All<EmbeddedSymbol>().Select(e => e.Definition.Key).ToHashSet(StringComparer.Ordinal);
-        var add = Doc.All<SymbolInstance>().Select(s => s.SymbolKey).Distinct()
-            .Where(k => k.StartsWith(SymbolEditorRules.UserPrefix, StringComparison.Ordinal) && !have.Contains(k) && IsUserSymbol(k))
-            .Order(StringComparer.Ordinal).Select(k => Catalog.Find(k)!).ToList();
+        var add = UsedNotEmbedded();
         if (add.Count == 0) return;
         using var tx = Doc.Begin(Text.Get("symed.embed.tx"));
-        foreach (var d in add) tx.Add(new EmbeddedSymbol { Id = EntityId.New(), Definition = d });
+        AddEmbedded(tx, add);
         tx.Commit();
     }
 
@@ -187,7 +223,8 @@ public sealed partial class MainViewModel
     {
         var layered = ComposeCatalog(ShippedCatalog);
         UseCatalog(layered);
-        Library.SetCatalog(layered);
+        Library.SetCatalog(VisibleSymbols);
+        NoteBaseContent();
     }
 
     private void ImportSymbols(SymbolFileArgs? args)
@@ -204,7 +241,7 @@ public sealed partial class MainViewModel
     private void ExportSymbols(SymbolFileArgs? args)
     {
         var key = args is { Key.Length: > 0 } ? args.Key : IsUserSymbol(Library.SelectedKey) ? Library.SelectedKey! : "";
-        var all = SymbolStore.List();
+        var all = ActiveUserBases().SelectMany(b => SymbolBases.Store(b).List()).DistinctBy(s => s.Key, StringComparer.OrdinalIgnoreCase).ToList();
         if (all.Count == 0) { Refuse(Text.Get("symed.export.none")); return; }
         bool one = key.Length > 0;
         if (one && all.All(s => s.Key != key)) { Refuse(Text.Format("symed.notuser", key)); return; }
@@ -223,7 +260,7 @@ public sealed partial class MainViewModel
         int used = SymbolOccurrences.Count(Doc.Entities, key!);
         if (used > 0) { Refuse(Text.Format("symed.delete.used", key, used)); return; }
         if (args?.Confirmed != true && !Ui.AskYesNo(Text.Format("symed.delete.confirm", key), warning: true)) return;
-        if (SymbolStore.Delete(key!) is { } err) { Refuse(err); return; }
+        if (SymbolBases.Store(OwnerBase(key) ?? WorkingBase).Delete(key!) is { } err) { Refuse(err); return; }
         RefreshUserSymbols();
         Log(Text.Format("symed.delete.done", key));
     }

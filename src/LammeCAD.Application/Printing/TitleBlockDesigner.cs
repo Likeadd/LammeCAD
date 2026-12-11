@@ -6,9 +6,9 @@ using LammeCAD.Domain.Geometry;
 namespace LammeCAD.Application.Printing;
 
 /// <summary>Nature d'un élément du cartouche en cours d'édition.</summary>
-public enum DesignKind { Cell, Line }
+public enum DesignKind { Cell, Line, Fill }
 
-/// <summary>Élément du gabarit : cellule ou segment, par son rang dans <see cref="TitleBlockTemplate.Cells"/> / <see cref="TitleBlockTemplate.Lines"/>.</summary>
+/// <summary>Élément du gabarit : cellule, segment ou aplat, par son rang dans <see cref="TitleBlockTemplate.Cells"/> / <see cref="TitleBlockTemplate.Lines"/> / <see cref="TitleBlockTemplate.Fills"/>.</summary>
 public readonly record struct DesignRef(DesignKind Kind, int Index);
 
 /// <summary>Poignée saisie : corps (déplacement), extrémités d'un segment, coins d'une cellule image.</summary>
@@ -52,6 +52,11 @@ public sealed class TitleBlockDesigner
 
     public TitleBlockTemplate Template { get; private set; }
     public string Name { get; set; }
+    /// <summary>
+    /// Réglage du projet qui reçoit l'identifiant du gabarit à l'enregistrement (<see cref="TitleBlocks.SettingCover"/> pour la page de garde,
+    /// <see cref="TitleBlocks.SettingTemplate"/> pour le cartouche) ; nul = aucune affectation.
+    /// </summary>
+    public string? AssignSetting { get; set; }
     public EntityId? DefinitionId { get; private set; }
     public DesignRef? Selected { get; private set; }
     /// <summary>Pas d'accrochage (mm) : 1 par défaut.</summary>
@@ -136,7 +141,10 @@ public sealed class TitleBlockDesigner
         if (Selected is { } s && !Exists(s)) Selected = null;
     }
 
-    private bool Exists(DesignRef r) => r.Index >= 0 && r.Index < (r.Kind == DesignKind.Cell ? Template.Cells.Count : Template.Lines.Count);
+    private bool Exists(DesignRef r) => r.Index >= 0 && r.Index < r.Kind switch
+    {
+        DesignKind.Cell => Template.Cells.Count, DesignKind.Line => Template.Lines.Count, _ => Template.Fills.Count,
+    };
 
     public void Select(DesignRef? r)
     {
@@ -207,11 +215,31 @@ public sealed class TitleBlockDesigner
         return 4;
     }
 
+    /// <summary>Ajoute un aplat de couleur (rectangle accroché, rôle <c>accent</c> par défaut) ; dimension nulle ignorée (nul) ; 200 aplats = <see cref="InvalidOperationException"/>.</summary>
+    public DesignRef? AddFill(Point2 corner1, Point2 corner2, string color = TitleBlockColors.Accent)
+    {
+        if (_drag != null) return null;
+        var a = SnapClamp(corner1); var b = SnapClamp(corner2);
+        double x0 = Math.Min(a.X, b.X), y0 = Math.Min(a.Y, b.Y), w = Math.Abs(b.X - a.X), h = Math.Abs(b.Y - a.Y);
+        if (w == 0 || h == 0) return null;
+        if (Template.Fills.Count >= TitleBlocks.MaxLines) throw new InvalidOperationException($"plus de {TitleBlocks.MaxLines} aplats");
+        Apply(t => t with { Fills = t.Fills.Add(new TitleBlockFill(new Rect2(x0, y0, w, h), color)) });
+        var r = new DesignRef(DesignKind.Fill, Template.Fills.Count - 1);
+        Selected = r;
+        Changed?.Invoke();
+        return r;
+    }
+
     /// <summary>Supprime l'élément (défaut : la sélection) ; faux si rien à supprimer.</summary>
     public bool Delete(DesignRef? target = null)
     {
         if ((target ?? Selected) is not { } r || !Exists(r) || _drag != null) return false;
-        Apply(t => r.Kind == DesignKind.Cell ? t with { Cells = t.Cells.RemoveAt(r.Index) } : t with { Lines = t.Lines.RemoveAt(r.Index) });
+        Apply(t => r.Kind switch
+        {
+            DesignKind.Cell => t with { Cells = t.Cells.RemoveAt(r.Index) },
+            DesignKind.Line => t with { Lines = t.Lines.RemoveAt(r.Index) },
+            _ => t with { Fills = t.Fills.RemoveAt(r.Index) },
+        });
         Selected = null;
         Changed?.Invoke();
         return true;
@@ -252,9 +280,14 @@ public sealed class TitleBlockDesigner
             var l = Template.Lines[r.Index];
             return new[] { (DesignHandle.Start, new Point2(l.X, l.Y)), (DesignHandle.End, new Point2(l.X + l.Width, l.Y + l.Height)) };
         }
-        var c = Template.Cells[r.Index];
-        if (!TitleBlocks.IsImageField(c.Field)) return Array.Empty<(DesignHandle, Point2)>();
-        var b = c.Box;
+        Rect2 b;
+        if (r.Kind == DesignKind.Fill) b = Template.Fills[r.Index].Box;
+        else
+        {
+            var c = Template.Cells[r.Index];
+            if (!TitleBlocks.IsImageField(c.Field)) return Array.Empty<(DesignHandle, Point2)>();
+            b = c.Box;
+        }
         return new[]
         {
             (DesignHandle.TopLeft, new Point2(b.X, b.Y)), (DesignHandle.TopRight, new Point2(b.X + b.Width, b.Y)),
@@ -276,6 +309,13 @@ public sealed class TitleBlockDesigner
         }
         for (int i = Template.Lines.Count - 1; i >= 0; i--)
             if (DistToSegment(p, Template.Lines[i]) <= tolerance) return new DesignHit(new DesignRef(DesignKind.Line, i), DesignHandle.Body);
+        // aplats : sous les traits et les textes, donc en dernier
+        for (int i = Template.Fills.Count - 1; i >= 0; i--)
+        {
+            var b = Template.Fills[i].Box;
+            if (p.X >= b.X - tolerance && p.X <= b.X + b.Width + tolerance && p.Y >= b.Y - tolerance && p.Y <= b.Y + b.Height + tolerance)
+                return new DesignHit(new DesignRef(DesignKind.Fill, i), DesignHandle.Body);
+        }
         return null;
     }
 
@@ -312,12 +352,12 @@ public sealed class TitleBlockDesigner
         }
         else
         {
-            var c = before.Cells[d.Ref.Index];
-            var bx = c.Box;
+            var bx = d.Ref.Kind == DesignKind.Fill ? before.Fills[d.Ref.Index].Box : before.Cells[d.Ref.Index].Box;
+            Rect2 box;
             if (d.Handle == DesignHandle.Body)
             {
                 var (dx, dy) = ClampDelta(bx.X, bx.X + bx.Width, bx.Y, bx.Y + bx.Height, SnapDelta(bx.X, rawDx), SnapDelta(bx.Y, rawDy));
-                next = before with { Cells = before.Cells.SetItem(d.Ref.Index, c with { Box = new Rect2(bx.X + dx, bx.Y + dy, bx.Width, bx.Height) }) };
+                box = new Rect2(bx.X + dx, bx.Y + dy, bx.Width, bx.Height);
             }
             else
             {
@@ -327,8 +367,11 @@ public sealed class TitleBlockDesigner
                 if (d.Handle is DesignHandle.TopLeft or DesignHandle.BottomLeft) x0 = Math.Min(s.X, x1 - min); else x1 = Math.Max(s.X, x0 + min);
                 if (d.Handle is DesignHandle.TopLeft or DesignHandle.TopRight) y0 = Math.Min(s.Y, y1 - min); else y1 = Math.Max(s.Y, y0 + min);
                 x0 = Math.Max(0, x0); y0 = Math.Max(0, y0); x1 = Math.Min(Template.Width, x1); y1 = Math.Min(Template.Height, y1);
-                next = before with { Cells = before.Cells.SetItem(d.Ref.Index, c with { Box = new Rect2(x0, y0, x1 - x0, y1 - y0) }) };
+                box = new Rect2(x0, y0, x1 - x0, y1 - y0);
             }
+            next = d.Ref.Kind == DesignKind.Fill
+                ? before with { Fills = before.Fills.SetItem(d.Ref.Index, before.Fills[d.Ref.Index] with { Box = box }) }
+                : before with { Cells = before.Cells.SetItem(d.Ref.Index, before.Cells[d.Ref.Index] with { Box = box }) };
         }
         if (!next.Equals(Template)) { Template = next; Changed?.Invoke(); }
     }
@@ -370,6 +413,12 @@ public sealed class TitleBlockDesigner
                 var (cx, cy) = ClampDelta(Math.Min(l.X, l.X + l.Width), Math.Max(l.X, l.X + l.Width), Math.Min(l.Y, l.Y + l.Height), Math.Max(l.Y, l.Y + l.Height), dx, dy);
                 return t with { Lines = t.Lines.SetItem(r.Index, l with { X = l.X + cx, Y = l.Y + cy }) };
             }
+            if (r.Kind == DesignKind.Fill)
+            {
+                var fb = t.Fills[r.Index].Box;
+                var (fx, fy) = ClampDelta(fb.X, fb.X + fb.Width, fb.Y, fb.Y + fb.Height, dx, dy);
+                return t with { Fills = t.Fills.SetItem(r.Index, t.Fills[r.Index] with { Box = fb with { X = fb.X + fx, Y = fb.Y + fy } }) };
+            }
             var c = t.Cells[r.Index];
             var b = c.Box;
             var (ex, ey) = ClampDelta(b.X, b.X + b.Width, b.Y, b.Y + b.Height, dx, dy);
@@ -392,6 +441,33 @@ public sealed class TitleBlockDesigner
     public bool SetBold(int index, bool bold) => EditCell(index, c => c with { Bold = bold });
     public bool SetAnchor(int index, TextAnchor anchor) => EditCell(index, c => c with { Anchor = anchor });
     public bool SetMaxChars(int index, int max) => EditCell(index, c => c with { MaxChars = max });
+    /// <summary>Rôle de couleur de la cellule (<see cref="TitleBlockColors.CellRoles"/>, résolu par la palette du projet).</summary>
+    public bool SetColor(int index, string role) => EditCell(index, c => c with { Color = role ?? "" });
+    /// <summary>Champ conditionnel : la cellule n'est dessinée que s'il a une valeur (vide = toujours).</summary>
+    public bool SetShowIf(int index, string field) => EditCell(index, c => c with { ShowIf = field ?? "" });
+    /// <summary>Nombre de lignes au plus (texte coupé aux espaces à <see cref="TitleBlockCell.MaxChars"/> caractères par ligne).</summary>
+    public bool SetMaxLines(int index, int lines) => EditCell(index, c => c with { MaxLines = lines });
+
+    // ---------- aplats ----------
+
+    public bool SetFillColor(int index, string role) =>
+        index >= 0 && index < Template.Fills.Count && _drag == null && Apply(t => t with { Fills = t.Fills.SetItem(index, t.Fills[index] with { Color = role ?? "" }) });
+
+    /// <summary>Rectangle d'un aplat (mm), accroché et borné ; dimension minimale = pas de la grille.</summary>
+    public bool SetFillBox(int index, double x, double y, double width, double height)
+    {
+        if (index < 0 || index >= Template.Fills.Count || _drag != null) return false;
+        double min = Grid > 0 ? Grid : 1;
+        double x0 = ClampX(Snap(x)), y0 = ClampY(Snap(y));
+        double w = Math.Clamp(Snap(width), min, Math.Max(min, Template.Width - x0)), h = Math.Clamp(Snap(height), min, Math.Max(min, Template.Height - y0));
+        return Apply(t => t with { Fills = t.Fills.SetItem(index, t.Fills[index] with { Box = new Rect2(x0, y0, w, h) }) });
+    }
+
+    /// <summary>Cadre extérieur du gabarit dessiné ou non (cartouche « ouvert »).</summary>
+    public bool SetOutline(bool outline) => _drag == null && Apply(t => t with { Outline = outline });
+
+    /// <summary>Zone interdite au dessin, relative au gabarit ; largeur ou hauteur nulle = tout le gabarit.</summary>
+    public bool SetKeepOut(Rect2 zone) => _drag == null && Apply(t => t with { KeepOut = zone });
 
     /// <summary>Choisit le champ ; passer à un champ image donne un cadre par défaut (28 × 22 mm) si la cellule n'en avait pas, repasser à un champ texte le retire.</summary>
     public bool SetField(int index, string field)

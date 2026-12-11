@@ -103,7 +103,7 @@ public sealed class GlobalSearchViewModel : ObservableObject
         }
     }
 
-    private IEnumerable<SearchEntry> Symbols() => _main.Catalog.All.Select(s =>
+    private IEnumerable<SearchEntry> Symbols() => _main.VisibleSymbols.All.Select(s =>
         new SearchEntry(SearchKind.Symbol, s.Name, s.Category, new SearchTarget.Symbol(s.Key), _main.ActiveFolio != null, s.Key));
 
     private IEnumerable<SearchEntry> Folios() => _main.Doc.Folios.Select(f =>

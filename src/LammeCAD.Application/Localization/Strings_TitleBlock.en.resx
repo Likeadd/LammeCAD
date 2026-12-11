@@ -100,4 +100,27 @@
   <data name="tbd.images.select" xml:space="preserve"><value>Select an image first.</value></data>
   <data name="tbd.images.noaddress" xml:space="preserve"><value>(name not addressable: rename)</value></data>
   <data name="tbd.images.logo" xml:space="preserve"><value>project logo</value></data>
+  <data name="tbd.tool.fill" xml:space="preserve"><value>Fill</value></data>
+  <data name="tbd.tool.fill.hint" xml:space="preserve"><value>Draw a colour fill (rectangle): drag from corner to corner</value></data>
+  <data name="tbd.outline" xml:space="preserve"><value>Outer frame</value></data>
+  <data name="tbd.kx" xml:space="preserve"><value>Keep-out X (mm, 0 = whole template)</value></data>
+  <data name="tbd.ky" xml:space="preserve"><value>Keep-out Y (mm)</value></data>
+  <data name="tbd.kw" xml:space="preserve"><value>Keep-out width (mm)</value></data>
+  <data name="tbd.kh" xml:space="preserve"><value>Keep-out height (mm)</value></data>
+  <data name="tbd.group.fill" xml:space="preserve"><value>Fill</value></data>
+  <data name="tbd.fillcolor" xml:space="preserve"><value>Fill colour</value></data>
+  <data name="tbd.fx" xml:space="preserve"><value>X (mm)</value></data>
+  <data name="tbd.fy" xml:space="preserve"><value>Y (mm)</value></data>
+  <data name="tbd.fw" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="tbd.fh" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="tbd.maxlines" xml:space="preserve"><value>Lines at most</value></data>
+  <data name="tbd.color" xml:space="preserve"><value>Colour</value></data>
+  <data name="tbd.showif" xml:space="preserve"><value>Show only when filled in</value></data>
+  <data name="tbd.showif.hint" xml:space="preserve"><value>The cell is drawn only when this field has a value (none = always)</value></data>
+  <data name="tbd.color.default" xml:space="preserve"><value>Default (muted label, value in ink)</value></data>
+  <data name="tbd.color.accent" xml:space="preserve"><value>Palette accent</value></data>
+  <data name="tbd.color.onAccent" xml:space="preserve"><value>Text on accent</value></data>
+  <data name="tbd.color.tint" xml:space="preserve"><value>Tinted background</value></data>
+  <data name="tbd.color.ink" xml:space="preserve"><value>Text</value></data>
+  <data name="tbd.color.label" xml:space="preserve"><value>Muted label</value></data>
 </root>

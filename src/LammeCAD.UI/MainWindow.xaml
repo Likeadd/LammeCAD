@@ -56,7 +56,9 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <panels:FolioTabsBar x:Name="FolioTabs" Visibility="Collapsed" Margin="4,0,8,0" />
+        <DockPanel Margin="4,0,8,0"><panels:ViewBar x:Name="ViewBar" DockPanel.Dock="Right" VerticalAlignment="Center" />
+            <panels:FolioTabsBar x:Name="FolioTabs" Visibility="Collapsed" />
+        </DockPanel>
         <Border x:Name="DockFrame" Grid.Row="1" Background="{DynamicResource Volt.Bg}">
         <ad:DockingManager x:Name="Dock" Theme="{x:Static local:VoltDockTheme.Instance}" DocumentsSource="{Binding OpenFolios}" ActiveContentChanged="Dock_ActiveContentChanged" DocumentClosed="Dock_DocumentClosed">
             <ad:DockingManager.LayoutItemTemplateSelector>

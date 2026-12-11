@@ -4,6 +4,7 @@ using LammeCAD.Application.Layout;
 using LammeCAD.Application.Tools;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
+using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Layout;
@@ -40,6 +41,7 @@ public sealed partial class MainViewModel
         LayoutCmds = new LayoutCommands(Doc, LayoutSvc);
         // Taux de remplissage des goulottes : listes de raccordement et réglages du projet, calculés seulement s'il y a une goulotte (voir LayoutService.DuctFill).
         LayoutSvc.DuctFillSource = ctx => DuctFill.Compute(ctx, TerminalSvc.BuildReport(), DuctFillSettings.FromSettings(Doc.Info?.Settings ?? ValueMap.Empty));
+        LayoutSvc.RoutesSource = ctx => WireRouting.Compute(ctx, TerminalSvc.BuildReport());
         Index.Layout = LayoutSvc;
         Options.Layout = LayoutSvc;
         LayoutPanel ??= new LayoutPanelViewModel(this);

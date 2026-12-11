@@ -32,6 +32,11 @@ public partial class StatusPanel : UserControl
             CursorMoved?.Invoke(folio, WorldAt(folio, e.GetPosition(canvas), VisualTreeHelper.GetDpi(canvas).PixelsPerDip));
     }
 
+    private void Variant_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm) VariantMenu.Open(VariantStatus, vm);
+    }
+
     private void OnCursorMoved(FolioViewModel folio, Point2 world)
     {
         if (DataContext is MainViewModel vm) vm.StatusBarState.SetCursor(folio, world);

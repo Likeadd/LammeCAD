@@ -51,8 +51,21 @@
         <TabItem Header="{local:T mainwindowui.039}">
             <DockPanel x:Name="PropsRoot">
                 <TextBlock DockPanel.Dock="Top" Margin="4" FontWeight="SemiBold" FontSize="{DynamicResource Volt.FontTitle}" Text="{Binding Properties.Header}" TextWrapping="Wrap" />
-                <TextBox x:Name="PropsSearch" DockPanel.Dock="Top" Margin="2" Text="{Binding Properties.SearchText, UpdateSourceTrigger=PropertyChanged}"
-                         ToolTip="{local:T inspector.search}" AutomationProperties.Name="{local:T inspector.search}" />
+                <Grid DockPanel.Dock="Top" Margin="2">
+                    <TextBox x:Name="PropsSearch" Text="{Binding Properties.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="{local:T inspector.search}" AutomationProperties.Name="{local:T inspector.search}" />
+                    <!-- texte d'aide dans le champ vide : sans lui, la recherche ressemble à un champ de saisie sans libellé -->
+                    <TextBlock Text="{local:T inspector.search.hint}" Foreground="{DynamicResource Volt.TextMuted}" Margin="6,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text.Length, ElementName=PropsSearch}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl x:Name="PropsList" ItemsSource="{Binding Properties.Sections}" ItemTemplate="{StaticResource SectionTemplate}" Focusable="False" />
                 </ScrollViewer>

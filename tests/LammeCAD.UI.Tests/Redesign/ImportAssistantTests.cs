@@ -41,6 +41,21 @@ public class ImportAssistantTests
     }
 
     [Fact]
+    public void Seexpprj_is_offered_by_the_assistant_in_both_languages()
+    {
+        using var rig = new Rig();
+        using var a = new ImportAssistantViewModel(rig.Vm());
+        a.SelectFile(Write(rig, "a.seexpprj", "x"));
+        Run(a);
+        a.CanCreate.Should().BeFalse("le contenu n'est pas une base lisible");
+        foreach (var lang in new[] { Text.French, Text.English })
+        {
+            Text.Get("exchange.w.filter", lang).Should().Contain("*.seexpprj");
+            Text.Get("exchange.probe.seexpprj", lang).Should().Contain("LammeCAD");
+        }
+    }
+
+    [Fact]
     public void Commands_are_in_the_file_menu_in_both_languages_and_no_command_exports_to_the_proprietary_format()
     {
         using var rig = new Rig();

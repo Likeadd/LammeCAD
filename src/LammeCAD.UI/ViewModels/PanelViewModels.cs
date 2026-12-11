@@ -371,6 +371,9 @@ public sealed class PropertiesViewModel : ObservableObject
             t => _main.Tagging.SetLocked(new[] { sym.Id }, bool.Parse(t.Trim().ToLowerInvariant())));
         Tagging(Localized("panelvms.007"), Attr(TagEngine.FunctionAttribute), Localized("dialogs.002"), t => _main.Tagging.SetAspect(sym.Id, TagEngine.FunctionAttribute, t));
         Tagging(Localized("panelvms.006"), Attr(TagEngine.LocationAttribute), Localized("dialogs.001"), t => _main.Tagging.SetAspect(sym.Id, TagEngine.LocationAttribute, t));
+        // localisation héritée (cadre de localisation, folio, projet) quand l'équipement n'en porte pas : affichée en lecture seule
+        if (Attr(TagEngine.LocationAttribute).Trim().Length == 0 && _main.EffectiveLocation(sym, "") is { Value.Length: > 0 } inherited)
+            b.Add(InspectorSectionIds.Tagging, new PropertyRow(Localized("location.effective"), "+" + inherited.Value, null, Localized("location.source." + inherited.Source)));
 
         if (comp != null)
         {

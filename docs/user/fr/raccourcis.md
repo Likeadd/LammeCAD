@@ -13,9 +13,13 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Accrochage à la grille du matériel | `view.snap.symbols.toggle` | `Shift+F9` |
 | Afficher la grille | `view.grid.toggle` | `F7` |
 | Apparence… | `appearance.open` | `Ctrl+Shift+OemComma` |
+| Mini-carte | `view.minimap.toggle` | `Ctrl+M` |
 | Mode orthogonal | `view.ortho.toggle` | `F8` |
+| Plein écran | `view.fullscreen` | `F11` |
 | Règles graduées | `view.rulers.toggle` | `Ctrl+R` |
 | Thème : clair / sombre / contraste élevé / système | `view.theme.toggle` | `Ctrl+Shift+T` |
+| Vue précédente | `view.back` | `Alt+Left` |
+| Vue suivante | `view.forward` | `Alt+Right` |
 | Zoom arrière | `view.zoom.out` | `Ctrl+Subtract` |
 | Zoom avant | `view.zoom.in` | `Ctrl+Add` |
 | Zoom sur la sélection | `view.zoom.selection` | `Z` |
@@ -33,6 +37,13 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Ajouter des bornes… | `terminal.add` | `B` |
+| Désigner la borne (ex. XALIM:1)… | `terminal.designate` | `Ctrl+Shift+B` |
+
+## Catalogue d'articles
+
+| Commande | Identifiant | Raccourci |
+|---|---|---|
+| Chercher dans la base de référence… | `catalog.reference.search` | `Ctrl+Alt+F` |
 
 ## Composants
 
@@ -48,8 +59,10 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 |---|---|---|
 | Aller à l'élément lié | `window.goto.related` | `Ctrl+Shift+G` |
 | Aller à… | `window.goto` | `Ctrl+G` |
+| Explorateur de folios… | `window.folio.explorer` | `Ctrl+Shift+E` |
 | Folio précédent | `window.folio.previous` | `Ctrl+PageUp` |
 | Folio suivant | `window.folio.next` | `Ctrl+PageDown` |
+| Menu contextuel du canevas | `window.canvas.menu` | `Shift+F10` |
 
 ## Fichier
 
@@ -68,6 +81,7 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Fil : 0 V DC | `wire.class.zero-volt` | `Alt+4` |
 | Fil : Commande AC | `wire.class.control-ac` | `Alt+2` |
 | Fil : Commande DC + | `wire.class.control-dc` | `Alt+3` |
+| Fil : Commande TBT AC (≤ 50 V) | `wire.class.elv-ac` | `Alt+9` |
 | Fil : Haute tension | `wire.class.hv` | `Alt+7` |
 | Fil : Neutre | `wire.class.neutral` | `Alt+5` |
 | Fil : Protection PE | `wire.class.pe` | `Alt+6` |
@@ -105,6 +119,12 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Palette de commandes… | `tools.command-palette` | `Ctrl+Shift+P` |
 | Paramètres… | `settings.open` | `Ctrl+OemComma` |
 | Rechercher… | `tools.search` | `Ctrl+K` |
+
+## Vérification
+
+| Commande | Identifiant | Raccourci |
+|---|---|---|
+| Corriger le constat suivant (assistant) | `check.fix` | `Ctrl+Alt+K` |
 
 ## Édition
 

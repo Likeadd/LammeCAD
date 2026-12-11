@@ -10,15 +10,15 @@ namespace LammeCAD.UI.ViewModels;
 
 /// <summary>Paramètre de <c>macro.create</c> (tests, scripts) ; <see cref="Overwrite"/> remplace une macro de même nom sans question.</summary>
 public sealed record MacroCreateArgs(string Name, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
-    bool RenumberTags = true, IReadOnlyList<MacroVariable>? Variables = null, bool Overwrite = false, bool InProject = false);
+    bool RenumberTags = true, IReadOnlyList<MacroVariable>? Variables = null, bool Overwrite = false, bool InProject = false, string? BaseId = null);
 
 /// <summary>Paramètre de <c>macro.create.folios</c> : folios entiers (numéros « 3-5,7 »), mêmes champs que <see cref="MacroCreateArgs"/> ; <see cref="InProject"/> : macro embarquée dans le projet.</summary>
 public sealed record MacroFoliosArgs(string Name, string Folios, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
-    bool RenumberTags = true, bool Overwrite = false, bool InProject = false);
+    bool RenumberTags = true, bool Overwrite = false, bool InProject = false, string? BaseId = null);
 
 /// <summary>Paramètre de <c>macro.create.sources</c> : sélections mémorisées par <c>macro.sources.add</c> ; mêmes champs que <see cref="MacroCreateArgs"/>.</summary>
 public sealed record MacroSourcesArgs(string Name, string Category = "", string Description = "", MacroAnchor Anchor = MacroAnchor.BottomLeft,
-    bool RenumberTags = true, bool Overwrite = false, bool InProject = false);
+    bool RenumberTags = true, bool Overwrite = false, bool InProject = false, string? BaseId = null);
 
 /// <summary>Paramètre de <c>macro.insert</c> : nom de la macro et valeurs des variables (nul : formulaire si la macro a des variables).</summary>
 public sealed record MacroInsertArgs(string Name, IReadOnlyDictionary<string, string>? Values = null);
@@ -36,7 +36,6 @@ public sealed record MacroFileArgs(string Name = "", string Target = "", bool Co
 /// <summary>Macros (spec 20) : création depuis la sélection, bibliothèque utilisateur + macros de départ, insertion, gestion.</summary>
 public sealed partial class MainViewModel
 {
-    private MacroLibraryStore? _macroStore;
     private MacroService? _macroSvc;
     private ClipboardService? _macroSvcFor;
     private MacroLibraryViewModel? _macros;
@@ -46,9 +45,6 @@ public sealed partial class MainViewModel
 
     /// <summary>Fenêtre des macros en habillage classique (le panneau est dans le rail en épuré) ; nul = aucune fenêtre (tests).</summary>
     public Action<MainViewModel>? MacroWindowOpener { get; set; } = MacroWindows.Show;
-
-    /// <summary>Bibliothèque utilisateur des macros ; fichiers omis journalisés dans le panneau Résultats.</summary>
-    public MacroLibraryStore MacroStore => _macroStore ??= new MacroLibraryStore(_opt.MacrosDirectory, Log);
 
     /// <summary>Service des macros du document courant (suit le <see cref="ClipboardSvc"/> recréé à chaque changement de document).</summary>
     public MacroService MacroSvc
@@ -92,12 +88,13 @@ public sealed partial class MainViewModel
     {
         // source « Projet » (P23) : la macro embarquée fait foi pour ce projet, avant la bibliothèque utilisateur et les macros de départ
         if (ProjectMacros.Contains(name)) return ProjectMacros.Load(name);
-        if (MacroStore.Entries().FirstOrDefault(e => string.Equals(e.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { } entry)
+        if (MacroEntries().FirstOrDefault(e => string.Equals(e.Entry.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { Base: not null } found)
         {
+            var (home, entry) = found;
             // cache par fichier (taille + date d'écriture) : vignettes et glisser-déposer ne redécodent pas le fichier (M5, M7)
-            var key = (entry.FileName, entry.Length, entry.Ticks);
+            var key = (home.Id + "/" + entry.FileName, entry.Length, entry.Ticks);
             if (_macroCache.TryGetValue(entry.Header.Name, out var hit) && hit.Key == key) return Result<Macro, string>.Ok(hit.Macro);
-            var r = MacroStore.Load(entry);
+            var r = MacrosOf(home).Load(entry);
             if (r.IsOk) _macroCache[entry.Header.Name] = (key, r.Value!);
             return r;
         }
@@ -110,12 +107,12 @@ public sealed partial class MainViewModel
     internal string MacroStamp(string name) =>
         Doc.All<LammeCAD.Domain.Entities.ProjectMacro>().FirstOrDefault(m => string.Equals(m.Name, name, StringComparison.OrdinalIgnoreCase)) is { } pm
             ? "project|" + pm.Data.Length + "|" + pm.GetHashCode()
-        : MacroStore.Entries().FirstOrDefault(e => string.Equals(e.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { } e
-            ? string.Join("|", e.FileName, e.Length, e.Ticks) : "starter";
+        : MacroEntries().FirstOrDefault(e => string.Equals(e.Entry.Header.Name, name, StringComparison.OrdinalIgnoreCase)) is { Base: not null } e
+            ? string.Join("|", e.Base.Id, e.Entry.FileName, e.Entry.Length, e.Entry.Ticks) : "starter";
 
     /// <summary>Vrai si le nom désigne une macro de départ non masquée (lecture seule).</summary>
     public bool IsStarterMacro(string name) =>
-        StarterMacros.Find(name) != null && !ProjectMacros.Contains(name) && !MacroStore.List().Any(h => string.Equals(h.Name, name, StringComparison.OrdinalIgnoreCase));
+        StarterMacros.Find(name) != null && !ProjectMacros.Contains(name) && MacroOwner(name) == null;
 
     private string? ChosenMacro(string? given) => !string.IsNullOrWhiteSpace(given) ? given : Macros.Selected?.Name;
 
@@ -141,13 +138,15 @@ public sealed partial class MainViewModel
                 new(Text.Get("p20.create.anchor"), () => anchor, v => anchor = v, Anchors),
                 new(Text.Get("p20.create.renumber"), () => renumber, v => renumber = v, YesNo),
             };
+            var dest = toProject ? (Field: null, Id: () => "") : BaseChoice();
+            if (dest.Field != null) fields.Add(dest.Field);
             foreach (var key in defaults.Keys.ToList())
                 fields.Add(new FormField(Text.Format("p20.create.default", key), () => defaults[key], v => defaults[key] = v));
             if (!Ui.EditForm(Text.Get("cmd.macro.create"), fields, () =>
                     MacroRules.ValidateHeader(new MacroHeader(name, description, category, DateTimeOffset.UtcNow, default, true,
                         defaults.Select(kv => new MacroVariable(kv.Key, kv.Key, kv.Value)).ToValueList())))) return;
             args = new MacroCreateArgs(name, category, description, (MacroAnchor)Math.Max(0, Anchors.ToList().IndexOf(anchor)), renumber == YesNo[0],
-                defaults.Select(kv => new MacroVariable(kv.Key, kv.Key, kv.Value)).ToList());
+                defaults.Select(kv => new MacroVariable(kv.Key, kv.Key, kv.Value)).ToList(), BaseId: dest.Id());
         }
         var r = MacroSvc.Create(f.FolioId, selection, new MacroDraft(args.Name, args.Category, args.Description, args.Anchor, args.RenumberTags, args.Variables));
         if (!r.IsOk) { Refuse(r.Error!); return; }
@@ -162,9 +161,7 @@ public sealed partial class MainViewModel
             Macros.Refresh();
             return;
         }
-        bool exists = MacroStore.List().Any(h => string.Equals(h.Name, name2, StringComparison.OrdinalIgnoreCase));
-        if (exists && !args.Overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", name2), warning: true)) return;
-        if (MacroStore.Save(macro, overwrite: exists) is { } err) { Refuse(err); return; }
+        if (!StoreNewMacro(macro, false, args.Overwrite, args.BaseId)) return;
         Log(Text.Format("p20.create.done", name2, macro.Fragment.Items.Count, macro.Header.Variables.Count));
         if (MacroSvc.LostLinks(macro) is > 0 and var lost) Log(Text.Format("p20.create.lostlinks", lost));
         Macros.Refresh();
@@ -180,8 +177,12 @@ public sealed partial class MainViewModel
         }
         var r = FindMacro(args.Name);
         if (!r.IsOk) { Refuse(r.Error!); return; }
-        var macro = r.Value!;
-        var values = args.Values;
+        PlaceMacro(r.Value!, args.Values);
+    }
+
+    /// <summary>Outil de pose d'une macro ; ses variables sont demandées si <paramref name="values"/> est nul.</summary>
+    internal void PlaceMacro(Macro macro, IReadOnlyDictionary<string, string>? values = null)
+    {
         if (values == null && macro.Header.Variables.Count > 0)
         {
             var entered = macro.Header.Variables.ToDictionary(v => v.Name, v => v.Default, StringComparer.Ordinal);
@@ -232,12 +233,12 @@ public sealed partial class MainViewModel
             return (name, p.Value!, true);
         }
         if (IsStarterMacro(name)) { Refuse(Text.Format("p20.starter.readonly", name)); return null; }
-        var r = MacroStore.Load(name);
+        var r = MacroStoreOf(name).Load(name);
         if (!r.IsOk) { Refuse(r.Error!); return null; }
         return (name, r.Value!, false);
     }
 
-    private string? SaveEdited(string name, Macro macro, bool project) => project ? ProjectMacros.Replace(name, macro) : MacroStore.Replace(name, macro);
+    private string? SaveEdited(string name, Macro macro, bool project) => project ? ProjectMacros.Replace(name, macro) : MacroStoreOf(name).Replace(name, macro);
 
     private void EditMacro(MacroEditArgs? args)
     {
@@ -275,6 +276,7 @@ public sealed partial class MainViewModel
         if (MacroRules.ValidateHeader(header) is { } bad) { Refuse(Text.Format("p20.header.invalid", bad)); return; }
         if (SaveEdited(name, macro with { Header = header }, project) is { } err) { Refuse(err); return; }
         Log(Text.Format("p20.edit.done", name));
+        NoteBaseContent();
         Macros.Refresh();
     }
 
@@ -284,10 +286,11 @@ public sealed partial class MainViewModel
         var name = chosen.Name;
         var target = args is { Target.Length: > 0 } ? args.Target : Ui.PromptText(Text.Get("p20.rename.title"), Text.Get("p20.rename.label"), name);
         if (string.IsNullOrWhiteSpace(target)) return;
-        if ((chosen.Project ? ProjectMacros.Rename(name, target.Trim()) : MacroStore.Rename(name, target.Trim())) is { } err) { Refuse(err); return; }
+        if ((chosen.Project ? ProjectMacros.Rename(name, target.Trim()) : MacroStoreOf(name).Rename(name, target.Trim())) is { } err) { Refuse(err); return; }
         UiPrefs.MacroFavorites = UiPrefs.MacroFavorites?.Select(n => string.Equals(n, name, StringComparison.OrdinalIgnoreCase) ? target.Trim() : n).ToList();
         SaveUiPrefs();
         Log(Text.Format("p20.renamed", name, target.Trim()));
+        NoteBaseContent();
         Macros.Refresh();
     }
 
@@ -304,8 +307,9 @@ public sealed partial class MainViewModel
         if (Editable(args?.Name) is not { } chosen) return;
         var name = chosen.Name;
         if (args?.Confirmed != true && !Ui.AskYesNo(Text.Format("p20.delete.confirm", name), warning: true)) return;
-        if (MacroStore.Delete(name) is { } err) { Refuse(err); return; }
+        if (MacroStoreOf(name).Delete(name) is { } err) { Refuse(err); return; }
         Log(Text.Format("p20.deleted", name));
+        NoteBaseContent();
         Macros.Refresh();
     }
 
@@ -363,9 +367,11 @@ public sealed partial class MainViewModel
                 new(Text.Get("p20.create.renumber"), () => renumber, v => renumber = v, YesNo),
                 new(Text.Get("p23.panel.project"), () => inProject, v => inProject = v, YesNo),
             };
+            var dest = BaseChoice();
+            if (dest.Field != null) fields.Add(dest.Field);
             if (!Ui.EditForm(Text.Get("cmd.macro.create.folios"), fields, () => ParseFolioNumbers(folios) == null ? Text.Get("p24.create.folios.invalid")
                     : MacroRules.ValidateHeader(new MacroHeader(name, description, category, DateTimeOffset.UtcNow, default, true, ValueList<MacroVariable>.Empty)))) return;
-            args = new MacroFoliosArgs(name, folios, category, description, (MacroAnchor)Math.Max(0, Anchors.ToList().IndexOf(anchor)), renumber == YesNo[0], InProject: inProject == YesNo[0]);
+            args = new MacroFoliosArgs(name, folios, category, description, (MacroAnchor)Math.Max(0, Anchors.ToList().IndexOf(anchor)), renumber == YesNo[0], InProject: inProject == YesNo[0], BaseId: dest.Id());
         }
         var numbers = ParseFolioNumbers(args.Folios);
         var ids = numbers?.Select(n => Doc.Folios.FirstOrDefault(f => f.Number == n)?.Id).ToList();
@@ -374,18 +380,22 @@ public sealed partial class MainViewModel
         if (!r.IsOk) { Refuse(r.Error!); return; }
         var macro = r.Value!;
         var pages = Math.Max(1, macro.Pages.Count);
-        if (!StoreNewMacro(macro, args.InProject, args.Overwrite)) return;
+        if (!StoreNewMacro(macro, args.InProject, args.Overwrite, args.BaseId)) return;
         Log(Text.Format("p24.create.folios.done", macro.Header.Name, pages, macro.Fragment.Items.Count));
         Macros.Refresh();
     }
 
     /// <summary>Enregistre une macro neuve (projet ou bibliothèque) après confirmation d'un remplacement éventuel ; faux si refus ou annulation.</summary>
-    private bool StoreNewMacro(Macro macro, bool inProject, bool overwrite)
+    private bool StoreNewMacro(Macro macro, bool inProject, bool overwrite, string? baseId = null)
     {
         var name = macro.Header.Name;
-        bool exists = inProject ? ProjectMacros.Contains(name) : MacroStore.List().Any(h => string.Equals(h.Name, name, StringComparison.OrdinalIgnoreCase));
+        var into = TargetBase(baseId);
+        bool exists = inProject ? ProjectMacros.Contains(name) : MacrosOf(into).List().Any(h => string.Equals(h.Name, name, StringComparison.OrdinalIgnoreCase));
         if (exists && !overwrite && !Ui.AskYesNo(Text.Format("p20.create.replace", name), warning: true)) return false;
-        if ((inProject ? ProjectMacros.Save(macro, overwrite: exists) : MacroStore.Save(macro, overwrite: exists)) is { } err) { Refuse(err); return false; }
+        if ((inProject ? ProjectMacros.Save(macro, overwrite: exists) : MacrosOf(into).Save(macro, overwrite: exists)) is { } err) { Refuse(err); return false; }
+        if (inProject) return true;
+        AfterStored(into, macro.Fragment);
+        if (MacroOwner(name) is { } owner && owner.Id != into.Id) Log(Text.Format("bases.masked", name, owner.Name));
         return true;
     }
 
@@ -434,14 +444,16 @@ public sealed partial class MainViewModel
                 new(Text.Get("p20.create.renumber"), () => renumber, v => renumber = v, YesNo),
                 new(Text.Get("p23.panel.project"), () => inProject, v => inProject = v, YesNo),
             };
+            var dest = BaseChoice();
+            if (dest.Field != null) fields.Add(dest.Field);
             if (!Ui.EditForm(Text.Get("cmd.macro.create.sources"), fields, () =>
                     MacroRules.ValidateHeader(new MacroHeader(name, description, category, DateTimeOffset.UtcNow, default, true, ValueList<MacroVariable>.Empty)))) return;
-            args = new MacroSourcesArgs(name, category, description, (MacroAnchor)Math.Max(0, Anchors.ToList().IndexOf(anchor)), renumber == YesNo[0], InProject: inProject == YesNo[0]);
+            args = new MacroSourcesArgs(name, category, description, (MacroAnchor)Math.Max(0, Anchors.ToList().IndexOf(anchor)), renumber == YesNo[0], InProject: inProject == YesNo[0], BaseId: dest.Id());
         }
         var r = MacroSvc.Create(_macroSources.ToList(), new MacroDraft(args.Name, args.Category, args.Description, args.Anchor, args.RenumberTags));
         if (!r.IsOk) { Refuse(r.Error!); return; }
         var macro = r.Value!;
-        if (!StoreNewMacro(macro, args.InProject, args.Overwrite)) return;
+        if (!StoreNewMacro(macro, args.InProject, args.Overwrite, args.BaseId)) return;
         Log(Text.Format("p24.create.folios.done", macro.Header.Name, Math.Max(1, macro.Pages.Count), macro.Fragment.Items.Count));
         _macroSources.Clear();
         System.Windows.Input.CommandManager.InvalidateRequerySuggested();
@@ -489,9 +501,12 @@ public sealed partial class MainViewModel
     {
         var path = args is { Target.Length: > 0 } ? args.Target : Ui.PickOpenFile(Text.Get("p20.filter"), Text.Get("p20.import.title"));
         if (string.IsNullOrEmpty(path)) return;
-        var r = MacroStore.Import(path);
+        var into = WorkingBase;
+        var r = MacrosOf(into).Import(path);
         if (!r.IsOk) { Refuse(Text.Format("p20.import.refused", r.Error!)); return; }
         Log(Text.Format("p20.imported", r.Value!.Header.Name));
+        EnsureActive(into);
+        NoteBaseContent();
         Macros.Refresh();
     }
 

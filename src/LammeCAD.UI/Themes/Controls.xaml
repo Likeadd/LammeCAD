@@ -20,15 +20,18 @@
     </Style>
 
     <!-- ===== Boutons ===== -->
+    <!-- Trois boutons dans toute l'application (proposition d'harmonisation) : Principal (IsDefault, rempli d'accent), Secondaire (ce style : fond de
+         surface, bordure fine) et Outil (Volt.ToolButton : sans cadre). Même hauteur minimale (Volt.RowHeight + 4) et même arrondi partout. -->
     <Style TargetType="Button">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Padding" Value="12,2" />
+        <Setter Property="MinHeight" Value="26" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
@@ -82,12 +85,13 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Padding" Value="4" />
+        <Setter Property="MinHeight" Value="0" />
     </Style>
     <Style x:Key="{x:Static ToolBar.ButtonStyleKey}" TargetType="Button" BasedOn="{StaticResource Volt.ToolButton}" />
 
     <Style TargetType="ToggleButton">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.SurfaceAlt}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -375,9 +379,11 @@
                                 <Path x:Name="Arrow" Grid.Column="3" Data="M0,0 L4,4 L0,8 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" />
                             </Grid>
                         </Border>
-                        <Popup x:Name="PART_Popup" AllowsTransparency="False" Focusable="False" Placement="Bottom" PopupAnimation="None"
+                        <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Bottom" PopupAnimation="None"
                                IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
-                            <Border Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1" Padding="0,2">
+                            <!-- même pastille que la barre flottante du dessin : arrondie, ombre douce (marge réservée à l'ombre) -->
+                            <Border Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1" Padding="4" CornerRadius="10"
+                                    Margin="0,2,10,10" Effect="{DynamicResource Volt.Shadow}">
                                 <Grid Grid.IsSharedSizeScope="True">
                                     <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle" Grid.IsSharedSizeScope="True" />
@@ -428,6 +434,20 @@
         </Setter>
     </Style>
 
+    <!-- Titre de sous-catégorie d'un menu (MenuBuilder) : petites capitales grisées, non sélectionnable. -->
+    <Style x:Key="Volt.MenuGroupHeader" TargetType="MenuItem">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <TextBlock Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}" Margin="10,8,10,2" FontSize="{DynamicResource Volt.FontSecondary}"
+                               FontWeight="SemiBold" Foreground="{DynamicResource Volt.TextMuted}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="ContextMenu">
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
@@ -438,7 +458,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="1,2">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="4" CornerRadius="{DynamicResource Volt.Radius}">
                         <Grid Grid.IsSharedSizeScope="True">
                             <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" /></ScrollViewer>
                         </Grid>

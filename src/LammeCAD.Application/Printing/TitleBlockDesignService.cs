@@ -50,13 +50,13 @@ public sealed class TitleBlockDesignService
 
     private IReadOnlyList<TitleBlockDefinition> Definitions => _doc.All<TitleBlockDefinition>().OrderBy(d => d.Template.Id, StringComparer.Ordinal).ToList();
 
-    /// <summary>Cartouches intégrés puis définitions du projet.</summary>
+    /// <summary>Cartouches et pages de garde intégrés, puis définitions du projet.</summary>
     public IReadOnlyList<TitleBlockSource> Sources() =>
-        new[] { TitleBlocks.Standard, TitleBlocks.Extended, TitleBlocks.Full }.Select(t => new TitleBlockSource(t.Id, t.Id, true))
+        TitleBlocks.AllBuiltIns.Select(t => new TitleBlockSource(t.Id, t.Id, true))
             .Concat(Definitions.Select(d => new TitleBlockSource(d.Template.Id, d.Name.Length > 0 ? d.Name : d.Template.Id, false))).ToList();
 
     private IEnumerable<string> TakenIds(EntityId? except) =>
-        new[] { TitleBlocks.Standard.Id, TitleBlocks.Extended.Id, TitleBlocks.Full.Id }
+        TitleBlocks.AllBuiltIns.Select(t => t.Id)
             .Concat(_doc.All<TitleBlockDefinition>().Where(d => d.Id != except).Select(d => d.Template.Id));
 
     /// <summary>Premier identifiant libre de la forme <c>base</c>, <c>base-2</c>, <c>base-3</c>… (≤ 32 caractères).</summary>
@@ -66,7 +66,7 @@ public sealed class TitleBlockDesignService
         var b = new string((baseId ?? "").ToLowerInvariant().Select(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') ? c : '-').ToArray()).Trim('-');
         if (b.Length == 0) b = "cartouche";
         if (b.Length > 28) b = b[..28].TrimEnd('-');
-        if (!taken.Contains(b) && b is not ("standard" or "extended" or "full")) return b;
+        if (!taken.Contains(b) && !TitleBlocks.IsBuiltInId(b)) return b;
         for (int n = 2; ; n++)
         {
             var c = $"{b}-{n}";
@@ -134,7 +134,7 @@ public sealed class TitleBlockDesignService
     {
         var t = template with { RightOffset = 0, BottomOffset = 0 };
         var images = _doc.All<ImageAsset>().ToList();
-        return TitleBlocks.Draw(t, fields ?? PreviewFields(null), t.Width, t.Height, TitleBlocks.Logo(images, _doc.Info), images);
+        return TitleBlocks.Draw(t, fields ?? PreviewFields(null), t.Width, t.Height, TitleBlocks.Logo(images, _doc.Info), images, DrawingThemes.Of(_doc.Info));
     }
 
     /// <summary>
@@ -163,6 +163,9 @@ public sealed class TitleBlockDesignService
         {
             if (current != null) { saved = current with { Name = name, Template = designer.Template }; tx.Update(saved); }
             else { saved = new TitleBlockDefinition { Id = EntityId.New(), Name = name, Template = designer.Template }; tx.Add(saved); }
+            // éditeur ouvert pour un usage du projet (page de garde, cartouche) : le gabarit enregistré devient celui du projet, dans la même étape
+            if (designer.AssignSetting is { Length: > 0 } key && _doc.Info is { } info && (!info.Settings.TryGetValue(key, out var cur) || cur != designer.Template.Id))
+                tx.Update(info with { Settings = info.Settings.With(key, designer.Template.Id) });
             tx.Commit();
         }
         designer.MarkSaved(saved.Id);

@@ -2,6 +2,7 @@
 
 Application Windows de schémas électriques. Équivalent fonctionnel d'un logiciel de CAO électrique professionnel ; **aucun asset, symbole, format ni texte propriétaire repris** : tout est recréé à partir des normes publiques (IEC 60617 / NF EN 60617, ANSI/NEMA, JIC).
 Exception (autorisée par l'utilisateur le 2026-11-30) : export d'interopérabilité vers le format projet `.seexpprj` de SEE Electrical Expert, construit uniquement à partir de fichiers créés par l'utilisateur ; aucun symbole, asset ni texte de SEE n'est copié dans le dépôt.
+Exception (autorisée par l'utilisateur le 2026-12-11, ADR-0022) : import de ses propres projets `.seexpprj` ; les dessins de symboles et de cartouches de SEE ne sont ni lus ni copiés, aucun projet réel dans le dépôt.
 
 ## Commandes
 ```

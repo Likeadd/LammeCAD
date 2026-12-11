@@ -74,14 +74,27 @@ internal sealed class PageBuilder
 
     private EntityId Id(EntityId folio, string slot, string part) => DerivedId.Of(_owner, $"{folio}/{slot}/{part}");
 
-    public void Text(EntityId folio, string slot, string part, double x, double y, string text, double height = 2.5, TextAnchor anchor = TextAnchor.MiddleLeft, double angle = 0)
+    public void Text(EntityId folio, string slot, string part, double x, double y, string text, double height = 2.5, TextAnchor anchor = TextAnchor.MiddleLeft, double angle = 0,
+        uint color = 0xFF000000)
     {
         if (string.IsNullOrEmpty(text)) return;
-        Content.Add(new TextItem { Id = Id(folio, slot, part), FolioId = folio, Layer = _layer, Position = new Point2(x, y), Text = text, Height = height, Anchor = anchor, Angle = angle });
+        Content.Add(new TextItem { Id = Id(folio, slot, part), FolioId = folio, Layer = _layer, Position = new Point2(x, y), Text = text, Height = height, Anchor = anchor, Angle = angle, Color = color });
     }
 
     public void Shape(EntityId folio, string slot, string part, ShapeKind kind, double radius, bool filled, params Point2[] pts) =>
         Content.Add(new GraphicShape { Id = Id(folio, slot, part), FolioId = folio, Layer = _layer, Kind = kind, Points = pts.ToValueList(), Radius = radius, Filled = filled });
+
+    /// <summary>Forme avec trait imposé (couleur, épaisseur) : folios générés mis en forme par le thème du projet.</summary>
+    public void Shape(EntityId folio, string slot, string part, ShapeKind kind, Stroke stroke, bool filled, params Point2[] pts) =>
+        Content.Add(new GraphicShape { Id = Id(folio, slot, part), FolioId = folio, Layer = _layer, Kind = kind, Points = pts.ToValueList(), Stroke = stroke, Filled = filled });
+
+    /// <summary>Symbole généré d'identifiant imposé (stable d'une régénération à l'autre, même s'il change de page : les liens vers lui restent valides).</summary>
+    public SymbolInstance Symbol(EntityId id, EntityId folio, string symbolKey, double x, double y, string tag, ValueMap? attributes = null)
+    {
+        var s = new SymbolInstance { Id = id, FolioId = folio, Layer = _layer, SymbolKey = symbolKey, Position = new Point2(x, y), Tag = tag, Attributes = attributes ?? ValueMap.Empty };
+        Content.Add(s);
+        return s;
+    }
 
     /// <summary>
     /// Diff avec l'existant. Folio généré = folio dont l'Id est un Id dérivé <c>folio/k</c> du propriétaire (marque explicite,

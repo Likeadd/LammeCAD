@@ -118,6 +118,16 @@ public sealed record GraphicShape : FolioEntity
     public double SweepAngle { get; init; }
     public Stroke Stroke { get; init; } = new();
     public bool Filled { get; init; }
+    /// <summary>
+    /// Cadre de localisation (rectangle uniquement) : segment IEC 81346 « + » sans le signe (ex. « EXT », « A2 ») attribué aux symboles placés dedans
+    /// (matériel hors de l'armoire ou du coffret). Nul = simple rectangle ; absent d'un fichier ancien, non écrit quand nul (octets inchangés).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Location { get; init; }
+
+    /// <summary>Vrai pour un rectangle portant une localisation.</summary>
+    [JsonIgnore]
+    public bool IsLocationFrame => Kind == ShapeKind.Rect && !string.IsNullOrWhiteSpace(Location) && Points.Count >= 2;
 }
 
 public enum TextAnchor { TopLeft, TopCenter, TopRight, MiddleLeft, Center, MiddleRight, BottomLeft, BottomCenter, BottomRight }

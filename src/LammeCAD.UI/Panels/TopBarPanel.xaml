@@ -102,7 +102,7 @@
                            Foreground="{DynamicResource Volt.Text}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
                 <ToolBar x:Name="MainToolBar" Grid.Column="2" ToolBarTray.IsLocked="True" BorderThickness="0" VerticalAlignment="Center"
                          AutomationProperties.Name="{local:T mainwindowui.040}" />
-                <Button x:Name="SearchButton" Grid.Column="3" Margin="8,2" VerticalAlignment="Center" HorizontalContentAlignment="Left"
+                <Button x:Name="SearchButton" Grid.Column="3" Margin="8,2" Padding="8,2" MinHeight="0" VerticalAlignment="Center" HorizontalContentAlignment="Left"
                         Background="{DynamicResource Volt.Field}" BorderBrush="{DynamicResource Volt.BorderStrong}" BorderThickness="1">
                     <TextBlock x:Name="SearchText" Foreground="{DynamicResource Volt.TextMuted}" TextTrimming="CharacterEllipsis" />
                 </Button>

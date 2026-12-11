@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.symbol.bases" xml:space="preserve"><value>Bases de symboles…</value></data>
+  <data name="cmd.symbol.edit.drawing" xml:space="preserve"><value>Modifier le dessin du symbole…</value></data>
+  <data name="cmd.symbol.project.update" xml:space="preserve"><value>Mettre à jour les symboles du projet depuis les bases</value></data>
+  <data name="cmd.component.link.set" xml:space="preserve"><value>Lien vers un document ou une page…</value></data>
+  <data name="cmd.component.link.open" xml:space="preserve"><value>Ouvrir le lien</value></data>
+  <data name="cmd.component.datasheet.open" xml:space="preserve"><value>Ouvrir la fiche technique</value></data>
+  <data name="cmd.tag.renumber.sheet" xml:space="preserve"><value>Renuméroter les repères du folio</value></data>
+  <data name="cmd.folio.renumber.from" xml:space="preserve"><value>Renuméroter à partir de ce folio…</value></data>
+  <data name="cmd.view.fullscreen" xml:space="preserve"><value>Plein écran</value></data>
+  <data name="cmd.window.close.all" xml:space="preserve"><value>Fermer les autres folios</value></data>
+  <data name="cmd.file.close" xml:space="preserve"><value>Fermer le projet</value></data>
+  <data name="bases.title" xml:space="preserve"><value>Bases de symboles</value></data>
+  <data name="bases.subtitle" xml:space="preserve"><value>Cochez les bases utiles à ce projet : seuls leurs symboles, blocs et macros sont proposés. Chaque projet garde son propre choix.</value></data>
+  <data name="bases.personal" xml:space="preserve"><value>Ma base</value></data>
+  <data name="bases.personal.desc" xml:space="preserve"><value>Vos symboles, blocs et macros personnels, sur ce poste.</value></data>
+  <data name="bases.shipped" xml:space="preserve"><value>Base {0}</value></data>
+  <data name="bases.shipped.desc" xml:space="preserve"><value>Base livrée avec LammeCAD, en lecture seule. Copiez un élément dans une de vos bases pour le modifier.</value></data>
+  <data name="bases.shared" xml:space="preserve"><value>Base partagée</value></data>
+  <data name="bases.project" xml:space="preserve"><value>Dans ce projet</value></data>
+  <data name="bases.project.desc" xml:space="preserve"><value>Symboles et macros enregistrés dans le projet : il s'ouvre à l'identique sur un autre poste, même sans vos bases.</value></data>
+  <data name="bases.detail.shipped" xml:space="preserve"><value>livrée</value></data>
+  <data name="bases.detail.shared" xml:space="preserve"><value>partagée</value></data>
+  <data name="bases.detail.offline" xml:space="preserve"><value>Dossier injoignable pour l'instant</value></data>
+  <data name="bases.detail.working" xml:space="preserve"><value>par défaut</value></data>
+  <data name="bases.symbols" xml:space="preserve"><value>Contenu de la base</value></data>
+  <data name="bases.search" xml:space="preserve"><value>Rechercher (nom, catégorie, mot-clé)</value></data>
+  <data name="bases.new" xml:space="preserve"><value>Nouvelle base…</value></data>
+  <data name="bases.name" xml:space="preserve"><value>Nom de la base</value></data>
+  <data name="bases.link" xml:space="preserve"><value>Ajouter une base partagée…</value></data>
+  <data name="bases.link.hint" xml:space="preserve"><value>Choisissez un dossier réseau ou synchronisé : toute l'équipe y lit et y enregistre les mêmes symboles, blocs et macros.</value></data>
+  <data name="bases.default" xml:space="preserve"><value>Utiliser ce choix pour les nouveaux projets</value></data>
+  <data name="bases.default.hint" xml:space="preserve"><value>Les projets existants ne changent pas.</value></data>
+  <data name="bases.default.done" xml:space="preserve"><value>Les nouveaux projets partiront de ces bases.</value></data>
+  <data name="bases.close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="bases.active" xml:space="preserve"><value>Active dans ce projet : {0}</value></data>
+  <data name="bases.active.hint" xml:space="preserve"><value>Proposer le contenu de cette base dans ce projet</value></data>
+  <data name="bases.up" xml:space="preserve"><value>Monter la base (prioritaire à identifiant égal)</value></data>
+  <data name="bases.down" xml:space="preserve"><value>Descendre la base</value></data>
+  <data name="bases.rename" xml:space="preserve"><value>Renommer…</value></data>
+  <data name="bases.import" xml:space="preserve"><value>Importer…</value></data>
+  <data name="bases.export" xml:space="preserve"><value>Exporter…</value></data>
+  <data name="bases.compare" xml:space="preserve"><value>Comparer avec…</value></data>
+  <data name="bases.remove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="bases.working" xml:space="preserve"><value>Y ranger les nouveautés</value></data>
+  <data name="bases.working.hint" xml:space="preserve"><value>Les symboles, blocs et macros que vous créez iront dans cette base.</value></data>
+  <data name="bases.select" xml:space="preserve"><value>Sélectionnez un ou plusieurs éléments (Ctrl ou Maj + clic) pour les insérer, les copier ou les modifier.</value></data>
+  <data name="bases.insert" xml:space="preserve"><value>Insérer sur le folio</value></data>
+  <data name="bases.edit" xml:space="preserve"><value>Modifier…</value></data>
+  <data name="bases.edit.copy" xml:space="preserve"><value>Modifier une copie…</value></data>
+  <data name="bases.copy" xml:space="preserve"><value>Copier vers…</value></data>
+  <data name="bases.copy.into" xml:space="preserve"><value>Copier vers « {0} »</value></data>
+  <data name="bases.move" xml:space="preserve"><value>Déplacer vers…</value></data>
+  <data name="bases.delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="bases.copy.replace" xml:space="preserve"><value>{0} élément(s) de « {1} » portent le même nom et sont différents. Les remplacer ?</value></data>
+  <data name="bases.delete.ask" xml:space="preserve"><value>Supprimer définitivement {0} symbole(s) de « {1} » ? Ceux que ce projet utilise y restent enregistrés.</value></data>
+  <data name="bases.remove.local" xml:space="preserve"><value>Retirer la base « {0} », avec ses symboles, blocs et macros ? Ses fichiers sont mis de côté dans le dossier « _retirees », pas effacés.</value></data>
+  <data name="bases.remove.shared" xml:space="preserve"><value>Ne plus utiliser la base partagée « {0} » sur ce poste ? Le dossier partagé n'est pas modifié.</value></data>
+  <data name="bases.diff.title" xml:space="preserve"><value>{0} comparée à {1}</value></data>
+  <data name="bases.diff.only" xml:space="preserve"><value>Seulement dans « {0} »</value></data>
+  <data name="bases.diff.changed" xml:space="preserve"><value>Différent</value></data>
+  <data name="bases.diff.none" xml:space="preserve"><value>Aucun écart avec « {0} ».</value></data>
+  <data name="bases.diff.count" xml:space="preserve"><value>{0} écart(s) avec « {1} ».</value></data>
+  <data name="bases.diff.stop" xml:space="preserve"><value>Fin de la comparaison</value></data>
+  <data name="bases.done.on" xml:space="preserve"><value>« {0} » est active dans ce projet.</value></data>
+  <data name="bases.done.off" xml:space="preserve"><value>« {0} » n'est plus proposée dans ce projet ; les symboles déjà posés restent.</value></data>
+  <data name="bases.done.order" xml:space="preserve"><value>Priorité des bases mise à jour.</value></data>
+  <data name="bases.done.working" xml:space="preserve"><value>Les nouveaux symboles, blocs et macros iront dans « {0} ».</value></data>
+  <data name="bases.done.created" xml:space="preserve"><value>Base « {0} » créée et activée dans ce projet.</value></data>
+  <data name="bases.done.linked" xml:space="preserve"><value>Base partagée « {0} » ajoutée et activée dans ce projet.</value></data>
+  <data name="bases.done.renamed" xml:space="preserve"><value>Base renommée : {0}.</value></data>
+  <data name="bases.done.removed" xml:space="preserve"><value>Base « {0} » retirée.</value></data>
+  <data name="bases.done.copied" xml:space="preserve"><value>{0} élément(s) copié(s) dans « {1} ».</value></data>
+  <data name="bases.done.moved" xml:space="preserve"><value>{0} élément(s) déplacé(s) dans « {1} ».</value></data>
+  <data name="bases.done.deleted" xml:space="preserve"><value>{0} élément(s) supprimé(s).</value></data>
+  <data name="bases.outdated" xml:space="preserve"><value>{0} symbole(s) du projet ont changé dans vos bases.</value></data>
+  <data name="bases.update" xml:space="preserve"><value>Mettre à jour le projet</value></data>
+  <data name="bases.update.ask" xml:space="preserve"><value>Remplacer {0} symbole(s) du projet par la version des bases ({1}) ? L'historique d'annulation sera vidé.</value></data>
+  <data name="bases.update.blocked" xml:space="preserve"><value>Symboles laissés tels quels, car une broche raccordée a changé : {0}.</value></data>
+  <data name="bases.update.none" xml:space="preserve"><value>Les symboles du projet sont déjà à jour.</value></data>
+  <data name="bases.update.done" xml:space="preserve"><value>{0} symbole(s) du projet mis à jour depuis les bases.</value></data>
+  <data name="bases.missing" xml:space="preserve"><value>Ce projet cite des bases absentes de ce poste : {0}. Ses symboles restent affichés, car ils sont enregistrés dans le projet.</value></data>
+  <data name="bases.tx.active" xml:space="preserve"><value>Bases de symboles du projet</value></data>
+  <data name="bases.tx.update" xml:space="preserve"><value>Mise à jour des symboles du projet</value></data>
+  <data name="bases.tx.redraw" xml:space="preserve"><value>Modification du dessin d'un symbole</value></data>
+  <data name="bases.err.readonly" xml:space="preserve"><value>Le projet est en lecture seule.</value></data>
+  <data name="bases.err.none" xml:space="preserve"><value>Gardez au moins une base active.</value></data>
+  <data name="bases.err.name" xml:space="preserve"><value>Donnez un nom à la base.</value></data>
+  <data name="bases.err.taken" xml:space="preserve"><value>Une base s'appelle déjà « {0} ».</value></data>
+  <data name="bases.err.fixed" xml:space="preserve"><value>Action impossible sur cette base.</value></data>
+  <data name="bases.err.folder" xml:space="preserve"><value>Dossier introuvable ou injoignable : {0}</value></data>
+  <data name="bases.err.known" xml:space="preserve"><value>Ce dossier est déjà la base « {0} ».</value></data>
+  <data name="bases.err.header" xml:space="preserve"><value>Le fichier base.json de ce dossier est illisible : {0}</value></data>
+  <data name="bases.err.io" xml:space="preserve"><value>Accès impossible à la base : {0}</value></data>
+  <data name="bases.log.duplicate" xml:space="preserve"><value>Base « {0} » ignorée, déjà chargée : {1}</value></data>
+  <data name="bases.log.unreadable" xml:space="preserve"><value>Dossier de base illisible, ignoré : {0}</value></data>
+  <data name="bases.dest" xml:space="preserve"><value>Enregistrer dans</value></data>
+  <data name="bases.dest.project" xml:space="preserve"><value>Ce projet seulement</value></data>
+  <data name="bases.dest.all" xml:space="preserve"><value>Remplacer les {0} symboles identiques du projet</value></data>
+  <data name="bases.button" xml:space="preserve"><value>Bases de symboles actives</value></data>
+  <data name="bases.button.hint" xml:space="preserve"><value>Choisir les bases proposées dans ce projet</value></data>
+  <data name="bases.button.text" xml:space="preserve"><value>Bases : {0}</value></data>
+  <data name="bases.all" xml:space="preserve"><value>toutes</value></data>
+  <data name="bases.manage" xml:space="preserve"><value>Gérer les bases…</value></data>
+  <data name="bases.pick.title" xml:space="preserve"><value>Choisir un symbole</value></data>
+  <data name="bases.pick.replace" xml:space="preserve"><value>Remplacer « {0} » par…</value></data>
+  <data name="bases.pick.only" xml:space="preserve"><value>Seulement ceux qui gardent les fils raccordés</value></data>
+  <data name="bases.pick.pins" xml:space="preserve"><value>il manque une broche raccordée</value></data>
+  <data name="bases.pick.ok" xml:space="preserve"><value>Choisir</value></data>
+  <data name="bases.pick.replace.ok" xml:space="preserve"><value>Remplacer</value></data>
+  <data name="bases.pick.count" xml:space="preserve"><value>{0} symbole(s)</value></data>
+  <data name="bases.pick.more" xml:space="preserve"><value>{0} premiers symboles sur {1} : précisez la recherche</value></data>
+  <data name="link.prompt" xml:space="preserve"><value>Adresse web ou chemin du document (vide : retirer le lien)</value></data>
+  <data name="link.tx" xml:space="preserve"><value>Lien d'un élément</value></data>
+  <data name="link.invalid" xml:space="preserve"><value>Lien refusé : adresse http(s) ou document de type {0}.</value></data>
+  <data name="link.done" xml:space="preserve"><value>Lien enregistré : {0}</value></data>
+  <data name="link.removed" xml:space="preserve"><value>Lien retiré.</value></data>
+  <data name="link.unresolved" xml:space="preserve"><value>Enregistrez le projet pour ouvrir ce lien relatif : {0}</value></data>
+  <data name="link.open.ask" xml:space="preserve"><value>Ouvrir ce document ?
+{0}</value></data>
+  <data name="link.missing" xml:space="preserve"><value>Document introuvable : {0}</value></data>
+  <data name="renumber.title" xml:space="preserve"><value>Renuméroter à partir du folio {0}</value></data>
+  <data name="renumber.first" xml:space="preserve"><value>Numéro de ce folio</value></data>
+  <data name="renumber.step" xml:space="preserve"><value>Pas entre deux folios</value></data>
+  <data name="renumber.err.number" xml:space="preserve"><value>Saisissez des nombres entiers.</value></data>
+  <data name="renumber.err.range" xml:space="preserve"><value>Numéro hors limites : de 1 à {0}.</value></data>
+  <data name="renumber.err.order" xml:space="preserve"><value>Le numéro doit être supérieur à celui du folio précédent ({0}).</value></data>
+  <data name="renumber.tx" xml:space="preserve"><value>Renumérotation des folios</value></data>
+  <data name="renumber.done" xml:space="preserve"><value>{0} folio(s) renuméroté(s).</value></data>
+  <data name="bases.kind.symbols" xml:space="preserve"><value>Symboles</value></data>
+  <data name="bases.kind.blocks" xml:space="preserve"><value>Blocs</value></data>
+  <data name="bases.kind.macros" xml:space="preserve"><value>Macros</value></data>
+  <data name="bases.count.symbols" xml:space="preserve"><value>{0} symbole(s)</value></data>
+  <data name="bases.count.blocks" xml:space="preserve"><value>{0} bloc(s)</value></data>
+  <data name="bases.count.macros" xml:space="preserve"><value>{0} macro(s)</value></data>
+  <data name="bases.carried" xml:space="preserve"><value>{0} symbole(s) joint(s) à la base « {1} », pour que ses blocs et macros restent complets.</value></data>
+  <data name="bases.masked" xml:space="preserve"><value>« {0} » existe aussi dans « {1} », base prioritaire : c'est sa version qui est proposée dans ce projet.</value></data>
+  <data name="bases.export.none" xml:space="preserve"><value>Rien à exporter dans cette base.</value></data>
+  <data name="bases.export.folder" xml:space="preserve"><value>Dossier où exporter</value></data>
+  <data name="bases.export.replace" xml:space="preserve"><value>{0} fichier(s) du même nom existent déjà dans ce dossier. Les remplacer ?</value></data>
+  <data name="bases.done.imported" xml:space="preserve"><value>{0} élément(s) importé(s) depuis {1}.</value></data>
+  <data name="bases.done.exported" xml:space="preserve"><value>{0} élément(s) exporté(s) : {1}</value></data>
+  <data name="bases.delete.ask.items" xml:space="preserve"><value>Supprimer définitivement {0} élément(s) de « {1} » ? Ce qui est déjà posé sur les folios ne change pas.</value></data>
+  <data name="bases.item.name" xml:space="preserve"><value>Nom</value></data>
+  <data name="bases.done.item.renamed" xml:space="preserve"><value>Renommé : {0}.</value></data>
+  <data name="bases.err.unreadable" xml:space="preserve"><value>Élément illisible : {0}</value></data>
+  <data name="bases.err.nofolio" xml:space="preserve"><value>Ouvrez d'abord un folio.</value></data>
+</root>

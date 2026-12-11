@@ -43,6 +43,17 @@ Espace « Rapports » du rail (tuiles « Fin de dossier » et « Mettre à jour 
 - **Articles associés** : articles *suggérés* (ex. contacteur → bloc auxiliaire), distincts des accessoires comptés d'office. Ils figurent dans la fiche de l'article (fenêtre du catalogue) et dans la carte de propriétés ; à l'affectation d'un article, LammeCAD propose de les ajouter à la référence du composant (donc à la nomenclature), dans la même étape d'annulation.
 - Les écritures du catalogue ne passent pas par l'historique d'annulation du projet.
 
+### Choisir le matériel
+
+- **Double-clic sur un symbole** (outil Sélection) ou Alt+Entrée : fenêtre « Propriétés du composant ». On y modifie le nom (repère), les références et leurs quantités, le code fonction, la fonction et l'emplacement. « Enregistrer » écrit tout en une seule étape d'annulation. Double-clic sur un autre objet : l'inspecteur s'ouvre.
+- **Ajouter…** (à côté des références), ou **Choisir le matériel** (`component.article.choose`, carte de propriétés, clic droit, module Composants) : fenêtre de choix.
+  - En haut : taper une référence ou des mots-clés. Une référence absente du catalogue peut être utilisée telle quelle.
+  - À gauche : catégories (disjoncteurs, disjoncteurs moteur, relais, contacteurs, variateurs, bornes, câbles, goulottes, coffrets…) avec leur nombre de matériels. La catégorie et le nombre de pôles viennent du symbole sélectionné quand ils sont connus.
+  - Au centre : critères propres à la catégorie (pôles, calibre, courbe, tension de bobine, section, dimensions…). Seules les valeurs compatibles avec les autres choix sont proposées.
+  - Un matériel dont une caractéristique est inconnue n'apparaît plus dès que ce critère est choisi.
+- **Catalogue livré** : environ 10 300 références WAGO, Doepke et Fibox relevées sur le web, **À VALIDER** avant usage réel, plus la base de départ (Schneider, Siemens, ABB, Legrand…). Elles sont ajoutées une seule fois à la base articles.vlib ; un article existant n'est jamais modifié et un article supprimé ne revient pas. `catalog.starter` ajoute à nouveau les références manquantes.
+- Aucune goulotte n'est livrée, et les seuls câbles sont des cordons préfabriqués : importer le catalogue officiel du fabricant (`catalog.import.bmecat`, Excel ou CSV).
+
 ## Limites
 
 - Création d'un rapport personnalisé (`report.custom.create`) non disponible.

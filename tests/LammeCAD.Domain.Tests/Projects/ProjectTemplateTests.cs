@@ -83,7 +83,7 @@ public class ProjectTemplateTests
     public void Builtin_templates_are_documented_and_have_expected_formats()
     {
         var all = ProjectTemplates.BuiltIn;
-        all.Select(t => t.Info.Id).Should().Equal("iec-a3", "ansi-b");
+        all.Select(t => t.Info.Id).Should().Equal("iec-a3", "ansi-b", "cabinet-a3");
         all.Should().OnlyContain(t => t.Info.BuiltIn && t.Info.Source.Length > 0);
         var iec = all[0].Entities;
         iec.OfType<ProjectInfo>().Single().Standard.Should().Be("IEC");
@@ -101,9 +101,26 @@ public class ProjectTemplateTests
         foreach (var (_, ents) in ProjectTemplates.BuiltIn)
         {
             var info = ents.OfType<ProjectInfo>().Single();
-            var f = ents.OfType<Folio>().Single();
             var nf = ProjectDefaults.NewFolio(info, EntityId.New(), "n", 2);
-            (nf.Width, nf.Height, nf.GridSpacing, nf.Columns, nf.Rows).Should().Be((f.Width, f.Height, f.GridSpacing, f.Columns, f.Rows));
+            foreach (var f in ents.OfType<Folio>())
+                (nf.Width, nf.Height, nf.GridSpacing, nf.Columns, nf.Rows).Should().Be((f.Width, f.Height, f.GridSpacing, f.Columns, f.Rows));
         }
+    }
+
+    [Fact]
+    public void Cabinet_template_has_one_sheet_per_usual_type_and_locates_the_cabinet_and_the_outside_equipment()
+    {
+        var (info, ents) = ProjectTemplates.BuiltIn.Single(t => t.Info.Id == "cabinet-a3");
+        info.Description.Should().Contain("+EXT");
+        var folios = ents.OfType<Folio>().OrderBy(f => f.Number).ToList();
+        folios.Select(f => f.Number).Should().Equal(Enumerable.Range(1, 12));
+        folios.Select(f => f.Kind).Should().Contain(new[] { FolioKind.Cover, FolioKind.Synoptic, FolioKind.SingleLine, FolioKind.Multiwire, FolioKind.Plc, FolioKind.Terminal, FolioKind.Layout, FolioKind.Bom });
+        folios.Should().OnlyContain(f => f.Title.Length > 0);
+        folios.Select(f => f.Id).Should().OnlyHaveUniqueItems();
+        var settings = LammeCAD.Domain.Tagging.TagSettings.FromSettings(ents.OfType<ProjectInfo>().Single().Settings);
+        var outside = folios.Single(f => f.Name == "Extérieur");
+        settings.FolioAspects(outside.Id).Location.Should().Be("EXT");
+        settings.FolioAspects(folios[0].Id).Location.Should().Be("A1", "localisation du projet : l'armoire");
+        ProjectTemplates.Instantiate(ents, "Station", EntityId.New()).OfType<Folio>().Should().HaveCount(12);
     }
 }

@@ -80,5 +80,19 @@ internal sealed class EndFolioProject
     /// <summary>Folios générés d'un groupe (ordre des pages).</summary>
     public List<Folio> GroupFolios(string group) => Doc.Folios.Where(f => LammeCAD.Domain.Reports.EndFolioMarks.GroupOf(f) is { } g && LammeCAD.Domain.Reports.EndFolioMarks.BaseOf(g) == group).OrderBy(f => f.Number).ToList();
 
+    /// <summary>
+    /// Folio généré ANCIEN (sans relevé des éléments générés, comme un projet d'une version antérieure) dont une entité générée est retouchée :
+    /// ce cas bloque encore la mise à jour (refus, puis détachement sur demande).
+    /// </summary>
+    public void MakeLegacyAndEdit(EntityId folioId)
+    {
+        var folio = Doc.Get<Folio>(folioId)!;
+        var generated = Doc.EntitiesOf(folioId).OfType<TextItem>().First(t => t.Layer.StartsWith("gen.", StringComparison.Ordinal));
+        using var tx = Doc.Begin("ancien folio retouché");
+        tx.Update(folio with { Properties = folio.Properties.Without(LammeCAD.Domain.Reports.EndFolioMarks.ItemsKey) });
+        tx.Update(generated with { Text = generated.Text + " (retouché)" });
+        tx.Commit();
+    }
+
     public string StripGroup(TerminalStrip s) => "terminal:" + s.Id;
 }

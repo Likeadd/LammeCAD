@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Potentials;
 using LammeCAD.Domain;
@@ -20,6 +21,11 @@ public sealed record ElectricalSnapshot(IReadOnlyList<Entity> Entities, Potentia
             : new PotentialEngine(catalog).Compute(entities.OfType<FolioEntity>());
         return new ElectricalSnapshot(entities, pots);
     }
+
+    /// <summary>Instantané des listes et rapports : réduit à la variante active du projet s'il y en a une, sinon identique à <see cref="Take"/>.</summary>
+    public static ElectricalSnapshot TakeOutput(ProjectDocument doc, ISymbolCatalog catalog, PotentialService? service) =>
+        VariantProjection.Potentials(doc, catalog) is { } pots
+            ? new ElectricalSnapshot(VariantProjection.Current(doc).Entities.ToList(), pots) : Take(doc, catalog, service);
 }
 
 /// <summary>Application d'un plan de folios générés : UNE transaction, ordre Removed, Added, Updated (spec phase 5).</summary>

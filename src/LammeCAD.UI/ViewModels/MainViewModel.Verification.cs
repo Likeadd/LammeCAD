@@ -47,6 +47,9 @@ public sealed partial class MainViewModel
         RevisionPanel ??= new RevisionsViewModel(this);
         CheckPanel.Refresh();
         RevisionPanel.Refresh();
+        Coherence.Reset();
+        CoherenceStatus = "";
+        ScheduleLiveCheck();
     }
 
     private void OnRevisionsChanged(object? sender, EventArgs e)
@@ -55,7 +58,11 @@ public sealed partial class MainViewModel
         Refresh();
     }
 
-    private void OnVerificationDocChanged() => CheckPanel?.MarkStaleIfChanged();
+    private void OnVerificationDocChanged()
+    {
+        CheckPanel?.MarkStaleIfChanged();
+        ScheduleLiveCheck();
+    }
 
     private void RegisterVerificationCommands()
     {

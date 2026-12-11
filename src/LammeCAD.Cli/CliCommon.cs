@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using LammeCAD.Domain.Articles;
@@ -111,9 +112,27 @@ internal static class CliCommon
     /// <summary>Contexte de vérification complet (potentiels, catalogue, extensions).</summary>
     public static VerificationContext Context(ProjectFile file, ISymbolCatalog symbols, IArticleCatalog? articles, IReadOnlyList<IVerificationRule> extra)
     {
-        var entities = file.Document.Entities.ToList();
+        var entities = VariantProjection.Current(file.Document).Entities.ToList();
         var potentials = new PotentialEngine(symbols).Compute(entities.OfType<FolioEntity>());
         return new VerificationContext(entities, symbols, articles, potentials, null, null, null, extra);
+    }
+
+    /// <summary>
+    /// <c>--variant</c> : nom d'une variante du projet, ou <c>tout</c> pour le projet entier ; sans l'option, la variante active enregistrée dans le
+    /// fichier. Le choix ne porte que sur le document en mémoire : le fichier n'est jamais écrit. Nom inconnu : usage invalide.
+    /// </summary>
+    public static void SelectVariant(ProjectFile file, string? name)
+    {
+        if (name == null) return;
+        var table = VariantTable.Of(file.Document.Info);
+        var chosen = table.Variants.FirstOrDefault(v => string.Equals(v.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (chosen == null && !string.Equals(name.Trim(), "tout", StringComparison.OrdinalIgnoreCase))
+            throw new UsageException($"variante inconnue : « {CliText.Clean(name)} » (variantes du projet : {CliText.Clean(table.Variants.Count == 0 ? "aucune" : string.Join(", ", table.Variants.Select(v => v.Name)))} ; ou « tout »)");
+        if (table.Active?.Id == chosen?.Id) return;
+        var info = file.Document.Info!;
+        using var tx = file.Document.Begin("variante");
+        tx.Update(info with { Settings = chosen == null ? info.Settings.Without(VariantTable.ActiveKey) : info.Settings.With(VariantTable.ActiveKey, chosen.Id) });
+        tx.Commit();
     }
 
     /// <summary>

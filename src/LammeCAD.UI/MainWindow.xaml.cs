@@ -125,6 +125,7 @@ public partial class MainWindow : Window
         vm.MenusChanged += BuildMenus;
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;
+        vm.FullScreenRequested += ToggleFullScreen;
         // les panneaux sont retrouvés par ContentId : après le chargement d'une disposition, les éléments nommés du XAML ne sont plus dans l'arbre
         vm.LayersPanelToggleRequested += () => TogglePanel("layers");
         vm.TogglePanel = TogglePanel;

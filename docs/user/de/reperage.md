@@ -6,6 +6,7 @@
 - Einstellungen der Kennzeichnung (`tag.settings`): Kennzeichnungsvorlagen, mit Hinweis auf nicht definierte Felder. Eine ungültige Vorlage wird abgelehnt.
 - **Neues Projekt** (fortlaufendes Schema): Die Vorlage „-{L}{N}“ wird im Projekt gespeichert (Produktbezeichnungskonvention nach IEC 81346: -Q1, -KM1, -X1). Ein bestehendes Projekt ohne gespeicherte Vorlage behält „{L}{N}“ (Q1, K1); die Vorlage bleibt in `tag.settings` änderbar und gilt nur für das fortlaufende Schema (ein danach gewähltes anderes Schema übernimmt seine eigene Vorlage).
 - Kennzeichnung einer Auswahl (`tag.auto.selection`), Löschen (`tag.clear`), Sperren und Entsperren (`tag.lock`, `tag.unlock`).
+- **Kennzeichen des Blatts neu nummerieren** (`tag.renumber.sheet`): berechnet die Kennzeichen des aktiven Blatts neu; ein gesperrtes Kennzeichen bleibt gleich.
 - Die Umbenennung eines Kennzeichens wird an die Querverweise weitergegeben.
 - **Kennzeichen zuweisen** (`component.tag.assign`): ordnet die ausgewählten Symbole dem Betriebsmittel eines bestehenden oder neuen Kennzeichens zu (bearbeitbare Liste); Bauteile ohne Symbol werden im selben Rückgängig-Schritt gelöscht.
 - **Bauteileigenschaften** (`component.edit.properties`, Alt+Enter): Kennzeichen (Produkt „−“), Funktionscode, Artikel, Funktion „=“ und Aufstellungsort „+“ (IEC 81346). Bei Mehrfachauswahl werden unterschiedliche Werte als „(verschiedene)“ angezeigt, und nur geänderte Felder werden geschrieben.

@@ -23,7 +23,7 @@ public sealed partial class MainViewModel
             if (!path.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)) throw new IOException(Text.Get("exchange.xml.extension"));
             if (Doc.InTransaction) throw new InvalidOperationException(Text.Get("exchange.xml.busy"));
             // le fichier est relu par l'import AVANT d'être écrit : une perte à la relecture est annoncée et confirmée, une note hors périmètre est rapportée
-            var (bytes, r) = XmlExchangeWriter.Encode(Doc.Entities.ToList(), Catalog);
+            var (bytes, r) = XmlExchangeWriter.Encode(LammeCAD.Application.Variants.VariantProjection.Current(Doc).Entities.ToList(), Catalog);
             foreach (var n in r.Notes) Log(n);
             var summary = string.Join(Environment.NewLine, r.Notes.Take(12)) + (r.Notes.Count > 12 ? Environment.NewLine + "…" : "");
             if (r.HasLosses && !Ui.AskYesNo(Text.Format("exchange.xml.confirm", summary), warning: true))

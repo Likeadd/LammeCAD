@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Domain.Reports;
 using LammeCAD.Domain.Revisions;
 using LammeCAD.Domain.Verification;
@@ -29,6 +30,8 @@ internal static class ExportCommand
         var outPath = ValidateOut(outArg, input, a.Has("--force"));
 
         var file = CliCommon.Open(input, withRevisions: false, io);
+        var sha = RevisionPayload.Hash(file.Document.Entities);
+        CliCommon.SelectVariant(file, a.Value("--variant"));
         var symbols = CliCommon.LoadSymbols(a.Value("--symbols"), io.Env);
         var articles = CliCommon.LoadCatalog(a.Value("--catalog"));
         var extra = CliCommon.LoadPlugins(a.Value("--plugins"), io);
@@ -38,13 +41,12 @@ internal static class ExportCommand
         {
             var ctx = CliCommon.Context(file, symbols, articles, extra);
             var result = ProjectVerifier.Run(ctx);
-            var sha = RevisionPayload.Hash(file.Document.Entities);
             WriteOut(() => VerificationExport.Write(result, ctx, outPath, format, new VerificationJsonOptions(input, sha, file.SchemaVersion)));
         }
         else
         {
             var definition = Definition(report!);
-            var entities = file.Document.Entities.ToList();
+            var entities = VariantProjection.Current(file.Document).Entities.ToList();
             var potentials = new LammeCAD.Domain.Potentials.PotentialEngine(symbols)
                 .Compute(entities.OfType<LammeCAD.Domain.Entities.FolioEntity>());
             var table = ReportEngine.Run(entities, symbols, articles, potentials, null, definition);

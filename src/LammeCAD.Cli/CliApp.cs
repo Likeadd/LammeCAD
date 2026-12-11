@@ -25,8 +25,8 @@ public static class CliApp
 
     private static readonly Dictionary<string, CommandSpec> Specs = new(StringComparer.Ordinal)
     {
-        ["check"] = new("check", new HashSet<string> { "--format", "--fail-on", "--rules", "--symbols", "--catalog", "--plugins" }, new HashSet<string> { "--help" }),
-        ["export"] = new("export", new HashSet<string> { "--report", "--out", "--format", "--symbols", "--catalog", "--plugins" }, new HashSet<string> { "--check", "--force", "--help" }),
+        ["check"] = new("check", new HashSet<string> { "--format", "--fail-on", "--rules", "--symbols", "--catalog", "--plugins", "--variant" }, new HashSet<string> { "--help" }),
+        ["export"] = new("export", new HashSet<string> { "--report", "--out", "--format", "--symbols", "--catalog", "--plugins", "--variant" }, new HashSet<string> { "--check", "--force", "--help" }),
         ["diff"] = new("diff", new HashSet<string> { "--from-revision", "--to-revision", "--format" }, new HashSet<string> { "--with-values", "--help" }),
     };
 
@@ -85,9 +85,9 @@ internal static class Help
         "lammecad — vérification, export et comparaison de projets LammeCAD (lecture seule)\n\n" +
         "Usage :\n" +
         "  lammecad check  <fichier.vcad> [--format text|json] [--fail-on error|warning|info|never] [--rules <id,...>]\n" +
-        "                 [--symbols <dossier>] [--catalog <fichier.vlib>] [--plugins <dossier>]\n" +
+        "                 [--symbols <dossier>] [--catalog <fichier.vlib>] [--plugins <dossier>] [--variant <nom|tout>]\n" +
         "  lammecad export <fichier.vcad> --report <id|fichier.json> --out <chemin> [--format csv|xlsx|pdf|json] [--force]\n" +
-        "                 [--symbols <dossier>] [--catalog <fichier.vlib>] [--plugins <dossier>]\n" +
+        "                 [--symbols <dossier>] [--catalog <fichier.vlib>] [--plugins <dossier>] [--variant <nom|tout>]\n" +
         "  lammecad export <fichier.vcad> --check --out <chemin> [--format csv|xlsx|pdf|json] [--force] [...]\n" +
         "  lammecad diff   <a.vcad> [<b.vcad>] [--from-revision <nom|id>] [--to-revision <nom|id>] [--format text|json] [--with-values]\n" +
         "  lammecad --version | --help | <commande> --help\n\n" +
@@ -107,12 +107,13 @@ internal static class Help
             "  --rules <id,...>       limite la vérification à ces règles\n" +
             "  --symbols <dossier>    bibliothèque de symboles (défaut : assets/symbols à côté de l'exécutable)\n" +
             "  --catalog <fichier>    catalogue d'articles .vlib (sinon les règles article.* ne sont pas évaluées)\n" +
-            "  --plugins <dossier>    extensions déclaratives à appliquer (approuvées par cet appel)\n",
+            "  --plugins <dossier>    extensions déclaratives à appliquer (approuvées par cet appel)\n" +
+            "  --variant <nom|tout>   variante du projet à lire (défaut : celle qui est active dans le fichier)\n",
         "export" =>
             "lammecad export <fichier.vcad> (--report <id|fichier.json> | --check) --out <chemin> [options]\n" +
             "  --format csv|xlsx|pdf|json   (défaut : déduit de l'extension de --out)\n" +
             "  --force                      remplace un fichier existant\n" +
-            "  --symbols, --catalog, --plugins  comme pour check\n" +
+            "  --symbols, --catalog, --plugins, --variant  comme pour check\n" +
             "  Refus (code 4) : extension .vcad/.vlib, fichier d'entrée, périphérique, fichier existant sans --force.\n",
         _ =>
             "lammecad diff <a.vcad> [<b.vcad>] [options]\n" +

@@ -113,6 +113,20 @@ public sealed record PlcAddressFormat(
 {
     public static readonly PlcAddressFormat Iec61131 = new();
     public static readonly PlcAddressFormat Simple = new("I{B}.{b}", "Q{B}.{b}", "IW{B}", "QW{B}");
+    /// <summary>Adresse par position physique (rack, carte, voie) ; le préfixe littéral est le numéro de station.</summary>
+    public static readonly PlcAddressFormat Position = ByPosition("1");
+
+    /// <summary>Adressage « station : rack : carte : voie », identique pour les quatre types de voie.</summary>
+    public static PlcAddressFormat ByPosition(string station)
+    {
+        var p = station + " : {R} : {M} : {C}";
+        return new(p, p, p, p);
+    }
+
+    /// <summary>Vrai si l'adresse décrit la position de la voie (<c>{M}</c> carte et <c>{C}</c> voie, <c>{R}</c> rack facultatif) et non une zone d'octets.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsPositional => Enum.GetValues<IoType>().All(t => Pattern(t) is { } p && p.Contains("{M}", StringComparison.Ordinal) && p.Contains("{C}", StringComparison.Ordinal));
+
     public static readonly PlcAddressFormat German = new("E{B}.{b}", "A{B}.{b}", "EW{B}", "AW{B}");
 
     public string Pattern(IoType t) => t switch
@@ -138,8 +152,11 @@ public sealed record PlcAddressFormat(
             var p = Pattern(t);
             if (p == null || p.Length is < 1 or > 64) return $"gabarit {t} vide ou trop long";
             var rest = p.Replace("{B}", "", StringComparison.Ordinal).Replace("{b}", "", StringComparison.Ordinal).Replace("{N}", "", StringComparison.Ordinal);
-            if (rest.Contains('{') || rest.Contains('}')) return $"gabarit {t} : seuls {{B}}, {{b}}, {{N}} sont admis ({p})";
-            bool ok = IsDigital(t) ? p.Contains("{N}") || (p.Contains("{B}") && p.Contains("{b}")) : p.Contains("{B}") || p.Contains("{N}");
+            bool positional = IsPositional;
+            if (positional) rest = rest.Replace("{R}", "", StringComparison.Ordinal).Replace("{M}", "", StringComparison.Ordinal).Replace("{C}", "", StringComparison.Ordinal);
+            if (positional && (p.Contains("{B}") || p.Contains("{b}") || p.Contains("{N}"))) return $"gabarit {t} : {{R}}, {{M}}, {{C}} ne se mélangent pas avec {{B}}, {{b}}, {{N}} ({p})";
+            if (rest.Contains('{') || rest.Contains('}')) return $"gabarit {t} : seuls {{B}}, {{b}}, {{N}}, ou {{R}}, {{M}} et {{C}} ensemble, sont admis ({p})";
+            bool ok = positional || (IsDigital(t) ? p.Contains("{N}") || (p.Contains("{B}") && p.Contains("{b}")) : p.Contains("{B}") || p.Contains("{N}"));
             if (!ok) return $"gabarit {t} incomplet : {p}";
             if (p.Trim().Length != p.Length || p.Any(char.IsControl)) return $"gabarit {t} : espace en tête/fin ou caractère de contrôle";
             var parts = Split(p);
@@ -147,6 +164,8 @@ public sealed record PlcAddressFormat(
                 if (!parts[i].Any(ch => !char.IsAsciiDigit(ch)))
                     return $"gabarit {t} : deux champs numériques sans séparateur non numérique ({p})";
         }
+        // la position (carte, voie) suffit à distinguer deux voies : les quatre gabarits peuvent être identiques
+        if (IsPositional) return null;
         if (all.Distinct(StringComparer.Ordinal).Count() != all.Length) return "les quatre gabarits doivent être distincts";
         // préfixes littéraux : distincts, et aucun n'est le début d'un autre suivi d'un chiffre (« I{N} » / « I1{N} »)
         var prefixes = all.Select(p => Split(p)[0]).ToArray();
@@ -165,7 +184,7 @@ public sealed record PlcAddressFormat(
         int last = 0;
         for (int i = 0; i + 3 <= p.Length; i++)
         {
-            if (p[i] != '{' || p[i + 2] != '}' || p[i + 1] is not ('B' or 'b' or 'N')) continue;
+            if (p[i] != '{' || p[i + 2] != '}' || p[i + 1] is not ('B' or 'b' or 'N' or 'R' or 'M' or 'C')) continue;
             parts.Add(p[last..i]);
             parts.Add(p.Substring(i, 3));
             last = i + 3;
@@ -201,6 +220,9 @@ public sealed record IoModule : Entity
     public ValueList<IoBlock> Blocks { get; init; }
     public int? InputStart { get; init; }
     public int? OutputStart { get; init; }
+    /// <summary>Référence commerciale de la carte (configurateur d'automate). Absente d'un fichier ancien, non écrite quand nulle (octets inchangés).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ArticleRef { get; init; }
 }
 
 /// <summary>Voie d'E/S. <see cref="Channel"/> est numéroté par type sur la carte (DI 0…15).</summary>

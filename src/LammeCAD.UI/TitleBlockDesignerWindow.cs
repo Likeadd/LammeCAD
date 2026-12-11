@@ -18,7 +18,7 @@ using LammeCAD.UI.ViewModels;
 namespace LammeCAD.UI;
 
 /// <summary>Outil actif de l'éditeur de cartouche.</summary>
-public enum TitleBlockTool { Select, Label, Field, Image, Line, Frame }
+public enum TitleBlockTool { Select, Label, Field, Image, Line, Frame, Fill }
 
 /// <summary>Canevas Skia de l'éditeur de cartouche : conversion souris → mm, outils, zoom (molette) et panoramique (bouton du milieu). Toute la logique est dans <see cref="TitleBlockDesigner"/>.</summary>
 public sealed class TitleBlockDesignerCanvas : SKElement
@@ -65,7 +65,7 @@ public sealed class TitleBlockDesignerCanvas : SKElement
             canvas.Translate((float)_view.OffsetX, (float)_view.OffsetY);
             canvas.Scale((float)_view.Scale);
             using var p = new SKPaint { Color = new SKColor(0x1E, 0x6F, 0xE6), Style = SKPaintStyle.Stroke, StrokeWidth = (float)(1.5 / _view.Scale), IsAntialias = true };
-            if (Tool == TitleBlockTool.Frame) canvas.DrawRect((float)Math.Min(a.X, b.X), (float)Math.Min(a.Y, b.Y), (float)Math.Abs(b.X - a.X), (float)Math.Abs(b.Y - a.Y), p);
+            if (Tool is TitleBlockTool.Frame or TitleBlockTool.Fill) canvas.DrawRect((float)Math.Min(a.X, b.X), (float)Math.Min(a.Y, b.Y), (float)Math.Abs(b.X - a.X), (float)Math.Abs(b.Y - a.Y), p);
             else canvas.DrawLine((float)a.X, (float)a.Y, (float)b.X, (float)b.Y, p);
             canvas.Restore();
         }
@@ -137,7 +137,9 @@ public sealed class TitleBlockDesignerCanvas : SKElement
             _rubberFrom = _rubberTo = null;
             try
             {
-                if (Tool == TitleBlockTool.Line) _d.AddLine(a, b); else _d.AddFrame(a, b);
+                if (Tool == TitleBlockTool.Line) _d.AddLine(a, b);
+                else if (Tool == TitleBlockTool.Fill) _d.AddFill(a, b);
+                else _d.AddFrame(a, b);
             }
             catch (InvalidOperationException ex) { Hint?.Invoke(ex.Message); }
             InvalidateVisual();
@@ -186,13 +188,13 @@ public sealed class TitleBlockDesignerWindow : Window
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
     private readonly TextBlock _errors = new() { TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.Firebrick, Margin = new Thickness(0, 6, 0, 0) };
     private readonly TextBlock _value = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 4), FontStyle = FontStyles.Italic };
-    private readonly StackPanel _cellPanel = new();
+    private readonly StackPanel _cellPanel = new(), _fillPanel = new();
     private readonly StackPanel _textOnly = new(), _imageOnly = new();
     private readonly Dictionary<string, TextBox> _boxes = new();
     private readonly Dictionary<TitleBlockTool, RadioButton> _tools = new();
     private TextBox _id = null!, _name = null!;
-    private ComboBox _field = null!, _anchor = null!;
-    private CheckBox _bold = null!;
+    private ComboBox _field = null!, _anchor = null!, _color = null!, _showIf = null!, _fillColor = null!;
+    private CheckBox _bold = null!, _outline = null!;
     private IReadOnlyList<TitleBlockFieldInfo> _fields = Array.Empty<TitleBlockFieldInfo>();
     private bool _updating;
     private Button _undo = null!, _redo = null!;
@@ -337,6 +339,21 @@ public sealed class TitleBlockDesignerWindow : Window
     private StackPanel Row(string key, Control editor) => new() { Children = { Label(key), editor } };
 
     private int Sel => _d.Selected is { Kind: DesignKind.Cell } s ? s.Index : -1;
+    private int FillSel => _d.Selected is { Kind: DesignKind.Fill } s ? s.Index : -1;
+
+    private sealed record Choice(string Key, string Label);
+
+    /// <summary>Liste de rôles de couleur (libellés localisés <c>tbd.color.&lt;rôle&gt;</c>).</summary>
+    private static ComboBox Choices(string key, IEnumerable<string> roles)
+    {
+        var cb = new ComboBox
+        {
+            ItemsSource = roles.Select(r => new Choice(r, Text.Get("tbd.color." + (r.Length == 0 ? "default" : r)))).ToList(),
+            SelectedValuePath = nameof(Choice.Key), DisplayMemberPath = nameof(Choice.Label),
+        };
+        AutomationProperties.SetName(cb, Text.Get(key));
+        return cb;
+    }
 
     private UIElement SidePanel()
     {
@@ -359,6 +376,34 @@ public sealed class TitleBlockDesignerWindow : Window
                      ("tbd.bottom", () => _d.Template.BottomOffset, v => _d.SetOffsets(_d.Template.RightOffset, v)),
                  })
             root.Children.Add(Row(key, Num(key, get, set)));
+        _outline = new CheckBox { Content = Text.Get("tbd.outline"), Margin = new Thickness(0, 4, 0, 2) };
+        _outline.Click += (_, _) => { if (!_updating) _d.SetOutline(_outline.IsChecked == true); };
+        root.Children.Add(_outline);
+        Rect2 K() => _d.Template.KeepOut;
+        foreach (var (key, get, set) in new (string, Func<double>, Func<double, bool>)[]
+                 {
+                     ("tbd.kx", () => K().X, v => _d.SetKeepOut(K() with { X = v })),
+                     ("tbd.ky", () => K().Y, v => _d.SetKeepOut(K() with { Y = v })),
+                     ("tbd.kw", () => K().Width, v => _d.SetKeepOut(K() with { Width = v })),
+                     ("tbd.kh", () => K().Height, v => _d.SetKeepOut(K() with { Height = v })),
+                 })
+            root.Children.Add(Row(key, Num(key, get, set)));
+
+        // aplat
+        _fillPanel.Children.Add(new TextBlock { Text = Text.Get("tbd.group.fill"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
+        _fillColor = Choices("tbd.fillcolor", TitleBlockColors.FillRoles);
+        _fillColor.SelectionChanged += (_, _) => { if (!_updating && FillSel >= 0 && _fillColor.SelectedValue is string r) _d.SetFillColor(FillSel, r); };
+        _fillPanel.Children.Add(Row("tbd.fillcolor", _fillColor));
+        Rect2 F() => _d.Template.Fills[FillSel].Box;
+        foreach (var (key, get, set) in new (string, Func<double>, Func<double, bool>)[]
+                 {
+                     ("tbd.fx", () => FillSel >= 0 ? F().X : 0, v => _d.SetFillBox(FillSel, v, F().Y, F().Width, F().Height)),
+                     ("tbd.fy", () => FillSel >= 0 ? F().Y : 0, v => _d.SetFillBox(FillSel, F().X, v, F().Width, F().Height)),
+                     ("tbd.fw", () => FillSel >= 0 ? F().Width : 0, v => _d.SetFillBox(FillSel, F().X, F().Y, v, F().Height)),
+                     ("tbd.fh", () => FillSel >= 0 ? F().Height : 0, v => _d.SetFillBox(FillSel, F().X, F().Y, F().Width, v)),
+                 })
+            _fillPanel.Children.Add(Row(key, Num(key, get, set)));
+        root.Children.Add(_fillPanel);
 
         // cellule
         _cellPanel.Children.Add(new TextBlock { Text = Text.Get("tbd.group.cell"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0) });
@@ -384,6 +429,14 @@ public sealed class TitleBlockDesignerWindow : Window
         _anchor.SelectionChanged += (_, _) => { if (!_updating && Sel >= 0 && _anchor.SelectedItem is TextAnchor a) _d.SetAnchor(Sel, a); };
         _textOnly.Children.Add(Row("tbd.anchor", _anchor));
         _textOnly.Children.Add(Row("tbd.maxchars", Num("tbd.maxchars", () => Sel >= 0 ? _d.Template.Cells[Sel].MaxChars : 0, v => _d.SetMaxChars(Sel, (int)Math.Clamp(Math.Round(v), -1, 100000)))));
+        _textOnly.Children.Add(Row("tbd.maxlines", Num("tbd.maxlines", () => Sel >= 0 ? _d.Template.Cells[Sel].MaxLines : 1, v => _d.SetMaxLines(Sel, (int)Math.Clamp(Math.Round(v), 0, 1000)))));
+        _color = Choices("tbd.color", TitleBlockColors.CellRoles);
+        _color.SelectionChanged += (_, _) => { if (!_updating && Sel >= 0 && _color.SelectedValue is string r) _d.SetColor(Sel, r); };
+        _textOnly.Children.Add(Row("tbd.color", _color));
+        _showIf = new ComboBox { SelectedValuePath = nameof(TitleBlockFieldInfo.Field), ItemTemplate = FieldTemplate(), ToolTip = Text.Get("tbd.showif.hint") };
+        AutomationProperties.SetName(_showIf, Text.Get("tbd.showif"));
+        _showIf.SelectionChanged += (_, _) => { if (!_updating && Sel >= 0 && _showIf.SelectedValue is string f) _d.SetShowIf(Sel, f); };
+        _cellPanel.Children.Add(Row("tbd.showif", _showIf));
         _textOnly.Children.Add(Row("tbd.x", Num("tbd.x", () => Sel >= 0 ? _d.Template.Cells[Sel].Box.X : 0, v => _d.SetCellPosition(Sel, v, _d.Template.Cells[Sel].Box.Y))));
         _textOnly.Children.Add(Row("tbd.y", Num("tbd.y", () => Sel >= 0 ? _d.Template.Cells[Sel].Box.Y : 0, v => _d.SetCellPosition(Sel, _d.Template.Cells[Sel].Box.X, v))));
         _cellPanel.Children.Add(_textOnly);
@@ -427,8 +480,11 @@ public sealed class TitleBlockDesignerWindow : Window
             _id.Text = _d.Template.Id; _id.IsEnabled = _d.DefinitionId == null;
             _name.Text = _d.Name;
             _undo.IsEnabled = _d.CanUndo; _redo.IsEnabled = _d.CanRedo;
-            int sel = Sel;
+            int sel = Sel, fillSel = FillSel;
             _cellPanel.Visibility = sel >= 0 ? Visibility.Visible : Visibility.Collapsed;
+            _fillPanel.Visibility = fillSel >= 0 ? Visibility.Visible : Visibility.Collapsed;
+            _outline.IsChecked = _d.Template.Outline;
+            if (fillSel >= 0) _fillColor.SelectedValue = _d.Template.Fills[fillSel].Color;
             foreach (var (key, tb) in _boxes)
                 if (!tb.IsKeyboardFocused)
                     tb.Text = key == "tbd.label" ? (sel >= 0 ? _d.Template.Cells[sel].Label : "")
@@ -445,6 +501,12 @@ public sealed class TitleBlockDesignerWindow : Window
                 if (c.Field.Length > 0 && !_fields.Any(f => f.Field == c.Field)) list.Add(new TitleBlockFieldInfo(c.Field, "", ""));
                 _field.ItemsSource = list;
                 _field.SelectedValue = c.Field;
+                var conditions = new List<TitleBlockFieldInfo> { new("", "", "") };
+                conditions.AddRange(_fields.Where(f => TitleBlocks.IsTextField(f.Field)));
+                if (c.ShowIf.Length > 0 && !conditions.Any(f => f.Field == c.ShowIf)) conditions.Add(new TitleBlockFieldInfo(c.ShowIf, "", ""));
+                _showIf.ItemsSource = conditions;
+                _showIf.SelectedValue = c.ShowIf;
+                _color.SelectedValue = c.Color;
                 _bold.IsChecked = c.Bold;
                 _anchor.SelectedItem = c.Anchor;
                 _value.Text = image ? (_fields.FirstOrDefault(f => f.Field == c.Field)?.Value is { Length: > 0 } iv ? iv : Text.Get("tbd.image.empty")) : _d.CellText(c);

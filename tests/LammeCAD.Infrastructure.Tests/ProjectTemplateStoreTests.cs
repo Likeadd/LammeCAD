@@ -279,7 +279,7 @@ public class ProjectTemplateStoreTests
             var inst = ProjectTemplates.Instantiate(ents, "X", EntityId.New());
             var doc = new ProjectDocument();
             doc.Load(inst);
-            doc.Folios.Should().HaveCount(1, info.Id);
+            doc.Folios.Should().HaveCount(ents.OfType<Folio>().Count(), info.Id);
         }
     }
 }

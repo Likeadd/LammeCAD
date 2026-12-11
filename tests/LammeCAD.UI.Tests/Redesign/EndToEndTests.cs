@@ -360,12 +360,15 @@ public class EndToEndTests
         s.Run("view.zoom.fit");
         double fit = s.Folio.Camera.Zoom;
         s.Run("view.zoom.in");
+        s.Folio.FinishZoomAnimation();   // zoom animé : la cible est atteinte en quelques images
         s.Folio.Camera.Zoom.Should().BeApproximately(fit * 1.25, 1e-9);
         s.Run("view.zoom.out");
+        s.Folio.FinishZoomAnimation();
         s.Folio.Camera.Zoom.Should().BeApproximately(fit, 1e-9);
         // molette sur le canevas réel
         canvas.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, Environment.TickCount, 120) { RoutedEvent = Mouse.MouseWheelEvent });
         s.Folio.Camera.Zoom.Should().BeGreaterThan(fit);
+        s.Folio.FinishZoomAnimation();
         s.Folio.EndZoomPreview();
         var origin = s.Folio.Camera.WorldToView(new Point2(0, 0));
         s.Folio.PanByPixels(40, -25);

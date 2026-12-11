@@ -2,6 +2,30 @@
   "format": "lammecad-symbols/1",
   "symbols": [
     {
+      "key": "iec.elec.plc_channel_in", "name": "Voie d'entrée d'automate", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcInput", "keywords": ["automate", "entrée", "voie", "di", "ai"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "polyline", "pts": [[-2, -7], [0, -5], [2, -7]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" }
+      ]
+    },
+    {
+      "key": "iec.elec.plc_channel_out", "name": "Voie de sortie d'automate", "standard": "iec", "category": "Automate",
+      "functionLetter": "A", "role": "plcOutput", "keywords": ["automate", "sortie", "voie", "do", "ao"],
+      "primitives": [
+        { "kind": "line", "pts": [[0, -10], [0, -4]] },
+        { "kind": "rect", "pts": [[-6, -4], [6, 4]] },
+        { "kind": "polyline", "pts": [[-2, -5], [0, -7], [2, -5]] }
+      ],
+      "connectionPoints": [
+        { "id": "1", "position": [0, -10], "type": "signal", "label": "1" }
+      ]
+    },
+    {
       "key": "iec.elec.plc_ao2", "name": "Module 2 sorties analogiques", "standard": "iec", "category": "Automate",
       "functionLetter": "A", "role": "plcModule", "keywords": ["analogique", "ao", "sortie", "4-20 mA"],
       "primitives": [

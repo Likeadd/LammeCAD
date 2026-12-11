@@ -108,6 +108,17 @@ public static class PlcAddressing
             .Replace("{N}", n.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
+    /// <summary>Adresse d'une voie par sa position : <c>{R}</c> rack, <c>{M}</c> emplacement de la carte, <c>{C}</c> voie. Format non positionnel : <see cref="ArgumentException"/>.</summary>
+    public static string FormatPosition(PlcAddressFormat f, IoType t, int rack, int slot, int channel)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        if (!f.IsPositional || f.Error() != null) throw new ArgumentException("format d'adresse par position attendu", nameof(f));
+        return f.Pattern(t)
+            .Replace("{R}", rack.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{M}", slot.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+            .Replace("{C}", channel.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
     /// <summary>Cartes d'un automate dans l'ordre (Rack, Slot, Id).</summary>
     internal static List<IoModule> ModulesOf(Dictionary<EntityId, Entity> all, EntityId plc) =>
         all.Values.OfType<IoModule>().Where(m => m.PlcId == plc).OrderBy(m => m.Rack).ThenBy(m => m.Slot).ThenBy(m => m.Id.Value).ToList();
@@ -168,13 +179,15 @@ public static class PlcAddressing
                     if (outOfRange) issues.Add(new(PlcIssueKind.ChannelOutOfRange, p.Id, $"{Name(plc, m, p)} > {Math.Min(cap[p.Type], MaxChannel + 1L) - 1}"));
                     if (!assign || Locked(p)) { final[p.Id] = p.Address; continue; }
                     if (err != null || outOfRange) { final[p.Id] = ""; continue; }
+                    if (fmt!.IsPositional) { final[p.Id] = FormatPosition(fmt, p.Type, m.Rack, m.Slot, p.Channel); continue; }
                     bool dig = PlcAddressFormat.IsDigital(p.Type);
                     long start = PlcAddressFormat.IsInput(p.Type) ? inStart : outStart;
                     long by = dig ? start + (p.Channel / bpb) : start + DigBytes(PlcAddressFormat.IsInput(p.Type) ? IoType.DI : IoType.DO) + ((long)p.Channel * ab);
                     final[p.Id] = by > int.MaxValue ? "" : Format(fmt!, p.Type, (int)by, dig ? p.Channel % bpb : 0);
                 }
             }
-            foreach (var area in ranges.GroupBy(r => r.Input))
+            // adresse par position : aucune zone d'octets, donc aucun recouvrement
+            foreach (var area in ranges.Where(_ => fmt?.IsPositional != true).GroupBy(r => r.Input))
             {
                 long end = long.MinValue;
                 foreach (var r in area.OrderBy(r => r.Start).ThenBy(r => r.M.Rack).ThenBy(r => r.M.Slot).ThenBy(r => r.M.Id.Value))
@@ -217,8 +230,14 @@ public static class PlcAddressing
         foreach (var p in points)
         {
             var m = all.GetValueOrDefault(p.ModuleId) as IoModule;
-            var name = Name(m == null ? null : all.GetValueOrDefault(m.PlcId) as PlcDevice, m, p);
-            if (p.Symbol is not { } link) { issues.Add(new(PlcIssueKind.Unassigned, p.Id, name)); continue; }
+            var plc = m == null ? null : all.GetValueOrDefault(m.PlcId) as PlcDevice;
+            var name = Name(plc, m, p);
+            if (p.Symbol is not { } link)
+            {
+                // configurateur : voie sans mnémonique = réserve dessinée comme telle
+                if (!(PlcConfiguration.IsManaged(plc) && p.Signal.Trim().Length == 0)) issues.Add(new(PlcIssueKind.Unassigned, p.Id, name));
+                continue;
+            }
             var target = Links.Resolve(link, all, catalog, out var err);
             if (target == null) { issues.Add(new(PlcIssueKind.MissingSymbol, p.Id, $"{name} : {err}")); continue; }
             var role = target.Definition.Role;

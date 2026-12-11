@@ -48,8 +48,8 @@ public sealed partial class MainViewModel
         Reg("folio.delete", "Supprimer le folio", E, "F-20", null, _ => DeleteFolio(), p => ActiveFolio != null && Folios.Count > 1);
         Reg("folio.renumber", "Renuméroter les folios", E, "F-20", null, _ => RenumberFolios());
 
-        Reg("view.zoom.in", "Zoom avant", V, "F-02", "Ctrl+Add", _ => ActiveFolio!.ZoomBy(1.25), HasFolio);
-        Reg("view.zoom.out", "Zoom arrière", V, "F-02", "Ctrl+Subtract", _ => ActiveFolio!.ZoomBy(0.8), HasFolio);
+        Reg("view.zoom.in", "Zoom avant", V, "F-02", "Ctrl+Add", _ => ActiveFolio!.ZoomSmooth(1.25), HasFolio);
+        Reg("view.zoom.out", "Zoom arrière", V, "F-02", "Ctrl+Subtract", _ => ActiveFolio!.ZoomSmooth(0.8), HasFolio);
         Reg("view.zoom.fit", "Zoom étendu", V, "F-02", "Ctrl+0", _ => ActiveFolio!.ZoomExtents(), HasFolio);
         Reg("view.theme.toggle", "Thème : clair / sombre / contraste élevé / système", V, "F-17", "Ctrl+Shift+T", _ => SetInterfaceMode(ThemeResolver.Next(_appearance.Interface.Mode)), sep: true);
 
@@ -72,6 +72,7 @@ public sealed partial class MainViewModel
 
         Reg("window.folio.next", "Folio suivant", W, "F-17", "Ctrl+PageDown", _ => CycleFolio(1), p => Folios.Count > 1);
         Reg("window.folio.previous", "Folio précédent", W, "F-17", "Ctrl+PageUp", _ => CycleFolio(-1), p => Folios.Count > 1);
+        Reg("window.folio.explorer", "Explorateur de folios…", W, "F-20", "Ctrl+Shift+E", _ => Ui.ShowFolioExplorer(this), _ => Doc != null);
 
         Reg("help.docs.open", "Ouvrir la documentation", H, "F-17", "F1", _ => OpenDocs());
         Reg("help.shortcuts.show", "Afficher les raccourcis", H, "F-17", null, _ => Ui.Info(ShortcutsDoc.PlainText(Registry)));
@@ -184,10 +185,17 @@ public sealed partial class MainViewModel
         var f = Doc.Get<Folio>(ActiveFolio!.FolioId);
         if (f == null) return;
         var name = Ui.PromptText(Text.Get("mvm-commands.031"), Text.Get("mvm-commands.032"), f.Name);
-        if (string.IsNullOrWhiteSpace(name) || name == f.Name) return;
+        RenameFolio(f.Id, name);
+    }
+
+    /// <summary>Renomme un folio (une transaction, annulable). Faux si le nom est vide, inchangé ou le folio introuvable.</summary>
+    public bool RenameFolio(EntityId id, string? name)
+    {
+        if (Doc.Get<Folio>(id) is not { } f || string.IsNullOrWhiteSpace(name) || name.Trim() == f.Name) return false;
         using var tx = Doc.Begin(Text.Get("mvm-commands.031"));
         tx.Update(f with { Name = name.Trim() });
         tx.Commit();
+        return true;
     }
 
     private void DeleteFolio()

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -78,4 +78,113 @@ Continue?</value></data>
   <data name="dossier.props.mode" xml:space="preserve"><value>Sheet numbering</value></data>
   <data name="dossier.props.mode.free" xml:space="preserve"><value>free</value></data>
   <data name="dossier.props.mode.auto" xml:space="preserve"><value>automatic</value></data>
+  <data name="cmd.folio.properties" xml:space="preserve"><value>Sheet properties...</value></data>
+  <data name="cmd.draw.location.frame" xml:space="preserve"><value>Location frame...</value></data>
+  <data name="cmd.draw.freebox" xml:space="preserve"><value>Free box...</value></data>
+  <data name="folioprops.form" xml:space="preserve"><value>Sheet {0} properties</value></data>
+  <data name="folioprops.name" xml:space="preserve"><value>Name</value></data>
+  <data name="folioprops.title" xml:space="preserve"><value>Title (title block)</value></data>
+  <data name="folioprops.kind" xml:space="preserve"><value>Sheet type</value></data>
+  <data name="folioprops.label" xml:space="preserve"><value>Displayed number (empty = automatic)</value></data>
+  <data name="folioprops.location" xml:space="preserve"><value>Location "+" (cabinet, enclosure, installation)</value></data>
+  <data name="folioprops.function" xml:space="preserve"><value>Function "="</value></data>
+  <data name="folioprops.err.name" xml:space="preserve"><value>The sheet name is required.</value></data>
+  <data name="folioprops.err.text" xml:space="preserve"><value>Text too long or control character.</value></data>
+  <data name="folioprops.err.kind" xml:space="preserve"><value>Unknown sheet type.</value></data>
+  <data name="folioprops.err.aspect" xml:space="preserve"><value>"{0}": letters, digits, dot, hyphen or underscore, 32 characters at most.</value></data>
+  <data name="folioprops.tx" xml:space="preserve"><value>Sheet properties</value></data>
+  <data name="folioprops.done" xml:space="preserve"><value>Sheet "{0}" updated.</value></data>
+  <data name="locframe.new" xml:space="preserve"><value>Location frame</value></data>
+  <data name="locframe.edit" xml:space="preserve"><value>Frame location</value></data>
+  <data name="locframe.location" xml:space="preserve"><value>Location "+" (e.g. EXT, PUMP-ROOM)</value></data>
+  <data name="locframe.width" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="locframe.height" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="locframe.err.empty" xml:space="preserve"><value>Enter a location.</value></data>
+  <data name="locframe.err.size" xml:space="preserve"><value>Width and height: positive numbers in mm.</value></data>
+  <data name="locframe.tx.new" xml:space="preserve"><value>Location frame</value></data>
+  <data name="locframe.tx.edit" xml:space="preserve"><value>Change frame location</value></data>
+  <data name="locframe.done.new" xml:space="preserve"><value>Location frame {0} placed: symbols inside it take this location.</value></data>
+  <data name="locframe.done.edit" xml:space="preserve"><value>Frame location: {0}.</value></data>
+  <data name="freebox.title" xml:space="preserve"><value>Free box</value></data>
+  <data name="freebox.letter" xml:space="preserve"><value>Tag letter (e.g. A, U, KF)</value></data>
+  <data name="freebox.label" xml:space="preserve"><value>Description</value></data>
+  <data name="freebox.width" xml:space="preserve"><value>Width (mm)</value></data>
+  <data name="freebox.height" xml:space="preserve"><value>Height (mm)</value></data>
+  <data name="freebox.top" xml:space="preserve"><value>Terminals on top</value></data>
+  <data name="freebox.bottom" xml:space="preserve"><value>Terminals at bottom</value></data>
+  <data name="freebox.default" xml:space="preserve"><value>Free box</value></data>
+  <data name="freebox.category" xml:space="preserve"><value>Free boxes</value></data>
+  <data name="freebox.name" xml:space="preserve"><value>Free box – {0}</value></data>
+  <data name="freebox.err.letter" xml:space="preserve"><value>Tag letter: 1 to 3 capital letters.</value></data>
+  <data name="freebox.err.label" xml:space="preserve"><value>Description: 64 characters at most.</value></data>
+  <data name="freebox.err.size" xml:space="preserve"><value>Width and height: at least 10 mm.</value></data>
+  <data name="freebox.err.pins" xml:space="preserve"><value>Terminals: 0 to 24 per side.</value></data>
+  <data name="freebox.err.room" xml:space="preserve"><value>Too many terminals for the width (5 mm pitch).</value></data>
+  <data name="freebox.tx" xml:space="preserve"><value>Free box</value></data>
+  <data name="freebox.done" xml:space="preserve"><value>{0} placed: move it, wire its terminals, tag it like a symbol.</value></data>
+  <data name="location.effective" xml:space="preserve"><value>Effective location</value></data>
+  <data name="location.source.Frame" xml:space="preserve"><value>inherited from the location frame</value></data>
+  <data name="location.source.Folio" xml:space="preserve"><value>inherited from the sheet</value></data>
+  <data name="location.source.Project" xml:space="preserve"><value>inherited from the project</value></data>
+  <data name="location.source.Device" xml:space="preserve"><value>set on the device</value></data>
+  <data name="location.source.None" xml:space="preserve"><value>not set</value></data>
+  <data name="cmd.component.breaker.choose" xml:space="preserve"><value>Choose a circuit breaker (manufacturer, poles, rating, curve)…</value></data>
+  <data name="breaker.title" xml:space="preserve"><value>Choose a circuit breaker</value></data>
+  <data name="breaker.manufacturer" xml:space="preserve"><value>Manufacturer</value></data>
+  <data name="breaker.poles" xml:space="preserve"><value>Poles</value></data>
+  <data name="breaker.rating" xml:space="preserve"><value>Rating (A)</value></data>
+  <data name="breaker.curve" xml:space="preserve"><value>Curve</value></data>
+  <data name="breaker.reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="breaker.any" xml:space="preserve"><value>(all)</value></data>
+  <data name="breaker.spec" xml:space="preserve"><value>{0} {1} A curve {2}, manufacturer: {3}</value></data>
+  <data name="breaker.none" xml:space="preserve"><value>No circuit breaker in the article database matches ({0}). Extend the database (Import a catalog, Load the starter article database) or assign the reference manually.</value></data>
+  <data name="breaker.pick" xml:space="preserve"><value>{0} circuit breakers match ({1})</value></data>
+  <data name="breaker.err.nocatalog" xml:space="preserve"><value>No article database is open.</value></data>
+  <data name="breaker.err.poles" xml:space="preserve"><value>Poles: 1P, 1P+N, 2P, 3P, 3P+N or 4P.</value></data>
+  <data name="breaker.err.rating" xml:space="preserve"><value>Rating: number of amperes (e.g. 16).</value></data>
+  <data name="breaker.err.curve" xml:space="preserve"><value>Curve: B, C, D, K or Z.</value></data>
+  <data name="breaker.err.notmatch" xml:space="preserve"><value>Reference {0} does not match {1}.</value></data>
+  <data name="cmd.folio.appearance" xml:space="preserve"><value>Sheet appearance (colours, title block)…</value></data>
+  <data name="folioapp.title" xml:space="preserve"><value>Sheet appearance</value></data>
+  <data name="folioapp.preset" xml:space="preserve"><value>Palette</value></data>
+  <data name="folioapp.titleblock" xml:space="preserve"><value>Project title block</value></data>
+  <data name="folioapp.color.default" xml:space="preserve"><value>default</value></data>
+  <data name="folioapp.color.accent" xml:space="preserve"><value>Accent colour (#RRGGBB)</value></data>
+  <data name="folioapp.color.onAccent" xml:space="preserve"><value>Text on accent</value></data>
+  <data name="folioapp.color.tint" xml:space="preserve"><value>Tinted background</value></data>
+  <data name="folioapp.color.ink" xml:space="preserve"><value>Title block text</value></data>
+  <data name="folioapp.color.label" xml:space="preserve"><value>Labels</value></data>
+  <data name="folioapp.color.border" xml:space="preserve"><value>Title block border</value></data>
+  <data name="folioapp.color.grid" xml:space="preserve"><value>Title block separators</value></data>
+  <data name="folioapp.color.frame" xml:space="preserve"><value>Frame lines</value></data>
+  <data name="folioapp.color.frameText" xml:space="preserve"><value>Frame references</value></data>
+  <data name="folioapp.color.frameBand" xml:space="preserve"><value>Frame band background (or "none")</value></data>
+  <data name="folioapp.err.noproject" xml:space="preserve"><value>No project open.</value></data>
+  <data name="folioapp.err.preset" xml:space="preserve"><value>Unknown palette: {0}</value></data>
+  <data name="folioapp.err.key" xml:space="preserve"><value>Unknown theme colour: {0}</value></data>
+  <data name="folioapp.err.color" xml:space="preserve"><value>Invalid colour "{0}" for {1}: expected #RRGGBB, "none" or "default".</value></data>
+  <data name="folioapp.done" xml:space="preserve"><value>Appearance applied: palette {0}, title block {1}.</value></data>  <data name="cmd.cover.design" xml:space="preserve"><value>Customize the cover page…</value></data>
+  <data name="cmd.endlist.summary.customize" xml:space="preserve"><value>Customize the sheet list…</value></data>
+  <data name="cmd.endlist.bom.customize" xml:space="preserve"><value>Customize the bill of materials…</value></data>
+  <data name="cmd.endlist.retouch.reset" xml:space="preserve"><value>Restore the generated content of the sheet</value></data>
+  <data name="folioapp.cover" xml:space="preserve"><value>Cover page</value></data>
+  <data name="endlist.col.name" xml:space="preserve"><value>Name</value></data>
+  <data name="endlist.col.family" xml:space="preserve"><value>Family</value></data>
+  <data name="endlist.col.supplier" xml:space="preserve"><value>Supplier</value></data>
+  <data name="endlist.col.supplierReference" xml:space="preserve"><value>Supplier ref.</value></data>
+  <data name="endlist.col.location" xml:space="preserve"><value>Location</value></data>
+  <data name="endlist.title" xml:space="preserve"><value>List title</value></data>
+  <data name="endlist.position" xml:space="preserve"><value>Column &apos;{0}&apos;: position</value></data>
+  <data name="endlist.header" xml:space="preserve"><value>Column &apos;{0}&apos;: header</value></data>
+  <data name="endlist.hidden" xml:space="preserve"><value>— (hidden)</value></data>
+  <data name="endlist.err.empty" xml:space="preserve"><value>Choose at least one column.</value></data>
+  <data name="endlist.err.column" xml:space="preserve"><value>Unknown column: {0}.</value></data>
+  <data name="endlist.err.twice" xml:space="preserve"><value>Duplicate column: {0}.</value></data>
+  <data name="endlist.err.position" xml:space="preserve"><value>Two columns have the same position.</value></data>
+  <data name="endlist.err.header" xml:space="preserve"><value>Header or title refused (40 characters at most, no &apos;,&apos; or &apos;=&apos;): {0}</value></data>
+  <data name="endlist.done.summary" xml:space="preserve"><value>Sheet list customized.</value></data>
+  <data name="endlist.done.bom" xml:space="preserve"><value>Bill of materials customized.</value></data>
+  <data name="endlist.reset.notgenerated" xml:space="preserve"><value>This sheet is not a generated sheet.</value></data>
+  <data name="endlist.reset.none" xml:space="preserve"><value>No manual edit on this sheet.</value></data>
+  <data name="endlist.reset.done" xml:space="preserve"><value>{0} manual edit(s) undone: generated content restored.</value></data>
 </root>

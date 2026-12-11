@@ -106,15 +106,15 @@ public class DuctFillTests
         var (es, duct) = Scene();
         var (ctx, conn) = Build(es);
         var r = DuctFill.Compute(ctx, conn, new DuctFillSettings());
-        r.Routed.Should().Be(1);
-        r.Unrouted.Should().Be(1, "K1–K2 sont sur la même ligne : aucune goulotte traversée");
+        r.Routed.Should().Be(2, "routage par le réseau : chaque fil entre dans la goulotte la plus proche (K1, K2, K3 sont à 80 mm de son axe)");
+        r.Unrouted.Should().Be(0);
         r.UnknownDiameter.Should().Be(0);
         var row = r.Of(duct.Id)!;
-        row.Wires.Should().Be(1);
-        row.AssumedSection.Should().Be(1, "les lignes de raccordement sans câble n'ont pas de section : section supposée des réglages");
-        row.Area.Should().BeApproximately(Math.PI * 3.0 * 3.0 / 4, 1e-9);    // diamètre 3,0 mm (1,5 mm²)
+        row.Wires.Should().Be(2);
+        row.AssumedSection.Should().Be(2, "les lignes de raccordement sans câble n'ont pas de section : section supposée des réglages");
+        row.Area.Should().BeApproximately(2 * Math.PI * 3.0 * 3.0 / 4, 1e-9);    // 2 fils de diamètre 3,0 mm (1,5 mm²)
         row.Capacity.Should().Be(2400);
-        row.Ratio.Should().BeApproximately(Math.PI * 9 / 4 / 2400, 1e-12);
+        row.Ratio.Should().BeApproximately(2 * Math.PI * 9 / 4 / 2400, 1e-12);
         row.Exceeded.Should().BeFalse();
         r.MaxRatio.Should().Be(0.7);
         r.Source.Should().Be(ConductorDiameterTable.Default.Source, "le rapport cite l'origine de la table de diamètres");
@@ -130,7 +130,7 @@ public class DuctFillTests
         low.Of(duct.Id)!.Exceeded.Should().BeTrue();
         var report = LayoutChecker.Check(ctx, null, low);
         var issue = report.Issues.Should().ContainSingle(i => i.Kind == LayoutIssueKind.DuctFillExceeded).Subject;
-        (issue.Subject, issue.Detail).Should().Be((duct.Id, "0,3 % > 0,1 %"));
+        (issue.Subject, issue.Detail).Should().Be((duct.Id, "0,6 % > 0,1 %"));
         LayoutChecker.Check(ctx).Issues.Should().NotContain(i => i.Kind == LayoutIssueKind.DuctFillExceeded, "sans taux calculé, le contrôle géométrique est inchangé");
         LayoutChecker.Check(ctx, null, DuctFill.Compute(ctx, conn, new DuctFillSettings())).Issues.Should().NotContain(i => i.Kind == LayoutIssueKind.DuctFillExceeded);
         LayoutTable.LabelOf(LayoutIssueKind.DuctFillExceeded).Should().Be("Goulotte trop remplie");
@@ -140,9 +140,9 @@ public class DuctFillTests
     public void Wires_of_another_plate_do_not_load_the_duct_and_a_known_section_changes_the_diameter()
     {
         var (es, duct) = Scene(l => l[l.FindIndex(e => e.Id == I(33))] = LayoutKit.Item(33, LayoutKit.Cabinet(), LayoutItemKind.Device, I(1003), 200, 300, new Dimensions(40, 60, 50)) with { Sheet = 2 });
-        // plaque 2 inexistante : l'élément est invalide pour le contrôle, mais le calcul de remplissage ne rattache rien (plaques différentes)
+        // plaque 2 inexistante : l'élément est invalide pour le contrôle ; K2–K3 (plaques différentes) n'est pas compté, seul K1–K2 charge la goulotte
         var (ctx, conn) = Build(es);
-        DuctFill.Compute(ctx, conn, new DuctFillSettings()).Of(duct.Id)!.Wires.Should().Be(0);
+        DuctFill.Compute(ctx, conn, new DuctFillSettings()).Of(duct.Id)!.Wires.Should().Be(1);
         // fil de section 2,5 mm² : diamètre de la table
         ConductorDiameterTable.Default.OuterDiameter(2.5).Should().Be(3.7);
     }
@@ -281,8 +281,8 @@ public class DuctFillTests
         var (ctx, conn) = Build(es);
         var fill = DuctFill.Compute(ctx, conn, new DuctFillSettings());
         var view = new LayoutView { Id = I(50), FolioId = Folio, EnclosureId = LayoutKit.Cabinet().Id, Face = LayoutFace.MountingPlate };
-        LayoutProjector.Project(view, ctx, null, fill).Primitives.OfType<TextItem>().Select(t => t.Text).Should().Contain("0,3 %");
-        LayoutProjector.Project(view, ctx).Primitives.OfType<TextItem>().Select(t => t.Text).Should().NotContain("0,3 %");
+        LayoutProjector.Project(view, ctx, null, fill).Primitives.OfType<TextItem>().Select(t => t.Text).Should().Contain("0,6 %");
+        LayoutProjector.Project(view, ctx).Primitives.OfType<TextItem>().Select(t => t.Text).Should().NotContain("0,6 %");
     }
 
     // ---------- zones ----------

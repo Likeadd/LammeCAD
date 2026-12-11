@@ -48,6 +48,25 @@ public class PlcAddressingTests
     }
 
     [Fact]
+    public void Position_addresses_follow_rack_slot_and_channel()
+    {
+        var f = PlcAddressFormat.ByPosition("2");
+        f.Error().Should().BeNull();
+        new PlcAddressFormat("{M}:{C}{B}", "{M}:{C}", "{M}:{C}", "{M}:{C}").Error().Should().NotBeNull("champs de position et d'octet mélangés");
+        var file = PlcTemplateJson.Parse(TemplateJson);
+        var plc = file.CreateDevice(EntityId.New(), "-A1") with { Addressing = f };
+        var (a, pa) = file.Find("gen.di16")!.Instantiate(plc.Id, 0, 3);
+        var (b, pb) = file.Find("gen.ai2")!.Instantiate(plc.Id, 1, 0);
+        var es = new List<Entity> { plc, a, b };
+        es.AddRange(pa);
+        es.AddRange(pb);
+        var done = PlcAddressing.Plan(es).ApplyTo(es).OfType<IoPoint>().ToDictionary(p => p.Id, p => p.Address);
+        done[pa[7].Id].Should().Be("2 : 0 : 3 : 7");
+        done[pb[1].Id].Should().Be("2 : 1 : 0 : 1");
+        done.Values.Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
     public void Golden_16_DI_card_addresses_IX0_0_to_IX1_7_and_reports_12_unassigned()
     {
         var (es, _, _, points) = Golden();

@@ -10,19 +10,15 @@
 
 ## Funciones no disponibles
 
-- Cierre de proyecto, guardado automático, copia y restauración de seguridad, propiedades del proyecto.
-- Cortar, copiar, pegar, duplicar, buscar y reemplazar, cambiar nombre, invertir la selección.
-- Conmutación de la cuadrícula y del ajuste, panel de capas, mosaico y cascada de ventanas, paleta de comandos.
-- Embarrado, corte de hilo, seguimiento de hilo, colores de hilo, longitud de los hilos.
-- Editor de símbolos, sustitución de símbolo, bloques.
-- Macros: no hay macros en varias hojas (potencia y mando deben estar en la misma hoja), no hay macro almacenada en el proyecto, no se actualizan las ocurrencias ya colocadas, no hay grabación de comandos (`macro.record`); los autómatas y los canales de E/S no se incluyen (véase [Macros](macros.md)).
-- Conectores, puentes, puentes de conexión, vista esquema de los bornes.
-- Creación de informe personalizado, sinóptico multicuadro.
-- Zonas, disposición automática, distancias de aislamiento.
-- Unidades, norma de dibujo, rutas y ajustes generales (parámetros).
-- Actualización, ayuda de búsqueda, tutorial, novedades.
-- Reparación de proyecto.
-- Importación de DXF, PDF o imagen; formatos propietarios.
+- Embarrado, vista esquema de los bornes, distancias de aislamiento.
+- Trabajo simultáneo de varias personas en el mismo proyecto, armario en 3D, conexión ERP o PDM.
+- Grabación de comandos (`macro.record`).
+- Enlace con un programa de autómata.
+- Creación gráfica de un informe.
+- Elección de las unidades y de la norma de dibujo.
+- Mosaico y cascada de ventanas.
+- Reparación de proyecto; comprobación de actualizaciones, búsqueda en la ayuda, tutorial.
+- Importación de PDF y formatos de dibujo binarios propietarios.
 
 ## Parcial y no verificado en pantalla
 

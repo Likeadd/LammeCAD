@@ -59,10 +59,10 @@ public sealed class PlcAddressMap
                 : pts.Where(p => p.Type == t && p.Channel <= PlcAddressing.MaxChannel).Select(p => (long)p.Channel + 1).DefaultIfEmpty(0).Max();
             long dCap = Cap(digital), aCap = Cap(analog);
             int dUsed = pts.Count(p => p.Type == digital && p.Symbol != null), aUsed = pts.Count(p => p.Type == analog && p.Symbol != null);
-            var (first, last) = Bounds(plc.Addressing, r, digital, analog, dCap, aCap);
+            var (first, last) = Bounds(plc.Addressing, m, r, digital, analog, dCap, aCap);
             var kinds = new SortedSet<string>(StringComparer.Ordinal);
             var ids = pts.Where(p => p.Type == digital || p.Type == analog).Select(p => p.Id).ToHashSet();
-            if (ranges.Any(o => o.Module != r.Module && o.Plc == r.Plc && o.Zone == r.Zone && o.LastByte >= o.FirstByte && o.FirstByte <= r.LastByte && r.FirstByte <= o.LastByte))
+            if (plc.Addressing?.IsPositional != true && ranges.Any(o => o.Module != r.Module && o.Plc == r.Plc && o.Zone == r.Zone && o.LastByte >= o.FirstByte && o.FirstByte <= r.LastByte && r.FirstByte <= o.LastByte))
                 kinds.Add(PlcIssueKind.ModuleOverlap.ToString());   // les deux cartes d'un recouvrement sont marquées (le contrôle ne cite que la seconde)
             foreach (var i in issues)
             {
@@ -81,9 +81,15 @@ public sealed class PlcAddressMap
     }
 
     /// <summary>Première et dernière adresse de la carte dans la zone ; vides si le format de l'automate est invalide.</summary>
-    private static (string First, string Last) Bounds(PlcAddressFormat? f, ModuleRange r, IoType digital, IoType analog, long dCap, long aCap)
+    private static (string First, string Last) Bounds(PlcAddressFormat? f, IoModule m, ModuleRange r, IoType digital, IoType analog, long dCap, long aCap)
     {
         if (f == null || f.Error() != null) return ("", "");
+        if (f.IsPositional)
+        {
+            long count = Math.Max(dCap, aCap);
+            var type = dCap >= aCap ? digital : analog;
+            return (PlcAddressing.FormatPosition(f, type, m.Rack, m.Slot, 0), PlcAddressing.FormatPosition(f, type, m.Rack, m.Slot, ToInt(count - 1)));
+        }
         int bpb = f.BitsPerByte;
         long dBytes = (dCap + bpb - 1) / bpb;
         string First()

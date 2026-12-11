@@ -120,7 +120,10 @@ public static class PlcEditPlans
         var pattern = Regex.Escape(f.Pattern(t))
             .Replace(Regex.Escape("{B}"), "\\d+", StringComparison.Ordinal)
             .Replace(Regex.Escape("{b}"), "\\d+", StringComparison.Ordinal)
-            .Replace(Regex.Escape("{N}"), "\\d+", StringComparison.Ordinal);
+            .Replace(Regex.Escape("{N}"), "\\d+", StringComparison.Ordinal)
+            .Replace(Regex.Escape("{R}"), "\\d+", StringComparison.Ordinal)
+            .Replace(Regex.Escape("{M}"), "\\d+", StringComparison.Ordinal)
+            .Replace(Regex.Escape("{C}"), "\\d+", StringComparison.Ordinal);
         return Regex.IsMatch(address, "^" + pattern + "$", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
     }
 

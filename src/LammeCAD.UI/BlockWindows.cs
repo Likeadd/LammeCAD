@@ -13,6 +13,7 @@ using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Reports;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Infrastructure.Blocks;
+using LammeCAD.Infrastructure.Libraries;
 using LammeCAD.Rendering;
 using LammeCAD.UI.ViewModels;
 
@@ -52,7 +53,7 @@ public sealed class BlockLibraryWindow : Window
     private readonly ListBox _list = new() { MinWidth = 220 };
     private readonly Image _image = new() { Stretch = Stretch.Uniform, Width = 360, Height = 260 };
     private readonly TextBlock _info = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };
-    private IReadOnlyList<BlockEntry> _entries = Array.Empty<BlockEntry>();
+    private IReadOnlyList<(SymbolBase Base, BlockEntry Entry)> _entries = Array.Empty<(SymbolBase, BlockEntry)>();
 
     public BlockLibraryWindow(MainViewModel vm, bool insertMode)
     {
@@ -90,7 +91,7 @@ public sealed class BlockLibraryWindow : Window
         Reload(null);
     }
 
-    private string? Selected() => _list.SelectedIndex >= 0 && _list.SelectedIndex < _entries.Count ? _entries[_list.SelectedIndex].Header.Name : null;
+    private string? Selected() => _list.SelectedIndex >= 0 && _list.SelectedIndex < _entries.Count ? _entries[_list.SelectedIndex].Entry.Header.Name : null;
 
     private void Act(BlockLibraryAction action, bool needsSelection = true)
     {
@@ -102,9 +103,10 @@ public sealed class BlockLibraryWindow : Window
 
     private void Reload(string? keep)
     {
-        _entries = _vm.BlockStore.List();
-        _list.ItemsSource = _entries.Select(e => e.Header.Category.Length > 0 ? $"{e.Header.Name}  ({e.Header.Category})" : e.Header.Name).ToList();
-        if (keep != null) _list.SelectedIndex = _entries.ToList().FindIndex(e => e.Header.Name == keep);
+        _entries = _vm.BlockEntries().OrderBy(e => e.Entry.Header.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        bool names = _vm.ShowBaseNames;
+        _list.ItemsSource = _entries.Select(e => e.Entry.Header.Name + (e.Entry.Header.Category.Length > 0 ? $"  ({e.Entry.Header.Category})" : "") + (names ? " — " + e.Base.Name : "")).ToList();
+        if (keep != null) _list.SelectedIndex = _entries.ToList().FindIndex(e => e.Entry.Header.Name == keep);
         if (_list.SelectedIndex < 0 && _entries.Count > 0) _list.SelectedIndex = 0;
         if (_entries.Count == 0) { _image.Source = null; _info.Text = Text.Get("p14.l4c.window.empty"); }
     }
@@ -113,7 +115,7 @@ public sealed class BlockLibraryWindow : Window
     {
         _image.Source = null;
         if (Selected() is not { } name) return;
-        var r = _vm.BlockStore.Load(name);
+        var r = _vm.BlocksOf(_entries[_list.SelectedIndex].Base).Load(name);
         if (!r.IsOk) { _info.Text = r.Error; return; }
         var b = r.Value!;
         _info.Text = Text.Format("p14.l4c.window.info", b.Header.Description, b.Fragment.Items.Count, b.Header.CreatedUtc.ToLocalTime().ToString("g"));

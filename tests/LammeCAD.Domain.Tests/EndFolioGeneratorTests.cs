@@ -93,7 +93,7 @@ public class EndFolioGeneratorTests
     }
 
     [Fact]
-    public void Added_content_is_refused_then_detached_keeping_ids_and_user_layers_and_the_new_group_gets_a_new_id_space()
+    public void Added_content_is_kept_and_a_legacy_edited_folio_is_refused_then_detached_keeping_ids_and_user_layers_and_the_new_group_gets_a_new_id_space()
     {
         var entities = Project(2);
         entities = Apply(entities, EndFolioGenerator.Plan(entities, Opt(EndFolioKind.Summary), new EmptySource()));
@@ -101,10 +101,19 @@ public class EndFolioGeneratorTests
         var mine = new TextItem { Id = EntityId.New(), FolioId = summary.Id, Layer = "Cablage", Text = "à la main", Position = new Point2(30, 30) };
         entities.Add(mine);
 
+        var kept = EndFolioGenerator.Plan(entities, Opt(EndFolioKind.Summary), new EmptySource());
+        kept.IsRefused.Should().BeFalse("un ajout fait à la main est conservé, il ne bloque plus la mise à jour");
+        Apply(entities, kept).OfType<TextItem>().Should().Contain(t => t.Id == mine.Id);
+
+        // folio ANCIEN (sans gen.items) dont le contenu généré a été retouché : refus, puis détachement sur demande
+        summary = entities.OfType<Folio>().Single(f => f.Id == summary.Id);
+        entities[entities.IndexOf(summary)] = summary with { Properties = summary.Properties.Without(EndFolioMarks.ItemsKey) };
+        var generatedText = entities.OfType<TextItem>().First(t => t.FolioId == summary.Id && t.Id != mine.Id);
+        entities[entities.IndexOf(generatedText)] = generatedText with { Text = "retouché" };
         var refused = EndFolioGenerator.Plan(entities, Opt(EndFolioKind.Summary), new EmptySource());
         refused.IsRefused.Should().BeTrue();
         refused.Plan.IsEmpty.Should().BeTrue();
-        refused.Blocked.Should().ContainSingle(m => m.Folio == summary.Id && m.Reason == "added");
+        refused.Blocked.Should().ContainSingle(m => m.Folio == summary.Id && m.Reason == "modified");
 
         var detached = EndFolioGenerator.Plan(entities, Opt(EndFolioKind.Summary) with { Detach = true }, new EmptySource());
         var after = Apply(entities, detached);

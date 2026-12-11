@@ -66,9 +66,9 @@ public sealed class VoltDockTheme : Theme
             ["DocumentWellTabButtonUnselectedTabHoveredGlyph"] = ht,
             ["DocumentWellTabButtonUnselectedTabHoveredButtonHoveredBackground"] = hl, ["DocumentWellTabButtonUnselectedTabHoveredButtonHoveredBorder"] = hl, ["DocumentWellTabButtonUnselectedTabHoveredButtonHoveredGlyph"] = hlt,
             ["DocumentWellTabButtonUnselectedTabHoveredButtonPressedBackground"] = pressed, ["DocumentWellTabButtonUnselectedTabHoveredButtonPressedBorder"] = hl, ["DocumentWellTabButtonUnselectedTabHoveredButtonPressedGlyph"] = text,
-            // titre des panneaux ancrés
-            ["ToolWindowCaptionActiveBackground"] = ac, ["ToolWindowCaptionActiveGrip"] = onAc, ["ToolWindowCaptionActiveText"] = onAc,
-            ["ToolWindowCaptionInactiveBackground"] = alt, ["ToolWindowCaptionInactiveGrip"] = muted, ["ToolWindowCaptionInactiveText"] = text,
+            // titre des panneaux ancrés (poignée pointillée fondue dans le fond : titre seul, comme l'interface de dessin)
+            ["ToolWindowCaptionActiveBackground"] = ac, ["ToolWindowCaptionActiveGrip"] = ac, ["ToolWindowCaptionActiveText"] = onAc,
+            ["ToolWindowCaptionInactiveBackground"] = alt, ["ToolWindowCaptionInactiveGrip"] = alt, ["ToolWindowCaptionInactiveText"] = text,
             ["ToolWindowCaptionButtonActiveGlyph"] = onAc,
             ["ToolWindowCaptionButtonActiveHoveredBackground"] = onAc, ["ToolWindowCaptionButtonActiveHoveredBorder"] = onAc, ["ToolWindowCaptionButtonActiveHoveredGlyph"] = ac,
             ["ToolWindowCaptionButtonActivePressedBackground"] = onAc, ["ToolWindowCaptionButtonActivePressedBorder"] = onAc, ["ToolWindowCaptionButtonActivePressedGlyph"] = ac,

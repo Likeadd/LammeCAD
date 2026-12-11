@@ -74,7 +74,7 @@ public static class FolioDrawingBuilder
             foreach (var j in pr.JunctionsOf(folio.Id))
                 items.Add(new DrawCircle(DrawPlacement.LayerJunction, DrawPlacement.WireColor, 0, DashStyle.Solid, j, DrawPlacement.JunctionRadius, true));
 
-        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TitleBlocks.Fields(info, folio, inputs.FolioCount), folio.Width, folio.Height, TitleBlocks.Logo(entities.OfType<ImageAsset>(), info), entities.OfType<ImageAsset>().ToList()));
+        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TitleBlocks.Fields(info, folio, inputs.FolioCount), folio.Width, folio.Height, TitleBlocks.Logo(entities.OfType<ImageAsset>(), info), entities.OfType<ImageAsset>().ToList(), DrawingThemes.Of(info)));
         return new FolioDrawing(folio.Id, folio.Width, folio.Height, items.ToValueList());
     }
 
@@ -178,6 +178,7 @@ public static class FolioDrawingBuilder
         var b = EntityGeometry.SymbolBounds(i, symbols);
         var tag = i.ComponentId is { } cid && components.TryGetValue(cid, out var comp) && comp.Tag.Trim().Length > 0 ? comp.Tag.Trim()
             : terminalLabels.TryGetValue(i.Id, out var term) ? term : i.Tag;
+        if (DrawPlacement.TagHidden(i)) tag = "";
         if (DrawPlacement.OneLine(tag) is { Length: > 0 } tagText)
             items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, DrawPlacement.TagPosition(b, sizes.Tag), tagText, sizes.Tag, 0, TextAnchor.BottomRight, true));
         if (inputs.CrossRefs is { } xr) CrossRef(items, i, def.Role, xr, b);

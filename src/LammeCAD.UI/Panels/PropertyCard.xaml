@@ -46,6 +46,7 @@
             <TextBlock x:Name="EmptyText" Text="{local:T chrome.card.empty}" Foreground="{DynamicResource Volt.TextMuted}" TextWrapping="Wrap" Margin="0,10,0,4" Visibility="Collapsed" />
             <ItemsControl x:Name="Fields" Margin="0,8,0,4" Focusable="False" />
             <TextBlock x:Name="ArticleInfo" TextWrapping="Wrap" FontSize="11" Margin="2,0,0,4" Visibility="Collapsed" />
+            <Button x:Name="ChooseArticle" Focusable="False" HorizontalAlignment="Stretch" Margin="0,2,0,4" Padding="8,4" Content="{local:T equip.card}" ToolTip="{local:T equip.props.add.hint}" Visibility="Collapsed" />
             <Button x:Name="AllProperties" Focusable="False" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0"
                     Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Foreground="{DynamicResource Volt.Highlight}" />
         </StackPanel>

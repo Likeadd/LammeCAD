@@ -119,6 +119,9 @@
             <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[folio.rename]}" ToolTip="{local:T mainwindowui.002}" AutomationProperties.Name="{local:T mainwindowui.002}">
                 <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="{StaticResource Icon.explorer.rename}" /></Viewbox>
             </Button>
+            <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[folio.properties]}" ToolTip="{local:T cmd.folio.properties}" AutomationProperties.Name="{local:T cmd.folio.properties}">
+                <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="M2,4 H14 M2,8 H14 M2,12 H14 M5,2.5 V5.5 M10,6.5 V9.5 M7,10.5 V13.5" /></Viewbox>
+            </Button>
             <Button Style="{StaticResource Volt.ToolButton}" Command="{Binding Cmd[folio.delete]}" ToolTip="{local:T reportwindows.026}" AutomationProperties.Name="{local:T reportwindows.026}">
                 <Viewbox Width="{DynamicResource Volt.IconGrid}" Height="{DynamicResource Volt.IconGrid}"><Path Style="{StaticResource ButtonIcon}" Data="{StaticResource Icon.explorer.delete}" /></Viewbox>
             </Button>

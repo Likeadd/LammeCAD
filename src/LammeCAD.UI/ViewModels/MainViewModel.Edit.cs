@@ -206,7 +206,11 @@ public sealed partial class MainViewModel
     private void ReplaceSymbol(string? key)
     {
         var sym = Doc.Get<SymbolInstance>(SelectedSymbols()[0])!;
-        key ??= Ui.PromptText(Text.Get("p12.replace.symbol.title"), Text.Get("p12.replace.symbol.label"), sym.SymbolKey);
+        if (key == null)
+        {
+            key = Ui.PickSymbol(new SymbolPickerViewModel(this, sym));
+            if (key?.Length == 0) key = Ui.PromptText(Text.Get("p12.replace.symbol.title"), Text.Get("p12.replace.symbol.label"), sym.SymbolKey);
+        }
         if (string.IsNullOrWhiteSpace(key)) return;
         var plan = SymbolReplacer.Plan(new[] { sym.Id }, key.Trim(), force: false);
         var item = plan.Items.Single();
@@ -224,7 +228,9 @@ public sealed partial class MainViewModel
     {
         var f = ActiveFolio!;
         var selectedKey = SelectedSymbols().Select(i => Doc.Get<SymbolInstance>(i)!.SymbolKey).FirstOrDefault() ?? "";
-        string oldKey = selectedKey, newKey = "", scope = Text.Get("p12.scope.folio"), force = Text.Get("p12.no");
+        var picked = Ui.PickSymbol(new SymbolPickerViewModel(this, SelectedSymbols().Select(i => Doc.Get<SymbolInstance>(i)).FirstOrDefault()));
+        if (picked == null) return;
+        string oldKey = selectedKey, newKey = picked, scope = Text.Get("p12.scope.folio"), force = Text.Get("p12.no");
         var scopes = new[] { Text.Get("p12.scope.selection"), Text.Get("p12.scope.folio"), Text.Get("p12.scope.project") };
         var yesNo = new[] { Text.Get("p12.no"), Text.Get("p12.yes") };
         var fields = new List<FormField>

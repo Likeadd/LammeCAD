@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Potentials;
@@ -55,6 +56,8 @@ public sealed class EndFolioService
             Summary = T("p20b.label.summary"), TerminalPlan = T("p20b.label.terminal"), Bom = T("p20b.label.bom"), Cables = T("p20b.label.cables"), Wires = T("p20b.label.wires"),
             FolioNumber = T("p20b.col.folionumber"), Designation = T("p20b.col.designation"), Kind = T("p20b.col.kind"), Revision = T("p20b.col.revision"), Tag = T("p20b.col.tag"),
             Folio = T("p20b.col.folio"), Reference = T("p20b.col.reference"), Manufacturer = T("p20b.col.manufacturer"), Quantity = T("p20b.col.quantity"),
+            Name = T("endlist.col.name"), Family = T("endlist.col.family"), Supplier = T("endlist.col.supplier"), SupplierReference = T("endlist.col.supplierReference"),
+            Location = T("endlist.col.location"),
             TypeSection = T("p20b.col.typesection"), Cores = T("p20b.col.cores"), Length = T("p20b.col.length"), Origin = T("p20b.col.origin"),
             Destination = T("p20b.col.destination"), WireNumber = T("p20b.col.wirenumber"), SectionColor = T("p20b.col.sectioncolor"), Cable = T("p20b.col.cable"),
             Upstream = T("p20b.col.upstream"), Downstream = T("p20b.col.downstream"), Reserved = T("p20b.col.reserved"),
@@ -70,7 +73,8 @@ public sealed class EndFolioService
     private static readonly ReportDefinition BomDefinition = ReportTemplates.Bom with
     {
         Key = "endfolio.bom", Totals = false,
-        Columns = new[] { "tags", "folio", "designation", "reference", "manufacturer", "quantity", "unit", "status" }.Select(f => new ReportColumn(f, "", ReportAggregate.None)).ToValueList(),
+        Columns = new[] { "tags", "folio", "designation", "reference", "manufacturer", "quantity", "unit", "status", "family", "supplier", "supplierReference", "location" }
+            .Select(f => new ReportColumn(f, "", ReportAggregate.None)).ToValueList(),
     };
 
     private static readonly ReportDefinition CablesDefinition = ReportTemplates.Cables with
@@ -127,8 +131,11 @@ public sealed class EndFolioService
 
     private EndFolioResult PlanNow(EndFolioRequest request)
     {
-        var snapshot = ElectricalSnapshot.Take(_doc, _symbols, _potentials);
-        return EndFolioGenerator.Plan(snapshot.Entities, Options(request), new Source(this, snapshot));
+        var snapshot = ElectricalSnapshot.TakeOutput(_doc, _symbols, _potentials);
+        // folios absents de la variante active : leurs numéros restent pris, et la renumérotation générale (qui ne les verrait pas) est écartée
+        var view = VariantProjection.Current(_doc);
+        var hidden = _doc.Folios.Where(f => !view.Contains(f.Id)).Select(f => f.Number).ToValueList();
+        return EndFolioGenerator.Plan(snapshot.Entities, Options(request) with { ReservedNumbers = hidden, Renumber = request.Renumber && hidden.Count == 0 }, new Source(this, snapshot));
     }
 
     private int RemoveAll(Transaction tx, IReadOnlyList<EntityId> ids)

@@ -8,7 +8,7 @@ Aucun repère, folio, quantité ni nom de projet/client n'est conservé. Format 
 - La famille et les caractéristiques (`In`, `Pôles`, `Contacts`, `Tension bobine`…) sont **déduites de la désignation** : À VALIDER par un électricien/BE avant usage réel.
 - Aucune référence ni caractéristique n'est inventée : un champ absent du texte d'origine est vide.
 
-## `fabricants-sites-officiels.json` (142 références)
+## `fabricants-sites-officiels.json` (149 références)
 
 Ajouts lus dans un navigateur (pages construites par JavaScript) : Siemens (sieportal.siemens.com : disjoncteurs moteur SIRIUS 3RV2,
 contacteurs 3RT2 bobines 230 V AC et 24 V DC, disjoncteurs modulaires 5SL6 courbes B et C, 1P/2P/3P) et ABB (new.abb.com : disjoncteurs System pro M compact S201,
@@ -16,7 +16,7 @@ S203, S204 courbe C — référence = code de commande ABB, type commercial dans
 de la page ; ABB : seuls le type et la gamme affichés par la page sont repris.
 
 Références courantes relevées le 2026-11-29 sur les pages produit officielles : Schneider Electric (se.com : TeSys GV2ME, contacteurs LC1D bobines 230 V AC et 24 V DC,
-blocs LADN, relais LRD, Acti9 iC60N, Harmony XB5, variateurs Altivar ATV320 et ATV630, automates Modicon M221 et M340/X80) et Legrand (legrand.fr : DNX³, DX³ 6000 4P, interrupteurs différentiels DX³-ID).
+blocs LADN, relais LRD, Acti9 iC60N, Acti9 iDT40T 1P+N courbe C (relevé le 2026-12-06), Harmony XB5, variateurs Altivar ATV320 et ATV630, automates Modicon M221 et M340/X80) et Legrand (legrand.fr : DNX³, DX³ 6000 4P, interrupteurs différentiels DX³-ID).
 
 - Seules les valeurs affichées par la page sont reprises (désignation, plage de réglage, pôles, calibre, courbe, bobine, contacts…) ; aucune n'est déduite ni complétée.
 - `datasheetUrl` et le champ `Source` donnent l'adresse de la page lue ; `Statut` = « À VALIDER » (catalogues susceptibles d'évoluer, à vérifier avant commande).

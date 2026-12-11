@@ -79,6 +79,7 @@ public sealed partial class MainViewModel
         var changes = given;
         if (changes == null)
         {
+            if (Ui.EditComponentProperties(NewPropertiesForm(symbols)) != null) return;   // la fenêtre écrit elle-même
             var cur = ComponentProps.Read(symbols);
             string tag = Shown(cur.Tag), code = Shown(cur.FunctionCode), article = Shown(cur.Article), function = Shown(cur.Function), location = Shown(cur.Location);
             var fields = new List<FormField>

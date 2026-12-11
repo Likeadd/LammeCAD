@@ -19,6 +19,7 @@ Comandos del menú Inserción y Edición, y del menú contextual de una hoja en 
 El **número** de una hoja es un entero (sirve para el orden, las referencias y la impresión). El **número mostrado** (cajetín, explorador, índice, marcadores PDF) se deriva de él:
 
 - **Prefijo y cifras**: en Ajustes del proyecto (`file.project.properties`), «Prefijo de numeración de hojas» (p. ej. `E-`) y «Cifras del número de hoja» (0 a 4: 2 da 01, 02…). El número 2 se muestra «E-02».
+- **A partir de una hoja** (`folio.renumber.from`): asigna su número a la hoja elegida y numera las siguientes con el paso deseado (100, 110, 120…). Las hojas anteriores no cambian; la numeración automática queda desactivada.
 - **Índice**: `folio.number.set` añade un índice al número calculado (hoja 2, índice «a»: «2a»).
 - **Número libre**: el mismo diálogo acepta un número mostrado libre («Anexo 1») que sustituye al número calculado.
 - **Modo**: «libre» (por defecto, comportamiento histórico: se conservan los huecos, `folio.renumber` renumera a petición) o «automático» (insertar, duplicar, mover y eliminar renumeran de inmediato de 1 a n en el mismo paso de deshacer).
@@ -46,6 +47,26 @@ Espacio «Informes» del carril (mosaicos «Expediente completo» y «Actualizar
 - Como todas las hojas generadas, la portada y las tablas **nunca se sobrescriben si se han modificado a mano**: la operación se rechaza y se enumeran las hojas; se pueden **desvincular** (pasan a ser hojas normales). Una portada desvinculada ya no se actualiza; si existe una portada desvinculada (o modificada a mano), «Generar el expediente» **pregunta**: *Sí* la sustituye por una nueva portada generada (la antigua se elimina con su contenido), *No* la conserva y no genera una nueva portada, *Cancelar* no escribe nada. Nunca un duplicado silencioso.
 - La opción **«Ordenar las hojas de cada sección por número mostrado»** del formulario es un **ajuste del proyecto** (guardado con la generación, en el mismo paso de deshacer): «Actualizar el expediente» la aplica después sin volver a preguntar.
 - Para generar solo hojas finales **sin** renumerar las hojas dibujadas, utilice los comandos de [final de expediente](rapports-catalogue.md#hojas-finales-del-expediente).
+
+## Variantes
+
+Una **variante** es una versión de un mismo armario: 4 kW o 7,5 kW, con o sin opción. Todas permanecen en un solo proyecto.
+
+- **Crear**: `variant.manage` (menú Revisiones) y después Nueva variante. Duplicar conserva las ausencias y el material de una variante existente.
+- **Presencia**: clic derecho en un símbolo, un hilo o una hoja y después `variant.assign`. Sin ajuste, un elemento está presente en todas; una hoja ausente se lleva su contenido.
+- **Material**: `variant.article` da otro material al equipo seleccionado, solo en la variante activa. La misma referencia conserva su material común en las demás.
+- **Elegir**: botón «Variante: …» de la barra de estado, o la ventana. Los elementos ausentes se atenúan en las hojas y siguen siendo seleccionables.
+- **Lo que sigue a la variante activa**: impresión, PDF, DXF, XML, listas, lista de materiales, hojas generadas, controles del armario y verificación. Una misma referencia usada en dos variantes distintas no es un duplicado.
+- **Comparar**: la ventana muestra las diferencias de materiales entre dos variantes y las exporta.
+- **Separar**: `variant.extract` escribe una variante en su propio proyecto.
+- **Cajetín**: la variable `VARIANTE` muestra el nombre de la variante activa.
+
+Conviene saber:
+
+- Un elemento dibujado, copiado o duplicado está presente en todas hasta que se ajuste su presencia.
+- Los números de hoja no cambian: una variante puede tener números ausentes. La renumeración general de las hojas generadas queda entonces suspendida.
+- Después de cambiar de variante, actualice las hojas de listas generadas (menú Informes).
+- El explorador, la búsqueda y el contenido de las vistas de armario en pantalla muestran siempre todo el proyecto.
 
 ## Exportación a PDF
 

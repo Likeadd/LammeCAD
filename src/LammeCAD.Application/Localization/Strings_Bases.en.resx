@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.symbol.bases" xml:space="preserve"><value>Symbol libraries…</value></data>
+  <data name="cmd.symbol.edit.drawing" xml:space="preserve"><value>Edit the symbol drawing…</value></data>
+  <data name="cmd.symbol.project.update" xml:space="preserve"><value>Update the project symbols from the libraries</value></data>
+  <data name="cmd.component.link.set" xml:space="preserve"><value>Link to a document or page…</value></data>
+  <data name="cmd.component.link.open" xml:space="preserve"><value>Open the link</value></data>
+  <data name="cmd.component.datasheet.open" xml:space="preserve"><value>Open the datasheet</value></data>
+  <data name="cmd.tag.renumber.sheet" xml:space="preserve"><value>Renumber the tags of the sheet</value></data>
+  <data name="cmd.folio.renumber.from" xml:space="preserve"><value>Renumber from this sheet…</value></data>
+  <data name="cmd.view.fullscreen" xml:space="preserve"><value>Full screen</value></data>
+  <data name="cmd.window.close.all" xml:space="preserve"><value>Close the other sheets</value></data>
+  <data name="cmd.file.close" xml:space="preserve"><value>Close the project</value></data>
+  <data name="bases.title" xml:space="preserve"><value>Symbol libraries</value></data>
+  <data name="bases.subtitle" xml:space="preserve"><value>Tick the libraries this project needs: only their symbols, blocks and macros are offered. Each project keeps its own choice.</value></data>
+  <data name="bases.personal" xml:space="preserve"><value>My library</value></data>
+  <data name="bases.personal.desc" xml:space="preserve"><value>Your own symbols, blocks and macros, on this computer.</value></data>
+  <data name="bases.shipped" xml:space="preserve"><value>{0} library</value></data>
+  <data name="bases.shipped.desc" xml:space="preserve"><value>Library shipped with LammeCAD, read-only. Copy an item into one of your libraries to change it.</value></data>
+  <data name="bases.shared" xml:space="preserve"><value>Shared library</value></data>
+  <data name="bases.project" xml:space="preserve"><value>In this project</value></data>
+  <data name="bases.project.desc" xml:space="preserve"><value>Symbols and macros saved in the project: it opens identically on another computer, even without your libraries.</value></data>
+  <data name="bases.detail.shipped" xml:space="preserve"><value>shipped</value></data>
+  <data name="bases.detail.shared" xml:space="preserve"><value>shared</value></data>
+  <data name="bases.detail.offline" xml:space="preserve"><value>Folder not reachable at the moment</value></data>
+  <data name="bases.detail.working" xml:space="preserve"><value>default</value></data>
+  <data name="bases.symbols" xml:space="preserve"><value>Library content</value></data>
+  <data name="bases.search" xml:space="preserve"><value>Search (name, category, keyword)</value></data>
+  <data name="bases.new" xml:space="preserve"><value>New library…</value></data>
+  <data name="bases.name" xml:space="preserve"><value>Library name</value></data>
+  <data name="bases.link" xml:space="preserve"><value>Add a shared library…</value></data>
+  <data name="bases.link.hint" xml:space="preserve"><value>Choose a network or synchronised folder: the whole team reads and saves the same symbols, blocks and macros there.</value></data>
+  <data name="bases.default" xml:space="preserve"><value>Use this choice for new projects</value></data>
+  <data name="bases.default.hint" xml:space="preserve"><value>Existing projects do not change.</value></data>
+  <data name="bases.default.done" xml:space="preserve"><value>New projects will start with these libraries.</value></data>
+  <data name="bases.close" xml:space="preserve"><value>Close</value></data>
+  <data name="bases.active" xml:space="preserve"><value>Active in this project: {0}</value></data>
+  <data name="bases.active.hint" xml:space="preserve"><value>Offer the content of this library in this project</value></data>
+  <data name="bases.up" xml:space="preserve"><value>Move the library up (wins when identifiers match)</value></data>
+  <data name="bases.down" xml:space="preserve"><value>Move the library down</value></data>
+  <data name="bases.rename" xml:space="preserve"><value>Rename…</value></data>
+  <data name="bases.import" xml:space="preserve"><value>Import…</value></data>
+  <data name="bases.export" xml:space="preserve"><value>Export…</value></data>
+  <data name="bases.compare" xml:space="preserve"><value>Compare with…</value></data>
+  <data name="bases.remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="bases.working" xml:space="preserve"><value>Save new items here</value></data>
+  <data name="bases.working.hint" xml:space="preserve"><value>The symbols, blocks and macros you create will go into this library.</value></data>
+  <data name="bases.select" xml:space="preserve"><value>Select one or more items (Ctrl or Shift + click) to insert, copy or edit them.</value></data>
+  <data name="bases.insert" xml:space="preserve"><value>Insert on the sheet</value></data>
+  <data name="bases.edit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="bases.edit.copy" xml:space="preserve"><value>Edit a copy…</value></data>
+  <data name="bases.copy" xml:space="preserve"><value>Copy to…</value></data>
+  <data name="bases.copy.into" xml:space="preserve"><value>Copy to “{0}”</value></data>
+  <data name="bases.move" xml:space="preserve"><value>Move to…</value></data>
+  <data name="bases.delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="bases.copy.replace" xml:space="preserve"><value>{0} item(s) of “{1}” have the same name and are different. Replace them?</value></data>
+  <data name="bases.delete.ask" xml:space="preserve"><value>Permanently delete {0} symbol(s) from “{1}”? Those this project uses stay saved in it.</value></data>
+  <data name="bases.remove.local" xml:space="preserve"><value>Remove the library “{0}” with its symbols, blocks and macros? Its files are set aside in the “_retirees” folder, not erased.</value></data>
+  <data name="bases.remove.shared" xml:space="preserve"><value>Stop using the shared library “{0}” on this computer? The shared folder is not changed.</value></data>
+  <data name="bases.diff.title" xml:space="preserve"><value>{0} compared with {1}</value></data>
+  <data name="bases.diff.only" xml:space="preserve"><value>Only in “{0}”</value></data>
+  <data name="bases.diff.changed" xml:space="preserve"><value>Different</value></data>
+  <data name="bases.diff.none" xml:space="preserve"><value>No difference with “{0}”.</value></data>
+  <data name="bases.diff.count" xml:space="preserve"><value>{0} difference(s) with “{1}”.</value></data>
+  <data name="bases.diff.stop" xml:space="preserve"><value>End comparison</value></data>
+  <data name="bases.done.on" xml:space="preserve"><value>“{0}” is active in this project.</value></data>
+  <data name="bases.done.off" xml:space="preserve"><value>“{0}” is no longer offered in this project; symbols already placed stay.</value></data>
+  <data name="bases.done.order" xml:space="preserve"><value>Library priority updated.</value></data>
+  <data name="bases.done.working" xml:space="preserve"><value>New symbols, blocks and macros will go into “{0}”.</value></data>
+  <data name="bases.done.created" xml:space="preserve"><value>Library “{0}” created and activated in this project.</value></data>
+  <data name="bases.done.linked" xml:space="preserve"><value>Shared library “{0}” added and activated in this project.</value></data>
+  <data name="bases.done.renamed" xml:space="preserve"><value>Library renamed: {0}.</value></data>
+  <data name="bases.done.removed" xml:space="preserve"><value>Library “{0}” removed.</value></data>
+  <data name="bases.done.copied" xml:space="preserve"><value>{0} item(s) copied to “{1}”.</value></data>
+  <data name="bases.done.moved" xml:space="preserve"><value>{0} item(s) moved to “{1}”.</value></data>
+  <data name="bases.done.deleted" xml:space="preserve"><value>{0} item(s) deleted.</value></data>
+  <data name="bases.outdated" xml:space="preserve"><value>{0} project symbol(s) have changed in your libraries.</value></data>
+  <data name="bases.update" xml:space="preserve"><value>Update the project</value></data>
+  <data name="bases.update.ask" xml:space="preserve"><value>Replace {0} project symbol(s) with the library version ({1})? The undo history will be cleared.</value></data>
+  <data name="bases.update.blocked" xml:space="preserve"><value>Symbols left unchanged because a connected pin has changed: {0}.</value></data>
+  <data name="bases.update.none" xml:space="preserve"><value>The project symbols are already up to date.</value></data>
+  <data name="bases.update.done" xml:space="preserve"><value>{0} project symbol(s) updated from the libraries.</value></data>
+  <data name="bases.missing" xml:space="preserve"><value>This project refers to libraries missing on this computer: {0}. Its symbols are still shown because they are saved in the project.</value></data>
+  <data name="bases.tx.active" xml:space="preserve"><value>Project symbol libraries</value></data>
+  <data name="bases.tx.update" xml:space="preserve"><value>Update of the project symbols</value></data>
+  <data name="bases.tx.redraw" xml:space="preserve"><value>Symbol drawing change</value></data>
+  <data name="bases.err.readonly" xml:space="preserve"><value>The project is read-only.</value></data>
+  <data name="bases.err.none" xml:space="preserve"><value>Keep at least one library active.</value></data>
+  <data name="bases.err.name" xml:space="preserve"><value>Give the library a name.</value></data>
+  <data name="bases.err.taken" xml:space="preserve"><value>A library is already named “{0}”.</value></data>
+  <data name="bases.err.fixed" xml:space="preserve"><value>This action is not possible on this library.</value></data>
+  <data name="bases.err.folder" xml:space="preserve"><value>Folder not found or not reachable: {0}</value></data>
+  <data name="bases.err.known" xml:space="preserve"><value>This folder is already the library “{0}”.</value></data>
+  <data name="bases.err.header" xml:space="preserve"><value>The base.json file of this folder cannot be read: {0}</value></data>
+  <data name="bases.err.io" xml:space="preserve"><value>Cannot access the library: {0}</value></data>
+  <data name="bases.log.duplicate" xml:space="preserve"><value>Library “{0}” ignored, already loaded: {1}</value></data>
+  <data name="bases.log.unreadable" xml:space="preserve"><value>Unreadable library folder, ignored: {0}</value></data>
+  <data name="bases.dest" xml:space="preserve"><value>Save in</value></data>
+  <data name="bases.dest.project" xml:space="preserve"><value>This project only</value></data>
+  <data name="bases.dest.all" xml:space="preserve"><value>Replace the {0} identical symbols of the project</value></data>
+  <data name="bases.button" xml:space="preserve"><value>Active symbol libraries</value></data>
+  <data name="bases.button.hint" xml:space="preserve"><value>Choose the libraries offered in this project</value></data>
+  <data name="bases.button.text" xml:space="preserve"><value>Libraries: {0}</value></data>
+  <data name="bases.all" xml:space="preserve"><value>all</value></data>
+  <data name="bases.manage" xml:space="preserve"><value>Manage libraries…</value></data>
+  <data name="bases.pick.title" xml:space="preserve"><value>Choose a symbol</value></data>
+  <data name="bases.pick.replace" xml:space="preserve"><value>Replace “{0}” with…</value></data>
+  <data name="bases.pick.only" xml:space="preserve"><value>Only those that keep the connected wires</value></data>
+  <data name="bases.pick.pins" xml:space="preserve"><value>a connected pin is missing</value></data>
+  <data name="bases.pick.ok" xml:space="preserve"><value>Choose</value></data>
+  <data name="bases.pick.replace.ok" xml:space="preserve"><value>Replace</value></data>
+  <data name="bases.pick.count" xml:space="preserve"><value>{0} symbol(s)</value></data>
+  <data name="bases.pick.more" xml:space="preserve"><value>First {0} of {1} symbols: refine the search</value></data>
+  <data name="link.prompt" xml:space="preserve"><value>Web address or document path (empty: remove the link)</value></data>
+  <data name="link.tx" xml:space="preserve"><value>Element link</value></data>
+  <data name="link.invalid" xml:space="preserve"><value>Link refused: http(s) address or document of type {0}.</value></data>
+  <data name="link.done" xml:space="preserve"><value>Link saved: {0}</value></data>
+  <data name="link.removed" xml:space="preserve"><value>Link removed.</value></data>
+  <data name="link.unresolved" xml:space="preserve"><value>Save the project to open this relative link: {0}</value></data>
+  <data name="link.open.ask" xml:space="preserve"><value>Open this document?
+{0}</value></data>
+  <data name="link.missing" xml:space="preserve"><value>Document not found: {0}</value></data>
+  <data name="renumber.title" xml:space="preserve"><value>Renumber from sheet {0}</value></data>
+  <data name="renumber.first" xml:space="preserve"><value>Number of this sheet</value></data>
+  <data name="renumber.step" xml:space="preserve"><value>Step between two sheets</value></data>
+  <data name="renumber.err.number" xml:space="preserve"><value>Enter whole numbers.</value></data>
+  <data name="renumber.err.range" xml:space="preserve"><value>Number out of range: 1 to {0}.</value></data>
+  <data name="renumber.err.order" xml:space="preserve"><value>The number must be greater than that of the previous sheet ({0}).</value></data>
+  <data name="renumber.tx" xml:space="preserve"><value>Sheet renumbering</value></data>
+  <data name="renumber.done" xml:space="preserve"><value>{0} sheet(s) renumbered.</value></data>
+  <data name="bases.kind.symbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="bases.kind.blocks" xml:space="preserve"><value>Blocks</value></data>
+  <data name="bases.kind.macros" xml:space="preserve"><value>Macros</value></data>
+  <data name="bases.count.symbols" xml:space="preserve"><value>{0} symbol(s)</value></data>
+  <data name="bases.count.blocks" xml:space="preserve"><value>{0} block(s)</value></data>
+  <data name="bases.count.macros" xml:space="preserve"><value>{0} macro(s)</value></data>
+  <data name="bases.carried" xml:space="preserve"><value>{0} symbol(s) added to the library “{1}” so that its blocks and macros stay complete.</value></data>
+  <data name="bases.masked" xml:space="preserve"><value>“{0}” also exists in “{1}”, a library with higher priority: its version is the one offered in this project.</value></data>
+  <data name="bases.export.none" xml:space="preserve"><value>Nothing to export in this library.</value></data>
+  <data name="bases.export.folder" xml:space="preserve"><value>Folder to export to</value></data>
+  <data name="bases.export.replace" xml:space="preserve"><value>{0} file(s) with the same name already exist in this folder. Replace them?</value></data>
+  <data name="bases.done.imported" xml:space="preserve"><value>{0} item(s) imported from {1}.</value></data>
+  <data name="bases.done.exported" xml:space="preserve"><value>{0} item(s) exported: {1}</value></data>
+  <data name="bases.delete.ask.items" xml:space="preserve"><value>Permanently delete {0} item(s) from “{1}”? What is already placed on the sheets does not change.</value></data>
+  <data name="bases.item.name" xml:space="preserve"><value>Name</value></data>
+  <data name="bases.done.item.renamed" xml:space="preserve"><value>Renamed: {0}.</value></data>
+  <data name="bases.err.unreadable" xml:space="preserve"><value>Unreadable item: {0}</value></data>
+  <data name="bases.err.nofolio" xml:space="preserve"><value>Open a sheet first.</value></data>
+</root>

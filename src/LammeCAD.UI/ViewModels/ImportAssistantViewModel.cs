@@ -37,6 +37,7 @@ public sealed class ImportAssistantViewModel : ObservableObject, IDisposable
         _svc = new ImportAssistantService(new IProjectAdapter[]
         {
             new SeePrjAdapter(), new DxfDwgAdapter(new DxfFileSource()), new SpreadsheetAdapter(new TabularFileReader()), new LammeCadNativeAdapter(), new XmlDataAdapter(),
+            new SeeExpertProjectAdapter(),
         }, new SourceSnapshotFactory());
     }
 

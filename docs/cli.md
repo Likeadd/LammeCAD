@@ -8,7 +8,7 @@ Les contrôles de puissance et d'implantation sont **indicatifs** (aucune vérif
 
 ```
 lammecad check  <fichier.vcad> [--format text|json] [--fail-on error|warning|info|never] [--rules <id,...>]
-                              [--symbols <dossier>] [--catalog <fichier.vlib>] [--plugins <dossier>]
+                              [--symbols <dossier>] [--catalog <fichier.vlib>] [--plugins <dossier>] [--variant <nom|tout>]
 lammecad export <fichier.vcad> --report <id|fichier.json> --out <chemin> [--format csv|xlsx|pdf|json] [--force] [...]
 lammecad export <fichier.vcad> --check --out <chemin> [--format csv|xlsx|pdf|json] [--force] [...]
 lammecad diff   <a.vcad> [<b.vcad>] [--from-revision <nom|id>] [--to-revision <nom|id>] [--format text|json] [--with-values]
@@ -17,6 +17,7 @@ lammecad --version | --help | <commande> --help
 
 - `--symbols` : dossier de symboles JSON (défaut : `assets/symbols` à côté de l'exécutable). `--catalog` absent : les règles `article.*` sont listées dans `skipped`, jamais « sans anomalie ».
 - `--plugins <dossier>` : extensions déclaratives ; les passer explicitement vaut approbation pour cet appel (la CLI ne lit aucun réglage). Aucun code n'est chargé.
+- `--variant <nom|tout>` : variante du projet à lire (casse ignorée) ; `tout` = projet entier. Sans l'option, la variante active enregistrée dans le fichier. Nom inconnu : code 2. Le fichier n'est jamais modifié.
 - `export --report` : identifiant d'un modèle (`bom`, `components`, `wires`, `cables`, `terminals`, `io`, `crossrefs`, `folios`, `untagged`, `errors`, `signals`) ou fichier `lammecad-report/1`.
 - `export --out` : refus (code 4) si l'extension est `.vcad`/`.vlib`, si c'est le fichier d'entrée (casse ignorée), un périphérique (`\\.\`, `NUL`, `COM1`…), un dossier absent (aucun dossier n'est créé) ou un fichier existant sans `--force`. Écriture atomique.
 - `diff a.vcad` : état courant contre la dernière révision ; `diff a.vcad b.vcad` : courant contre courant ; `--from-revision` / `--to-revision` visent les révisions du premier fichier.

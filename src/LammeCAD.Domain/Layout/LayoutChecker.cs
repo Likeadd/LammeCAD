@@ -14,6 +14,11 @@ public enum LayoutIssueKind
     DuctWireOrphan,
     /// <summary>Deux portes placées (position ou dimensions propres) dont les rectangles se recouvrent ; sujet = armoire, autre = nul ; ajouté en dernier.</summary>
     DoorOverlap,
+    /// <summary>
+    /// Poignée en porte dont le sectionneur est absent, n'est pas sur une plaque, ou dont l'axe reporté en porte s'écarte de plus de
+    /// <see cref="LayoutAccessories.HandleTolerance"/> du centre de la poignée ; sujet = poignée, autre = sectionneur ; ajouté en dernier.
+    /// </summary>
+    HandleMisaligned,
 }
 
 /// <summary>Anomalie d'implantation. <see cref="Other"/> : second sujet (paire, rail, cible, armoire), nul sinon.</summary>
@@ -147,6 +152,22 @@ public static class LayoutChecker
         }
 
         // ---- géométrie, par armoire et par face ----
+        // ---- poignées de sectionneur : la porte suit la plaque ----
+        var byId = elems.ToDictionary(e => e.Id);
+        foreach (var h in elems.Where(e => LayoutAccessories.IsHandle(e.Item)))
+        {
+            var target = LayoutAccessories.HandleTarget(h.Item);
+            if (target is not { } tid || !byId.TryGetValue(tid, out var dev) || dev.Enc.Id != h.Enc.Id || dev.Item.Face != LayoutFace.MountingPlate || h.Item.Face != LayoutFace.Front)
+            {
+                Add(h.Enc.Id, LayoutIssueKind.HandleMisaligned, h.Id, target, h.Item.Label.Trim() + " : sectionneur absent de la plaque");
+                continue;
+            }
+            var axis = LayoutAccessories.PlateToDoor(h.Enc, dev.Item.Sheet, h.Item.Sheet, new Point2(dev.Rect.X + (dev.Rect.Width / 2), dev.Rect.Y + (dev.Rect.Height / 2)));
+            double dx = h.Rect.X + (h.Rect.Width / 2) - axis.X, dy = h.Rect.Y + (h.Rect.Height / 2) - axis.Y;
+            if (Math.Sqrt((dx * dx) + (dy * dy)) > LayoutAccessories.HandleTolerance)
+                Add(h.Enc.Id, LayoutIssueKind.HandleMisaligned, h.Id, dev.Id, $"{h.Item.Label.Trim()} : décalage {LayoutText.Num(dx, 1)} ; {LayoutText.Num(dy, 1)} mm");
+        }
+
         var rails = elems.Where(e => e.Item.Kind == LayoutItemKind.Rail).ToDictionary(e => e.Id);
         var liveRails = live.Where(l => l.Item.Kind == LayoutItemKind.Rail).ToDictionary(l => l.Item.Id, l => l.Item);
         foreach (var (it, enc) in live)

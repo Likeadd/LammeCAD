@@ -109,6 +109,7 @@ public class ReviewP26FixTests
             tx.Add(new TextItem { Id = EntityId.New(), FolioId = cover.Id, Text = "Retouche B", Position = new(10, 10) });
             tx.Commit();
         }
+        p.MakeLegacyAndEdit(cover.Id);   // seul un folio ancien retouché bloque encore la mise à jour
         var manual = new FolioService(p.Doc).Insert(cover.Id, true, "Garde perso");
         using (var tx = p.Doc.Begin("kind")) { tx.Update(p.Doc.Get<Folio>(manual.Id)! with { Kind = FolioKind.Cover }); tx.Commit(); }
 

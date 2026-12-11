@@ -12,6 +12,11 @@
             <TextBlock x:Name="SearchHint" Text="{local:T chrome.library.hint}" Foreground="{DynamicResource Volt.TextMuted}" Margin="30,0,6,0" VerticalAlignment="Center"
                        IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
         </Grid>
+<!-- bases actives du projet : changer sans quitter le dessin -->
+        <Button x:Name="BasesButton" DockPanel.Dock="Top" Margin="2,2,2,4" Padding="8,4" HorizontalContentAlignment="Left" Click="Bases_Click"
+                AutomationProperties.Name="{local:T bases.button}" ToolTip="{local:T bases.button.hint}">
+            <TextBlock x:Name="BasesText" TextTrimming="CharacterEllipsis" />
+        </Button>
         <TextBlock x:Name="LibStatus" DockPanel.Dock="Bottom" Margin="4" TextWrapping="Wrap" Text="{Binding Library.StatusText}" Foreground="{DynamicResource Volt.TextMuted}"
                    FontSize="{DynamicResource Volt.FontSecondary}" />
         <TreeView x:Name="LibTree" AutomationProperties.Name="{local:T a11y.library.tree}" ItemsSource="{Binding Library.Categories}" MouseDoubleClick="LibTree_DoubleClick" SelectedItemChanged="LibTree_SelectedItemChanged"

@@ -1,3 +1,4 @@
+using LammeCAD.Application.Variants;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using LammeCAD.Application.Documents;
@@ -120,9 +121,46 @@ public sealed class CableService
     }
 
     /// <summary>Contrôle des câbles à la demande (potentiels calculés sur le même instantané).</summary>
+    /// <summary>
+    /// Raccorde un câble sur une plage de bornes d'un bornier (« W2 de la borne 13 à la 16 ») en UNE transaction : une âme par borne dans l'ordre du
+    /// bornier, l'âme vert-jaune sur la borne de protection, extrémité « origine » (<paramref name="atOrigin"/>) ou « destination » ; l'extrémité du câble
+    /// côté bornier devient ce bornier. Les âmes non utilisées ne sont pas touchées.
+    /// Refus (rien n'écrit) : borne absente, borne non dessinée sur le schéma (sans symbole lié), plus de bornes que d'âmes, borne PE sans âme vert-jaune.
+    /// </summary>
+    public TerminalCableResult AssignTerminalRange(EntityId cableId, EntityId stripId, string from, string to, bool atOrigin)
+    {
+        var cable = _doc.Get<Cable>(cableId) ?? throw new InvalidOperationException("câble introuvable");
+        var strip = _doc.Get<TerminalStrip>(stripId) ?? throw new InvalidOperationException("bornier introuvable");
+        var range = TerminalDesignation.Range(TerminalNumbering.Ordered(_doc.Entities, stripId), from ?? "", to ?? "")
+            ?? throw new ArgumentException(Localization.Text.Format("cable.range.unknown", strip.Tag, from, to));
+        var cores = CoresOf(cableId).OrderBy(k => k.Index).ToList();
+        var protective = cores.Where(IsProtective).ToList();
+        var normal = cores.Where(k => !IsProtective(k)).ToList();
+        int pe = range.Count(t => t.Kind == TerminalKind.Protective);
+        if (pe > protective.Count) throw new InvalidOperationException(Localization.Text.Format("cable.range.nope", cable.Tag));
+        if (range.Count - pe > normal.Count)
+            throw new InvalidOperationException(Localization.Text.Format("cable.range.cores", cable.Tag, cores.Count, range.Count));
+        var plan = new List<(CableCore Core, Terminal Terminal, SymbolLink Link)>();
+        int ni = 0, pi = 0;
+        foreach (var t in range)
+        {
+            var link = t.Levels.Select(l => l.Symbol).FirstOrDefault(l => l != null && _doc.Get<SymbolInstance>(l.Symbol) != null)
+                ?? throw new InvalidOperationException(Localization.Text.Format("cable.range.undrawn", TerminalNumbering.Designation(strip, t)));
+            plan.Add((t.Kind == TerminalKind.Protective ? protective[pi++] : normal[ni++], t, link));
+        }
+        using var tx = _doc.Begin(Localization.Text.Format("cable.range.tx", cable.Tag, strip.Tag, from, to));
+        foreach (var (core, _, link) in plan) tx.Update(atOrigin ? core with { From = link } : core with { To = link });
+        var updated = atOrigin ? cable with { From = stripId } : cable with { To = stripId };
+        if (updated != cable) tx.Update(updated);
+        tx.Commit();
+        return new TerminalCableResult(plan.Select(p => (p.Core.Index, TerminalNumbering.Designation(strip, p.Terminal))).ToList(), cores.Count - plan.Count);
+    }
+
+    private static bool IsProtective(CableCore k) => string.Equals(k.Color, WireColors.Protective, StringComparison.OrdinalIgnoreCase);
+
     public IReadOnlyList<CableIssue> Check()
     {
-        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        var s = ElectricalSnapshot.TakeOutput(_doc, _catalog, _potentials);
         return CableCheck.Run(s.Entities, s.Potentials);
     }
 
@@ -171,7 +209,7 @@ public sealed class CableService
     public ConductorList BuildConductorList(EntityId cable)
     {
         if (_doc.Get<Cable>(cable) == null) throw new InvalidOperationException(Localization.Text.Get("p12.l2.cable.missing"));
-        var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
+        var s = _doc.Get<Cable>(cable) is { } && VariantProjection.Current(_doc).Contains(cable) ? ElectricalSnapshot.TakeOutput(_doc, _catalog, _potentials) : ElectricalSnapshot.Take(_doc, _catalog, _potentials);
         return ConductorList.Build(s.Entities, cable, ConnectionLists.Build(s.Entities, _catalog, s.Potentials));
     }
 
@@ -179,7 +217,8 @@ public sealed class CableService
     public IReadOnlyList<IReadOnlyList<string>> BuildCableList()
     {
         var rows = new List<IReadOnlyList<string>>();
-        foreach (var c in Cables)
+        var view = VariantProjection.Current(_doc);
+        foreach (var c in Cables.Where(c => view.Contains(c.Id)))
         {
             var cores = CoresOf(c.Id);
             int used = cores.Count(k => k.Wire != null || k.From != null || k.To != null);
@@ -248,6 +287,9 @@ public sealed class CableService
 }
 
 /// <summary>Propriétés éditables d'un câble (<c>cable.properties</c>) : section en mm², longueur en m, extrémités = bornier, composant ou automate.</summary>
+/// <summary>Résultat d'un raccordement sur plage de bornes : âme → borne, et nombre d'âmes restées libres (réserve).</summary>
+public sealed record TerminalCableResult(IReadOnlyList<(int Core, string Terminal)> Pairs, int Spare);
+
 public sealed record CableProperties(string Tag, string Reference, string Type, int CoreCount, double CrossSection, bool HasProtectiveCore, double Length, EntityId? From, EntityId? To)
 {
     public static CableProperties Of(Cable c) => new(c.Tag, c.Reference, c.Type, c.CoreCount, c.CrossSection, c.HasProtectiveCore, c.Length, c.From, c.To);

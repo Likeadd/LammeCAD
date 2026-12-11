@@ -8,8 +8,32 @@
 
 ## Remplacer
 
-- **Remplacer le symbole** (`symbol.replace`, partiel) : change le symbole d'un élément en gardant son repère, son composant, sa position et ses fils. Les broches sont associées par leur nom ; si une broche raccordée n'existe plus, le remplacement est refusé, sauf confirmation (les liens sont alors détachés).
+- **Remplacer le symbole** (`symbol.replace`) : change le symbole d'un élément en gardant son repère, son composant, sa position et ses fils. Les broches sont associées par leur nom ; si une broche raccordée n'existe plus, le remplacement est refusé, sauf confirmation (les liens sont alors détachés). Une fenêtre montre les symboles par leur dessin ; ceux qui gardent les fils raccordés sont proposés en premier.
 - **Remplacer le composant** (`component.replace`) : même opération sur toutes les occurrences d'un symbole dans la sélection, le folio ou le projet, en une étape d'annulation.
+
+## Bases de symboles
+
+Une **base** est une collection de symboles, de blocs et de macros. Chaque projet choisit les siennes : seul leur contenu est proposé dans les listes et la recherche.
+
+- **Ouvrir** : `symbol.bases` (espace Symboles du rail, menu ≡ Insertion) ; pour changer vite, bouton « Bases : … » en haut du panneau Bibliothèque.
+- **Bases livrées** : IEC, ANSI, JIC et ISO, en lecture seule. **Ma base** : vos symboles, blocs et macros, sur ce poste (rien n'a été déplacé). **Nouvelle base…** : une base par client, par métier ou par machine. **Ajouter une base partagée…** : un dossier réseau ou synchronisé, lu et enrichi par toute l'équipe.
+- **Case à cocher** : active la base dans le projet ouvert (une étape d'annulation). Les flèches fixent la priorité : à identifiant égal, la base la plus haute l'emporte. « Utiliser ce choix pour les nouveaux projets » le garde comme point de départ.
+- **Contenu** : choisir Symboles, Blocs ou Macros, puis insérer, modifier ou renommer, copier ou déplacer vers une autre base, supprimer ; Ctrl ou Maj + clic pour en prendre plusieurs. « Comparer avec… » montre les écarts entre deux bases.
+- **Retirer** une base locale met ses fichiers de côté dans le dossier `_retirees` ; une base partagée est seulement oubliée. Les symboles déjà utilisés restent enregistrés dans le projet.
+- **Mettre à jour les symboles du projet** (`symbol.project.update`) : reprend la version des bases après confirmation. Un symbole dont une broche raccordée a changé est laissé tel quel et signalé.
+- **Blocs et macros** : `block.create` et `macro.create` enregistrent dans la base par défaut ; si plusieurs de vos bases sont actives, le champ « Enregistrer dans » permet d'en choisir une autre. À nom égal, la base la plus haute l'emporte.
+- Un bloc ou une macro **emporte les symboles personnels** qui manquent à la base où il est enregistré ou copié ; un symbole déjà présent n'est jamais remplacé.
+- Les macros de départ suivent la base IEC : elles en utilisent les symboles. Elles se copient dans une de vos bases pour être modifiées.
+- Dans le dossier d'une base : symboles à la racine, sous-dossiers `blocs` et `macros`.
+
+## Modifier le dessin d'un symbole posé
+
+`symbol.edit.drawing` (clic droit sur le symbole) ouvre l'éditeur. « Enregistrer dans » choisit **ce projet seulement** ou une base ; une case remplace toutes les occurrences identiques du projet. Un symbole livré n'est jamais modifié : c'est une copie qui le remplace.
+
+## Lien et fiche technique
+
+- **Lien** (`component.link.set`) : adresse http(s) ou document (PDF, image, Word, Excel, DXF…). Un document rangé dans le dossier du projet est enregistré en chemin relatif. `component.link.open` l'ouvre ; un document demande confirmation, un programme est toujours refusé.
+- **Fiche technique** (`component.datasheet.open`) : ouvre l'adresse enregistrée dans l'article affecté.
 
 ## Créer ou modifier un symbole (éditeur de symboles)
 

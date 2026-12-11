@@ -111,7 +111,7 @@ public class ArmoireP26Tests
         var before = WireLengths.Estimate(ctx0, conn0, 0).Rows;
         var k1k2 = before.Single(r => r.From == "K1:2");
         k1k2.WireKey.Should().StartWith("@", "fil sans numéro : identifiant de liaison");
-        k1k2.ViaDucts.Should().Be(0);
+        k1k2.ViaDucts.Should().Be(1, "routage automatique par la goulotte la plus proche");
         DuctWires.NumberError(k1k2.WireKey).Should().BeNull();
 
         var es = UnnumberedScene(d => d with { Attributes = DuctWires.WithAttached(d.Attributes, new[] { k1k2.WireKey }) });
@@ -119,7 +119,7 @@ public class ArmoireP26Tests
         var after = WireLengths.Estimate(ctx, conn, 0).Rows.Single(r => r.From == "K1:2");
         after.ViaDucts.Should().Be(1, "le fil sans numéro suit la goulotte à laquelle il est rattaché");
         after.Estimated.Should().BeTrue();
-        DuctFill.Compute(ctx, conn, new DuctFillSettings()).Of(I(40))!.Wires.Should().Be(2, "K1–K2 par rattachement, K2–K3 par le chemin en L");
+        DuctFill.Compute(ctx, conn, new DuctFillSettings()).Of(I(40))!.Wires.Should().Be(2, "K1–K2 par rattachement, K2–K3 par le routage automatique");
     }
 
     [Fact]

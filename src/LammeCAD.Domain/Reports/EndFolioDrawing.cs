@@ -1,4 +1,5 @@
 using LammeCAD.Domain.CrossRef;
+using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Tagging;
@@ -36,8 +37,9 @@ internal static class EndFolioDrawing
     /// Tableau quadrillé paginé : en-têtes répétés sur chaque page, colonnes proportionnelles au contenu (bornées par
     /// <see cref="EndTable.MaxChars"/>), lignes tronquées par « … ». Retourne le nombre de pages (0 si aucune ligne et <paramref name="allowEmpty"/> faux).
     /// </summary>
-    public static int DrawTable(PageBuilder b, string label, string nameBase, EndTable t, bool allowEmpty = false)
+    public static int DrawTable(PageBuilder b, string label, string nameBase, EndTable t, bool allowEmpty = false, DrawingTheme? style = null)
     {
+        if (style != null) return DrawMinimalTable(b, label, nameBase, t, allowEmpty, style);
         if (t.Rows.Count == 0 && !allowEmpty) return 0;
         double w = b.UsableWidth, x0 = b.X0, h = b.Options.RowHeight;
         int perPage = Math.Max(1, RowsPerPage(b.Options)), n = t.Headers.Count;
@@ -85,6 +87,75 @@ internal static class EndFolioDrawing
                     else b.Text(f, $"r{i}", $"c{c}", x0 + xs[c] + 1.5, ym, text, CellHeight);
                 }
             }
+        }
+        return pages;
+    }
+
+    /// <summary>Pages d'un tableau : une ligne continuée reste sur la page de sa ligne de tête (au moins une page).</summary>
+    private static List<(int First, int Count)> Paginate(EndTable t, int perPage)
+    {
+        var pageRows = new List<(int First, int Count)>();
+        for (int i = 0; i < t.Rows.Count;)
+        {
+            int count = Math.Min(perPage, t.Rows.Count - i);
+            int cut = count;
+            while (cut > 1 && i + cut < t.Rows.Count && t.Continued?[i + cut] == true) cut--;
+            if (i + cut < t.Rows.Count && t.Continued?[i + cut] == true) cut = count;
+            pageRows.Add((i, cut));
+            i += cut;
+        }
+        if (pageRows.Count == 0) pageRows.Add((0, 0));
+        return pageRows;
+    }
+
+    /// <summary>
+    /// Tableau « minimal » (style F, projets avec palette) : même pagination et mêmes colonnes que <see cref="DrawTable"/>, mais titre en grand,
+    /// pagination discrète à droite, liseré d'accent, en-têtes en couleur d'accent, aucun trait vertical, séparateurs fins de la couleur des séparateurs
+    /// du thème (pas d'aplat : lisible aussi sur le canevas sombre).
+    /// </summary>
+    private static int DrawMinimalTable(PageBuilder b, string label, string nameBase, EndTable t, bool allowEmpty, DrawingTheme th)
+    {
+        if (t.Rows.Count == 0 && !allowEmpty) return 0;
+        double w = b.UsableWidth, x0 = b.X0, h = b.Options.RowHeight;
+        int perPage = Math.Max(1, RowsPerPage(b.Options)), n = t.Headers.Count;
+        var pageRows = Paginate(t, perPage);
+        int pages = pageRows.Count;
+        var weights = Enumerable.Range(0, n).Select(c =>
+            (double)Math.Max(4, Math.Max(t.Headers[c].Length, t.Rows.Count == 0 ? 0 : Math.Min(t.MaxChars[c], t.Rows.Max(r => r[c].Length))))).ToArray();
+        double sum = weights.Sum();
+        var xs = new double[n + 1];
+        for (int i = 0; i < n; i++) xs[i + 1] = xs[i] + (weights[i] / sum * w);
+        var accent = new Stroke(0.35, th.Accent);
+        for (int p = 0; p < pages; p++)
+        {
+            var f = b.NewPage($"{nameBase} {p + 1}/{pages}", EndFolioGenerator.PageTitle(label, p + 1, pages));
+            var (first, count) = pageRows[p];
+            double bottom = HeaderBottom + (count * h);
+            b.Text(f, "h", "title", x0 + 2, FolioFrame.InnerMargin + 5, label, 5.5, TextAnchor.MiddleLeft, 0, th.Ink);
+            b.Text(f, "h", "page", x0 + w - 2, FolioFrame.InnerMargin + 5, $"{p + 1} / {pages}", 3, TextAnchor.MiddleRight, 0, th.Label);
+            b.Shape(f, "g", "top", ShapeKind.Line, new Stroke(1.2, th.Accent), false, new Point2(x0, HeaderTop - 0.6), new Point2(x0 + w, HeaderTop - 0.6));
+            b.Shape(f, "g", "head", ShapeKind.Line, accent, false, new Point2(x0, HeaderBottom), new Point2(x0 + w, HeaderBottom));
+            for (int c = 0; c < n; c++)
+            {
+                var head = Fit(t.Headers[c].ToUpperInvariant(), Chars(xs[c + 1] - xs[c], CellCharWidth));
+                if (t.Centered[c]) b.Text(f, "h", $"c{c}", x0 + ((xs[c] + xs[c + 1]) / 2), (HeaderTop + HeaderBottom) / 2, head, 2.8, TextAnchor.Center, 0, th.Accent);
+                else b.Text(f, "h", $"c{c}", x0 + xs[c] + 1.5, (HeaderTop + HeaderBottom) / 2, head, 2.8, TextAnchor.MiddleLeft, 0, th.Accent);
+            }
+            for (int i = 0; i < count; i++)
+            {
+                var row = t.Rows[first + i];
+                double top = HeaderBottom + (i * h), ym = top + (h / 2);
+                bool lineAfter = first + i + 1 >= t.Rows.Count || t.Continued?[first + i + 1] != true || i + 1 == count;
+                if (lineAfter && i + 1 < count)
+                    b.Shape(f, $"r{i}", "line", ShapeKind.Line, new Stroke(0.18, th.Grid), false, new Point2(x0, top + h), new Point2(x0 + w, top + h));
+                for (int c = 0; c < n; c++)
+                {
+                    var text = Fit(row[c], Math.Min(t.MaxChars[c], Chars(xs[c + 1] - xs[c], CellCharWidth)));
+                    if (t.Centered[c]) b.Text(f, $"r{i}", $"c{c}", x0 + ((xs[c] + xs[c + 1]) / 2), ym, text, CellHeight, TextAnchor.Center, 0, th.Ink);
+                    else b.Text(f, $"r{i}", $"c{c}", x0 + xs[c] + 1.5, ym, text, CellHeight, TextAnchor.MiddleLeft, 0, th.Ink);
+                }
+            }
+            b.Shape(f, "g", "bottom", ShapeKind.Line, accent, false, new Point2(x0, bottom), new Point2(x0 + w, bottom));
         }
         return pages;
     }
@@ -374,10 +445,13 @@ internal static class EndFolioDrawing
     /// <summary>
     /// Page de garde : nom du projet en grand, puis client, affaire, adresse, auteur, date, indice de révision et description ; le logo du
     /// projet est celui du cartouche (rendu de tout folio, aucun logo n'est redessiné ici). Toujours une page ; date vide : ligne omise.
+    /// Projet avec palette (<paramref name="style"/>) : page vide, dessinée au rendu par le modèle de page de garde du projet (champs, logo, images).
     /// </summary>
-    public static int DrawCover(PageBuilder b, ProjectInfo? info, string label, EndFolioLabels l, string today)
+    public static int DrawCover(PageBuilder b, ProjectInfo? info, string label, EndFolioLabels l, string today, DrawingTheme? style = null)
     {
         var f = b.NewPage(label, label);
+        // projet avec palette : la page est dessinée par son modèle de page de garde (TitleBlocks.Cover, personnalisable) ; rien n'est généré ici
+        if (style != null) return 1;
         double w = b.UsableWidth, x0 = b.X0, h = b.Options.Height, cx = x0 + (w / 2);
         string Setting(string key) => info != null && info.Settings.TryGetValue(key, out var v) ? v.Trim() : "";
         double y = FolioFrame.InnerMargin + (h * 0.18);

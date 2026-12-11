@@ -420,6 +420,7 @@ public sealed class DossierServiceTests
             tx.Add(new TextItem { Id = EntityId.New(), FolioId = cover.Id, Text = "Ajout manuel", Position = new(10, 10) });
             tx.Commit();
         }
+        p.MakeLegacyAndEdit(cover.Id);   // seul un folio ancien retouché bloque encore la mise à jour
         var before = p.Snapshot();
 
         var refused = svc.Generate(new DossierRequest(DossierRequest.AllKinds, Update: true));

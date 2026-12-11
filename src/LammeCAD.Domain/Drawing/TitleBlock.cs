@@ -9,10 +9,43 @@ namespace LammeCAD.Domain.Drawing;
 /// Cellule de texte d'un cartouche. <see cref="Box"/> : (X, Y) = point d'ancrage (ligne de base) relatif au coin haut-gauche du cartouche.
 /// Texte = <see cref="Label"/> + valeur du <see cref="Field"/> tronquée à <see cref="MaxChars"/> (« … ») ; sans champ, c'est un libellé (grisé).
 /// </summary>
-public sealed record TitleBlockCell(Rect2 Box, string Label, string Field, double TextHeight, bool Bold, TextAnchor Anchor, int MaxChars);
+/// <see cref="Color"/> : rôle de couleur du thème (<see cref="TitleBlockColors"/>) ; vide = libellé discret, valeur en encre.
+/// <see cref="ShowIf"/> : champ conditionnel (vide = toujours) ; la cellule n'est dessinée que si ce champ a une valeur (ex. libellé « ADRESSE » si
+/// <c>project.address</c> est renseigné). <see cref="MaxLines"/> : texte réparti sur ce nombre de lignes au plus, coupé aux espaces à
+/// <see cref="MaxChars"/> caractères par ligne (interligne 1,45 × hauteur). Absents d'un ancien fichier : toujours affichée, une ligne.
+public sealed record TitleBlockCell(Rect2 Box, string Label, string Field, double TextHeight, bool Bold, TextAnchor Anchor, int MaxChars, string Color = "",
+    string ShowIf = "", int MaxLines = 1);
 
-/// <summary>Modèle de cartouche. <see cref="Lines"/> : segments (X, Y, Width, Height) = de (X, Y) à (X + Width, Y + Height), relatifs au cartouche.</summary>
-public sealed record TitleBlockTemplate(string Id, double Width, double Height, double RightOffset, double BottomOffset, ValueList<Rect2> Lines, ValueList<TitleBlockCell> Cells);
+/// <summary>Aplat de couleur d'un cartouche (X, Y, largeur, hauteur relatifs au cartouche), coloré selon un rôle du thème (<c>accent</c> ou <c>tint</c>).</summary>
+public sealed record TitleBlockFill(Rect2 Box, string Color);
+
+/// <summary>Rôles de couleur des cellules et aplats, résolus par le <see cref="DrawingTheme"/> du projet.</summary>
+public static class TitleBlockColors
+{
+    public const string Default = "", Accent = "accent", OnAccent = "onAccent", Tint = "tint", Ink = "ink", Label = "label";
+    public static readonly IReadOnlyList<string> CellRoles = new[] { Default, Accent, OnAccent, Ink, Label };
+    public static readonly IReadOnlyList<string> FillRoles = new[] { Accent, Tint };
+
+    public static uint Resolve(string? role, DrawingTheme t, bool isLabel) => role switch
+    {
+        Accent => t.Accent, OnAccent => t.OnAccent, Tint => t.Tint, Ink => t.Ink, Label => t.Label,
+        _ => isLabel ? t.Label : t.Ink,
+    };
+}
+
+/// <summary>
+/// Modèle de cartouche. <see cref="Lines"/> : segments (X, Y, Width, Height) = de (X, Y) à (X + Width, Y + Height), relatifs au cartouche.
+/// <see cref="Fills"/> : aplats dessinés sous les traits et les textes (absents d'un ancien fichier = aucun). <see cref="Outline"/> : cadre extérieur
+/// dessiné (absent d'un ancien fichier = vrai) ; faux pour un cartouche « ouvert » (style minimal).
+/// <see cref="KeepOut"/> : zone interdite au dessin, relative au gabarit ; largeur ou hauteur nulle (défaut, ancien fichier) = tout le gabarit. Un modèle
+/// de page de garde (toute la page) n'interdit que son petit cartouche.
+/// </summary>
+public sealed record TitleBlockTemplate(string Id, double Width, double Height, double RightOffset, double BottomOffset, ValueList<Rect2> Lines, ValueList<TitleBlockCell> Cells,
+    ValueList<TitleBlockFill> Fills = default, bool Outline = true, Rect2 KeepOut = default)
+{
+    /// <summary>Zone interdite effective, relative au gabarit.</summary>
+    public Rect2 EffectiveKeepOut => KeepOut.Width > 0 && KeepOut.Height > 0 ? KeepOut : new Rect2(0, 0, Width, Height);
+}
 
 /// <summary>Cartouches intégrés (propres à LammeCAD) et dessin partagé par l'écran, le PDF, le DXF et l'impression.</summary>
 public static class TitleBlocks
@@ -80,10 +113,117 @@ public static class TitleBlocks
         }).ToValueList(),
         Extended.Cells.Concat(new[] { new TitleBlockCell(new Rect2(1, 41, 28, 22), "", ImageLogoField, 1, false, TextAnchor.BottomLeft, 0) }).Concat(RevisionCells()).ToValueList());
 
-    /// <summary>Modèle choisi par <c>titleblock.template</c> (<c>standard</c> / <c>extended</c>) ; valeur absente ou illisible → <see cref="Standard"/>.</summary>
+    private static TitleBlockCell C(double x, double y, string label, string field, double h, bool bold, TextAnchor a, int max, string color) =>
+        new(new Rect2(x, y, 0, 0), label, field, h, bold, a, max, color);
+
+    /// <summary>
+    /// « Moderne » (style B, défaut) : 180 × 28 mm, liseré d'accent à gauche, titre du folio en grand, grille fine (affaire, dessiné, date, indice) et
+    /// numéro de folio en couleur d'accent. Couleurs données par le thème du projet.
+    /// </summary>
+    public static TitleBlockTemplate Modern { get; } = new("modern", 180, 28, 15, 15,
+        ValueList.Of(new Rect2(82, 0, 0, 28), new Rect2(120, 0, 0, 28), new Rect2(155, 0, 0, 28), new Rect2(82, 14, 73, 0)),
+        ValueList.Of(
+            C(6, 5.5, "", "project.name", 2, false, TextAnchor.BottomLeft, 44, TitleBlockColors.Label),
+            C(6, 16, "", "folio.title", 5, true, TextAnchor.BottomLeft, 26, TitleBlockColors.Ink),
+            C(6, 24, "Client : ", "project.client", 2, false, TextAnchor.BottomLeft, 40, TitleBlockColors.Label),
+            L(84, 4.2, "Affaire", 1.8), V(84, 9.6, "", "project.job", 2.4, false, TextAnchor.BottomLeft, 14),
+            L(122, 4.2, "Dessiné", 1.8), V(122, 9.6, "", "titleblock.drawnBy", 2.4, false, TextAnchor.BottomLeft, 14),
+            L(84, 18.2, "Date", 1.8), V(84, 23.6, "", "titleblock.date", 2.4, false, TextAnchor.BottomLeft, 14),
+            L(122, 18.2, "Indice", 1.8), V(122, 23.6, "", "folio.revision", 2.4, true, TextAnchor.BottomLeft, 8),
+            L(158, 4.6, "Folio", 1.8),
+            C(166, 21, "", "folio.number", 10, true, TextAnchor.BottomCenter, 6, TitleBlockColors.Accent),
+            C(178.5, 26, "/ ", "folio.count", 2.2, false, TextAnchor.BottomRight, 6, TitleBlockColors.Label)),
+        ValueList.Of(new TitleBlockFill(new Rect2(0, 0, 2.5, 28), TitleBlockColors.Accent)));
+
+    /// <summary>
+    /// « Minimal » (style F, défaut des projets neufs) : 180 × 28 mm sans cadre ni grille, un liseré d'accent en tête, titre du folio en grand,
+    /// projet et client, ligne affaire · dessiné · date · indice, grand numéro de folio en couleur d'accent à droite.
+    /// </summary>
+    public static TitleBlockTemplate Minimal { get; } = new("minimal", 180, 28, 15, 15,
+        ValueList<Rect2>.Empty,
+        ValueList.Of(
+            C(0, 11, "", "folio.title", 5.2, true, TextAnchor.BottomLeft, 30, TitleBlockColors.Ink),
+            C(0, 17.5, "", "project.name", 2.2, false, TextAnchor.BottomLeft, 34, TitleBlockColors.Label),
+            C(76, 17.5, "Client : ", "project.client", 2.2, false, TextAnchor.BottomLeft, 26, TitleBlockColors.Label),
+            C(0, 24, "Affaire ", "project.job", 2.1, false, TextAnchor.BottomLeft, 14, TitleBlockColors.Label),
+            C(38, 24, "Dessiné ", "titleblock.drawnBy", 2.1, false, TextAnchor.BottomLeft, 14, TitleBlockColors.Label),
+            C(76, 24, "Date ", "titleblock.date", 2.1, false, TextAnchor.BottomLeft, 12, TitleBlockColors.Label),
+            C(112, 24, "Ind. ", "folio.revision", 2.1, false, TextAnchor.BottomLeft, 6, TitleBlockColors.Label),
+            C(180, 22, "", "folio.number", 14, false, TextAnchor.BottomRight, 5, TitleBlockColors.Accent),
+            C(180, 26.5, "folio / ", "folio.count", 1.9, false, TextAnchor.BottomRight, 6, TitleBlockColors.Label)),
+        ValueList.Of(new TitleBlockFill(new Rect2(0, 2, 180, 1.2), TitleBlockColors.Accent)),
+        Outline: false);
+
+    /// <summary>Cartouches intégrés, dans l'ordre de présentation (identifiants réservés).</summary>
+    public static IReadOnlyList<TitleBlockTemplate> BuiltIns { get; } = new[] { Minimal, Modern, Standard, Extended, Full };
+
+    // ---------- pages de garde ----------
+
+    /// <summary>Réglage du projet : identifiant du modèle de page de garde (intégré ou définition du projet) ; absent = <see cref="Cover"/>.</summary>
+    public const string SettingCover = "cover.template";
+
+    private static IEnumerable<TitleBlockCell> Shift(IEnumerable<TitleBlockCell> cells, double dx, double dy) =>
+        cells.Select(c => c with { Box = c.Box with { X = c.Box.X + dx, Y = c.Box.Y + dy } });
+
+    private static TitleBlockCell Caption(double x, double y, string label, string showIf, TextAnchor a = TextAnchor.BottomLeft) =>
+        new(new Rect2(x, y, 0, 0), label, "", 3, false, a, 0, TitleBlockColors.Label, showIf);
+
+    private static TitleBlockCell Value(double x, double y, string field, double h, int max, string color = TitleBlockColors.Ink, int lines = 1) =>
+        new(new Rect2(x, y, 0, 0), "", field, h, false, TextAnchor.BottomLeft, max, color, "", lines);
+
+    /// <summary>
+    /// Page de garde « minimale » (style F) : toute la zone intérieure d'un A3 paysage (390 × 267 mm, réduite à l'échelle sur un format plus petit).
+    /// Liseré d'accent, titre du folio en discret, nom du projet en très grand (2 lignes), informations sur deux colonnes (libellé affiché seulement si
+    /// la valeur existe), description sur 4 lignes, logo du projet en haut à droite, indice de révision en grand dans la couleur d'accent et le
+    /// cartouche minimal en bas à droite (seule zone interdite au dessin). Entièrement modifiable par l'éditeur de cartouche.
+    /// </summary>
+    public static TitleBlockTemplate Cover { get; } = new("garde-minimal", 390, 267, 15, 15,
+        ValueList<Rect2>.Empty,
+        new[]
+        {
+            Value(31, 60, "folio.title", 5, 60, TitleBlockColors.Label),
+            Value(31, 78, "project.name", 14, 38, lines: 2),
+            Caption(31, 120, "CLIENT", "project.client"), Value(31, 127, "project.client", 5, 50),
+            Caption(195, 120, "AFFAIRE", "project.job"), Value(195, 127, "project.job", 5, 50),
+            Caption(31, 138, "ADRESSE", "project.address"), Value(31, 145, "project.address", 5, 50),
+            Caption(195, 138, "AUTEUR", "project.author"), Value(195, 145, "project.author", 5, 50),
+            Caption(31, 156, "DATE", "dossier.date"), Value(31, 163, "dossier.date", 5, 50),
+            Caption(195, 156, "DESSINÉ PAR", "titleblock.drawnBy"), Value(195, 163, "titleblock.drawnBy", 5, 50),
+            Value(31, 180, "project.description", 4, 95, lines: 4),
+            new TitleBlockCell(new Rect2(279, 18, 80, 40), "", ImageLogoField, 1, false, TextAnchor.BottomLeft, 0),
+            Caption(359, 189, "RÉVISION", "revision.1.index", TextAnchor.BottomRight),
+            new TitleBlockCell(new Rect2(359, 215, 0, 0), "", "revision.current", 22, false, TextAnchor.BottomRight, 6, TitleBlockColors.Accent, "revision.1.index"),
+        }.Concat(Shift(Minimal.Cells, 210, 239)).ToValueList(),
+        ValueList.Of(new TitleBlockFill(new Rect2(31, 46, 70, 2), TitleBlockColors.Accent), new TitleBlockFill(new Rect2(210, 241, 180, 1.2), TitleBlockColors.Accent)),
+        Outline: false, KeepOut: new Rect2(210, 239, 180, 28));
+
+    /// <summary>Modèles de page de garde intégrés (identifiants réservés, copiables et modifiables dans l'éditeur de cartouche).</summary>
+    public static IReadOnlyList<TitleBlockTemplate> Covers { get; } = new[] { Cover };
+
+    /// <summary>Tous les gabarits intégrés : cartouches puis pages de garde.</summary>
+    public static IReadOnlyList<TitleBlockTemplate> AllBuiltIns { get; } = BuiltIns.Concat(Covers).ToArray();
+
+    /// <summary>Page de garde générée d'un projet avec palette : dessinée par le modèle de page de garde du projet (et non par son cartouche).</summary>
+    public static bool IsStyledCover(ProjectInfo? info, Folio folio) =>
+        DrawingThemes.IsStyled(info) && Reports.EndFolioMarks.GroupOf(folio) is { } g && Reports.EndFolioMarks.KindOf(g) == Reports.EndFolioKind.Cover;
+
+    /// <summary>Modèle de page de garde du projet : <see cref="SettingCover"/> (intégré ou définition), sinon <see cref="Cover"/>.</summary>
+    public static TitleBlockTemplate CoverOf(ProjectInfo? info, IReadOnlyList<TitleBlockDefinition> definitions) =>
+        Find(info != null && info.Settings.TryGetValue(SettingCover, out var v) ? v : null, definitions) ?? Cover;
+
+    /// <summary>Cartouche écrit dans les projets NEUFS et les modèles : <see cref="Minimal"/> (style F).</summary>
+    public static TitleBlockTemplate Default => Minimal;
+
+    /// <summary>
+    /// Cartouche d'un projet sans choix enregistré (fichiers existants) : <see cref="Standard"/>, pour qu'un projet ancien se dessine à l'identique ;
+    /// les projets neufs portent explicitement <see cref="Default"/>.
+    /// </summary>
+    public static TitleBlockTemplate Fallback => Standard;
+
+    /// <summary>Modèle choisi par <c>titleblock.template</c> parmi les cartouches intégrés ; valeur absente ou inconnue → <see cref="Fallback"/>.</summary>
     public static TitleBlockTemplate Resolve(ProjectInfo? info) =>
         // (conservé : ≡ Resolve(info, folio sans propriété, []) pour les cartouches intégrés)
-        info != null && info.Settings.TryGetValue(SettingTemplate, out var v) && v.Trim().Equals("extended", StringComparison.OrdinalIgnoreCase) ? Extended : Standard;
+        Find(info != null && info.Settings.TryGetValue(SettingTemplate, out var v) ? v : null, Array.Empty<TitleBlockDefinition>()) ?? Fallback;
 
     /// <summary>Clé de <see cref="Folio.Properties"/> : identifiant du cartouche du folio (absent ou blanc = suivre le projet).</summary>
     public const string FolioSettingTemplate = "titleblock.template";
@@ -97,7 +237,7 @@ public static class TitleBlocks
     /// <summary>Champs fixes connus d'une cellule (hors variables <c>var.X</c>).</summary>
     public static readonly IReadOnlyList<string> KnownFields = new[]
     {
-        "project.name", "project.client", "project.job", "project.standard", "project.description", "project.author",
+        "project.name", "project.client", "project.job", "project.standard", "project.description", "project.author", "project.address", "dossier.date",
         "folio.title", "folio.name", "folio.kind", "folio.number", "folio.count", "folio.of", "folio.revision",
     }.Concat(UserFields).Concat(RevisionFieldNames()).Append(ImageLogoField).ToArray();
 
@@ -151,18 +291,20 @@ public static class TitleBlocks
         ArgumentNullException.ThrowIfNull(definitions);
         string? id = null;
         if (folio.Properties.TryGetValue(FolioSettingTemplate, out var fv) && fv.Trim().Length > 0) id = fv.Trim();
+        else if (IsStyledCover(info, folio)) return CoverOf(info, definitions);
         else if (info != null && info.Settings.TryGetValue(SettingTemplate, out var pv) && pv.Trim().Length > 0) id = pv.Trim();
-        return Find(id, definitions) ?? Standard;
+        return Find(id, definitions) ?? Fallback;
     }
+
+    /// <summary>Identifiant réservé à un gabarit intégré, cartouche ou page de garde (insensible à la casse).</summary>
+    public static bool IsBuiltInId(string? id) => id != null && AllBuiltIns.Any(b => b.Id.Equals(id.Trim(), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Cartouche d'identifiant donné (intégrés puis définitions du projet), sinon null.</summary>
     public static TitleBlockTemplate? Find(string? id, IReadOnlyList<TitleBlockDefinition> definitions)
     {
         if (string.IsNullOrWhiteSpace(id)) return null;
         id = id.Trim();
-        if (id.Equals(Standard.Id, StringComparison.OrdinalIgnoreCase)) return Standard;
-        if (id.Equals(Extended.Id, StringComparison.OrdinalIgnoreCase)) return Extended;
-        if (id.Equals(Full.Id, StringComparison.OrdinalIgnoreCase)) return Full;
+        foreach (var b in AllBuiltIns) if (b.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) return b;
         foreach (var d in definitions) if (d.Template.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) return d.Template;
         return null;
     }
@@ -179,7 +321,8 @@ public static class TitleBlocks
         var m = ValueMap.Empty
             .With("project.name", info?.Name ?? "").With("project.client", info?.Client ?? "")
             .With("project.job", info?.Job ?? "").With("project.standard", info?.Standard ?? "")
-            .With("project.description", S("project.description")).With("project.author", S("project.author"))
+            .With("project.description", S("project.description")).With("project.author", S("project.author")).With("project.address", S("project.address"))
+            .With("dossier.date", folio.Properties.TryGetValue(Reports.EndFolioMarks.DateKey, out var dd) ? dd : "")
             .With("folio.title", folio.Title.Length > 0 ? folio.Title : folio.Name)
             .With("folio.name", folio.Name).With("folio.kind", folio.Kind.ToString())
             .With("folio.number", LammeCAD.Domain.Dossier.FolioNumbering.Of(info).Label(folio)).With("folio.count", folioCount.ToString(inv))
@@ -225,6 +368,11 @@ public static class TitleBlocks
 
     private static bool Fin(double v) => double.IsFinite(v);
 
+    /// <summary>Champ texte d'une cellule : champ fixe connu ou variable <c>var.X</c>.</summary>
+    public static bool IsTextField(string field) =>
+        KnownFields.Contains(field) && field != ImageLogoField
+        || (field.StartsWith(VariablePrefix, StringComparison.Ordinal) && IsVariableName(field[VariablePrefix.Length..]));
+
     /// <summary>
     /// Règles d'un gabarit (import et document) : identifiant <c>[a-z0-9-]{1,32}</c> non réservé, dimensions et décalages finis dans les bornes,
     /// ≤ 200 segments et ≤ 200 cellules dans l'enveloppe (tolérance 0,01 mm), hauteur de texte, nombre de caractères, libellé et champ valides.
@@ -236,13 +384,14 @@ public static class TitleBlocks
         if (t == null) return ValueList.Of("gabarit nul");
         if (t.Id == null || t.Id.Length is < 1 or > 32 || !t.Id.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-'))
             e.Add("identifiant : 1 à 32 caractères parmi a-z, 0-9 et « - »");
-        else if (t.Id is "standard" or "extended" or "full") e.Add($"identifiant « {t.Id} » réservé à un cartouche intégré");
+        else if (IsBuiltInId(t.Id)) e.Add($"identifiant « {t.Id} » réservé à un cartouche intégré");
         if (!(Fin(t.Width) && t.Width > 0 && t.Width <= 1000)) e.Add("largeur hors ]0, 1000] mm");
         if (!(Fin(t.Height) && t.Height > 0 && t.Height <= 1000)) e.Add("hauteur hors ]0, 1000] mm");
         if (!(Fin(t.RightOffset) && t.RightOffset is >= 0 and <= 1000)) e.Add("décalage droit hors [0, 1000] mm");
         if (!(Fin(t.BottomOffset) && t.BottomOffset is >= 0 and <= 1000)) e.Add("décalage bas hors [0, 1000] mm");
         if (t.Lines.Count > MaxLines) e.Add($"plus de {MaxLines} segments");
         if (t.Cells.Count > MaxCells) e.Add($"plus de {MaxCells} cellules");
+        if (t.Fills.Count > MaxLines) e.Add($"plus de {MaxLines} aplats");
         if (e.Count > 0) return e.ToValueList();
         const double tol = 0.01;
         bool In(double x, double y) => Fin(x) && Fin(y) && x >= -tol && x <= t.Width + tol && y >= -tol && y <= t.Height + tol;
@@ -251,6 +400,14 @@ public static class TitleBlocks
         {
             i++;
             if (!(In(l.X, l.Y) && In(l.X + l.Width, l.Y + l.Height))) e.Add($"segment {i} hors du gabarit");
+        }
+        i = 0;
+        foreach (var f in t.Fills)
+        {
+            i++;
+            if (f == null) { e.Add($"aplat {i} nul"); continue; }
+            if (!(In(f.Box.X, f.Box.Y) && In(f.Box.X + f.Box.Width, f.Box.Y + f.Box.Height) && f.Box.Width > 0 && f.Box.Height > 0)) e.Add($"aplat {i} vide ou hors du gabarit");
+            if (!TitleBlockColors.FillRoles.Contains(f.Color ?? "")) e.Add($"aplat {i} : couleur inconnue « {f.Color} »");
         }
         i = 0;
         foreach (var c in t.Cells)
@@ -264,11 +421,14 @@ public static class TitleBlocks
             if (c.MaxChars is < 0 or > 256) e.Add($"cellule {i} : nombre de caractères hors [0, 256]");
             if (!Enum.IsDefined(c.Anchor)) e.Add($"cellule {i} : ancrage inconnu");
             if (c.Label == null || c.Label.Length > 128 || c.Label.Any(char.IsControl)) e.Add($"cellule {i} : libellé de 128 caractères au plus, sans caractère de contrôle");
+            if (!TitleBlockColors.CellRoles.Contains(c.Color ?? "")) e.Add($"cellule {i} : couleur inconnue « {c.Color} »");
             if (c.Field == null) e.Add($"cellule {i} : champ nul");
-            else if (c.Field.Length > 0 && !KnownFields.Contains(c.Field) && !IsImageField(c.Field)
-                && !(c.Field.StartsWith(VariablePrefix, StringComparison.Ordinal) && IsVariableName(c.Field[VariablePrefix.Length..])))
-                e.Add($"cellule {i} : champ inconnu « {c.Field} »");
+            else if (c.Field.Length > 0 && !IsTextField(c.Field) && !IsImageField(c.Field)) e.Add($"cellule {i} : champ inconnu « {c.Field} »");
+            if (c.ShowIf == null || (c.ShowIf.Length > 0 && !IsTextField(c.ShowIf))) e.Add($"cellule {i} : champ conditionnel inconnu « {c.ShowIf} »");
+            if (c.MaxLines is < 1 or > 20) e.Add($"cellule {i} : nombre de lignes hors [1, 20]");
         }
+        if (t.KeepOut.Width > 0 && t.KeepOut.Height > 0 && !(In(t.KeepOut.X, t.KeepOut.Y) && In(t.KeepOut.X + t.KeepOut.Width, t.KeepOut.Y + t.KeepOut.Height)))
+            e.Add("zone interdite hors du gabarit");
         return e.ToValueList();
     }
 
@@ -325,30 +485,78 @@ public static class TitleBlocks
     public static string Fit(string s, int max) => max <= 0 || s.Length <= max ? s : s[..(max - 1)] + "…";
 
     /// <summary>Éléments du cartouche en coordonnées papier du folio (coin haut-gauche du cartouche à (W − droite − largeur, H − bas − hauteur)).</summary>
-    public static ValueList<DrawItem> Draw(TitleBlockTemplate t, ValueMap fields, double folioW, double folioH, ImageAsset? logo = null, IReadOnlyList<ImageAsset>? images = null)
+    /// <summary>Thème <c>null</c> = <see cref="DrawingThemes.Classic"/> (noir et blanc, rendu d'origine) ; un aplat de couleur 0 n'est pas dessiné.</summary>
+    public static ValueList<DrawItem> Draw(TitleBlockTemplate t, ValueMap fields, double folioW, double folioH, ImageAsset? logo = null, IReadOnlyList<ImageAsset>? images = null,
+        DrawingTheme? theme = null)
     {
         ArgumentNullException.ThrowIfNull(t);
-        double x = folioW - t.RightOffset - t.Width, y = folioH - t.BottomOffset - t.Height;
+        var th = theme ?? DrawingThemes.Classic;
+        double s = Scale(t, folioW, folioH);
+        double x = folioW - t.RightOffset - (t.Width * s), y = folioH - t.BottomOffset - (t.Height * s);
         var items = new List<DrawItem>();
         const double w = 0.35;
-        items.Add(new DrawPolyline(Layer, DrawPlacement.InkColor, w, DashStyle.Solid,
-            ValueList.Of(new Point2(x, y), new Point2(x + t.Width, y), new Point2(x + t.Width, y + t.Height), new Point2(x, y + t.Height)), true, false));
+        static ValueList<Point2> Box(double x0, double y0, double bw, double bh) =>
+            ValueList.Of(new Point2(x0, y0), new Point2(x0 + bw, y0), new Point2(x0 + bw, y0 + bh), new Point2(x0, y0 + bh));
+        Point2 P(double px, double py) => new(x + (px * s), y + (py * s));
+        foreach (var f in t.Fills)
+            if (TitleBlockColors.Resolve(f.Color, th, false) is var fc and not 0)
+                items.Add(new DrawPolyline(Layer, fc, 0, DashStyle.Solid, Box(x + (f.Box.X * s), y + (f.Box.Y * s), f.Box.Width * s, f.Box.Height * s), true, true));
+        if (t.Outline) items.Add(new DrawPolyline(Layer, th.Border, w, DashStyle.Solid, Box(x, y, t.Width * s, t.Height * s), true, false));
         foreach (var l in t.Lines)
-            items.Add(new DrawLine(Layer, DrawPlacement.InkColor, w, DashStyle.Solid, new Point2(x + l.X, y + l.Y), new Point2(x + l.X + l.Width, y + l.Y + l.Height)));
+            items.Add(new DrawLine(Layer, th.Grid, th.Grid == th.Border ? w : 0.25, DashStyle.Solid, P(l.X, l.Y), P(l.X + l.Width, l.Y + l.Height)));
+        string Value(string field) => fields.TryGetValue(field, out var v) ? v : "";
         foreach (var c in t.Cells)
         {
+            if (c.ShowIf is { Length: > 0 } cond && Value(cond).Trim().Length == 0) continue;
             if (IsImageField(c.Field))
             {
                 if (ResolveImage(c.Field, logo, images) is { } img && c.Box.Width > 0 && c.Box.Height > 0)
-                    items.Add(new DrawImage(Layer, DrawPlacement.InkColor, 0, DashStyle.Solid, new Rect2(x + c.Box.X, y + c.Box.Y, c.Box.Width, c.Box.Height), img));
+                    items.Add(new DrawImage(Layer, DrawPlacement.InkColor, 0, DashStyle.Solid, new Rect2(x + (c.Box.X * s), y + (c.Box.Y * s), c.Box.Width * s, c.Box.Height * s), img));
                 continue;
             }
-            string text = c.Field.Length == 0 ? c.Label : c.Label + Fit(fields.TryGetValue(c.Field, out var v) ? v : "", c.MaxChars);
-            text = DrawPlacement.OneLine(text);
-            if (text.Length == 0) continue;
-            items.Add(new DrawText(Layer, c.Field.Length == 0 ? DrawPlacement.MutedColor : DrawPlacement.InkColor, 0, DashStyle.Solid,
-                new Point2(x + c.Box.X, y + c.Box.Y), text, c.TextHeight, 0, c.Anchor, c.Bold));
+            var color = TitleBlockColors.Resolve(c.Color, th, c.Field.Length == 0);
+            var lines = c.MaxLines > 1 && c.MaxChars > 0
+                ? WrapLines(DrawPlacement.OneLine(c.Field.Length == 0 ? c.Label : c.Label + Value(c.Field)), c.MaxChars, c.MaxLines)
+                : new List<string> { DrawPlacement.OneLine(c.Field.Length == 0 ? c.Label : c.Label + Fit(Value(c.Field), c.MaxChars)) };
+            for (int i = 0; i < lines.Count; i++)
+                if (lines[i].Length > 0)
+                    items.Add(new DrawText(Layer, color, 0, DashStyle.Solid, P(c.Box.X, c.Box.Y + (i * c.TextHeight * 1.45)), lines[i], c.TextHeight * s, 0, c.Anchor, c.Bold));
         }
         return items.ToValueList();
+    }
+
+    /// <summary>
+    /// Échelle du gabarit sur le folio : 1, sauf s'il ne tient pas dans le folio avec des marges égales à ses décalages (page de garde A3 posée sur
+    /// un A4) : il est alors réduit proportionnellement. Les cartouches 180 mm tiennent sur tous les formats usuels (échelle 1, rendu inchangé).
+    /// </summary>
+    public static double Scale(TitleBlockTemplate t, double folioW, double folioH)
+    {
+        ArgumentNullException.ThrowIfNull(t);
+        double availW = folioW - (2 * t.RightOffset), availH = folioH - (2 * t.BottomOffset);
+        if (t.Width <= availW || availW <= 0) availW = t.Width;
+        if (t.Height <= availH || availH <= 0) availH = t.Height;
+        return Math.Min(availW / t.Width, availH / t.Height);
+    }
+
+    /// <summary>Texte réparti aux espaces sur <paramref name="maxLines"/> lignes d'au plus <paramref name="maxChars"/> caractères (dernière tronquée par « … »).</summary>
+    internal static List<string> WrapLines(string text, int maxChars, int maxLines)
+    {
+        var lines = new List<string>();
+        var current = new System.Text.StringBuilder();
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < words.Length; i++)
+        {
+            var word = words[i];
+            if (current.Length > 0 && current.Length + 1 + word.Length > maxChars)
+            {
+                if (lines.Count == maxLines - 1) { current.Append(' ').Append(string.Join(' ', words.Skip(i))); break; }
+                lines.Add(current.ToString());
+                current.Clear();
+            }
+            if (current.Length > 0) current.Append(' ');
+            current.Append(word);
+        }
+        if (current.Length > 0 || lines.Count == 0) lines.Add(current.ToString());
+        return lines.Select(l => Fit(l, maxChars)).ToList();
     }
 }

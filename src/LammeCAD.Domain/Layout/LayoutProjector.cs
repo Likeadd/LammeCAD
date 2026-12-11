@@ -29,8 +29,14 @@ public static partial class LayoutProjector
 
     public static Point2 ToFace(LayoutView v, Point2 paper) => new((paper.X - v.Origin.X) * v.ScaleDenominator, (paper.Y - v.Origin.Y) * v.ScaleDenominator);
 
-    /// <summary>Projette une vue. <paramref name="fill"/> : taux de remplissage des goulottes (<see cref="DuctFill.Compute"/>), affiché sous chaque goulotte ; nul = non affiché.</summary>
-    public static LayoutScene Project(LayoutView view, LayoutContext ctx, LayoutReport? report = null, DuctFillReport? fill = null)
+    /// <summary>Couleur des tracés de fils (routage dans les goulottes) ; trajet direct faute de réseau : <see cref="IssueColor"/>.</summary>
+    public const uint RouteColor = 0xFF1E78E6;
+
+    /// <summary>
+    /// Projette une vue. <paramref name="fill"/> : taux de remplissage des goulottes (<see cref="DuctFill.Compute"/>), affiché sous chaque goulotte ; nul = non affiché.
+    /// <paramref name="routes"/> : tracés de fils à superposer (<see cref="Cables.WireRouting"/>), nul = non affichés.
+    /// </summary>
+    public static LayoutScene Project(LayoutView view, LayoutContext ctx, LayoutReport? report = null, DuctFillReport? fill = null, Cables.WireRouteReport? routes = null)
     {
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(ctx);
@@ -114,7 +120,7 @@ public static partial class LayoutProjector
                         if (fill?.Of(it.Id) is { } row)
                             b.Text(it.Id, "fill", new Point2(paper.Center.X, paper.Bottom + 0.4), LayoutText.Fixed(row.Ratio * 100, 1) + " %", MinTextHeight, row.Exceeded ? IssueColor : color, TextAnchor.TopCenter);
                     }
-                    else if (!it.IsOwn) b.Glyph(it.Id, LayoutGlyphs.FamilyOf(it, ctx), paper, color);
+                    else if (!it.IsOwn || kind == LayoutItemKind.Accessory) b.Glyph(it.Id, LayoutGlyphs.FamilyOf(it, ctx), paper, color);
                     if (label.Length > 0 && FitText(label, paper) is { } th)
                         b.Text(it.Id, "tag", paper.Center, label, th, color, TextAnchor.Center);
                 }
@@ -127,6 +133,12 @@ public static partial class LayoutProjector
             b.Dimension(d.Id, "dim", d.Start, d.End, d.Offset, Ink);
             var bounds = Rect2.Bounding(prims.Skip(first).SelectMany(PointsOf));
             if (!bounds.IsEmpty) hits.Add(new LayoutHit(d.Id, bounds));
+        }
+        if (routes != null)
+        {
+            int k = 0;
+            foreach (var r in routes.On(view.EnclosureId, view.Face, view.Sheet).OrderBy(r => r.WireKey, StringComparer.Ordinal))
+                b.Path(view.Id, $"route/{k++}", r.Path.Select(p => ToPaper(view, p)).ToArray(), r.Status == Cables.WireRouteStatus.Disconnected ? IssueColor : RouteColor);
         }
         return new LayoutScene(prims.ToValueList(), hits.ToValueList());
     }
@@ -270,6 +282,12 @@ public static partial class LayoutProjector
 
         public void Line(EntityId src, string part, Point2 a, Point2 c, double width, uint color) => Shape(src, part, ShapeKind.Line, width, color, DashStyle.Solid, a, c);
 
+        /// <summary>Tracé de fil (polyligne fine) ; ignoré à moins de deux points.</summary>
+        public void Path(EntityId src, string part, Point2[] pts, uint color)
+        {
+            if (pts.Length >= 2) Shape(src, part, ShapeKind.Polyline, ThinStroke, color, DashStyle.Solid, pts);
+        }
+
         public void Text(EntityId src, string part, Point2 at, string text, double height, uint color, TextAnchor anchor, double angle = 0) =>
             _out.Add(new TextItem
             {
@@ -290,11 +308,42 @@ public static partial class LayoutProjector
         /// </summary>
         public void Glyph(EntityId src, LayoutFamily family, Rect2 r, uint color)
         {
-            if (family == LayoutFamily.Generic || r.Width < 4 || r.Height < 10) return;
+            if (family == LayoutFamily.Generic) return;
+            if (family == LayoutFamily.EarthBar)
+            {
+                // barrette : une vis par point de raccordement le long de la plus grande dimension (la barrette est basse, pas de seuil de hauteur)
+                bool horizontal = r.Width >= r.Height;
+                double length = horizontal ? r.Width : r.Height, across = horizontal ? r.Height : r.Width;
+                if (length < 2 || across < 0.4) return;
+                int holes = (int)Math.Clamp(Math.Floor(length / Math.Max(across, 1)), 1, 60);
+                double step = length / holes;
+                for (int i = 0; i < holes; i++)
+                {
+                    double a = (horizontal ? r.X : r.Y) + ((i + 0.5) * step);
+                    Circle(src, $"glyph/pe{i}", horizontal ? new Point2(a, r.Y + (r.Height / 2)) : new Point2(r.X + (r.Width / 2), a), Math.Min(step, across) * 0.25, color);
+                }
+                return;
+            }
+            if (r.Width < 4 || r.Height < 4 || (r.Height < 10 && family != LayoutFamily.Handle)) return;
             double screw = Math.Min(Math.Max(r.Width * 0.08, 0.4), 0.9);
             Point2 At(double fx, double fy) => new(r.X + (r.Width * fx), r.Y + (r.Height * fy));
             switch (family)
             {
+                case LayoutFamily.Disconnector:
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double fx = 0.2 + (0.3 * k);
+                        Circle(src, $"glyph/t{k}", At(fx, 0.07), screw, color);
+                        Circle(src, $"glyph/b{k}", At(fx, 0.93), screw, color);
+                    }
+                    // axe de commande au centre (reporté en porte par la poignée)
+                    Circle(src, "glyph/shaft", At(0.5, 0.5), Math.Min(r.Width, r.Height) * 0.12, color);
+                    Line(src, "glyph/shaft.h", At(0.38, 0.5), At(0.62, 0.5), ThinStroke, color);
+                    break;
+                case LayoutFamily.Handle:
+                    Circle(src, "glyph/ring", At(0.5, 0.5), Math.Min(r.Width, r.Height) * 0.42, color);
+                    Rect(src, "glyph/grip", At(0.42, 0.12), At(0.58, 0.88), ThinStroke, color);
+                    break;
                 case LayoutFamily.Breaker:
                     Circle(src, "glyph/s0", At(0.5, 0.07), screw, color);
                     Circle(src, "glyph/s1", At(0.5, 0.93), screw, color);

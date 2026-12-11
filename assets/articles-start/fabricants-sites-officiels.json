@@ -2149,6 +2149,125 @@
     "Calibre": "20 A",
     "Pouvoir de coupure": "6kA"
    }
+  },
+  {
+   "reference": "A9P22602",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iDT40T - disjoncteur - 1P+N - 2A - courbe C - 4500A/6kA",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/A9P22602",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/A9P22602), relevé le 2026-12-06",
+    "Statut": "À VALIDER",
+    "Gamme": "Acti9 iDT40T",
+    "Pôles": "1P+N",
+    "Calibre": "2 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500A/6kA"
+   }
+  },
+  {
+   "reference": "A9P22604",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iDT40T - disjoncteur - 1P+N - 4A - courbe C - 4500A/6kA",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/A9P22604",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/A9P22604), relevé le 2026-12-06",
+    "Statut": "À VALIDER",
+    "Gamme": "Acti9 iDT40T",
+    "Pôles": "1P+N",
+    "Calibre": "4 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500A/6kA"
+   }
+  },
+  {
+   "reference": "A9P22606",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iDT40T - disjoncteur - 1P+N - 6A - courbe C - 4500A/6kA",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/A9P22606",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/A9P22606), relevé le 2026-12-06",
+    "Statut": "À VALIDER",
+    "Gamme": "Acti9 iDT40T",
+    "Pôles": "1P+N",
+    "Calibre": "6 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500A/6kA"
+   }
+  },
+  {
+   "reference": "A9P22610",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iDT40T - disjoncteur - 1P+N - 10A - courbe C - 4500A/6kA",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/A9P22610",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/A9P22610), relevé le 2026-12-06",
+    "Statut": "À VALIDER",
+    "Gamme": "Acti9 iDT40T",
+    "Pôles": "1P+N",
+    "Calibre": "10 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500A/6kA"
+   }
+  },
+  {
+   "reference": "A9P22616",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iDT40T - disjoncteur - 1P+N - 16A - courbe C - 4500A/6kA",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/A9P22616",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/A9P22616), relevé le 2026-12-06",
+    "Statut": "À VALIDER",
+    "Gamme": "Acti9 iDT40T",
+    "Pôles": "1P+N",
+    "Calibre": "16 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500A/6kA"
+   }
+  },
+  {
+   "reference": "A9P22620",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iDT40T - disjoncteur - 1P+N - 20A - courbe C - 4500A/6kA",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/A9P22620",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/A9P22620), relevé le 2026-12-06",
+    "Statut": "À VALIDER",
+    "Gamme": "Acti9 iDT40T",
+    "Pôles": "1P+N",
+    "Calibre": "20 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500A/6kA"
+   }
+  },
+  {
+   "reference": "A9P22632",
+   "manufacturer": "SCHNEIDER ELECTRIC",
+   "family": "Disjoncteur modulaire",
+   "designation": "Acti9 iDT40T - disjoncteur - 1P+N - 32A - courbe C - 4500A/6kA",
+   "unit": "Piece",
+   "datasheetUrl": "https://www.se.com/fr/fr/product/A9P22632",
+   "characteristics": {
+    "Source": "site officiel du fabricant (https://www.se.com/fr/fr/product/A9P22632), relevé le 2026-12-06",
+    "Statut": "À VALIDER",
+    "Gamme": "Acti9 iDT40T",
+    "Pôles": "1P+N",
+    "Calibre": "32 A",
+    "Courbe": "C",
+    "Pouvoir de coupure": "4500A/6kA"
+   }
   }
  ]
 }

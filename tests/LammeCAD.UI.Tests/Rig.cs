@@ -43,6 +43,18 @@ public sealed class FakeUi : IUiServices
     public void OpenDocument(string path) => OpenedDocuments.Add(path);
     public Func<PlcIoWizard, bool>? WizardEdit { get; set; }
     public bool RunPlcWizard(PlcIoWizard wizard) => WizardEdit?.Invoke(wizard) ?? false;
+    /// <summary>Simule le configurateur d'automate (remplit puis rend vrai/faux) ; nul = annulé.</summary>
+    public Func<PlcConfigurator, bool>? PlcConfigure { get; set; }
+    /// <summary>Simule le choix du matériel ; nul = fenêtre annulée.</summary>
+    public Func<EquipmentPickerViewModel, bool>? EquipmentPick { get; set; }
+    /// <summary>Simule le choix d'un symbole (clé, nul = annulé) ; nul ici = fenêtre non fournie. </summary>
+    public Func<SymbolPickerViewModel, string?>? SymbolPick { get; set; }
+    public string? PickSymbol(SymbolPickerViewModel picker) => SymbolPick == null ? "" : SymbolPick(picker);
+    public bool PickEquipment(EquipmentPickerViewModel picker) => EquipmentPick?.Invoke(picker) ?? false;
+    /// <summary>Simule la fenêtre des propriétés ; nul = fenêtre non fournie (formulaire générique <see cref="FormEdit"/>).</summary>
+    public Func<ComponentPropertiesForm, bool>? ComponentEdit { get; set; }
+    public bool? EditComponentProperties(ComponentPropertiesForm form) => ComponentEdit?.Invoke(form);
+    public bool EditPlcConfiguration(PlcConfigurator configurator) => PlcConfigure?.Invoke(configurator) ?? false;
     public bool EditTagSettings(TagSettingsDraft draft) { if (TagSettingsEdit == null) return false; TagSettingsEdit(draft); return true; }
     /// <summary>Simule la saisie dans la grille d'attributs ; nul = fenêtre annulée.</summary>
     public Action<AttributeGridViewModel>? AttributesEdit { get; set; }

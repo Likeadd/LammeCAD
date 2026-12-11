@@ -14,11 +14,15 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Mostrar la cuadrícula | `view.grid.toggle` | `F7` |
 | Apariencia… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Modo ortogonal | `view.ortho.toggle` | `F8` |
+| Pantalla completa | `view.fullscreen` | `F11` |
 | Reglas graduadas | `view.rulers.toggle` | `Ctrl+R` |
 | Tema: claro / oscuro / alto contraste / sistema | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Alejar | `view.zoom.out` | `Ctrl+Subtract` |
 | Acercar | `view.zoom.in` | `Ctrl+Add` |
 | Zoom a la selección | `view.zoom.selection` | `Z` |
+| Minimapa | `view.minimap.toggle` | `Ctrl+M` |
+| Vista siguiente | `view.forward` | `Alt+Right` |
+| Vista anterior | `view.back` | `Alt+Left` |
 | Zoom extendido | `view.zoom.fit` | `Ctrl+0` |
 
 ## Ayuda
@@ -33,6 +37,13 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Comando | Identificador | Atajo |
 |---|---|---|
 | Añadir bornes… | `terminal.add` | `B` |
+| Designar el borne (p. ej. XALIM:1)… | `terminal.designate` | `Ctrl+Shift+B` |
+
+## Catálogo de artículos
+
+| Comando | Identificador | Atajo |
+|---|---|---|
+| Buscar en la base de referencia… | `catalog.reference.search` | `Ctrl+Alt+F` |
 
 ## Componentes
 
@@ -50,6 +61,8 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Ir a… | `window.goto` | `Ctrl+G` |
 | Hoja anterior | `window.folio.previous` | `Ctrl+PageUp` |
 | Hoja siguiente | `window.folio.next` | `Ctrl+PageDown` |
+| Menú contextual del lienzo | `window.canvas.menu` | `Shift+F10` |
+| Explorador de hojas… | `window.folio.explorer` | `Ctrl+Shift+E` |
 
 ## Archivo
 
@@ -68,6 +81,7 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Hilo: 0 V CC | `wire.class.zero-volt` | `Alt+4` |
 | Hilo: Mando CA | `wire.class.control-ac` | `Alt+2` |
 | Hilo: Mando CC + | `wire.class.control-dc` | `Alt+3` |
+| Hilo: Mando MBTS CA (≤ 50 V) | `wire.class.elv-ac` | `Alt+9` |
 | Hilo: Alta tensión | `wire.class.hv` | `Alt+7` |
 | Hilo: Neutro | `wire.class.neutral` | `Alt+5` |
 | Hilo: Protección PE | `wire.class.pe` | `Alt+6` |
@@ -105,6 +119,12 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Paleta de comandos… | `tools.command-palette` | `Ctrl+Shift+P` |
 | Ajustes… | `settings.open` | `Ctrl+OemComma` |
 | Buscar… | `tools.search` | `Ctrl+K` |
+
+## Verificación
+
+| Comando | Identificador | Atajo |
+|---|---|---|
+| Corregir la siguiente incidencia (asistente) | `check.fix` | `Ctrl+Alt+K` |
 
 ## Edición
 

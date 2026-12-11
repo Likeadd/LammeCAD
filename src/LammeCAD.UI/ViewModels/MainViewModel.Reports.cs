@@ -46,6 +46,12 @@ public sealed partial class MainViewModel
     private string ArticleAssetsDirectory => _opt.ArticleAssetsDirectory ?? Path.Combine(AppContext.BaseDirectory, "assets", "articles");
     private string ArticleStartDirectory => _opt.ArticleStartDirectory ?? Path.Combine(AppContext.BaseDirectory, "assets", "articles-start");
 
+    /// <summary>Catalogue de matériel livré (10 000 références) ; nul quand la base de départ est imposée (tests) sans catalogue.</summary>
+    private string? ArticleCatalogueDirectory => _opt.ArticleCatalogueDirectory
+        ?? (_opt.ArticleStartDirectory == null ? Path.Combine(AppContext.BaseDirectory, "assets", "articles-catalogue") : null);
+    /// <summary>À augmenter quand <c>assets/articles-catalogue</c> reçoit de nouvelles références : elles sont ajoutées une fois aux bases existantes.</summary>
+    private const int ShippedCatalogVersion = 1;
+
     private void CreateReportServices()
     {
         ReportSvc = new ReportService(Doc, Catalog, Potentials, () => ArticleCatalog);
@@ -96,6 +102,7 @@ public sealed partial class MainViewModel
         Reg("window.goto", "Aller à…", W, "F-20", "Ctrl+G", p => Guard(() => GoTo(p as string)));
         RegisterCatalogVersionCommands();
         RegisterCatalogImportCommands();
+        RegisterCoherenceCommands();
     }
 
     // ---------- erreurs ----------
@@ -259,6 +266,7 @@ public sealed partial class MainViewModel
     /// <summary>À appeler après toute modification du catalogue : l'explorateur et les panneaux sont reconstruits.</summary>
     private void ArticleCatalogChanged()
     {
+        _equipment = null;
         NavSvc.NotifyCatalogChanged();
         LayoutSvc?.InvalidateCatalog();
         OnPropertyChanged(nameof(ArticleCatalog));
@@ -271,7 +279,14 @@ public sealed partial class MainViewModel
     public void StartArticleCatalog() => Guard(() =>
     {
         var path = Settings.ArticleCatalogPath;
-        if (path.Length > 0 && File.Exists(path)) { SetArticleCatalog(SqliteArticleCatalog.Open(path)); return; }
+        if (path.Length > 0 && File.Exists(path))
+        {
+            var current = SqliteArticleCatalog.Open(path);
+            bool starter = string.Equals(Path.GetFullPath(path), Path.GetFullPath(Path.Combine(ArticleDataDirectory, StarterCatalogFile)), StringComparison.OrdinalIgnoreCase);
+            if (starter && Settings.ShippedCatalogVersion < ShippedCatalogVersion) AddMissingArticles(current, start: false);
+            SetArticleCatalog(current);
+            return;
+        }
         var demo = Path.Combine(ArticleDataDirectory, DemoCatalogFile);
         if (File.Exists(demo)) { SetArticleCatalog(SqliteArticleCatalog.Open(demo)); return; }
         if (File.Exists(Path.Combine(ArticleDataDirectory, StarterCatalogFile)) || Directory.Exists(ArticleStartDirectory)) { BuildStarterCatalog(); return; }
@@ -293,15 +308,7 @@ public sealed partial class MainViewModel
         if (File.Exists(vlib))
         {
             var existing = SqliteArticleCatalog.Open(vlib);
-            if (addMissing && Directory.Exists(ArticleStartDirectory))
-            {
-                var missing = Directory.EnumerateFiles(ArticleStartDirectory, "*.json").Where(f => !f.EndsWith(".mapping.json", StringComparison.OrdinalIgnoreCase))
-                    .Order(StringComparer.Ordinal).SelectMany(f => ArticleLibrary.ReadJsonFile(f).Articles)
-                    .Where(a => existing.Find(a.Reference) == null).GroupBy(a => a.Key).Select(g => g.First()).ToList();
-                if (missing.Count > 0)
-                    existing.UpsertMany(missing, missing.Select(_ => (Article?)null).ToList(), new CatalogVersionInfo(CatalogChangeKind.ImportJson, Text.Get("p19.db.starter.merge.label")));
-                Log(Text.Format("p19.db.starter.merged", missing.Count));
-            }
+            if (addMissing || Settings.ShippedCatalogVersion < ShippedCatalogVersion) AddMissingArticles(existing, start: addMissing);
             SetArticleCatalog(existing);
             return;
         }
@@ -316,8 +323,27 @@ public sealed partial class MainViewModel
             catch (IOException) when (File.Exists(vlib)) { /* l'autre instance l'a construite la première : sa base est gardée */ }
         }
         finally { if (File.Exists(building)) File.Delete(building); }
-        SetArticleCatalog(SqliteArticleCatalog.Open(vlib));
+        var built = SqliteArticleCatalog.Open(vlib);
+        AddMissingArticles(built, start: false);
+        SetArticleCatalog(built);
         Log(Text.Format("p19.db.starter.built", ArticleCatalog!.Count));
+    }
+
+    /// <summary>
+    /// Ajoute à la base les références livrées qu'elle n'a pas encore (catalogue de matériel, et base de départ si <paramref name="start"/>),
+    /// en une seule version annulable du catalogue. Aucun article existant n'est modifié.
+    /// </summary>
+    private void AddMissingArticles(SqliteArticleCatalog catalog, bool start)
+    {
+        var folders = new[] { start ? ArticleStartDirectory : null, ArticleCatalogueDirectory }.Where(Directory.Exists).ToList();
+        if (folders.Count == 0 || catalog.IsReadOnly) return;
+        var missing = folders.SelectMany(d => Directory.EnumerateFiles(d!, "*.json").Where(f => !f.EndsWith(".mapping.json", StringComparison.OrdinalIgnoreCase)).Order(StringComparer.Ordinal))
+            .SelectMany(f => ArticleLibrary.ReadJsonFile(f).Articles)
+            .Where(a => catalog.Find(a.Reference) == null).GroupBy(a => a.Key).Select(g => g.First()).ToList();
+        if (missing.Count > 0)
+            catalog.UpsertMany(missing, missing.Select(_ => (Article?)null).ToList(), new CatalogVersionInfo(CatalogChangeKind.ImportJson, Text.Get("p19.db.starter.merge.label")));
+        if (Directory.Exists(ArticleCatalogueDirectory)) Settings.ShippedCatalogVersion = ShippedCatalogVersion;
+        Log(Text.Format("p19.db.starter.merged", missing.Count));
     }
 
     private void BuildDemoCatalog(bool askFirst)

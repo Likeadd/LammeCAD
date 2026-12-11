@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -282,4 +282,8 @@
   <data name="keys.sheet.none" xml:space="preserve"><value>Aucun raccourci ne correspond à la recherche.</value></data>
   <data name="keys.sheet.customize" xml:space="preserve"><value>Personnaliser…</value></data>
   <data name="keys.sheet.then" xml:space="preserve"><value>puis</value></data>
+  <data name="set.choice.tb.modern" xml:space="preserve"><value>Moderne (liseré couleur, grand numéro de folio)</value></data>
+  <data name="set.choice.tb.full" xml:space="preserve"><value>Complet (logo, révisions)</value></data>
+  <data name="set.project.appearance" xml:space="preserve"><value>Couleurs et apparence des folios…</value></data>
+  <data name="set.project.titleblock.design" xml:space="preserve"><value>Personnaliser / dessiner un cartouche…</value></data>  <data name="set.choice.tb.minimal" xml:space="preserve"><value>Minimal (liseré couleur, sans cadre, grand numéro)</value></data>
 </root>

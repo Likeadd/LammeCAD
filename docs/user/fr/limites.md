@@ -10,19 +10,15 @@
 
 ## Fonctions non disponibles
 
-- Fermeture de projet, enregistrement automatique, sauvegarde et restauration de secours, propriétés du projet.
-- Couper, copier, coller, dupliquer, rechercher et remplacer, renommer, inverser la sélection.
-- Bascule de la grille et de l'accrochage, panneau des calques, mosaïque et cascade des fenêtres, palette de commandes.
-- Bus, coupure de fil, suivi de fil, couleurs de fil, longueur des fils.
-- Éditeur de symboles, remplacement de symbole, blocs.
-- Macros : pas de macro sur plusieurs folios (puissance et commande doivent être sur le même folio), pas de macro stockée dans le projet, pas de mise à jour des occurrences déjà posées, pas d'enregistrement de commandes (`macro.record`) ; les automates et voies d'E/S ne sont pas emportés (voir [Macros](macros.md)).
-- Connecteurs, ponts, cavaliers, vue schéma des bornes.
-- Création de rapport personnalisé, synoptique multi-tableaux.
-- Zones, disposition automatique, distances d'isolement.
-- Unités, norme de dessin, chemins et réglages généraux (paramètres).
-- Mise à jour, aide recherche, didacticiel, nouveautés.
-- Réparation de projet.
-- Import DXF, PDF ou image ; formats propriétaires.
+- Bus, vue schéma des bornes, distances d'isolement.
+- Travail simultané à plusieurs dans un même projet, armoire en 3D, liaison ERP ou PDM.
+- Enregistrement de commandes (`macro.record`).
+- Lien avec un programme d'automate.
+- Création graphique d'un rapport.
+- Choix des unités et de la norme de dessin.
+- Mosaïque et cascade des fenêtres.
+- Réparation de projet ; vérification des mises à jour, recherche dans l'aide, didacticiel.
+- Import PDF et formats de dessin binaires propriétaires.
 
 ## Partiel et non vérifié à l'écran
 

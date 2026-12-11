@@ -40,7 +40,7 @@ public static class WireClasses
     public const string SettingPrefix = "wire.class.";
     public const int MaxIdLength = 32;
 
-    // À VALIDER par un électricien/BE avant usage réel : couleurs d'affichage usuelles des schémas (puissance noire, commande AC rouge,
+    // À VALIDER par un électricien/BE avant usage réel : couleurs d'affichage usuelles des schémas (puissance noire, commande AC rouge, commande TBT AC ≤ 50 V orange,
     // commande DC bleu foncé, 0 V bleu clair, neutre bleu clair, PE vert-jaune), source : pratique courante, aucune norme de dessin imposée.
     public static IReadOnlyList<WireClass> Defaults { get; } = new WireClass[]
     {
@@ -52,6 +52,8 @@ public static class WireClasses
         new("pe", "Protection PE", WireKind.ProtectiveEarth, "PE", 0xFF2E8B3A, 0.4, DashStyle.Dash, "GNYE"),
         new("hv", "Haute tension", WireKind.HighVoltage, "20 kV AC", 0xFFE65100, 0.7, DashStyle.Solid, ""),
         new("signal", "Signal / bus", WireKind.Signal, "", 0xFF7B1FA2, 0.25, DashStyle.Dot, ""),
+        // TBT (≤ 50 V AC, ex. secondaire de transformateur de commande 24 V AC) : orange, distinct de la commande 230 V AC (rouge).
+        new("elv-ac", "Commande TBT AC (≤ 50 V)", WireKind.ControlAc, "24 V AC", 0xFFF08C00, 0.3, DashStyle.Solid, "OG"),
     };
 
     /// <summary>Identifiant valide : vide (aucune classe) ou <c>[a-z0-9-]{1,32}</c>.</summary>

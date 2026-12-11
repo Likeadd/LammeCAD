@@ -258,9 +258,36 @@ public partial class TopBarPanel : UserControl
         separator.SetResourceReference(Shape.FillProperty, "Volt.Border");
         DomainRow.Children.Add(separator);
 
-        var commands = vm.DomainCommandIds(NavigationCatalog.Find(vm.ActiveDomain)!).Select(id => MenuBuilder.BuildCommandButton(vm, icons, id)).ToList();
-        foreach (var b in commands) DomainRow.Children.Add(b);
+        var commands = new List<Button>();
+        var pills = new List<(FrameworkElement Pill, CommandGroup Group)>();
+        var groupMenus = new List<MenuItem>();
+        Groups = CommandGroups.For(vm.ActiveDomain, vm.DomainCommandIds(NavigationCatalog.Find(vm.ActiveDomain)!));
+        foreach (var group in Groups)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            foreach (var id in group.Primary)
+            {
+                var b = BuildBarButton(vm, icons, id);
+                commands.Add(b);
+                row.Children.Add(b);
+            }
+            if (group.Others.Count > 0)
+            {
+                var drop = BuildGroupMenu(group, icons);
+                groupMenus.Add((MenuItem)drop.Items[0]);
+                row.Children.Add(drop);
+            }
+            var pill = new Border { Child = row, BorderThickness = new Thickness(1), Padding = new Thickness(2, 0, 2, 0), Margin = new Thickness(2, 1, 2, 1), VerticalAlignment = VerticalAlignment.Center, Tag = group.Key };
+            pill.SetResourceReference(Border.BorderBrushProperty, "Volt.Border");
+            pill.SetResourceReference(Border.CornerRadiusProperty, "Volt.Radius");
+            AutomationProperties.SetName(pill, group.Title);
+            pills.Add((pill, group));
+            DomainRow.Children.Add(pill);
+        }
         CommandButtons = commands;
+        DomainRow.Labels = commands.Select(b => b.Content).OfType<StackPanel>().Select(p => p.Children[^1]).OfType<FrameworkElement>().ToList();
+        GroupMenus = groupMenus;
+        _pills = pills;
 
         DomainRow.Pinned = active;
         DomainRow.Overflow = _more;
@@ -292,9 +319,54 @@ public partial class TopBarPanel : UserControl
             AddCommands(item, _vm.DomainCommandIds(domain), icons);
             _moreRoot.Items.Add(item);
         }
-        var hidden = CommandButtons.Where(b => DomainRow.Hidden.Contains(b)).Select(b => (string)b.Tag).ToList();
-        if (hidden.Count > 0 && _moreRoot.Items.Count > 0) _moreRoot.Items.Add(new Separator());
-        AddCommands(_moreRoot, hidden, icons);
+        foreach (var (pill, group) in _pills.Where(p => DomainRow.Hidden.Contains(p.Pill)))
+        {
+            if (_moreRoot.Items.Count > 0) _moreRoot.Items.Add(new Separator());
+            _moreRoot.Items.Add(MenuBuilder.GroupHeader(group.Title));
+            foreach (var id in group.All) _moreRoot.Items.Add(MenuBuilder.MakeItem(_vm, id, icons));
+        }
+    }
+
+    private IReadOnlyList<(FrameworkElement Pill, CommandGroup Group)> _pills = Array.Empty<(FrameworkElement, CommandGroup)>();
+
+    /// <summary>Sous-catégories du domaine actif, dans l'ordre de la barre.</summary>
+    internal IReadOnlyList<CommandGroup> Groups { get; private set; } = Array.Empty<CommandGroup>();
+
+    /// <summary>Menus « ▾ » des groupes (autres commandes du groupe).</summary>
+    internal IReadOnlyList<MenuItem> GroupMenus { get; private set; } = Array.Empty<MenuItem>();
+
+    /// <summary>Commande principale : pictogramme puis libellé court ; le titre complet reste en infobulle.</summary>
+    private static Button BuildBarButton(MainViewModel vm, ResourceDictionary icons, string id)
+    {
+        var button = MenuBuilder.BuildCommandButton(vm, icons, id);
+        var label = new TextBlock { Text = CommandGroups.Label(vm, id), VerticalAlignment = VerticalAlignment.Center };
+        if (button.Content is TextBlock) button.Content = label;
+        else
+        {
+            label.Margin = new Thickness(4, 0, 2, 0);
+            var icon = (UIElement)button.Content;
+            button.Content = null;   // l'icône quitte le bouton avant d'entrer dans le panneau
+            var panel = new StackPanel { Orientation = Orientation.Horizontal };
+            panel.Children.Add(icon);
+            panel.Children.Add(label);
+            button.Content = panel;
+        }
+        button.Padding = new Thickness(6, 1, 6, 1);
+        button.MinHeight = 24;   // pastille (bordure 1 + marge 1) : même hauteur que les boutons de domaine
+        button.Margin = new Thickness(0);
+        return button;
+    }
+
+    /// <summary>Menu « ▾ » d'un groupe : ses autres commandes ; le titre du groupe s'affiche quand il n'a pas de commande principale.</summary>
+    private Menu BuildGroupMenu(CommandGroup group, ResourceDictionary icons)
+    {
+        var menu = new Menu { IsMainMenu = false, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent };
+        var root = new MenuItem { Header = group.Primary.Count == 0 ? group.Title + "  ▾" : "▾", ToolTip = Text.Format("bar.group.more", group.Title), Tag = group.Key };
+        AutomationProperties.SetName(root, Text.Format("bar.group.more", group.Title));
+        root.Items.Add(MenuBuilder.GroupHeader(group.Title));
+        foreach (var id in group.Others) root.Items.Add(MenuBuilder.MakeItem(_vm!, id, icons));
+        menu.Items.Add(root);
+        return menu;
     }
 
     private void AddCommands(MenuItem parent, IReadOnlyList<string> ids, ResourceDictionary icons)
@@ -323,16 +395,45 @@ public sealed class OverflowRow : Panel
     internal IReadOnlyCollection<UIElement> Hidden => _hidden;
     internal event Action? OverflowChanged;
 
-    protected override Size MeasureOverride(Size availableSize)
+    private IReadOnlyList<FrameworkElement> _labels = Array.Empty<FrameworkElement>();
+    private bool _compact;
+    private double _labelWidth;
+
+    /// <summary>Libellés repliés (pictogrammes seuls) quand la rangée ne tient pas, avant de masquer des éléments.</summary>
+    internal IReadOnlyList<FrameworkElement> Labels
     {
-        double height = 0, total = 0;
+        get => _labels;
+        set { _labels = value; _compact = false; _labelWidth = 0; InvalidateMeasure(); }
+    }
+
+    /// <summary>Vrai quand les libellés sont repliés.</summary>
+    internal bool Compact => _compact;
+
+    private double MeasureChildren(Size availableSize, out double height)
+    {
+        double total = 0;
+        height = 0;
         foreach (UIElement child in InternalChildren)
         {
             child.Measure(new Size(double.PositiveInfinity, availableSize.Height));
             height = Math.Max(height, child.DesiredSize.Height);
             if (!ReferenceEquals(child, Overflow)) total += child.DesiredSize.Width;
         }
+        return total;
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var total = MeasureChildren(availableSize, out var height);
         var width = availableSize.Width;
+        if (!_compact) _labelWidth = _labels.Sum(l => l.DesiredSize.Width);
+        bool compact = _labels.Count > 0 && !double.IsInfinity(width) && (_compact ? total + _labelWidth : total) > width;
+        if (compact != _compact)
+        {
+            _compact = compact;   // ne bascule que sur changement de décision : pas de boucle de mise en page
+            foreach (var label in _labels) label.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+            total = MeasureChildren(availableSize, out height);
+        }
         var hidden = new HashSet<UIElement>();
         if (!double.IsInfinity(width) && total > width)
         {

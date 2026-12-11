@@ -55,6 +55,7 @@ public sealed class SelectTool : Tool
                 var a = C.Snapper.Snap(_origin, C.FolioId, ex, purpose).Point;
                 var b = C.Snapper.Snap(_cur, C.FolioId, ex, purpose).Point;
                 _delta = Ortho(default, new Point2(b.X - a.X, b.Y - a.Y), p.Shift) is var d ? new Vector2(d.X, d.Y) : default;
+                _delta = KeepOut(_delta);
                 _rubber = RubberBand(_delta);
                 C.Invalidate();
                 break;
@@ -62,6 +63,22 @@ public sealed class SelectTool : Tool
                 C.Invalidate();
                 break;
         }
+    }
+
+    /// <summary>Le déplacement ne fait entrer aucun symbole de la sélection dans le cartouche.</summary>
+    private Vector2 KeepOut(Vector2 delta)
+    {
+        var box = Rect2.Empty;
+        foreach (var id in C.Selection.Ids)
+            if (C.Doc.Get(id) is SymbolInstance s && s.FolioId == C.FolioId)
+            {
+                var b = EntityGeometry.SymbolBounds(s, C.Index.Catalog);
+                b = new Rect2(b.X + delta.X, b.Y + delta.Y, b.Width, b.Height);
+                box = box.IsEmpty ? b : box.Union(b);
+            }
+        if (box.IsEmpty) return delta;
+        var push = C.Snapper.PushOut(C.FolioId, box);
+        return new Vector2(delta.X + push.X, delta.Y + push.Y);
     }
 
     /// <summary>Grille du matériel si la sélection contient un symbole, des textes si elle n'en contient que, sinon celle des fils (P23).</summary>

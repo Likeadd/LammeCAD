@@ -22,6 +22,20 @@ public class IconSetTests
     private static ResourceDictionary Icons() => MenuBuilder.LoadIcons();
 
     [Fact]
+    public void Application_resources_carry_the_domain_icons_used_by_resource_references()
+    {
+        StaHost.Run(() =>
+        {
+            var app = new ResourceDictionary();
+            ChromeResources.Apply(app, Tokens(i => i));
+            // barre de vue (bouton Grille) et autres SetResourceReference : clés des dictionnaires de domaine (Canvas, Shell)
+            foreach (var key in new[] { "Icon.view.grid.toggle", "Icon.rail.plcs", "Icon.view.zoom.fit" })
+                app[key].Should().BeAssignableTo<Geometry>(key);
+            return 0;
+        });
+    }
+
+    [Fact]
     public void Every_toolbar_command_has_an_icon_and_an_outline_inside_the_16_grid()
     {
         StaHost.Run(() =>

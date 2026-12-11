@@ -51,6 +51,8 @@ public sealed record MainViewModelOptions
     public string? ArticleAssetsDirectory { get; init; }
     /// <summary>Dossier des JSON de la base de départ (matériel de l'utilisateur ; nul : assets/articles-start à côté de l'exe).</summary>
     public string? ArticleStartDirectory { get; init; }
+    /// <summary>Dossier du catalogue de matériel livré (nul : assets/articles-catalogue à côté de l'exe, sauf si <see cref="ArticleStartDirectory"/> est imposé).</summary>
+    public string? ArticleCatalogueDirectory { get; init; }
     /// <summary>Anti-rebond du recalcul des renvois croisés (nul : 150 ms ; zéro : synchrone, pour les tests).</summary>
     public TimeSpan? CrossRefDebounce { get; init; }
     /// <summary>Dossier des extensions déclaratives (nul : %LOCALAPPDATA%\LammeCAD\plugins).</summary>
@@ -119,12 +121,15 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterPowerCommands();
         RegisterReportCommands();
         RegisterDossierCommands();
+        RegisterLocationCommands();
+        RegisterBreakerCommands();
         RegisterLayoutCommands();
         RegisterVerificationCommands();
         RegisterOutputCommands();
         RegisterDailyCommands();
         RegisterCableCommands();
         RegisterTerminalCommands();
+        RegisterTerminalLinkCommands();
         RegisterConnectorCommands();
         RegisterPlcCommands();
         RegisterProjectCommands();
@@ -133,11 +138,15 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterBlockCommands();
         RegisterMacroCommands();
         RegisterSymbolEditorCommands();
+        RegisterSymbolBaseCommands();
+        RegisterVariantCommands();
+        RegisterLinkCommands();
         RegisterLayerCommands();
         RegisterDxfImportCommands();
         RegisterAppearanceCommands();
         RegisterRedesignCommands();
         RegisterKeyCommands();
+        RegisterErgonomicCommands();
         RegisterSettingsCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.LoadOverrides(Settings.ShortcutOverrides.Select(kv => new KeyValuePair<string, string?>(kv.Key, kv.Value)));
@@ -306,6 +315,8 @@ public sealed partial class MainViewModel : ObservableObject
         Doc = doc; _path = path; _lock = lk; _recovered = recovered; _readOnlyReason = null;
         // Symboles utilisateur embarqués dans le projet (revue P20 symed I3) : ils font foi pour ce projet, avant la création des services.
         if (doc.All<EmbeddedSymbol>().Any() || Catalog.Inner is LayeredSymbolCatalog) Catalog.Set(ComposeCatalog(ShippedCatalog));
+        else NoteAppliedBases();
+        if (Catalog.Inner is LayeredSymbolCatalog) Library.SetCatalog(VisibleSymbols);   // bases actives propres au projet
         ReportEmbeddedSymbols();
         Index = new SceneIndex(doc, Catalog);
         Snapper = new Snapper(doc, Index) { ObjectSnapEnabled = _objectSnap };
@@ -331,7 +342,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnDocChanged(object? sender, DocumentChangedEventArgs e)
     {
         bool folioChange = e.Kind == ChangeKind.Load || e.Effective.Changes.Any(c => (c.After ?? c.Before) is Folio or ProjectInfo);
-        if (folioChange) { SyncFolios(); RefreshIssues(); }
+        if (folioChange) { SyncFolios(); RefreshIssues(); OnBasesDocChanged(); }
         OnElectricalDocChanged(e);
         OnLayoutDocChanged(e);
         OnVerificationDocChanged();
@@ -439,7 +450,7 @@ public sealed partial class MainViewModel : ObservableObject
             // symboles utilisateur (spec 21) lus ici, sur le fil de l'interface : le journal des fichiers omis alimente le panneau Résultats
             var layered = ComposeCatalog(shipped);
             UseCatalog(layered);
-            Library.SetCatalog(layered);
+            Library.SetCatalog(VisibleSymbols);
             Log(Text.Format("mainviewmodel.002", layered.Count));
         }
         catch (Exception ex)

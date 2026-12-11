@@ -8,7 +8,7 @@ namespace LammeCAD.Domain.Layout;
 /// numéro tel qu'affiché sur le schéma, comparaison insensible à la casse). Un fil sans numéro est désigné par son identifiant de liaison
 /// (<see cref="KeyOf"/> : « @ » + broches d'extrémité, stable tant que les broches sont reliées), accepté comme un numéro et lisible par les anciens
 /// lecteurs (ignoré). Un fil rattaché à au moins une goulotte de sa plaque/porte emprunte
-/// <b>uniquement</b> celles-ci ; sinon le chemin orthogonal en L automatique s'applique (<see cref="DuctFill"/>).
+/// <b>uniquement</b> celles-ci ; sinon le routage automatique dans le réseau des goulottes s'applique (<see cref="DuctNetwork"/>).
 /// </summary>
 public static class DuctWires
 {
@@ -77,8 +77,8 @@ public static class DuctWires
 
 /// <summary>
 /// Goulottes valides d'une implantation (emprise connue, armoire valide) par (armoire, face, plaque/porte) et chemin d'un fil entre deux éléments :
-/// rattachement manuel (<see cref="DuctWires"/>) sinon chemin orthogonal en L (<see cref="DuctFill.Cross"/>). Partagé par le taux de remplissage
-/// et l'estimation des longueurs. Fonction pure.
+/// rattachement manuel (<see cref="DuctWires"/>) sinon plus court chemin dans le réseau (<see cref="DuctNetwork"/>). Source unique du taux de
+/// remplissage, des longueurs de fils et de l'affichage du routage. Fonction pure.
 /// </summary>
 public sealed class DuctIndex
 {
@@ -113,15 +113,52 @@ public sealed class DuctIndex
     /// <summary>Goulottes traversées par un fil entre deux centres d'emprise de la même plaque/porte, par Id ; <paramref name="manual"/> : rattachement manuel retenu.</summary>
     public IReadOnlyList<(LayoutItem Item, Rect2 Rect)> Route(LayoutItem from, Point2 a, Point2 b, string? wireNumber, out bool manual)
     {
+        if (Path(from, a, b, wireNumber, out manual) is not { } path) return Array.Empty<(LayoutItem, Rect2)>();
+        var byId = _ducts[(from.EnclosureId, from.Face, from.Sheet)].ToDictionary(c => c.Item.Id);
+        return path.Ducts.Select(id => byId[id]).ToList();
+    }
+
+    /// <summary>Vrai si la plaque/porte de <paramref name="from"/> porte au moins une goulotte valide.</summary>
+    public bool HasDucts(LayoutItem from) => _ducts.ContainsKey((from.EnclosureId, from.Face, from.Sheet));
+
+    /// <summary>
+    /// Tracé d'un fil entre deux centres d'emprise de la même plaque/porte : plus court chemin dans le réseau des goulottes (<see cref="DuctNetwork"/>).
+    /// Fil rattaché à la main : réseau réduit à ses goulottes ; si elles ne sont pas reliées entre elles, elles sont parcourues l'une après l'autre
+    /// (entrée au point le plus proche, sortie au point le plus proche de B). Nul : aucune goulotte, ou réseau non relié entre les deux extrémités.
+    /// </summary>
+    public DuctPath? Path(LayoutItem from, Point2 a, Point2 b, string? wireNumber, out bool manual)
+    {
         manual = false;
-        if (!_ducts.TryGetValue((from.EnclosureId, from.Face, from.Sheet), out var candidates)) return Array.Empty<(LayoutItem, Rect2)>();
+        if (!_ducts.TryGetValue((from.EnclosureId, from.Face, from.Sheet), out var candidates)) return null;
         var number = wireNumber?.Trim() ?? "";
         if (number.Length > 0 && _manual.TryGetValue(number, out var ids))
         {
             var chosen = candidates.Where(c => ids.Contains(c.Item.Id)).OrderBy(c => c.Item.Id.Value).ToList();
-            if (chosen.Count > 0) { manual = true; return chosen; }
+            if (chosen.Count > 0)
+            {
+                manual = true;
+                return DuctNetwork.Route(chosen, a, b) ?? Chain(chosen, a, b);
+            }
         }
-        var hit = DuctFill.Cross(a, b, candidates).ToHashSet();
-        return candidates.Where(c => hit.Contains(c.Item.Id)).OrderBy(c => c.Item.Id.Value).ToList();
+        return DuctNetwork.Route(candidates, a, b);
     }
+
+    /// <summary>Goulottes parcourues l'une après l'autre, de la plus proche de A à la plus éloignée, en distances de Manhattan.</summary>
+    private static DuctPath Chain(List<(LayoutItem Item, Rect2 Rect)> ducts, Point2 a, Point2 b)
+    {
+        var pts = new List<Point2> { a };
+        var cur = a;
+        foreach (var d in ducts.OrderBy(d => Manhattan(a, Clamp(a, d.Rect))).ThenBy(d => d.Item.Id.Value))
+        {
+            pts.Add(Clamp(cur, d.Rect));
+            pts.Add(cur = Clamp(b, d.Rect));
+        }
+        pts.Add(b);
+        double length = 0;
+        for (int k = 1; k < pts.Count; k++) length += Manhattan(pts[k - 1], pts[k]);
+        return new DuctPath(pts.ToValueList(), length, ducts.OrderBy(d => Manhattan(a, Clamp(a, d.Rect))).ThenBy(d => d.Item.Id.Value).Select(d => d.Item.Id).ToValueList());
+    }
+
+    private static double Manhattan(Point2 p, Point2 q) => Math.Abs(p.X - q.X) + Math.Abs(p.Y - q.Y);
+    private static Point2 Clamp(Point2 p, Rect2 r) => new(Math.Clamp(p.X, r.X, r.Right), Math.Clamp(p.Y, r.Y, r.Bottom));
 }

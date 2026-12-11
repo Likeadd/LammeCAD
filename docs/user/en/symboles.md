@@ -8,8 +8,32 @@
 
 ## Replacing
 
-- **Replace the symbol** (`symbol.replace`, partial): changes the symbol of an element while keeping its device tag, component, position and wires. Pins are matched by name; if a connected pin no longer exists, the replacement is refused unless confirmed (the links are then detached).
+- **Replace the symbol** (`symbol.replace`): changes the symbol of an element while keeping its device tag, component, position and wires. Pins are matched by name; if a connected pin no longer exists, the replacement is refused unless confirmed (the links are then detached). A window shows the symbols by their drawing; those that keep the connected wires come first.
 - **Replace the component** (`component.replace`): same operation on all occurrences of a symbol in the selection, the sheet or the project, in one undo step.
+
+## Symbol libraries
+
+A **library** is a collection of symbols, blocks and macros. Each project chooses its own: only their content is offered in the lists and in search.
+
+- **Open**: `symbol.bases` (Symbols space of the rail, ≡ menu › Insert); for a quick change, the "Libraries: …" button at the top of the Library panel.
+- **Shipped libraries**: IEC, ANSI, JIC and ISO, read-only. **My library**: your symbols, blocks and macros, on this computer (nothing has been moved). **New library…**: one per customer, trade or machine. **Add a shared library…**: a network or synchronised folder read and extended by the whole team.
+- **Tick box**: activates the library in the open project (one undo step). The arrows set the priority: when identifiers match, the higher library wins. "Use this choice for new projects" keeps it as the starting point.
+- **Content**: choose Symbols, Blocks or Macros, then insert, edit or rename, copy or move to another library, delete; Ctrl or Shift + click to take several. "Compare with…" shows the differences between two libraries.
+- **Removing** a local library sets its files aside in the `_retirees` folder; a shared library is only forgotten. Symbols already used stay saved in the project.
+- **Update the project symbols** (`symbol.project.update`): takes the library version after confirmation. A symbol whose connected pin has changed is left as it is and reported.
+- **Blocks and macros**: `block.create` and `macro.create` save into the default library; when several of your libraries are active, the "Save in" field lets you pick another one. When names match, the higher library wins.
+- A block or macro **takes along the personal symbols** missing from the library it is saved or copied to; a symbol already there is never replaced.
+- Starter macros follow the IEC library, whose symbols they use. Copy them into one of your libraries to change them.
+- In a library folder: symbols at the root, subfolders `blocs` and `macros`.
+
+## Editing the drawing of a placed symbol
+
+`symbol.edit.drawing` (right-click the symbol) opens the editor. "Save in" chooses **this project only** or a library; a tick box replaces every identical occurrence in the project. A shipped symbol is never modified: a copy replaces it.
+
+## Link and datasheet
+
+- **Link** (`component.link.set`): http(s) address or document (PDF, image, Word, Excel, DXF…). A document stored in the project folder is saved as a relative path. `component.link.open` opens it; a document asks for confirmation, a program is always refused.
+- **Datasheet** (`component.datasheet.open`): opens the address saved in the assigned article.
 
 ## Creating or editing a symbol (symbol editor)
 

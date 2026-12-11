@@ -24,6 +24,7 @@ public sealed class PlcIoWizard
         ("CEI 61131-3 (%IX0.0, %QX0.0, %IW0)", PlcAddressFormat.Iec61131),
         ("Simple (I0.0, Q0.0, IW0)", PlcAddressFormat.Simple),
         ("Allemand (E0.0, A0.0, EW0)", PlcAddressFormat.German),
+        ("Position (station : rack : carte : voie)", PlcAddressFormat.Position),
     };
 
     private readonly PlcService _svc;

@@ -28,6 +28,9 @@ public sealed record TagPlan(ValueList<TagChange> Changes, ValueList<TagIssue> I
     }
 }
 
+/// <summary>Origine de la localisation effective d'un équipement.</summary>
+public enum LocationSource { None, Device, Frame, Folio, Project }
+
 /// <summary>Repérage automatique des équipements (spec phase 4, ADR-0005). Fonction pure, sans état.</summary>
 public static class TagEngine
 {
@@ -76,7 +79,7 @@ public static class TagEngine
                 "C" => a.Location.Column.ToString(CultureInfo.InvariantCulture),
                 _ => a.Location.RowLetter, // "R"
             };
-            final[d] = alloc.Allocate(settings.Scheme == TagScheme.Iec81346 ? AspectPrefix(d, settings) : "", template, Value);
+            final[d] = alloc.Allocate(settings.Scheme == TagScheme.Iec81346 ? AspectPrefix(d, settings, model) : "", template, Value);
         }
 
         var changes = new List<TagChange>();
@@ -95,13 +98,26 @@ public static class TagEngine
     private static string Letter(Device d, TagSettings s) =>
         d.FunctionCode.Length > 0 ? d.FunctionCode : d.DefinitionLetter.Length > 0 ? s.MapLetter(d.DefinitionLetter) : "";
 
-    /// <summary><c>=fonction+localisation-</c>, segments vides omis ; entité > folio de l'ancre > projet.</summary>
-    private static string AspectPrefix(Device d, TagSettings s)
+    /// <summary><c>=fonction+localisation-</c>, segments vides omis ; localisation : entité > cadre de localisation > folio de l'ancre > projet.</summary>
+    private static string AspectPrefix(Device d, TagSettings s, DeviceModel model)
     {
-        var (ff, fl) = s.FolioAspects(d.Anchor.Symbol.FolioId);
+        var (ff, _) = s.FolioAspects(d.Anchor.Symbol.FolioId);
         var func = Attr(d, FunctionAttribute) ?? ff;
-        var loc = Attr(d, LocationAttribute) ?? fl;
+        var loc = EffectiveLocation(d, s, model).Value;
         return (func.Length > 0 ? "=" + func : "") + (loc.Length > 0 ? "+" + loc : "") + "-";
+    }
+
+    /// <summary>
+    /// Localisation effective d'un équipement et son origine : saisie sur l'équipement, sinon cadre de localisation contenant son ancre, sinon folio
+    /// de l'ancre, sinon projet ; vide si rien n'est renseigné.
+    /// </summary>
+    public static (string Value, LocationSource Source) EffectiveLocation(Device d, TagSettings s, DeviceModel model)
+    {
+        if (Attr(d, LocationAttribute) is { } own) return (own, LocationSource.Device);
+        if (model.FrameLocation(d.Anchor.Symbol.FolioId, d.Anchor.Symbol.Position) is { Length: > 0 } frame) return (frame, LocationSource.Frame);
+        if (s.FolioLocation(d.Anchor.Symbol.FolioId) is { } folio) return (folio, LocationSource.Folio);
+        var (_, project) = s.FolioAspects(d.Anchor.Symbol.FolioId);
+        return project.Length == 0 ? ("", LocationSource.None) : (project, LocationSource.Project);
     }
 
     private static string? Attr(Device d, string key) =>

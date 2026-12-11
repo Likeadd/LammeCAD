@@ -9,6 +9,7 @@
   <data name="exchange.probe.unknown" xml:space="preserve"><value>Unrecognized format: no file was read.</value></data>
   <data name="exchange.probe.seeprj" xml:space="preserve"><value>.seeprj file recognized by its extension only: proprietary format, never opened nor imported by LammeCAD. Export the drawing to DXF or the lists to a spreadsheet from the original software, then import those files.</value></data>
   <data name="exchange.probe.sep" xml:space="preserve"><value>.sep extension: unsupported format, different from .seeprj. No file was read.</value></data>
+  <data name="exchange.probe.seexpprj" xml:space="preserve"><value>SEE Electrical Expert project: sheets, tags, wires, terminals, cables, PLC and revisions go into a new project, redrawn with LammeCAD symbols. SEE symbols and title blocks are not copied. Please validate the mapping yourself.</value></data>
   <data name="exchange.probe.stream" xml:space="preserve"><value>Alternate data stream name refused.</value></data>
   <data name="exchange.probe.dxf" xml:space="preserve"><value>DXF drawing: geometry only, no electrical connection is rebuilt.</value></data>
   <data name="exchange.probe.dwg" xml:space="preserve"><value>DWG format refused: save the drawing as ASCII DXF, then import it.</value></data>
@@ -40,10 +41,10 @@ Write the file anyway?</value></data>
 
 {2}</value></data>
   <data name="exchange.w.title" xml:space="preserve"><value>Import assistant</value></data>
-  <data name="exchange.w.hint" xml:space="preserve"><value>Choose a .dxf, .xlsx, .csv, .vcad or .xml file. The source is never modified.</value></data>
+  <data name="exchange.w.hint" xml:space="preserve"><value>Choose a .dxf, .xlsx, .csv, .vcad, .xml or .seexpprj file. The source is never modified.</value></data>
   <data name="exchange.w.file" xml:space="preserve"><value>File</value></data>
   <data name="exchange.w.browse" xml:space="preserve"><value>Browse…</value></data>
-  <data name="exchange.w.filter" xml:space="preserve"><value>Importable files|*.dxf;*.xlsx;*.csv;*.vcad;*.xml|All files|*.*</value></data>
+  <data name="exchange.w.filter" xml:space="preserve"><value>Importable files|*.dxf;*.xlsx;*.csv;*.vcad;*.xml;*.seexpprj|All files|*.*</value></data>
   <data name="exchange.w.target" xml:space="preserve"><value>Target</value></data>
   <data name="exchange.w.kind" xml:space="preserve"><value>List kind</value></data>
   <data name="exchange.w.profile" xml:space="preserve"><value>Column profile</value></data>

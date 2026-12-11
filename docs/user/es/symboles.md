@@ -8,8 +8,32 @@
 
 ## Sustituir
 
-- **Sustituir el símbolo** (`symbol.replace`, parcial): cambia el símbolo de un elemento conservando su designación, su componente, su posición y sus hilos. Los terminales se asocian por su nombre; si un terminal conectado ya no existe, la sustitución se rechaza salvo confirmación (los vínculos se desconectan entonces).
+- **Sustituir el símbolo** (`symbol.replace`): cambia el símbolo de un elemento conservando su designación, su componente, su posición y sus hilos. Los terminales se asocian por su nombre; si un terminal conectado ya no existe, la sustitución se rechaza salvo confirmación (los vínculos se desconectan entonces). Una ventana muestra los símbolos por su dibujo; primero aparecen los que conservan los hilos conectados.
 - **Sustituir el componente** (`component.replace`): la misma operación sobre todas las ocurrencias de un símbolo en la selección, la hoja o el proyecto, en un paso de deshacer.
+
+## Bibliotecas de símbolos
+
+Una **biblioteca** es una colección de símbolos, bloques y macros. Cada proyecto elige las suyas: solo se propone su contenido en las listas y en la búsqueda.
+
+- **Abrir**: `symbol.bases` (espacio Símbolos del carril, menú ≡ Inserción); para cambiar rápido, el botón situado arriba del panel Biblioteca.
+- **Bibliotecas incluidas**: IEC, ANSI, JIC e ISO, de solo lectura. **Biblioteca personal**: sus símbolos, bloques y macros, en este equipo (no se ha movido nada). **Nueva biblioteca**: una por cliente, oficio o máquina. **Biblioteca compartida**: una carpeta de red o sincronizada que todo el equipo lee y amplía.
+- **Casilla**: activa la biblioteca en el proyecto abierto (un paso de deshacer). Las flechas fijan la prioridad: con el mismo identificador gana la biblioteca más alta. La elección puede guardarse para los proyectos nuevos.
+- **Contenido**: elegir Símbolos, Bloques o Macros y luego insertar, modificar o renombrar, copiar o mover a otra biblioteca, eliminar; Ctrl o Mayús + clic para tomar varios. La comparación muestra las diferencias entre dos bibliotecas.
+- **Retirar** una biblioteca local aparta sus archivos en la carpeta `_retirees`; una compartida solo se olvida. Los símbolos ya utilizados siguen guardados en el proyecto.
+- **Actualizar los símbolos del proyecto** (`symbol.project.update`): toma la versión de las bibliotecas tras confirmar. Un símbolo cuyo terminal conectado ha cambiado se deja igual y se señala.
+- **Bloques y macros**: `block.create` y `macro.create` guardan en la biblioteca predeterminada; si hay varias bibliotecas suyas activas, el formulario permite elegir otra. Con el mismo nombre gana la biblioteca más alta.
+- Un bloque o una macro **lleva consigo los símbolos personales** que faltan en la biblioteca de destino; un símbolo ya presente nunca se sustituye.
+- Las macros iniciales siguen a la biblioteca IEC, cuyos símbolos utilizan. Cópielas en una biblioteca suya para modificarlas.
+- En la carpeta de una biblioteca: símbolos en la raíz, subcarpetas `blocs` y `macros`.
+
+## Modificar el dibujo de un símbolo colocado
+
+`symbol.edit.drawing` (clic derecho sobre el símbolo) abre el editor. El destino es **solo este proyecto** o una biblioteca; una casilla sustituye todas las ocurrencias idénticas del proyecto. Un símbolo incluido nunca se modifica: lo sustituye una copia.
+
+## Enlace y ficha técnica
+
+- **Enlace** (`component.link.set`): dirección http(s) o documento (PDF, imagen, Word, Excel, DXF…). Un documento de la carpeta del proyecto se guarda con ruta relativa. `component.link.open` lo abre; un documento pide confirmación y un programa siempre se rechaza.
+- **Ficha técnica** (`component.datasheet.open`): abre la dirección guardada en el artículo asignado.
 
 ## Crear o modificar un símbolo (editor de símbolos)
 

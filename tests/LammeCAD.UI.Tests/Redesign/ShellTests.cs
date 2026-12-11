@@ -63,6 +63,25 @@ public class ShellTests
     }
 
     [Fact]
+    public void Every_domain_is_split_into_titled_sub_categories_with_a_few_primary_commands()
+    {
+        using var rig = new Rig();
+        var vm = rig.Vm();
+        var icons = MenuBuilder.LoadIcons();
+        foreach (var domain in NavigationCatalog.Domains)
+        {
+            var ids = vm.DomainCommandIds(domain);
+            var groups = LammeCAD.UI.Panels.CommandGroups.For(domain.Id, ids);
+            groups.SelectMany(g => g.All).Should().BeEquivalentTo(ids, $"{domain.Id} : chaque commande une seule fois");
+            groups.Select(g => g.Key).Should().NotContain("other", $"{domain.Id} : aucune commande hors sous-catégorie");
+            groups.Should().OnlyContain(g => !g.Title.StartsWith("bar.") && g.Title.Length > 0, "titre traduit");
+            var primary = groups.SelectMany(g => g.Primary).ToList();
+            primary.Count.Should().BeInRange(4, 12, domain.Id);
+            primary.Should().OnlyContain(id => icons[MenuBuilder.IconKey(id)] is System.Windows.Media.Geometry, $"{domain.Id} : commande principale avec pictogramme");
+        }
+    }
+
+    [Fact]
     public void Ctrl_k_opens_the_search_is_nobody_elses_default_and_ctrl_shift_p_is_unchanged()
     {
         var ui = System.Reflection.DispatchProxy.Create<IUiServices, CountingUi>();
@@ -168,17 +187,20 @@ public class ShellTests
             vm.ActiveDomain = "project";
             ThemeHotSwitchTests.Flush();
             var ids = vm.DomainCommandIds(NavigationCatalog.Find("project")!);
-            top.CommandButtons.Select(b => (string)b.Tag).Should().Equal(ids);
+            top.Groups.SelectMany(g => g.All).Should().BeEquivalentTo(ids, "chaque commande du domaine est dans un groupe");
+            top.CommandButtons.Select(b => (string)b.Tag).Should().Equal(top.Groups.SelectMany(g => g.Primary));
+            top.CommandButtons.Count.Should().BeInRange(6, 12, "6 à 12 commandes principales par module");
             var visible = top.CommandButtons.Where(b => b.IsVisible).Select(b => (string)b.Tag).ToList();
-            visible.Count.Should().BeGreaterThan(0).And.BeLessThan(ids.Count, "le domaine Projet ne tient pas à 1366 px");
+            visible.Count.Should().BeGreaterThan(0).And.BeLessThan(top.CommandButtons.Count, "le domaine Projet ne tient pas à 1366 px");
             top.More.IsVisible.Should().BeTrue();
-            var listed = Tree(top.More).Select(i => i.Command).ToHashSet();
-            ids.Except(visible).Where(id => !listed.Contains(vm.Cmd[id])).Should().BeEmpty("hors place : dans « Plus »");
+            var listed = Tree(top.More).Concat(top.GroupMenus.Where(m => m.IsVisible).SelectMany(Tree)).Select(i => i.Command).ToHashSet();
+            ids.Except(visible).Where(id => !listed.Contains(vm.Cmd[id])).Should().BeEmpty("hors place : dans « ▾ » du groupe ou dans « Plus »");
             top.CommandButtons.Single(b => (string)b.Tag == "file.new").IsEnabled.Should().BeTrue();
 
             vm.ActiveDomain = "terminals";
             ThemeHotSwitchTests.Flush();
-            top.CommandButtons.Select(b => (string)b.Tag).Should().Equal(vm.DomainCommandIds(NavigationCatalog.Find("terminals")!));
+            top.Groups.SelectMany(g => g.All).Should().BeEquivalentTo(vm.DomainCommandIds(NavigationCatalog.Find("terminals")!));
+            top.Groups.Select(g => g.Key).Should().Equal("strips", "connectors", "lists");
             top.DomainButtons.Single(b => b.IsChecked == true).Tag.Should().Be("terminals");
             top.DomainButtons.Single(b => (string)b.Tag == "wires").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             vm.ActiveDomain.Should().Be("wires");

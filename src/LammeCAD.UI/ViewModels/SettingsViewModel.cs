@@ -430,10 +430,12 @@ public sealed class SettingsViewModel : ObservableObject
                     Choices = () => new[] { C("landscape", "set.choice.landscape"), C("portrait", "set.choice.portrait") } },
             new() { Key = "project.frame.style", Section = Project, Kind = SettingKind.Choice, Default = "Columns", PrefKey = PrefKeys.FrameStyle,
                     Choices = () => new[] { C("Columns", "set.choice.frame.columns"), C("Grid", "set.choice.frame.grid") } },
-            new() { Key = "project.titleblock", Section = Project, Kind = SettingKind.Choice, Default = "standard", PrefKey = PrefKeys.TitleBlock,
-                    Choices = () => new[] { C("standard", "set.choice.tb.standard"), C("extended", "set.choice.tb.extended") } },
+            new() { Key = "project.titleblock", Section = Project, Kind = SettingKind.Choice, Default = "minimal", PrefKey = PrefKeys.TitleBlock,
+                    Choices = () => new[] { C("minimal", "set.choice.tb.minimal"), C("modern", "set.choice.tb.modern"), C("standard", "set.choice.tb.standard"), C("extended", "set.choice.tb.extended"), C("full", "set.choice.tb.full") } },
             Run("project.properties", Project, "file.project.properties"),
             Run("project.titleblock.edit", Project, "titleblock.settings"),
+            Run("project.appearance", Project, "folio.appearance"),
+            Run("project.titleblock.design", Project, "titleblock.design"),
 
             // ----- Repérage et renvois -----
             new() { Key = "project.tag.scheme", Section = Tagging, Kind = SettingKind.Choice, Default = nameof(TagScheme.Sequential), PrefKey = PrefKeys.TagScheme,
