@@ -43,7 +43,7 @@ public class CheckCommandTests
         using var w = new Workspace();
         var r = w.Run("check", "g1.vcad", "--symbols", w.Symbols);
         r.Code.Should().Be(1);
-        r.Out.Should().Contain("Erreur\tpotential.short-circuit\t").And.Contain("Résumé : 4 erreur(s), 5 avertissement(s), 2 information(s)")
+        r.Out.Should().Contain("Erreur\tpotential.short-circuit\t").And.Contain("Résumé : 4 erreur(s), 5 avertissement(s), 3 information(s)")
             .And.Contain("Avertissement : Contrôle géométrique indicatif").And.Contain("catalogue d'articles absent");
     }
 
@@ -160,6 +160,6 @@ public class CheckCommandTests
         using var w = new Workspace();
         w.Run("export", "g1.vcad", "--check", "--out", "r.xlsx", "--symbols", w.Symbols).Code.Should().Be(0);
         using var wb = new XLWorkbook(w.P("r.xlsx"));
-        wb.Worksheet(1).LastRowUsed()!.RowNumber().Should().Be(12);
+        wb.Worksheet(1).LastRowUsed()!.RowNumber().Should().Be(13);
     }
 }

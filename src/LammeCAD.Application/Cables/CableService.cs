@@ -79,6 +79,17 @@ public sealed class CableService
         tx.Commit();
     }
 
+    /// <summary>Repère « origine/destination » des câbles donnés (tous si nul), en une étape d'annulation ; retourne le nombre de câbles renommés.</summary>
+    public int TagFromEnds(IReadOnlySet<EntityId>? cables = null)
+    {
+        var plan = CableNaming.FromEnds(_doc.All<Entity>(), cables);
+        if (plan.Count == 0) return 0;
+        using var tx = _doc.Begin(Localization.Text.Get("cable.tag.ends.tx"));
+        foreach (var (id, tag) in plan) tx.Update(_doc.Get<Cable>(id)! with { Tag = tag });
+        tx.Commit();
+        return plan.Count;
+    }
+
     public void SetEnds(EntityId cable, EntityId? from, EntityId? to)
     {
         var c = _doc.Get<Cable>(cable) ?? throw new InvalidOperationException("câble introuvable");
@@ -270,10 +281,16 @@ public sealed class CableService
         foreach (var end in new[] { p.From, p.To })
             if (end is { } id && _doc.Get(id) is not (TerminalStrip or Component or PlcDevice))
                 throw new InvalidOperationException(Localization.Text.Get("p12.l2.cable.end"));
+        var attributes = c.Attributes;
+        if (p.Construction is { } construction)
+        {
+            if (!Domain.Projects.CableConstruction.All.Contains(construction)) throw new ArgumentException($"construction de câble inconnue : {construction}");
+            attributes = construction.Length == 0 ? attributes.Without(Domain.Projects.CableConstruction.Attribute) : attributes.With(Domain.Projects.CableConstruction.Attribute, construction);
+        }
         var after = c with
         {
             Tag = tag, Reference = reference, Type = type, CoreCount = p.CoreCount, CrossSection = p.CrossSection,
-            HasProtectiveCore = p.HasProtectiveCore, Length = p.Length, From = p.From, To = p.To,
+            HasProtectiveCore = p.HasProtectiveCore, Length = p.Length, From = p.From, To = p.To, Attributes = attributes,
         };
         if (after != c)
         {
@@ -292,5 +309,11 @@ public sealed record TerminalCableResult(IReadOnlyList<(int Core, string Termina
 
 public sealed record CableProperties(string Tag, string Reference, string Type, int CoreCount, double CrossSection, bool HasProtectiveCore, double Length, EntityId? From, EntityId? To)
 {
-    public static CableProperties Of(Cable c) => new(c.Tag, c.Reference, c.Type, c.CoreCount, c.CrossSection, c.HasProtectiveCore, c.Length, c.From, c.To);
+    /// <summary>Construction (<see cref="Domain.Projects.CableConstruction"/>) ; nulle : inchangée.</summary>
+    public string? Construction { get; init; }
+
+    public static CableProperties Of(Cable c) => new(c.Tag, c.Reference, c.Type, c.CoreCount, c.CrossSection, c.HasProtectiveCore, c.Length, c.From, c.To)
+    {
+        Construction = Domain.Projects.CableConstruction.Of(c),
+    };
 }

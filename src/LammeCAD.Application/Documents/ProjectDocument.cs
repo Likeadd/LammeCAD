@@ -191,6 +191,9 @@ public sealed class ProjectDocument
         if (list.Count(e => e is NetworkSettings) > 1) throw new InvalidDataException("plusieurs NetworkSettings");
         var tbCount = list.Count(e => e is TitleBlockDefinition);
         if (tbCount > MaxDefinitions) throw new InvalidDataException($"trop de définitions de cartouche : {tbCount} (maximum {MaxDefinitions})");
+        var attCount = list.Count(e => e is ProjectAttachment);
+        if (attCount > ProjectAttachment.MaxCount) throw new InvalidDataException($"trop de pièces jointes : {attCount} (maximum {ProjectAttachment.MaxCount})");
+        if (list.Count(e => e is TextGlossary) > 1) throw new InvalidDataException("plusieurs glossaires de traduction");
         var imgCount = list.Count(e => e is ImageAsset);
         if (imgCount > MaxImages) throw new InvalidDataException($"trop d'images embarquées : {imgCount} (maximum {MaxImages})");
         var layerCount = list.Count(e => e is LayerDefinition);
@@ -408,6 +411,10 @@ public sealed class ProjectDocument
             throw new ArgumentException(badName);
         if (before == null && e is TitleBlockDefinition && _store.Values.Count(v => v is TitleBlockDefinition) >= MaxDefinitions)
             throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de cartouche");
+        if (before == null && e is ProjectAttachment && _store.Values.Count(v => v is ProjectAttachment) >= ProjectAttachment.MaxCount)
+            throw new InvalidOperationException($"plus de {ProjectAttachment.MaxCount} pièces jointes");
+        if (before == null && e is TextGlossary && _store.Values.Any(v => v is TextGlossary))
+            throw new InvalidOperationException("le projet a déjà un glossaire de traduction");
         if (before == null && e is ImageAsset && _store.Values.Count(v => v is ImageAsset) >= MaxImages)
             throw new InvalidOperationException($"plus de {MaxImages} images embarquées");
         if (before == null && e is LayerDefinition && _store.Values.Count(v => v is LayerDefinition) >= MaxDefinitions)
@@ -521,6 +528,12 @@ public sealed class ProjectDocument
                 if (MacroOccurrence.Check(mo, strictIdentity: !whole) is { } badOcc) throw new ArgumentException(badOcc);
                 if (!whole && _store.Values.Count(v => v is MacroOccurrence o && o.Id != mo.Id) >= MaxMacroOccurrences)
                     throw new InvalidOperationException($"plus de {MaxMacroOccurrences} occurrences de macro");
+                break;
+            case ProjectAttachment att:
+                if (ProjectAttachment.Check(att) is { } badAttachment) throw new ArgumentException(badAttachment);
+                break;
+            case TextGlossary gl:
+                if (TextGlossary.Check(gl) is { } badGlossary) throw new ArgumentException(badGlossary);
                 break;
             case ImageAsset img:
                 // contenu de fichier non fiable : format, dimensions et taille revérifiés sur les octets

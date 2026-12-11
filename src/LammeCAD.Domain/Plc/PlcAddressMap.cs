@@ -86,9 +86,15 @@ public sealed class PlcAddressMap
         if (f == null || f.Error() != null) return ("", "");
         if (f.IsPositional)
         {
-            long count = Math.Max(dCap, aCap);
-            var type = dCap >= aCap ? digital : analog;
-            return (PlcAddressing.FormatPosition(f, type, m.Rack, m.Slot, 0), PlcAddressing.FormatPosition(f, type, m.Rack, m.Slot, ToInt(count - 1)));
+            if (Math.Max(dCap, aCap) <= 0) return ("", "");
+            var types = m.Blocks.Where(b => b.Count > 0 && PlcAddressFormat.IsInput(b.Type) == PlcAddressFormat.IsInput(digital)).Select(b => b.Type).Distinct().ToList();
+            if (types.Count == 0) types.Add(dCap >= aCap ? digital : analog);
+            var ends = types.SelectMany(t => new[]
+            {
+                PlcAddressing.FormatPosition(f, t, m.Rack, m.Slot, PlcAddressing.PositionChannel(f, m, t, 0)),
+                PlcAddressing.FormatPosition(f, t, m.Rack, m.Slot, PlcAddressing.PositionChannel(f, m, t, ToInt(Math.Max(0, (t == digital ? dCap : t == analog ? aCap : 0) - 1)))),
+            }).ToList();
+            return (ends[0], ends[^1]);
         }
         int bpb = f.BitsPerByte;
         long dBytes = (dCap + bpb - 1) / bpb;

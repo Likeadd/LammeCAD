@@ -24,6 +24,8 @@ internal static class IntegrityRules
         new("cable-cores", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Cable, "NoCores") }, NoCores),
         new("wire-colors", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Cable, "WireProtectiveColor", needsPotentials: true) }, WireProtectiveColor),
         new("device-articles", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Device, "NoArticle") }, NoArticle),
+        new("potential-voltages", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Potential, "VoltageConflict", needsPotentials: true) }, VoltageConflict),
+        new("delivery", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Cable, "MissingLength"), BuiltInAdapters.Spec(BuiltInAdapters.Plc, "NoComment") }, Delivery),
         new("tag-families", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Tag, "DuplicateAcrossKinds") }, AcrossKinds),
         new("check-settings", new[] { BuiltInAdapters.Spec(BuiltInAdapters.Check, "InvalidSetting") }, InvalidSettings),
     };
@@ -88,6 +90,33 @@ internal static class IntegrityRules
     }
 
     // ---- device.no-article ----
+
+    // ---- potential.voltage-conflict : deux tensions nommées réunies sur un même potentiel ----
+
+    private static IEnumerable<Finding> VoltageConflict(VerificationContext ctx, ISet<string> active)
+    {
+        if (ctx.Potentials is not { } potentials) yield break;
+        foreach (var p in potentials.Potentials)
+        {
+            var voltages = Projects.PotentialVoltages.Of(ctx.Info, p.Names);
+            if (voltages.Count < 2) continue;
+            var subject = p.Members.Where(m => m.IsWire && ctx.Report.All.ContainsKey(m.Entity)).Select(m => m.Entity).OrderBy(e => e.Value).FirstOrDefault();
+            if (subject == default) continue;
+            yield return BuiltInAdapters.Make(ctx, BuiltInAdapters.Potential, "VoltageConflict", subject, $"{string.Join(" / ", p.Names)} : {string.Join(" / ", voltages)}");
+        }
+    }
+
+    // ---- contrôles avant livraison : cable.missing-length, plc.no-comment (information) ----
+
+    private static IEnumerable<Finding> Delivery(VerificationContext ctx, ISet<string> active)
+    {
+        if (active.Contains(BuiltInAdapters.RuleId(BuiltInAdapters.Cable, "MissingLength")))
+            foreach (var c in ctx.Report.All.Values.OfType<Cable>().Where(c => !(c.Length > 0)).OrderBy(c => c.Id.Value))
+                yield return BuiltInAdapters.Make(ctx, BuiltInAdapters.Cable, "MissingLength", c.Id, c.Tag.Trim());
+        if (active.Contains(BuiltInAdapters.RuleId(BuiltInAdapters.Plc, "NoComment")))
+            foreach (var p in ctx.Report.All.Values.OfType<IoPoint>().Where(p => p.Symbol != null && p.Comment.Trim().Length == 0).OrderBy(p => p.Id.Value))
+                yield return BuiltInAdapters.Make(ctx, BuiltInAdapters.Plc, "NoComment", p.Id, p.Address.Trim().Length > 0 ? p.Address.Trim() : $"{p.Type} {p.Channel}");
+    }
 
     private static IEnumerable<Finding> NoArticle(VerificationContext ctx, ISet<string> active)
     {

@@ -67,6 +67,25 @@ public class PlcAddressingTests
     }
 
     [Fact]
+    public void Mixed_card_numbers_its_channels_one_after_the_other_by_position()
+    {
+        var f = PlcAddressFormat.ByPosition("1");
+        var plc = new PlcDevice { Id = EntityId.New(), Tag = "-A1", Addressing = f };
+        var m = new IoModule { Id = EntityId.New(), PlcId = plc.Id, Rack = 0, Slot = 2, Blocks = ValueList.Of(new IoBlock(IoType.DI, 4), new IoBlock(IoType.DO, 4)) };
+        var pts = Enumerable.Range(0, 4).SelectMany(c => new[]
+        {
+            new IoPoint { Id = EntityId.New(), ModuleId = m.Id, Type = IoType.DI, Channel = c },
+            new IoPoint { Id = EntityId.New(), ModuleId = m.Id, Type = IoType.DO, Channel = c },
+        }).ToList();
+        var es = new List<Entity> { plc, m };
+        es.AddRange(pts);
+        var done = PlcAddressing.Plan(es).ApplyTo(es).OfType<IoPoint>().ToList();
+        done.Single(p => p.Type == IoType.DI && p.Channel == 3).Address.Should().Be("1 : 0 : 2 : 3");
+        done.Single(p => p.Type == IoType.DO && p.Channel == 0).Address.Should().Be("1 : 0 : 2 : 4", "les sorties suivent les 4 entrées");
+        done.Select(p => p.Address).Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
     public void Golden_16_DI_card_addresses_IX0_0_to_IX1_7_and_reports_12_unassigned()
     {
         var (es, _, _, points) = Golden();

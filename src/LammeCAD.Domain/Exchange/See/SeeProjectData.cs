@@ -9,6 +9,8 @@ namespace LammeCAD.Domain.Exchange.See;
 /// </summary>
 public sealed record SeeProjectData(string Name, string Version)
 {
+    /// <summary>Champs du cartouche du projet, par nom de champ de SEE (« 01 » à « 14 », « DATEAFFCREA »).</summary>
+    public ValueMap Info { get; init; }
     public ValueList<SeeSheet> Sheets { get; init; }
     public ValueList<SeeSymbol> Symbols { get; init; }
     public ValueList<SeePin> Pins { get; init; }
@@ -58,14 +60,18 @@ public sealed record SeeTerminal(long Id, long StripId, string Number, int Type,
 public sealed record SeeCable(long Id, long? SymbolId, string Tag, string Type, string Gauge, double Length, string From, string To);
 
 /// <summary>Âme : <see cref="SegmentId"/> et <see cref="MarkId"/> viennent du repère de câble posé sur le fil ; <see cref="TerminalId"/> = borne raccordée.</summary>
-public sealed record SeeCore(long Id, long CableId, int Position, string Marking, string Color, string Gauge, bool Protective, long? SegmentId, long? MarkId, long? TerminalId);
+public sealed record SeeCore(long Id, long CableId, int Position, string Marking, string Color, string Gauge, bool Protective, long? SegmentId, long? MarkId, long? TerminalId)
+{
+    /// <summary>Autres bornes de l'âme (autre bout du câble), après <see cref="TerminalId"/>.</summary>
+    public ValueList<long> OtherTerminals { get; init; }
+}
 
 /// <summary>Matériel affecté à un symbole (référence du fabricant).</summary>
 public sealed record SeeArticle(long SymbolId, string Class, string Code, int Quantity);
 
 public sealed record SeeText(long Id, long SheetId, string Value, double X, double Y, int Size, int Angle);
 
-/// <summary>Trait libre du folio : 1 ligne (4 valeurs), 2 rectangle (4 sommets) ; autre type : non repris.</summary>
+/// <summary>Trait libre du folio : 1 ligne et 4 trait court (4 valeurs), 2 rectangle (4 sommets), 16 image (non reprise) ; autre type : non repris.</summary>
 public sealed record SeeGraphic(long Id, long SheetId, int Type, ValueList<double> Values);
 
 public sealed record SeeRevision(string Index, int Order, string Date, string Author, string Label);

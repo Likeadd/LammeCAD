@@ -329,6 +329,8 @@ public static class TitleBlocks
             .With("folio.of", LammeCAD.Domain.Dossier.FolioNumbering.Of(info).Label(folio) + "/" + folioCount.ToString(inv))
             .With("folio.revision", string.IsNullOrEmpty(folio.Revision) ? "-" : folio.Revision);
         foreach (var k in UserFields) m = m.With(k, S(k));
+        // signataires et dates : le folio prime sur le projet
+        foreach (var k in Projects.FolioSignatures.Keys) m = m.With(k, Projects.FolioSignatures.Of(info, folio, k));
         m = AddRevisionFields(m, info);
         if (info != null)
             foreach (var kv in info.Settings) if (kv.Key.StartsWith(VariablePrefix, StringComparison.Ordinal)) m = m.With(kv.Key, kv.Value);

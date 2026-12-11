@@ -69,8 +69,8 @@ internal static class BuiltInAdapters
     {
         [Terminal] = new[] { nameof(TerminalIssueKind.Unnumbered) },
         [Connector] = new[] { nameof(ConnectorIssueKind.PinCountMismatch) },
-        [Cable] = new[] { nameof(CableIssueKind.CoresMissing) },
-        [Plc] = new[] { nameof(PlcIssueKind.Unassigned), nameof(PlcIssueKind.Unaddressed) },
+        [Cable] = new[] { nameof(CableIssueKind.CoresMissing), "MissingLength" },
+        [Plc] = new[] { nameof(PlcIssueKind.Unassigned), nameof(PlcIssueKind.Unaddressed), "NoComment" },
         [Power] = new[] { nameof(PowerIssueKind.ProvisionalCurrent) },
         [Layout] = new[] { nameof(LayoutIssueKind.Unplaced), nameof(LayoutIssueKind.UnknownSize) },
         // en début d'étude presque tous les équipements n'ont pas d'article : information, pas erreur (décision utilisateur)
@@ -160,6 +160,8 @@ internal static class BuiltInAdapters
         ["cable.cores-missing"] = "Âmes déclarées non créées",
         ["cable.core-end-strip-mismatch"] = "Extrémité d'âme sur un autre bornier que celui du câble",
         ["cable.wire-color-mismatch"] = "Couleur de fil différente de celle de l'âme",
+        ["cable.missing-length"] = "Câble sans longueur",
+        ["potential.voltage-conflict"] = "Tensions différentes réunies sur un potentiel",
         ["plc.missing-plc"] = "Carte sans automate",
         ["plc.missing-module"] = "Voie sans carte",
         ["plc.duplicate-plc-tag"] = "Repère d'automate en double",
@@ -175,6 +177,7 @@ internal static class BuiltInAdapters
         ["plc.type-mismatch"] = "Type de voie incompatible avec le symbole",
         ["plc.symbol-linked-twice"] = "Symbole lié à plusieurs voies",
         ["plc.unlinked-plc-symbol"] = "Symbole d'automate sans voie",
+        ["plc.no-comment"] = "Voie affectée sans commentaire",
         ["article.invalid-article-ref"] = "Référence d'article mal formée",
         ["article.unknown-article"] = "Article absent du catalogue",
         ["article.obsolete-article"] = "Article obsolète",

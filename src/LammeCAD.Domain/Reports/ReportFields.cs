@@ -36,12 +36,13 @@ public static class ReportFields
         {
             T("folio", "Folio"), T("position", "Emplacement"), T("number", "N° de fil"), T("type", "Type"),
             N("section", "Section (mm²)", FieldKind.Decimal), N("length", "Longueur (mm)", FieldKind.Decimal), T("potential", "Potentiel"),
-            T("cable", "Âme"), T("color", "Couleur"),
+            T("cable", "Âme"), T("color", "Couleur"), T("voltage", "Tension"),
         },
         [ReportSource.Cables] = new[]
         {
             T("tag", "Repère"), T("designation", "Désignation"), T("type", "Type"), N("cores", "Âmes", FieldKind.Integer),
             N("section", "Section (mm²)", FieldKind.Decimal), N("length", "Longueur (m)", FieldKind.Decimal), T("from", "Origine"), T("to", "Destination"),
+            T("fromLocation", "Localisation origine"), T("toLocation", "Localisation destination"), T("construction", "Construction"),
         }.Concat(ArticleFields).ToArray(),
         [ReportSource.Terminals] = new[]
         {
@@ -64,7 +65,12 @@ public static class ReportFields
         },
         [ReportSource.Signals] = new[]
         {
-            T("name", "Signal"), T("number", "N° de fil"), N("wires", "Fils", FieldKind.Integer), N("pins", "Broches", FieldKind.Integer), T("folios", "Folios"),
+            T("name", "Signal"), T("number", "N° de fil"), T("voltage", "Tension"), N("wires", "Fils", FieldKind.Integer), N("pins", "Broches", FieldKind.Integer), T("folios", "Folios"),
+        },
+        [ReportSource.Connections] = new[]
+        {
+            T("number", "N° de fil"), T("from", "Tenant"), T("to", "Aboutissant"), T("potential", "Potentiel"), T("cable", "Câble"), T("core", "Âme"),
+            T("color", "Couleur"), N("section", "Section (mm²)", FieldKind.Decimal), T("first", "Première extrémité"),
         },
         [ReportSource.Issues] = new[]
         {

@@ -47,11 +47,6 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
                 report = report.With(Id, report.Format, data.Version, new[] { new ConversionItem(ItemOutcome.Converted, "version", data.Version, $"version {data.Version} du format non vérifiée (vérifiée : {VerifiedVersion}) : contrôlez le résultat") });
             return Result<AdapterPreview, ConversionReport>.Ok(AdapterPreview.ForNewProject(report, plan.Value.Entities));
         }
-        // identifiants en double dans une base altérée : refus net, comme un fichier endommagé
-        catch (ArgumentException)
-        {
-            return Result<AdapterPreview, ConversionReport>.Fail(ConversionReport.Refused(Id, SeeProjectConverter.Format, "", source.FileName, "données incohérentes : identifiants en double"));
-        }
         catch (Exception ex) when (ex is ProjectCorruptedException or SqliteException or InvalidDataException or IOException or UnauthorizedAccessException)
         {
             return Result<AdapterPreview, ConversionReport>.Fail(ConversionReport.Refused(Id, SeeProjectConverter.Format, "", source.FileName,
@@ -93,6 +88,10 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
             if (v.Value.Length > 0) values.TryAdd(v.Key, v.Value);
         var attributes = values.Where(v => v.Key.Type == 16 && v.Key.Name is "STATION" or "RACK" or "MODULE" or "CODE" or "MANUFACT" or "CHANNEL" or "ADDRESS" or "COMMENT1" or "COMMENT2" or "NOTE")
             .ToLookup(v => v.Key.Object, v => (v.Key.Name, v.Value));
+        // cartouche : premier folio (ordre du dossier) qui porte le champ
+        var order = Rows("SELECT ID_SHEET FROM SEE_SHEET ORDER BY ORDER_NUMBER, ID_SHEET", r => r.Long(0)).Select((id, i) => (id, i)).GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.First().i);
+        var info = values.Where(v => v.Key.Type == 2 && (v.Key.Name is "DATEAFFCREA" || (v.Key.Name.Length == 2 && v.Key.Name.All(char.IsAsciiDigit))))
+            .OrderBy(v => order.GetValueOrDefault(v.Key.Object, int.MaxValue)).GroupBy(v => v.Key.Name).Aggregate(ValueMap.Empty, (m, g) => m.With(g.Key, g.First().Value));
         var labels = values.Where(v => v.Key.Type == 12).OrderBy(v => v.Key.Name, StringComparer.Ordinal).GroupBy(v => v.Key.Object).ToDictionary(g => g.Key, g => g.First().Value);
 
         var revisions = Rows("SELECT ID_REVISION, OBJECT_TYPE, ID_OBJECT, IDX, ORDER_1, PERSON_1, DATE FROM SEE_REVISION ORDER BY ORDER_1, ID_REVISION",
@@ -129,14 +128,16 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
             + "JOIN SEE_POINT_XY x ON x.ID_POINT_XY=p.ID_POINT_XY JOIN SEE_SYMBOL s ON s.ID_SYMBOL=p.ID_SYMBOL WHERE s.ID_SHEET IS NOT NULL AND p.TYPE IS NOT NULL ORDER BY p.ID_ELECTRICAL_POINT",
             r => new SeePin(r.Long(0), r.Long(1), r.Text(2), r.Real(3), r.Real(4), netAt.TryGetValue(r.Long(5), out var n) ? n : r.Id(6)));
 
-        var ends = new Dictionary<long, long>();
-        foreach (var x in Rows("SELECT ID_WIRE, ID_TERMINAL FROM SEE_WIRE_EXTREMITY WHERE ID_TERMINAL IS NOT NULL ORDER BY ID_WIRE_EXTREMITY", r => (Wire: r.Long(0), Terminal: r.Long(1)))) ends.TryAdd(x.Wire, x.Terminal);
+        // les deux extrémités d'une âme peuvent être sur des bornes : toutes gardées, dans l'ordre
+        var ends = Rows("SELECT ID_WIRE, ID_TERMINAL FROM SEE_WIRE_EXTREMITY WHERE ID_TERMINAL IS NOT NULL ORDER BY ID_WIRE_EXTREMITY", r => (Wire: r.Long(0), Terminal: r.Long(1)))
+            .GroupBy(x => x.Wire).ToDictionary(g => g.Key, g => g.Select(x => x.Terminal).Distinct().ToList());
         var marks = new Dictionary<long, (long Mark, long? Segment)>();
         foreach (var x in Rows("SELECT l.ID_WIRE, s.ID_SYMBOL, s.ID_SEGMENT FROM SEE_WIRE_LINK l JOIN SEE_SYMBOL s ON s.ID_SYMBOL=l.ID_SYMBOL WHERE l.ID_WIRE IS NOT NULL AND s.ID_SHEET IS NOT NULL ORDER BY l.ID_WIRE_LINK",
             r => (Wire: r.Long(0), Mark: r.Long(1), Segment: r.Id(2)))) marks.TryAdd(x.Wire, (x.Mark, x.Segment));
 
         return new SeeProjectData(projects[0].Name.Length > 0 ? projects[0].Name : fallbackName, projects[0].Version)
         {
+            Info = info,
             Sheets = sheets.ToValueList(),
             Symbols = symbols.ToValueList(),
             Pins = pins.ToValueList(),
@@ -156,7 +157,8 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
             {
                 var id = r.Long(0);
                 var mark = marks.TryGetValue(id, out var m) ? m : default((long Mark, long? Segment)?);
-                return new SeeCore(id, r.Long(1), r.Int(2), r.Text(3), r.Text(4), r.Text(5), r.Int(6) == 8, mark?.Segment, mark?.Mark, ends.TryGetValue(id, out var t) ? t : null);
+                return new SeeCore(id, r.Long(1), r.Int(2), r.Text(3), r.Text(4), r.Text(5), r.Int(6) == 8, mark?.Segment, mark?.Mark, ends.TryGetValue(id, out var t) ? t[0] : (long?)null)
+                    { OtherTerminals = t == null ? default : t.Skip(1).ToValueList() };
             }).ToValueList(),
             Articles = Rows("SELECT ID_SYMBOL, CLASS, CODE, QUANTITY FROM SEE_EQUIPMENT WHERE ID_SYMBOL IS NOT NULL ORDER BY ID_EQUIPMENT", r => new SeeArticle(r.Long(0), r.Text(1), r.Text(2), r.Int(3)))
                 .Where(a => a.Code.Length > 0 || a.Class.Length > 0).ToValueList(),
@@ -193,12 +195,14 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
         {
             double d when double.IsFinite(d) && Math.Abs(d) < 1e6 => d,
             long v when Math.Abs((double)v) < 1e6 => v,
+            string s when double.TryParse(Unquote(s), NumberStyles.Float, CultureInfo.InvariantCulture, out var d) && double.IsFinite(d) && Math.Abs(d) < 1e6 => d,
             _ => 0,
         };
         public string Text(int i) => r.GetValue(i) switch
         {
             string s => Unquote(s),
             long v => v.ToString(CultureInfo.InvariantCulture),
+            double d when double.IsFinite(d) => d.ToString(CultureInfo.InvariantCulture),
             _ => "",
         };
         public ValueList<double> Floats(int i)

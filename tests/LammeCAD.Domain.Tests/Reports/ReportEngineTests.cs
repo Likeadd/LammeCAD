@@ -29,8 +29,27 @@ public class ReportEngineTests
         {
             plc, mod, ioSym, new IoPoint { Id = EntityId.New(), ModuleId = mod.Id, Address = "%IX0.0", Symbol = new SymbolLink(ioSym.Id) },
             S(f1, Dev, 380, 200), S(f1, OffOut, 400, 200, attrs: ValueMap.Empty.With("label", "L+")), S(f2, OffIn, 20, 200, attrs: ValueMap.Empty.With("label", "L+")),
+            // liaison directe Q7:2 → Q8:1 (fil 201) pour la liste de câblage et les étiquettes
+            S(f1, Dev, 200, 100, "Q7"), S(f1, Dev, 200, 140, "Q8"), W(f1, 200, 110, 200, 130, "201"),
         });
         return es;
+    }
+
+    [Fact]
+    public void Wiring_labels_purchase_and_cable_lists_follow_their_definitions()
+    {
+        var rich = GoldenForAllTemplates();
+        var wiring = Run(rich, ReportTemplates.Wiring);
+        wiring.Rows.Should().ContainSingle(r => r.Cells[0].Text == "201").Which.Cells.Select(c => c.Text).Take(3).Should().Equal("201", "Q7:2", "Q8:1");
+        var labels = Run(rich, ReportTemplates.WireLabels);
+        labels.Rows.Where(r => r.Cells[1].Text == "201").Select(r => r.Cells[0].Text).Should().BeEquivalentTo(new[] { "Q7:2", "Q8:1" }, "une étiquette à chaque bout");
+        labels.Totals[1]!.Value.Number.Should().Be(labels.Rows.Count);
+        var purchase = Run(rich, ReportTemplates.Purchase);
+        purchase.Groups.Should().NotBeEmpty();
+        purchase.Totals.Last()!.Value.Number.Should().Be(Run(rich, ReportTemplates.Bom).Totals[7]!.Value.Number, "même total que la nomenclature");
+        var types = Run(rich, ReportTemplates.CableTypes);
+        types.Groups.Sum(g => g.Count).Should().Be(rich.OfType<Cable>().Count());
+        Run(rich, ReportTemplates.CablesByLocation).Columns.Select(c => c.Field).Should().Contain(new[] { "fromLocation", "toLocation" });
     }
 
     [Fact]

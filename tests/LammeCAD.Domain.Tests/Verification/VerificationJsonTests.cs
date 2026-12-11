@@ -27,7 +27,7 @@ public class VerificationJsonTests
         var summary = root.GetProperty("summary");
         summary.GetProperty("error").GetInt32().Should().Be(4);
         summary.GetProperty("warning").GetInt32().Should().Be(5);
-        summary.GetProperty("info").GetInt32().Should().Be(2);
+        summary.GetProperty("info").GetInt32().Should().Be(3);
         summary.GetProperty("worst").GetString().Should().Be("error");
         var f = root.GetProperty("findings")[0];
         f.EnumerateObject().Select(p => p.Name).Should().Equal("rule", "severity", "module", "subject", "subjectText", "related", "folio", "message", "detail", "fingerprint");

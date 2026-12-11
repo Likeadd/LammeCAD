@@ -3,7 +3,8 @@
 ## Reports
 
 - **Bill of materials** (`report.bom`, partial): grouping, totals, before/after comparison (`report.bom.compare`). An unknown price remains empty.
-- **Report templates** (`report.run`, partial): 11 templates, including cables, terminals, I/O, wires and sheets.
+- **Report templates** (`report.run`, partial): 16 templates, including cables, terminals, I/O, wires and sheets.
+- **Wiring and purchase lists** (`report.run`): priced purchase list by supplier, cables by location, cable types with total length, wiring list (one wire per line, both ends, sorted by wire number) and wire-marker labels (one label at each end).
 - **Report definitions** (`report.definition.load`, partial): format `lammecad-report/1`. Graphical creation of definitions is not available.
 - **Insert a report into sheets** (`report.insert`, partial): a warning signals that text added by hand on a generated sheet is deleted on regeneration.
 - **Export** (`report.export`): Excel (`.xlsx`, done) and CSV (done). Cells are protected against formula injection.

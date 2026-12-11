@@ -24,8 +24,32 @@ public static partial class SeeProjectConverter
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(symbols);
+        CheckIds(data);
         return new Builder(data, symbols, seed, cancel).Run();
     }
+
+    /// <summary>Identifiants en double dans une base altérée : <see cref="InvalidDataException"/> (refus net, comme un fichier endommagé).</summary>
+    private static void CheckIds(SeeProjectData d)
+    {
+        void One<T>(string table, IEnumerable<T> rows, Func<T, long> id)
+        {
+            if (rows.GroupBy(id).FirstOrDefault(g => g.Count() > 1) is { } dup)
+                throw new InvalidDataException($"données incohérentes : identifiant {dup.Key} en double ({table})");
+        }
+        One("folios", d.Sheets, s => s.Id);
+        One("potentiels", d.Nets, n => n.Id);
+        One("symboles", d.Symbols, s => s.Id);
+        One("broches", d.Pins, p => p.Id);
+        One("segments", d.Segments, s => s.Id);
+        One("renvois", d.References, r => r.Id);
+        One("borniers", d.Strips, s => s.Id);
+        One("bornes", d.Terminals, t => t.Id);
+        One("câbles", d.Cables, c => c.Id);
+        One("âmes", d.Cores, k => k.Id);
+    }
+
+    [GeneratedRegex(@"(?<![A-Za-z])(FO|OM[1-5]|OS[12])(?![A-Za-z])|fibre|fiber", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 100)]
+    private static partial Regex FiberRx();
 
     [GeneratedRegex(@"^\s*(\d{1,6})\s*:\s*(\d{1,6})\s*:\s*(\d{1,6})\s*:\s*(\d{1,6})\s*$", RegexOptions.CultureInvariant)]
     private static partial Regex PositionRx();
@@ -41,6 +65,8 @@ public static partial class SeeProjectConverter
     {
         /// <summary>Plus grande cote d'un symbole tracé ; au-delà il est découpé (limite du document : 60 mm).</summary>
         private const double MaxSide = 50;
+        /// <summary>Nombre maximal de parties d'un grand équipement (au-delà : encombrement aberrant).</summary>
+        private const int MaxParts = 64;
         private const double Height = 297, Width = 420, Bottom = 22;
         private static readonly string[] CommentKeys = { "COMMENT1", "COMMENT2", "NOTE" };
 
@@ -54,7 +80,8 @@ public static partial class SeeProjectConverter
         private readonly Dictionary<long, List<SeePin>> _pinsOf;
         private readonly Dictionary<long, List<SeeArticle>> _articlesOf;
         private readonly Dictionary<long, SeeTerminal> _terminalOf = new();
-        private readonly Dictionary<long, SeeSymbol> _cardOf = new();
+        private readonly ILookup<long, SeeSymbol> _headers;
+        private readonly Dictionary<long, SeeSymbol?> _cardOf = new();
         private readonly Dictionary<long, SeeStrip> _stripsById;
         private readonly HashSet<long> _marks;
         private readonly Dictionary<long, (bool In, string Label)> _flags = new();
@@ -66,6 +93,7 @@ public static partial class SeeProjectConverter
         private readonly Dictionary<string, ValueList<Point2>> _wirePoints = new(StringComparer.Ordinal);
         private readonly HashSet<(string Folio, Point2 At)> _pinPoints = new();
         private readonly Dictionary<long, double> _down = new();
+        private readonly HashSet<long> _fiberNets;
 
         private readonly List<ExFolio> _folios = new();
         private readonly List<ExComponent> _components = new();
@@ -93,8 +121,9 @@ public static partial class SeeProjectConverter
             _pinsOf = d.Pins.GroupBy(p => p.SymbolId).ToDictionary(g => g.Key, g => g.OrderBy(p => p.Id).ToList());
             _articlesOf = d.Articles.GroupBy(a => a.SymbolId).ToDictionary(g => g.Key, g => g.ToList());
             foreach (var t in d.Terminals.Where(IsReal)) if (t.SymbolId is { } s) _terminalOf.TryAdd(s, t);
-            foreach (var h in d.Symbols.Where(s => s.Function == SeeSymbol.CardHeader).OrderBy(s => s.Id)) _cardOf.TryAdd(h.SheetId, h);
+            _headers = d.Symbols.Where(s => s.Function == SeeSymbol.CardHeader).OrderBy(s => s.Id).ToLookup(s => s.SheetId);
             _marks = d.Cores.Where(c => c.MarkId != null).Select(c => c.MarkId!.Value).ToHashSet();
+            _fiberNets = FiberNets();
         }
 
         public Result<ExchangePlan, ConversionReport> Run()
@@ -105,7 +134,9 @@ public static partial class SeeProjectConverter
             foreach (var s in _d.Symbols.OrderBy(s => s.Id))
             {
                 _cancel.ThrowIfCancellationRequested();
-                if (_sheets.TryGetValue(s.SheetId, out var sheet)) Symbol(s, sheet);
+                if (!_sheets.TryGetValue(s.SheetId, out var sheet)) continue;
+                if (s.Angle % 90 != 0) Add(ItemOutcome.Converted, "symbol-angle", Id(s), $"{Name(s)} : angle de {N(s.Angle)}° non multiple de 90°, dessiné à 0°, à vérifier");
+                Symbol(s, sheet);
             }
             Wires();
             Strips();
@@ -115,7 +146,8 @@ public static partial class SeeProjectConverter
             _cancel.ThrowIfCancellationRequested();
 
             var name = One(_d.Name);
-            var project = new ExchangeProject(new ExInfo(name.Length == 0 ? "Projet importé" : name, "", "", "IEC", "fr", ValueMap.Empty), _folios.ToValueList(), _components.ToValueList(),
+            var (client, job, settings) = TitleBlock();
+            var project = new ExchangeProject(new ExInfo(name.Length == 0 ? "Projet importé" : name, client, job, "IEC", "fr", settings), _folios.ToValueList(), _components.ToValueList(),
                 _placements.ToValueList(), _wires.ToValueList(), _strips.ToValueList(), _terminals.ToValueList(), _cables.ToValueList(), _cores.ToValueList(), _plcs.ToValueList(),
                 _modules.ToValueList(), _io.ToValueList(), Connections().ToValueList());
             var plan = ExchangePlanner.Plan(project, _catalog, _seed.Value, _cancel);
@@ -163,7 +195,7 @@ public static partial class SeeProjectConverter
                 var props = ValueMap.Empty;
                 if (s.Group != main && One(s.Group.Trim('\\', ' ')) is { Length: > 0 } section) props = props.With(FolioProps.Section, Cut(section, 64));
                 if (!own && s.Group == main && One(s.Number) is { Length: > 0 and <= FolioNumbering.MaxLabel } label) props = props.With(FolioProps.Label, label);
-                var kind = s.Type == SeeSheet.Layout ? FolioKind.Layout : _cardOf.ContainsKey(s.Id) ? FolioKind.Plc
+                var kind = s.Type == SeeSheet.Layout ? FolioKind.Layout : _headers.Contains(s.Id) ? FolioKind.Plc
                     : title.Contains("page de garde", StringComparison.OrdinalIgnoreCase) ? FolioKind.Cover : FolioKind.Multiwire;
                 _folios.Add(new ExFolio(id, title.Length == 0 ? "Folio " + N(n) : title, n, title, kind, Width, Height, One(s.Revision), 5, 20, 8, props));
             }
@@ -317,10 +349,19 @@ public static partial class SeeProjectConverter
                 Add(ItemOutcome.Converted, "symbol", id, $"{Name(s)} : encombrement trop grand pour un symbole, repris comme cadre et texte");
                 return;
             }
-            int columns = (int)Math.Ceiling(box.Width / MaxSide), rows = (int)Math.Ceiling(box.Height / MaxSide), count = 0;
+            double columnsD = Math.Ceiling(box.Width / MaxSide), rowsD = Math.Ceiling(box.Height / MaxSide);
+            if (columnsD * rowsD > MaxParts)
+            {
+                // encombrement aberrant (base altérée) : cadre seul ; les broches raccordées non placées sont listées par Merged()
+                Frame(id, sheet, box, origin, null);
+                Add(ItemOutcome.Missing, "symbol", id, $"{Name(s)} : encombrement aberrant ({Math.Round(box.Width).ToString(CultureInfo.InvariantCulture)} × {Math.Round(box.Height).ToString(CultureInfo.InvariantCulture)} mm), repris comme cadre sans raccordement");
+                return;
+            }
+            int columns = (int)columnsD, rows = (int)rowsD, count = 0;
             for (int row = 0; row < rows; row++)
                 for (int col = 0; col < columns; col++)
                 {
+                    _cancel.ThrowIfCancellationRequested();
                     double x = box.X + (col * MaxSide), y = box.Y + (row * MaxSide);
                     var part = new Rect2(x, y, Math.Min(MaxSide, box.Right - x), Math.Min(MaxSide, box.Bottom - y));
                     var mine = pins.Where(p => (col == 0 || p.At.X >= x) && (col == columns - 1 || p.At.X < x + MaxSide) && (row == 0 || p.At.Y >= y) && (row == rows - 1 || p.At.Y < y + MaxSide)).ToList();
@@ -371,12 +412,47 @@ public static partial class SeeProjectConverter
                 var location = One(s.Location);
                 _components.Add(new ExComponent("comp-" + N(s.Id), tag, "", null, location.Length == 0 ? ValueMap.Empty : ValueMap.Empty.With(TagEngine.LocationAttribute, location)));
             }
-            foreach (var code in (_articlesOf.GetValueOrDefault(s.Id) ?? new()).Select(a => One(a.Code)).Where(c => c.Length > 0))
+            var refs = (_components[i].ArticleRef ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+            foreach (var a in _articlesOf.GetValueOrDefault(s.Id) ?? new())
             {
-                if (_components[i].ArticleRef == null) _components[i] = _components[i] with { ArticleRef = code };
-                else if (_components[i].ArticleRef != code) Add(ItemOutcome.Missing, "article", Id(s), $"{tag} : second matériel {code} non repris (un article par équipement)");
+                var code = One(a.Code);
+                if (code.Length == 0) continue;
+                // « ; » et « * » séparent les entrées d'un champ de référence : une telle référence serait relue autrement
+                if (code.Contains(';') || code.Contains('*')) { Add(ItemOutcome.Missing, "article", Id(s), $"{tag} : référence « {code} » non reprise (caractère « ; » ou « * »)"); continue; }
+                var entry = a.Quantity > 1 ? $"{N(a.Quantity)}*{code}" : code;
+                if (!refs.Contains(entry, StringComparer.Ordinal)) refs.Add(entry);
             }
+            if (refs.Count > 0) _components[i] = _components[i] with { ArticleRef = string.Join("; ", refs) };
             return _components[i].Id;
+        }
+
+        /// <summary>
+        /// Champs du cartouche de SEE → informations du projet. Correspondance relevée sur un projet de l'utilisateur (À VALIDER) : 01 désignation, 02 client,
+        /// 03 affaire, 04 à 06 adresse du site, 09 société ; chaque reprise et chaque champ laissé de côté figurent au rapport.
+        /// </summary>
+        private (string Client, string Job, ValueMap Settings) TitleBlock()
+        {
+            string F(string k) => _d.Info.TryGetValue(k, out var v) ? Line(v) : "";
+            var settings = ValueMap.Empty;
+            var used = new List<string>();
+            void Set(string key, string value, params string[] from)
+            {
+                if (value.Length == 0) return;
+                settings = settings.With(key, Cut(value, 200));
+                used.AddRange(from);
+            }
+            Set("project.description", F("01"), "01");
+            Set("project.address", string.Join(", ", new[] { "04", "05", "06" }.Select(F).Where(v => v.Length > 0)), "04", "05", "06");
+            Set("titleblock.company", F("09"), "09");
+            var (client, job) = (Cut(F("02"), 200), Cut(F("03"), 200));
+            if (client.Length > 0) used.Add("02");
+            if (job.Length > 0) used.Add("03");
+            foreach (var (k, v) in _d.Info.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+                if (Line(v).Length > 0)
+                    Add(used.Contains(k) ? ItemOutcome.Converted : ItemOutcome.Missing, "title-block", "info-" + Cut(k, 32), used.Contains(k)
+                        ? $"champ de cartouche {k} « {Line(v)} » repris dans les informations du projet, à vérifier"
+                        : $"champ de cartouche {k} « {Line(v)} » non repris : à saisir dans les informations du projet si besoin");
+            return (client, job, settings);
         }
 
         private void Frame(string id, SeeSheet sheet, Rect2 box, Point2 origin, string? location) => _extras.Add(new GraphicShape
@@ -430,7 +506,7 @@ public static partial class SeeProjectConverter
                     _wirePoints[id] = pts;
                     _wires.Add(new ExWire(id, folio, pts, gauge is { } mm ? mm.ToString("0.###", CultureInfo.InvariantCulture) + " mm²" : null, label.Length == 0 ? null : label, label.Length > 0, "", "0", 0));
                     foreach (var m in members) _wireOf[segs[m].S.Id] = id;
-                    if (ClassOf(net?.Kind ?? 0) is { Length: > 0 } c) _wireClass[id] = c;
+                    if (ClassOf(net) is { Length: > 0 } c) _wireClass[id] = c;
                 }
 
                 // deux traits qui se suivent sans dérivation ni raccordement forment un seul fil
@@ -457,14 +533,27 @@ public static partial class SeeProjectConverter
             var r = new List<Point2>();
             foreach (var p in points)
             {
-                if (r.Count >= 2 && ((r[^1].X == r[^2].X && p.X == r[^1].X) || (r[^1].Y == r[^2].Y && p.Y == r[^1].Y))) r[^1] = p;
+                if (r.Count >= 1 && p == r[^1]) continue;
+                // fusion seulement d'un point aligné qui prolonge le segment dans le même sens (un aller-retour garde son point de retour)
+                bool along = r.Count >= 2 && ((r[^1].X == r[^2].X && p.X == r[^1].X && Math.Sign(p.Y - r[^1].Y) == Math.Sign(r[^1].Y - r[^2].Y))
+                    || (r[^1].Y == r[^2].Y && p.Y == r[^1].Y && Math.Sign(p.X - r[^1].X) == Math.Sign(r[^1].X - r[^2].X)));
+                if (along) r[^1] = p;
                 else r.Add(p);
             }
             return r.ToValueList();
         }
 
         // À VALIDER par un électricien/BE avant usage réel : nature des signaux relevée dans les projets de l'utilisateur (puissance, neutre, terre, réseau, commande ≤ 50 V).
-        private static string ClassOf(int kind) => kind switch { 1 => "power", 5 => "neutral", 8 => "pe", 10 or 11 => "signal", 12 => "control-dc", _ => "" };
+        private string ClassOf(SeeNet? net) => net == null ? "" : _fiberNets.Contains(net.Id) ? "fiber"
+            : net.Kind switch { 1 => "power", 5 => "neutral", 8 => "pe", 10 or 11 => "network", 12 => "control-dc", _ => "" };
+
+        /// <summary>Potentiels portés par un câble dont le type ou le repère désigne de la fibre optique (« FO », « fibre », « OM3 », « OS2 »…).</summary>
+        private HashSet<long> FiberNets()
+        {
+            var fiber = _d.Cables.Where(c => FiberRx().IsMatch(c.Type + " " + c.Tag + " " + c.Gauge)).Select(c => c.Id).ToHashSet();
+            var netOf = _d.Segments.Where(s => s.NetId != null).ToDictionary(s => s.Id, s => s.NetId!.Value);
+            return _d.Cores.Where(k => fiber.Contains(k.CableId) && k.SegmentId is { } s && netOf.ContainsKey(s)).Select(k => netOf[k.SegmentId!.Value]).ToHashSet();
+        }
 
         // ---------- bornes et câbles ----------
 
@@ -474,6 +563,8 @@ public static partial class SeeProjectConverter
         private void Strips()
         {
             var byStrip = _d.Terminals.ToLookup(t => t.StripId);
+            foreach (var t in _d.Terminals.Where(t => !_stripsById.ContainsKey(t.StripId)).OrderBy(t => t.Id))
+                Add(ItemOutcome.Missing, "terminal", "terminal-" + N(t.Id), $"borne {One(t.Number)} rattachée à un bornier absent du projet : non reprise");
             foreach (var s in _d.Strips.OrderBy(s => s.Id))
             {
                 var id = "strip-" + N(s.Id);
@@ -525,7 +616,8 @@ public static partial class SeeProjectConverter
                     var (color, marking) = (One(k.Color), One(k.Marking));
                     if (color != marking && IsColor(marking) && IsColor(color))
                         Add(ItemOutcome.Converted, "core", "core-" + N(k.Id), $"{tag} : âme repérée {marking} mais de couleur {color} dans SEE, à vérifier");
-                    _cores.Add(new ExCore("core-" + N(k.Id), id, ++index, color, marking == color ? "" : marking, Section(k.Gauge) ?? 0, wire, TerminalEnd(k, wire, terminals), null));
+                    var (from, to) = Ends(k, wire, terminals);
+                    _cores.Add(new ExCore("core-" + N(k.Id), id, ++index, color, marking == color ? "" : marking, Section(k.Gauge) ?? 0, wire, from, to));
                     if (k.MarkId is not { } m || !_symbolsById.TryGetValue(m, out var mark) || !_sheets.TryGetValue(mark.SheetId, out var sheet)) continue;
                     var p = At(sheet, mark.X, mark.Y);
                     if (color.Length > 0) Note("color/" + N(k.Id), sheet, new Point2(p.X + 0.8, p.Y - 0.8), color, 1.8, 0);
@@ -535,10 +627,22 @@ public static partial class SeeProjectConverter
             }
         }
 
-        /// <summary>Côté de la borne où arrive le fil de l'âme.</summary>
-        private ExLink? TerminalEnd(SeeCore k, string? wire, Dictionary<long, SeeTerminal> terminals)
+        /// <summary>Extrémités de l'âme sur des bornes (une à chaque bout au plus) ; une extrémité qu'aucun fil ne rejoint est signalée.</summary>
+        private (ExLink? From, ExLink? To) Ends(SeeCore k, string? wire, Dictionary<long, SeeTerminal> terminals)
         {
-            if (wire == null || k.TerminalId is not { } t || terminals.GetValueOrDefault(t)?.SymbolId is not { } s || !_placementOf.ContainsKey(s)) return null;
+            var ids = (k.TerminalId is { } first ? new[] { first } : Array.Empty<long>()).Concat(k.OtherTerminals).Distinct().ToList();
+            var links = ids.Select(t => TerminalEnd(t, wire, terminals)).Where(l => l != null).Distinct().ToList();
+            if (links.Count < ids.Count && _endsReported.Add(k.Id))
+                Add(ItemOutcome.Missing, "core-end", "core-" + N(k.Id), $"âme {One(k.Marking)} : {ids.Count - links.Count} extrémité(s) sur borne non reprise(s) (fil absent ou borne non placée)");
+            return (links.ElementAtOrDefault(0), links.ElementAtOrDefault(1));
+        }
+
+        private readonly HashSet<long> _endsReported = new();
+
+        /// <summary>Côté de la borne où arrive le fil de l'âme.</summary>
+        private ExLink? TerminalEnd(long t, string? wire, Dictionary<long, SeeTerminal> terminals)
+        {
+            if (wire == null || terminals.GetValueOrDefault(t)?.SymbolId is not { } s || !_placementOf.ContainsKey(s)) return null;
             var points = _wirePoints[wire];
             foreach (var p in _pinsOf.GetValueOrDefault(s) ?? new())
                 if (_placed.TryGetValue(p.Id, out var at) && (at.At.Near(points[0]) || at.At.Near(points[^1]))) return new ExLink(at.Placement, at.Pin);
@@ -553,7 +657,30 @@ public static partial class SeeProjectConverter
 
         private static string Attr(SeeSymbol s, string key) => s.Attributes.TryGetValue(key, out var v) ? One(v) : "";
 
-        private SeeSymbol? CardOf(SeeSymbol channel) => _cardOf.GetValueOrDefault(channel.SheetId);
+        /// <summary>
+        /// Carte d'une voie : seul en-tête de son folio ; s'il y en a plusieurs, celui dont rack et emplacement sont ceux de l'adresse de la voie,
+        /// sinon le plus proche horizontalement (choix signalé).
+        /// </summary>
+        private SeeSymbol? CardOf(SeeSymbol channel)
+        {
+            if (_cardOf.TryGetValue(channel.Id, out var card)) return card;
+            var headers = _headers[channel.SheetId].ToList();
+            if (headers.Count <= 1) card = headers.FirstOrDefault();
+            else
+            {
+                var m = PositionRx().Match(Attr(channel, "ADDRESS"));
+                var same = m.Success ? headers.Where(h => Int(Attr(h, "RACK")) == Int(m.Groups[2].Value) && Int(Attr(h, "MODULE")) == Int(m.Groups[3].Value)).ToList() : new();
+                card = same.Count == 1 ? same[0] : headers.OrderBy(h => Math.Abs(h.X - channel.X)).ThenBy(h => h.Id).First();
+                if (same.Count != 1)
+                    Add(ItemOutcome.Converted, "io-card", Id(channel), $"{Name(channel)} : plusieurs cartes sur le folio, rattachée à la plus proche ({One(card.Tag)}), à vérifier");
+            }
+            return _cardOf[channel.Id] = card;
+        }
+
+        /// <summary>Même carte : même position (station, rack, emplacement) si elle est renseignée, sinon même repère, sinon même en-tête.</summary>
+        private static string CardKey(SeeSymbol h) =>
+            Attr(h, "RACK").Length > 0 || Attr(h, "MODULE").Length > 0 ? $"pos|{Attr(h, "STATION")}|{Int(Attr(h, "RACK"))}|{Int(Attr(h, "MODULE"))}"
+            : One(h.Tag) is { Length: > 0 } tag ? "tag|" + tag : "id|" + N(h.Id);
 
         private bool IsInput(SeeSymbol s) => s.Function switch
         {
@@ -567,7 +694,8 @@ public static partial class SeeProjectConverter
             var channels = _d.Symbols.Where(s => IsChannel(s) && _placementOf.ContainsKey(s.Id)).OrderBy(s => s.Id).ToList();
             foreach (var orphan in channels.Where(s => CardOf(s) == null))
                 _lost.Add(new LostRelation("io", Id(orphan), $"{Name(orphan)} : aucune carte d'automate sur ce folio"));
-            var cards = channels.Where(s => CardOf(s) != null).GroupBy(s => One(CardOf(s)!.Tag), StringComparer.Ordinal).Select(g => (Header: CardOf(g.First())!, Points: g.ToList())).ToList();
+            var cards = channels.Where(s => CardOf(s) != null).GroupBy(s => CardKey(CardOf(s)!), StringComparer.Ordinal)
+                .Select(g => (Header: g.Select(s => CardOf(s)!).MinBy(h => h.Id)!, Points: g.ToList())).ToList();
             foreach (var station in cards.GroupBy(c => Attr(c.Header, "STATION"), StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
             {
                 var plc = "plc-" + N(station.Min(c => c.Header.Id));
@@ -607,8 +735,12 @@ public static partial class SeeProjectConverter
         {
             var own = points.Select(p => Int(Attr(p, "CHANNEL"))).ToArray();
             var address = points.Select(p => PositionRx().Match(Attr(p, "ADDRESS")) is { Success: true } m ? Int(m.Groups[4].Value) : null).ToArray();
-            static bool Good(int?[] v) => v.All(n => n is >= 0 and < 4096) && v.Distinct().Count() == v.Length;
-            var kept = Good(address) ? address : Good(own) ? own : Enumerable.Range(0, points.Count).Select(i => (int?)i).ToArray();
+            // voies numérotées par type (DI 0…, DO 0…) : unicité exigée par type
+            var types = points.Select(TypeOf).ToArray();
+            bool Good(int?[] v) => v.All(n => n is >= 0 and < 4096) && v.Select((n, i) => (types[i], n)).Distinct().Count() == v.Length;
+            var counters = new Dictionary<IoType, int>();
+            var order = types.Select(t => (int?)(counters[t] = counters.GetValueOrDefault(t, -1) + 1)).ToArray();
+            var kept = Good(address) ? address : Good(own) ? own : order;
             for (int i = 0; i < points.Count; i++)
                 if ((own[i] ?? kept[i]) != kept[i] || (address[i] ?? kept[i]) != kept[i])
                     Add(ItemOutcome.Converted, "io", "io-" + N(points[i].Id), $"{One(header.Tag)}, {One(points[i].Tag)} : voie {(own[i] is { } o ? N(o) : "absente")} et adresse « {Attr(points[i], "ADDRESS")} » se contredisent dans SEE, voie {N(kept[i]!.Value)} retenue");
@@ -632,16 +764,19 @@ public static partial class SeeProjectConverter
             {
                 if (!_sheets.TryGetValue(g.SheetId, out var sheet)) continue;
                 var id = "graphic-" + N(g.Id);
-                bool known = (g.Type == 1 && g.Values.Count == 4) || (g.Type == 2 && g.Values.Count == 8);
+                // type 4 : deux points comme une ligne, relevé sur des traits très courts (pointes de flèche) ; À VALIDER sur d'autres projets
+                bool known = (g.Type is 1 or 4 && g.Values.Count == 4) || (g.Type == 2 && g.Values.Count == 8);
                 if (!known || g.Values.Any(v => !double.IsFinite(v) || Math.Abs(v) > 10_000))
                 {
-                    Add(ItemOutcome.Unrecognized, "graphic", id, $"folio {One(sheet.Number)} : élément graphique de type {g.Type} non repris");
+                    Add(ItemOutcome.Unrecognized, "graphic", id, g.Type == 16
+                        ? $"folio {One(sheet.Number)} : image non reprise (LammeCAD n'affiche pas d'image dans un folio)"
+                        : $"folio {One(sheet.Number)} : élément graphique de type {g.Type} non repris");
                     continue;
                 }
                 var pts = Enumerable.Range(0, g.Values.Count / 2).Select(i => At(sheet, g.Values[2 * i], g.Values[(2 * i) + 1])).ToList();
                 if (pts.All(p => p.Near(pts[0]))) continue;
                 if (g.Type == 2) pts.Add(pts[0]);
-                _extras.Add(new GraphicShape { Id = DerivedId.Of(_seed, id), FolioId = Id(FolioId(sheet)), Kind = g.Type == 1 ? ShapeKind.Line : ShapeKind.Polyline, Points = pts.ToValueList() });
+                _extras.Add(new GraphicShape { Id = DerivedId.Of(_seed, id), FolioId = Id(FolioId(sheet)), Kind = g.Type == 2 ? ShapeKind.Polyline : ShapeKind.Line, Points = pts.ToValueList() });
                 Add(ItemOutcome.Imported, "graphic", id, "");
             }
         }

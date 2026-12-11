@@ -3,7 +3,8 @@
 ## Berichte
 
 - **Stückliste** (`report.bom`, teilweise): Gruppierung, Summen, Vorher-/Nachher-Vergleich (`report.bom.compare`). Ein unbekannter Preis bleibt leer.
-- **Berichtsvorlagen** (`report.run`, teilweise): 11 Vorlagen, darunter Kabel, Klemmen, E/A, Leitungen und Blätter.
+- **Berichtsvorlagen** (`report.run`, teilweise): 16 Vorlagen, darunter Kabel, Klemmen, E/A, Leitungen und Blätter.
+- **Verdrahtungs- und Einkaufslisten** (`report.run`): Einkaufsliste mit Preisen je Lieferant, Kabel je Ort, Kabeltypen mit Gesamtlänge, Verdrahtungsliste (ein Draht je Zeile, beide Enden, nach Drahtnummer sortiert) und Aderbeschriftungen (ein Schild an jedem Ende).
 - **Berichtsdefinitionen** (`report.definition.load`, teilweise): Format `lammecad-report/1`. Das grafische Anlegen von Definitionen ist nicht verfügbar.
 - **Bericht als Blätter einfügen** (`report.insert`, teilweise): Eine Warnung weist darauf hin, dass von Hand auf einem erzeugten Blatt hinzugefügter Text bei der Neuerzeugung gelöscht wird.
 - **Exportieren** (`report.export`): Excel (`.xlsx`, erledigt) und CSV (erledigt). Die Zellen sind gegen Formelinjektion geschützt.

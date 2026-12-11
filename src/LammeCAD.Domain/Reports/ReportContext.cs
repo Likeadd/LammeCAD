@@ -106,6 +106,15 @@ internal sealed class ReportContext
     public Article? FirstArticle(string? refText) =>
         ArticleRefText.Parse(refText).Entries.Select(e => Articles.Find(e.Reference)).FirstOrDefault(a => a != null);
 
+    /// <summary>Localisation d'un objet logique (origine/destination de câble) ; vide si inconnue.</summary>
+    public string LocationOf(EntityId? id) => id is { } x ? All.GetValueOrDefault(x) switch
+    {
+        TerminalStrip s => s.Location.Trim(),
+        Component c => Aspects(c.Attributes, null, c.Tag, null).Location,
+        PlcDevice p => Aspects(p.Attributes, null, p.Tag, null).Location,
+        _ => "",
+    } : "";
+
     /// <summary>Repère d'un objet logique (origine/destination de câble).</summary>
     public string TagOf(EntityId? id) => id is { } x ? All.GetValueOrDefault(x) switch
     {

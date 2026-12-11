@@ -3,7 +3,8 @@
 ## Rapports
 
 - **Nomenclature** (`report.bom`, partiel) : regroupement, totaux, comparaison avant/après (`report.bom.compare`). Un prix inconnu reste vide.
-- **Modèles de rapport** (`report.run`, partiel) : 11 modèles, dont câbles, bornes, E/S, fils et folios.
+- **Modèles de rapport** (`report.run`, partiel) : 16 modèles, dont câbles, bornes, E/S, fils et folios.
+- **Listes de câblage et d'achat** (`report.run`) : liste d'achat chiffrée par fournisseur, câbles par localisation, types de câble avec longueur totale, carnet de filerie (un fil par ligne, tenant et aboutissant, trié par numéro de fil) et étiquettes de repérage de fil (une étiquette à chaque bout).
 - **Définitions de rapport** (`report.definition.load`, partiel) : format `lammecad-report/1`. La création graphique de définitions n'est pas disponible.
 - **Insérer un rapport en folios** (`report.insert`, partiel) : un avertissement signale que le texte ajouté à la main sur un folio généré est supprimé à la régénération.
 - **Exporter** (`report.export`) : Excel (`.xlsx`, fait) et CSV (fait). Les cellules sont protégées contre l'injection de formules.

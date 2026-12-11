@@ -1,3 +1,4 @@
+using LammeCAD.Domain.Projects;
 using LammeCAD.Application.Localization;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
@@ -42,6 +43,7 @@ public sealed partial class MainViewModel
             n++;
         }
         Reg("wire.class.check", "Contrôler les classes de fils", W, "F-04", null, _ => CheckWireClasses());
+        Reg("wire.class.voltage", "Tension du potentiel…", W, "F-04", null, p => RunTagging(() => SetPotentialVoltage(p as string)));
     }
 
     /// <summary>
@@ -64,6 +66,20 @@ public sealed partial class MainViewModel
         foreach (var w in targets) tx.Update(w with { Class = id, Color = w.Color.Length == 0 ? classColor : w.Color });
         tx.Commit();
         Log(Text.Format("wclass.applied", targets.Count));
+    }
+
+    /// <summary>Tension nommée (ex. « +24VDC ») des potentiels des fils sélectionnés ; ils doivent porter un nom (repère ou renvoi).</summary>
+    private void SetPotentialVoltage(string? voltage)
+    {
+        var wires = ActiveFolio?.Selection.Ids.Select(i => Doc.Get(i)).OfType<Wire>().ToList() ?? new List<Wire>();
+        if (wires.Count == 0) throw new InvalidOperationException(Text.Get("voltage.need.wire"));
+        var names = wires.Select(w => Potentials?.Result?.OfWire(w.Id)).Where(p => p != null).SelectMany(p => p!.Names).Distinct(StringComparer.Ordinal).ToList();
+        if (names.Count == 0) throw new InvalidOperationException(Text.Get("voltage.need.name"));
+        voltage ??= Ui.PromptText(Text.Get("cmd.wire.class.voltage"), Text.Format("voltage.prompt", string.Join(" / ", names)), PotentialVoltages.Of(Doc.Info, names).FirstOrDefault() ?? "");
+        if (voltage == null) return;
+        if (PotentialVoltages.Error(voltage) is { Length: > 0 } error) throw new ArgumentException(error);
+        Tagging.UpdateSettings(names.Select(n => new KeyValuePair<string, string?>(PotentialVoltages.Prefix + n, voltage)));
+        Log(Text.Format("voltage.done", string.Join(" / ", names), voltage.Trim().Length == 0 ? "—" : voltage.Trim()));
     }
 
     /// <summary>Fils des potentiels des fils donnés (tous folios, renvois compris) ; à défaut de potentiels calculés, les fils donnés.</summary>

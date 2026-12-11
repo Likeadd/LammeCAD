@@ -8,7 +8,7 @@
   "summary": {
     "error": 4,
     "warning": 5,
-    "info": 2,
+    "info": 3,
     "worst": "error"
   },
   "disclaimers": [
@@ -73,6 +73,12 @@
       "id": "cable.missing-cable",
       "module": "cable",
       "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "cable.missing-length",
+      "module": "cable",
+      "severity": "info",
       "origin": "builtIn"
     },
     {
@@ -364,6 +370,12 @@
       "origin": "builtIn"
     },
     {
+      "id": "plc.no-comment",
+      "module": "plc",
+      "severity": "info",
+      "origin": "builtIn"
+    },
+    {
       "id": "plc.symbol-linked-twice",
       "module": "plc",
       "severity": "error",
@@ -433,6 +445,12 @@
       "id": "potential.unknown-symbol",
       "module": "potential",
       "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "potential.voltage-conflict",
+      "module": "potential",
+      "severity": "warning",
       "origin": "builtIn"
     },
     {
@@ -871,6 +889,18 @@
       "message": "Borne non raccordée",
       "detail": "X1:3",
       "fingerprint": "9365d43c27767bb7c98827dd4ac0e60d30524e4a1456d4d452f32dbd70c9a548"
+    },
+    {
+      "rule": "cable.missing-length",
+      "severity": "info",
+      "module": "cable",
+      "subject": "0000000e000000000000000000000000",
+      "subjectText": "W1",
+      "related": [],
+      "folio": null,
+      "message": "Câble sans longueur",
+      "detail": "W1",
+      "fingerprint": "815668c9aaed6270f760a938ce4113f9ee5d8098a8f8b25437afddc908ee60a7"
     },
     {
       "rule": "device.no-article",

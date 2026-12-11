@@ -33,13 +33,15 @@ public static class FolioDrawingBuilder
         var numbered = new List<Wire>();
         var wireClasses = LammeCAD.Domain.Wiring.WireClasses.Of(info);
         var sizes = TextSizes.Of(info);
+        // langue de sortie : textes libres, titre du folio et description du projet traduits par le glossaire (sorties seulement)
+        var tr = Projects.ProjectTranslation.Translator(entities, info);
         foreach (var e in onFolio)
         {
             if (layerFx && !layers.IsVisible(e)) continue;
             switch (e)
             {
                 case GraphicShape s: Shape(items, s, DrawPlacement.UserLayer(s.Layer), layerFx ? layers.ColorOf(s) : null); break;
-                case TextItem t: Text(items, t, DrawPlacement.UserLayer(t.Layer), layerFx ? layers.ColorOf(t) : null); break;
+                case TextItem t: Text(items, t with { Text = tr(t.Text) }, DrawPlacement.UserLayer(t.Layer), layerFx ? layers.ColorOf(t) : null); break;
                 case Wire w:
                     if (w.Points.Count >= 2)
                     {
@@ -74,8 +76,15 @@ public static class FolioDrawingBuilder
             foreach (var j in pr.JunctionsOf(folio.Id))
                 items.Add(new DrawCircle(DrawPlacement.LayerJunction, DrawPlacement.WireColor, 0, DashStyle.Solid, j, DrawPlacement.JunctionRadius, true));
 
-        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TitleBlocks.Fields(info, folio, inputs.FolioCount), folio.Width, folio.Height, TitleBlocks.Logo(entities.OfType<ImageAsset>(), info), entities.OfType<ImageAsset>().ToList(), DrawingThemes.Of(info)));
+        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TranslatedFields(TitleBlocks.Fields(info, folio, inputs.FolioCount), folio, tr), folio.Width, folio.Height, TitleBlocks.Logo(entities.OfType<ImageAsset>(), info), entities.OfType<ImageAsset>().ToList(), DrawingThemes.Of(info)));
         return new FolioDrawing(folio.Id, folio.Width, folio.Height, items.ToValueList());
+    }
+
+    private static ValueMap TranslatedFields(ValueMap m, Folio folio, Func<string, string> tr)
+    {
+        foreach (var k in new[] { "folio.title", "project.description" })
+            if (m.TryGetValue(k, out var v)) m = m.With(k, tr(v));
+        return m;
     }
 
     /// <summary>Primitives transitoires (formes et textes, ex. vue d'implantation) converties en éléments de dessin sur <paramref name="layer"/>.</summary>

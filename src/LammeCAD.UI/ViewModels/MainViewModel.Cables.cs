@@ -34,6 +34,15 @@ public sealed partial class MainViewModel
         Reg("cable.wire.unassign", "Libérer les âmes…", W, "F-06", null, p => RunTagging(() => UnassignCores(p as CableUnassignArgs)), p => CableFor(p is CableUnassignArgs ? null : p) != null);
         Reg("cable.conductors.report", "Liste des conducteurs…", W, "F-06", null, p => RunTagging(() => ConductorReport(p as ConductorReportArgs)), p => CableFor(p is ConductorReportArgs ? null : p) != null, sep: true);
         Reg("cable.list.report", "Liste des câbles", W, "F-06", null, _ => Guard(() => RunReport(ReportTemplates.Cables)));
+        Reg("cable.tag.ends", "Repérer les câbles origine/destination", W, "F-06", null, p => RunTagging(() => TagCablesFromEnds(p)), _ => CableSvc.Cables.Any());
+    }
+
+    /// <summary>Câble désigné ou sélectionné : celui-là seul ; sinon tous les câbles du projet.</summary>
+    private void TagCablesFromEnds(object? p)
+    {
+        var one = CableFor(p);
+        int n = CableSvc.TagFromEnds(one is { } id ? new HashSet<EntityId> { id } : null);
+        Log(Text.Format("cable.tag.ends.done", n));
     }
 
     private string CoreName(EntityId core) =>

@@ -32,6 +32,7 @@ public class ProjectVerifierTests
             "Warning tag.duplicate-across-kinds #13 K1",
             "Warning terminal.unwired #12 X1:3",
             // informations : Q1 sans article ; la source (symbole de rôle Source sans composant ni article) est un « équipement » sans article (justifié : G1 ne lui en donne pas)
+            "Info cable.missing-length #14 W1",
             "Info device.no-article #5 Q1",
             "Info device.no-article #9 g1.src");
         report.Count(Severity.Error).Should().Be(4);

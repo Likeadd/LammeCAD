@@ -7,7 +7,8 @@ using LammeCAD.Domain.Entities;
 namespace LammeCAD.Domain.Reports;
 
 /// <summary>Source des lignes d'un rapport.</summary>
-public enum ReportSource { Bom, Components, Symbols, Wires, Cables, Terminals, Io, CrossReferences, Folios, Signals, Issues }
+/// <summary><see cref="Connections"/> : une ligne par extrémité de liaison (broche → broche), d'après les listes de raccordement.</summary>
+public enum ReportSource { Bom, Components, Symbols, Wires, Cables, Terminals, Io, CrossReferences, Folios, Signals, Issues, Connections }
 
 /// <summary>Nature logique d'un champ (pilote le format du texte, le tri numérique et les agrégats ; le rendu choisit le style).</summary>
 /// <summary><see cref="UnitPrice"/> : prix unitaire exact (jamais arrondi au centime ; 6 décimales au plus, format <c>0.00####</c>).</summary>

@@ -44,6 +44,34 @@ public sealed class TerminalService
     }
 
     /// <summary>Supprime le bornier et ses bornes (les folios générés ne sont pas touchés : régénérer pour les retirer).</summary>
+    /// <summary>
+    /// Accessoires automatiques (<see cref="Domain.Projects.StripAccessories"/>) d'un bornier, ou défaut du projet si <paramref name="strip"/> est nul ;
+    /// blanc = retirer, « - » = aucun pour ce bornier. Texte invalide : <see cref="ArgumentException"/>, rien n'est écrit. Une étape d'annulation.
+    /// </summary>
+    public void SetAccessories(EntityId? strip, string text)
+    {
+        var t = text?.Trim() ?? "";
+        if (Domain.Projects.StripAccessories.Error(t) is { Length: > 0 } error) throw new ArgumentException(error);
+        const string key = Domain.Projects.StripAccessories.Attribute;
+        if (strip is { } id)
+        {
+            var s = _doc.Get<TerminalStrip>(id) ?? throw new InvalidOperationException("bornier introuvable");
+            var attributes = t.Length == 0 ? s.Attributes.Without(key) : s.Attributes.With(key, t);
+            if (attributes == s.Attributes) return;
+            using var tx = _doc.Begin("Accessoires du bornier");
+            tx.Update(s with { Attributes = attributes });
+            tx.Commit();
+            return;
+        }
+        var info = _doc.Info ?? throw new InvalidOperationException("projet sans informations");
+        if (t == Domain.Projects.StripAccessories.None) throw new ArgumentException("« - » ne vaut que pour un bornier");
+        var settings = t.Length == 0 ? info.Settings.Without(Domain.Projects.StripAccessories.Setting) : info.Settings.With(Domain.Projects.StripAccessories.Setting, t);
+        if (settings == info.Settings) return;
+        using var ptx = _doc.Begin("Accessoires des borniers");
+        ptx.Update(info with { Settings = settings });
+        ptx.Commit();
+    }
+
     public void RemoveStrip(EntityId strip)
     {
         if (_doc.Get<TerminalStrip>(strip) == null) throw new InvalidOperationException("bornier introuvable");

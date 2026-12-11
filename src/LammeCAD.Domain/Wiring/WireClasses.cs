@@ -54,6 +54,9 @@ public static class WireClasses
         new("signal", "Signal / bus", WireKind.Signal, "", 0xFF7B1FA2, 0.25, DashStyle.Dot, ""),
         // TBT (≤ 50 V AC, ex. secondaire de transformateur de commande 24 V AC) : orange, distinct de la commande 230 V AC (rouge).
         new("elv-ac", "Commande TBT AC (≤ 50 V)", WireKind.ControlAc, "24 V AC", 0xFFF08C00, 0.3, DashStyle.Solid, "OG"),
+        // liaisons de communication : réseau cuivre (Ethernet, bus de terrain) et fibre optique (non conductrice, aqua des fibres multimodes OM3/OM4)
+        new("network", "Réseau / bus de terrain", WireKind.Signal, "", 0xFF3949AB, 0.3, DashStyle.DashDot, ""),
+        new("fiber", "Fibre optique", WireKind.Signal, "", 0xFF00ACC1, 0.35, DashStyle.Dash, ""),
     };
 
     /// <summary>Identifiant valide : vide (aucune classe) ou <c>[a-z0-9-]{1,32}</c>.</summary>

@@ -136,6 +136,10 @@ public static class BomBuilder
         foreach (var (strip, terms) in ctx.Strips)
         {
             Add(strip.Id, strip.Tag, Parse(ProjectArticleRefs.Read(strip)), "", strip.Location.Trim(), "");
+            // accessoires automatiques (butées, flasques…) : une fois par bornier garni
+            if (terms.Count > 0)
+                foreach (var x in Parse(Projects.StripAccessories.Text(strip, ctx.Info)))
+                    list.Add(new BomOccurrence(strip.Id, strip.Tag.Trim(), x.Reference, x.Quantity, true, "", strip.Location.Trim(), ""));
             foreach (var t in terms)
             {
                 var drawn = Drawn(t);

@@ -56,6 +56,8 @@ internal sealed class EntityIdConverter : JsonConverter<EntityId>
 [JsonDerivedType(typeof(ImageAsset), "imageAsset")]
 [JsonDerivedType(typeof(ProjectMacro), "projectMacro")]
 [JsonDerivedType(typeof(MacroOccurrence), "macroOccurrence")]
+[JsonDerivedType(typeof(ProjectAttachment), "projectAttachment")]
+[JsonDerivedType(typeof(TextGlossary), "textGlossary")]
 public abstract record Entity
 {
     public required EntityId Id { get; init; }

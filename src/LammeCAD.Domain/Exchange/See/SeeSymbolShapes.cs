@@ -191,7 +191,7 @@ public static class SeeSymbolShapes
             sb.Append('|').Append(p.Kind).Append(p.Text);
             foreach (var pt in p.Points) sb.Append(',').Append(F(pt.X)).Append(';').Append(F(pt.Y));
         }
-        foreach (var c in d.ConnectionPoints) sb.Append('|').Append(c.Id).Append('@').Append(F(c.Position.X)).Append(';').Append(F(c.Position.Y));
+        foreach (var c in d.ConnectionPoints) sb.Append('|').Append(c.Id).Append('#').Append(c.Label).Append('@').Append(F(c.Position.X)).Append(';').Append(F(c.Position.Y));
         return "s" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())))[..16].ToLowerInvariant();
     }
 }

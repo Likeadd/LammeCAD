@@ -1,3 +1,4 @@
+using LammeCAD.Domain.Projects;
 using System.Globalization;
 using LammeCAD.Application.Cables;
 using LammeCAD.Application.Editing;
@@ -238,6 +239,8 @@ public sealed partial class MainViewModel
             string tag = c.Tag, reference = c.Reference, type = c.Type, cores = c.CoreCount.ToString(inv), section = c.CrossSection.ToString(inv),
                 pe = Text.Get(c.HasProtectiveCore ? "p12.yes" : "p12.no"), length = c.Length.ToString(inv), from = EndTag(c.From), to = EndTag(c.To);
             var yesNo = new[] { Text.Get("p12.no"), Text.Get("p12.yes") };
+            var constructions = CableConstruction.All.Select(k => Text.Get("cable.construction." + (k.Length == 0 ? "standard" : k))).ToArray();
+            string construction = constructions[CableConstruction.All.ToList().IndexOf(CableConstruction.Of(c))];
             var fields = new List<FormField>
             {
                 new(Text.Get("p12.l2.cable.f.tag"), () => tag, v => tag = v),
@@ -246,6 +249,7 @@ public sealed partial class MainViewModel
                 new(Text.Get("p12.l2.cable.f.cores"), () => cores, v => cores = v),
                 new(Text.Get("p12.l2.cable.f.section"), () => section, v => section = v),
                 new(Text.Get("p12.l2.cable.f.pe"), () => pe, v => pe = v, yesNo),
+                new(Text.Get("cable.construction.field"), () => construction, v => construction = v, constructions),
                 new(Text.Get("p12.l2.cable.f.length"), () => length, v => length = v),
                 new(Text.Get("p12.l2.cable.f.from"), () => from, v => from = v),
                 new(Text.Get("p12.l2.cable.f.to"), () => to, v => to = v),
@@ -259,7 +263,10 @@ public sealed partial class MainViewModel
             if (!Ui.EditForm(Text.Get("cmd.cable.properties"), fields, () => Validate() is { } bad ? Text.Format("p12.l2.cable.number", bad) : null)) return;
             Num(section, out var s);
             Num(length, out var l);
-            props = new CableProperties(tag, reference, type, int.Parse(cores.Trim(), CultureInfo.InvariantCulture), s, pe == yesNo[1], l, EndByTag(from), EndByTag(to));
+            props = new CableProperties(tag, reference, type, int.Parse(cores.Trim(), CultureInfo.InvariantCulture), s, pe == yesNo[1], l, EndByTag(from), EndByTag(to))
+            {
+                Construction = CableConstruction.All[Math.Max(0, Array.IndexOf(constructions, construction))],
+            };
         }
         var issues = CableSvc.UpdateProperties(id, props);
         Log(Text.Format("p12.l2.cable.done", Doc.Get<Cable>(id)!.Tag));

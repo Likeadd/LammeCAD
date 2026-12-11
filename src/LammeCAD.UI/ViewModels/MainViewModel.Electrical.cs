@@ -1,3 +1,4 @@
+using LammeCAD.Domain.Projects;
 using LammeCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using LammeCAD.Application;
@@ -94,6 +95,7 @@ public sealed partial class MainViewModel
         Reg("terminal.bridge", "Ponter les bornes…", B, "F-06", null, Bridge, _ => TerminalSvc.Strips.Any());
         Reg("terminal.assign-symbols", "Lier les bornes aux symboles sélectionnés", B, "F-06", null, AssignTerminals, _ => TerminalSvc.Strips.Any());
         Reg("terminal.strip.generate", "Générer le folio de bornier", B, "F-06", null, GenerateStrip, p => StripFor(p) != null, sep: true);
+        Reg("terminal.accessories", "Accessoires de bornier…", B, "F-06", null, p => RunTagging(() => SetStripAccessories(p as string)));
         Reg("report.connections", "Liste de raccordement", B, "F-06", null, _ => RunTagging(ShowConnections), null, sep: true);
 
         Reg("cable.new", "Nouveau câble…", W, "F-06", "C", NewCable, null, sep: true);
@@ -121,6 +123,19 @@ public sealed partial class MainViewModel
     {
         SelectedLogical = id;
         if (id is { } i) Properties.ShowLogical(i); else { Properties.ClearLogical(); Properties.Refresh(); }
+    }
+
+    /// <summary>Bornier choisi dans l'explorateur : ses accessoires ; sinon le défaut du projet (butées, flasques ajoutées à chaque bornier).</summary>
+    private void SetStripAccessories(string? text)
+    {
+        EntityId? strip = SelectedLogical is { } s ? Doc.Get(s) switch { TerminalStrip x => x.Id, Terminal t => t.StripId, _ => (EntityId?)null } : null;
+        var current = strip is { } id ? (Doc.Get<TerminalStrip>(id)!.Attributes.TryGetValue(StripAccessories.Attribute, out var a) ? a : "")
+            : Doc.Info?.Settings.TryGetValue(StripAccessories.Setting, out var d) == true ? d : "";
+        var label = strip is { } sid ? Text.Format("strip.accessories.prompt.strip", Doc.Get<TerminalStrip>(sid)!.Tag) : Text.Get("strip.accessories.prompt.project");
+        text ??= Ui.PromptText(Text.Get("cmd.terminal.accessories"), label, current);
+        if (text == null) return;
+        TerminalSvc.SetAccessories(strip, text);
+        Log(Text.Get("strip.accessories.done"));
     }
 
     private EntityId? StripFor(object? p) => p is EntityId id && Doc.Get<TerminalStrip>(id) != null ? id

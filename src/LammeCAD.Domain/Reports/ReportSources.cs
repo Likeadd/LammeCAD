@@ -57,6 +57,7 @@ internal static class ReportSources
         ReportSource.Folios => Folios(ctx),
         ReportSource.Signals => Signals(ctx),
         ReportSource.Issues => Issues(ctx),
+        ReportSource.Connections => Connections(ctx),
         _ => throw new ArgumentOutOfRangeException(nameof(source)),
     };
 
@@ -206,7 +207,8 @@ internal static class ReportSources
                 .N("section", CableCheck.WireSection(w.WireType) is { } sec ? Dec(sec, 3) : null, FieldKind.Decimal)
                 .N("length", Dec(len, 3), FieldKind.Decimal)
                 .S("potential", ctx.Potentials?.OfWire(w.Id) is { } p ? string.Join(" / ", p.Names) : "")
-                .S("cable", core == null ? "" : $"{cable?.Tag.Trim()}.{core.Index.ToString(CultureInfo.InvariantCulture)}").S("color", core?.Color);
+                .S("cable", core == null ? "" : $"{cable?.Tag.Trim()}.{core.Index.ToString(CultureInfo.InvariantCulture)}").S("color", core?.Color)
+                .S("voltage", Voltage(ctx, w));
             r.S("position", w.Points.Count > 0 && ctx.Folios.ContainsKey(w.FolioId) ? CrossRefText.Location(ctx.Locate(w.FolioId, w.Points[0]), ctx.XrefFormat, ctx.FolioLabels) : "");
             if (ctx.Folios.TryGetValue(w.FolioId, out var f)) { r.S("folio", ctx.FolioLabels.Of(f.Id)); r.Folio = f.Id; } else r.S("folio", "");
             r.With(w.Id);
@@ -214,6 +216,39 @@ internal static class ReportSources
             list.Add(r);
         }
         return list;
+    }
+
+    // ---- Raccordements (câblage, étiquettes) ----
+    /// <summary>
+    /// Une ligne par extrémité : chaque liaison broche → broche des listes de raccordement des équipements et des borniers, vue depuis chacun de ses bouts.
+    /// <c>first</c> = « oui » pour le bout de plus petit libellé (une ligne par liaison pour la liste de câblage). Sans potentiels : aucune ligne.
+    /// </summary>
+    private static List<ReportRecord> Connections(ReportContext ctx)
+    {
+        var list = new List<ReportRecord>();
+        if (ctx.Potentials == null) return list;
+        var report = ConnectionLists.Build(ctx.All.Values, ctx.Symbols, ctx.Potentials);
+        var seen = new HashSet<(string, string, string)>();
+        foreach (var l in report.Components.Concat(report.Strips))
+            foreach (var row in l.Rows.Where(r => r.From.Trim().Length > 0 && r.To.Trim().Length > 0))
+            {
+                // une même liaison n'est listée qu'une fois par extrémité
+                if (!seen.Add((row.From, row.To, row.WireNumber))) continue;
+                var r = new ReportRecord()
+                    .S("number", row.WireNumber).S("from", row.From).S("to", row.To).S("potential", row.Potential).S("cable", row.Cable).S("core", row.Core)
+                    .S("color", row.Color).N("section", row.Section > 0 ? Dec(row.Section, 3) : null, FieldKind.Decimal)
+                    .S("first", YesNo(string.CompareOrdinal(row.From, row.To) <= 0));
+                r.With(row.Item);
+                list.Add(r);
+            }
+        return list;
+    }
+
+    /// <summary>Tension d'un fil : tension nommée de son potentiel, sinon tension de sa classe de fil.</summary>
+    private static string Voltage(ReportContext ctx, Wire w)
+    {
+        if (ctx.Potentials?.OfWire(w.Id) is { } p && Projects.PotentialVoltages.Of(ctx.Info, p.Names) is { Count: > 0 } named) return string.Join(" / ", named);
+        return w.Class.Length > 0 && Wiring.WireClasses.Find(Wiring.WireClasses.Of(ctx.Info), w.Class) is { } c ? c.Voltage : "";
     }
 
     // ---- Câbles ----
@@ -226,7 +261,8 @@ internal static class ReportSources
             var r = new ReportRecord { Attributes = c.Attributes }
                 .S("tag", c.Tag).S("designation", CableCheck.Designation(c)).S("type", c.Type).N("cores", c.CoreCount, FieldKind.Integer)
                 .N("section", Dec(c.CrossSection, 3), FieldKind.Decimal).N("length", Dec(c.Length, 3), FieldKind.Decimal)
-                .S("from", ctx.TagOf(c.From)).S("to", ctx.TagOf(c.To));
+                .S("from", ctx.TagOf(c.From)).S("to", ctx.TagOf(c.To)).S("fromLocation", ctx.LocationOf(c.From)).S("toLocation", ctx.LocationOf(c.To))
+                .S("construction", Projects.CableConstruction.Label(Projects.CableConstruction.Of(c)));
             ArticleColumns(ctx, r, c.Reference);
             r.With(c.Id);
             foreach (var k in cores.GetValueOrDefault(c.Id) ?? new()) r.With(k.Wire is { } w ? new[] { k.Id, w } : new[] { k.Id });
@@ -338,7 +374,7 @@ internal static class ReportSources
             var pins = members.Where(m => !m.IsWire).ToList();
             var folioIds = members.Select(m => ctx.All.GetValueOrDefault(m.Entity) as FolioEntity).Where(e => e != null && ctx.Folios.ContainsKey(e.FolioId))
                 .Select(e => e!.FolioId).Distinct().ToList();
-            var r = new ReportRecord().S("name", string.Join(" / ", p.Names))
+            var r = new ReportRecord().S("name", string.Join(" / ", p.Names)).S("voltage", string.Join(" / ", Projects.PotentialVoltages.Of(ctx.Info, p.Names)))
                 .S("number", p.Number ?? wires.Select(w => w.Number?.Trim()).FirstOrDefault(n => !string.IsNullOrEmpty(n)) ?? "")
                 .N("wires", wires.Count, FieldKind.Integer).N("pins", pins.Count, FieldKind.Integer)
                 .S("folios", string.Join(", ", folioIds.Select(f => ctx.Folios[f].Number).Distinct().Order().Select(n => n.ToString(CultureInfo.InvariantCulture))));

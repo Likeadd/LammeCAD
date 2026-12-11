@@ -53,7 +53,34 @@ public static class ReportTemplates
     public static readonly ReportDefinition Signals = Def("signals", "Liste des signaux", ReportSource.Signals,
         new[] { "name", "number", "wires", "pins", "folios" });
 
-    public static IReadOnlyList<ReportDefinition> All { get; } = new[] { Bom, Components, Wires, Cables, Terminals, Io, CrossReferences, Folios, Untagged, Errors, Signals };
+    /// <summary>Liste d'achats : par fournisseur, référence fournisseur, quantité et prix ; total des prix.</summary>
+    public static readonly ReportDefinition Purchase = Def("purchase", "Liste d'achats", ReportSource.Bom,
+        new[] { "supplier", "supplierReference", "manufacturer", "reference", "designation", "quantity", "unit", "unitPrice", "totalPrice" },
+        new[] { "supplier", "manufacturer", "reference" }, groupBy: "supplier", totals: true, aggregates: new[] { ("totalPrice", ReportAggregate.Sum) });
+
+    /// <summary>Câbles par localisation : regroupés par localisation d'origine, avec la destination et la longueur.</summary>
+    public static readonly ReportDefinition CablesByLocation = Def("cables-location", "Câbles par localisation", ReportSource.Cables,
+        new[] { "fromLocation", "from", "tag", "type", "construction", "toLocation", "to", "length" }, new[] { "fromLocation", "toLocation", "tag" },
+        groupBy: "fromLocation", totals: true, aggregates: new[] { ("length", ReportAggregate.Sum) });
+
+    /// <summary>Types de câbles utilisés : regroupés par type, longueur totale par type (commande au mètre).</summary>
+    public static readonly ReportDefinition CableTypes = Def("cable-types", "Types de câbles utilisés", ReportSource.Cables,
+        new[] { "type", "construction", "cores", "section", "tag", "length" }, new[] { "type", "section", "tag" },
+        groupBy: "type", totals: true, aggregates: new[] { ("tag", ReportAggregate.Count), ("length", ReportAggregate.Sum) });
+
+    /// <summary>Liste de câblage tenant/aboutissant, une ligne par liaison, triée par numéro de fil.</summary>
+    public static readonly ReportDefinition Wiring = Def("wiring", "Liste de câblage", ReportSource.Connections,
+        new[] { "number", "from", "to", "section", "color", "cable", "core" }, new[] { "number", "from" },
+        filters: new[] { new ReportFilter("first", FilterOperator.Equals, "oui") });
+
+    /// <summary>Étiquettes de repérage : une par extrémité de fil (texte = numéro de fil), triées par appareil.</summary>
+    public static readonly ReportDefinition WireLabels = Def("wire-labels", "Étiquettes de repérage des fils", ReportSource.Connections,
+        new[] { "from", "number", "to", "color" }, new[] { "from", "number" }, totals: true, aggregates: new[] { ("number", ReportAggregate.Count) });
+
+    public static IReadOnlyList<ReportDefinition> All { get; } = new[]
+    {
+        Bom, Components, Wires, Cables, Terminals, Io, CrossReferences, Folios, Untagged, Errors, Signals, Purchase, CablesByLocation, CableTypes, Wiring, WireLabels,
+    };
 
     public static ReportDefinition? Find(string key) => All.FirstOrDefault(d => string.Equals(d.Key, key, StringComparison.Ordinal));
 }

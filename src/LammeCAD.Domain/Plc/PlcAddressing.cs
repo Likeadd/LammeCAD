@@ -119,6 +119,25 @@ public static class PlcAddressing
             .Replace("{C}", channel.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Numéro de voie écrit dans une adresse par position. Sur une carte mixte dont plusieurs types partagent le même gabarit, les voies sont numérotées
+    /// à la suite dans l'ordre des blocs (8 DI puis 8 DO : DO 0 → 8), pour que deux voies n'aient jamais la même adresse.
+    /// </summary>
+    public static int PositionChannel(PlcAddressFormat f, IoModule m, IoType t, int channel)
+    {
+        ArgumentNullException.ThrowIfNull(f);
+        ArgumentNullException.ThrowIfNull(m);
+        long offset = 0;
+        var seen = new HashSet<IoType>();
+        foreach (var b in m.Blocks)
+        {
+            if (b.Type == t) break;
+            if (seen.Add(b.Type) && f.Pattern(b.Type) == f.Pattern(t))
+                offset += m.Blocks.Where(x => x.Type == b.Type).Sum(x => (long)Math.Max(0, x.Count));
+        }
+        return (int)Math.Min(int.MaxValue, offset + channel);
+    }
+
     /// <summary>Cartes d'un automate dans l'ordre (Rack, Slot, Id).</summary>
     internal static List<IoModule> ModulesOf(Dictionary<EntityId, Entity> all, EntityId plc) =>
         all.Values.OfType<IoModule>().Where(m => m.PlcId == plc).OrderBy(m => m.Rack).ThenBy(m => m.Slot).ThenBy(m => m.Id.Value).ToList();
@@ -179,7 +198,7 @@ public static class PlcAddressing
                     if (outOfRange) issues.Add(new(PlcIssueKind.ChannelOutOfRange, p.Id, $"{Name(plc, m, p)} > {Math.Min(cap[p.Type], MaxChannel + 1L) - 1}"));
                     if (!assign || Locked(p)) { final[p.Id] = p.Address; continue; }
                     if (err != null || outOfRange) { final[p.Id] = ""; continue; }
-                    if (fmt!.IsPositional) { final[p.Id] = FormatPosition(fmt, p.Type, m.Rack, m.Slot, p.Channel); continue; }
+                    if (fmt!.IsPositional) { final[p.Id] = FormatPosition(fmt, p.Type, m.Rack, m.Slot, PositionChannel(fmt, m, p.Type, p.Channel)); continue; }
                     bool dig = PlcAddressFormat.IsDigital(p.Type);
                     long start = PlcAddressFormat.IsInput(p.Type) ? inStart : outStart;
                     long by = dig ? start + (p.Channel / bpb) : start + DigBytes(PlcAddressFormat.IsInput(p.Type) ? IoType.DI : IoType.DO) + ((long)p.Channel * ab);

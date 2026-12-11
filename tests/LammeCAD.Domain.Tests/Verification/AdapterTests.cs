@@ -112,11 +112,11 @@ public class AdapterTests
             .BeEquivalentTo(Image(TerminalNumbering.Check(es).Select(i => ("terminal", i.Kind.ToString(), i.Subject, i.Detail))));
 
         var withCores = es.OfType<CableCore>().Select(k => k.CableId).ToHashSet();
-        Actual(report, "cable", "cable.no-cores").Should().BeEquivalentTo(Image(CableCheck.Run(es, pot)
+        Actual(report, "cable", "cable.no-cores", "cable.missing-length").Should().BeEquivalentTo(Image(CableCheck.Run(es, pot)
             .Where(i => !(i.Kind == CableIssueKind.CoresMissing && !withCores.Contains(i.Subject))) // remplacé par cable.no-cores
             .Select(i => ("cable", i.Kind.ToString(), i.Subject, i.Detail))));
 
-        Actual(report, "plc").Should().BeEquivalentTo(Image(PlcAddressing.Check(es, syms).Select(i => ("plc", i.Kind.ToString(), i.Subject, i.Detail))));
+        Actual(report, "plc", "plc.no-comment").Should().BeEquivalentTo(Image(PlcAddressing.Check(es, syms).Select(i => ("plc", i.Kind.ToString(), i.Subject, i.Detail))));
 
         var articleIssues = ObsoleteArticleDetector.Detect(es, arts).Concat(ChannelLinker.Link(es, syms, arts).Issues);
         Actual(report, "article").Should().BeEquivalentTo(Image(articleIssues.Select(i => ("article", i.Kind.ToString(), i.Subject, i.Detail))));

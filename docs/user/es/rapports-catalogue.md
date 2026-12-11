@@ -3,7 +3,8 @@
 ## Informes
 
 - **Lista de materiales** (`report.bom`, parcial): agrupación, totales, comparación antes/después (`report.bom.compare`). Un precio desconocido queda vacío.
-- **Plantillas de informe** (`report.run`, parcial): 11 plantillas, entre ellas cables, bornes, E/S, hilos y hojas.
+- **Plantillas de informe** (`report.run`, parcial): 16 plantillas, entre ellas cables, bornes, E/S, hilos y hojas.
+- **Listas de cableado y de compra** (`report.run`): lista de compra valorada por proveedor, cables por ubicación, tipos de cable con longitud total, lista de cableado (un hilo por línea, ambos extremos, ordenada por número de hilo) y etiquetas de marcado de hilo (una etiqueta en cada extremo).
 - **Definiciones de informe** (`report.definition.load`, parcial): formato `lammecad-report/1`. La creación gráfica de definiciones no está disponible.
 - **Insertar un informe como hojas** (`report.insert`, parcial): una advertencia señala que el texto añadido a mano en una hoja generada se elimina al regenerarla.
 - **Exportar** (`report.export`): Excel (`.xlsx`, hecho) y CSV (hecho). Las celdas están protegidas contra la inyección de fórmulas.

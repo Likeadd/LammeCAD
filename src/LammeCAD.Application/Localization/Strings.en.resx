@@ -378,6 +378,7 @@ PDF generation: QuestPDF, Community license (MIT) under conditions, paid above U
   <data name="menu.implantation" xml:space="preserve"><value>Layout</value></data>
   <data name="menu.insertion" xml:space="preserve"><value>Insert</value></data>
   <data name="menu.outils" xml:space="preserve"><value>Tools</value></data>
+  <data name="menu.projet" xml:space="preserve"><value>Project</value></data>
   <data name="menu.rapports" xml:space="preserve"><value>Reports</value></data>
   <data name="menu.revisions" xml:space="preserve"><value>Revisions</value></data>
   <data name="menu.tableaux-et-circuits" xml:space="preserve"><value>Boards and circuits</value></data>
@@ -1537,6 +1538,56 @@ Remove them?</value></data>
   <data name="cmd.wire.class.hv" xml:space="preserve"><value>Wire: High voltage</value></data>
   <data name="cmd.wire.class.signal" xml:space="preserve"><value>Wire: Signal / bus</value></data>
   <data name="cmd.wire.class.elv-ac" xml:space="preserve"><value>Wire: ELV AC control (≤ 50 V)</value></data>
+  <data name="cmd.terminal.accessories" xml:space="preserve"><value>Terminal strip accessories…</value></data>
+  <data name="strip.accessories.prompt.strip" xml:space="preserve"><value>Accessories of strip {0} (e.g. 2*ENDSTOP; 1*ENDPLATE; empty = project default; "-" = none)</value></data>
+  <data name="strip.accessories.prompt.project" xml:space="preserve"><value>Accessories added to every terminal strip (e.g. 2*ENDSTOP; 1*ENDPLATE; empty = none)</value></data>
+  <data name="strip.accessories.done" xml:space="preserve"><value>Terminal strip accessories saved: they appear in the bill of materials</value></data>
+  <data name="cmd.wire.class.voltage" xml:space="preserve"><value>Potential voltage…</value></data>
+  <data name="voltage.need.wire" xml:space="preserve"><value>Select a wire of the potential</value></data>
+  <data name="voltage.need.name" xml:space="preserve"><value>This potential has no name: name it (tag or off-page reference) before giving it a voltage</value></data>
+  <data name="voltage.prompt" xml:space="preserve"><value>Voltage of {0} (e.g. +24VDC; empty = remove)</value></data>
+  <data name="voltage.done" xml:space="preserve"><value>Voltage of {0}: {1}</value></data>
+  <data name="cable.construction.field" xml:space="preserve"><value>Construction</value></data>
+  <data name="cable.construction.standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="cable.construction.shielded" xml:space="preserve"><value>Shielded</value></data>
+  <data name="cable.construction.twisted" xml:space="preserve"><value>Twisted pairs</value></data>
+  <data name="cable.construction.twisted-shielded" xml:space="preserve"><value>Shielded twisted pairs</value></data>
+  <data name="cmd.folio.signatures" xml:space="preserve"><value>Sheet signatories…</value></data>
+  <data name="cmd.titleblock.signatures" xml:space="preserve"><value>Project signatories…</value></data>
+  <data name="sign.titleblock.drawnBy" xml:space="preserve"><value>Drawn by</value></data>
+  <data name="sign.titleblock.drawnDate" xml:space="preserve"><value>Drawing date</value></data>
+  <data name="sign.titleblock.checkedBy" xml:space="preserve"><value>Checked by</value></data>
+  <data name="sign.titleblock.checkedDate" xml:space="preserve"><value>Check date</value></data>
+  <data name="sign.titleblock.approvedBy" xml:space="preserve"><value>Approved by</value></data>
+  <data name="sign.titleblock.approvedDate" xml:space="preserve"><value>Approval date</value></data>
+  <data name="sign.form.folio" xml:space="preserve"><value>Signatories of sheet {0} (empty = project value)</value></data>
+  <data name="sign.done" xml:space="preserve"><value>Signatories saved</value></data>
+  <data name="cmd.file.attachment.add" xml:space="preserve"><value>Attach a document…</value></data>
+  <data name="cmd.file.attachment.export" xml:space="preserve"><value>Save an attached document…</value></data>
+  <data name="cmd.file.attachment.remove" xml:space="preserve"><value>Remove an attached document…</value></data>
+  <data name="attach.filter" xml:space="preserve"><value>All files|*.*|PDF|*.pdf</value></data>
+  <data name="attach.toobig" xml:space="preserve"><value>File too large: {0} bytes (maximum {1})</value></data>
+  <data name="attach.done" xml:space="preserve"><value>Document attached: {0} ({1} bytes)</value></data>
+  <data name="attach.unknown" xml:space="preserve"><value>Attached document not found: {0}</value></data>
+  <data name="attach.field" xml:space="preserve"><value>Document</value></data>
+  <data name="attach.saved" xml:space="preserve"><value>{0} saved: {1}</value></data>
+  <data name="attach.removed" xml:space="preserve"><value>Document removed: {0}</value></data>
+  <data name="cmd.file.translation.export" xml:space="preserve"><value>Export texts to translate…</value></data>
+  <data name="cmd.file.translation.import" xml:space="preserve"><value>Import translations…</value></data>
+  <data name="cmd.file.translation.language" xml:space="preserve"><value>Output language…</value></data>
+  <data name="translate.filter" xml:space="preserve"><value>CSV table|*.csv</value></data>
+  <data name="translate.exported" xml:space="preserve"><value>Texts to translate exported: {0}</value></data>
+  <data name="translate.refused" xml:space="preserve"><value>Translations refused:&#xD;&#xA;{0}</value></data>
+  <data name="translate.imported" xml:space="preserve"><value>Translations imported: {0} text(s)</value></data>
+  <data name="translate.none" xml:space="preserve"><value>(original texts)</value></data>
+  <data name="translate.field" xml:space="preserve"><value>Language</value></data>
+  <data name="translate.language.none" xml:space="preserve"><value>Outputs in the original language</value></data>
+  <data name="translate.language.done" xml:space="preserve"><value>Outputs translated into: {0}</value></data>
+  <data name="cmd.cable.tag.ends" xml:space="preserve"><value>Tag cables origin/destination</value></data>
+  <data name="cable.tag.ends.tx" xml:space="preserve"><value>Tag cables</value></data>
+  <data name="cable.tag.ends.done" xml:space="preserve"><value>{0} cable(s) tagged origin/destination</value></data>
+  <data name="cmd.wire.class.network" xml:space="preserve"><value>Wire: Network / fieldbus</value></data>
+  <data name="cmd.wire.class.fiber" xml:space="preserve"><value>Wire: Optical fibre</value></data>
   <data name="cmd.wire.class.check" xml:space="preserve"><value>Check wire classes</value></data>
   <data name="wclass.current" xml:space="preserve"><value>Wire: {0} {1}</value></data>
   <data name="wclass.auto" xml:space="preserve"><value>Wire: automatic class</value></data>

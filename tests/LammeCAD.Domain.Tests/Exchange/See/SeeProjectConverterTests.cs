@@ -88,8 +88,7 @@ public class SeeProjectConverterTests
         var pot = Potentials(p);
         pot.OfPin(q.Id, "N1")!.Members.Should().Contain(m => m.Entity == wires.Single(w => w.Number == "N0").Id);
         var component = p.Entities.OfType<Component>().Single(c => c.Tag == "Q1");
-        component.ArticleRef.Should().Be("REF-1");
-        p.Report.Items.Should().ContainSingle(i => i.Kind == "article" && i.Message.Contains("REF-2"), "le second matériel n'est pas perdu en silence");
+        component.ArticleRef.Should().Be("REF-1; REF-2", "chaque matériel de l'équipement est repris");
     }
 
     [Fact]
@@ -185,6 +184,49 @@ public class SeeProjectConverterTests
     }
 
     [Fact]
+    public void Aberrant_size_gives_a_frame_and_listed_losses_without_hanging()
+    {
+        var d = Data();
+        d = d with
+        {
+            Symbols = d.Symbols.Append(S(31, 2, 40, 30, "AL9", w: 100_000, h: 100_000)).ToValueList(),
+            Pins = d.Pins.Append(new SeePin(332, 31, "L", 40, 40, 1)).ToValueList(),
+        };
+        var p = Run(d);
+        p.Report.Items.Should().ContainSingle(i => i.Kind == "symbol" && i.Outcome == ItemOutcome.Missing && i.Message.Contains("aberrant"));
+        p.Report.Lost.Should().Contain(l => l.Kind == "pin" && l.Message.Contains("AL9"));
+    }
+
+    [Fact]
+    public void Two_cards_on_one_folio_stay_apart_and_mixed_cards_count_channels_per_type()
+    {
+        static SeeSymbol Card(long id, double x, string module) => S(id, 6, x, 10, "A" + module, SeeSymbol.CardHeader, 1, 1, attributes: Map(("STATION", "1"), ("RACK", "0"), ("MODULE", module)));
+        static SeeSymbol Io(long id, double x, int function, string address) => S(id, 6, x, 20, "IO" + id, function, 2, 2, attributes: Map(("ADDRESS", address), ("CHANNEL", address[^1..])));
+        var d = Data();
+        d = d with
+        {
+            Sheets = d.Sheets.Append(Sheet(6, "20")).ToValueList(),
+            Symbols = d.Symbols.Append(Card(70, 10, "1")).Append(Card(71, 100, "2"))
+                .Append(Io(72, 10, SeeSymbol.DigitalIn, "1 : 0 : 1 : 0")).Append(Io(73, 20, SeeSymbol.DigitalOut, "1 : 0 : 1 : 0")).Append(Io(74, 100, SeeSymbol.DigitalIn, "1 : 0 : 2 : 0")).ToValueList(),
+            Pins = d.Pins.Append(new SeePin(720, 72, "1", 10, 20, null)).Append(new SeePin(730, 73, "1", 20, 20, null)).Append(new SeePin(740, 74, "1", 100, 20, null)).ToValueList(),
+        };
+        var p = Run(d);
+        p.Entities.OfType<PlcDevice>().Single().Addressing.Should().Be(PlcAddressFormat.ByPosition("1"));
+        var modules = p.Entities.OfType<IoModule>().OrderBy(m => m.Slot).ToList();
+        modules.Select(m => m.Slot).Should().Equal(1, 2);
+        modules[0].Blocks.Should().Equal(new IoBlock(IoType.DI, 1), new IoBlock(IoType.DO, 1));
+        p.Report.Items.Should().NotContain(i => (i.Kind == "io" || i.Kind == "io-card") && i.Outcome == ItemOutcome.Converted);
+    }
+
+    [Fact]
+    public void Duplicate_ids_are_refused_as_damaged_data()
+    {
+        var d = Data();
+        d = d with { Nets = d.Nets.Append(d.Nets[0]).ToValueList() };
+        FluentActions.Invoking(() => SeeProjectConverter.Convert(d, Catalog(), Guid.NewGuid())).Should().Throw<InvalidDataException>().WithMessage("*en double*");
+    }
+
+    [Fact]
     public void Wired_pins_off_the_grid_are_reported_as_losses()
     {
         var d = Data();
@@ -203,6 +245,34 @@ public class SeeProjectConverterTests
         p.Entities.OfType<TextItem>().Should().Contain(t => t.Text == "ligne 1\nligne 2" && t.Angle == 270);
         p.Entities.OfType<GraphicShape>().Should().ContainSingle();
         p.Report.Items.Should().ContainSingle(i => i.Kind == "graphic" && i.Outcome == ItemOutcome.Unrecognized);
+    }
+
+    [Fact]
+    public void Title_block_fields_fill_the_project_info_and_the_others_are_reported()
+    {
+        var d = Data() with { Info = Map(("01", "ARMOIRE"), ("02", "CLIENT"), ("03", "AFF-1"), ("04", "Usine"), ("06", "72000 Ville"), ("09", "SOCIETE"), ("14", "X-9")) };
+        var p = Run(d);
+        var info = p.Entities.OfType<ProjectInfo>().Single();
+        (info.Client, info.Job).Should().Be(("CLIENT", "AFF-1"));
+        info.Settings["project.description"].Should().Be("ARMOIRE");
+        info.Settings["project.address"].Should().Be("Usine, 72000 Ville");
+        info.Settings["titleblock.company"].Should().Be("SOCIETE");
+        p.Report.Items.Should().ContainSingle(i => i.Kind == "title-block" && i.Outcome == ItemOutcome.Missing && i.Message.Contains("X-9"));
+    }
+
+    [Fact]
+    public void Fibre_cable_and_network_potentials_get_their_wire_class_and_short_strokes_are_lines()
+    {
+        var d = Data() with
+        {
+            Nets = ValueList.Of(new SeeNet(1, "N0", 5, ""), new SeeNet(2, "N1", 11, ""), new SeeNet(3, "L0", 10, ""), new SeeNet(4, "L1", 1, "")),
+            Cables = ValueList.Of(new SeeCable(400, null, "ARM/SCAN_FO", "", "", 0, "", "")),
+            Graphics = ValueList.Of(new SeeGraphic(600, 1, 4, ValueList.Of(1d, 1, 1.2, 1.1))),
+        };
+        var p = Run(d);
+        var classes = p.Entities.OfType<Wire>().Select(w => w.Class).ToHashSet();
+        classes.Should().Contain(new[] { "fiber", "network" });
+        p.Entities.OfType<GraphicShape>().Should().ContainSingle(g => g.Kind == ShapeKind.Line);
     }
 
     [Fact]
