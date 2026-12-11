@@ -194,6 +194,11 @@ public sealed class ProjectDocument
         var attCount = list.Count(e => e is ProjectAttachment);
         if (attCount > ProjectAttachment.MaxCount) throw new InvalidDataException($"trop de pièces jointes : {attCount} (maximum {ProjectAttachment.MaxCount})");
         if (list.Count(e => e is TextGlossary) > 1) throw new InvalidDataException("plusieurs glossaires de traduction");
+        var attachments = list.OfType<ProjectAttachment>().ToList();
+        if (attachments.Sum(a => (long)(a.Data?.Length ?? 0)) > ProjectAttachment.MaxTotalBytes)
+            throw new InvalidDataException($"pièces jointes : plus de {ProjectAttachment.MaxTotalBytes} octets au total");
+        if (attachments.GroupBy(a => a.Name ?? "", StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1))
+            throw new InvalidDataException("deux pièces jointes portent le même nom");
         var imgCount = list.Count(e => e is ImageAsset);
         if (imgCount > MaxImages) throw new InvalidDataException($"trop d'images embarquées : {imgCount} (maximum {MaxImages})");
         var layerCount = list.Count(e => e is LayerDefinition);
@@ -413,6 +418,8 @@ public sealed class ProjectDocument
             throw new InvalidOperationException($"plus de {MaxDefinitions} définitions de cartouche");
         if (before == null && e is ProjectAttachment && _store.Values.Count(v => v is ProjectAttachment) >= ProjectAttachment.MaxCount)
             throw new InvalidOperationException($"plus de {ProjectAttachment.MaxCount} pièces jointes");
+        if (e is ProjectAttachment pa && _store.Values.OfType<ProjectAttachment>().Where(o => o.Id != pa.Id).Sum(o => (long)o.Data.Length) + (pa.Data?.Length ?? 0) > ProjectAttachment.MaxTotalBytes)
+            throw new InvalidOperationException($"pièces jointes : plus de {ProjectAttachment.MaxTotalBytes / (1024 * 1024)} Mo au total");
         if (before == null && e is TextGlossary && _store.Values.Any(v => v is TextGlossary))
             throw new InvalidOperationException("le projet a déjà un glossaire de traduction");
         if (before == null && e is ImageAsset && _store.Values.Count(v => v is ImageAsset) >= MaxImages)

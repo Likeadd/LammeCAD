@@ -6,7 +6,11 @@ namespace LammeCAD.Domain.Entities;
 /// </summary>
 public sealed record ProjectAttachment : Entity
 {
-    public const int MaxBytes = 16 * 1024 * 1024, MaxCount = 32, MaxName = 128, MaxDescription = 256;
+    /// <summary>
+    /// Octets par pièce jointe : le JSON d'une entité (base64, × 4/3) doit rester sous la limite de 16 Mio du fichier projet, marge comprise
+    /// (12 Mio − 64 Kio → 16,7 Mo de base64). <see cref="MaxTotalBytes"/> borne la somme (révisions, sauvegarde automatique).
+    /// </summary>
+    public const int MaxBytes = 12 * 1024 * 1024 - 64 * 1024, MaxTotalBytes = 96 * 1024 * 1024, MaxCount = 32, MaxName = 128, MaxDescription = 256;
 
     /// <summary>Nom de fichier seul (sans dossier).</summary>
     public string Name { get; init; } = "";
@@ -16,7 +20,7 @@ public sealed record ProjectAttachment : Entity
     public bool Equals(ProjectAttachment? o) =>
         o != null && Id == o.Id && Name == o.Name && Description == o.Description && Data.AsSpan().SequenceEqual(o.Data);
 
-    public override int GetHashCode() => HashCode.Combine(Id, Name, Description, Data.Length);
+    public override int GetHashCode() => HashCode.Combine(Id, Name, Description, Data?.Length ?? 0);
 
     /// <summary>Anomalie (nulle : valide) : nom de fichier sûr (pas de dossier, de caractère interdit ni de nom réservé), taille bornée.</summary>
     public static string? Check(ProjectAttachment a)
@@ -37,8 +41,8 @@ public sealed record ProjectAttachment : Entity
         if (n != n.Trim() || n.EndsWith('.')) return "nom de pièce jointe : pas d'espace ni de point en fin";
         if (n.Any(c => char.IsControl(c) || "<>:\"/\\|?*".Contains(c))) return "nom de pièce jointe : caractère interdit";
         if (n is "." or "..") return "nom de pièce jointe réservé";
-        var stem = n.Split('.')[0].ToUpperInvariant();
-        if (stem is "CON" or "PRN" or "AUX" or "NUL" || (stem.Length == 4 && (stem.StartsWith("COM") || stem.StartsWith("LPT")) && char.IsDigit(stem[3])))
+        var stem = n.Split('.')[0].TrimEnd().ToUpperInvariant();
+        if (stem is "CON" or "PRN" or "AUX" or "NUL" or "CONIN$" or "CONOUT$" || (stem.Length == 4 && (stem.StartsWith("COM") || stem.StartsWith("LPT")) && char.IsDigit(stem[3])))
             return "nom de pièce jointe réservé";
         return null;
     }

@@ -66,7 +66,12 @@ public sealed class ProjectContentService
         var taken = Attachments.Select(a => a.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var unique = name;
         for (int n = 2; taken.Contains(unique); n++)
-            unique = $"{Path.GetFileNameWithoutExtension(name)} ({n}){Path.GetExtension(name)}";
+        {
+            // racine tronquée pour que le suffixe tienne dans la longueur maximale
+            var suffix = $" ({n}){Path.GetExtension(name)}";
+            var stem = Path.GetFileNameWithoutExtension(name);
+            unique = stem[..Math.Min(stem.Length, Math.Max(1, ProjectAttachment.MaxName - suffix.Length))].TrimEnd() + suffix;
+        }
         var a = new ProjectAttachment { Id = EntityId.New(), Name = unique, Description = (description ?? "").Trim(), Data = data.ToArray() };
         if (ProjectAttachment.Check(a) is { } bad) throw new ArgumentException(bad);
         using var tx = _doc.Begin("Joindre un document");
@@ -90,18 +95,23 @@ public sealed class ProjectContentService
     /// <summary>Tableau CSV à traduire (textes du projet et traductions connues).</summary>
     public string ExportTranslations() => ProjectTranslation.ToCsv(ProjectTranslation.Texts(_doc.Entities), Glossary);
 
-    /// <summary>Remplace le glossaire par le tableau lu ; erreurs renvoyées sans rien écrire. Renvoie le nombre d'entrées.</summary>
-    public (int Entries, IReadOnlyList<string> Errors) ImportTranslations(string csv)
+    /// <summary>
+    /// Remplace le glossaire par le tableau lu ; erreurs renvoyées sans rien écrire. Renvoie le nombre d'entrées et celui des textes
+    /// sources absents du projet (tableau d'un autre projet, ou textes réécrits par un tableur : à signaler).
+    /// </summary>
+    public (int Entries, IReadOnlyList<string> Errors, int Unknown) ImportTranslations(string csv)
     {
         var (entries, errors) = ProjectTranslation.FromCsv(csv);
-        if (errors.Count > 0) return (0, errors);
+        if (errors.Count > 0) return (0, errors, 0);
+        var texts = ProjectTranslation.Texts(_doc.Entities).ToHashSet(StringComparer.Ordinal);
+        int unknown = entries.Count(e => !texts.Contains(e.Source));
         var current = Glossary;
-        if (current != null && current.Entries == entries) return (entries.Count, errors);
+        if (current != null && current.Entries == entries) return (entries.Count, errors, unknown);
         using var tx = _doc.Begin("Importer les traductions");
         if (current == null) tx.Add(new TextGlossary { Id = EntityId.New(), Entries = entries });
         else tx.Update(current with { Entries = entries });
         tx.Commit();
-        return (entries.Count, errors);
+        return (entries.Count, errors, unknown);
     }
 
     /// <summary>Langue de sortie (fr, en, de, es ; blanc = textes sources). Renvoie faux si rien ne change.</summary>

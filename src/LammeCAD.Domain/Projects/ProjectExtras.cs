@@ -160,7 +160,8 @@ public static class ProjectTranslation
         ArgumentNullException.ThrowIfNull(texts);
         var known = glossary?.Entries.ToDictionary(e => e.Source, StringComparer.Ordinal) ?? new Dictionary<string, GlossaryEntry>(StringComparer.Ordinal);
         var sources = texts.ToList();
-        sources.AddRange(known.Keys.Where(k => !sources.Contains(k)).Order(StringComparer.Ordinal));
+        var inProject = new HashSet<string>(sources, StringComparer.Ordinal);
+        sources.AddRange(known.Keys.Where(k => !inProject.Contains(k)).Order(StringComparer.Ordinal));
         var sb = new System.Text.StringBuilder();
         sb.Append("source;").Append(string.Join(';', ProjectKeys.Languages)).Append("\r\n");
         foreach (var s in sources)
@@ -183,22 +184,25 @@ public static class ProjectTranslation
         if (csv == null || csv.Length > MaxCsvChars) return (ValueList<GlossaryEntry>.Empty, new[] { "tableau absent ou trop volumineux" });
         var rows = ParseCsv(csv.TrimStart('﻿'), errors);
         if (errors.Count > 0) return (ValueList<GlossaryEntry>.Empty, errors);
-        if (rows.Count == 0 || rows[0].Count == 0 || rows[0][0].Trim() != "source") return (ValueList<GlossaryEntry>.Empty, new[] { "ligne 1 : en-tête « source;fr;en;… » attendu" });
-        var langs = rows[0].Skip(1).Select(h => h.Trim()).ToList();
+        if (rows.Count == 0 || rows[0].Cells.Count == 0 || rows[0].Cells[0].Trim() != "source") return (ValueList<GlossaryEntry>.Empty, new[] { "ligne 1 : en-tête « source;fr;en;… » attendu" });
+        // colonnes d'en-tête vides en fin de ligne (« ; » final d'Excel) ignorées
+        var langs = rows[0].Cells.Skip(1).Select(h => h.Trim()).Reverse().SkipWhile(h => h.Length == 0).Reverse().ToList();
+        if (langs.Count > ProjectKeys.Languages.Count) return (ValueList<GlossaryEntry>.Empty, new[] { $"ligne 1 : {langs.Count} colonnes de langue (maximum {ProjectKeys.Languages.Count})" });
         foreach (var l in langs.Where(l => !ProjectKeys.Languages.Contains(l))) errors.Add($"ligne 1 : langue inconnue « {l} »");
         if (langs.Distinct().Count() != langs.Count) errors.Add("ligne 1 : langue en double");
         var entries = new List<GlossaryEntry>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 1; i < rows.Count && errors.Count < 20; i++)
         {
-            var r = rows[i];
-            if (r.Count == 1 && r[0].Length == 0) continue;
-            if (r.Count > langs.Count + 1) { errors.Add($"ligne {i + 1} : trop de colonnes"); continue; }
-            var source = r[0];
-            if (source.Trim().Length == 0) { errors.Add($"ligne {i + 1} : texte source vide"); continue; }
-            if (!seen.Add(source)) { errors.Add($"ligne {i + 1} : texte source en double"); continue; }
+            var (line, r) = rows[i];
+            if (r.All(c => c.Length == 0)) continue;
+            if (r.Skip(langs.Count + 1).Any(c => c.Trim().Length > 0)) { errors.Add($"ligne {line} : trop de colonnes"); continue; }
+            var source = Unprotect(r[0]);
+            if (source.Trim().Length == 0) { errors.Add($"ligne {line} : texte source vide"); continue; }
+            if (source.Length > TextGlossary.MaxText || r.Any(c => c.Length > TextGlossary.MaxText)) { errors.Add($"ligne {line} : texte de plus de {TextGlossary.MaxText} caractères"); continue; }
+            if (!seen.Add(source)) { errors.Add($"ligne {line} : texte source en double"); continue; }
             var map = ValueMap.Empty;
-            for (int c = 1; c < r.Count; c++) if (r[c].Trim().Length > 0) map = map.With(langs[c - 1], r[c]);
+            for (int c = 1; c < Math.Min(r.Count, langs.Count + 1); c++) if (r[c].Trim().Length > 0) map = map.With(langs[c - 1], Unprotect(r[c]));
             if (map.Count > 0) entries.Add(new GlossaryEntry(source, map));
         }
         if (entries.Count > TextGlossary.MaxEntries) errors.Add($"{entries.Count} entrées (maximum {TextGlossary.MaxEntries})");
@@ -206,11 +210,22 @@ public static class ProjectTranslation
         return errors.Count > 0 ? (ValueList<GlossaryEntry>.Empty, errors) : (entries.ToValueList(), errors);
     }
 
-    private static string Quote(string s) => s.IndexOfAny(new[] { ';', '"', '\r', '\n' }) >= 0 || s != s.Trim() ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
-
-    private static List<List<string>> ParseCsv(string text, List<string> errors)
+    /// <summary>
+    /// Cellule exportée : protégée contre l'interprétation en formule par un tableur (« = + - @ » en tête : préfixe « ' », retiré à l'import),
+    /// entre guillemets si nécessaire.
+    /// </summary>
+    private static string Quote(string s)
     {
-        var rows = new List<List<string>>();
+        if (s.Length > 0 && "=+-@".Contains(s[0])) s = "'" + s;
+        return s.IndexOfAny(new[] { ';', '"', '\r', '\n' }) >= 0 || s != s.Trim() ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+    }
+
+    private static string Unprotect(string s) => s.Length > 1 && s[0] == '\'' && "=+-@".Contains(s[1]) ? s[1..] : s;
+
+    private static List<(int Line, List<string> Cells)> ParseCsv(string text, List<string> errors)
+    {
+        var rows = new List<(int Line, List<string> Cells)>();
+        int start = 1;
         var row = new List<string>();
         var cell = new System.Text.StringBuilder();
         bool quoted = false, wasQuoted = false;
@@ -230,15 +245,15 @@ public static class ProjectTranslation
                 case '"' when cell.Length == 0 && !wasQuoted: quoted = wasQuoted = true; break;
                 case '"': errors.Add($"ligne {line} : guillemet inattendu"); return rows;
                 case ';': row.Add(cell.ToString()); cell.Clear(); wasQuoted = false; break;
-                case '\r': break;
-                case '\n': row.Add(cell.ToString()); cell.Clear(); wasQuoted = false; rows.Add(row); row = new List<string>(); line++; break;
+                case '\r' when i + 1 < text.Length && text[i + 1] == '\n': break;
+                case '\r' or '\n': row.Add(cell.ToString()); cell.Clear(); wasQuoted = false; rows.Add((start, row)); row = new List<string>(); line++; start = line; break;
                 default:
                     if (wasQuoted) { errors.Add($"ligne {line} : texte après un guillemet fermant"); return rows; }
                     cell.Append(ch); break;
             }
         }
         if (quoted) { errors.Add($"ligne {line} : guillemet non fermé"); return rows; }
-        if (cell.Length > 0 || row.Count > 0) { row.Add(cell.ToString()); rows.Add(row); }
+        if (cell.Length > 0 || row.Count > 0) { row.Add(cell.ToString()); rows.Add((start, row)); }
         return rows;
     }
 }

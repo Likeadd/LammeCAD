@@ -32,6 +32,8 @@ public class ProjectContentTests
     [InlineData("CON.txt", false)]
     [InlineData("com1", false)]
     [InlineData("fin.", false)]
+    [InlineData("CONIN$", false)]
+    [InlineData("CON .txt", false)]
     [InlineData("", false)]
     public void Attachment_names_are_plain_safe_file_names(string name, bool valid) =>
         (ProjectAttachment.NameError(name) == null).Should().Be(valid);
@@ -58,6 +60,26 @@ public class ProjectContentTests
         errors.Should().BeEmpty();
         entries.Select(e => e.Source).Should().Equal("Pompe; \"P1\"", "Ancien");
         entries[0].Translations["de"].Should().Be("Pumpe; \"P1\"");
+    }
+
+    [Fact]
+    public void Spreadsheet_quirks_are_tolerated_and_formula_like_cells_are_protected()
+    {
+        var csv = ProjectTranslation.ToCsv(new[] { "+24V", "-K1", "=A1" }, null);
+        csv.Should().Contain("'+24V;").And.Contain("'-K1;").And.Contain("'=A1;");
+        // « ; » final de l'en-tête, fins de ligne CR seules, cellules vides en trop, préfixe « ' » retiré
+        var (entries, errors) = ProjectTranslation.FromCsv("source;en;\r'+24V;'+24 V DC;\rK1;Relay;;\r");
+        errors.Should().BeEmpty();
+        entries.Select(e => (e.Source, e.Translations["en"])).Should().Equal(("+24V", "+24 V DC"), ("K1", "Relay"));
+    }
+
+    [Fact]
+    public void Csv_errors_name_the_physical_line_and_are_capped()
+    {
+        var (_, errors) = ProjectTranslation.FromCsv("source;en\r\n\"A\r\nB\";x\r\n;y\r\n");
+        errors.Should().ContainSingle().Which.Should().StartWith("ligne 4");
+        ProjectTranslation.FromCsv("source;" + string.Join(';', Enumerable.Repeat("zz", 100000))).Errors.Should().HaveCount(1);
+        ProjectTranslation.FromCsv("source;en\r\n" + new string('a', TextGlossary.MaxText + 1) + ";b\r\n").Errors.Single().Should().StartWith("ligne 2");
     }
 
     [Theory]

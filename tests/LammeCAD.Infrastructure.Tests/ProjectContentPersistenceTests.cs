@@ -12,6 +12,20 @@ namespace LammeCAD.Infrastructure.Tests;
 public class ProjectContentPersistenceTests
 {
     [Fact]
+    public void An_attachment_of_the_maximum_size_can_be_saved_and_reopened()
+    {
+        // base64 (× 4/3) + nom et description au maximum : sous la limite de JSON par entité du fichier projet
+        ((long)ProjectAttachment.MaxBytes * 4 / 3 + 2 * 1024).Should().BeLessThan(ProjectStore.MaxEntityJsonBytes);
+        using var t = new TempDir();
+        var doc = ProjectDocument.CreateNew("P");
+        var a = new ProjectContentService(doc).AddAttachment(new string('n', ProjectAttachment.MaxName - 4) + ".bin", new byte[ProjectAttachment.MaxBytes],
+            new string('d', ProjectAttachment.MaxDescription));
+        var path = t.File("max.vcad");
+        ProjectStore.Save(doc, path);
+        ProjectStore.Open(path).Get<ProjectAttachment>(a.Id)!.Data.Length.Should().Be(ProjectAttachment.MaxBytes);
+    }
+
+    [Fact]
     public void Attachments_glossary_signatures_and_output_language_round_trip()
     {
         using var t = new TempDir();

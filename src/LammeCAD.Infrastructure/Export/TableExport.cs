@@ -108,7 +108,7 @@ public static class TableExport
         return candidate;
     }
 
-    internal static void AtomicWrite(string path, Action<string> write)
+    public static void AtomicWrite(string path, Action<string> write)
     {
         var name = Path.GetFileName(path);
         // un « : » dans le nom désigne un flux de données alternatif NTFS (« projet.vcad:x.csv ») : jamais écrit

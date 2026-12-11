@@ -1,3 +1,4 @@
+using LammeCAD.Infrastructure.Export;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Projects;
 using LammeCAD.Domain.Entities;
@@ -41,10 +42,7 @@ public partial class MainViewModel
         path ??= Ui.PickOpenFile(Text.Get("attach.filter"), Text.Get("cmd.file.attachment.add"));
         if (path == null) return;
         // entrée non fiable : taille bornée AVANT lecture ; le contenu n'est jamais ouvert ni interprété
-        var file = new FileInfo(path);
-        if (!file.Exists) throw new IOException(Text.Format("tb.logo.missing", path));
-        if (file.Length > ProjectAttachment.MaxBytes) throw new InvalidOperationException(Text.Format("attach.toobig", file.Length, ProjectAttachment.MaxBytes));
-        var a = ContentSvc.AddAttachment(file.Name, File.ReadAllBytes(path));
+        var a = ContentSvc.AddAttachment(Path.GetFileName(path), ReadBounded(path, ProjectAttachment.MaxBytes));
         Log(Text.Format("attach.done", a.Name, a.Data.Length));
     }
 
@@ -64,7 +62,7 @@ public partial class MainViewModel
         if (ChooseAttachment(Text.Get("cmd.file.attachment.export"), name) is not { } a) return;
         var path = Ui.PickSaveFile(Text.Get("attach.filter"), Text.Get("cmd.file.attachment.export"), Path.GetExtension(a.Name), a.Name);
         if (path == null) return;
-        File.WriteAllBytes(path, a.Data);
+        TableExport.AtomicWrite(path, tmp => File.WriteAllBytes(tmp, a.Data));
         Log(Text.Format("attach.saved", a.Name, path));
     }
 
@@ -79,7 +77,8 @@ public partial class MainViewModel
     {
         path ??= Ui.PickSaveFile(Text.Get("translate.filter"), Text.Get("cmd.file.translation.export"), ".csv", "traductions.csv");
         if (path == null) return;
-        File.WriteAllText(path, ContentSvc.ExportTranslations(), new System.Text.UTF8Encoding(true));
+        var csv = ContentSvc.ExportTranslations();
+        TableExport.AtomicWrite(path, tmp => File.WriteAllText(tmp, csv, new System.Text.UTF8Encoding(true)));
         Log(Text.Format("translate.exported", path));
     }
 
@@ -87,12 +86,31 @@ public partial class MainViewModel
     {
         path ??= Ui.PickOpenFile(Text.Get("translate.filter"), Text.Get("cmd.file.translation.import"));
         if (path == null) return;
-        var file = new FileInfo(path);
-        if (!file.Exists) throw new IOException(Text.Format("tb.logo.missing", path));
-        if (file.Length > ProjectTranslation.MaxCsvChars) throw new InvalidOperationException(Text.Format("attach.toobig", file.Length, ProjectTranslation.MaxCsvChars));
-        var (n, errors) = ContentSvc.ImportTranslations(File.ReadAllText(path));
+        string csv;
+        // UTF-8 strict : un tableau réenregistré dans un autre encodage (ex. « CSV » ANSI d'Excel) est refusé plutôt que lu avec des « � »
+        try { csv = new System.Text.UTF8Encoding(false, throwOnInvalidBytes: true).GetString(ReadBounded(path, ProjectTranslation.MaxCsvChars)); }
+        catch (System.Text.DecoderFallbackException) { throw new InvalidOperationException(Text.Get("translate.notutf8")); }
+        var (n, errors, unknown) = ContentSvc.ImportTranslations(csv);
         if (errors.Count > 0) throw new InvalidOperationException(Text.Format("translate.refused", string.Join(Environment.NewLine, errors.Take(10))));
         Log(Text.Format("translate.imported", n));
+        if (unknown > 0) { Log(Text.Format("translate.unknown", unknown)); Ui.Warn(Text.Format("translate.unknown", unknown)); }
+    }
+
+    /// <summary>Lecture bornée d'un fichier non fiable : refus au-delà de <paramref name="max"/> octets, même si le fichier grossit pendant la lecture.</summary>
+    private static byte[] ReadBounded(string path, int max)
+    {
+        if (!File.Exists(path)) throw new IOException(Text.Format("tb.logo.missing", path));
+        using var s = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        if (s.Length > max) throw new InvalidOperationException(Text.Format("attach.toobig", s.Length, max));
+        var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        int read;
+        while ((read = s.Read(chunk, 0, chunk.Length)) > 0)
+        {
+            if (buffer.Length + read > max) throw new InvalidOperationException(Text.Format("attach.toobig", buffer.Length + read, max));
+            buffer.Write(chunk, 0, read);
+        }
+        return buffer.ToArray();
     }
 
     private void SetOutputLanguage(string? language)

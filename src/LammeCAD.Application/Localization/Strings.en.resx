@@ -1583,6 +1583,8 @@ Remove them?</value></data>
   <data name="translate.field" xml:space="preserve"><value>Language</value></data>
   <data name="translate.language.none" xml:space="preserve"><value>Outputs in the original language</value></data>
   <data name="translate.language.done" xml:space="preserve"><value>Outputs translated into: {0}</value></data>
+  <data name="translate.notutf8" xml:space="preserve"><value>The table is not UTF-8: save it as "CSV UTF-8" and import it again</value></data>
+  <data name="translate.unknown" xml:space="preserve"><value>{0} text(s) of the table are not in the project: table from another project, or texts changed by the spreadsheet. They will not be translated.</value></data>
   <data name="cmd.cable.tag.ends" xml:space="preserve"><value>Tag cables origin/destination</value></data>
   <data name="cable.tag.ends.tx" xml:space="preserve"><value>Tag cables</value></data>
   <data name="cable.tag.ends.done" xml:space="preserve"><value>{0} cable(s) tagged origin/destination</value></data>

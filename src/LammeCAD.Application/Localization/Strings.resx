@@ -1583,6 +1583,8 @@ Les retirer ?</value></data>
   <data name="translate.field" xml:space="preserve"><value>Langue</value></data>
   <data name="translate.language.none" xml:space="preserve"><value>Sorties dans la langue d'origine</value></data>
   <data name="translate.language.done" xml:space="preserve"><value>Sorties traduites en : {0}</value></data>
+  <data name="translate.notutf8" xml:space="preserve"><value>Le tableau n'est pas en UTF-8 : enregistrez-le au format « CSV UTF-8 » puis réimportez-le</value></data>
+  <data name="translate.unknown" xml:space="preserve"><value>{0} texte(s) du tableau sont absents du projet : tableau d'un autre projet, ou textes modifiés par le tableur. Ils ne seront pas traduits.</value></data>
   <data name="cmd.cable.tag.ends" xml:space="preserve"><value>Repérer les câbles origine/destination</value></data>
   <data name="cable.tag.ends.tx" xml:space="preserve"><value>Repérer les câbles</value></data>
   <data name="cable.tag.ends.done" xml:space="preserve"><value>{0} câble(s) repéré(s) origine/destination</value></data>
