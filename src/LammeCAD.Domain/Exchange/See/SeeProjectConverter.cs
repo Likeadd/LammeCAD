@@ -1,3 +1,4 @@
+using LammeCAD.Domain.Projects;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using LammeCAD.Domain.Dossier;
@@ -108,6 +109,7 @@ public static partial class SeeProjectConverter
         private readonly List<ExModule> _modules = new();
         private readonly List<ExIoPoint> _io = new();
         private readonly List<Entity> _extras = new();
+        private readonly Dictionary<string, ValueMap> _glossary = new(StringComparer.Ordinal);
         private readonly List<ConversionItem> _items = new();
         private readonly List<LostRelation> _lost = new();
 
@@ -147,7 +149,9 @@ public static partial class SeeProjectConverter
 
             var name = One(_d.Name);
             var (client, job, settings) = TitleBlock();
-            var project = new ExchangeProject(new ExInfo(name.Length == 0 ? "Projet importé" : name, client, job, "IEC", "fr", settings), _folios.ToValueList(), _components.ToValueList(),
+            settings = Voltages(settings);
+            var language = ProjectKeys.Languages.Contains(_d.Language) ? _d.Language : "fr";
+            var project = new ExchangeProject(new ExInfo(name.Length == 0 ? "Projet importé" : name, client, job, "IEC", language, settings), _folios.ToValueList(), _components.ToValueList(),
                 _placements.ToValueList(), _wires.ToValueList(), _strips.ToValueList(), _terminals.ToValueList(), _cables.ToValueList(), _cores.ToValueList(), _plcs.ToValueList(),
                 _modules.ToValueList(), _io.ToValueList(), Connections().ToValueList());
             var plan = ExchangePlanner.Plan(project, _catalog, _seed.Value, _cancel);
@@ -172,6 +176,21 @@ public static partial class SeeProjectConverter
 
         // ---------- folios ----------
 
+        /// <summary>Signataires et dates du folio ; l'émetteur SEE est lu comme approbateur (correspondance À VALIDER, signalée).</summary>
+        private ValueMap Signatures(SeeSheet s, string id)
+        {
+            var m = ValueMap.Empty;
+            void Set(string key, string value) { if (Line(value) is { Length: > 0 } v) m = m.With(key, Cut(v, FolioSignatures.MaxLength)); }
+            Set(FolioSignatures.DrawnBy, s.DrawnBy);
+            Set(FolioSignatures.DrawnDate, s.DrawnDate);
+            Set(FolioSignatures.CheckedBy, s.CheckedBy);
+            Set(FolioSignatures.CheckedDate, s.CheckedDate);
+            Set(FolioSignatures.ApprovedBy, s.ApprovedBy);
+            Set(FolioSignatures.ApprovedDate, s.ApprovedDate);
+            if (m.ContainsKey(FolioSignatures.ApprovedBy)) Add(ItemOutcome.Converted, "signatures", id, $"folio {One(s.Number)} : émetteur SEE « {Line(s.ApprovedBy)} » repris comme approbateur, à vérifier");
+            return m;
+        }
+
         private void Folios()
         {
             var main = _d.Sheets.Where(s => s.Type is SeeSheet.Drawing or SeeSheet.Layout).GroupBy(s => s.Group).OrderByDescending(g => g.Count())
@@ -192,7 +211,7 @@ public static partial class SeeProjectConverter
                     taken.Add(n);
                     Add(ItemOutcome.Converted, "folio-number", id, $"{what} : numéro d'ordre {n}");
                 }
-                var props = ValueMap.Empty;
+                var props = Signatures(s, id);
                 if (s.Group != main && One(s.Group.Trim('\\', ' ')) is { Length: > 0 } section) props = props.With(FolioProps.Section, Cut(section, 64));
                 if (!own && s.Group == main && One(s.Number) is { Length: > 0 and <= FolioNumbering.MaxLabel } label) props = props.With(FolioProps.Label, label);
                 var kind = s.Type == SeeSheet.Layout ? FolioKind.Layout : _headers.Contains(s.Id) ? FolioKind.Plc
@@ -430,6 +449,28 @@ public static partial class SeeProjectConverter
         /// Champs du cartouche de SEE → informations du projet. Correspondance relevée sur un projet de l'utilisateur (À VALIDER) : 01 désignation, 02 client,
         /// 03 affaire, 04 à 06 adresse du site, 09 société ; chaque reprise et chaque champ laissé de côté figurent au rapport.
         /// </summary>
+        /// <summary>Tensions nommées des équipotentielles : rattachées au nom du potentiel ; sans nom ou en conflit : signalées.</summary>
+        private ValueMap Voltages(ValueMap settings)
+        {
+            foreach (var n in _d.Nets.Where(n => Line(n.Voltage).Length > 0).OrderBy(n => n.Id))
+            {
+                var voltage = Line(n.Voltage);
+                var id = "net-" + N(n.Id);
+                var label = One(n.Label);
+                if (label.Length == 0) { Add(ItemOutcome.Missing, "voltage", id, $"tension {voltage} sur une équipotentielle sans nom : à donner après avoir nommé le potentiel"); continue; }
+                if (PotentialVoltages.Error(voltage).Length > 0) { Add(ItemOutcome.Missing, "voltage", id, $"{label} : tension « {Cut(voltage, 40)} » non valide, non reprise"); continue; }
+                var key = PotentialVoltages.Prefix + label;
+                if (settings.TryGetValue(key, out var known))
+                {
+                    if (known != voltage) Add(ItemOutcome.Converted, "voltage", id, $"{label} : tension {voltage} ignorée, {known} déjà retenue");
+                    continue;
+                }
+                settings = settings.With(key, voltage);
+                Add(ItemOutcome.Imported, "voltage", id, $"{label} : {voltage}");
+            }
+            return settings;
+        }
+
         private (string Client, string Job, ValueMap Settings) TitleBlock()
         {
             string F(string k) => _d.Info.TryGetValue(k, out var v) ? Line(v) : "";
@@ -573,7 +614,7 @@ public static partial class SeeProjectConverter
                 var real = all.Where(IsReal).ToList();
                 if (real.Count == 0) { Add(ItemOutcome.Missing, "strip", id, $"bornier {tag} déclaré sans aucune borne : non repris"); continue; }
                 var location = real.Select(t => t.SymbolId is { } x ? One(_symbolsById.GetValueOrDefault(x)?.Location ?? "") : "").FirstOrDefault(l => l.Length > 0) ?? "";
-                _strips.Add(new ExStrip(id, tag, default, location, "", "1", ConnectorGender.None, null, ValueMap.Empty));
+                _strips.Add(new ExStrip(id, tag, default, location, "", "1", ConnectorGender.None, null, StopAttributes(s, id)));
                 foreach (var t in real)
                 {
                     var tid = "term-" + N(t.Id);
@@ -594,6 +635,22 @@ public static partial class SeeProjectConverter
             }
         }
 
+        /// <summary>Butées d'arrêt du bornier en accessoires automatiques ; classe sans code d'article : signalée, non reprise.</summary>
+        private ValueMap StopAttributes(SeeStrip s, string id)
+        {
+            if (s.Stops <= 0) return ValueMap.Empty;
+            var code = One(s.StopCode);
+            var text = code.Length == 0 ? "" : $"{N(s.Stops)}*{code}";
+            if (text.Length > 0 && StripAccessories.Error(text).Length == 0)
+            {
+                Add(ItemOutcome.Imported, "strip-stops", id, $"{One(s.Tag)} : {text}");
+                return ValueMap.Empty.With(StripAccessories.Attribute, text);
+            }
+            var what = One(s.StopClass) is { Length: > 0 } c ? $"classe {c}" : "sans classe";
+            Add(ItemOutcome.Missing, "strip-stops", id, $"{One(s.Tag)} : {N(s.Stops)} butée(s) d'arrêt ({what}) sans code d'article exploitable : à saisir avec « Accessoires de bornier »");
+            return ValueMap.Empty;
+        }
+
         private void Cables()
         {
             var terminals = _d.Terminals.ToDictionary(t => t.Id);
@@ -606,7 +663,12 @@ public static partial class SeeProjectConverter
                 var cores = byCable[c.Id].OrderBy(k => k.Position).ThenBy(k => k.Id).ToList();
                 var article = c.SymbolId is { } x ? _articlesOf.GetValueOrDefault(x)?.Select(a => One(a.Code)).FirstOrDefault(v => v.Length > 0) ?? "" : "";
                 var strip = cores.Select(k => k.TerminalId is { } t && terminals.TryGetValue(t, out var tt) ? "strip-" + N(tt.StripId) : null).FirstOrDefault(v => v != null && strips.Contains(v));
-                _cables.Add(new ExCable(id, tag, article, One(c.Type), Math.Max(1, cores.Count), Section(c.Gauge) ?? 0, cores.Any(k => k.Protective), Math.Max(0, c.Length), strip, null, ValueMap.Empty));
+                var construction = (c.Twisted, c.Shielded) switch
+                {
+                    (true, true) => CableConstruction.TwistedShielded, (true, false) => CableConstruction.Twisted, (false, true) => CableConstruction.Shielded, _ => CableConstruction.Standard,
+                };
+                var attributes = construction.Length == 0 ? ValueMap.Empty : ValueMap.Empty.With(CableConstruction.Attribute, construction);
+                _cables.Add(new ExCable(id, tag, article, One(c.Type), Math.Max(1, cores.Count), Section(c.Gauge) ?? 0, cores.Any(k => k.Protective), Math.Max(0, c.Length), strip, null, attributes));
                 if (c.Length <= 0) Add(ItemOutcome.Converted, "cable-length", id, $"{tag} : longueur absente du projet SEE");
                 bool first = true;
                 int index = 0;
@@ -757,8 +819,26 @@ public static partial class SeeProjectConverter
                 var text = string.Join("\n", t.Value.Split('#').Select(One)).Trim('\n');
                 if (text.Length == 0) continue;
                 // hauteur : valeur estimée d'après l'aspect des folios d'origine (À VALIDER à l'écran)
-                Note("text/" + N(t.Id), sheet, At(sheet, t.X, t.Y), Cut(text, 1000), Math.Clamp(Math.Round(t.Size * 0.03, 2), 1.5, 10), (360 - (((t.Angle % 360) + 360) % 360)) % 360);
+                var source = Cut(text, 1000);
+                Note("text/" + N(t.Id), sheet, At(sheet, t.X, t.Y), source, Math.Clamp(Math.Round(t.Size * 0.03, 2), 1.5, 10), (360 - (((t.Angle % 360) + 360) % 360)) % 360);
                 Add(ItemOutcome.Imported, "text", "text-" + N(t.Id), "");
+                var translations = ValueMap.Empty;
+                foreach (var (lang, value) in t.Translations)
+                    if (string.Join("\n", value.Split('#').Select(One)).Trim('\n') is { Length: > 0 } v) translations = translations.With(lang, Cut(v, TextGlossary.MaxText));
+                if (translations.Count > 0 && source.Length <= TextGlossary.MaxText)
+                {
+                    if (!_glossary.TryGetValue(source, out var known)) _glossary[source] = translations;
+                    else if (known != translations) Add(ItemOutcome.Converted, "translation", "text-" + N(t.Id), $"« {Cut(Line(source), 40)} » traduit différemment ailleurs : première traduction retenue");
+                }
+            }
+            if (_glossary.Count > 0)
+            {
+                _extras.Add(new TextGlossary
+                {
+                    Id = DerivedId.Of(_seed, "glossary"),
+                    Entries = _glossary.OrderBy(kv => kv.Key, StringComparer.Ordinal).Take(TextGlossary.MaxEntries).Select(kv => new GlossaryEntry(kv.Key, kv.Value)).ToValueList(),
+                });
+                Add(ItemOutcome.Imported, "translation", "glossary", $"{_glossary.Count} texte(s) traduit(s) dans d'autres langues");
             }
             foreach (var g in _d.Graphics.OrderBy(g => g.Id))
             {

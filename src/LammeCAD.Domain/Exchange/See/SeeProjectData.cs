@@ -11,6 +11,8 @@ public sealed record SeeProjectData(string Name, string Version)
 {
     /// <summary>Champs du cartouche du projet, par nom de champ de SEE (« 01 » à « 14 », « DATEAFFCREA »).</summary>
     public ValueMap Info { get; init; }
+    /// <summary>Langue principale des textes (fr, en, de, es ; « » : inconnue).</summary>
+    public string Language { get; init; } = "";
     public ValueList<SeeSheet> Sheets { get; init; }
     public ValueList<SeeSymbol> Symbols { get; init; }
     public ValueList<SeePin> Pins { get; init; }
@@ -31,6 +33,14 @@ public sealed record SeeProjectData(string Name, string Version)
 public sealed record SeeSheet(long Id, int Type, string Group, string Number, int Order, double Step, string Title, string Revision)
 {
     public const int Drawing = 9, Generated = 7, Layout = 3, Internal = 13;
+
+    /// <summary>Réalisateur, vérificateur, émetteur (lu comme approbateur, correspondance À VALIDER) et dates de création, vérification, approbation.</summary>
+    public string DrawnBy { get; init; } = "";
+    public string DrawnDate { get; init; } = "";
+    public string CheckedBy { get; init; } = "";
+    public string CheckedDate { get; init; } = "";
+    public string ApprovedBy { get; init; } = "";
+    public string ApprovedDate { get; init; } = "";
 }
 
 /// <summary>
@@ -48,16 +58,30 @@ public sealed record SeePin(long Id, long SymbolId, string Name, double X, doubl
 public sealed record SeeSegment(long Id, long SheetId, double X1, double Y1, double X2, double Y2, long? NetId);
 
 /// <summary>Potentiel de SEE : repère affiché et nature (1 puissance, 5 neutre, 8 terre, 10 et 11 réseau, 12 commande).</summary>
-public sealed record SeeNet(long Id, string Label, int Kind, string Gauge);
+public sealed record SeeNet(long Id, string Label, int Kind, string Gauge)
+{
+    /// <summary>Tension nommée de l'équipotentielle (ex. « +24VDC ») ; « » : aucune.</summary>
+    public string Voltage { get; init; } = "";
+}
 
 public sealed record SeeReference(long Id, string Tag);
 
-public sealed record SeeStrip(long Id, string Tag);
+public sealed record SeeStrip(long Id, string Tag)
+{
+    /// <summary>Butées d'arrêt : classe et code d'article, nombre posé (début + fin).</summary>
+    public string StopClass { get; init; } = "";
+    public string StopCode { get; init; } = "";
+    public int Stops { get; init; }
+}
 
 /// <summary>Borne. <see cref="Type"/> 0 ou 1 : borne ; au-delà : accessoire (butée, séparation).</summary>
 public sealed record SeeTerminal(long Id, long StripId, string Number, int Type, int Position, long? SymbolId);
 
-public sealed record SeeCable(long Id, long? SymbolId, string Tag, string Type, string Gauge, double Length, string From, string To);
+public sealed record SeeCable(long Id, long? SymbolId, string Tag, string Type, string Gauge, double Length, string From, string To)
+{
+    public bool Twisted { get; init; }
+    public bool Shielded { get; init; }
+}
 
 /// <summary>Âme : <see cref="SegmentId"/> et <see cref="MarkId"/> viennent du repère de câble posé sur le fil ; <see cref="TerminalId"/> = borne raccordée.</summary>
 public sealed record SeeCore(long Id, long CableId, int Position, string Marking, string Color, string Gauge, bool Protective, long? SegmentId, long? MarkId, long? TerminalId)
@@ -69,7 +93,11 @@ public sealed record SeeCore(long Id, long CableId, int Position, string Marking
 /// <summary>Matériel affecté à un symbole (référence du fabricant).</summary>
 public sealed record SeeArticle(long SymbolId, string Class, string Code, int Quantity);
 
-public sealed record SeeText(long Id, long SheetId, string Value, double X, double Y, int Size, int Angle);
+public sealed record SeeText(long Id, long SheetId, string Value, double X, double Y, int Size, int Angle)
+{
+    /// <summary>Traductions du texte (langue fr, en, de, es → valeur), lues dans les autres langues du projet.</summary>
+    public ValueMap Translations { get; init; } = ValueMap.Empty;
+}
 
 /// <summary>Trait libre du folio : 1 ligne et 4 trait court (4 valeurs), 2 rectangle (4 sommets), 16 image (non reprise) ; autre type : non repris.</summary>
 public sealed record SeeGraphic(long Id, long SheetId, int Type, ValueList<double> Values);

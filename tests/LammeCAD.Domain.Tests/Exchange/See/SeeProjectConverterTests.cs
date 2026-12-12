@@ -1,3 +1,4 @@
+using LammeCAD.Domain.Projects;
 using FluentAssertions;
 using LammeCAD.Domain.Dossier;
 using LammeCAD.Domain.Entities;
@@ -277,4 +278,40 @@ public class SeeProjectConverterTests
 
     [Fact]
     public void Same_source_and_seed_give_the_same_project() => Run(Data()).Entities.Should().Equal(Run(Data()).Entities);
+
+    [Fact]
+    public void Signatories_voltages_end_stops_cable_construction_and_translations_are_taken_over()
+    {
+        var d = Data();
+        d = d with
+        {
+            Language = "fr",
+            Sheets = d.Sheets.Select(s => s.Id == 1 ? s with { DrawnBy = "M.P", DrawnDate = "2020-08-19", CheckedBy = "J.V", ApprovedBy = "R.C" } : s).ToValueList(),
+            Nets = d.Nets.Select(n => n.Id == 3 ? n with { Voltage = "+24VDC" } : n.Id == 4 ? n with { Label = "", Voltage = "0VDC" } : n).ToValueList(),
+            Strips = ValueList.Of(new SeeStrip(300, "X1") { StopClass = "BDJACC", StopCode = "BUT-1", Stops = 2 }, new SeeStrip(301, "X9") { StopClass = "BDJACC", Stops = 2 }),
+            Terminals = d.Terminals.Add(new SeeTerminal(312, 301, "1", 1, 1, null)),
+            Cables = ValueList.Of(new SeeCable(400, null, "W1", "", "1.5", 0, "", "") { Twisted = true, Shielded = true }),
+            Texts = ValueList.Of(new SeeText(500, 1, "Armoire", 3, 3, 80, 0) { Translations = Map(("en", "Cabinet"), ("de", "Schrank")) }),
+        };
+        var p = Run(d);
+
+        var folio = p.Entities.OfType<Folio>().Single(f => f.Number == 1);
+        folio.Properties[FolioSignatures.DrawnBy].Should().Be("M.P");
+        folio.Properties[FolioSignatures.DrawnDate].Should().Be("2020-08-19");
+        folio.Properties[FolioSignatures.ApprovedBy].Should().Be("R.C");
+        p.Report.Items.Should().Contain(i => i.Kind == "signatures" && i.Outcome == ItemOutcome.Converted);
+
+        var info = p.Entities.OfType<ProjectInfo>().Single();
+        info.Settings[PotentialVoltages.Prefix + "L0"].Should().Be("+24VDC");
+        p.Report.Items.Should().Contain(i => i.Kind == "voltage" && i.Outcome == ItemOutcome.Missing, "tension sur une équipotentielle sans nom");
+
+        StripAccessories.Text(p.Entities.OfType<TerminalStrip>().Single(s => s.Tag == "X1"), info).Should().Be("2*BUT-1");
+        p.Report.Items.Should().Contain(i => i.Kind == "strip-stops" && i.Outcome == ItemOutcome.Missing && i.Message.Contains("BDJACC"));
+
+        CableConstruction.Of(p.Entities.OfType<Cable>().Single()).Should().Be(CableConstruction.TwistedShielded);
+
+        var glossary = p.Entities.OfType<TextGlossary>().Single();
+        glossary.Entries.Single().Should().Be(new GlossaryEntry("Armoire", Map(("en", "Cabinet"), ("de", "Schrank"))));
+        ProjectTranslation.Translator(p.Entities, info with { Settings = info.Settings.With(ProjectTranslation.Setting, "en") })("Armoire").Should().Be("Cabinet");
+    }
 }

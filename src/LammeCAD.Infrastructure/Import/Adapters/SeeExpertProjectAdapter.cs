@@ -62,6 +62,26 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
         foreach (var t in Tables)
             if (!SqliteFile.IsTable(c, t)) throw new InvalidDataException($"ce fichier n'est pas un projet {SeeProjectConverter.Format} lisible : table {t} absente");
 
+        // colonnes facultatives (selon la version de SEE) : lues si présentes, valeur neutre sinon ; noms de tables et colonnes constants
+        var columns = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        bool Has(string table, string column)
+        {
+            if (!columns.TryGetValue(table, out var set))
+            {
+                set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (SqliteFile.IsTable(c, table))
+                {
+                    using var q = c.CreateCommand();
+                    q.CommandText = $"SELECT name FROM pragma_table_info('{table}')";
+                    using var rr = q.ExecuteReader();
+                    while (rr.Read()) set.Add(rr.GetString(0));
+                }
+                columns[table] = set;
+            }
+            return set.Contains(column);
+        }
+        string Col(string table, string alias, string column, string fallback = "NULL") => Has(table, column) ? $"{alias}.{column}" : fallback;
+
         List<T> Rows<T>(string sql, Func<Row, T> map)
         {
             var list = new List<T>();
@@ -98,11 +118,18 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
             r => (Id: r.Long(0), Type: r.Long(1), Object: r.Long(2), Index: r.Text(3), Order: r.Int(4), Author: r.Text(5), Date: DateOf(r.Long(6))));
         var last = revisions.Where(r => r.Type == 2).GroupBy(r => r.Object).ToDictionary(g => g.Key, g => g.Last().Index);
 
-        var sheets = Rows("SELECT ID_SHEET, TYPE, FUNCTIONAL_GROUP, NUMBER, ORDER_NUMBER, STEP FROM SEE_SHEET ORDER BY ID_SHEET", r =>
+        string Sign(string column, string fallback) => Col("SEE_SHEET", "h", column, fallback);
+        bool voltages = Has("SEE_EQUIPOTENTIAL", "ID_VOLTAGE") && Has("SEE_VOLTAGE", "NAME");
+        bool associations = Has("SEE_SYMBOL", "ID_CABLE_ASSOCIATION") && Has("SEE_CABLE_ASSOCIATION", "TWISTED") && Has("SEE_CABLE_ASSOCIATION", "SHIELDED");
+        var sheets = Rows("SELECT h.ID_SHEET, h.TYPE, h.FUNCTIONAL_GROUP, h.NUMBER, h.ORDER_NUMBER, h.STEP, " + Sign("REALISATOR", "''") + ", " + Sign("CREATION_DATE", "0") + ", "
+            + Sign("VERIFICATOR", "''") + ", " + Sign("VERIFICATION_DATE", "0") + ", " + Sign("ORIGINATOR", "''") + ", " + Sign("APPROBATION_DATE", "0") + " FROM SEE_SHEET h ORDER BY h.ID_SHEET", r =>
         {
             var id = r.Long(0);
             double step = r.Real(5);
-            return new SeeSheet(id, r.Int(1), r.Text(2), r.Text(3), r.Int(4), step is > 0 and <= 100 ? step : 5, values.GetValueOrDefault((2, id, "$FOLTITRE"), ""), last.GetValueOrDefault(id, ""));
+            return new SeeSheet(id, r.Int(1), r.Text(2), r.Text(3), r.Int(4), step is > 0 and <= 100 ? step : 5, values.GetValueOrDefault((2, id, "$FOLTITRE"), ""), last.GetValueOrDefault(id, ""))
+            {
+                DrawnBy = r.Text(6), DrawnDate = DateOf(r.Long(7)), CheckedBy = r.Text(8), CheckedDate = DateOf(r.Long(9)), ApprovedBy = r.Text(10), ApprovedDate = DateOf(r.Long(11)),
+            };
         });
 
         const string definition = "LEFT JOIN (SELECT f.NAME AS F, d.NAME AS N, min(d.ID_DEF_SYMBOL) AS I FROM SEE_DEF_SYMBOL d JOIN SEE_FAMILY f ON f.ID_FAMILY=d.ID_FAMILY GROUP BY 1,2) k "
@@ -142,16 +169,21 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
             Symbols = symbols.ToValueList(),
             Pins = pins.ToValueList(),
             Segments = segments.Select(s => s.Segment).ToValueList(),
-            Nets = Rows("SELECT e.ID_EQUIPOTENTIAL, t.LABEL, e.SIGNAL_TYPE, e.GAUGE FROM SEE_EQUIPOTENTIAL e LEFT JOIN SEE_TAG t ON t.ID_TAG=e.ID_TAG ORDER BY 1",
-                r => new SeeNet(r.Long(0), r.Text(1), r.Int(2), r.Text(3))).ToValueList(),
+            Nets = Rows("SELECT e.ID_EQUIPOTENTIAL, t.LABEL, e.SIGNAL_TYPE, e.GAUGE, " + (voltages ? "u.NAME" : "''") + " FROM SEE_EQUIPOTENTIAL e LEFT JOIN SEE_TAG t ON t.ID_TAG=e.ID_TAG "
+                + (voltages ? "LEFT JOIN SEE_VOLTAGE u ON u.ID_VOLTAGE=e.ID_VOLTAGE " : "") + "ORDER BY 1",
+                r => new SeeNet(r.Long(0), r.Text(1), r.Int(2), r.Text(3)) { Voltage = r.Text(4) }).ToValueList(),
             References = Rows("SELECT ID_OFF_PAGE_REFERENCE, TAG FROM SEE_OFF_PAGE_REFERENCE ORDER BY 1", r => new SeeReference(r.Long(0), r.Text(1))).ToValueList(),
-            Strips = Rows("SELECT p.ID_TERMINAL_STRIP, t.TAG FROM SEE_TERMINAL_STRIP p LEFT JOIN SEE_SYMBOL s ON s.ID_SYMBOL=p.ID_SYMBOL LEFT JOIN SEE_TAG t ON t.ID_TAG=s.ID_TAG ORDER BY 1",
-                r => new SeeStrip(r.Long(0), r.Text(1))).ToValueList(),
+            Strips = Rows("SELECT p.ID_TERMINAL_STRIP, t.TAG, " + Col("SEE_TERMINAL_STRIP", "p", "STOP_CLASS", "''") + ", " + Col("SEE_TERMINAL_STRIP", "p", "STOP_CODE", "''") + ", "
+                + Col("SEE_TERMINAL_STRIP", "p", "STOP_BEGIN", "0") + ", " + Col("SEE_TERMINAL_STRIP", "p", "STOP_END", "0") + " FROM SEE_TERMINAL_STRIP p LEFT JOIN SEE_SYMBOL s ON s.ID_SYMBOL=p.ID_SYMBOL "
+                + "LEFT JOIN SEE_TAG t ON t.ID_TAG=s.ID_TAG ORDER BY 1",
+                r => new SeeStrip(r.Long(0), r.Text(1)) { StopClass = r.Text(2), StopCode = r.Text(3), Stops = (r.Int(4) != 0 ? 1 : 0) + (r.Int(5) != 0 ? 1 : 0) }).ToValueList(),
             Terminals = Rows("SELECT ID_TERMINAL, ID_TERMINAL_STRIP, NUMBER, TYPE, POSITION, ID_SYMBOL FROM SEE_TERMINAL ORDER BY 1",
                 r => new SeeTerminal(r.Long(0), r.Long(1), r.Text(2), r.Int(3), r.Int(4), r.Id(5))).ToValueList(),
-            Cables = Rows("SELECT c.ID_CABLE, c.ID_SYMBOL, t.TAG, c.TYPE, c.GAUGE, c.LENGTH, a.NAME, b.NAME FROM SEE_CABLE c LEFT JOIN SEE_SYMBOL s ON s.ID_SYMBOL=c.ID_SYMBOL LEFT JOIN SEE_TAG t ON t.ID_TAG=s.ID_TAG "
-                + "LEFT JOIN SEE_LOCATION a ON a.ID_LOCATION=c.ID_LOCATION_1 LEFT JOIN SEE_LOCATION b ON b.ID_LOCATION=c.ID_LOCATION_2 ORDER BY 1",
-                r => new SeeCable(r.Long(0), r.Id(1), r.Text(2), r.Text(3), r.Text(4), r.Real(5), r.Text(6), r.Text(7))).ToValueList(),
+            Cables = Rows("SELECT c.ID_CABLE, c.ID_SYMBOL, t.TAG, c.TYPE, c.GAUGE, c.LENGTH, a.NAME, b.NAME, " + (associations ? "k.TWISTED, k.SHIELDED" : "0, 0")
+                + " FROM SEE_CABLE c LEFT JOIN SEE_SYMBOL s ON s.ID_SYMBOL=c.ID_SYMBOL "
+                + "LEFT JOIN SEE_TAG t ON t.ID_TAG=s.ID_TAG LEFT JOIN SEE_LOCATION a ON a.ID_LOCATION=c.ID_LOCATION_1 LEFT JOIN SEE_LOCATION b ON b.ID_LOCATION=c.ID_LOCATION_2 "
+                + (associations ? "LEFT JOIN SEE_CABLE_ASSOCIATION k ON k.ID_CABLE_ASSOCIATION=s.ID_CABLE_ASSOCIATION " : "") + "ORDER BY 1",
+                r => new SeeCable(r.Long(0), r.Id(1), r.Text(2), r.Text(3), r.Text(4), r.Real(5), r.Text(6), r.Text(7)) { Twisted = r.Int(8) != 0, Shielded = r.Int(9) != 0 }).ToValueList(),
             Cores = Rows("SELECT w.ID_WIRE, w.ID_CABLE, w.POSITION, w.TAG, w.COLOR_CODE, w.GAUGE, e.SIGNAL_TYPE FROM SEE_WIRE w LEFT JOIN SEE_EQUIPOTENTIAL e ON e.ID_EQUIPOTENTIAL=w.ID_EQUIPOTENTIAL "
                 + "WHERE w.ID_CABLE IS NOT NULL ORDER BY 1", r =>
             {
@@ -162,13 +194,39 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
             }).ToValueList(),
             Articles = Rows("SELECT ID_SYMBOL, CLASS, CODE, QUANTITY FROM SEE_EQUIPMENT WHERE ID_SYMBOL IS NOT NULL ORDER BY ID_EQUIPMENT", r => new SeeArticle(r.Long(0), r.Text(1), r.Text(2), r.Int(3)))
                 .Where(a => a.Code.Length > 0 || a.Class.Length > 0).ToValueList(),
-            Texts = Rows("SELECT x.ID_TEXT, x.ID_SHEET, v.VALUE, v.POS_X, v.POS_Y, x.FONT_SIZE, x.FONT_ANGLE FROM SEE_TEXT x JOIN SEE_TEXT_VALUE v ON v.OBJECT_TYPE=1 AND v.ID_OBJECT=x.ID_TEXT "
-                + "WHERE x.ID_SHEET IS NOT NULL ORDER BY x.ID_TEXT, v.ID_LANGUAGE, v.ID_TEXT_VALUE", r => new SeeText(r.Long(0), r.Long(1), r.Text(2), r.Real(3), r.Real(4), r.Int(5), r.Int(6)))
-                .DistinctBy(t => t.Id).ToValueList(),
+            Language = Has("SEE_TEXT_VALUE", "ID_LANGUAGE")
+                ? LanguageOf(Rows("SELECT ID_LANGUAGE FROM SEE_TEXT_VALUE WHERE ID_LANGUAGE IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1", r => r.Long(0)).FirstOrDefault()) : "",
+            Texts = Texts(Rows("SELECT x.ID_TEXT, x.ID_SHEET, v.VALUE, v.POS_X, v.POS_Y, x.FONT_SIZE, x.FONT_ANGLE, " + Col("SEE_TEXT_VALUE", "v", "ID_LANGUAGE", "0") + " FROM SEE_TEXT x JOIN SEE_TEXT_VALUE v "
+                + "ON v.OBJECT_TYPE=1 AND v.ID_OBJECT=x.ID_TEXT WHERE x.ID_SHEET IS NOT NULL ORDER BY x.ID_TEXT, v.ID_TEXT_VALUE",
+                r => (Text: new SeeText(r.Long(0), r.Long(1), r.Text(2), r.Real(3), r.Real(4), r.Int(5), r.Int(6)), Language: r.Long(7)))),
             Graphics = Rows("SELECT ID_GRAPHICAL_OBJECT, ID_SHEET, TYPE, CASE WHEN length(BINARY_DATA)<=64 THEN BINARY_DATA END FROM SEE_GRAPHICAL_OBJECT WHERE ID_SHEET IS NOT NULL ORDER BY 1",
                 r => new SeeGraphic(r.Long(0), r.Long(1), r.Int(2), r.Floats(3))).ToValueList(),
             Revisions = revisions.Where(r => r.Type == 2).Select(r => new SeeRevision(r.Index, r.Order, r.Date, r.Author, labels.GetValueOrDefault(r.Id, ""))).Distinct().ToValueList(),
         };
+    }
+
+    /// <summary>Code de langue des identifiants Windows (LCID) relevés dans SEE ; inconnu : « ».</summary>
+    internal static string LanguageOf(long lcid) => (lcid & 0x3FF) switch { 0x0C => "fr", 0x09 => "en", 0x07 => "de", 0x0A => "es", _ => "" };
+
+    /// <summary>
+    /// Un texte par identifiant : sa valeur dans la langue principale du projet (la plus fréquente), les autres langues connues en traductions.
+    /// </summary>
+    internal static ValueList<SeeText> Texts(IReadOnlyList<(SeeText Text, long Language)> rows)
+    {
+        if (rows.Count == 0) return ValueList<SeeText>.Empty;
+        var main = rows.GroupBy(r => r.Language).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).First().Key;
+        var list = new List<SeeText>();
+        foreach (var g in rows.GroupBy(r => r.Text.Id))
+        {
+            var primary = g.FirstOrDefault(r => r.Language == main);
+            if (primary.Text == null) primary = g.First();
+            var translations = ValueMap.Empty;
+            foreach (var r in g.Where(r => r.Language != primary.Language))
+                if (LanguageOf(r.Language) is { Length: > 0 } code && !translations.ContainsKey(code) && r.Text.Value.Trim().Length > 0)
+                    translations = translations.With(code, r.Text.Value);
+            list.Add(primary.Text with { Translations = translations });
+        }
+        return list.ToValueList();
     }
 
     /// <summary>Date codée sur des mois de 31 jours depuis 1700 (relevée dans un projet : 119275 = 19/08/2020) ; vide si hors du calendrier.</summary>

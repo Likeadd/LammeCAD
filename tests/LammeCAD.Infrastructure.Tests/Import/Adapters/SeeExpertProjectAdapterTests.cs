@@ -1,3 +1,4 @@
+using LammeCAD.Domain.Exchange.See;
 using FluentAssertions;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Exchange.Adapters;
@@ -169,4 +170,18 @@ public class SeeExpertProjectAdapterTests
     [InlineData(-3, "")]
     [InlineData(long.MaxValue, "")]
     public void Dates_are_decoded_or_left_empty(long value, string expected) => SeeExpertProjectAdapter.DateOf(value).Should().Be(expected);
+
+    [Fact]
+    public void Texts_keep_the_main_language_and_carry_the_others_as_translations()
+    {
+        SeeExpertProjectAdapter.LanguageOf(1036).Should().Be("fr");
+        SeeExpertProjectAdapter.LanguageOf(2057).Should().Be("en");
+        SeeExpertProjectAdapter.LanguageOf(3082).Should().Be("es");
+        SeeExpertProjectAdapter.LanguageOf(1040).Should().BeEmpty();
+        static (SeeText, long) T(long id, string v, long lang) => (new SeeText(id, 1, v, 0, 0, 80, 0), lang);
+        var texts = SeeExpertProjectAdapter.Texts(new[] { T(1, "Schrank", 1031), T(1, "Armoire", 1036), T(1, "Armadio", 1040), T(2, "Pompe", 1036), T(3, "Motor", 1033) });
+        texts.Select(t => t.Value).Should().Equal("Armoire", "Pompe", "Motor");
+        texts[0].Translations.Should().BeEquivalentTo(new Dictionary<string, string> { ["de"] = "Schrank" }, "italien inconnu ignoré");
+        texts[2].Translations.Count.Should().Be(0);
+    }
 }
