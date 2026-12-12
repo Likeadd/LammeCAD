@@ -1,5 +1,8 @@
 # LammeCAD
 
+[![CI](https://github.com/Likeadd/LammeCAD/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Likeadd/LammeCAD/actions/workflows/ci.yml)
+[![Licence : propriétaire](https://img.shields.io/badge/licence-propri%C3%A9taire-red)](LICENSE)
+
 **Logiciel Windows de CAO électrique** pour dessiner des schémas, repérer, câbler, implanter des armoires et produire le dossier complet d'une installation.
 
 Tout est recréé à partir des normes publiques (IEC 60617 / NF EN 60617, ANSI/NEMA, JIC) : aucun symbole, format ni texte propriétaire n'est repris.
@@ -76,3 +79,9 @@ Plus de 5 000 tests automatisés couvrent le domaine, l'application, l'infrastru
 ## Avertissement
 
 Les tables normatives (sections, chutes de tension, protections) sont fournies à titre indicatif. Elles doivent être validées par un électricien ou un bureau d'études avant tout usage réel.
+
+## Licence
+
+Logiciel propriétaire, tous droits réservés : voir [LICENSE](LICENSE). Toute copie, modification ou redistribution est interdite sans autorisation écrite.
+
+Les composants tiers restent soumis à leurs propres licences : voir [Licences des composants tiers](docs/user/fr/licences.md).
