@@ -100,7 +100,7 @@ public class HelpDocsTests
         ui.Messages[^1].Should().NotContain("{0}");
 
         vm.Registry.Execute("help.license.info").Should().BeTrue();
-        ui.Messages[^1].Should().Contain("QuestPDF").And.Contain("1 M USD").And.Contain("n'est pas définie");
+        ui.Messages[^1].Should().Contain("QuestPDF").And.Contain("1 M USD").And.Contain("propriétaire");
 
         vm.Registry.Execute("help.shortcuts.show").Should().BeTrue();
         ui.Messages[^1].Should().Contain("Enregistrer : Ctrl+S");

@@ -14,6 +14,18 @@ LammeCAD runs on 64-bit Windows. No .NET runtime needs to be installed: it is in
 
 Extract `LammeCAD-<version>-win-x64-portable.zip` wherever you like and run `LammeCAD.exe`. The `cli` subfolder contains the command-line tool lammecad.exe (see [Command line](cli.md)).
 
+## Updating
+
+Help › **Check for updates…** (`help.update.check`, also in Settings › General) queries the versions published on GitHub (github.com/Likeadd/LammeCAD/releases). If a newer version exists, LammeCAD shows its notes and offers to install it:
+
+1. the matching file is downloaded: the installer for an installed copy, the portable zip for a portable copy;
+2. its size and SHA-256 digest are compared with those published by GitHub; on any mismatch the update is cancelled;
+3. LammeCAD offers to save the project, closes, applies the update and restarts.
+
+No uninstall is needed: the installer replaces the existing installation in the same folder, and the portable version copies the new files over the old folder (files you added are kept). The portable version must be in a writable folder. On failure a message is shown and the "update.log" log is written to the `LammeCAD-update` temporary folder.
+
+Checking requires the versions to be published in a public GitHub repository: a private repository answers "no version found".
+
 ## Windows SmartScreen warning
 
 The current packages are **not signed**: Windows may display "Windows protected your PC". Choose "More info", then "Run anyway" if you obtained the package from a trusted source.

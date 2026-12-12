@@ -148,6 +148,7 @@
   <data name="set.interface.startscreen" xml:space="preserve"><value>Écran d'accueil au démarrage</value></data>
   <data name="set.general.home" xml:space="preserve"><value>Ouvrir l'écran d'accueil…</value></data>
   <data name="set.general.docs" xml:space="preserve"><value>Documentation…</value></data>
+  <data name="set.general.update" xml:space="preserve"><value>Rechercher une mise à jour…</value></data>
   <data name="set.general.about" xml:space="preserve"><value>À propos de LammeCAD…</value></data>
   <data name="set.draw.grid.style" xml:space="preserve"><value>Style de grille</value></data>
   <data name="set.draw.grid.intensity" xml:space="preserve"><value>Intensité de la grille</value></data>

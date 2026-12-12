@@ -63,7 +63,7 @@
   <data name="cmd.help.license.info" xml:space="preserve"><value>License information</value></data>
   <data name="cmd.help.shortcuts.show" xml:space="preserve"><value>Show shortcuts</value></data>
   <data name="help.docs.missing" xml:space="preserve"><value>Documentation not found: {0}</value></data>
-  <data name="help.license.text" xml:space="preserve"><value>The license of LammeCAD itself is not defined.
+  <data name="help.license.text" xml:space="preserve"><value>LammeCAD is proprietary software, all rights reserved (LICENSE file).
 Third-party licenses: "Licences" page of the documentation (Help, Open the documentation).
 PDF generation: QuestPDF, Community license (MIT) under conditions, paid above USD 1M annual gross revenue (source: license shipped with the package). To be checked before commercial distribution.</value></data>
   <data name="cmd.layout.accessory.add" xml:space="preserve"><value>Add an accessory…</value></data>
@@ -2031,4 +2031,21 @@ Detach them (they stay in the project as drawn sheets and are not overwritten) a
   <data name="p20b.band.target" xml:space="preserve"><value>Ref.</value></data>
   <data name="p20b.log.atend" xml:space="preserve"><value>Not enough free numbers after the chosen sheet: generated sheets placed at the end of the project (no drawn sheet is renumbered).</value></data>
   <data name="dialogs.xref" xml:space="preserve"><value>Cross-reference format</value></data>
+  <data name="cmd.help.update.check" xml:space="preserve"><value>Check for updates…</value></data>
+  <data name="update.uptodate" xml:space="preserve"><value>LammeCAD is up to date (version {0}).</value></data>
+  <data name="update.available" xml:space="preserve"><value>LammeCAD version {0} is available (current version: {1}).
+
+Update {2}: {3} MB download, then LammeCAD closes, applies the update and restarts. No uninstall is needed.{4}
+
+Download and install now?</value></data>
+  <data name="update.kind.installed" xml:space="preserve"><value>of the installation</value></data>
+  <data name="update.kind.portable" xml:space="preserve"><value>of the portable version</value></data>
+  <data name="update.noasset" xml:space="preserve"><value>Version {0} is published, but without the file for this installation (or without a SHA-256 digest). Download it from {1}.</value></data>
+  <data name="update.readonly" xml:space="preserve"><value>The folder {0} is not writable: the portable version cannot update itself there. Move LammeCAD to a writable folder, or download the new version from {1}.</value></data>
+  <data name="update.restart" xml:space="preserve"><value>Version {0} is ready. LammeCAD will close, apply the update and restart.</value></data>
+  <data name="update.error.notfound" xml:space="preserve"><value>No published version was found on {0}. The repository may be private or have no release yet.</value></data>
+  <data name="update.error.network" xml:space="preserve"><value>Cannot reach GitHub ({1}). Check the connection, or see {0}.</value></data>
+  <data name="update.error.invalid" xml:space="preserve"><value>The GitHub response or the downloaded file is invalid ({1}). See {0}.</value></data>
+  <data name="update.error.toolarge" xml:space="preserve"><value>The GitHub response is too large. See {0}.</value></data>
+  <data name="update.error.integrity" xml:space="preserve"><value>The downloaded file does not match the published digest ({1}): the update is cancelled. See {0}.</value></data>
 </root>

@@ -386,6 +386,7 @@ public sealed class SettingsViewModel : ObservableObject
             Toggle("interface.startscreen", General, true, PrefKeys.StartScreen),
             Run("general.home", General, "file.home"),
             Run("general.docs", General, "help.docs.open"),
+            Run("general.update", General, "help.update.check"),
             Run("general.about", General, "help.about"),
 
             // ----- Dessin et grille -----

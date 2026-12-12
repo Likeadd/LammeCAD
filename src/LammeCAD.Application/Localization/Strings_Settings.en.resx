@@ -148,6 +148,7 @@
   <data name="set.interface.startscreen" xml:space="preserve"><value>Show the start screen at launch</value></data>
   <data name="set.general.home" xml:space="preserve"><value>Open the start screen…</value></data>
   <data name="set.general.docs" xml:space="preserve"><value>Documentation…</value></data>
+  <data name="set.general.update" xml:space="preserve"><value>Check for updates…</value></data>
   <data name="set.general.about" xml:space="preserve"><value>About LammeCAD…</value></data>
   <data name="set.draw.grid.style" xml:space="preserve"><value>Grid style</value></data>
   <data name="set.draw.grid.intensity" xml:space="preserve"><value>Grid intensity</value></data>

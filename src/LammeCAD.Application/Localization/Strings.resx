@@ -63,9 +63,9 @@
   <data name="cmd.help.license.info" xml:space="preserve"><value>Informations sur la licence</value></data>
   <data name="cmd.help.shortcuts.show" xml:space="preserve"><value>Afficher les raccourcis</value></data>
   <data name="help.docs.missing" xml:space="preserve"><value>Documentation introuvable : {0}</value></data>
-  <data name="help.license.text" xml:space="preserve"><value>La licence de LammeCAD lui-même n'est pas définie.
+  <data name="help.license.text" xml:space="preserve"><value>LammeCAD est un logiciel propriétaire, tous droits réservés (fichier LICENSE).
 Licences des composants tiers : page « Licences » de la documentation (Aide, Ouvrir la documentation).
-Génération des PDF : QuestPDF, licence Community (MIT) sous conditions, payante au-delà de 1 M USD de chiffre d'affaires annuel (source : licence fournie avec le paquet). À vérifier avant diffusion commerciale.</value></data>
+Génération PDF : QuestPDF, licence Community (MIT) sous conditions, payante au-delà de 1 M USD de chiffre d'affaires annuel (source : licence livrée avec le paquet). À vérifier avant diffusion commerciale.</value></data>
   <data name="cmd.layout.accessory.add" xml:space="preserve"><value>Ajouter un accessoire…</value></data>
   <data name="cmd.layout.check" xml:space="preserve"><value>Contrôler l'implantation (indicatif)</value></data>
   <data name="cmd.layout.component.place" xml:space="preserve"><value>Placer un appareil, un bornier ou un automate…</value></data>
@@ -2031,4 +2031,21 @@ Les détacher (ils restent dans le projet comme folios dessinés, sans être éc
   <data name="p20b.band.target" xml:space="preserve"><value>Renvoi</value></data>
   <data name="p20b.log.atend" xml:space="preserve"><value>Pas assez de numéros libres après le folio choisi : folios générés placés en fin de projet (aucun folio dessiné n'est renuméroté).</value></data>
   <data name="dialogs.xref" xml:space="preserve"><value>Format des renvois</value></data>
+  <data name="cmd.help.update.check" xml:space="preserve"><value>Rechercher une mise à jour…</value></data>
+  <data name="update.uptodate" xml:space="preserve"><value>LammeCAD est à jour (version {0}).</value></data>
+  <data name="update.available" xml:space="preserve"><value>La version {0} de LammeCAD est disponible (version actuelle : {1}).
+
+Mise à jour {2} : téléchargement de {3} Mo, puis LammeCAD se ferme, applique la mise à jour et redémarre. Aucune désinstallation n'est nécessaire.{4}
+
+Télécharger et installer maintenant ?</value></data>
+  <data name="update.kind.installed" xml:space="preserve"><value>de l'installation</value></data>
+  <data name="update.kind.portable" xml:space="preserve"><value>de la version portable</value></data>
+  <data name="update.noasset" xml:space="preserve"><value>La version {0} est publiée, mais sans le fichier adapté à cette installation (ou sans empreinte SHA-256). Téléchargez-la depuis {1}.</value></data>
+  <data name="update.readonly" xml:space="preserve"><value>Le dossier {0} n'est pas modifiable : la version portable ne peut pas s'y mettre à jour. Déplacez LammeCAD dans un dossier modifiable, ou téléchargez la nouvelle version depuis {1}.</value></data>
+  <data name="update.restart" xml:space="preserve"><value>La version {0} est prête. LammeCAD va se fermer, appliquer la mise à jour et redémarrer.</value></data>
+  <data name="update.error.notfound" xml:space="preserve"><value>Aucune version publiée n'a été trouvée sur {0}. Le dépôt est peut-être privé ou ne contient encore aucune release.</value></data>
+  <data name="update.error.network" xml:space="preserve"><value>Impossible de joindre GitHub ({1}). Vérifiez la connexion, ou consultez {0}.</value></data>
+  <data name="update.error.invalid" xml:space="preserve"><value>La réponse de GitHub ou le fichier téléchargé est invalide ({1}). Consultez {0}.</value></data>
+  <data name="update.error.toolarge" xml:space="preserve"><value>La réponse de GitHub est trop volumineuse. Consultez {0}.</value></data>
+  <data name="update.error.integrity" xml:space="preserve"><value>Le fichier téléchargé ne correspond pas à l'empreinte publiée ({1}) : la mise à jour est annulée. Consultez {0}.</value></data>
 </root>

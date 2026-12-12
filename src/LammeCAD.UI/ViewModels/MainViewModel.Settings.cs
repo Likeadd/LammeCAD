@@ -254,6 +254,7 @@ public sealed partial class MainViewModel
         Reg("settings.open", "Paramètres…", "Outils", "F-21", "Ctrl+OemComma", _ => Ui.ShowSettingsWindow(this));
         RegisterWireClassCommands();
         RegisterProjectContentCommands();
+        RegisterUpdateCommands();
         Reg("view.frame.style", "Cadre des folios : bande de colonnes / colonnes et rangées", "Affichage", "F-21", null, p => SetFrameStyle(p as string), _ => Doc.Info != null);
     }
 
