@@ -106,20 +106,15 @@ public sealed class WpfUiServices : IUiServices
     private string? _defaultDirectory;
     public void SetDefaultDirectory(string? directory) => _defaultDirectory = directory;
 
-    private void Box(string text, MessageBoxImage icon) => MessageBox.Show(Owner, text, "LammeCAD", MessageBoxButton.OK, icon);
-    public void Info(string text) => Box(text, MessageBoxImage.Information);
-    public void Warn(string text) => Box(text, MessageBoxImage.Warning);
-    public void Error(string text) => Box(text, MessageBoxImage.Error);
+    // Boîtes traduites dans la langue de l'interface (MessageBox prend ses boutons dans la langue de Windows).
+    public void Info(string text) => MessageWindow.Show(Owner, text, MessageButtons.Ok, MessageKind.Info);
+    public void Warn(string text) => MessageWindow.Show(Owner, text, MessageButtons.Ok, MessageKind.Warning);
+    public void Error(string text) => MessageWindow.Show(Owner, text, MessageButtons.Ok, MessageKind.Error);
 
-    public bool? AskYesNoCancel(string text) => MessageBox.Show(Owner, text, "LammeCAD", MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
-    {
-        MessageBoxResult.Yes => true,
-        MessageBoxResult.No => false,
-        _ => null,
-    };
+    public bool? AskYesNoCancel(string text) => MessageWindow.Show(Owner, text, MessageButtons.YesNoCancel, MessageKind.Question);
 
     public bool AskYesNo(string text, bool warning = false) =>
-        MessageBox.Show(Owner, text, "LammeCAD", MessageBoxButton.YesNo, warning ? MessageBoxImage.Warning : MessageBoxImage.Question) == MessageBoxResult.Yes;
+        MessageWindow.Show(Owner, text, MessageButtons.YesNo, warning ? MessageKind.Warning : MessageKind.Question) == true;
 
     public string? PickOpenFile(string filter, string title)
     {

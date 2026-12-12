@@ -34,6 +34,7 @@
 - La documentation existe en français, en anglais, en allemand et en espagnol (`docs/user/en`, `docs/user/de`, `docs/user/es`).
 - L'interface en allemand et en espagnol n'est pas disponible.
 - Le changement de langue prend effet au redémarrage.
+- Les boîtes de message et les menus des panneaux suivent la langue choisie. Les fenêtres fournies par Windows (ouvrir, enregistrer, imprimer, choisir un dossier) restent dans la langue de Windows.
 
 ## Extensions
 

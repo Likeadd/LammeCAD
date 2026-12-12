@@ -2048,4 +2048,12 @@ Download and install now?</value></data>
   <data name="update.error.invalid" xml:space="preserve"><value>The GitHub response or the downloaded file is invalid ({1}). See {0}.</value></data>
   <data name="update.error.toolarge" xml:space="preserve"><value>The GitHub response is too large. See {0}.</value></data>
   <data name="update.error.integrity" xml:space="preserve"><value>The downloaded file does not match the published digest ({1}): the update is cancelled. See {0}.</value></data>
+  <data name="msg.ok" xml:space="preserve"><value>OK</value></data>
+  <data name="msg.yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="msg.no" xml:space="preserve"><value>No</value></data>
+  <data name="msg.cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="msg.kind.info" xml:space="preserve"><value>Information</value></data>
+  <data name="msg.kind.warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="msg.kind.error" xml:space="preserve"><value>Error</value></data>
+  <data name="msg.kind.question" xml:space="preserve"><value>Question</value></data>
 </root>

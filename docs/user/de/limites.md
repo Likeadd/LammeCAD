@@ -34,6 +34,7 @@
 - Die Dokumentation liegt auf Französisch, Englisch, Deutsch und Spanisch vor (`docs/user/en`, `docs/user/de`, `docs/user/es`).
 - Die Oberfläche auf Deutsch und Spanisch ist nicht verfügbar.
 - Der Sprachwechsel wird erst nach einem Neustart wirksam.
+- Meldungsfenster und Bereichsmenüs folgen der gewählten Sprache. Von Windows bereitgestellte Dialoge (Öffnen, Speichern, Drucken, Ordnerauswahl) bleiben in der Windows-Sprache.
 
 ## Erweiterungen
 

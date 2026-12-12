@@ -2048,4 +2048,12 @@ Télécharger et installer maintenant ?</value></data>
   <data name="update.error.invalid" xml:space="preserve"><value>La réponse de GitHub ou le fichier téléchargé est invalide ({1}). Consultez {0}.</value></data>
   <data name="update.error.toolarge" xml:space="preserve"><value>La réponse de GitHub est trop volumineuse. Consultez {0}.</value></data>
   <data name="update.error.integrity" xml:space="preserve"><value>Le fichier téléchargé ne correspond pas à l'empreinte publiée ({1}) : la mise à jour est annulée. Consultez {0}.</value></data>
+  <data name="msg.ok" xml:space="preserve"><value>OK</value></data>
+  <data name="msg.yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="msg.no" xml:space="preserve"><value>Non</value></data>
+  <data name="msg.cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="msg.kind.info" xml:space="preserve"><value>Information</value></data>
+  <data name="msg.kind.warning" xml:space="preserve"><value>Avertissement</value></data>
+  <data name="msg.kind.error" xml:space="preserve"><value>Erreur</value></data>
+  <data name="msg.kind.question" xml:space="preserve"><value>Question</value></data>
 </root>

@@ -170,7 +170,7 @@ public sealed class ShortcutEditorView : UserControl
         var file = _pickSave?.Invoke("lammecad-raccourcis.json") ?? new Microsoft.Win32.SaveFileDialog { Filter = "JSON|*.json", DefaultExt = ".json", FileName = "lammecad-raccourcis" }.Also(d => d.ShowDialog() == true ? d.FileName : null);
         if (file == null) return;
         try { File.WriteAllText(file, _model.Export()); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageBox.Show(ex.Message, "LammeCAD", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MessageWindow.Show(Window.GetWindow(this), ex.Message, MessageButtons.Ok, MessageKind.Error); }
     }
 
     private void Import()

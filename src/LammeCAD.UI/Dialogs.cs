@@ -37,6 +37,75 @@ public sealed class PromptWindow : Window
     }
 }
 
+/// <summary>Boutons d'une boîte de message.</summary>
+public enum MessageButtons { Ok, YesNo, YesNoCancel }
+
+/// <summary>Type de message : choisit le pictogramme.</summary>
+public enum MessageKind { Info, Warning, Error, Question }
+
+/// <summary>
+/// Boîte de message traduite dans la langue de l'interface (la boîte Windows standard prend ses boutons dans la langue du système).
+/// </summary>
+public sealed class MessageWindow : Window
+{
+    private bool? _result;
+
+    private MessageWindow(string text, string title, MessageButtons buttons, MessageKind kind)
+    {
+        Title = title;
+        SizeToContent = SizeToContent.WidthAndHeight;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        ResizeMode = ResizeMode.NoResize;
+        ShowInTaskbar = false;
+        var (glyph, color) = kind switch
+        {
+            MessageKind.Warning => ("\u26A0", System.Windows.Media.Brushes.DarkOrange),
+            MessageKind.Error => ("\u2716", System.Windows.Media.Brushes.Firebrick),
+            MessageKind.Question => ("?", System.Windows.Media.Brushes.SteelBlue),
+            _ => ("i", System.Windows.Media.Brushes.SteelBlue),
+        };
+        var icon = new TextBlock { Text = glyph, FontSize = 26, FontWeight = FontWeights.Bold, Foreground = color, Width = 36, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 12, 0) };
+        System.Windows.Automation.AutomationProperties.SetName(icon, Text.Get("msg.kind." + kind.ToString().ToLowerInvariant()));
+        var body = new TextBox { Text = text, IsReadOnly = true, BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, TextWrapping = TextWrapping.Wrap, MaxWidth = 560, VerticalAlignment = VerticalAlignment.Center };
+        var scroll = new ScrollViewer { Content = body, MaxHeight = 460, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+        var row = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
+        DockPanel.SetDock(icon, Dock.Left);
+        row.Children.Add(icon);
+        row.Children.Add(scroll);
+        var panel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        Button Add(string key, bool? result, bool isDefault, bool isCancel)
+        {
+            var b = new Button { Content = Text.Get(key), MinWidth = 80, Margin = new Thickness(6, 0, 0, 0), Padding = new Thickness(10, 3, 10, 3), IsDefault = isDefault, IsCancel = isCancel };
+            b.Click += (_, _) => { _result = result; Close(); };
+            panel.Children.Add(b);
+            return b;
+        }
+        var first = buttons == MessageButtons.Ok ? Add("msg.ok", true, true, true) : Add("msg.yes", true, true, false);
+        if (buttons == MessageButtons.YesNo) Add("msg.no", false, false, true);
+        if (buttons == MessageButtons.YesNoCancel) { Add("msg.no", false, false, false); Add("msg.cancel", null, false, true); }
+        Content = new StackPanel { Margin = new Thickness(16, 14, 16, 12), Children = { row, panel } };
+        Loaded += (_, _) => first.Focus();
+    }
+
+    /// <summary>Libellés des boutons affichés, dans l'ordre (tests).</summary>
+    internal static IReadOnlyList<string> ButtonLabels(MessageButtons buttons, System.Globalization.CultureInfo culture) => (buttons switch
+    {
+        MessageButtons.YesNo => new[] { "msg.yes", "msg.no" },
+        MessageButtons.YesNoCancel => new[] { "msg.yes", "msg.no", "msg.cancel" },
+        _ => new[] { "msg.ok" },
+    }).Select(k => Text.Get(k, culture)).ToList();
+
+    /// <summary>Affiche le message ; vrai pour OK/Oui, faux pour Non, nul pour Annuler ou la fermeture de la fenêtre.</summary>
+    public static bool? Show(Window? owner, string text, MessageButtons buttons = MessageButtons.Ok, MessageKind kind = MessageKind.Info, string title = "LammeCAD")
+    {
+        var w = new MessageWindow(text, title, buttons, kind);
+        if (owner is { IsLoaded: true }) w.Owner = owner;
+        else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        w.ShowDialog();
+        return w._result;
+    }
+}
+
 /// <summary>Palette de commandes (Ctrl+Maj+P) : recherche dans le registre.</summary>
 public sealed class PaletteWindow : Window
 {

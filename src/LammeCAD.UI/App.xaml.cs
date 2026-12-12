@@ -10,6 +10,9 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
         Text.Current = Text.ForLanguage(UiSettings.Load().EffectiveLanguage());
+        // Langue des composants tiers (menus des panneaux AvalonDock, menus contextuels WPF) : celle de l'interface, pas celle de Windows.
+        System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = Text.Current;
+        System.Threading.Thread.CurrentThread.CurrentUICulture = Text.Current;
         DispatcherUnhandledException += (_, a) =>
         {
             if (a.Exception is LammeCAD.Application.Documents.DocumentReadOnlyException)
@@ -26,7 +29,7 @@ public partial class App : System.Windows.Application
                 File.AppendAllText(Path.Combine(dir, "error.log"), DateTime.Now.ToString("O") + Environment.NewLine + a.Exception + Environment.NewLine);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            MessageBox.Show(a.Exception.Message, Text.Get("appxaml.001"), MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageWindow.Show(MainWindow, a.Exception.Message, MessageButtons.Ok, MessageKind.Error, Text.Get("appxaml.001"));
             a.Handled = true;
         };
         var vm = new MainViewModel();

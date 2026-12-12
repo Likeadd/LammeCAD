@@ -34,6 +34,7 @@
 - The documentation exists in French, English, German and Spanish (`docs/user/en`, `docs/user/de`, `docs/user/es`).
 - The German and Spanish interface is not available.
 - The language change takes effect on restart.
+- Message boxes and panel menus follow the chosen language. Windows-provided dialogs (open, save, print, folder picker) stay in the Windows language.
 
 ## Extensions
 

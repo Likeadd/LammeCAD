@@ -34,6 +34,7 @@
 - La documentación existe en francés, inglés, alemán y español (`docs/user/en`, `docs/user/de`, `docs/user/es`).
 - La interfaz en alemán y en español no está disponible.
 - El cambio de idioma surte efecto al reiniciar.
+- Los cuadros de mensaje y los menús de los paneles siguen el idioma elegido. Los cuadros de diálogo de Windows (abrir, guardar, imprimir, elegir carpeta) permanecen en el idioma de Windows.
 
 ## Extensiones
 
