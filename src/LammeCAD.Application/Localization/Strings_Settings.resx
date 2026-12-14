@@ -289,4 +289,5 @@
   <data name="set.choice.tb.full" xml:space="preserve"><value>Complet (logo, révisions)</value></data>
   <data name="set.project.appearance" xml:space="preserve"><value>Couleurs et apparence des folios…</value></data>
   <data name="set.project.titleblock.design" xml:space="preserve"><value>Personnaliser / dessiner un cartouche…</value></data>  <data name="set.choice.tb.minimal" xml:space="preserve"><value>Minimal (liseré couleur, sans cadre, grand numéro)</value></data>
+  <data name="set.general.update.auto" xml:space="preserve"><value>Rechercher les mises à jour au démarrage</value></data>
 </root>

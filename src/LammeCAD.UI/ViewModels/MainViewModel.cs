@@ -50,6 +50,8 @@ public sealed record MainViewModelOptions
     public bool LoadLibrary { get; init; } = true;
     /// <summary>Base d'articles : ouverture / proposition de la base de démonstration au démarrage (faux dans les tests).</summary>
     public bool LoadArticles { get; init; } = true;
+    /// <summary>Recherche automatique de mise à jour au démarrage (vrai pour l'application ; faux par défaut : aucun accès réseau dans les tests).</summary>
+    public bool CheckUpdatesAtStartup { get; init; }
     /// <summary>Dossier des JSON de la base de démonstration (nul : assets/articles à côté de l'exe).</summary>
     public string? ArticleAssetsDirectory { get; init; }
     /// <summary>Dossier des JSON de la base de départ (matériel de l'utilisateur ; nul : assets/articles-start à côté de l'exe).</summary>
@@ -89,7 +91,7 @@ public sealed partial class MainViewModel : ObservableObject
     private FolioViewModel? _active;
     private string _issueSummary = Text.Get("mainviewmodel.007");
 
-    public MainViewModel() : this(new MainViewModelOptions { EventLogDirectory = AppSettings.DefaultDirectory }) { }
+    public MainViewModel() : this(new MainViewModelOptions { EventLogDirectory = AppSettings.DefaultDirectory, CheckUpdatesAtStartup = true }) { }
 
     public MainViewModel(MainViewModelOptions options)
     {

@@ -2181,4 +2181,13 @@ Steps to reproduce:
   <data name="number.reset.ask" xml:space="preserve"><value>Renumber the project's unlocked tags from 1? {0} tag(s) will change (undoable in one step).</value></data>
   <data name="cmd.draw.bus" xml:space="preserve"><value>Bus</value></data>
   <data name="pdf.attachments" xml:space="preserve"><value>Embed the project's attached documents (not in PDF/A)</value></data>
+  <data name="cmd.help.update.auto" xml:space="preserve"><value>Check for updates at startup</value></data>
+  <data name="update.auto.on" xml:space="preserve"><value>Checking for updates at startup: on.</value></data>
+  <data name="update.auto.off" xml:space="preserve"><value>Checking for updates at startup: off.</value></data>
+  <data name="update.title" xml:space="preserve"><value>LammeCAD update</value></data>
+  <data name="update.choice.install" xml:space="preserve"><value>Download and install now (the application restarts)</value></data>
+  <data name="update.choice.later" xml:space="preserve"><value>Later (offered again at next startup)</value></data>
+  <data name="update.choice.skip" xml:space="preserve"><value>Skip version {0}</value></data>
+  <data name="update.skipped" xml:space="preserve"><value>Version {0} skipped: it will no longer be offered at startup (Help › Check for updates still offers it).</value></data>
+  <data name="update.downloading" xml:space="preserve"><value>Downloading version {0}: {1} %</value></data>
 </root>

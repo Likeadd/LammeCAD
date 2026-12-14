@@ -14,8 +14,10 @@ public class UpdateUiTests
 {
     private sealed class Handler(Dictionary<string, byte[]> routes) : HttpMessageHandler
     {
+        public int Requests;
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
-            Task.FromResult(routes.TryGetValue(request.RequestUri!.AbsoluteUri, out var body)
+            Interlocked.Increment(ref Requests) < 0 ? throw new InvalidOperationException() : Task.FromResult(routes.TryGetValue(request.RequestUri!.AbsoluteUri, out var body)
                 ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body), RequestMessage = request }
                 : new HttpResponseMessage(HttpStatusCode.NotFound) { RequestMessage = request });
     }
@@ -116,5 +118,110 @@ public class UpdateUiTests
         vm.Updater = new UpdateClient("Likeadd", "LammeCAD", new Handler(new()));
         await vm.CheckForUpdateAsync();
         ui.Messages.Should().ContainSingle().Which.Should().StartWith("warn:").And.Contain("github.com/Likeadd/LammeCAD/releases");
+    }
+
+    private static (MainViewModel Vm, FakeUi Ui, Handler Http, Func<UpdatePlan?> Launched) Startup(Rig rig, string tag = "v0.2.0")
+    {
+        var ui = new FakeUi();
+        var vm = rig.Vm(ui);
+        var app = Path.Combine(rig.Root, "installed");
+        Directory.CreateDirectory(app);
+        File.WriteAllBytes(Path.Combine(app, "unins000.exe"), [0]);
+        var (handler, _) = Server(tag, [5, 5]);
+        vm.Updater = new UpdateClient("Likeadd", "LammeCAD", handler);
+        vm.CurrentVersion = new Version(0, 1, 0, 0);
+        vm.AppDirectory = app;
+        UpdatePlan? launched = null;
+        vm.LaunchUpdate = (plan, _) => launched = plan;
+        return (vm, ui, handler, () => launched);
+    }
+
+    private static int _forms;
+
+    private static void Choose(FakeUi ui, string key, string? version = null) => ui.FormEdit = f =>
+    {
+        Interlocked.Increment(ref _forms);
+        f.Should().ContainSingle("les trois choix dans un seul champ");
+        f[0].Text = version == null ? LammeCAD.Application.Localization.Text.Get(key) : LammeCAD.Application.Localization.Text.Format(key, version);
+    };
+
+    [Fact]
+    public async Task At_startup_a_newer_version_is_offered_later_then_installed_and_checks_are_spaced_out()
+    {
+        using var rig = new Rig();
+        var (vm, ui, http, launched) = Startup(rig);
+        var now = new DateTimeOffset(2026, 12, 14, 8, 0, 0, TimeSpan.Zero);
+        vm.UpdateClock = () => now;
+        vm.Registry.Find("help.update.auto").Should().NotBeNull();
+        vm.AutoUpdateCheck.Should().BeTrue("activée par défaut");
+
+        Choose(ui, "update.choice.later");
+        await vm.CheckForUpdateAtStartupAsync();
+        http.Requests.Should().Be(1);
+        launched().Should().BeNull("plus tard : rien téléchargé");
+
+        await vm.CheckForUpdateAtStartupAsync();
+        http.Requests.Should().Be(1, "pas de nouvelle recherche avant l'intervalle");
+
+        now = now.AddDays(1);
+        Choose(ui, "update.choice.install");
+        await vm.CheckForUpdateAtStartupAsync();
+        launched().Should().NotBeNull();
+        File.ReadAllBytes(launched()!.Source).Should().Equal(5, 5);
+        vm.Results.Should().Contain(r => r.Contains("100"), "progression du téléchargement dans le journal");
+    }
+
+    [Fact]
+    public async Task A_skipped_version_is_no_longer_offered_at_startup_but_the_manual_check_still_offers_it()
+    {
+        using var rig = new Rig();
+        var (vm, ui, http, launched) = Startup(rig);
+        var now = new DateTimeOffset(2026, 12, 14, 8, 0, 0, TimeSpan.Zero);
+        vm.UpdateClock = () => now;
+        Choose(ui, "update.choice.skip", "0.2.0");
+        await vm.CheckForUpdateAtStartupAsync();
+        vm.UiPrefs.PrefText(PrefKeys.UpdateSkip, "").Should().Be("0.2.0");
+        launched().Should().BeNull();
+
+        now = now.AddDays(2);
+        ui.FormEdit = _ => throw new InvalidOperationException("version ignorée : rien ne doit être montré");
+        await vm.CheckForUpdateAtStartupAsync();
+        http.Requests.Should().Be(2);
+
+        ui.YesNo = false;
+        int asked = ui.Questions;
+        await vm.CheckForUpdateAsync();
+        ui.Questions.Should().Be(asked + 1, "la commande manuelle propose toujours");
+    }
+
+    [Fact]
+    public async Task Startup_check_is_silent_without_network_or_when_up_to_date_and_can_be_turned_off()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = rig.Vm(ui);
+        var offline = new Handler(new());
+        vm.Updater = new UpdateClient("Likeadd", "LammeCAD", offline);
+        vm.CurrentVersion = new Version(0, 1, 0, 0);
+        var now = new DateTimeOffset(2026, 12, 14, 8, 0, 0, TimeSpan.Zero);
+        vm.UpdateClock = () => now;
+        await vm.CheckForUpdateAtStartupAsync();
+        offline.Requests.Should().Be(1);
+        ui.Messages.Should().BeEmpty("sans réseau au démarrage : aucune fenêtre");
+
+        var (upToDate, _) = Server("v0.1.0", [1]);
+        vm.Updater = new UpdateClient("Likeadd", "LammeCAD", upToDate);
+        now = now.AddDays(1);
+        await vm.CheckForUpdateAtStartupAsync();
+        upToDate.Requests.Should().Be(1);
+        ui.Messages.Should().BeEmpty("à jour : aucune fenêtre au démarrage");
+
+        vm.Registry.Execute("help.update.auto").Should().BeTrue();
+        vm.AutoUpdateCheck.Should().BeFalse();
+        now = now.AddDays(1);
+        await vm.CheckForUpdateAtStartupAsync();
+        upToDate.Requests.Should().Be(1, "désactivée : aucun accès réseau");
+        vm.Registry.Execute("help.update.auto");
+        vm.AutoUpdateCheck.Should().BeTrue();
     }
 }

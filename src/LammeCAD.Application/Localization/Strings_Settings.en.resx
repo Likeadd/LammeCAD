@@ -289,4 +289,5 @@
   <data name="set.choice.tb.full" xml:space="preserve"><value>Full (logo, revisions)</value></data>
   <data name="set.project.appearance" xml:space="preserve"><value>Sheet colours and appearance…</value></data>
   <data name="set.project.titleblock.design" xml:space="preserve"><value>Customise / design a title block…</value></data>  <data name="set.choice.tb.minimal" xml:space="preserve"><value>Minimal (colour rule, no frame, large number)</value></data>
+  <data name="set.general.update.auto" xml:space="preserve"><value>Check for updates at startup</value></data>
 </root>

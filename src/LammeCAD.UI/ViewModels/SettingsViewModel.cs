@@ -387,6 +387,7 @@ public sealed class SettingsViewModel : ObservableObject
             Run("general.home", General, "file.home"),
             Run("general.docs", General, "help.docs.open"),
             Run("general.update", General, "help.update.check"),
+            Toggle("general.update.auto", General, true, PrefKeys.UpdateAuto),
             Run("general.about", General, "help.about"),
 
             // ----- Dessin et grille -----

@@ -18,6 +18,8 @@ Extract `LammeCAD-<version>-win-x64-portable.zip` wherever you like and run `Lam
 
 Help › **Check for updates…** (`help.update.check`, also in Settings › General) queries the versions published on GitHub (github.com/Likeadd/LammeCAD/releases). If a newer version exists, LammeCAD shows its notes and offers to install it:
 
+**At startup**, LammeCAD looks for a new version by itself (at most once a day, with no message when up to date or offline). If a newer version is published, it offers: **Download and install now** (the application closes, updates and restarts; an unsaved project is offered for saving first), **Later** (offered again at next startup) or **Skip this version** (no longer offered at startup; the Help menu command still offers it). Download progress is shown in the log. To stop checking at startup: Help › Check for updates at startup (`help.update.auto`) or Settings › General.
+
 1. the matching file is downloaded: the installer for an installed copy, the portable zip for a portable copy;
 2. its size and SHA-256 digest are compared with those published by GitHub; on any mismatch the update is cancelled;
 3. LammeCAD offers to save the project, closes, applies the update and restarts.

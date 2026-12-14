@@ -18,6 +18,8 @@ Descomprima `LammeCAD-<version>-win-x64-portable.zip` donde quiera y ejecute `La
 
 Ayuda › **Buscar actualizaciones…** (`help.update.check`, también en Configuración › General) consulta las versiones publicadas en GitHub (github.com/Likeadd/LammeCAD/releases). Si existe una versión más reciente, LammeCAD muestra sus notas y propone instalarla:
 
+**Al iniciar**, LammeCAD busca por sí mismo una nueva versión (como máximo una vez al día, sin ningún mensaje si está al día o sin conexión). Si se publica una versión más reciente, propone: **Descargar e instalar ahora** (la aplicación se cierra, se actualiza y se reinicia; antes se propone guardar el proyecto no guardado), **Más tarde** (se vuelve a proponer en el próximo inicio) u **Omitir esta versión** (ya no se propone al iniciar; el comando del menú Ayuda la sigue proponiendo). El progreso de la descarga se muestra en el registro. Para dejar de buscar al iniciar: Ayuda › Buscar actualizaciones al iniciar (`help.update.auto`) o Configuración › General.
+
 1. se descarga el archivo adecuado: el instalador para una copia instalada, el zip portátil para una copia portátil;
 2. su tamaño y su huella SHA-256 se comparan con los publicados por GitHub; ante cualquier diferencia, la actualización se cancela;
 3. LammeCAD propone guardar el proyecto, se cierra, aplica la actualización y se reinicia.

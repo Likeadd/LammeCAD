@@ -2181,4 +2181,13 @@ Ce qui était attendu :
   <data name="number.reset.ask" xml:space="preserve"><value>Renuméroter depuis 1 les repères non verrouillés du projet ? {0} repère(s) vont changer (annulable en une fois).</value></data>
   <data name="cmd.draw.bus" xml:space="preserve"><value>Bus</value></data>
   <data name="pdf.attachments" xml:space="preserve"><value>Incorporer les documents joints au projet (hors PDF/A)</value></data>
+  <data name="cmd.help.update.auto" xml:space="preserve"><value>Rechercher les mises à jour au démarrage</value></data>
+  <data name="update.auto.on" xml:space="preserve"><value>Recherche des mises à jour au démarrage : activée.</value></data>
+  <data name="update.auto.off" xml:space="preserve"><value>Recherche des mises à jour au démarrage : désactivée.</value></data>
+  <data name="update.title" xml:space="preserve"><value>Mise à jour de LammeCAD</value></data>
+  <data name="update.choice.install" xml:space="preserve"><value>Télécharger et installer maintenant (l'application redémarre)</value></data>
+  <data name="update.choice.later" xml:space="preserve"><value>Plus tard (reproposé au prochain démarrage)</value></data>
+  <data name="update.choice.skip" xml:space="preserve"><value>Ignorer la version {0}</value></data>
+  <data name="update.skipped" xml:space="preserve"><value>Version {0} ignorée : elle ne sera plus proposée au démarrage (Aide › Rechercher une mise à jour la propose toujours).</value></data>
+  <data name="update.downloading" xml:space="preserve"><value>Téléchargement de la version {0} : {1} %</value></data>
 </root>

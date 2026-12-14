@@ -308,6 +308,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Configurer les chemins | `env.paths.config` | F-21 | fait | fenêtre Paramètres ouverte sur la section Fichiers ; HelpAndEnvironmentUiTests.Toolbar_refresh_settings_sections_units_and_drawing_standard |
 | Gérer les extensions | `env.plugins.manage` | F-21 | partiel | extensions déclaratives seulement (aucun code chargé) ; VerificationRevisionUiTests.Plugins_are_listed_pending_then_approved_by_hash_and_changed_ones_are_disabled |
 | Vérifier les mises à jour | `help.update.check` | F-21 | fait | releases GitHub (v0.2.0) ; UpdateUiTests.The_command_reports_an_up_to_date_application |
+| Rechercher les mises à jour au démarrage (installer / plus tard / ignorer) | `help.update.auto` | F-21 | fait | au plus une fois par 20 h, silencieux sans réseau ou à jour ; UpdateUiTests.At_startup_a_newer_version_is_offered_later_then_installed_and_checks_are_spaced_out, UpdateUiTests.A_skipped_version_is_no_longer_offered_at_startup_but_the_manual_check_still_offers_it, UpdateUiTests.Startup_check_is_silent_without_network_or_when_up_to_date_and_can_be_turned_off |
 
 ## Fenêtre
 

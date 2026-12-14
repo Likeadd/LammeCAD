@@ -446,6 +446,7 @@ public sealed partial class MainViewModel
         bool catalogOpened = catalogArg && StartupFile(argPath!, "shell.open.vlib", () => OpenCatalog(argPath));
         if (_opt.LoadArticles && !catalogOpened) StartArticleCatalog();
         UpdateJumpList();
+        if (_opt.CheckUpdatesAtStartup) _ = CheckForUpdateAtStartupAsync();   // en tâche de fond : le démarrage n'attend pas le réseau
         if (argPath != null && !catalogArg)
         {
             if (argPath.EndsWith(".vtb", StringComparison.OrdinalIgnoreCase)) StartupFile(argPath, "shell.open.vtb", () => ImportTitleBlock(argPath));

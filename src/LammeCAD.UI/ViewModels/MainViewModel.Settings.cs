@@ -22,7 +22,8 @@ public static class PrefKeys
         ShowCrossRefs = "draw.show.crossrefs", ShowJunctions = "draw.show.junctions", ShowUnconnected = "draw.show.unconnected",
         FolioFormat = "project.folio.format", FolioOrientation = "project.folio.orientation", TitleBlock = "project.titleblock", TagScheme = "project.tag.scheme",
         WireScheme = "project.wire.scheme", XrefFormat = "project.xref.format", FrameStyle = "project.frame.style", DefaultDir = "files.defaultdir",
-        StartScreen = "interface.startscreen", GridStyle = "draw.grid.style", GridMajor = "draw.grid.major", GridIntensity = "draw.grid.intensity";
+        StartScreen = "interface.startscreen", UpdateAuto = "general.update.auto", UpdateSkip = "general.update.skip", UpdateLast = "general.update.last",
+        GridStyle = "draw.grid.style", GridMajor = "draw.grid.major", GridIntensity = "draw.grid.intensity";
 
     /// <summary>Formats de folio proposés (ISO 216, mm, dimension longue × courte).</summary>
     public static readonly IReadOnlyDictionary<string, (double Long, double Short)> Formats = new Dictionary<string, (double, double)>
