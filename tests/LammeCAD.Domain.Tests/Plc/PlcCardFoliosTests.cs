@@ -100,4 +100,19 @@ public class PlcCardFoliosTests
         again.Should().Contain(wire, "le câblage de l'utilisateur n'est jamais retiré");
         again.OfType<Folio>().Should().Contain(f => f.Id == sym.FolioId);
     }
+
+    [Fact]
+    public void Card_sheets_draw_common_terminals_after_the_channels()
+    {
+        var (all, plc, _, _) = Scene();
+        var after = Apply(all, PlcCardFolios.Plan(all, plc.Id));
+        var folios = after.OfType<Folio>().ToList();
+        string[] On(Folio f) => after.OfType<TextItem>().Where(t => t.FolioId == f.Id).Select(t => t.Text).ToArray();
+        On(folios[1]).Should().Contain("M").And.Contain("commun entrées").And.NotContain("L+");
+        On(folios[2]).Should().Contain("L+").And.Contain("0 V sorties").And.NotContain("commun entrées");
+        PlcCardFolios.Commons(new[] { new IoPoint { Id = default, ModuleId = default, Type = IoType.AI } }).Select(c => c.Name).Should().Equal("M ana");
+        PlcCardFolios.Commons(Array.Empty<IoPoint>()).Should().BeEmpty();
+        var frame = after.OfType<GraphicShape>().Single(g => g.FolioId == folios[1].Id && g.Kind == ShapeKind.Rect && g.Points.Count == 2 && g.Points[0].Y == PlcCardFolios.FrameTop);
+        frame.Points[1].X.Should().BeGreaterThan(PlcCardFolios.FirstX + 16 * PlcCardFolios.Pitch, "le cadre englobe la borne commune");
+    }
 }

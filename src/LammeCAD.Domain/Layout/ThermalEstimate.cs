@@ -23,7 +23,19 @@ public sealed record ThermalSummary(
 {
     /// <summary>La somme est une borne inférieure : au moins un appareil a une puissance inconnue.</summary>
     public bool LowerBound => Unknown > 0;
+    /// <summary>Température ambiante autour de l'armoire et température intérieure maximale admise (°C), saisies ; nulles = non renseignées.</summary>
+    public double? Ambient { get; init; }
+    public double? MaxInside { get; init; }
+    /// <summary>Besoin de refroidissement (voir <see cref="ThermalEstimate.Cooling"/>) ; nul = non estimé.</summary>
+    public ThermalCooling? Cooling { get; init; }
 }
+
+/// <summary>
+/// Besoin de refroidissement : <see cref="Needed"/> faux = la convection naturelle suffit. <see cref="Airflow"/> : débit d'air d'un ventilateur
+/// filtrant (m³/h), nul si l'air ambiant est trop chaud pour refroidir (ambiante ≥ maximum intérieur). <see cref="Power"/> : puissance frigorifique
+/// d'un climatiseur (W) qui tient le maximum intérieur.
+/// </summary>
+public sealed record ThermalCooling(bool Needed, double? Airflow, double Power);
 
 /// <summary>Estimation thermique de toutes les armoires : lignes, bilans, bandeau et source.</summary>
 public sealed record ThermalReport(ValueList<ThermalRow> Rows, ValueList<ThermalSummary> Summaries)
@@ -47,7 +59,48 @@ public static class ThermalEstimate
 
     public static readonly IReadOnlyList<string> Keys = new[] { "Puissance dissipée", "Pertes", "Dissipation" };
 
-    public const string KKey = "thermal.k", InstallKey = "thermal.install";
+    public const string KKey = "thermal.k", InstallKey = "thermal.install", AmbientKey = "thermal.ambient", MaxInsideKey = "thermal.max";
+
+    /// <summary>Bornes admises pour une température saisie (°C).</summary>
+    public const double MinTemperature = -50, MaxTemperature = 80;
+
+    /// <summary>
+    /// 3600 / (ρ·cp) avec ρ = 1,2 kg/m³ et cp = 1005 J/(kg·K) (air sec vers 20 °C, niveau de la mer) : débit (m³/h) qui évacue 1 W pour 1 K d'écart.
+    /// // À VALIDER par un électricien/BE avant usage réel (altitude, humidité et encrassement des filtres non pris en compte)
+    /// </summary>
+    public static readonly double AirFactor = 3600 / (1.2 * 1005);
+
+    public const string CoolingSource = "Bilan en régime établi : chaleur évacuée par l'enveloppe Qe = k × A × (Tmax − Tamb) ; climatiseur Pf = P − Qe ; ventilateur V = 3600/(ρ·cp) × (P − Qe) / (Tmax − Tamb), ρ = 1,2 kg/m³, cp = 1005 J/(kg·K) ; ni IEC/TR 60890 ni IEC 61439-1 § 10.10";
+
+    /// <summary>
+    /// Besoin de refroidissement pour tenir <paramref name="maxInside"/> avec <paramref name="ambient"/> autour (°C) : chaleur évacuée par l'enveloppe
+    /// Qe = k × A × (Tmax − Tamb) (négative si l'ambiante est plus chaude : l'enveloppe fait alors entrer de la chaleur). Climatiseur : P − Qe.
+    /// Ventilateur (seulement si Tamb &lt; Tmax) : V = 3600/(ρ·cp) × (P − Qe) / (Tmax − Tamb). Rien n'est nécessaire si P ≤ Qe.
+    /// // À VALIDER par un électricien/BE avant usage réel
+    /// </summary>
+    public static ThermalCooling Cooling(double power, double k, double area, double ambient, double maxInside)
+    {
+        double dt = maxInside - ambient, through = k * area * dt, rest = power - through;
+        if (rest <= 0) return new ThermalCooling(false, 0, 0);
+        return new ThermalCooling(true, dt > 0 ? AirFactor * rest / dt : null, rest);
+    }
+
+    /// <summary>Température lue dans les attributs (°C, virgule ou point) ; nulle si absente, illisible ou hors [<see cref="MinTemperature"/>, <see cref="MaxTemperature"/>].</summary>
+    public static double? TemperatureOf(Enclosure enc, string key) =>
+        enc.Attributes.TryGetValue(key, out var raw) && raw.Length <= 32
+        && double.TryParse(raw.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var t) && t >= MinTemperature && t <= MaxTemperature ? t : null;
+
+    /// <summary>Attributs portant les températures (nulle = retirée) ; hors bornes → <see cref="ArgumentOutOfRangeException"/>.</summary>
+    public static ValueMap WithTemperatures(ValueMap attributes, double? ambient, double? maxInside)
+    {
+        ValueMap Set(ValueMap m, string key, double? v)
+        {
+            if (v is not { } t) return m.Without(key);
+            if (!(t >= MinTemperature && t <= MaxTemperature)) throw new ArgumentOutOfRangeException(key, t, $"température hors [{MinTemperature}, {MaxTemperature}] °C");
+            return m.With(key, t.ToString("R", CultureInfo.InvariantCulture));
+        }
+        return Set(Set(attributes, AmbientKey, ambient), MaxInsideKey, maxInside);
+    }
     public const double MaxPower = 1_000_000, MaxK = 100;
 
     /// <summary>Puissance dissipée d'un texte (« 12 », « 12,5 W », « 12.5 w ») ; faux si illisible, négative ou au-delà de <see cref="MaxPower"/> W. Zéro admis.</summary>
@@ -131,7 +184,9 @@ public static class ThermalEstimate
                 note = unknown > 0 ? "échauffement minimal (appareils à puissance inconnue non comptés)" : "";
             }
             else note = "échauffement non estimé : renseigner k et le mode de pose";
-            summaries.Add(new ThermalSummary(enc.Id, enc.Location, total, mine.Count, unknown, area, k, install, rise, note));
+            double? ambient = TemperatureOf(enc, AmbientKey), maxInside = TemperatureOf(enc, MaxInsideKey);
+            var cooling = area is { } ar && k is { } kc && ambient is { } ta && maxInside is { } tm ? Cooling(total, kc, ar, ta, tm) : null;
+            summaries.Add(new ThermalSummary(enc.Id, enc.Location, total, mine.Count, unknown, area, k, install, rise, note) { Ambient = ambient, MaxInside = maxInside, Cooling = cooling });
         }
         return new ThermalReport(rows.ToValueList(), summaries.ToValueList());
     }

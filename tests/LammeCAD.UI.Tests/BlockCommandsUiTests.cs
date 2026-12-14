@@ -40,7 +40,7 @@ public class BlockCommandsUiTests
             Text.Get("cmd." + id, new System.Globalization.CultureInfo("en")).Should().NotBe("cmd." + id);
             Text.Get("cmd." + id, new System.Globalization.CultureInfo("fr")).Should().NotBe("cmd." + id);
         }
-        reg.Find("macro.record").Should().BeNull("les macros sont reportées");
+        reg.Find("macro.record").Should().NotBeNull("enregistrement de commandes : menu Outils, pas Insertion");
     }
 
     [Fact]

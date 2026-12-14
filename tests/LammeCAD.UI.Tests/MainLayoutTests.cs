@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using AvalonDock.Layout;
 using AvalonDock.Layout.Serialization;
 using FluentAssertions;
 using LammeCAD.Domain;
@@ -144,6 +145,52 @@ public class MainLayoutTests
         win.Show();
         Flush();
         return win;
+    }
+
+    [Fact]
+    public void Tile_puts_each_open_sheet_in_its_own_pane_and_grouping_brings_them_back_as_tabs()
+    {
+        using var rig = new Rig();
+        var r = OnSta(() =>
+        {
+            var vm = rig.Vm();   // créé sur le fil STA : ses collections sont liées à ce répartiteur
+            vm.Registry.Execute("folio.add");
+            vm.Registry.Execute("folio.add");
+            foreach (var f in vm.Folios) vm.ActiveFolio = f;
+            int open = vm.OpenFolios.Count;
+            var win = Show(vm, 1366, 768);
+            vm.ActiveFolio = vm.OpenFolios[1];   // état stable avant la disposition (l'ouverture de la fenêtre active son premier document)
+            Flush();
+            var active = vm.ActiveFolio;
+            int Panes() => win.Dock.Layout.Descendents().OfType<LayoutDocumentPane>().Count(p => p.ChildrenCount > 0);
+            bool tiledOk = vm.Registry.Execute("window.tile");
+            Flush();
+            int t = Panes();
+            bool groupedOk = vm.Registry.Execute("window.cascade");
+            Flush();
+            int g = Panes();
+            bool kept = ReferenceEquals(vm.ActiveFolio, active) && ReferenceEquals(win.Dock.ActiveContent, active);
+            vm.Registry.Execute("view.interface.set", "classic");
+            vm.Registry.Execute("view.toolbar.toggle");
+            Flush();
+            var tb = win.MainToolBar.Visibility;
+            vm.Registry.Execute("view.toolbar.toggle");
+            vm.Registry.Execute("view.interface.set", "epure");
+            var first = vm.Doc.Folios.OrderBy(f => f.Number).First();
+            bool switched = vm.Registry.Execute("window.switch.sheet", first.Number) && vm.ActiveFolio!.FolioId == first.Id;
+            Flush();
+            win.Close();
+            Keyboard.ClearFocus();   // fil STA partagé : ne pas laisser le focus clavier sur un canevas de la fenêtre fermée
+            return (open, tiledOk, t, groupedOk, g, kept, tb, switched);
+        });
+        r.open.Should().BeGreaterThanOrEqualTo(3);
+        r.tiledOk.Should().BeTrue();
+        r.t.Should().Be(r.open);
+        r.groupedOk.Should().BeTrue();
+        r.g.Should().Be(1);
+        r.kept.Should().BeTrue("le folio actif reste actif après mosaïque puis regroupement");
+        r.tb.Should().Be(Visibility.Collapsed);
+        r.switched.Should().BeTrue();
     }
 
     [Fact]

@@ -118,4 +118,23 @@ public class LayoutGenerateTests
         var auto = d with { Auto = true };
         ((LayoutDimension)DomainJson.Deserialize(DomainJson.Serialize(auto))).Auto.Should().BeTrue();
     }
+
+    [Fact]
+    public void Ducts_too_full_of_wires_get_the_next_section()
+    {
+        var (env, enc) = Env(4);
+        LayoutAutoSettings.SectionIndex(60, 60).Should().Be(1);
+        LayoutAutoSettings.SectionIndex(55, 60).Should().Be(-1);
+        // remplissage simulé : toute goulotte de moins de 80 mm est trop pleine
+        env.Service.DuctFillSource = ctx => new DuctFillReport(
+            ctx.Items.Where(i => i.Kind == LayoutItemKind.Duct).Select(d => new DuctFillRow(d.Id, d.EnclosureId, d.Face, d.Sheet, 10, 0, 1, 1,
+                (d.Size?.Height ?? 0) < 80 ? 2 : 0.5, (d.Size?.Height ?? 0) < 80)).ToValueList(), 0.7, 1.5, 10, 0, 0, "test");
+        var (options, plate) = env.Cmd.PlanGeneration(enc.Id).Single(s => !s.Options.FrontPanel);
+        (options.DuctHeight, options.DuctDepth).Should().Be((80, 80), "4 appareils proposent 40×40, les fils imposent 80×80");
+        plate.NotPlaced.Should().BeEmpty();
+
+        env.Service.DuctFillSource = _ => throw new FormatException("réglage illisible");
+        env.Cmd.PlanGeneration(enc.Id).Single(s => !s.Options.FrontPanel).Options.DuctHeight.Should().Be(40, "réglages illisibles : section d'après le nombre d'appareils");
+        LayoutAutoSettings.Plate(env.Service.Context, enc.Id, minSection: 99).Options.DuctHeight.Should().Be(100, "indice borné à la dernière section");
+    }
 }

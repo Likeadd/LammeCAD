@@ -150,11 +150,18 @@ public sealed class SymbolEditorRenderer : IDisposable
         if (def.Primitives.Count + def.ConnectionPoints.Count == 0) return;
         var letter = def.FunctionLetter.Length > 0 ? def.FunctionLetter : "?";
         var text = "-" + letter + "1";
-        var at = DrawPlacement.TagPosition(def.Bounds());
+        var at = DrawPlacement.TextPoint(def.Attributes, DrawPlacement.TagTextKey) ?? DrawPlacement.TagPosition(def.Bounds());
         using var font = new SKFont(_face, (float)DrawPlacement.TagHeight) { Subpixel = true };
         using var paint = new SKPaint { Color = th.Muted, IsAntialias = true, Typeface = _face, TextSize = (float)DrawPlacement.TagHeight };
         float w = paint.MeasureText(text);
         c.DrawText(text, (float)at.X - w, (float)at.Y, font, paint);
+        // numéros de bornes là où le folio les écrira (position imposée ou automatique)
+        using var small = new SKFont(_face, (float)DrawPlacement.PinLabelHeight) { Subpixel = true };
+        foreach (var pin in def.ConnectionPoints.Where(p => p.Label.Length > 0))
+        {
+            var a = DrawPlacement.PinLabelAnchor(def, pin, pin.Label, false, DrawPlacement.PinLabelHeight);
+            c.DrawText(pin.Label, (float)a.X, (float)a.Y, small, paint);
+        }
     }
 
     private void DrawPins(SKCanvas c, SymbolDefinition def, Theme th, double px)

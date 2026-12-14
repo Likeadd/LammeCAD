@@ -4,6 +4,7 @@
 
 - **Draw a wire** (`draw.wire`, partial): orthogonal wire between two connection points. Wires follow a moved symbol (see [Wiring and potentials](cablage-potentiels.md)).
 - **Draw a polyline** (`draw.polyline`, partial).
+- **Bus** (`draw.bus`): thick orthogonal line (1 mm) standing for a bundle of conductors, named at the end (name optional). It is graphical: conductors leaving it are joined by off-page links with the same label.
 - **Select all** (`edit.select.all`, partial) and **Delete selection** (`edit.delete`, partial, Delete key).
 - **Pan the view**: hold the middle mouse button. Panning the view does not change the project.
 - **Draw quickly**: tool keys (W, S, C, T, N…), repeat last command (Enter), last symbols (Shift+S, Ctrl+1 to 9), orthogonal mode (F8), zoom to selection (Z): see [Settings and drawing shortcuts](parametres.md).

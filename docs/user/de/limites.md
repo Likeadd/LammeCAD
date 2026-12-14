@@ -10,14 +10,8 @@
 
 ## Nicht verfügbare Funktionen
 
-- Sammelschiene, Schemaansicht der Klemmen, Isolationsabstände.
+- Isolationsabstände; elektrischer Bus (der Bus ist eine grafische Linie).
 - Gleichzeitiges Arbeiten mehrerer Personen im selben Projekt, 3D-Schaltschrank, ERP- oder PDM-Anbindung.
-- Aufzeichnung von Befehlen (`macro.record`).
-- Verknüpfung mit einem SPS-Programm.
-- Grafische Erstellung eines Berichts.
-- Wahl der Einheiten und der Zeichnungsnorm.
-- Nebeneinander und überlappend angeordnete Fenster.
-- Projektreparatur; Suche nach Aktualisierungen, Suche in der Hilfe, Tutorial.
 - PDF-Import und proprietäre binäre Zeichnungsformate.
 
 ## Teilweise und nicht am Bildschirm geprüft

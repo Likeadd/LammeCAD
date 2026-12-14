@@ -23,6 +23,7 @@ LammeCAD is a Windows electrical schematic application (electrical CAD): sheets,
 - [Verification and revisions](verification-revisions.md)
 - [Import, export and printing](import-export-impression.md)
 - [Command line](cli.md)
+- [What's new](nouveautes.md)
 - [Known limitations](limites.md)
 - [Settings and drawing shortcuts](parametres.md)
 - [Keyboard shortcuts](raccourcis.md)

@@ -198,7 +198,7 @@ public class EpureFloatingTests
             var view = MenuBuilder.BuildMenuList(vm).Single(m => MenuBuilder.PlainName((string)m.Header) == "Affichage");
             var sub = view.Items.OfType<MenuItem>().Single(i => (string)i.Header == LammeCAD.Application.Localization.Text.Get("chrome.interface.menu"));
             var items = sub.Items.OfType<MenuItem>().ToList();
-            items.Should().HaveCount(8);
+            items.Should().HaveCount(9);
             items.Select(i => i.Command).Should().OnlyContain(c => c != null);
             items[0].IsChecked.Should().BeTrue("épuré");
             items[1].IsChecked.Should().BeFalse();

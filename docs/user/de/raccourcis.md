@@ -15,6 +15,7 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Darstellung… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Orthogonalmodus | `view.ortho.toggle` | `F8` |
 | Vollbild | `view.fullscreen` | `F11` |
+| Anzeige aktualisieren | `view.refresh` | `F5` |
 | Lineale | `view.rulers.toggle` | `Ctrl+R` |
 | Design: hell / dunkel / hoher Kontrast / System | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Verkleinern | `view.zoom.out` | `Ctrl+Subtract` |

@@ -21,3 +21,5 @@
 
 - **Renuméroter par feuille** (`tag.renumber.sheet`) n'est pas encore disponible. Le repérage manuel d'un fil (`wire.number.manual`) est décrit dans [Câblage et potentiels](cablage-potentiels.md).
 - Les renvois sont recalculés en entier à chaque changement (pas de mise à jour incrémentale).
+
+- **Réinitialiser la numérotation des repères** (`component.number.reset`, menu Composants) renumérote depuis le début de chaque famille tous les repères non verrouillés du projet ; le nombre de repères changés est annoncé avant, une étape d'annulation.

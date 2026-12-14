@@ -10,14 +10,8 @@
 
 ## Fonctions non disponibles
 
-- Bus, vue schéma des bornes, distances d'isolement.
+- Distances d'isolement ; bus électrique (le bus est un tracé graphique).
 - Travail simultané à plusieurs dans un même projet, armoire en 3D, liaison ERP ou PDM.
-- Enregistrement de commandes (`macro.record`).
-- Lien avec un programme d'automate.
-- Création graphique d'un rapport.
-- Choix des unités et de la norme de dessin.
-- Mosaïque et cascade des fenêtres.
-- Réparation de projet ; vérification des mises à jour, recherche dans l'aide, didacticiel.
 - Import PDF et formats de dessin binaires propriétaires.
 
 ## Partiel et non vérifié à l'écran

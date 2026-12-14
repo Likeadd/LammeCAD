@@ -129,6 +129,32 @@ public class PdfNavigationTests
     }
 
     [Fact]
+    public void Attached_documents_are_embedded_byte_for_byte_with_unique_sorted_names_and_a_consistent_xref()
+    {
+        var (pages, folios) = Scene(n => []);
+        var binary = Enumerable.Range(0, 256).Select(i => (byte)i).Concat(Encoding.ASCII.GetBytes("endstream endobj")).ToArray();
+        var nav = Nav(folios, new PdfExportOptions(false, false, false, true)) with { Files = [new PdfEmbeddedFile("notice (moteur).pdf", "Notice", binary), new PdfEmbeddedFile("PV essai.txt", "PV", [1, 2, 3]), new PdfEmbeddedFile("pv ESSAI.txt", "", [9])] };
+        var pdf = Write(pages, nav);
+        var objs = Objects(pdf);
+        var catalog = objs.Values.Single(v => Regex.IsMatch(v, @"/Type\s*/Catalog"));
+        catalog.Should().Contain("/EmbeddedFiles").And.Contain("/PageMode /UseAttachments");
+        var specs = objs.Values.Where(v => v.Contains("/Type /Filespec")).ToList();
+        specs.Should().HaveCount(3);
+        specs.Should().Contain(v => v.Contains("/F (notice _moteur_.pdf)"), "nom ASCII sûr pour /F, nom exact en /UF");
+        var keys = Regex.Matches(catalog, @"<(FEFF[0-9A-F]*)> \d+ 0 R").Select(m => m.Groups[1].Value).ToList();
+        keys.Should().HaveCount(3).And.OnlyHaveUniqueItems().And.BeInAscendingOrder(StringComparer.Ordinal);
+        keys.Should().Contain(PdfNavigationPatch.HexTitle("pv ESSAI (2).txt")[1..^1], "sans casse, suffixe avant l'extension");
+        // le flux incorporé contient exactement les octets, longueur déclarée comprise
+        int at = pdf.IndexOf("/Length 272 /Params <</Size 272>>>>\nstream\n", StringComparison.Ordinal);
+        at.Should().BeGreaterThan(0);
+        var start = pdf.IndexOf("stream\n", at, StringComparison.Ordinal) + 7;
+        Encoding.Latin1.GetBytes(pdf.Substring(start, binary.Length)).Should().Equal(binary);
+        pdf[(start + binary.Length)..].Should().StartWith("\nendstream");
+        int sx = int.Parse(Regex.Match(pdf, @"startxref\n(\d+)\n%%EOF\n$").Groups[1].Value, CultureInfo.InvariantCulture);
+        pdf[sx..].Should().StartWith("xref");
+    }
+
+    [Fact]
     public void Xref_file_is_consistent_after_the_incremental_update()
     {
         var (pages, folios) = Scene(n => [Xref(10, 50, "/2.1")]);
@@ -264,7 +290,7 @@ public class PdfNavigationTests
         var forged = Encoding.Latin1.GetBytes(text[..xref] + "XREF" + text[(xref + 4)..]);
         var warnings = new List<string>();
         PdfFolioExport.WithNavigation(forged, bookmarks, links, warnings.Add).Should().Equal(forged);
-        warnings.Should().ContainSingle().Which.Should().Be("PDF exporté sans navigation : structure PDF inattendue (xref) : signets et liens non ajoutés");
+        warnings.Should().ContainSingle().Which.Should().Be("PDF exporté sans navigation : structure PDF inattendue (xref) : signets, liens et documents joints non ajoutés");
 
         // offset hors du fichier (erreur d'analyse non prévue) : même repli, jamais d'exception
         var outOfRange = Encoding.Latin1.GetBytes(text[..sx] + "startxref\n999999999\n%%EOF\n");

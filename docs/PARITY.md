@@ -36,7 +36,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Tension nommée par potentiel (+24VDC…) et conflit de tensions | `wire.class.voltage` | F-04 | fait | `ProjectExtrasTests.Named_voltages_follow_the_potential_names_and_two_voltages_on_one_potential_are_reported` |
 | Liste d'achat, câbles par localisation, types de câble, carnet de filerie, étiquettes de fil | `report.run` | F-12 | fait | `ReportEngineTests.Wiring_labels_purchase_and_cable_lists_follow_their_definitions` |
 | Signataires et dates par folio | `folio.signatures` | F-20 | fait | `ProjectContentTests.Title_block_signatures_take_the_folio_value_before_the_project_value` |
-| Documents joints au projet (non ajoutés au PDF du dossier) | `file.attachment.add` | F-20 | partiel | `ProjectContentPersistenceTests.Attachments_glossary_signatures_and_output_language_round_trip` |
+| Documents joints au projet (incorporés au PDF du dossier comme pièces jointes, hors PDF/A) | `file.attachment.add` | F-20 | fait | `ProjectContentPersistenceTests.Attachments_glossary_signatures_and_output_language_round_trip`, `ExportServiceTests.Attached_documents_go_to_the_writer_sorted_by_name_only_when_asked_and_never_in_pdfa`, `PdfNavigationTests.Attached_documents_are_embedded_byte_for_byte_with_unique_sorted_names_and_a_consistent_xref` ; non fusionnés comme pages (QuestPDF 2024.10 sans fusion de PDF) |
 | Traduction des textes du projet (CSV, langue de sortie ; textes libres, titres, description) | `file.translation.import` | F-20 | partiel | `ProjectContentTests.Output_language_translates_free_texts_and_folio_title_only_in_outputs` |
 | Exporter en XML d'échange | `file.export.xml` | F-14 | fait | `lammecad-exchange` 1 (`docs/formats/lammecad-exchange-1.md`) ; `ImportAssistantTests` ; `XmlDataAdapterTests` |
 | Réglages du cartouche (2 modèles intégrés + cartouches du projet) | `titleblock.settings` | F-14 | fait | `FolioDrawingTests.Extended_title_block_adds_a_row_with_drawn_by_and_folio_n_of_N` ; images de référence inchangées |
@@ -78,9 +78,9 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Supprimer le calque | `layer.delete` | F-17 | fait | réaffectation puis retrait de la définition, undo exact ; `LayerServiceTests.E4_delete_with_reassignment_then_undo_restores_exactly` |
 | Affecter au calque | `layer.assign` | F-17 | fait | contenu généré refusé, idempotent ; `LayerPlanTests.Assign_moves_entities_ignores_already_there_and_refuses_generated` ; `LayerCommandsUiTests.New_rename_assign_current_delete_each_write_one_undo_step_and_the_panel_follows` |
 | Définir le calque courant | `layer.current` | F-17 | fait | outils fil, symbole, formes, texte créent sur le calque courant ; `LayerServiceTests.E10_drawing_tools_create_on_the_current_layer` |
-| Afficher / masquer les barres d'outils | `view.toolbar.toggle` | F-17 | à faire | hors v1 |
+| Afficher / masquer les barres d'outils | `view.toolbar.toggle` | F-17 | fait | barre du haut masquable, choix mémorisé dans ui.json ; HelpAndEnvironmentUiTests.Toolbar_refresh_settings_sections_units_and_drawing_standard |
 | Plein écran | `view.fullscreen` | F-17 | fait | F11, recouvre la barre des tâches ; `SymbolBasesUiTests.F11_covers_the_screen_and_gives_the_window_back` |
-| Rafraîchir l'affichage | `view.refresh` | F-17 | à faire | hors v1 |
+| Rafraîchir l'affichage | `view.refresh` | F-17 | fait | F5 : potentiels et renvois recalculés, folios redessinés, rien d'écrit ; HelpAndEnvironmentUiTests.Toolbar_refresh_settings_sections_units_and_drawing_standard |
 | Fenêtre « Apparence » (Interface / Folio / Thèmes, aperçu en direct) | `appearance.open` | F-17 | fait | spec 17 L6-d ; Ctrl+Maj+, ; aperçu sans écriture, Annuler exact ; `AppearanceViewModelTests.Cancel_restores_exactly_the_previous_state_and_writes_nothing` ; `AppearanceViewModelTests.Open_command_asks_the_ui_for_the_window_and_its_shortcut_is_free` ; `AppearanceWindowShotsTests.ThemeAudit_stays_green_on_every_tab_and_after_live_changes` ; non vu à l'écran |
 | Thème de l'interface (clair / sombre / noir et blanc / contraste élevé / système) | `appearance.interface.set` | F-17 | fait | spec 17 L6-a ; hors document et hors annulation ; `FolioAppearanceTests.Interface_set_mono_gives_black_and_white_interface_and_sheet_and_is_persisted` ; `FolioAppearanceTests.A4_appearance_commands_write_no_changeset_and_do_not_touch_revision_or_undo` ; fenêtre « Apparence » : L6-d |
 | Thème du folio (suivre / palettes prédéfinies) | `appearance.folio.set` | F-17 | fait | `FolioAppearanceTests.Folio_set_applies_a_preset_independent_of_the_interface_and_follow_goes_back` ; références `folio-mono-*.png` |
@@ -115,7 +115,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Lien d'un élément | `component.link.set` (`component.link.open`) | F-09 | fait | http(s) ou document, jamais un programme ; `SymbolBasesUiTests.A_link_is_stored_opened_and_removed_and_programs_are_refused` |
 | Renuméroter à partir d'un folio | `folio.renumber.from` | F-20 | fait | premier numéro et pas ; `SymbolBasesAndLinksTests.Renumbering_from_a_folio_keeps_the_previous_ones_and_turns_automatic_numbering_off` |
 | Dessiner un fil | `draw.wire` | F-04 | partiel | fil orthogonal ; fils en T sur un fil retenu ne suivent pas (PROGRESS.md P3) ; `EditingTests.Pointer_events_drive_the_wire_tool_end_to_end_and_potentials_follow`, `WireToolTests` |
-| Dessiner un bus | `draw.bus` | F-04 | à faire | hors v1 |
+| Dessiner un bus | `draw.bus` | F-04 | fait | tracé épais orthogonal + nom, une étape ; graphique seulement (aucun potentiel joint : renvois de même label) ; DrawToolTests.BusTool_draws_a_thick_orthogonal_polyline_with_its_name_in_one_undo_step_and_joins_no_potential |
 | Dessiner une polyligne | `draw.polyline` | F-02 | partiel | pas d'édition des sommets après création ; `DrawToolTests.PolylineTool_enter_commits_escape_cancels`, `EditingTests.Tool_commands_switch_the_active_tool_and_escape_returns_to_selection` |
 | Insérer un texte | `draw.text` | F-02 | partiel | outil Texte (raccourci T) ; pas de commande `text.insert` ; `DrawToolTests.TextTool_uses_prompt_style_and_snap`, `EditingTests.Tool_commands_switch_the_active_tool_and_escape_returns_to_selection` |
 | Affecter un cartouche aux folios | `titleblock.insert` | F-13 | fait | `TitleBlockCommandsUiTests.Dialogs_drive_assign_variables_export_and_delete` ; `TitleBlockRenderTests.B1_folio_extended_equals_project_extended_and_differs_from_standard` |
@@ -126,8 +126,8 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Créer un bloc | `block.create` | F-13 | fait | bloc = fragment ADR-0016 de la sélection dans la bibliothèque utilisateur (`.vblock`), liens logiques perdus comptés ; `BlockServiceTests.C4_block_with_a_terminal_linked_symbol_is_created_with_counted_lost_links_and_insertion_adds_no_terminal_level` ; `BlockCommandsUiTests.Create_writes_a_vblock_without_touching_the_project_and_lists_it_in_the_library` |
 | Insérer un bloc | `block.insert` | F-13 | partiel | outil de collage (fantôme, R, M), 1 clic = 1 transaction, repérage I3 ; sans nom, fenêtre de bibliothèque avec aperçu Skia (fenêtre WPF non affichée en test) ; `BlockServiceTests.C3_inserting_twice_gives_K2_then_K3_with_no_duplicated_tag` ; `BlockCommandsUiTests.Insert_uses_the_paste_tool_one_click_one_undo_step_named_after_the_block` |
 | Bibliothèque de blocs (renommer, supprimer, importer, exporter) | `block.library` | F-13 | fait | `BlockLibraryStoreTests.C6_two_files_with_the_same_name_list_only_one_and_journal_the_other` ; `BlockLibraryStoreTests.C7_interrupted_write_keeps_the_old_file_and_leaves_no_temporary_file` ; `BlockCodecTests.C5_ten_thousand_byte_mutations_never_throw` ; `BlockCommandsUiTests.Library_renames_deletes_imports_and_exports_with_refusals_as_warnings` |
-| Enregistrer une macro | `macro.record` | F-13 | à faire | hors v1 |
-| Exécuter une macro | `macro.run` | F-13 | à faire | hors v1 |
+| Enregistrer une macro | `macro.record` | F-13 | fait | commandes de premier niveau notées avec leur paramètre simple, fichier lammecad-commands/1 ; HelpAndEnvironmentUiTests.Commands_are_recorded_saved_then_replayed_from_the_file_after_confirmation |
+| Exécuter une macro | `macro.run` | F-13 | fait | fichier validé (format, taille, commandes connues, sans récursion) puis liste confirmée avant exécution ; HelpAndEnvironmentUiTests.Commands_are_recorded_saved_then_replayed_from_the_file_after_confirmation |
 | Créer une macro (schéma type) | `macro.create` | F-13 | fait | sélection → `.vmacro` (fragment + borniers, bornes, câbles, âmes, articles, variables `{{NOM}}`, point d'insertion), aussi dans la mini-barre de la sélection ; `MacroServiceTests.Create_from_selection_carries_terminals_cables_articles_and_detected_variables_without_touching_the_document` ; `MacroCommandsUiTests.Create_edit_rename_export_import_and_delete_a_user_macro_while_starters_stay_read_only` |
 | Insérer une macro | `macro.insert` | F-13 | fait | Ctrl+Maj+M ; fantôme, R / Maj+R / M, 1 clic ou 1 dépôt = 1 transaction, repères libres du projet, bornier fusionné, câble renuméroté, variables ; 6 macros de départ ; `MacroServiceTests.Two_insertions_never_collide_and_terminals_continue_in_the_same_strip` ; `MacroServiceTests.Potentials_match_an_equivalent_manual_drawing` ; `MacroCommandsUiTests.Insert_with_values_poses_the_macro_in_one_click_and_one_undo_step` ; `MacroRenderTests.Folio_with_two_motor_starters_has_coherent_tags_terminal_numbers_cable_labels_and_clear_wire_numbers` |
 | Modifier une macro | `macro.edit` | F-13 | fait | catégorie, description, renumérotation, libellés et défauts des variables ; `MacroCommandsUiTests.Create_edit_rename_export_import_and_delete_a_user_macro_while_starters_stay_read_only` |
@@ -151,7 +151,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Rechercher un composant | `window.data.explorer` (`component.search`) | F-09 | partiel | recherche dans l'explorateur de données ; ReportsUiTests.Explorer_lists_search_sort_and_open_rows_without_drawing |
 | Lier au catalogue fabricant | `component.article.assign` (`component.catalog.link`) | F-09 | partiel | `component.article.assign` (sélection, via plan en masse) ; manque : lien vers la fiche technique depuis la grille ; ReportsUiTests.Assign_article_to_the_selected_object_is_one_undo_step_with_warnings_and_cancel |
 | Modifier les attributs | `component.attribute.edit` | F-05 | fait | grille clé/valeur composant + symbole, clés réservées protégées ; `DailyWireAndComponentTests.Attributes_grid_writes_component_and_symbol_in_one_step_and_keeps_reserved_keys`, `DailyCommandsUiTests.Attribute_grid_view_model_validates_then_applies_in_one_step`, `WireDailyTests.Attribute_grid_validation_reports_the_first_bad_row` |
-| Réinitialiser la numérotation | `component.number.reset` | F-05 | à faire | hors v1 |
+| Réinitialiser la numérotation | `component.number.reset` | F-05 | fait | repères non verrouillés renumérotés depuis le début après confirmation, une étape ; HelpAndEnvironmentUiTests.Numbering_reset_renumbers_unlocked_tags_after_confirmation_in_one_undo_step |
 | Ouvrir la fiche technique | `component.datasheet.open` | F-09 | fait | adresse http(s) de l'article affecté ; `SymbolBasesUiTests.Datasheet_of_the_article_opens_in_the_browser` |
 | Lister les composants du projet | `window.data.explorer` (`component.list`) | F-09 | partiel | explorateur de données (`window.data.explorer`), liste des composants ; ReportsUiTests.Explorer_lists_search_sort_and_open_rows_without_drawing |
 
@@ -185,7 +185,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Ajouter un cavalier | `terminal.jumper.add` | F-06 | fait | liaison documentée entre niveaux quelconques d'un bornier, ne joint pas les potentiels (`JumperJoinsPotentials` signalé) ; cavaliers non dessinés sur les folios générés (report) ; `TerminalEditPlanTests.A3_jumper_between_two_potentials_is_applied_and_reports_it_while_a_dry_one_does_not`, `TerminalCommandsUiTests.Jumper_add_and_remove_are_single_named_exact_undo_steps` |
 | Retirer un cavalier | `terminal.jumper.remove` | F-06 | fait | `TerminalEditPlanTests.Jumper_rules_one_member_pe_mix_level_already_taken_and_overlap_allowed`, `TerminalCommandsUiTests.Jumper_add_and_remove_are_single_named_exact_undo_steps` |
 | Réordonner les bornes | `terminal.reorder` | F-06 | fait | `Order` = 10 × rang, ordre figé (ADR-0017) ; formulaire monter/descendre/rang pour une borne (déplacement de plusieurs bornes par paramètre seulement) ; `TerminalEditPlanTests.A4_move_puts_the_terminal_first_with_orders_10_20_and_keeps_numbers`, `TerminalEditPlanTests.A4_move_that_breaks_a_bridge_is_refused_unless_it_is_dropped_and_listed`, `TerminalCommandsUiTests.Reorder_is_one_step_and_a_bridge_breaking_move_is_refused_with_the_bridges_listed` |
-| Vue schéma des bornes | `terminal.diagram.view` | F-06 | à faire | hors v1 |
+| Vue schéma des bornes | `terminal.diagram.view` | F-06 | fait | folio du bornier mis à jour si besoin puis affiché ; ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Créer un connecteur | `connector.create` | F-06 | fait | repère unique parmi les borniers, genre, 1 à 1 000 broches nommées et verrouillées ; `ConnectorServiceTests.Create_is_one_named_undo_step_and_makes_locked_named_pins`, `ConnectorCommandsUiTests.Create_is_one_named_exact_undo_step_and_through_the_form_too` |
 | Affecter une broche de connecteur | `connector.pin.assign` | F-06 | fait | niveau 1 de la broche lié au symbole sélectionné ; `ConnectorServiceTests.AssignPin_links_level_one_in_one_step_clears_with_null_and_refuses_non_connector_pins_and_unknown_symbols`, `ConnectorCommandsUiTests.Pin_assign_links_level_one_in_one_exact_step_and_refuses_a_non_connector_pin` |
 | Apparier les connecteurs | `connector.mate` | F-06 | fait | `MateId` symétrique écrit en une transaction, ancien partenaire libéré, mâle/mâle et femelle/femelle refusés, None/Male autorisé (ADR-0017) ; appariements non dessinés (report) ; `ConnectorMatingTests.B1_mate_male_female_updates_both_connectors_symmetrically`, `ConnectorMatingTests.B2_mating_elsewhere_releases_the_former_partner_in_the_same_plan_and_lists_it`, `ConnectorMatingTests` et `ConnectorServiceTests` (B3, FsCheck : symétrie sous toute suite de Mate/Unmate/suppression/undo/redo), `ConnectorCommandsUiTests.Mate_and_unmate_are_single_named_exact_undo_steps_and_keep_the_symmetry` |
@@ -208,10 +208,10 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Adressage automatique | `plc.address.auto` | F-07 | partiel | ElectricalUiTests.Acceptance_P5_strip_cable_plc_through_the_registry_with_full_undo_redo |
 | Liste des entrées/sorties | `plc.io.list.report` | F-07 | partiel | journal et export seulement (pas de fenêtre en grille) ; PlcCommandsUiTests.Reports_and_check_write_nothing_and_export_when_a_path_is_given |
 | Importer des entrées/sorties | `plc.io.import` | F-07 | partiel | adresse, signal, commentaire, type DI/DO/AI/AO ; conflits relevés (type, adresse en double, valeur remplacée, signal en double) ; une étape d'annulation ; ne crée pas de voie (les cartes les définissent) ; `FolioGenerationUiTests.Io_import_checks_the_type_reports_conflicts_and_stays_one_undo_step` |
-| Lier un symbole à une entrée/sortie | `plc.symbol.link` | F-07 | à faire | hors v1 |
+| Lier un symbole à une entrée/sortie | `plc.symbol.link` | F-07 | fait | PlcConfiguratorUiTests.Symbol_link_cross_references_and_program_link_with_name_takeover_in_one_undo_step |
 | Vérifier les entrées/sorties | `plc.io.check` | F-07 | fait | PlcCommandsUiTests.Reports_and_check_write_nothing_and_export_when_a_path_is_given |
-| Table de références croisées | `plc.io.cross.reference` | F-07 | à faire | hors v1 |
-| Lier un programme d'automate | `plc.program.link` | F-07 | à faire | hors v1 |
+| Table de références croisées | `plc.io.cross.reference` | F-07 | fait | journal et export ; PlcConfiguratorUiTests.Symbol_link_cross_references_and_program_link_with_name_takeover_in_one_undo_step |
+| Lier un programme d'automate | `plc.program.link` | F-07 | fait | table des mnémoniques CSV/Excel comparée par adresse normalisée ; PlcProgramLinkTests, PlcConfiguratorUiTests.Symbol_link_cross_references_and_program_link_with_name_takeover_in_one_undo_step |
 
 ## Rapports
 
@@ -222,7 +222,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Liste des bornes | `report.run` (`report.terminal.list`) | F-08 | partiel | modèle « bornes » via `report.run` (clé `terminals`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
 | Liste des entrées/sorties | `report.run` (`report.plc.io`) | F-08 | partiel | modèle « E/S » via `report.run` (clé `io`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
 | Liste des fils | `report.run` (`report.wire.list`) | F-08 | partiel | modèle « fils » via `report.run` (clé `wires`) ; ReportsUiTests.Report_run_preview_flags_unknown_prices_and_rejects_unknown_templates |
-| Créer un rapport personnalisé | `report.custom.create` | F-23 | à faire | hors v1 |
+| Créer un rapport personnalisé | `report.custom.create` | F-23 | fait | formulaire en deux étapes (données, colonnes, tri, regroupement, totaux), définition `lammecad-report/1` enregistrable ; ReportsUiTests.Custom_report_is_built_from_two_forms_runs_and_can_be_saved_then_reloaded |
 | Appliquer un modèle de rapport | `report.run` (`report.template.apply`) | F-23 | partiel | `report.run` (11 modèles) et `report.definition.load` (lammecad-report/1) ; manque : création graphique de définitions ; ReportsUiTests.Report_definition_load_and_errors |
 | Exporter vers tableur | `report.export` (.xlsx) | F-23 | fait | commande unique `report.export`, format par extension, anti-injection de formules ; `ReportsUiTests.Report_export_writes_the_file` |
 | Exporter en CSV | `report.export` (.csv) | F-23 | fait | commande unique `report.export`, format par extension ; `ReportsUiTests.Report_export_writes_the_file` |
@@ -272,7 +272,7 @@ Règles vérifiées par `AuditTests.G1_parity_rows_are_consistent_with_the_tests
 | Versions du catalogue d'articles | `catalog.versions` | F-09 | fait | journal en ajout seul dans le `.vlib`, même transaction que les articles, rétention 200 ; CatalogVersioningTests.Each_write_adds_exactly_one_version_with_counters ; CatalogVersioningTests.B6_retention_keeps_200_versions_and_deletes_old_history_rows ; CatalogVersioningTests.B8_corrupted_history_row_opens_the_catalog_but_refuses_rollback ; CatalogCommandsUiTests.Versions_command_logs_the_journal_without_writing |
 | Revenir à une version du catalogue | `catalog.rollback` | F-09 | fait | retour = nouvelle version réversible, hors annulation du document, état attendu contrôlé dans la transaction ; CatalogRollbackTests.Restores_before_of_first_change_and_expects_after_of_last ; CatalogVersioningTests.B2_three_imports_then_rollback_to_version_one_restores_state_and_adds_a_rollback_version ; CatalogVersioningTests.Rollback_restores_the_exact_article_including_its_updated_date (propriété FsCheck B3 : CatalogVersioningTests) ; CatalogVersioningTests.B4_concurrent_modification_between_preview_and_apply_throws_stale_and_leaves_file_unchanged ; CatalogCommandsUiTests.Rollback_asks_confirmation_adds_a_version_and_leaves_the_document_history_alone |
 | Doublons probables du catalogue | `catalog.duplicates` | F-09 | fait | référence compacte et référence fournisseur, jamais fusionnés ; ArticleDuplicatesTests.Finds_compact_reference_groups ; CatalogCommandsUiTests.Duplicates_command_lists_groups_in_the_log_and_writes_nothing |
-| Réparer le projet | `project.repair` | F-23 | à faire | report (PROGRESS.md P9 : réparation automatique) |
+| Réparer le projet | `project.repair` | F-23 | fait | liens vers un symbole ou un fil absent levés en une transaction après confirmation ; VerificationRevisionUiTests.Repair_lists_then_applies_the_fixes_in_one_undo_step_and_refusal_writes_nothing |
 
 ## Tableaux, circuits et unifilaire (F-10, F-11)
 
@@ -298,16 +298,16 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 
 | Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Réglages généraux | `env.settings.general` | F-21 | à faire | hors v1 |
+| Réglages généraux | `env.settings.general` | F-21 | fait | fenêtre Paramètres ouverte sur la section Général ; HelpAndEnvironmentUiTests.Toolbar_refresh_settings_sections_units_and_drawing_standard |
 | Choisir la langue | `env.language.set` | F-21 | partiel | fr/en, appliquée au démarrage ; messages Domain/Application en français (ADR-0013) ; `LocalizationUiTests.Language_command_persists_the_choice_without_changing_the_running_language` |
 | Choisir le thème | `view.theme.toggle` (`env.theme.set`) | F-21 | partiel | clair / sombre / contraste élevé / système, par cycle (pas de sélecteur direct) ; chrome WPF non vérifié à l'écran ; Narrateur non exercé ; tests `ThemeTests` |
-| Choisir les unités | `env.units.set` | F-21 | à faire | hors v1 |
-| Choisir la norme de dessin | `env.standards.set` | F-21 | à faire | hors v1 |
+| Choisir les unités | `env.units.set` | F-21 | fait | unité d'affichage mm ou pouces (curseur, inspecteur) ; modèle et documents en mm ; HelpAndEnvironmentUiTests.Toolbar_refresh_settings_sections_units_and_drawing_standard |
+| Choisir la norme de dessin | `env.standards.set` | F-21 | fait | base livrée de la norme choisie seule active, bases personnelles gardées, une étape ; HelpAndEnvironmentUiTests.Toolbar_refresh_settings_sections_units_and_drawing_standard |
 | Configurer l'enregistrement automatique | `env.autosave.config` | F-21 | fait | formulaire générique (activé, intervalle borné, sauvegardes conservées) ; `FileCommandsUiTests.D5_config_clamps_interval_and_keep_and_rejects_non_numbers` |
 | Configurer les raccourcis | `env.shortcuts.config` | F-21 | partiel | éditeur de raccourcis, profils import/export ; fenêtre non exercée à l'écran ; `ThemeAndShortcutTests.Shortcut_override_is_persisted_reloaded_and_shown_as_typed`, `ThemeAndShortcutTests.Shortcut_profile_export_import_round_trip_ignores_unknown_commands_and_survives_garbage` |
-| Configurer les chemins | `env.paths.config` | F-21 | à faire | hors v1 |
+| Configurer les chemins | `env.paths.config` | F-21 | fait | fenêtre Paramètres ouverte sur la section Fichiers ; HelpAndEnvironmentUiTests.Toolbar_refresh_settings_sections_units_and_drawing_standard |
 | Gérer les extensions | `env.plugins.manage` | F-21 | partiel | extensions déclaratives seulement (aucun code chargé) ; VerificationRevisionUiTests.Plugins_are_listed_pending_then_approved_by_hash_and_changed_ones_are_disabled |
-| Vérifier les mises à jour | `env.update.check` | F-21 | à faire | report (PROGRESS.md P11 : L7 MSIX non fait, décision éditeur et certificat en attente) |
+| Vérifier les mises à jour | `help.update.check` | F-21 | fait | releases GitHub (v0.2.0) ; UpdateUiTests.The_command_reports_an_up_to_date_application |
 
 ## Fenêtre
 
@@ -320,10 +320,10 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Charger un espace de travail | `window.workspace.load` | F-20 | partiel | fichier hostile refusé, panneaux inconnus ignorés, folios jamais touchés ; rendu non vérifié à l'écran ; `WorkspaceLayoutWindowTests.D7_layout_round_trips_ignores_unknown_panels_never_touches_folios_and_refuses_garbage`, `FileCommandsUiTests.Workspace_with_an_invalid_name_or_hostile_file_is_refused_and_the_layout_is_unchanged` |
 | Supprimer un espace de travail | `window.workspace.delete` | F-20 | fait | `FileCommandsUiTests.Workspace_overwrite_asks_for_confirmation_and_deleting_asks_too` |
 | Disposition par défaut | `window.workspace.reset` | F-20 | fait | `FileCommandsUiTests.D7_workspace_saved_then_loaded_applies_the_same_layout_and_remembers_the_name` |
-| Mosaïque des fenêtres | `window.tile` | F-17 | à faire | hors v1 |
-| Fenêtres en cascade | `window.cascade` | F-17 | à faire | hors v1 |
+| Mosaïque des fenêtres | `window.tile` | F-17 | fait | un panneau par folio ouvert, côte à côte, folio actif conservé ; MainLayoutTests.Tile_puts_each_open_sheet_in_its_own_pane_and_grouping_brings_them_back_as_tabs |
+| Fenêtres en cascade | `window.cascade` | F-17 | fait | regroupe les folios en onglets dans un seul panneau (pas de fenêtres superposées : interface à onglets) ; MainLayoutTests.Tile_puts_each_open_sheet_in_its_own_pane_and_grouping_brings_them_back_as_tabs |
 | Fermer toutes les fenêtres | `window.close.all` | F-17 | fait | ferme les onglets des autres folios (le folio actif reste) ; `SymbolBasesUiTests.Folios_are_renumbered_from_the_chosen_one_and_other_tabs_close` |
-| Basculer vers une feuille | `window.switch.sheet` | F-17 | à faire | hors v1 |
+| Basculer vers une feuille | `window.switch.sheet` | F-17 | fait | liste des folios du projet par numéro, ou numéro / identifiant en paramètre ; MainLayoutTests.Tile_puts_each_open_sheet_in_its_own_pane_and_grouping_brings_them_back_as_tabs |
 | Ouvrir la palette de commandes | `tools.command-palette` (`window.palette.open`) | F-17 | fait | Ctrl+Maj+P ; `ThemeAndShortcutTests.Command_palette_search_finds_commands_by_title_id_and_menu_and_runs_the_chosen_one` |
 | Disposition de travail (4 préréglages) | `window.workspace.preset` | F-20 | partiel | Édition schématique, Implantation armoire, Vérification, Câblage ; noms réservés ; rendu non vu à l'écran ; `PresetTests` |
 | Afficher / masquer le panneau Explorateur | `window.panel.explorer` | F-17 | fait | `PresetTests.Preset_shows_its_panels_and_views_keeps_folios_and_leaves_the_document_alone` ; `EndToEndTests` |
@@ -340,11 +340,11 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 |---|---|---|---|---|
 | Ouvrir la documentation | `help.docs.open` | F-17 | partiel | ouvre `docs/user/fr/index.md` par l'application associée du système (pas de rendu HTML) ; `HelpDocsTests.Docs_open_launches_index_when_present_and_warns_when_missing` |
 | Afficher les raccourcis | `help.shortcuts.show` | F-17 | fait | `HelpDocsTests.Help_commands_are_registered_and_show_the_expected_information` ; `HelpDocGeneratorTests.Shortcuts_generator_lists_only_default_shortcuts_sorted_by_menu_with_french_titles` |
-| Démarrer le didacticiel | `help.tutorial.start` | F-17 | à faire | hors v1 |
-| Rechercher dans l'aide | `help.search` | F-17 | à faire | hors v1 |
-| Nouveautés de la version | `help.whats.new` | F-17 | à faire | hors v1 |
-| Ouvrir le journal d'événements | `help.log.open` | F-17 | à faire | report (PROGRESS.md P11 L6) : aucun journal d'événements |
-| Signaler un problème | `help.report.issue` | F-17 | à faire | hors v1 |
+| Démarrer le didacticiel | `help.tutorial.start` | F-17 | fait | didacticiel en 5 étapes vérifiées sur le projet ; HelpAndEnvironmentUiTests.Tutorial_shows_the_first_step_not_yet_done_in_the_project |
+| Rechercher dans l'aide | `help.search` | F-17 | fait | recherche plein texte dans les pages installées, sections classées ; HelpAndEnvironmentUiTests.Help_search_lists_sections_and_opens_the_best_page_whats_new_and_issue_page_open |
+| Nouveautés de la version | `help.whats.new` | F-17 | fait | page nouveautes.md (4 langues) ; HelpAndEnvironmentUiTests.Help_search_lists_sections_and_opens_the_best_page_whats_new_and_issue_page_open |
+| Ouvrir le journal d'événements | `help.log.open` | F-17 | fait | `events.log` dans le dossier des réglages, rotation à 2 Mo ; HelpDocsTests.The_event_log_keeps_the_journal_lines_and_opens_from_the_help_menu |
+| Signaler un problème | `help.report.issue` | F-17 | fait | page « nouveau ticket » du dépôt préremplie (version, système, langue), rien n'est envoyé ; HelpAndEnvironmentUiTests.Help_search_lists_sections_and_opens_the_best_page_whats_new_and_issue_page_open |
 | Informations sur la licence | `help.license.info` | F-17 | partiel | la licence de LammeCAD lui-même n'est pas définie ; composants tiers : `licences.md` généré ; `HelpDocGeneratorTests.E2_licences_md_equals_generator_output_and_no_commercial_license` |
 | À propos | `help.about` | F-17 | fait | `HelpDocsTests.Help_commands_are_registered_and_show_the_expected_information` (version d'assemblage, mention QuestPDF Community à vérifier) |
 

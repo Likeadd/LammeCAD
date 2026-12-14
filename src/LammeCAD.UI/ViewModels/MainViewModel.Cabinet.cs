@@ -23,7 +23,7 @@ public sealed record DoorPositionArgs(EntityId Enclosure, int Door, double X, do
 /// <summary>Paramètre de <c>layout.sheet.link</c> : point de liaison d'une plaque/porte (nul = retiré) et longueur de passage facultative.</summary>
 public sealed record SheetLinkArgs(EntityId Enclosure, LayoutFace Face, int Sheet, Point2? Point, double? Gap = null);
 /// <summary>Paramètre de <c>layout.thermal.settings</c> : coefficient d'échange k (W/(m²·K), nul = réglage retiré) et mode de pose.</summary>
-public sealed record ThermalSettingsArgs(EntityId Enclosure, double? K, EnclosureInstall Install);
+public sealed record ThermalSettingsArgs(EntityId Enclosure, double? K, EnclosureInstall Install, double? Ambient = null, double? MaxInside = null);
 /// <summary>Paramètre de <c>layout.drilling.export</c> et <c>layout.thermal.export</c> : fichier (.xlsx, .csv ou .pdf) et armoire facultative.</summary>
 public sealed record CabinetExportArgs(string Path, EntityId? Enclosure = null);
 
@@ -372,35 +372,48 @@ public sealed partial class MainViewModel
 
     private sealed class ThermalDraft
     {
-        public string K = "", Install = "";
+        public string K = "", Install = "", Ambient = "", Max = "";
 
         public IReadOnlyList<FormField> Fields => new[]
         {
             new FormField(Text.Get("lp26.f.k"), () => K, v => K = v),
             new FormField(Text.Get("lp26.f.install"), () => Install, v => Install = v, InstallChoices),
+            new FormField(Text.Get("thermal.f.ambient"), () => Ambient, v => Ambient = v),
+            new FormField(Text.Get("thermal.f.max"), () => Max, v => Max = v),
         };
 
-        public (double? K, EnclosureInstall Install) Apply()
+        private static double? Temperature(string label, string text)
+        {
+            var t = FormParse.OptionalNumber(label, text);
+            if (t is { } v && !(v >= ThermalEstimate.MinTemperature && v <= ThermalEstimate.MaxTemperature))
+                throw new ArgumentException(Text.Format("thermal.t.invalid", label, ThermalEstimate.MinTemperature, ThermalEstimate.MaxTemperature));
+            return t;
+        }
+
+        public (double? K, EnclosureInstall Install, double? Ambient, double? Max) Apply()
         {
             var install = string.Equals(Install.Trim(), InstallChoices[1], StringComparison.OrdinalIgnoreCase) ? EnclosureInstall.WallMounted : EnclosureInstall.FreeStanding;
-            if (K.Trim().Length == 0) return (null, install);
+            double? ambient = Temperature(Text.Get("thermal.f.ambient"), Ambient), max = Temperature(Text.Get("thermal.f.max"), Max);
+            if (K.Trim().Length == 0) return (null, install, ambient, max);
             var k = FormParse.Number(Text.Get("lp26.f.k"), K);
             if (!(k > 0 && k <= ThermalEstimate.MaxK)) throw new ArgumentException(Text.Format("lp26.thermal.k.invalid", ThermalEstimate.MaxK));
-            return (k, install);
+            return (k, install, ambient, max);
         }
     }
 
     private void SetThermalSettings(object? p) => Guard(() =>
     {
         var enc = EnclosureOrThrow(p, (p as ThermalSettingsArgs)?.Enclosure);
-        if (p is ThermalSettingsArgs a) { LayoutCmds.SetThermalSettings(enc.Id, a.K, a.Install); return; }
+        if (p is ThermalSettingsArgs a) { LayoutCmds.SetThermalSettings(enc.Id, a.K, a.Install, a.Ambient, a.MaxInside); return; }
         var draft = new ThermalDraft
         {
             K = ThermalEstimate.KOf(enc) is { } k ? FormParse.Num(k) : "",
             Install = InstallChoices[ThermalEstimate.InstallOf(enc) == EnclosureInstall.WallMounted ? 1 : 0],
+            Ambient = ThermalEstimate.TemperatureOf(enc, ThermalEstimate.AmbientKey) is { } ta ? FormParse.Num(ta) : "",
+            Max = ThermalEstimate.TemperatureOf(enc, ThermalEstimate.MaxInsideKey) is { } tm ? FormParse.Num(tm) : "",
         };
         if (!Form(Text.Get("lp26.thermal.settings.title"), draft.Fields, draft.Apply, out var r)) return;
-        LayoutCmds.SetThermalSettings(enc.Id, r.K, r.Install);
+        LayoutCmds.SetThermalSettings(enc.Id, r.K, r.Install, r.Ambient, r.Max);
         Log(Text.Get(r.K == null ? "lp26.thermal.settings.removed" : "lp26.thermal.settings.done"));
     });
 
@@ -417,6 +430,11 @@ public sealed partial class MainViewModel
             Log(s.Rise is { } dt
                 ? Text.Format("lp26.thermal.rise", FormParse.Num(Math.Round(dt, 1)), FormParse.Num(Math.Round(s.Area ?? 0, 2)), FormParse.Num(s.K ?? 0), s.LowerBound ? Text.Get("lp26.thermal.minimum") : "")
                 : Text.Get("lp26.thermal.norise"));
+            if (s.Cooling is { } cool)
+                Log(!cool.Needed ? Text.Format("thermal.cooling.none", FormParse.Num(s.MaxInside ?? 0))
+                    : cool.Airflow is { } v ? Text.Format("thermal.cooling.fan", FormParse.Num(Math.Ceiling(v)), FormParse.Num(Math.Ceiling(cool.Power)), FormParse.Num(s.MaxInside ?? 0))
+                    : Text.Format("thermal.cooling.ac", FormParse.Num(Math.Ceiling(cool.Power)), FormParse.Num(s.MaxInside ?? 0)));
+            else if (s.Rise != null) Log(Text.Get("thermal.cooling.unset"));
             foreach (var r in report.Rows.Where(r => r.Enclosure == s.Enclosure && !r.Complete).Take(30)) Log(Text.Format("lp26.thermal.missing", r.Tag.Length > 0 ? r.Tag : Text.Get("lp.notag"), r.Detail));
         }
         Log(Text.Get("lp26.thermal.source"));

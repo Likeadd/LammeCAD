@@ -51,10 +51,11 @@ A **library** is a collection of symbols, blocks and macros. Each project choose
 - **User library**: `%APPDATA%\LammeCAD\symbols` (one `.vsym` file per symbol, atomic write). The symbol appears immediately in the library (thumbnail) and in quick search (S).
 - **Import symbols** (`symbol.user.import`): a `.vsym` or a `.json` batch (`lammecad-symbols/1`, 1,000 symbols at most). Files are checked in full; an identifier already present refuses the whole batch.
 - **Export symbols** (`symbol.user.export`): the selected user symbol (`.vsym`) or all of them (`.json`). **Delete the user symbol** (`symbol.user.delete`): refused if it is used in the open project.
+- **Tag and terminal number positions**: in the metadata, "Tag position" (x;y, in mm in the symbol's own frame) sets the bottom-right point of the device tag; in a pin's properties, "Number position" sets the bottom-left point of its number. Empty: automatic placement. The editor preview, the screen, printing, PDF and DXF use the same position, moved, rotated and mirrored with the symbol. Renaming a pin keeps its number position.
 
 ## Limits
 
-- Attribute texts cannot be positioned in the editor: the device tag and terminal numbers are placed automatically by the rendering; the designation is not displayed on the symbol.
+- The designation is not displayed on the symbol.
 - Associated symbols and the device family are saved but not yet used by the contact table.
 - User symbols in use are **saved in the project** at each save: the project opens identically on another workstation. Its version is authoritative for that project; if your local library has a different one, it is not used and the difference is reported in the log on opening. A project containing embedded symbols does not open with a LammeCAD version prior to this feature. "Save a copy" and the recovery copy only embed the symbols already present in the project.
 - Symbols have not been reviewed against standards by an electrician. Check each symbol before real use.

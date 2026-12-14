@@ -86,7 +86,7 @@ public interface IUiServices
     /// <summary>Recherche rapide de symbole au curseur (touche S) ; faux (par défaut) = non fournie, la bibliothèque s'ouvre à la place.</summary>
     bool ShowSymbolSearch(MainViewModel vm) => false;
     /// <summary>Fenêtre « Paramètres » (non modale) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
-    void ShowSettingsWindow(MainViewModel vm) { }
+    void ShowSettingsWindow(MainViewModel vm, string? section = null) { }
     /// <summary>Explorateur de folios (liste et actions de dossier), une seule fenêtre à la fois.</summary>
     void ShowFolioExplorer(MainViewModel vm) { }
     /// <summary>Aide-mémoire imprimable des raccourcis ; sans effet par défaut.</summary>
@@ -198,7 +198,7 @@ public sealed class WpfUiServices : IUiServices
     public void ShowImportAssistant(MainViewModel vm) => UiFactories.ImportAssistant?.Invoke(vm, Owner);
     public void ShowGlobalSearch(MainViewModel vm) => UiFactories.GlobalSearch?.Invoke(vm, Owner);
     public bool ShowSymbolSearch(MainViewModel vm) => SymbolQuickPicker.Show(vm, Owner);
-    public void ShowSettingsWindow(MainViewModel vm) => SettingsWindow.ShowSingle(vm, Owner);
+    public void ShowSettingsWindow(MainViewModel vm, string? section = null) => SettingsWindow.ShowSingle(vm, Owner, section);
     public void ShowFolioExplorer(MainViewModel vm) => FolioExplorerWindow.ShowSingle(vm, Owner);
     public void ShowStartScreen(MainViewModel vm) => StartWindow.Run(vm, Owner);
     public bool RequiresProjectAtStart => true;

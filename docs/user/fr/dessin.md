@@ -4,6 +4,7 @@
 
 - **Dessiner un fil** (`draw.wire`, partiel) : fil orthogonal entre deux points de connexion. Les fils suivent un symbole déplacé (voir [Câblage et potentiels](cablage-potentiels.md)).
 - **Dessiner une polyligne** (`draw.polyline`, partiel).
+- **Bus** (`draw.bus`) : tracé épais orthogonal (1 mm) qui représente un faisceau de conducteurs, nommé à la fin (nom facultatif). Il est graphique : les conducteurs qui le quittent se relient par des renvois de même label.
 - **Tout sélectionner** (`edit.select.all`, partiel) et **Supprimer la sélection** (`edit.delete`, partiel, touche Suppr).
 - **Déplacer la vue** : clic molette maintenu. Un déplacement de vue ne modifie pas le projet.
 - **Dessiner vite** : touches d'outils (W, S, C, T, N…), répétition de la dernière commande (Entrée), derniers symboles (Maj+S, Ctrl+1 à 9), mode orthogonal (F8), zoom sur la sélection (Z) : voir [Paramètres et raccourcis de dessin](parametres.md).

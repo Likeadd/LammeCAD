@@ -19,6 +19,7 @@ using LammeCAD.Application.Tagging;
 using LammeCAD.Application.Tools;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Symbols;
+using LammeCAD.Infrastructure.Diagnostics;
 using LammeCAD.Infrastructure.Libraries;
 using LammeCAD.Infrastructure.Locking;
 using LammeCAD.Infrastructure.Persistence;
@@ -35,6 +36,8 @@ namespace LammeCAD.UI.ViewModels;
 public sealed record MainViewModelOptions
 {
     public string? SettingsDirectory { get; init; }
+    /// <summary>Dossier du journal d'événements (<c>events.log</c>) ; nul : celui des réglages s'il est donné, sinon aucun journal persistant.</summary>
+    public string? EventLogDirectory { get; init; }
     public string? UiSettingsDirectory { get; init; }
     /// <summary>Habillage (<c>epure</c> ou <c>classic</c>) quand <c>ui.json</c> n'en enregistre aucun, sans rien écrire (tests) ; nul = premier lancement : « épuré ».</summary>
     public string? InterfaceMode { get; init; }
@@ -86,7 +89,7 @@ public sealed partial class MainViewModel : ObservableObject
     private FolioViewModel? _active;
     private string _issueSummary = Text.Get("mainviewmodel.007");
 
-    public MainViewModel() : this(new MainViewModelOptions()) { }
+    public MainViewModel() : this(new MainViewModelOptions { EventLogDirectory = AppSettings.DefaultDirectory }) { }
 
     public MainViewModel(MainViewModelOptions options)
     {
@@ -94,6 +97,7 @@ public sealed partial class MainViewModel : ObservableObject
         Ui = options.Ui ?? new WpfUiServices();
         _autosave = new AutosaveManager(options.AutosaveDirectory);
         Settings = AppSettings.Load(options.SettingsDirectory);
+        if ((options.EventLogDirectory ?? options.SettingsDirectory) is { } logDir) EventLog = new EventLogFile(logDir);
         UiPrefs = UiSettings.Load(options.UiSettingsDirectory);
         _appearance = UiPrefs.Appearance;
         ApplyThemeChoice();
@@ -268,9 +272,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     public const int MaxJournalLines = 2000;
 
+    /// <summary>Journal d'événements persistant (nul : non configuré, par exemple en test sans dossier de réglages).</summary>
+    public EventLogFile? EventLog { get; }
+
     public void Log(string message)
     {
-        Results.Add($"{DateTime.Now:HH:mm:ss}  {message}");
+        var now = DateTime.Now;
+        EventLog?.Append(now, message);
+        Results.Add($"{now:HH:mm:ss}  {message}");
         while (Results.Count > MaxJournalLines) Results.RemoveAt(0);
     }
 
@@ -429,6 +438,15 @@ public sealed partial class MainViewModel : ObservableObject
         Potentials.Recompute();
         CrossRefs.Recompute();
         foreach (var f in Folios) f.RaiseRedraw();
+    }
+
+    /// <summary>Recalcule potentiels et renvois puis redessine tous les folios ouverts (rien n'est écrit dans le projet).</summary>
+    public void RefreshDisplay()
+    {
+        Potentials.Recompute();
+        CrossRefs.Recompute();
+        foreach (var f in Folios) f.RaiseRedraw();
+        Log(Text.Format("view.refresh.done", Folios.Count));
     }
 
     public async Task LoadLibraryAsync()

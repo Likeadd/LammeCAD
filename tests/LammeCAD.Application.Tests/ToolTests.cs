@@ -228,6 +228,32 @@ public class DrawToolTests
     }
 
     [Fact]
+    public void BusTool_draws_a_thick_orthogonal_polyline_with_its_name_in_one_undo_step_and_joins_no_potential()
+    {
+        var t = new TestEnv();
+        var tool = new BusTool(t.Ctx);
+        t.Ctx.PromptText = _ => " L1-L3 ";
+        Click(tool, 10, 10); Click(tool, 50, 13);
+        tool.KeyDown(ToolKey.Enter);
+        var bus = Only(t);
+        bus.Kind.Should().Be(ShapeKind.Polyline);
+        bus.Stroke.Width.Should().Be(BusTool.Width);
+        bus.Points.Should().Equal(new Point2(10, 10), new Point2(50, 10));
+        var name = t.Of<TextItem>().Single();
+        name.Text.Should().Be("L1-L3");
+        t.Of<Wire>().Should().BeEmpty("le bus est graphique : aucun conducteur ni potentiel");
+        t.Doc.Undo();
+        t.Of<GraphicShape>().Should().BeEmpty();
+        t.Of<TextItem>().Should().BeEmpty("tracé et nom forment une seule étape");
+
+        t.Ctx.PromptText = _ => null;
+        Click(tool, 0, 0); Click(tool, 0, 40);
+        tool.KeyDown(ToolKey.Enter);
+        Only(t).Points.Should().Equal(new Point2(0, 0), new Point2(0, 40));
+        t.Of<TextItem>().Should().BeEmpty("sans nom, seul le tracé est posé");
+    }
+
+    [Fact]
     public void TextTool_uses_prompt_style_and_snap()
     {
         var t = new TestEnv();

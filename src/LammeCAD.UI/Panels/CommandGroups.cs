@@ -30,7 +30,7 @@ internal static class CommandGroups
             G("view", new[] { "view.zoom.fit", "view.grid.toggle", "view.theme.toggle" }, "view.", "layer.", "appearance.", "draw.insert"),
             G("revisions", Array.Empty<string>(), "project.revision"),
             G("variants", Array.Empty<string>(), "variant."),
-            G("tools", Array.Empty<string>(), "tools.", "env.", "settings."),
+            G("tools", Array.Empty<string>(), "tools.", "env.", "settings.", "project.repair", "macro.record", "macro.run"),
             G("window", Array.Empty<string>(), "window."),
             G("help", Array.Empty<string>(), "help."),
         },
@@ -64,7 +64,7 @@ internal static class CommandGroups
         {
             G("plcs", new[] { "plc.configure", "plc.configure.new", "plc.new" }, "plc.new", "plc.delete", "plc.configure", "plc.io.wizard"),
             G("cards", new[] { "plc.module.add" }, "plc.module", "plc.folios"),
-            G("io", new[] { "plc.address.auto", "plc.assign-symbols", "plc.io.generate" }, "plc.io", "plc.address", "plc.assign"),
+            G("io", new[] { "plc.address.auto", "plc.assign-symbols", "plc.io.generate" }, "plc.io", "plc.address", "plc.assign", "plc.symbol", "plc.program"),
         },
         ["layout"] = new[]
         {
@@ -76,12 +76,12 @@ internal static class CommandGroups
         },
         ["reports"] = new[]
         {
-            G("reports", new[] { "report.run", "report.bom", "report.insert" }, "report.run", "report.bom", "report.definition", "report.export", "report.insert"),
+            G("reports", new[] { "report.run", "report.bom", "report.insert" }, "report.run", "report.bom", "report.definition", "report.custom", "report.export", "report.insert"),
             G("dossier", new[] { "report.endfolios.generate", "report.dossier.generate", "report.dossier.update" }, "report.endfolios", "report.dossier"),
         },
         ["verification"] = new[]
         {
-            G("checks", new[] { "check.project", "check.duplicate.tags", "check.live.toggle", "check.fix" }, "check."),
+            G("checks", new[] { "check.project", "check.duplicate.tags", "check.live.toggle", "check.fix" }, "check.", "project.repair"),
             G("plugins", Array.Empty<string>(), "env."),
         },
     };

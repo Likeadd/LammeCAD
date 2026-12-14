@@ -108,3 +108,9 @@ Un símbolo colocado puede llevar sus propias etiquetas de terminales (contactos
 - Los autómatas y canales de E/S no se incluyen (su número se señala al crear).
 - La miniatura se recalcula al mostrarse (no se almacena ninguna imagen en el archivo).
 - La etiqueta `{{@CABLE}}` se escribe al colocar: no sigue una modificación posterior del cable.
+
+## Grabar y reproducir comandos
+
+Distinto de las macros de esquema anteriores: **Herramientas › Grabar comandos** (`macro.record`) anota los comandos que ejecuta (menús, atajos, botones) con su parámetro simple (texto, sí/no, número); vuelva a ejecutarlo para detener y guardar la secuencia en un archivo `.json`. Los clics de dibujo no se graban, y un comando ejecutado mediante un formulario volverá a abrir ese formulario al reproducirse.
+
+**Herramientas › Reproducir comandos grabados** (`macro.run`) reproduce la secuencia de la sesión o un archivo. Un archivo se comprueba (formato, tamaño, comandos conocidos por esta versión) y la lista de comandos se muestra antes de ejecutar nada. Cada comando conserva su propio paso de deshacer; la reproducción se detiene en el primer comando imposible en el estado actual del proyecto. Por seguridad, un texto (ruta de archivo…) o un sí/no leído de un archivo nunca se transmite: el comando vuelve a preguntar; solo se conservan los números. Un comando que falla también detiene la reproducción.

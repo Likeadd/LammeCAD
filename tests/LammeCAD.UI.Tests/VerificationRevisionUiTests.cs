@@ -231,4 +231,31 @@ public class VerificationRevisionUiTests
         ui.RevisionWindows.Should().Be(1);
         ui.PluginWindows.Should().Be(1);
     }
+
+    [Fact]
+    public void Repair_lists_then_applies_the_fixes_in_one_undo_step_and_refusal_writes_nothing()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi { YesNo = false };
+        var vm = Vm(rig, ui);
+        vm.Registry.Execute("project.repair").Should().BeTrue();
+        vm.LastRepairPlan.Should().BeEmpty();
+        ui.Messages.Should().NotContain(m => m.Contains("Exception"));
+
+        // une voie d'automate désigne un symbole qui n'existe plus (fichier modifié hors de l'application)
+        var plc = new PlcDevice { Id = EntityId.New(), Tag = "API9" };
+        var card = new IoModule { Id = EntityId.New(), PlcId = plc.Id };
+        var point = new IoPoint { Id = EntityId.New(), ModuleId = card.Id, Address = "I9.0", Symbol = new SymbolLink(EntityId.New(), "") };
+        vm.Doc.Load(vm.Doc.Entities.Concat(new Entity[] { plc, card, point }).ToList());
+
+        vm.Registry.Execute("project.repair");
+        vm.LastRepairPlan!.Should().ContainSingle(a => a.Subject == point.Id && a.Kind == RepairKind.MissingSymbolLink);
+        vm.Doc.Get<IoPoint>(point.Id)!.Symbol.Should().NotBeNull("question refusée : rien n'est écrit");
+
+        vm.Registry.Execute("project.repair", true);
+        vm.Doc.Get<IoPoint>(point.Id)!.Symbol.Should().BeNull();
+        vm.Doc.Get<IoPoint>(point.Id)!.Address.Should().Be("I9.0");
+        vm.Doc.Undo();
+        vm.Doc.Get<IoPoint>(point.Id)!.Symbol.Should().NotBeNull("une seule étape d'annulation");
+    }
 }

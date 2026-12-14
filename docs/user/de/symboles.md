@@ -51,10 +51,11 @@ Eine **Bibliothek** ist eine Sammlung von Symbolen, Blöcken und Makros. Jedes P
 - **Benutzerbibliothek**: `%APPDATA%\LammeCAD\symbols` (eine Datei `.vsym` je Symbol, atomares Schreiben). Das Symbol erscheint sofort in der Bibliothek (Vorschaubild) und in der Schnellsuche (S).
 - **Symbole importieren** (`symbol.user.import`): eine `.vsym` oder ein `.json`-Stapel (`lammecad-symbols/1`, höchstens 1 000 Symbole). Die Dateien werden vollständig geprüft; eine bereits vorhandene Kennung lehnt den gesamten Stapel ab.
 - **Symbole exportieren** (`symbol.user.export`): das ausgewählte Benutzersymbol (`.vsym`) oder alle (`.json`). **Benutzersymbol löschen** (`symbol.user.delete`): abgelehnt, wenn es im geöffneten Projekt verwendet wird.
+- **Position des Kennzeichens und der Klemmennummern**: In den Metadaten legt „Position des Kennzeichens“ (x;y, in mm im Koordinatensystem des Symbols) den Punkt unten rechts des Kennzeichens fest; in den Eigenschaften eines Anschlusses legt „Position der Nummer“ den Punkt unten links seiner Nummer fest. Leer: automatische Platzierung. Editorvorschau, Bildschirm, Druck, PDF und DXF verwenden dieselbe Position, die mit dem Symbol verschoben, gedreht und gespiegelt wird. Beim Umbenennen eines Anschlusses bleibt die Position seiner Nummer erhalten.
 
 ## Einschränkungen
 
-- Attributtexte lassen sich im Editor nicht positionieren: Das Kennzeichen und die Klemmennummern werden von der Darstellung automatisch platziert; die Bezeichnung wird nicht auf dem Symbol angezeigt.
+- Die Bezeichnung wird nicht auf dem Symbol angezeigt.
 - Zugehörige Symbole und Gerätefamilie werden gespeichert, aber von der Kontakttabelle noch nicht ausgewertet.
 - Verwendete Benutzersymbole werden bei jedem Speichern **im Projekt gespeichert**: Das Projekt öffnet sich auf einem anderen Rechner identisch. Seine Version ist für dieses Projekt maßgeblich; hat Ihre lokale Bibliothek eine andere, wird sie nicht verwendet, und der Unterschied wird beim Öffnen im Protokoll gemeldet. Ein Projekt mit eingebetteten Symbolen lässt sich mit einer LammeCAD-Version vor dieser Funktion nicht öffnen. „Kopie speichern“ und die Wiederherstellungskopie betten nur die bereits im Projekt vorhandenen Symbole ein.
 - Die Symbole wurden nicht normativ von einer Elektrofachkraft geprüft. Jedes Symbol vor realer Verwendung prüfen.

@@ -24,6 +24,7 @@ A revision is a named snapshot of the project.
 
 ## Limits
 
-- **Repair the project** (`project.repair`) is not available.
+- **Repair the project** (`project.repair`, Check menu): looks for links pointing to a symbol or wire that no longer exists (terminal level, PLC channel, end or wire of a cable core), for example after the file was changed outside LammeCAD. Each fix is listed in the log; after confirmation the links are cleared in one undo step. Nothing else is changed (tags, addresses, numbers): other issues stay reported by the check.
+- **Event log** (`help.log.open`, Help menu): everything shown in the Log panel, plus unexpected errors, is also written to « events.log » (settings folder, `%APPDATA%\LammeCAD`), from one session to the next; past 2 MB the file becomes « events.1.log ». Useful for support.
 - Merging revisions, ignoring a finding and overlaid graphical comparison are not available.
 - The undo history is not persistent: after reopening, only the revision allows going back.

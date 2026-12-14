@@ -21,3 +21,5 @@
 
 - **Renumerar por hoja** (`tag.renumber.sheet`) aún no está disponible. La designación manual de un hilo (`wire.number.manual`) se describe en [Cableado y potenciales](cablage-potentiels.md).
 - Las referencias cruzadas se recalculan por completo en cada cambio (sin actualización incremental).
+
+- **Reiniciar la numeración de referencias** (`component.number.reset`, menú Componentes) renumera desde el principio de cada familia todas las referencias no bloqueadas del proyecto; antes se indica cuántas cambiarán, un paso de deshacer.

@@ -51,10 +51,11 @@ Une **base** est une collection de symboles, de blocs et de macros. Chaque proje
 - **Bibliothèque utilisateur** : `%APPDATA%\LammeCAD\symbols` (un fichier `.vsym` par symbole, écriture atomique). Le symbole apparaît aussitôt dans la bibliothèque (vignette) et dans la recherche rapide (S).
 - **Importer des symboles** (`symbol.user.import`) : un `.vsym` ou un lot `.json` (`lammecad-symbols/1`, 1 000 symboles au plus). Les fichiers sont contrôlés en entier ; un identifiant déjà présent refuse tout le lot.
 - **Exporter des symboles** (`symbol.user.export`) : le symbole utilisateur sélectionné (`.vsym`) ou tous (`.json`). **Supprimer le symbole utilisateur** (`symbol.user.delete`) : refusé s'il est utilisé dans le projet ouvert.
+- **Position du repère et des numéros de bornes** : dans les métadonnées, « Position du repère » (x;y, en mm dans le repère du symbole) fixe le point bas-droite du repère ; dans les propriétés d'une borne, « Position du numéro » fixe le point bas-gauche de son numéro. Vide : placement automatique. L'aperçu de l'éditeur, l'écran, l'impression, le PDF et le DXF utilisent la même position, déplacée, tournée et miroitée avec le symbole. Renommer une borne garde la position de son numéro.
 
 ## Limites
 
-- Les textes d'attribut ne se positionnent pas dans l'éditeur : le repère et les numéros de bornes sont placés automatiquement par le rendu ; la désignation n'est pas affichée sur le symbole.
+- La désignation n'est pas affichée sur le symbole.
 - Les symboles associés et la famille d'appareil sont enregistrés mais pas encore exploités par le tableau de contacts.
 - Les symboles utilisateur utilisés sont **enregistrés dans le projet** à chaque enregistrement : le projet s'ouvre à l'identique sur un autre poste. Sa version fait foi pour ce projet ; si votre bibliothèque locale en a une autre, elle n'est pas utilisée et la différence est signalée dans le journal à l'ouverture. Un projet contenant des symboles embarqués ne s'ouvre pas avec une version de LammeCAD antérieure à cette fonction. « Enregistrer une copie » et la copie de récupération n'embarquent que les symboles déjà présents dans le projet.
 - Les symboles n'ont pas fait l'objet d'une relecture normative par un électricien. Vérifier chaque symbole avant usage réel.

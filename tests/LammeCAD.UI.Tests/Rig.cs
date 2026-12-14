@@ -106,7 +106,8 @@ public sealed class FakeUi : IUiServices
     public void ShowCatalogWindow(MainViewModel vm) => CatalogWindows++;
     public void ShowGoToWindow(MainViewModel vm) => GoToWindows++;
     public int SettingsWindows { get; private set; }
-    public void ShowSettingsWindow(MainViewModel vm) => SettingsWindows++;
+    public string? SettingsSection { get; private set; }
+    public void ShowSettingsWindow(MainViewModel vm, string? section = null) { SettingsWindows++; SettingsSection = section; }
     public int ShortcutSheets { get; private set; }
     public void ShowShortcutSheet(MainViewModel vm) => ShortcutSheets++;
     public int SymbolSearches { get; private set; }

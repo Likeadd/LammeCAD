@@ -168,4 +168,6 @@
   <data name="symed.store.log.unreadable" xml:space="preserve"><value>Symbol file ignored: {0} ({1})</value></data>
   <data name="symed.store.log.duplicate" xml:space="preserve"><value>Duplicate symbol file ignored: {0} (same identifier as {1})</value></data>
   <data name="symed.store.log.capped" xml:space="preserve"><value>User symbol library limited to {0} files: the following ones are ignored.</value></data>
+  <data name="symed.meta.tagpos" xml:space="preserve"><value>Tag position (x;y, empty = auto)</value></data>
+  <data name="symed.prop.pin.textpos" xml:space="preserve"><value>Number position (x;y, empty = auto)</value></data>
 </root>

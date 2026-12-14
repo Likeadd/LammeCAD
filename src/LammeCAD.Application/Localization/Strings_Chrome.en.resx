@@ -258,6 +258,8 @@
   <data name="plccfg.err.format" xml:space="preserve"><value>Addressing format: {0}</value></data>
   <data name="plccfg.err.nocard" xml:space="preserve"><value>Add at least one card.</value></data>
   <data name="plccfg.err.slot" xml:space="preserve"><value>Slot {0} outside [0, {1}].</value></data>
+  <data name="plccfg.err.rack" xml:space="preserve"><value>Rack {0} outside [0, {1}].</value></data>
+  <data name="plccfg.col.rack" xml:space="preserve"><value>Rack</value></data>
   <data name="plccfg.err.channels" xml:space="preserve"><value>Slot {0}: {1}</value></data>
   <data name="plccfg.err.slottwice" xml:space="preserve"><value>Slot {0} used twice.</value></data>
   <data name="plccfg.err.mntwice" xml:space="preserve"><value>Mnemonic “{0}” used on several channels.</value></data>

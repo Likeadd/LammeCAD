@@ -204,14 +204,39 @@ public static class PlcCardFolios
             b.Text(f, "h", "title", m0 + 5, m0 + 8, $"Carte {tag}  —  emplacement {slot}{suffix}", 5);
             b.Text(f, "h", "sub", m0 + 5, m0 + 15, string.Join("  ·  ", new[] { reference, name, PlcChannelSpec.Format(Blocks(m, pts)) }.Where(s => s.Length > 0)), 2.5);
             var chunk = pts.Skip(page * ChannelsPerFolio).Take(ChannelsPerFolio).ToList();
-            double right = FirstX + (Math.Max(chunk.Count, 1) - 1) * Pitch + 12;
+            var commons = Commons(chunk);
+            double right = FirstX + (Math.Max(chunk.Count, 1) - 1 + commons.Count) * Pitch + 12;
             b.Shape(f, "card", "frame", ShapeKind.Rect, new Stroke(0.5), false, new Point2(FirstX - 15, FrameTop), new Point2(right, FrameBottom));
             b.Text(f, "card", "tag", FirstX - 13, FrameBottom + 5, $"-{tag}  {reference}".TrimEnd(), 3);
             b.Text(f, "card", "plc", FirstX - 13, FrameBottom + 10, $"Automate {plc.Tag}", 2.2);
             if (chunk.Count == 0) b.Text(f, "card", "empty", FirstX - 10, (FrameTop + FrameBottom) / 2, "aucune voie (alimentation, communication…)", 2.5);
             for (int i = 0; i < chunk.Count; i++)
                 Channel(b, all, plc, f, chunk[i], FirstX + (i * Pitch), $"c{i}", links, symbols);
+            for (int k = 0; k < commons.Count; k++)
+                Common(b, f, commons[k], FirstX + ((Math.Max(chunk.Count, 1) + k) * Pitch), $"k{k}");
         }
+    }
+
+    /// <summary>
+    /// Bornes communes d'une page de carte, après les voies : « M » (commun des entrées TOR, logique positive) si la page porte des entrées
+    /// TOR, « L+ » et « M » (alimentation des sorties) si elle porte des sorties TOR, « M ana » si elle porte des voies analogiques.
+    /// Repérage générique IEC 61131-2 ; le brochage réel dépend de la carte (notice du fabricant).
+    /// </summary>
+    public static IReadOnlyList<(string Name, string Role)> Commons(IReadOnlyCollection<IoPoint> page)
+    {
+        var list = new List<(string, string)>();
+        if (page.Any(p => p.Type == IoType.DI)) list.Add(("M", "commun entrées"));
+        if (page.Any(p => p.Type == IoType.DO)) { list.Add(("L+", "alim. sorties")); list.Add(("M", "0 V sorties")); }
+        if (page.Any(p => p.Type is IoType.AI or IoType.AO)) list.Add(("M ana", "commun analog."));
+        return list;
+    }
+
+    private static void Common(PageBuilder b, EntityId f, (string Name, string Role) c, double x, string s)
+    {
+        b.Shape(f, s, "pin", ShapeKind.Line, new Stroke(0.35), false, new Point2(x, FrameTop), new Point2(x, PinY));
+        b.Shape(f, s, "dot", ShapeKind.Circle, 0.8, false, new Point2(x, PinY));
+        b.Text(f, s, "name", x, SymbolY, c.Name, 2.5, TextAnchor.Center);
+        b.Text(f, s, "role", x - 2.5, PinY - 3, c.Role, 2.2, TextAnchor.MiddleLeft, 270, 0xFF505050);
     }
 
     private static void Channel(PageBuilder b, Dictionary<EntityId, Entity> all, PlcDevice plc, EntityId f, IoPoint p, double x, string s, List<Entity> links, List<SymbolInstance> symbols)

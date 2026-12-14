@@ -51,10 +51,11 @@ Una **biblioteca** es una colección de símbolos, bloques y macros. Cada proyec
 - **Biblioteca de usuario**: `%APPDATA%\LammeCAD\symbols` (un archivo `.vsym` por símbolo, escritura atómica). El símbolo aparece de inmediato en la biblioteca (miniatura) y en la búsqueda rápida (S).
 - **Importar símbolos** (`symbol.user.import`): un `.vsym` o un lote `.json` (`lammecad-symbols/1`, 1 000 símbolos como máximo). Los archivos se comprueban por completo; un identificador ya presente rechaza todo el lote.
 - **Exportar símbolos** (`symbol.user.export`): el símbolo de usuario seleccionado (`.vsym`) o todos (`.json`). **Eliminar el símbolo de usuario** (`symbol.user.delete`): rechazado si se utiliza en el proyecto abierto.
+- **Posición de la designación y de los números de bornes**: en los metadatos, «Posición de la designación» (x;y, en mm en el sistema del símbolo) fija el punto inferior derecho de la designación; en las propiedades de un borne, «Posición del número» fija el punto inferior izquierdo de su número. Vacío: colocación automática. La vista previa del editor, la pantalla, la impresión, el PDF y el DXF usan la misma posición, desplazada, girada y reflejada con el símbolo. Renombrar un borne conserva la posición de su número.
 
 ## Limitaciones
 
-- Los textos de atributo no se posicionan en el editor: la designación y los números de bornes los coloca automáticamente el renderizado; la denominación no se muestra en el símbolo.
+- La denominación no se muestra en el símbolo.
 - Los símbolos asociados y la familia de aparato se guardan pero la tabla de contactos aún no los aprovecha.
 - Los símbolos de usuario utilizados se **guardan en el proyecto** en cada guardado: el proyecto se abre de forma idéntica en otro equipo. Su versión prevalece para ese proyecto; si su biblioteca local tiene otra, no se utiliza y la diferencia se señala en el registro al abrir. Un proyecto que contiene símbolos incrustados no se abre con una versión de LammeCAD anterior a esta función. «Guardar una copia» y la copia de recuperación solo incrustan los símbolos ya presentes en el proyecto.
 - Los símbolos no han sido objeto de una revisión normativa por un electricista. Verifique cada símbolo antes de cualquier uso real.

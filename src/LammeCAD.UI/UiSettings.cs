@@ -75,6 +75,9 @@ public sealed class UiSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowCard { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowMiniBar { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowStatusBar { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowToolBar { get; set; }
+    /// <summary>Unité d'affichage des longueurs (« mm » ou « in ») ; nul ou inconnu : millimètres.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? LengthUnit { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public bool? ShowRailLabels { get; set; }
 
     /// <summary>Carte de propriétés épinglée : elle reste ouverte sans sélection.</summary>

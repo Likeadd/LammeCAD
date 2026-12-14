@@ -52,6 +52,7 @@ public sealed class ExportWindow : Window
     internal CheckBox Overwrite { get; } = new() { Margin = new Thickness(0, 4, 0, 4) };
     internal CheckBox Bookmarks { get; } = new() { IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
     internal CheckBox Links { get; } = new() { IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
+    internal CheckBox Attachments { get; } = new() { IsChecked = true, Margin = new Thickness(0, 4, 0, 4) };
     internal CheckBox PdfA { get; } = new() { Margin = new Thickness(0, 4, 0, 4) };
     internal Button ExportButton { get; } = new() { IsDefault = true, MinWidth = 130, Padding = new Thickness(16, 7, 16, 7) };
     internal ExportMode Mode { get; private set; }
@@ -77,7 +78,7 @@ public sealed class ExportWindow : Window
         Format.SelectedIndex = 0;
         // libellés longs : retour à la ligne (la colonne des réglages a une largeur fixe)
         static TextBlock Wrap(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 300 };   // le modèle de case à cocher ne contraint pas la largeur
-        foreach (var (box, key) in new[] { (Layout, "outputwindows.043"), (Mono, "outputwindows.032"), (Overwrite, "outputwindows.042"), (Bookmarks, "pdf.bookmarks"), (Links, "pdf.links"), (PdfA, "pdf.pdfa") })
+        foreach (var (box, key) in new[] { (Layout, "outputwindows.043"), (Mono, "outputwindows.032"), (Overwrite, "outputwindows.042"), (Bookmarks, "pdf.bookmarks"), (Links, "pdf.links"), (Attachments, "pdf.attachments"), (PdfA, "pdf.pdfa") })
         {
             box.Content = Wrap(Text.Get(key));
             box.VerticalContentAlignment = VerticalAlignment.Top;
@@ -183,7 +184,7 @@ public sealed class ExportWindow : Window
             _options.Children.Add(Label(Text.Get("outputwindows.040")));
             _options.Children.Add(Selection);
             _options.Children.Add(Label(Text.Get("export.options")));
-            if (mode == ExportMode.Pdf) { _options.Children.Add(Layout); _options.Children.Add(Bookmarks); _options.Children.Add(Links); _options.Children.Add(PdfA); }
+            if (mode == ExportMode.Pdf) { _options.Children.Add(Layout); _options.Children.Add(Bookmarks); _options.Children.Add(Links); _options.Children.Add(Attachments); _options.Children.Add(PdfA); }
             else _options.Children.Add(Mono);
         }
         _options.Children.Add(Overwrite);
@@ -231,7 +232,7 @@ public sealed class ExportWindow : Window
                 case ExportMode.Pdf:
                     var pdf = _vm.Ui.PickSaveFile(Text.Get("outputwindows.036"), Text.Get("outputwindows.035"), ".pdf", _vm.Doc.Info?.Name ?? "projet");
                     if (pdf == null) return;
-                    _vm.Registry.Execute("file.export.pdf", new ExportPdfArgs(pdf, Selection.Text, Layout.IsChecked == true, true, Bookmarks.IsChecked == true, Links.IsChecked == true, PdfA.IsChecked == true));
+                    _vm.Registry.Execute("file.export.pdf", new ExportPdfArgs(pdf, Selection.Text, Layout.IsChecked == true, true, Bookmarks.IsChecked == true, Links.IsChecked == true, PdfA.IsChecked == true, Attachments.IsChecked == true));
                     break;
                 default:
                     var dlg = new OpenFolderDialog { Title = Text.Get("outputwindows.034") };

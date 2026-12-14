@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
+using LammeCAD.Application.Exchange;
 
 namespace LammeCAD.Rendering;
 
@@ -28,9 +29,10 @@ internal static partial class PdfNavigationPatch
     [GeneratedRegex(@"/Type\s*/Pages(?![A-Za-z])", RegexOptions.CultureInvariant)]
     private static partial Regex TypePages();
 
-    public static byte[] Apply(byte[] pdf, IReadOnlyList<PdfBookmark> bookmarks, IReadOnlyList<PdfLinkAnnotation> links)
+    public static byte[] Apply(byte[] pdf, IReadOnlyList<PdfBookmark> bookmarks, IReadOnlyList<PdfLinkAnnotation> links, IReadOnlyList<PdfEmbeddedFile>? files = null)
     {
-        if (bookmarks.Count == 0 && links.Count == 0) return pdf;
+        files ??= [];
+        if (bookmarks.Count == 0 && links.Count == 0 && files.Count == 0) return pdf;
         var text = Encoding.Latin1.GetString(pdf);
         var sx = StartXref().Match(text);
         if (!sx.Success) throw Bad("startxref");
@@ -93,6 +95,7 @@ internal static partial class PdfNavigationPatch
         foreach (var b in bookmarks) CheckBookmark(b, 0);
 
         var body = new Dictionary<int, string>();   // objets nouveaux ou remplacés (numéro → « n 0 obj … endobj »)
+        var data = new Dictionary<int, byte[]>();   // flux binaires : body = en-tête jusqu'à « stream\n », suivi des octets puis de la fin d'objet
         string Dest(int page) => $"[{pageNos[page].ToString(CultureInfo.InvariantCulture)} 0 R /Fit]";
         string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 
@@ -148,17 +151,54 @@ internal static partial class PdfNavigationPatch
             body[catalogNo] = catalogOut + "endobj\n";
         }
 
+        if (files.Count > 0)
+        {
+            // fichiers incorporés : flux /EmbeddedFile + spécification /Filespec, arbre de noms /EmbeddedFiles (clés uniques, triées par octets)
+            if (catalogOut.Contains("/Names", StringComparison.Ordinal)) throw Bad("/Names déjà présent");
+            var entries = new List<(string Key, int Spec)>();
+            var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // noms extraits dans un même dossier Windows : sans casse
+            foreach (var f in files)
+            {
+                var name = f.Name;
+                var ext = Path.GetExtension(f.Name);
+                var stem = f.Name[..^ext.Length];
+                for (int k = 2; !used.Add(name); k++) name = $"{stem} ({k}){ext}";   // « notice (2).pdf » : l'extension reste
+                int streamNo = newObj++, specNo = newObj++;
+                var len = f.Data.Length.ToString(CultureInfo.InvariantCulture);
+                body[streamNo] = $"{streamNo} 0 obj\n<</Type /EmbeddedFile /Length {len} /Params <</Size {len}>>>>\nstream\n";
+                data[streamNo] = f.Data;   // octets écrits tels quels à la sortie (pas de copie en chaîne)
+                var ascii = new string(name.Select(c => c is >= ' ' and <= '~' && c is not ('(' or ')' or '\\') ? c : '_').ToArray());
+                body[specNo] = $"{specNo} 0 obj\n<</Type /Filespec /F ({ascii}) /UF {HexTitle(name)} /Desc {HexTitle(f.Description)} /EF <</F {streamNo} 0 R /UF {streamNo} 0 R>>>>\nendobj\n";
+                entries.Add((HexTitle(name), specNo));
+            }
+            // hex majuscule de UTF-16BE sans les chevrons : ordre des chaînes = ordre des octets (un préfixe passe avant)
+            entries.Sort((a, b) => string.CompareOrdinal(a.Key[1..^1], b.Key[1..^1]));
+            int cc = catalogOut.LastIndexOf(">>", StringComparison.Ordinal);
+            if (cc < 0) throw Bad("catalogue");
+            var names = string.Join(" ", entries.Select(e => $"{e.Key} {e.Spec.ToString(CultureInfo.InvariantCulture)} 0 R"));
+            var mode = bookmarks.Count == 0 ? " /PageMode /UseAttachments" : "";
+            catalogOut = catalogOut[..cc] + $" /Names <</EmbeddedFiles <</Names [{names}]>>>>{mode}" + catalogOut[cc..];
+            body[catalogNo] = catalogOut + "endobj\n";
+        }
+
         // ajout : objets, xref (sous-sections de numéros consécutifs), trailer avec /Prev
-        var outBytes = new List<byte>(pdf.Length + 4096);
-        outBytes.AddRange(pdf);
-        if (pdf[^1] != (byte)'\n') outBytes.Add((byte)'\n');   // Skia ne termine pas « %%EOF » par un saut de ligne
+        long extra = data.Values.Sum(d => (long)d.Length);
+        if (pdf.Length + extra + (1L << 20) > int.MaxValue) throw new InvalidOperationException("documents joints trop volumineux pour un PDF");
+        using var outBytes = new MemoryStream((int)(pdf.Length + extra + 65536));
+        outBytes.Write(pdf);
+        if (pdf[^1] != (byte)'\n') outBytes.WriteByte((byte)'\n');   // Skia ne termine pas « %%EOF » par un saut de ligne
         var offs = new SortedDictionary<int, int>();
         foreach (var (no, s) in body.OrderBy(k => k.Key))
         {
-            offs[no] = outBytes.Count;
-            outBytes.AddRange(Encoding.Latin1.GetBytes(s));
+            offs[no] = (int)outBytes.Position;
+            outBytes.Write(Encoding.Latin1.GetBytes(s));
+            if (data.TryGetValue(no, out var bytes))
+            {
+                outBytes.Write(bytes);
+                outBytes.Write("\nendstream\nendobj\n"u8);
+            }
         }
-        int xrefAt = outBytes.Count;
+        int xrefAt = (int)outBytes.Position;
         var x = new StringBuilder("xref\n");
         var keys = offs.Keys.ToList();
         for (int i = 0; i < keys.Count;)
@@ -171,7 +211,7 @@ internal static partial class PdfNavigationPatch
         }
         int totalSize = Math.Max(size.Success ? int.Parse(size.Groups[1].Value, CultureInfo.InvariantCulture) : count, newObj);
         x.Append($"trailer\n<</Size {totalSize} /Root {catalogNo} 0 R {info} /Prev {prev} {id}>>\nstartxref\n{xrefAt}\n%%EOF\n");
-        outBytes.AddRange(Encoding.Latin1.GetBytes(x.ToString()));
+        outBytes.Write(Encoding.Latin1.GetBytes(x.ToString()));
         return outBytes.ToArray();
     }
 
@@ -183,5 +223,5 @@ internal static partial class PdfNavigationPatch
         return sb.Append('>').ToString();
     }
 
-    private static InvalidOperationException Bad(string what) => new("structure PDF inattendue (" + what + ") : signets et liens non ajoutés");
+    private static InvalidOperationException Bad(string what) => new("structure PDF inattendue (" + what + ") : signets, liens et documents joints non ajoutés");
 }

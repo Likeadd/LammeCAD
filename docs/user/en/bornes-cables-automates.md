@@ -3,6 +3,7 @@
 ## Terminal strips
 
 - **Generate a terminal rail** (`terminal.strip.generate`, partial).
+- **Terminal diagram view** (`terminal.diagram.view`, right-click a terminal strip in the explorer): shows the strip's drawn sheet (terminals, bridges, wires and cables on each side). If it is missing or out of date it is first created or updated (one undo step); otherwise nothing is written.
 - **Add a terminal** (`terminal.add`, partial) and **Automatic terminal numbering** (`terminal.number.auto`, partial).
 - Terminals are numbered by level; the terminal-to-symbol link is limited to level 1.
 - Not available: bridges between terminals (`terminal.bridge.add`), jumpers (`terminal.jumper.add`), reordering (`terminal.reorder`), schematic view of the terminals (`terminal.diagram.view`), connectors (`connector.create`, `connector.pin.assign`).
@@ -24,7 +25,12 @@
 - **Import inputs/outputs** (`plc.io.import`, partial): columns Address (Adresse), Signal (mnemonic), Comment (Commentaire), Type (DI, DO, AI, AO) and PLC (Automate, optional). Channels are those of the cards already created; an unknown address is refused. Conflicts (different type, duplicate address, replaced value, signal already carried by another channel) are written to the log; a single undo step.
 - **PLC configurator** (`plc.configure`, `plc.configure.new`): tag, CPU reference, cards entered by reference (designation and channels completed from the article base or cards already used, otherwise channels to enter: `DI16`, `DO8`, `DI8 DO8`, `AI4`), then symbolic name and comment of each channel (an Excel column can be pasted). "Apply" creates or updates the PLC, its cards, the addresses, a configuration sheet (rack and card table) and one sheet per card (16 channels per sheet) in a single undo step. Each named channel gets a channel symbol to which sensors and actuators are wired; channels without a name are drawn as "spare". Wiring added on these sheets is kept on every update (`plc.folios.cards`). Channel symbols are ordinary project symbols: checked, searchable and movable (their position is kept). A channel without a name is not reported as an issue. Deleting the PLC also removes its drawn sheets and channel symbols; an I/O list already generated as sheets (`plc.io.generate`) is refreshed with it.
 - The library contains 40 generic PLC models (`assets/plc`). No manufacturer data is included.
-- Not available: assignment of an input/output (`plc.io.assign`), adding a module (`plc.module.add`), I/O list (`plc.io.list.report`), checking (`plc.io.check`), cross-references (`plc.io.cross.reference`), symbol link (`plc.symbol.link`), program link (`plc.program.link`).
+- **Extension racks**: in the configurator, the "Rack" column puts a card on the main rack (0) or an extension rack (1, 2…); its position then reads "1.3". Two cards cannot share a slot on the same rack.
+- **Common terminals**: each card sheet draws the common terminals after the channels: "M" for digital inputs, "L+" and "M" for the digital output supply, "M ana" for analog channels. This marking is generic (IEC 61131-2): check the actual pinout in the card's manual.
+- **Bill of materials**: the reference of each card entered in the configurator is counted in the bill of materials (tag "plc:card").
+- **Link symbol to an I/O** (`plc.symbol.link`): select a schematic symbol, then pick the channel from the list; same checks as `plc.io.assign`.
+- **I/O cross-references** (`plc.io.cross.reference`): for each channel, the address, symbol name, channel symbol location and every use of the wired device (coil, contacts) with its sheet.column; written to the log, and exported to Excel/CSV when a file is given.
+- **Link a PLC program** (`plc.program.link`): choose the symbol table exported by your programming software (CSV or Excel, columns Name, Address, Comment). "%IX0.0", "%I0.0", "I0.0" and "E0.0" are recognised as the same channel; markers, timers and blocks are ignored. Differences (address missing from the project or the program, different symbol or comment) are written to the log, then the software offers to take the program's names. The file path is stored on the PLC: running the command again repeats the comparison. A single undo step.
 
 ## Accessories, cable construction and voltages
 

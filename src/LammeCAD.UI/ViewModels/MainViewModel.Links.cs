@@ -16,6 +16,28 @@ public sealed partial class MainViewModel
     /// <summary>Plein écran demandé (la fenêtre principale bascule).</summary>
     public event Action? FullScreenRequested;
 
+    /// <summary>Disposition des folios ouverts demandée à la fenêtre : vrai = mosaïque (un panneau par folio, côte à côte), faux = un seul groupe d'onglets.</summary>
+    public event Action<bool>? ArrangeRequested;
+
+    /// <summary>Active le folio choisi (paramètre : identifiant ou numéro ; sans paramètre : liste des folios du projet).</summary>
+    private void SwitchSheet(object? p)
+    {
+        var ordered = Folios.OrderBy(f => Doc.Get<Folio>(f.FolioId)?.Number ?? int.MaxValue).ToList();
+        FolioViewModel? target = p switch
+        {
+            EntityId id => ordered.FirstOrDefault(f => f.FolioId == id),
+            int n => ordered.FirstOrDefault(f => Doc.Get<Folio>(f.FolioId)?.Number == n),
+            _ => null,
+        };
+        if (p == null)
+        {
+            var labels = ordered.Select(f => $"{Doc.Get<Folio>(f.FolioId)?.Number} — {f.Title}").ToList();
+            if (ChooseIndex(Text.Get("cmd.window.switch.sheet"), Text.Get("switch.sheet.pick"), labels) is not { } i) return;
+            target = ordered[i];
+        }
+        ActiveFolio = target ?? throw new InvalidOperationException(Text.Format("switch.sheet.unknown", p));
+    }
+
     private void RegisterLinkCommands()
     {
         const string C = "Composants", E = "Édition", V = "Affichage", W = "Fenêtre", F = "Fichier";
@@ -25,6 +47,9 @@ public sealed partial class MainViewModel
         Reg("tag.renumber.sheet", "Renuméroter les repères du folio", C, "F-05", null, _ => RunTagging(RenumberSheetTags), HasFolio);
         Reg("folio.renumber.from", "Renuméroter à partir de ce folio…", E, "F-20", null, p => Guard(() => RenumberFrom(p)), HasFolio);
         Reg("view.fullscreen", "Plein écran", V, "F-17", "F11", _ => FullScreenRequested?.Invoke());
+        Reg("window.switch.sheet", "Basculer vers un folio…", W, "F-17", null, p => Guard(() => SwitchSheet(p)), _ => Folios.Count > 0);
+        Reg("window.tile", "Folios en mosaïque", W, "F-17", null, _ => ArrangeRequested?.Invoke(true), _ => OpenFolios.Count > 1);
+        Reg("window.cascade", "Regrouper les folios en onglets", W, "F-17", null, _ => ArrangeRequested?.Invoke(false), _ => OpenFolios.Count > 1);
         Reg("window.close.all", "Fermer les autres folios", W, "F-17", null, _ => CloseOtherTabs(), _ => OpenFolios.Count > 1);
         Reg("file.close", "Fermer le projet", F, "F-01", null, _ => CloseProject());
     }

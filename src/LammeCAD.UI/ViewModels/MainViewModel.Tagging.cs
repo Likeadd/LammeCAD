@@ -22,6 +22,7 @@ public sealed partial class MainViewModel
     {
         const string C = "Composants", W = "Fils/Câbles";
         Reg("tag.auto", "Repérer tout le projet", C, "F-05", "N", p => RunTagging(() => { if (p != null || ConfirmRetag()) ReportTags(Tagging.AutoTag(p is true)); }));
+        Reg("component.number.reset", "Réinitialiser la numérotation des repères…", C, "F-05", null, p => RunTagging(() => ResetNumbering(p is true)));
         Reg("tag.auto.selection", "Repérer la sélection", C, "F-05", null, p => RunTagging(() => ReportTags(Tagging.AutoTag(p is true, SelectedSymbols()))), HasSymbolSelection);
         Reg("tag.clear", "Effacer les repères de la sélection", C, "F-05", null,
             _ => RunTagging(() => Log(Text.Format("mvm-tagging.012", Tagging.ClearTags(SelectedSymbols())))), HasSymbolSelection);
@@ -36,6 +37,18 @@ public sealed partial class MainViewModel
 
     /// <summary>Au-delà de ce nombre de repères existants modifiés, « Repérer tout le projet » lancé sans paramètre (touche N, menu) demande confirmation.</summary>
     public const int RetagConfirmThreshold = 10;
+
+    /// <summary>
+    /// Renumérote tous les repères non verrouillés du projet depuis le début de chaque famille (repérage avec renumérotation de l'existant) ;
+    /// le nombre de repères changés est montré avant (paramètre <c>true</c> : sans question). Une étape d'annulation.
+    /// </summary>
+    private void ResetNumbering(bool confirmed)
+    {
+        int n = Tagging.PlanTags(true).Changes.Count;
+        if (n == 0) { Log(Text.Get("number.reset.none")); return; }
+        if (!confirmed && !Ui.AskYesNo(Text.Format("number.reset.ask", n), warning: true)) return;
+        ReportTags(Tagging.AutoTag(true));
+    }
 
     private bool ConfirmRetag()
     {

@@ -72,9 +72,12 @@ public static class CabinetExport
             {
                 new ExportCell(s.Location), new ExportCell("Total" + (s.LowerBound ? " (borne inférieure)" : "")), new ExportCell(""),
                 new ExportCell(N(s.Power)), new ExportCell(s.Unknown.ToString(CultureInfo.InvariantCulture)),
-                new ExportCell($"Échauffement estimé : {rise}" + (s.Area is { } a ? $" ; surface d'échange {N(Math.Round(a, 2))} m² ; k = {N(s.K ?? 0)} W/(m²·K)" : "") + (s.Note.Length > 0 ? " ; " + s.Note : "")),
+                new ExportCell($"Échauffement estimé : {rise}" + (s.Area is { } a ? $" ; surface d'échange {N(Math.Round(a, 2))} m² ; k = {N(s.K ?? 0)} W/(m²·K)" : "") + (s.Note.Length > 0 ? " ; " + s.Note : "")
+                    + (s.Cooling is { } c ? (!c.Needed ? $" ; convection naturelle suffisante pour {N(s.MaxInside ?? 0)} °C"
+                        : $" ; climatiseur ≥ {N(Math.Ceiling(c.Power))} W" + (c.Airflow is { } v ? $" ou ventilateur ≥ {N(Math.Ceiling(v))} m³/h" : " (ventilation impossible : ambiante trop chaude)")
+                          + $" pour {N(s.MaxInside ?? 0)} °C à {N(s.Ambient ?? 0)} °C ambiants") : "")),
             }, ExportRowKind.Total, Warning: s.LowerBound));
         }
-        return new ExportTable(ThermalTitle, headers, rows, Banners: new[] { ThermalReport.Disclaimer, "Source : " + ThermalEstimate.Source });
+        return new ExportTable(ThermalTitle, headers, rows, Banners: new[] { ThermalReport.Disclaimer, "Source : " + ThermalEstimate.Source, "Refroidissement : " + ThermalEstimate.CoolingSource });
     }
 }

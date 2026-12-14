@@ -15,6 +15,7 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Apariencia… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Modo ortogonal | `view.ortho.toggle` | `F8` |
 | Pantalla completa | `view.fullscreen` | `F11` |
+| Actualizar la visualización | `view.refresh` | `F5` |
 | Reglas graduadas | `view.rulers.toggle` | `Ctrl+R` |
 | Tema: claro / oscuro / alto contraste / sistema | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Alejar | `view.zoom.out` | `Ctrl+Subtract` |

@@ -2056,4 +2056,129 @@ Download and install now?</value></data>
   <data name="msg.kind.warning" xml:space="preserve"><value>Warning</value></data>
   <data name="msg.kind.error" xml:space="preserve"><value>Error</value></data>
   <data name="msg.kind.question" xml:space="preserve"><value>Question</value></data>
+  <data name="cmd.plc.symbol.link" xml:space="preserve"><value>Link symbol to an I/O…</value></data>
+  <data name="cmd.plc.io.cross.reference" xml:space="preserve"><value>I/O cross-references</value></data>
+  <data name="cmd.plc.program.link" xml:space="preserve"><value>Link a PLC program…</value></data>
+  <data name="plclink.nosymbol" xml:space="preserve"><value>Select exactly one schematic symbol to link to an I/O.</value></data>
+  <data name="plclink.f.point" xml:space="preserve"><value>Input/output</value></data>
+  <data name="plcxref.done" xml:space="preserve"><value>I/O cross-references: {0} channel(s), {1} wired to a schematic device.</value></data>
+  <data name="plcxref.sheet" xml:space="preserve"><value>I/O cross-references</value></data>
+  <data name="plcprog.pick" xml:space="preserve"><value>PLC program symbol table (CSV or Excel)</value></data>
+  <data name="plcprog.what" xml:space="preserve"><value>PLC program</value></data>
+  <data name="plcprog.diff.onlyinprogram" xml:space="preserve"><value>{0}: "{2}" in the program, no channel at this address in the project</value></data>
+  <data name="plcprog.diff.onlyinproject" xml:space="preserve"><value>{0}: "{1}" in the project, missing from the program</value></data>
+  <data name="plcprog.diff.namediffers" xml:space="preserve"><value>{0}: symbol "{1}" in the project, "{2}" in the program</value></data>
+  <data name="plcprog.diff.commentdiffers" xml:space="preserve"><value>{0} ({1}): comment "{3}" in the project, "{4}" in the program</value></data>
+  <data name="plcprog.done" xml:space="preserve"><value>Program linked to PLC {0}: {1} I/O symbol(s) read, {2} difference(s).</value></data>
+  <data name="plcprog.ask" xml:space="preserve"><value>{0} channel(s) have a different symbol or comment in the program. Take the program's values into the project?</value></data>
+  <data name="plcprog.taken" xml:space="preserve"><value>{0} channel(s) updated from the program.</value></data>
+  <data name="cmd.report.custom.create" xml:space="preserve"><value>Create a custom report…</value></data>
+  <data name="customreport.invalid" xml:space="preserve"><value>Invalid custom report: {0}</value></data>
+  <data name="customreport.defaulttitle" xml:space="preserve"><value>My report</value></data>
+  <data name="customreport.f.title" xml:space="preserve"><value>Title</value></data>
+  <data name="customreport.f.source" xml:space="preserve"><value>Data</value></data>
+  <data name="customreport.f.columns" xml:space="preserve"><value>Columns (comma-separated identifiers, attr.name for an attribute)</value></data>
+  <data name="customreport.f.sort" xml:space="preserve"><value>Sort by</value></data>
+  <data name="customreport.f.desc" xml:space="preserve"><value>Descending</value></data>
+  <data name="customreport.f.group" xml:space="preserve"><value>Group by</value></data>
+  <data name="customreport.f.totals" xml:space="preserve"><value>Totals</value></data>
+  <data name="customreport.none" xml:space="preserve"><value>(none)</value></data>
+  <data name="customreport.yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="customreport.no" xml:space="preserve"><value>No</value></data>
+  <data name="customreport.ask.save" xml:space="preserve"><value>Also save the definition to a file (to reuse it in another project)?</value></data>
+  <data name="customreport.save.title" xml:space="preserve"><value>Save the report definition</value></data>
+  <data name="customreport.saved" xml:space="preserve"><value>Report definition saved: {0}</value></data>
+  <data name="customreport.done" xml:space="preserve"><value>Custom report "{0}": {1} column(s), {2} row(s).</value></data>
+  <data name="customreport.source.bom" xml:space="preserve"><value>Bill of materials</value></data>
+  <data name="customreport.source.components" xml:space="preserve"><value>Components</value></data>
+  <data name="customreport.source.symbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="customreport.source.wires" xml:space="preserve"><value>Wires</value></data>
+  <data name="customreport.source.cables" xml:space="preserve"><value>Cables</value></data>
+  <data name="customreport.source.terminals" xml:space="preserve"><value>Terminals</value></data>
+  <data name="customreport.source.io" xml:space="preserve"><value>Inputs/outputs</value></data>
+  <data name="customreport.source.crossreferences" xml:space="preserve"><value>Cross-references</value></data>
+  <data name="customreport.source.folios" xml:space="preserve"><value>Sheets</value></data>
+  <data name="customreport.source.signals" xml:space="preserve"><value>Signals</value></data>
+  <data name="customreport.source.issues" xml:space="preserve"><value>Issues</value></data>
+  <data name="customreport.source.connections" xml:space="preserve"><value>Connections</value></data>
+  <data name="cmd.terminal.diagram.view" xml:space="preserve"><value>Terminal diagram view</value></data>
+  <data name="termdiag.empty" xml:space="preserve"><value>Terminal strip {0}: no terminal to draw.</value></data>
+  <data name="termdiag.updated" xml:space="preserve"><value>Terminal strip {0}: diagram updated and shown (sheet {1}).</value></data>
+  <data name="termdiag.shown" xml:space="preserve"><value>Terminal strip {0}: diagram shown (sheet {1}), already up to date.</value></data>
+  <data name="cmd.project.repair" xml:space="preserve"><value>Repair the project…</value></data>
+  <data name="repair.none" xml:space="preserve"><value>Repair: no inconsistency to fix.</value></data>
+  <data name="repair.ask" xml:space="preserve"><value>{0} fix(es) proposed (see the log). Apply them? Undoable in one step.</value></data>
+  <data name="repair.done" xml:space="preserve"><value>Repair: {0} fix(es) applied, undoable in one step.</value></data>
+  <data name="repair.kind.missingsymbollink" xml:space="preserve"><value>{0}: link to a missing symbol removed</value></data>
+  <data name="repair.kind.missingwire" xml:space="preserve"><value>Core {0}: missing wire, link removed</value></data>
+  <data name="cmd.help.log.open" xml:space="preserve"><value>Open the event log</value></data>
+  <data name="help.log.missing" xml:space="preserve"><value>The event log is not available (settings folder not accessible).</value></data>
+  <data name="cmd.view.toolbar.toggle" xml:space="preserve"><value>Toolbar</value></data>
+  <data name="cmd.view.refresh" xml:space="preserve"><value>Refresh the display</value></data>
+  <data name="view.refresh.done" xml:space="preserve"><value>Display refreshed: potentials and cross-references recomputed, {0} sheet(s) redrawn.</value></data>
+  <data name="cmd.env.settings.general" xml:space="preserve"><value>General settings…</value></data>
+  <data name="cmd.env.paths.config" xml:space="preserve"><value>Configure paths…</value></data>
+  <data name="cmd.env.units.set" xml:space="preserve"><value>Choose display units…</value></data>
+  <data name="cmd.env.standards.set" xml:space="preserve"><value>Choose the drawing standard…</value></data>
+  <data name="units.mm" xml:space="preserve"><value>Millimetres (mm)</value></data>
+  <data name="units.in" xml:space="preserve"><value>Inches (in)</value></data>
+  <data name="units.field" xml:space="preserve"><value>Show lengths in</value></data>
+  <data name="units.unknown" xml:space="preserve"><value>Unknown unit: {0} (mm or in).</value></data>
+  <data name="units.done" xml:space="preserve"><value>Lengths shown in {0} (cursor, properties). The project, dimensions and documents stay in millimetres.</value></data>
+  <data name="standards.field" xml:space="preserve"><value>Standard of the shipped symbols</value></data>
+  <data name="standards.done" xml:space="preserve"><value>Project drawing standard: {0} (personal bases kept).</value></data>
+  <data name="cmd.help.search" xml:space="preserve"><value>Search the help…</value></data>
+  <data name="cmd.help.whats.new" xml:space="preserve"><value>What's new in this version</value></data>
+  <data name="cmd.help.tutorial.start" xml:space="preserve"><value>Tutorial: next step</value></data>
+  <data name="cmd.help.report.issue" xml:space="preserve"><value>Report a problem…</value></data>
+  <data name="helpsearch.prompt" xml:space="preserve"><value>Words to search for in the help:</value></data>
+  <data name="helpsearch.none" xml:space="preserve"><value>No help page contains "{0}".</value></data>
+  <data name="helpsearch.count" xml:space="preserve"><value>Help: {0} section(s) for "{1}":</value></data>
+  <data name="helpsearch.open" xml:space="preserve"><value>Open the page</value></data>
+  <data name="tutorial.header" xml:space="preserve"><value>Tutorial — step {0} of {1}</value></data>
+  <data name="tutorial.next" xml:space="preserve"><value>When done, run Help › Tutorial: next step again. The step is checked on your project.</value></data>
+  <data name="tutorial.done" xml:space="preserve"><value>Tutorial complete: sheet, symbols, wire, tags and terminal strip are in place. Continue with the check (Verification menu) and the bill of materials (Reports menu).</value></data>
+  <data name="tutorial.step.folio" xml:space="preserve"><value>Create a schematic sheet: Insert › New sheet (or right-click in the sheet explorer).</value></data>
+  <data name="tutorial.step.symbol" xml:space="preserve"><value>Place at least two symbols: open the library, pick for example a contact and a coil, then click in the sheet.</value></data>
+  <data name="tutorial.step.wire" xml:space="preserve"><value>Connect two symbol terminals with a wire: Wire tool (W), click the first terminal then the second.</value></data>
+  <data name="tutorial.step.tag" xml:space="preserve"><value>Give the symbols a tag: Components › Tag the whole project (N key), or type it in the properties.</value></data>
+  <data name="tutorial.step.strip" xml:space="preserve"><value>Create a terminal strip and add terminals to it: Terminal strips/Connectors › New terminal strip then Add terminals.</value></data>
+  <data name="issue.body" xml:space="preserve"><value>Version: {0}
+System: {1}
+Language: {2}
+
+What happened:
+
+What was expected:
+
+Steps to reproduce:
+</value></data>
+  <data name="issue.opened" xml:space="preserve"><value>Problem report page opened in the browser: review and complete it before posting (nothing was sent).</value></data>
+  <data name="cmd.macro.record" xml:space="preserve"><value>Record commands (start / stop)</value></data>
+  <data name="cmd.macro.run" xml:space="preserve"><value>Replay recorded commands…</value></data>
+  <data name="cmdrec.filter" xml:space="preserve"><value>Recorded commands (*.json)|*.json</value></data>
+  <data name="cmdrec.started" xml:space="preserve"><value>Command recording started: commands you run (menus, shortcuts, buttons) are noted; drawing clicks are not. Run the command again to stop.</value></data>
+  <data name="cmdrec.empty" xml:space="preserve"><value>Recording stopped: no command recorded.</value></data>
+  <data name="cmdrec.stopped" xml:space="preserve"><value>Recording stopped: {0} command(s).</value></data>
+  <data name="cmdrec.interactive" xml:space="preserve"><value>(form on replay)</value></data>
+  <data name="cmdrec.ask.save" xml:space="preserve"><value>{0} command(s) recorded. Save them to a file to replay later?</value></data>
+  <data name="cmdrec.save.title" xml:space="preserve"><value>Save the commands</value></data>
+  <data name="cmdrec.saved" xml:space="preserve"><value>Commands saved: {0}</value></data>
+  <data name="cmdrec.open.title" xml:space="preserve"><value>Replay recorded commands</value></data>
+  <data name="cmdrec.toobig" xml:space="preserve"><value>Command file too large.</value></data>
+  <data name="cmdrec.invalid" xml:space="preserve"><value>Command file rejected: {0}</value></data>
+  <data name="cmdrec.ask.last" xml:space="preserve"><value>Replay the {0} command(s) recorded in this session? (No: choose a file.)</value></data>
+  <data name="cmdrec.ask.run" xml:space="preserve"><value>This file will run {0} command(s) in the open project:</value></data>
+  <data name="cmdrec.stopped.at" xml:space="preserve"><value>Replay stopped at command {0}: {1} cannot run in the current state.</value></data>
+  <data name="cmdrec.done" xml:space="preserve"><value>Replay finished: {0} command(s) run (each can be undone separately).</value></data>
+  <data name="cmd.window.switch.sheet" xml:space="preserve"><value>Switch to a sheet…</value></data>
+  <data name="cmd.window.tile" xml:space="preserve"><value>Tile sheets</value></data>
+  <data name="cmd.window.cascade" xml:space="preserve"><value>Group sheets as tabs</value></data>
+  <data name="cmd.component.number.reset" xml:space="preserve"><value>Reset tag numbering…</value></data>
+  <data name="switch.sheet.pick" xml:space="preserve"><value>Sheet</value></data>
+  <data name="switch.sheet.unknown" xml:space="preserve"><value>Sheet not found: {0}</value></data>
+  <data name="number.reset.none" xml:space="preserve"><value>Numbering already continuous: no tag to change.</value></data>
+  <data name="number.reset.ask" xml:space="preserve"><value>Renumber the project's unlocked tags from 1? {0} tag(s) will change (undoable in one step).</value></data>
+  <data name="cmd.draw.bus" xml:space="preserve"><value>Bus</value></data>
+  <data name="pdf.attachments" xml:space="preserve"><value>Embed the project's attached documents (not in PDF/A)</value></data>
 </root>

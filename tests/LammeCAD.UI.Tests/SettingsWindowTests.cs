@@ -38,6 +38,15 @@ public class SettingsWindowTests
         }
     }
 
+    /// <summary>
+    /// La touche simulée est tapée dans <paramref name="target"/> : il reçoit le focus clavier (comme l'utilisateur qui y tape) ; si la fenêtre
+    /// hors écran ne peut pas le prendre, aucun autre élément ne le garde (un canevas focalisé par un test précédent fausserait le classement).
+    /// </summary>
+    private static void FocusOn(IInputElement target)
+    {
+        if (!ReferenceEquals(Keyboard.Focus(target), target)) Keyboard.ClearFocus();
+    }
+
     private static KeyEventArgs Key(MainWindow win, Key key) =>
         new(Keyboard.PrimaryDevice, PresentationSource.FromVisual(win), 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
 
@@ -114,6 +123,7 @@ public class SettingsWindowTests
             var box = new TextBox();
             Descendants(win).OfType<Grid>().First().Children.Add(box);
             ThemeHotSwitchTests.Flush();
+            FocusOn(box);
             var f = vm.ActiveFolio!;
             foreach (var key in new[] { System.Windows.Input.Key.W, System.Windows.Input.Key.T, System.Windows.Input.Key.S, System.Windows.Input.Key.C, System.Windows.Input.Key.Z, System.Windows.Input.Key.Enter, System.Windows.Input.Key.F8 })
             {
@@ -135,6 +145,8 @@ public class SettingsWindowTests
         {
             var list = new ListBox();
             Descendants(win).OfType<Grid>().First().Children.Add(list);
+            ThemeHotSwitchTests.Flush();
+            FocusOn(list);
             var e = Key(win, System.Windows.Input.Key.W);
             list.RaiseEvent(e);
             e.Handled.Should().BeFalse();
@@ -152,6 +164,8 @@ public class SettingsWindowTests
             vm.HandleKey("Escape", KeyFocus.Canvas);
             var button = new Button();
             Descendants(win).OfType<Grid>().First().Children.Add(button);
+            ThemeHotSwitchTests.Flush();
+            FocusOn(button);
             var e = Key(win, System.Windows.Input.Key.Enter);
             button.RaiseEvent(e);
             e.Handled.Should().BeFalse();

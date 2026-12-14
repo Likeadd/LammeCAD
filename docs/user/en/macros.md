@@ -108,3 +108,9 @@ A placed symbol can carry its own pin labels (successive contacts 13-14, 23-24�
 - PLCs and I/O channels are not carried (their number is flagged at creation).
 - The thumbnail is recalculated on display (no image is stored in the file).
 - The `{{@CABLE}}` label is written at placement: it does not follow a later modification of the cable.
+
+## Record and replay commands
+
+Different from the schematic macros above: **Tools › Record commands** (`macro.record`) notes the commands you run (menus, shortcuts, buttons) with their simple parameter (text, yes/no, number); run it again to stop and save the sequence to a `.json` file. Drawing clicks are not recorded, and a command run through a form will open that form again on replay.
+
+**Tools › Replay recorded commands** (`macro.run`) replays the session's sequence or a file. A file is checked (format, size, commands known to this version) and the list of commands is shown before anything runs. Each command keeps its own undo step; replay stops at the first command that cannot run in the project's current state. For safety, a text (file path…) or yes/no read from a file is never passed on: the command asks you again; only numbers are kept. A command that fails also stops the replay.

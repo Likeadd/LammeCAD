@@ -21,3 +21,5 @@
 
 - **Blattweise neu nummerieren** (`tag.renumber.sheet`) ist noch nicht verfügbar. Die manuelle Leitungskennzeichnung (`wire.number.manual`) ist unter [Verdrahtung und Potenziale](cablage-potentiels.md) beschrieben.
 - Die Querverweise werden bei jeder Änderung vollständig neu berechnet (keine inkrementelle Aktualisierung).
+
+- **Kennzeichennummerierung zurücksetzen** (`component.number.reset`, Menü Betriebsmittel) nummeriert alle nicht gesperrten Kennzeichen des Projekts ab dem Anfang jeder Familie neu; die Anzahl der Änderungen wird vorher angezeigt, ein Rückgängig-Schritt.

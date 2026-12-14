@@ -258,6 +258,8 @@
   <data name="plccfg.err.format" xml:space="preserve"><value>Format d&apos;adressage : {0}</value></data>
   <data name="plccfg.err.nocard" xml:space="preserve"><value>Ajoutez au moins une carte.</value></data>
   <data name="plccfg.err.slot" xml:space="preserve"><value>Emplacement {0} hors [0, {1}].</value></data>
+  <data name="plccfg.err.rack" xml:space="preserve"><value>Châssis {0} hors [0, {1}].</value></data>
+  <data name="plccfg.col.rack" xml:space="preserve"><value>Châssis</value></data>
   <data name="plccfg.err.channels" xml:space="preserve"><value>Emplacement {0} : {1}</value></data>
   <data name="plccfg.err.slottwice" xml:space="preserve"><value>Emplacement {0} utilisé deux fois.</value></data>
   <data name="plccfg.err.mntwice" xml:space="preserve"><value>Mnémonique « {0} » utilisé sur plusieurs voies.</value></data>

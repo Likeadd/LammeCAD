@@ -52,19 +52,40 @@ public sealed class CommandRegistry
     /// <summary>Avant l'évaluation d'une commande connue (identifiant) : validation d'une saisie en attente, qui peut changer son exécutabilité.</summary>
     public event Action<string>? Executing;
 
+    /// <summary>
+    /// Après l'exécution réussie d'une commande lancée de premier niveau (pas depuis une autre commande) : identifiant et paramètre.
+    /// Sert à l'enregistrement de commandes (<see cref="CommandRecorder"/>).
+    /// </summary>
+    public event Action<string, object?>? TopLevelRan;
+
+    private int _depth;
+
+    /// <summary>
+    /// Nombre d'échecs signalés (<see cref="MarkFailed"/>) depuis le démarrage : une commande qui rattrape son erreur (message à l'utilisateur)
+    /// est quand même « exécutée » ; comparer ce compteur avant/après dit si elle a échoué.
+    /// </summary>
+    public int Failures { get; private set; }
+
+    /// <summary>Signale l'échec de la commande en cours (erreur attendue rattrapée et montrée à l'utilisateur).</summary>
+    public void MarkFailed() => Failures++;
+
     /// <summary>Exécute la commande ; retourne faux si elle est inconnue ou non exécutable dans le contexte courant.</summary>
     public bool Execute(string id, object? parameter = null)
     {
         if (!_cmds.TryGetValue(id, out var e)) return false;
         Executing?.Invoke(id);
         if (!(e.Can?.Invoke(parameter) ?? true)) return false;
+        int failures = Failures;
+        _depth++;
         try { e.Run(parameter); }
         catch (Documents.DocumentReadOnlyException ex)
         {
             ReadOnlyRefused?.Invoke(id, ex);   // projet en lecture seule : rien n'a été écrit, la commande est simplement refusée
             return false;
         }
+        finally { _depth--; }
         Executed?.Invoke(id);
+        if (_depth == 0 && Failures == failures) TopLevelRan?.Invoke(id, parameter);   // une commande en échec n'est pas enregistrée
         return true;
     }
 

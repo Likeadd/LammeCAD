@@ -10,14 +10,8 @@
 
 ## Functions not available
 
-- Bus, schematic view of the terminals, clearance distances.
+- Clearance distances; electrical bus (the bus is a graphical line).
 - Several people working in the same project at once, 3D cabinet, ERP or PDM link.
-- Command recording (`macro.record`).
-- Link with a PLC program.
-- Graphical creation of a report.
-- Choice of units and drawing standard.
-- Tiled and cascaded windows.
-- Project repair; update check, search in the help, tutorial.
 - PDF import and proprietary binary drawing formats.
 
 ## Partial and not checked on screen

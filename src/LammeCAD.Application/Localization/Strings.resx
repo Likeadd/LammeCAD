@@ -2056,4 +2056,129 @@ Télécharger et installer maintenant ?</value></data>
   <data name="msg.kind.warning" xml:space="preserve"><value>Avertissement</value></data>
   <data name="msg.kind.error" xml:space="preserve"><value>Erreur</value></data>
   <data name="msg.kind.question" xml:space="preserve"><value>Question</value></data>
+  <data name="cmd.plc.symbol.link" xml:space="preserve"><value>Lier le symbole à une entrée/sortie…</value></data>
+  <data name="cmd.plc.io.cross.reference" xml:space="preserve"><value>Références croisées des entrées/sorties</value></data>
+  <data name="cmd.plc.program.link" xml:space="preserve"><value>Lier un programme d'automate…</value></data>
+  <data name="plclink.nosymbol" xml:space="preserve"><value>Sélectionnez un seul symbole du schéma à lier à une entrée/sortie.</value></data>
+  <data name="plclink.f.point" xml:space="preserve"><value>Entrée/sortie</value></data>
+  <data name="plcxref.done" xml:space="preserve"><value>Références croisées des E/S : {0} voie(s), dont {1} raccordée(s) à un appareil du schéma.</value></data>
+  <data name="plcxref.sheet" xml:space="preserve"><value>Références croisées E/S</value></data>
+  <data name="plcprog.pick" xml:space="preserve"><value>Table des mnémoniques du programme d'automate (CSV ou Excel)</value></data>
+  <data name="plcprog.what" xml:space="preserve"><value>Programme d'automate</value></data>
+  <data name="plcprog.diff.onlyinprogram" xml:space="preserve"><value>{0} : « {2} » dans le programme, aucune voie à cette adresse dans le projet</value></data>
+  <data name="plcprog.diff.onlyinproject" xml:space="preserve"><value>{0} : « {1} » dans le projet, absent du programme</value></data>
+  <data name="plcprog.diff.namediffers" xml:space="preserve"><value>{0} : mnémonique « {1} » dans le projet, « {2} » dans le programme</value></data>
+  <data name="plcprog.diff.commentdiffers" xml:space="preserve"><value>{0} ({1}) : commentaire « {3} » dans le projet, « {4} » dans le programme</value></data>
+  <data name="plcprog.done" xml:space="preserve"><value>Programme lié à l'automate {0} : {1} mnémonique(s) d'E/S lu(s), {2} écart(s).</value></data>
+  <data name="plcprog.ask" xml:space="preserve"><value>{0} voie(s) ont un mnémonique ou un commentaire différent dans le programme. Reprendre ceux du programme dans le projet ?</value></data>
+  <data name="plcprog.taken" xml:space="preserve"><value>{0} voie(s) mises à jour depuis le programme.</value></data>
+  <data name="cmd.report.custom.create" xml:space="preserve"><value>Créer un rapport personnalisé…</value></data>
+  <data name="customreport.invalid" xml:space="preserve"><value>Rapport personnalisé invalide : {0}</value></data>
+  <data name="customreport.defaulttitle" xml:space="preserve"><value>Mon rapport</value></data>
+  <data name="customreport.f.title" xml:space="preserve"><value>Titre</value></data>
+  <data name="customreport.f.source" xml:space="preserve"><value>Données</value></data>
+  <data name="customreport.f.columns" xml:space="preserve"><value>Colonnes (identifiants séparés par des virgules, attr.nom pour un attribut)</value></data>
+  <data name="customreport.f.sort" xml:space="preserve"><value>Trier par</value></data>
+  <data name="customreport.f.desc" xml:space="preserve"><value>Ordre décroissant</value></data>
+  <data name="customreport.f.group" xml:space="preserve"><value>Regrouper par</value></data>
+  <data name="customreport.f.totals" xml:space="preserve"><value>Totaux</value></data>
+  <data name="customreport.none" xml:space="preserve"><value>(aucun)</value></data>
+  <data name="customreport.yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="customreport.no" xml:space="preserve"><value>Non</value></data>
+  <data name="customreport.ask.save" xml:space="preserve"><value>Enregistrer aussi la définition dans un fichier (pour la réutiliser dans un autre projet) ?</value></data>
+  <data name="customreport.save.title" xml:space="preserve"><value>Enregistrer la définition du rapport</value></data>
+  <data name="customreport.saved" xml:space="preserve"><value>Définition du rapport enregistrée : {0}</value></data>
+  <data name="customreport.done" xml:space="preserve"><value>Rapport personnalisé « {0} » : {1} colonne(s), {2} ligne(s).</value></data>
+  <data name="customreport.source.bom" xml:space="preserve"><value>Nomenclature</value></data>
+  <data name="customreport.source.components" xml:space="preserve"><value>Composants</value></data>
+  <data name="customreport.source.symbols" xml:space="preserve"><value>Symboles</value></data>
+  <data name="customreport.source.wires" xml:space="preserve"><value>Fils</value></data>
+  <data name="customreport.source.cables" xml:space="preserve"><value>Câbles</value></data>
+  <data name="customreport.source.terminals" xml:space="preserve"><value>Bornes</value></data>
+  <data name="customreport.source.io" xml:space="preserve"><value>Entrées/sorties</value></data>
+  <data name="customreport.source.crossreferences" xml:space="preserve"><value>Renvois croisés</value></data>
+  <data name="customreport.source.folios" xml:space="preserve"><value>Folios</value></data>
+  <data name="customreport.source.signals" xml:space="preserve"><value>Signaux</value></data>
+  <data name="customreport.source.issues" xml:space="preserve"><value>Anomalies</value></data>
+  <data name="customreport.source.connections" xml:space="preserve"><value>Raccordements</value></data>
+  <data name="cmd.terminal.diagram.view" xml:space="preserve"><value>Vue schéma des bornes</value></data>
+  <data name="termdiag.empty" xml:space="preserve"><value>Bornier {0} : aucune borne à dessiner.</value></data>
+  <data name="termdiag.updated" xml:space="preserve"><value>Bornier {0} : schéma mis à jour et affiché (folio {1}).</value></data>
+  <data name="termdiag.shown" xml:space="preserve"><value>Bornier {0} : schéma affiché (folio {1}), déjà à jour.</value></data>
+  <data name="cmd.project.repair" xml:space="preserve"><value>Réparer le projet…</value></data>
+  <data name="repair.none" xml:space="preserve"><value>Réparation : aucune incohérence à corriger.</value></data>
+  <data name="repair.ask" xml:space="preserve"><value>{0} correction(s) proposée(s) (voir le journal). Les appliquer ? Annulable en une fois.</value></data>
+  <data name="repair.done" xml:space="preserve"><value>Réparation : {0} correction(s) appliquée(s), annulable en une fois.</value></data>
+  <data name="repair.kind.missingsymbollink" xml:space="preserve"><value>{0} : lien vers un symbole absent levé</value></data>
+  <data name="repair.kind.missingwire" xml:space="preserve"><value>Âme {0} : fil absent, rattachement levé</value></data>
+  <data name="cmd.help.log.open" xml:space="preserve"><value>Ouvrir le journal d'événements</value></data>
+  <data name="help.log.missing" xml:space="preserve"><value>Le journal d'événements n'est pas disponible (dossier des réglages inaccessible).</value></data>
+  <data name="cmd.view.toolbar.toggle" xml:space="preserve"><value>Barre d'outils</value></data>
+  <data name="cmd.view.refresh" xml:space="preserve"><value>Rafraîchir l'affichage</value></data>
+  <data name="view.refresh.done" xml:space="preserve"><value>Affichage rafraîchi : potentiels et renvois recalculés, {0} folio(s) redessiné(s).</value></data>
+  <data name="cmd.env.settings.general" xml:space="preserve"><value>Réglages généraux…</value></data>
+  <data name="cmd.env.paths.config" xml:space="preserve"><value>Configurer les chemins…</value></data>
+  <data name="cmd.env.units.set" xml:space="preserve"><value>Choisir les unités d'affichage…</value></data>
+  <data name="cmd.env.standards.set" xml:space="preserve"><value>Choisir la norme de dessin…</value></data>
+  <data name="units.mm" xml:space="preserve"><value>Millimètres (mm)</value></data>
+  <data name="units.in" xml:space="preserve"><value>Pouces (in)</value></data>
+  <data name="units.field" xml:space="preserve"><value>Longueurs affichées en</value></data>
+  <data name="units.unknown" xml:space="preserve"><value>Unité inconnue : {0} (mm ou in).</value></data>
+  <data name="units.done" xml:space="preserve"><value>Longueurs affichées en {0} (curseur, propriétés). Le projet, les cotes et les documents restent en millimètres.</value></data>
+  <data name="standards.field" xml:space="preserve"><value>Norme des symboles livrés</value></data>
+  <data name="standards.done" xml:space="preserve"><value>Norme de dessin du projet : {0} (bases personnelles conservées).</value></data>
+  <data name="cmd.help.search" xml:space="preserve"><value>Rechercher dans l'aide…</value></data>
+  <data name="cmd.help.whats.new" xml:space="preserve"><value>Nouveautés de la version</value></data>
+  <data name="cmd.help.tutorial.start" xml:space="preserve"><value>Didacticiel : étape suivante</value></data>
+  <data name="cmd.help.report.issue" xml:space="preserve"><value>Signaler un problème…</value></data>
+  <data name="helpsearch.prompt" xml:space="preserve"><value>Mots à rechercher dans l'aide :</value></data>
+  <data name="helpsearch.none" xml:space="preserve"><value>Aucune page d'aide ne contient « {0} ».</value></data>
+  <data name="helpsearch.count" xml:space="preserve"><value>Aide : {0} section(s) pour « {1} » :</value></data>
+  <data name="helpsearch.open" xml:space="preserve"><value>Ouvrir la page</value></data>
+  <data name="tutorial.header" xml:space="preserve"><value>Didacticiel — étape {0} sur {1}</value></data>
+  <data name="tutorial.next" xml:space="preserve"><value>Quand c'est fait, relancez Aide › Didacticiel : étape suivante. L'étape est vérifiée sur votre projet.</value></data>
+  <data name="tutorial.done" xml:space="preserve"><value>Didacticiel terminé : folio, symboles, fil, repères et bornier sont en place. Poursuivez avec la vérification (menu Vérification) et la nomenclature (menu Rapports).</value></data>
+  <data name="tutorial.step.folio" xml:space="preserve"><value>Créez un folio de schéma : Insertion › Nouveau folio (ou clic droit dans l'explorateur de folios).</value></data>
+  <data name="tutorial.step.symbol" xml:space="preserve"><value>Posez au moins deux symboles : ouvrez la bibliothèque, choisissez par exemple un contact et une bobine, puis cliquez dans le folio.</value></data>
+  <data name="tutorial.step.wire" xml:space="preserve"><value>Reliez deux bornes de symbole par un fil : outil Fil (W), clic sur la première borne puis sur la seconde.</value></data>
+  <data name="tutorial.step.tag" xml:space="preserve"><value>Donnez un repère aux symboles : Composants › Repérer tout le projet (touche N), ou saisissez-le dans les propriétés.</value></data>
+  <data name="tutorial.step.strip" xml:space="preserve"><value>Créez un bornier et ajoutez-lui des bornes : Borniers/Connecteurs › Nouveau bornier puis Ajouter des bornes.</value></data>
+  <data name="issue.body" xml:space="preserve"><value>Version : {0}
+Système : {1}
+Langue : {2}
+
+Ce qui s'est passé :
+
+Ce qui était attendu :
+
+Étapes pour reproduire :
+</value></data>
+  <data name="issue.opened" xml:space="preserve"><value>Page de signalement ouverte dans le navigateur : relisez et complétez avant de publier (rien n'a été envoyé).</value></data>
+  <data name="cmd.macro.record" xml:space="preserve"><value>Enregistrer des commandes (démarrer / arrêter)</value></data>
+  <data name="cmd.macro.run" xml:space="preserve"><value>Rejouer des commandes enregistrées…</value></data>
+  <data name="cmdrec.filter" xml:space="preserve"><value>Commandes enregistrées (*.json)|*.json</value></data>
+  <data name="cmdrec.started" xml:space="preserve"><value>Enregistrement des commandes démarré : les commandes lancées (menus, raccourcis, boutons) sont notées ; les clics de dessin ne le sont pas. Relancez la commande pour arrêter.</value></data>
+  <data name="cmdrec.empty" xml:space="preserve"><value>Enregistrement arrêté : aucune commande enregistrée.</value></data>
+  <data name="cmdrec.stopped" xml:space="preserve"><value>Enregistrement arrêté : {0} commande(s).</value></data>
+  <data name="cmdrec.interactive" xml:space="preserve"><value>(formulaire à la relecture)</value></data>
+  <data name="cmdrec.ask.save" xml:space="preserve"><value>{0} commande(s) enregistrée(s). Les enregistrer dans un fichier pour les rejouer plus tard ?</value></data>
+  <data name="cmdrec.save.title" xml:space="preserve"><value>Enregistrer les commandes</value></data>
+  <data name="cmdrec.saved" xml:space="preserve"><value>Commandes enregistrées : {0}</value></data>
+  <data name="cmdrec.open.title" xml:space="preserve"><value>Rejouer des commandes enregistrées</value></data>
+  <data name="cmdrec.toobig" xml:space="preserve"><value>Fichier de commandes trop volumineux.</value></data>
+  <data name="cmdrec.invalid" xml:space="preserve"><value>Fichier de commandes refusé : {0}</value></data>
+  <data name="cmdrec.ask.last" xml:space="preserve"><value>Rejouer les {0} commande(s) enregistrée(s) dans cette session ? (Non : choisir un fichier.)</value></data>
+  <data name="cmdrec.ask.run" xml:space="preserve"><value>Ce fichier va exécuter {0} commande(s) dans le projet ouvert :</value></data>
+  <data name="cmdrec.stopped.at" xml:space="preserve"><value>Relecture arrêtée à la commande {0} : {1} n'est pas exécutable dans l'état actuel.</value></data>
+  <data name="cmdrec.done" xml:space="preserve"><value>Relecture terminée : {0} commande(s) exécutée(s) (chacune annulable séparément).</value></data>
+  <data name="cmd.window.switch.sheet" xml:space="preserve"><value>Basculer vers un folio…</value></data>
+  <data name="cmd.window.tile" xml:space="preserve"><value>Folios en mosaïque</value></data>
+  <data name="cmd.window.cascade" xml:space="preserve"><value>Regrouper les folios en onglets</value></data>
+  <data name="cmd.component.number.reset" xml:space="preserve"><value>Réinitialiser la numérotation des repères…</value></data>
+  <data name="switch.sheet.pick" xml:space="preserve"><value>Folio</value></data>
+  <data name="switch.sheet.unknown" xml:space="preserve"><value>Folio introuvable : {0}</value></data>
+  <data name="number.reset.none" xml:space="preserve"><value>Numérotation déjà continue : aucun repère à changer.</value></data>
+  <data name="number.reset.ask" xml:space="preserve"><value>Renuméroter depuis 1 les repères non verrouillés du projet ? {0} repère(s) vont changer (annulable en une fois).</value></data>
+  <data name="cmd.draw.bus" xml:space="preserve"><value>Bus</value></data>
+  <data name="pdf.attachments" xml:space="preserve"><value>Incorporer les documents joints au projet (hors PDF/A)</value></data>
 </root>

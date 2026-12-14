@@ -109,3 +109,9 @@ Un symbole posé peut porter ses propres libellés de broches (contacts successi
 - Les automates et voies d'E/S ne sont pas emportés (leur nombre est signalé à la création).
 - La vignette est recalculée à l'affichage (aucune image n'est stockée dans le fichier).
 - Le libellé `{{@CABLE}}` est écrit à la pose : il ne suit pas une modification ultérieure du câble.
+
+## Enregistrer et rejouer des commandes
+
+Différent des macros de schéma ci-dessus : **Outils › Enregistrer des commandes** (`macro.record`) note les commandes que vous lancez (menus, raccourcis, boutons), avec leur paramètre simple (texte, oui/non, nombre) ; relancez-la pour arrêter et enregistrer la suite dans un fichier `.json`. Les clics de dessin ne sont pas enregistrés, et une commande lancée avec un formulaire rouvrira ce formulaire à la relecture.
+
+**Outils › Rejouer des commandes enregistrées** (`macro.run`) rejoue la suite de la session ou un fichier. Un fichier est vérifié (format, taille, commandes connues de cette version) et la liste des commandes est montrée avant toute exécution. Chaque commande garde sa propre étape d'annulation ; la relecture s'arrête à la première commande impossible dans l'état du projet. Par sécurité, un texte (chemin de fichier…) ou un oui/non lu dans un fichier n'est jamais transmis : la commande vous redemande ; seuls les nombres sont repris. Une commande en erreur arrête aussi la relecture.

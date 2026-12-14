@@ -7,13 +7,17 @@ namespace LammeCAD.Application.Exchange;
 /// <summary>
 /// Options de l'export PDF. <see cref="Bookmarks"/> : plan du document (un signet par folio) ; <see cref="Links"/> : renvois croisés cliquables vers
 /// le folio cible ; <see cref="PdfA"/> : PDF/A-2b demandé à Skia (XMP, identifiant, profil de sortie sRGB) ; conformité non validée par un outil
-/// externe (veraPDF) dans ce dépôt.
+/// externe (veraPDF) dans ce dépôt. <see cref="Attachments"/> : documents joints au projet incorporés au PDF (fichiers joints du PDF, panneau
+/// « Pièces jointes » du lecteur) ; jamais en PDF/A (le PDF/A-2 n'admet que des fichiers PDF/A incorporés).
 /// </summary>
-public sealed record PdfExportOptions(bool Bookmarks = true, bool Links = true, bool PdfA = false)
+public sealed record PdfExportOptions(bool Bookmarks = true, bool Links = true, bool PdfA = false, bool Attachments = false)
 {
     /// <summary>Aucune option : PDF « simple » (comportement d'origine).</summary>
-    public bool IsPlain => this is { Bookmarks: false, Links: false, PdfA: false };
+    public bool IsPlain => this is { Bookmarks: false, Links: false, PdfA: false, Attachments: false };
 }
+
+/// <summary>Fichier incorporé au PDF : nom de fichier seul, description, octets (contenu non interprété).</summary>
+public sealed record PdfEmbeddedFile(string Name, string Description, byte[] Data);
 
 /// <summary>
 /// Folio exporté : repère de signet « n – titre » et nombre de colonnes (une colonne hors grille n'est jamais liée). <see cref="Section"/> non vide :
@@ -29,6 +33,9 @@ public sealed record PdfNavigation(PdfExportOptions Options, IReadOnlyList<PdfFo
     /// échouer pour la seule navigation ; l'appelant reprend le message dans son rapport.
     /// </summary>
     public Action<string>? Warn { get; init; }
+
+    /// <summary>Fichiers à incorporer (pièces jointes du projet), dans l'ordre d'affichage.</summary>
+    public IReadOnlyList<PdfEmbeddedFile> Files { get; init; } = [];
 }
 
 /// <summary>Renvoi trouvé dans un texte : position (indices dans la chaîne), folio et colonne cités.</summary>

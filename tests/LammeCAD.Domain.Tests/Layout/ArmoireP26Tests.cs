@@ -448,4 +448,37 @@ public class ArmoireP26Tests
         (face with { Projection = LayoutProjection.Drilling, Face = LayoutFace.MountingPlate }).Error().Should().NotBeNull();
         (face with { Projection = LayoutProjection.Drilling, Face = LayoutFace.Front }).Error().Should().BeNull();
     }
+
+    [Fact]
+    public void Cooling_need_follows_the_steady_state_balance_computed_by_hand()
+    {
+        // P = 890 + 110 = 1000 W, k·A = 5,5 × 2 = 11 W/K, 10 K de marge : 110 W évacués par l'enveloppe, 890 W à extraire
+        ThermalEstimate.AirFactor.Should().BeApproximately(2.98507, 1e-5, "3600 / (1,2 × 1005)");
+        var fan = ThermalEstimate.Cooling(1000, 5.5, 2, 25, 35);
+        fan.Needed.Should().BeTrue();
+        fan.Power.Should().BeApproximately(890, 1e-9);
+        fan.Airflow!.Value.Should().BeApproximately(265.67, 0.01, "2,98507 × 890 / 10");
+        ThermalEstimate.Cooling(100, 5.5, 2, 25, 35).Should().Be(new ThermalCooling(false, 0, 0), "110 W évacuables > 100 W dissipés");
+        var hot = ThermalEstimate.Cooling(1000, 5.5, 2, 40, 35);
+        hot.Airflow.Should().BeNull("air ambiant plus chaud que le maximum intérieur");
+        hot.Power.Should().BeApproximately(1055, 1e-9, "l'enveloppe fait entrer 55 W");
+
+        var enc = LayoutKit.Cabinet();
+        var attrs = ThermalEstimate.WithTemperatures(ThermalEstimate.WithSettings(enc, 5.5, EnclosureInstall.FreeStanding), 25, 35);
+        var e2 = enc with { Attributes = attrs };
+        (ThermalEstimate.TemperatureOf(e2, ThermalEstimate.AmbientKey), ThermalEstimate.TemperatureOf(e2, ThermalEstimate.MaxInsideKey)).Should().Be((25.0, 35.0));
+        ThermalEstimate.WithTemperatures(attrs, null, null).ContainsKey(ThermalEstimate.AmbientKey).Should().BeFalse();
+        FluentActions.Invoking(() => ThermalEstimate.WithTemperatures(attrs, 120, 35)).Should().Throw<ArgumentOutOfRangeException>();
+        ThermalEstimate.TemperatureOf(enc with { Attributes = enc.Attributes.With(ThermalEstimate.AmbientKey, "chaud") }, ThermalEstimate.AmbientKey).Should().BeNull();
+
+        var cat = new InMemoryArticleCatalog(new[] { new Article { Reference = "DEMO-VAR", Designation = "Variateur", Characteristics = ValueMap.Empty.With("Puissance dissipée", "600") } });
+        var es = new List<Entity> { new ProjectInfo { Id = I(900) }, e2, LayoutKit.Comp(1, "U1", "DEMO-VAR"),
+            LayoutKit.Item(31, e2, LayoutItemKind.Device, I(1001), 10, 10, new Dimensions(40, 80, 50)) };
+        var sum = ThermalEstimate.Compute(Ctx(es, cat)).Summaries.Single();
+        (sum.Ambient, sum.MaxInside).Should().Be((25.0, 35.0));
+        var expected = ThermalEstimate.Cooling(600, 5.5, sum.Area!.Value, 25, 35);
+        sum.Cooling.Should().Be(expected);
+        ThermalEstimate.Compute(Ctx(es.Select(x => x is Enclosure en ? en with { Attributes = en.Attributes.Without(ThermalEstimate.MaxInsideKey) } : x).ToList(), cat))
+            .Summaries.Single().Cooling.Should().BeNull("température maximale non renseignée : aucune valeur par défaut");
+    }
 }

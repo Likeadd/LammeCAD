@@ -340,11 +340,15 @@ public sealed class SettingsWindow : Window
     }
 
     /// <summary>Ouvre la fenêtre (ou ramène celle qui existe).</summary>
-    internal static void ShowSingle(MainViewModel vm, Window? owner)
+    internal static void ShowSingle(MainViewModel vm, Window? owner, string? section = null)
     {
-        if (_current != null) { _current.Activate(); return; }
-        _current = new SettingsWindow(vm) { Owner = owner };
-        _current.Show();
+        if (_current == null)
+        {
+            _current = new SettingsWindow(vm) { Owner = owner };
+            _current.Show();
+        }
+        else _current.Activate();
+        if (section != null) _current.Model.SelectedSectionId = section;   // section inconnue : ignorée par le modèle
     }
 
     private void OnExecuted(string id)

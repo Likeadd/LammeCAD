@@ -6,6 +6,7 @@ using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;
 using LammeCAD.Infrastructure.Export;
+using LammeCAD.Infrastructure.Import;
 
 namespace LammeCAD.UI.ViewModels;
 
@@ -17,6 +18,12 @@ public sealed record PlcModuleMoveArgs(EntityId Module, int Rack, int Slot);
 
 /// <summary>Paramètre de <c>plc.io.assign</c> : <c>Force</c> accepte un rôle ou un sens incompatible (l'écart reste signalé).</summary>
 public sealed record PlcAssignArgs(EntityId Point, EntityId Symbol, string? Pin = null, bool Force = false);
+
+/// <summary>Paramètre de <c>plc.symbol.link</c> : symbole du schéma et voie à lui affecter.</summary>
+public sealed record PlcSymbolLinkArgs(EntityId Symbol, EntityId Point);
+
+/// <summary>Paramètre de <c>plc.program.link</c> : fichier de mnémoniques (nul = fichier déjà lié), automate (nul = sélection ou le seul), reprise des noms du programme.</summary>
+public sealed record PlcProgramLinkArgs(string? Path, EntityId? Plc = null, bool TakeNames = false);
 
 /// <summary>Paramètre de <c>plc.io.edit</c> : adresse nulle ou vide = verrou levé.</summary>
 public sealed record PlcPointEditArgs(EntityId Point, string Signal, string Comment, string? Address);
@@ -30,6 +37,12 @@ public sealed partial class MainViewModel
     /// <summary>Dernier rapport d'adresses (<c>plc.address.report</c>) ; jamais stocké dans le projet.</summary>
     public PlcAddressMap? LastAddressMap { get; private set; }
 
+    /// <summary>Dernière table de références croisées d'E/S (<c>plc.io.cross.reference</c>) ; jamais stockée dans le projet.</summary>
+    public IReadOnlyList<PlcCrossRow>? LastPlcCrossReference { get; private set; }
+
+    /// <summary>Dernière comparaison avec un programme d'automate (<c>plc.program.link</c>).</summary>
+    public PlcProgramComparison? LastPlcProgramComparison { get; private set; }
+
     private void RegisterPlcCommands()
     {
         const string A = "Automates", M = "F-07";
@@ -37,9 +50,12 @@ public sealed partial class MainViewModel
         Reg("plc.module.move", "Déplacer la carte…", A, M, null, p => RunTagging(() => MovePlcModule(p)), p => PlcModuleFor(p) != null);
         Reg("plc.module.remove", "Retirer la carte", A, M, null, p => RunTagging(() => RemovePlcModule(p)), p => PlcModuleFor(p) != null);
         Reg("plc.io.assign", "Affecter une entrée/sortie…", A, M, null, p => RunTagging(() => AssignPlcPoint(p)), _ => PlcSvc.Plcs.Any(), sep: true);
+        Reg("plc.symbol.link", "Lier le symbole à une entrée/sortie…", A, M, null, p => RunTagging(() => LinkSymbolToPoint(p)), _ => PlcSvc.Plcs.Any());
         Reg("plc.io.edit", "Modifier la voie…", A, M, null, p => RunTagging(() => EditPlcPoint(p)), p => PlcPointFor(p) != null);
         Reg("plc.io.list.report", "Liste des entrées/sorties", A, M, null, p => RunExchange(() => IoListReport(p as string)), _ => PlcSvc.Plcs.Any(), sep: true);
         Reg("plc.address.report", "Rapport d'adresses", A, M, null, p => RunExchange(() => AddressReport(p as string)), _ => PlcSvc.Plcs.Any());
+        Reg("plc.io.cross.reference", "Références croisées des entrées/sorties", A, M, null, p => RunExchange(() => PlcCrossReferenceReport(p as string)), _ => PlcSvc.Plcs.Any());
+        Reg("plc.program.link", "Lier un programme d'automate…", A, M, null, p => RunExchange(() => LinkPlcProgram(p)), _ => PlcSvc.Plcs.Any());
         Reg("plc.io.check", "Vérifier les entrées/sorties", A, M, null, _ => RunTagging(CheckPlcIo), _ => PlcSvc.Plcs.Any());
         Reg("plc.configure", "Configurateur d'automate (cartes, mnémoniques, folios)…", A, M, null, p => RunTagging(() => ConfigurePlc(p, false)), sep: true);
         Reg("plc.configure.new", "Nouvel automate (configurateur)…", A, M, null, p => RunTagging(() => ConfigurePlc(p, true)));
@@ -245,6 +261,68 @@ public sealed partial class MainViewModel
         ShowIssues(ElectricalIssueRow.PlcOrigin, PlcIssueRows(map.Issues));
         if (path != null)
             Export(path, "adresses", new[] { new ExportSheet(Text.Get("p13.l3d.address.sheet"), PlcAddressMap.Columns, map.Rows.Select(r => (IReadOnlyList<string>)r.Cells().ToArray()).ToList()) });
+    }
+
+    // ---------- symbole → voie, références croisées, programme ----------
+
+    private void LinkSymbolToPoint(object? p)
+    {
+        var args = p as PlcSymbolLinkArgs;
+        if (args == null)
+        {
+            var symbols = SelectedSymbols();
+            if (symbols.Count != 1) throw new InvalidOperationException(Text.Get("plclink.nosymbol"));
+            var plcs = Doc.All<PlcDevice>().ToDictionary(x => x.Id, x => x.Tag.Trim());
+            var modules = Doc.All<IoModule>().ToDictionary(m => m.Id, m => plcs.GetValueOrDefault(m.PlcId) ?? "?");
+            var points = Doc.All<IoPoint>().Where(x => modules.ContainsKey(x.ModuleId))
+                .OrderBy(x => modules[x.ModuleId], StringComparer.Ordinal).ThenBy(x => x.Address, StringComparer.Ordinal).ToList();
+            if (points.Count == 0) throw new InvalidOperationException(Text.Get("p13.l3d.io.none"));
+            string Label(IoPoint x) => $"{modules[x.ModuleId]}  {(x.Address.Length > 0 ? x.Address : PointName(x))}  {x.Signal}".TrimEnd();
+            var labels = points.Select(Label).ToList();
+            string chosen = labels[0];
+            var fields = new List<FormField> { new(Text.Get("plclink.f.point"), () => chosen, v => chosen = v, labels) };
+            if (!Ui.EditForm(Text.Get("cmd.plc.symbol.link"), fields, () => labels.Contains(chosen) ? null : Text.Get("plclink.f.point"))) return;
+            args = new PlcSymbolLinkArgs(symbols[0], points[labels.IndexOf(chosen)].Id);
+        }
+        AssignPlcPoint(new PlcAssignArgs(args.Point, args.Symbol));
+    }
+
+    private void PlcCrossReferenceReport(string? path)
+    {
+        var rows = PlcCrossReference.Build(Doc.Entities, Catalog, PlcSvc.BuildTable());
+        LastPlcCrossReference = rows;
+        foreach (var r in rows.Where(r => r.Uses.Count > 0)) Log($"  {r.PlcTag} {r.Address} {r.Signal} → {string.Join(" ; ", r.Uses)}");
+        Log(Text.Format("plcxref.done", rows.Count, rows.Count(r => r.Uses.Count > 0)));
+        if (path != null)
+            Export(path, "references-croisees-es", new[] { new ExportSheet(Text.Get("plcxref.sheet"), PlcCrossReference.Columns, rows.Select(r => (IReadOnlyList<string>)r.Cells().ToArray()).ToList()) });
+    }
+
+    private void LinkPlcProgram(object? p)
+    {
+        var args = p as PlcProgramLinkArgs ?? new PlcProgramLinkArgs(null);
+        var plcId = args.Plc ?? PlcFor(p) ?? (PlcSvc.Plcs.Count() == 1 ? PlcSvc.Plcs.First().Id : (EntityId?)null)
+            ?? throw new InvalidOperationException(Text.Get("p13.l3d.plc.none"));
+        var plc = Doc.Get<PlcDevice>(plcId)!;
+        var path = args.Path ?? (plc.Attributes.TryGetValue(PlcProgramLink.ProgramKey, out var linked) && File.Exists(linked) ? linked : null)
+            ?? Ui.PickOpenFile(TableOpenFilter, Text.Get("plcprog.pick"));
+        if (path == null) return;
+        var data = TabularReader.Read(path);
+        var cmp = PlcProgramLink.Compare(data, Doc.Entities.ToList(), plcId);
+        LastPlcProgramComparison = cmp;
+        LogErrors(cmp.Errors, Text.Get("plcprog.what"));
+        foreach (var d in cmp.Diffs)
+            Log("  " + Text.Format("plcprog.diff." + d.Kind.ToString().ToLowerInvariant(), d.Address, d.ProjectName, d.ProgramName, d.ProjectComment, d.ProgramComment));
+        Log(Text.Format("plcprog.done", plc.Tag, cmp.ProgramSymbols, cmp.Diffs.Count));
+        var updates = cmp.Updates();
+        bool take = args.TakeNames || (p is not PlcProgramLinkArgs && updates.Count > 0 && Ui.AskYesNo(Text.Format("plcprog.ask", updates.Count)));
+        var full = System.IO.Path.GetFullPath(path);
+        bool relink = !plc.Attributes.TryGetValue(PlcProgramLink.ProgramKey, out var old) || old != full;
+        if (!relink && !(take && updates.Count > 0)) return;
+        using var tx = Doc.Begin(Text.Get("cmd.plc.program.link"));
+        if (relink) tx.Update(plc with { Attributes = plc.Attributes.With(PlcProgramLink.ProgramKey, full) });
+        if (take) foreach (var u in updates) tx.Update(u);
+        tx.Commit();
+        if (take && updates.Count > 0) Log(Text.Format("plcprog.taken", updates.Count));
     }
 
     private void CheckPlcIo()

@@ -168,4 +168,11 @@
   <data name="lgen.side.no" xml:space="preserve"><value>non</value></data>
   <data name="lgen.nothing" xml:space="preserve"><value>Rien à implanter : aucun appareil de la liste « À placer » ne tient sur les plaques ou les portes.</value></data>
   <data name="lgen.confirm" xml:space="preserve"><value>Générer cette implantation avec la cotation du matériel (une seule étape d'annulation) ?</value></data>
+  <data name="thermal.f.ambient" xml:space="preserve"><value>Température ambiante (°C)</value></data>
+  <data name="thermal.f.max" xml:space="preserve"><value>Température intérieure maximale (°C)</value></data>
+  <data name="thermal.t.invalid" xml:space="preserve"><value>{0} : valeur hors [{1}, {2}] °C.</value></data>
+  <data name="thermal.cooling.none" xml:space="preserve"><value>  Convection naturelle suffisante pour rester sous {0} °C.</value></data>
+  <data name="thermal.cooling.fan" xml:space="preserve"><value>  Pour rester sous {2} °C : ventilateur filtrant d'au moins {0} m³/h, ou climatiseur d'au moins {1} W.</value></data>
+  <data name="thermal.cooling.ac" xml:space="preserve"><value>  Ambiante trop chaude pour ventiler : climatiseur d'au moins {0} W pour rester sous {1} °C.</value></data>
+  <data name="thermal.cooling.unset" xml:space="preserve"><value>  Ventilation et climatisation non estimées : renseigner la température ambiante et la température intérieure maximale.</value></data>
 </root>

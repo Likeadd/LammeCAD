@@ -52,6 +52,7 @@ public sealed class PlcConfiguratorWindow : Window
         head.Children.Add(Field("plccfg.out", _out, 70));
 
         // cartes
+        _cards.Columns.Add(Col("plccfg.col.rack", nameof(PlcCardRow.Rack), 60));
         _cards.Columns.Add(Col("plccfg.col.slot", nameof(PlcCardRow.Slot), 70));
         _cards.Columns.Add(Col("plccfg.col.ref", nameof(PlcCardRow.Reference), 170));
         _cards.Columns.Add(Col("plccfg.col.des", nameof(PlcCardRow.Designation), 330));

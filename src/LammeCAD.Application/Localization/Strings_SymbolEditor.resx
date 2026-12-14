@@ -168,4 +168,6 @@
   <data name="symed.store.log.unreadable" xml:space="preserve"><value>Fichier de symbole ignoré : {0} ({1})</value></data>
   <data name="symed.store.log.duplicate" xml:space="preserve"><value>Fichier de symbole en double ignoré : {0} (même identifiant que {1})</value></data>
   <data name="symed.store.log.capped" xml:space="preserve"><value>Bibliothèque de symboles utilisateur limitée à {0} fichiers : les suivants sont ignorés.</value></data>
+  <data name="symed.meta.tagpos" xml:space="preserve"><value>Position du repère (x;y, vide = auto)</value></data>
+  <data name="symed.prop.pin.textpos" xml:space="preserve"><value>Position du numéro (x;y, vide = auto)</value></data>
 </root>

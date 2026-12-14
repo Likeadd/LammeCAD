@@ -24,6 +24,7 @@ Una revisión es una instantánea con nombre del proyecto.
 
 ## Limitaciones
 
-- **Reparar el proyecto** (`project.repair`) no está disponible.
+- **Reparar el proyecto** (`project.repair`, menú Verificación): busca los vínculos que apuntan a un símbolo o hilo que ya no existe (nivel de borne, canal de autómata, extremo o hilo de un conductor de cable), por ejemplo tras modificar el archivo fuera de LammeCAD. Cada corrección se lista en el registro; tras confirmar, los vínculos se eliminan en un solo paso de deshacer. No se cambia nada más (referencias, direcciones, números): las demás anomalías siguen señaladas por la verificación.
+- **Registro de eventos** (`help.log.open`, menú Ayuda): todo lo que aparece en el panel Registro, más los errores inesperados, también se escribe en « events.log » (carpeta de ajustes, `%APPDATA%\LammeCAD`), de una sesión a otra; pasados 2 MB el archivo pasa a ser « events.1.log ». Útil para el soporte.
 - Fusión de revisiones, ignorar un hallazgo y comparación gráfica superpuesta no disponibles.
 - El historial de deshacer no es persistente: tras reabrir el proyecto, solo la revisión permite volver atrás.

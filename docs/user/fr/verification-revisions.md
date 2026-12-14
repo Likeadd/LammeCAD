@@ -24,6 +24,7 @@ Une révision est un instantané nommé du projet.
 
 ## Limites
 
-- **Réparer le projet** (`project.repair`) n'est pas disponible.
+- **Réparer le projet** (`project.repair`, menu Vérification) : recherche les liens qui désignent un symbole ou un fil disparu (niveau de borne, voie d'automate, extrémité ou fil d'une âme de câble), par exemple après une modification du fichier hors de LammeCAD. Chaque correction est listée dans le journal ; après confirmation, les liens sont levés en une étape d'annulation. Rien d'autre n'est modifié (repères, adresses, numéros) : les autres anomalies restent signalées par la vérification.
+- **Journal d'événements** (`help.log.open`, menu Aide) : tout ce qui s'affiche dans le panneau Journal, ainsi que les erreurs inattendues, est aussi écrit dans « events.log » (dossier des réglages, `%APPDATA%\LammeCAD`), d'une session à l'autre ; au-delà de 2 Mo, le fichier devient « events.1.log ». Utile pour le support.
 - Fusion de révisions, ignorer un constat et comparaison graphique superposée non disponibles.
 - L'historique d'annulation n'est pas persistant : après réouverture, seule la révision permet de revenir en arrière.

@@ -338,4 +338,34 @@ public class SymbolEditorUiTests
         vm.Catalog.Find("user.b").Should().NotBeNull();
         vm.SymbolStore.List().Should().HaveCount(2);
     }
+
+    [Fact]
+    public void Tag_and_pin_number_positions_are_stored_on_the_definition_and_drawn_there()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        var e = DrawCoil(vm, "user.coil.textpos");
+        e.TagTextPosition = "-8;2,5";
+        e.TagTextPosition.Should().Be("-8;2.5");
+        e.TagTextPosition = "n'importe quoi";
+        e.TagTextPosition.Should().Be("-8;2.5", "saisie illisible refusée");
+
+        e.Model.Select(new[] { SymbolItemRef.Pin(0) });
+        var row = e.Properties.Single(r => r.Label == Text.Get("symed.prop.pin.textpos"));
+        row.Value = "3;-12";
+        e.Model.Symbol.Attributes[LammeCAD.Domain.Drawing.DrawPlacement.PinTextPrefix + "A1"].Should().Be("3;-12");
+        e.Model.Select(new[] { SymbolItemRef.Pin(0) });
+        e.Properties.Single(r => r.Label == Text.Get("symed.prop.pin.id")).Value = "B1";
+        e.Model.Symbol.Attributes.Should().ContainKey(LammeCAD.Domain.Drawing.DrawPlacement.PinTextPrefix + "B1").And.NotContainKey(LammeCAD.Domain.Drawing.DrawPlacement.PinTextPrefix + "A1");
+
+        var def = e.Model.Symbol;
+        var pin = def.ConnectionPoints.Single(c => c.Id == "B1");
+        LammeCAD.Domain.Drawing.DrawPlacement.PinLabelAnchor(def, pin, "A1", false, 2).Should().Be(new Point2(3, -12));
+        var auto = def.ConnectionPoints.Single(c => c.Id == "A2");
+        LammeCAD.Domain.Drawing.DrawPlacement.PinLabelAnchor(def, auto, "A2", false, 2).Should().Be(LammeCAD.Domain.Drawing.DrawPlacement.PinLabelAnchor(def.Bounds(), auto.Position, "A2", false, 2));
+        var inst = new SymbolInstance { Id = EntityId.New(), FolioId = EntityId.New(), SymbolKey = def.Key, Position = new Point2(100, 50), Tag = "-K1" };
+        LammeCAD.Domain.Drawing.DrawPlacement.TagPosition(def, inst, new Rect2(0, 0, 1, 1), 3.5).Should().Be(new Point2(92, 52.5), "position locale déplacée avec le symbole");
+        e.TagTextPosition = "";
+        LammeCAD.Domain.Drawing.DrawPlacement.TagPosition(e.Model.Symbol, inst, new Rect2(0, 0, 10, 10), 3.5).Should().Be(LammeCAD.Domain.Drawing.DrawPlacement.TagPosition(new Rect2(0, 0, 10, 10), 3.5));
+    }
 }

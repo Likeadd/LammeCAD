@@ -31,7 +31,7 @@ public sealed class ChromeViewModel : ObservableObject
 
     // ---------- éléments flottants (spec 19 § 4 à 7, personnalisation) ----------
 
-    private bool _showDock, _showCard, _showMiniBar, _showStatusBar, _showRailLabels, _cardPinned;
+    private bool _showDock, _showCard, _showMiniBar, _showStatusBar, _showRailLabels, _cardPinned, _showToolBar;
     private List<string>? _dock;
     private HashSet<string>? _iconIds;
 
@@ -42,6 +42,7 @@ public sealed class ChromeViewModel : ObservableObject
         _showCard = p.ShowCard ?? true;
         _showMiniBar = p.ShowMiniBar ?? true;
         _showStatusBar = p.ShowStatusBar ?? false;
+        _showToolBar = p.ShowToolBar ?? true;
         _showRailLabels = p.ShowRailLabels ?? true;
         _cardPinned = p.CardPinned ?? true;   // panneau Propriétés ancré par défaut
         _dock = p.DockTools?.ToList();
@@ -58,6 +59,9 @@ public sealed class ChromeViewModel : ObservableObject
 
     /// <summary>Barre d'état classique affichée en bas de la fenêtre (en épuré ses informations sont en surimpression bas-gauche).</summary>
     public bool ShowStatusBar { get => _showStatusBar; set => Flag(ref _showStatusBar, value, v => _main.UiPrefs.ShowStatusBar = v); }
+
+    /// <summary>Barre d'outils de fichier (boutons du haut) affichée ; masquée, les menus, la recherche et les raccourcis restent.</summary>
+    public bool ShowToolBar { get => _showToolBar; set => Flag(ref _showToolBar, value, v => _main.UiPrefs.ShowToolBar = v); }
 
     /// <summary>Libellés courts sous les icônes du rail.</summary>
     public bool ShowRailLabels { get => _showRailLabels; set => Flag(ref _showRailLabels, value, v => _main.UiPrefs.ShowRailLabels = v); }

@@ -4,6 +4,7 @@
 
 - **Dibujar un hilo** (`draw.wire`, parcial): hilo ortogonal entre dos puntos de conexión. Los hilos siguen a un símbolo desplazado (véase [Cableado y potenciales](cablage-potentiels.md)).
 - **Dibujar una polilínea** (`draw.polyline`, parcial).
+- **Bus** (`draw.bus`): trazo grueso ortogonal (1 mm) que representa un haz de conductores, con nombre al final (opcional). Es gráfico: los conductores que salen de él se unen con reenvíos de la misma etiqueta.
 - **Seleccionar todo** (`edit.select.all`, parcial) y **Eliminar la selección** (`edit.delete`, parcial, tecla Delete).
 - **Desplazar la vista**: clic de rueda mantenido. Un desplazamiento de la vista no modifica el proyecto.
 - **Dibujar rápido**: teclas de herramientas (W, S, C, T, N…), repetición del último comando (Enter), últimos símbolos (Shift+S, Ctrl+1 a 9), modo ortogonal (F8), zoom a la selección (Z): véase [Ajustes y atajos de dibujo](parametres.md).

@@ -73,7 +73,7 @@ public class ShellTests
             var ids = vm.DomainCommandIds(domain);
             var groups = LammeCAD.UI.Panels.CommandGroups.For(domain.Id, ids);
             groups.SelectMany(g => g.All).Should().BeEquivalentTo(ids, $"{domain.Id} : chaque commande une seule fois");
-            groups.Select(g => g.Key).Should().NotContain("other", $"{domain.Id} : aucune commande hors sous-catégorie");
+            groups.Where(g => g.Key == "other").SelectMany(g => g.All).Should().BeEmpty($"{domain.Id} : aucune commande hors sous-catégorie");
             groups.Should().OnlyContain(g => !g.Title.StartsWith("bar.") && g.Title.Length > 0, "titre traduit");
             var primary = groups.SelectMany(g => g.Primary).ToList();
             primary.Count.Should().BeInRange(4, 12, domain.Id);

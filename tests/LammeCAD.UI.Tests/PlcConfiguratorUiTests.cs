@@ -3,6 +3,7 @@ using LammeCAD.Application.Localization;
 using LammeCAD.Application.Plc;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;
+using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;
 
@@ -67,5 +68,46 @@ public class PlcConfiguratorUiTests
         rows.Select(r => r.Mnemonic).Should().Equal("", "S1", "S2", "S3");
         rows[1].Comment.Should().Be("Fin de course haut");
         rows[3].Comment.Should().Be("bas");
+    }
+
+    [Fact]
+    public void Symbol_link_cross_references_and_program_link_with_name_takeover_in_one_undo_step()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi { PlcConfigure = c => { c.AddCard().Channels = "DI8"; c.RefreshChannels(); c.Channels[0].Mnemonic = "BP_MARCHE"; return true; } };
+        var vm = rig.Vm(ui);
+        foreach (var id in new[] { "plc.symbol.link", "plc.io.cross.reference", "plc.program.link" })
+            Text.Get("cmd." + id).Should().NotBeNullOrWhiteSpace(id);
+        vm.Registry.Execute("plc.configure");
+        var points = vm.Doc.All<IoPoint>().OrderBy(p => p.Channel).ToList();
+
+        // symbole du schéma lié à la voie 1
+        vm.UseCatalog(ElectricalScene.Catalog());
+        var sym = ElectricalScene.DrawPlcInputs(vm.Doc, vm.Doc.Folios.First().Id, 1)[0];
+        vm.Registry.Execute("plc.symbol.link", new PlcSymbolLinkArgs(sym.Id, points[1].Id));
+        vm.Doc.Get<IoPoint>(points[1].Id)!.Symbol.Should().NotBeNull(string.Join(" | ", vm.Results.TakeLast(4)) + " / " + string.Join(" | ", ui.Messages));
+        vm.Doc.Get<IoPoint>(points[1].Id)!.Symbol!.Symbol.Should().Be(sym.Id);
+
+        vm.Registry.Execute("plc.io.cross.reference");
+        vm.LastPlcCrossReference.Should().HaveCount(8);
+        vm.LastPlcCrossReference![0].Signal.Should().Be("BP_MARCHE");
+
+        var csv = Path.Combine(Path.GetTempPath(), $"lammecad-prog-{Guid.NewGuid():N}.csv");
+        File.WriteAllText(csv, "Name;Data type;Logical Address;Comment\nBP_DEPART;Bool;%I0.0;Départ cycle\nM_AUX;Bool;%M10.0;mémento\nCAPT_X;Bool;%I9.0;\n");
+        try
+        {
+            int steps = vm.Doc.UndoHistory.Count;
+            vm.Registry.Execute("plc.program.link", new PlcProgramLinkArgs(csv, TakeNames: true));
+            var cmp = vm.LastPlcProgramComparison!;
+            cmp.ProgramSymbols.Should().Be(2, "le mémento n'est pas une E/S");
+            cmp.Diffs.Select(d => d.Kind).Should().BeEquivalentTo(new[] { LammeCAD.Infrastructure.Import.PlcProgramDiffKind.NameDiffers, LammeCAD.Infrastructure.Import.PlcProgramDiffKind.OnlyInProgram });
+            vm.Doc.Get<IoPoint>(points[0].Id)!.Signal.Should().Be("BP_DEPART");
+            vm.Doc.Get<IoPoint>(points[0].Id)!.Comment.Should().Be("Départ cycle");
+            vm.Doc.All<PlcDevice>().Single().Attributes[LammeCAD.Infrastructure.Import.PlcProgramLink.ProgramKey].Should().Be(Path.GetFullPath(csv));
+            vm.Doc.UndoHistory.Count.Should().Be(steps + 1);
+            vm.Doc.Undo();
+            vm.Doc.Get<IoPoint>(points[0].Id)!.Signal.Should().Be("BP_MARCHE");
+        }
+        finally { File.Delete(csv); }
     }
 }

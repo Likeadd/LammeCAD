@@ -483,6 +483,14 @@ public sealed class LayoutCommands
             {
                 var (o, p) = front ? (LayoutAutoSettings.Front(s, only), LayoutArranger.Plan(ctx, enclosure, LayoutAutoSettings.Front(s, only)))
                     : LayoutAutoSettings.Plate(ctx, enclosure, s, railLabel, ductLabel, only);
+                // goulottes trop remplies par les fils réellement raccordés : section suivante, tant qu'il en reste une plus grande
+                while (!front && _svc.DuctFillSource != null && Overfilled(ctx, enclosure, o, p)
+                       && LayoutAutoSettings.SectionIndex(o.DuctHeight, o.DuctDepth) is var k && k >= 0 && k + 1 < LayoutAutoSettings.DuctSections.Count)
+                {
+                    var bigger = LayoutAutoSettings.Plate(ctx, enclosure, s, railLabel, ductLabel, only, k + 1);
+                    if (LayoutAutoSettings.SectionIndex(bigger.Options.DuctHeight, bigger.Options.DuctDepth) <= k) break;
+                    (o, p) = bigger;
+                }
                 steps.Add((o, p));
                 var left = p.NotPlaced.Where(x => x.Reason == ArrangeReason.NoRoom).Select(x => x.Placeable.DeviceId).ToHashSet();
                 if (left.Count == 0) break;
@@ -490,6 +498,33 @@ public sealed class LayoutCommands
             }
         }
         return steps;
+    }
+
+    /// <summary>Vrai si une goulotte du plan dépasse le taux de remplissage du projet une fois le plan posé (fils du schéma routés par les goulottes).</summary>
+    private bool Overfilled(LayoutContext ctx, EntityId enclosure, ArrangeOptions o, ArrangePlan p)
+    {
+        if (p.IsEmpty || p.Ducts.Count == 0) return false;
+        var entities = new List<LayoutItem>();
+        var components = new List<(Device Device, Component Component)>();
+        Stage(ctx, enclosure, p, o, entities, components);
+        var staged = StagedContext(entities, components);
+        var ducts = entities.Where(e => e.Kind == LayoutItemKind.Duct).Select(e => e.Id).ToHashSet();
+        DuctFillReport? fill;
+        try { fill = _svc.DuctFillSource!(staged); }
+        catch (FormatException) { return false; }   // réglages de remplissage illisibles : signalés par la vérification, pas ici
+        return fill != null && fill.Ducts.Any(d => d.Exceeded && ducts.Contains(d.Duct));
+    }
+
+    private LayoutContext StagedContext(List<LayoutItem> entities, List<(Device Device, Component Component)> components)
+    {
+        var staged = _doc.Entities.ToDictionary(e => e.Id);
+        foreach (var (device, component) in components)
+        {
+            staged[component.Id] = component;
+            foreach (var m in device.Members) staged[m.Symbol.Id] = m.Symbol with { ComponentId = component.Id };
+        }
+        foreach (var e in entities) staged[e.Id] = e;
+        return _svc.ContextOf(staged.Values);
     }
 
     /// <summary>
@@ -506,15 +541,8 @@ public sealed class LayoutCommands
         foreach (var (o, p) in steps.Where(x => !x.Plan.IsEmpty)) Stage(ctx, enclosure, p, o, entities, components);
         if (entities.Count == 0) return 0;
         // état après génération, pour coter les appareils qui viennent d'être posés
-        var staged = _doc.Entities.ToDictionary(e => e.Id);
-        foreach (var (device, component) in components)
-        {
-            staged[component.Id] = component;
-            foreach (var m in device.Members) staged[m.Symbol.Id] = m.Symbol with { ComponentId = component.Id };
-        }
-        foreach (var e in entities) staged[e.Id] = e;
         var faces = entities.Select(e => (e.Face, e.Sheet)).Concat(_doc.All<LayoutItem>().Where(i => i.EnclosureId == enclosure).Select(i => (i.Face, i.Sheet))).Distinct().ToList();
-        var (old, dims) = AutoDimensions(_svc.ContextOf(staged.Values), enc, faces, scale ?? ((_, _) => 10));
+        var (old, dims) = AutoDimensions(StagedContext(entities, components), enc, faces, scale ?? ((_, _) => 10));
         Commit("Générer l'implantation", entities, components, old, dims);
         return dims.Count;
     }
@@ -617,10 +645,15 @@ public sealed class LayoutCommands
     }
 
     /// <summary>Règle l'estimation thermique d'une armoire : coefficient d'échange k (W/(m²·K), nul = réglage retiré) et mode de pose, dans les attributs de l'armoire (aucun membre persisté). Une transaction.</summary>
-    public Enclosure SetThermalSettings(EntityId enclosure, double? k, EnclosureInstall install)
+    public Enclosure SetThermalSettings(EntityId enclosure, double? k, EnclosureInstall install) =>
+        SetThermalSettings(enclosure, k, install, ThermalEstimate.TemperatureOf(RequireEnclosure(enclosure), ThermalEstimate.AmbientKey),
+            ThermalEstimate.TemperatureOf(RequireEnclosure(enclosure), ThermalEstimate.MaxInsideKey));
+
+    /// <summary>Comme ci-dessus, avec la température ambiante et la température intérieure maximale (°C, nulles = retirées) : besoin de ventilation ou de climatisation.</summary>
+    public Enclosure SetThermalSettings(EntityId enclosure, double? k, EnclosureInstall install, double? ambient, double? maxInside)
     {
         var enc = RequireEnclosure(enclosure);
-        var updated = enc with { Attributes = ThermalEstimate.WithSettings(enc, k, install) };
+        var updated = enc with { Attributes = ThermalEstimate.WithTemperatures(ThermalEstimate.WithSettings(enc, k, install), ambient, maxInside) };
         if (updated == enc) return enc;
         using var tx = _doc.Begin("Réglages thermiques de l'armoire");
         tx.Update(updated);

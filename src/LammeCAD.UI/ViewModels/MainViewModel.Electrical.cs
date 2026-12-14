@@ -95,6 +95,7 @@ public sealed partial class MainViewModel
         Reg("terminal.bridge", "Ponter les bornes…", B, "F-06", null, Bridge, _ => TerminalSvc.Strips.Any());
         Reg("terminal.assign-symbols", "Lier les bornes aux symboles sélectionnés", B, "F-06", null, AssignTerminals, _ => TerminalSvc.Strips.Any());
         Reg("terminal.strip.generate", "Générer le folio de bornier", B, "F-06", null, GenerateStrip, p => StripFor(p) != null, sep: true);
+        Reg("terminal.diagram.view", "Vue schéma des bornes", B, "F-06", null, ShowStripDiagram, p => StripFor(p) != null);
         Reg("terminal.accessories", "Accessoires de bornier…", B, "F-06", null, p => RunTagging(() => SetStripAccessories(p as string)));
         Reg("report.connections", "Liste de raccordement", B, "F-06", null, _ => RunTagging(ShowConnections), null, sep: true);
 
@@ -248,6 +249,23 @@ public sealed partial class MainViewModel
         var id = StripFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.031"));
         int n = TerminalSvc.GenerateFolios(id);
         Log(n > 0 ? Text.Format("mvm-electrical.030", Doc.Get<TerminalStrip>(id)!.Tag, n) : Text.Get("mvm-electrical.029"));
+    });
+
+    /// <summary>
+    /// Vue schéma du bornier : son folio dessiné (bornes, ponts, fils et câbles côté intérieur/extérieur), mis à jour s'il a changé
+    /// (une étape d'annulation, aucune s'il est à jour) puis affiché.
+    /// </summary>
+    private void ShowStripDiagram(object? p) => RunTagging(() =>
+    {
+        var id = StripFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-electrical.031"));
+        int n = TerminalSvc.GenerateFolios(id);
+        var layer = TerminalStripFolioGenerator.LayerOf(id);
+        var folio = Doc.Entities.OfType<FolioEntity>().Where(e => e.Layer == layer).Select(e => e.FolioId).Distinct()
+            .Select(f => Doc.Get<Folio>(f)).Where(f => f != null).OrderBy(f => f!.Number).FirstOrDefault();
+        var tag = Doc.Get<TerminalStrip>(id)!.Tag;
+        if (folio == null) { Log(Text.Format("termdiag.empty", tag)); return; }
+        if (Folios.FirstOrDefault(f => f.FolioId == folio.Id) is { } vm) ActiveFolio = vm;
+        Log(Text.Format(n > 0 ? "termdiag.updated" : "termdiag.shown", tag, folio.Number));
     });
 
     private void ShowConnections()

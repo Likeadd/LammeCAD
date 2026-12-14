@@ -186,7 +186,7 @@ public static class FolioDrawingBuilder
         var local = def.Bounds();
         foreach (var pin in def.ConnectionPoints)
             if (pin.Label.Length > 0 && DrawPlacement.OneLine(pin.Label) is { Length: > 0 } label)
-                items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, tr.Apply(DrawPlacement.PinLabelAnchor(local, pin.Position, label, i.Mirror, sizes.PinLabel)), label,
+                items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, tr.Apply(DrawPlacement.PinLabelAnchor(def, pin, label, i.Mirror, sizes.PinLabel)), label,
                     sizes.PinLabel, deg, TextAnchor.BottomLeft, false));
 
         var b = EntityGeometry.SymbolBounds(i, symbols);
@@ -194,7 +194,7 @@ public static class FolioDrawingBuilder
             : terminalLabels.TryGetValue(i.Id, out var term) ? term : i.Tag;
         if (DrawPlacement.TagHidden(i)) tag = "";
         if (DrawPlacement.OneLine(tag) is { Length: > 0 } tagText)
-            items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, DrawPlacement.TagPosition(b, sizes.Tag), tagText, sizes.Tag, 0, TextAnchor.BottomRight, true));
+            items.Add(new DrawText(layer, ink, 0, DashStyle.Solid, DrawPlacement.TagPosition(def, i, b, sizes.Tag), tagText, sizes.Tag, 0, TextAnchor.BottomRight, true));
         if (inputs.CrossRefs is { } xr) CrossRef(items, i, def.Role, xr, b);
     }
 

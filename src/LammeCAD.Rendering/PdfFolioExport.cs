@@ -69,7 +69,7 @@ public sealed class PdfFolioExport : IFolioPdfWriter
         {
             var bookmarks = navigation.Options.Bookmarks ? Bookmarks(pages, navigation) : [];
             var links = navigation.Options.Links ? Links(pages, navigation) : [];
-            fixedPdf = WithNavigation(fixedPdf, bookmarks, links, navigation.Warn);
+            fixedPdf = WithNavigation(fixedPdf, bookmarks, links, navigation.Warn, navigation.Files);
         }
         stream.Write(fixedPdf);
     }
@@ -78,14 +78,15 @@ public sealed class PdfFolioExport : IFolioPdfWriter
     /// Signets et liens ajoutés au PDF ; structure non reconnue (ou toute erreur d'analyse) : PDF d'origine rendu tel quel, avertissement transmis à
     /// <paramref name="warn"/> et à <see cref="System.Diagnostics.Trace"/>. La navigation ne fait jamais échouer l'export entier.
     /// </summary>
-    internal static byte[] WithNavigation(byte[] pdf, IReadOnlyList<PdfBookmark> bookmarks, IReadOnlyList<PdfLinkAnnotation> links, Action<string>? warn)
+    internal static byte[] WithNavigation(byte[] pdf, IReadOnlyList<PdfBookmark> bookmarks, IReadOnlyList<PdfLinkAnnotation> links, Action<string>? warn,
+        IReadOnlyList<PdfEmbeddedFile>? files = null)
     {
-        try { return PdfNavigationPatch.Apply(pdf, bookmarks, links); }
+        try { return PdfNavigationPatch.Apply(pdf, bookmarks, links, files); }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             var message = "PDF exporté sans navigation : " + (ex is InvalidOperationException
                 ? ex.Message
-                : "structure PDF inattendue (" + ex.GetType().Name + ") : signets et liens non ajoutés");
+                : "structure PDF inattendue (" + ex.GetType().Name + ") : signets, liens et documents joints non ajoutés");
             System.Diagnostics.Trace.TraceWarning(message);
             warn?.Invoke(message);
             return pdf;

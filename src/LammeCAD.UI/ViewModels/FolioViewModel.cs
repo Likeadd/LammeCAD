@@ -235,7 +235,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     public void PointerMove(Point2 w, ModifierKeys m)
     {
         Tool.PointerMove(Info(w, m));
-        CursorText = FormattableString.Invariant($"X {w.X:0.0}  Y {w.Y:0.0} mm");
+        CursorText = LammeCAD.Application.Units.LengthDisplay.Cursor(w.X, w.Y, _owner.DisplayUnit);
         SnapText = Text.Get("folioviewmodel.002") + (Tool.CurrentSnap?.Kind switch
         {
             SnapKind.Grid => Text.Get("x.snap.grid"), SnapKind.Endpoint => Text.Get("folioviewmodel.001"), SnapKind.Midpoint => Text.Get("x.snap.mid"),

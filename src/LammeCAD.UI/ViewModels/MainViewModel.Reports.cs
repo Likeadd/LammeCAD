@@ -4,6 +4,7 @@ using System.Text.Json;
 using LammeCAD.Application.Articles;
 using LammeCAD.Application.Navigation;
 using LammeCAD.Application.Reports;
+using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Navigation;
@@ -17,6 +18,13 @@ namespace LammeCAD.UI.ViewModels;
 
 /// <summary>Paramètres de <c>catalog.create</c> (le paramètre nul ouvre la saisie).</summary>
 public sealed record CreateCatalogArgs(string Path, string Currency = "");
+
+/// <summary>
+/// Paramètre de <c>report.custom.create</c> : titre, source, champs des colonnes (identifiants de <see cref="ReportFields"/> ou <c>attr.nom</c>),
+/// tri, regroupement, totaux, fichier où enregistrer la définition (nul : non enregistrée).
+/// </summary>
+public sealed record CustomReportArgs(string Title, ReportSource Source, IReadOnlyList<string> Fields, string SortField = "", bool Descending = false,
+    string GroupBy = "", bool Totals = false, string? SavePath = null);
 
 /// <summary>Rapports, nomenclature, base d'articles, explorateur de données, « Aller à » (F-08, F-09, F-20).</summary>
 public sealed partial class MainViewModel
@@ -72,6 +80,7 @@ public sealed partial class MainViewModel
         const string R = "Rapports", C = "Catalogue d'articles", W = "Fenêtre";
         Reg("report.run", "Rapports…", R, "F-08", null, p => Guard(() => RunReport(p)));
         Reg("report.bom", "Nomenclature…", R, "F-08", null, _ => Guard(() => RunReport(ReportTemplates.Bom)));
+        Reg("report.custom.create", "Créer un rapport personnalisé…", R, "F-23", null, p => Guard(() => CreateCustomReport(p)));
         Reg("report.definition.load", "Charger une définition de rapport…", R, "F-23", null, p => Guard(() => LoadReportDefinition(p as string)));
         Reg("report.export", "Exporter le rapport (Excel, CSV, PDF)…", R, "F-23", null, p => Guard(() => ExportReport(p as string)), sep: true);
         Reg("report.insert", "Insérer le rapport dans des folios", R, "F-08", null, p => Guard(() => InsertReport(p is true)));
@@ -125,6 +134,7 @@ public sealed partial class MainViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Report(Text.Get("mvm-reports.042") + ex.Message); }
         catch (DbException ex) { Report(Text.Get("mvm-reports.041") + ex.Message); }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or FormatException) { Report(ex.Message); }
+        Registry.MarkFailed();   // la commande a échoué : relecture arrêtée, rien d'enregistré
         return false;
     }
 
@@ -153,6 +163,85 @@ public sealed partial class MainViewModel
             case string key: if (!ReportPanel.Select(key)) throw new InvalidOperationException(Text.Format("mvm-reports.040", key)); break;
             default: ReportPanel.Run(); break;
         }
+        Ui.ShowReportsWindow(this);
+    }
+
+    /// <summary>Clé d'une définition personnalisée : « custom. » + titre en minuscules ASCII (autres caractères → « - »).</summary>
+    internal static string CustomReportKey(string title)
+    {
+        var folded = new string(title.Normalize(System.Text.NormalizationForm.FormD).Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
+        var slug = new string(folded.ToLowerInvariant().Select(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) ? c : '-').ToArray()).Trim('-');
+        while (slug.Contains("--", StringComparison.Ordinal)) slug = slug.Replace("--", "-", StringComparison.Ordinal);
+        if (slug.Length > 50) slug = slug[..50].TrimEnd('-');
+        return "custom." + (slug.Length > 0 ? slug : "rapport");
+    }
+
+    /// <summary>Définition construite d'après <paramref name="a"/> ; invalide → <see cref="ArgumentException"/> (message de <see cref="ReportDefinition.Error"/>).</summary>
+    public static ReportDefinition BuildCustomReport(CustomReportArgs a)
+    {
+        ArgumentNullException.ThrowIfNull(a);
+        var def = new ReportDefinition
+        {
+            Key = CustomReportKey(a.Title), Title = a.Title.Trim(), Source = a.Source,
+            Columns = a.Fields.Where(f => f.Trim().Length > 0).Select(f => new ReportColumn(f.Trim(),
+                Aggregate: a.Totals && ReportFields.Kind(a.Source, f.Trim()) is FieldKind.Quantity or FieldKind.Currency or FieldKind.Integer or FieldKind.Decimal ? ReportAggregate.Sum : ReportAggregate.None)).ToValueList(),
+            Sort = a.SortField.Trim().Length > 0 ? ValueList.Of(new ReportSort(a.SortField.Trim(), a.Descending)) : default,
+            GroupBy = a.GroupBy.Trim(), Totals = a.Totals,
+        };
+        return def.Error() is { } e ? throw new ArgumentException(Text.Format("customreport.invalid", e)) : def;
+    }
+
+    private void CreateCustomReport(object? p)
+    {
+        var args = p as CustomReportArgs;
+        if (args == null)
+        {
+            // 1) titre et source
+            var sources = Enum.GetValues<ReportSource>().ToList();
+            string SourceLabel(ReportSource s) => Text.Get("customreport.source." + s.ToString().ToLowerInvariant());
+            string title = Text.Get("customreport.defaulttitle"), source = SourceLabel(ReportSource.Components);
+            var first = new List<FormField>
+            {
+                new(Text.Get("customreport.f.title"), () => title, v => title = v),
+                new(Text.Get("customreport.f.source"), () => source, v => source = v, sources.Select(SourceLabel).ToList()),
+            };
+            if (!Ui.EditForm(Text.Get("cmd.report.custom.create"), first, () => title.Trim().Length == 0 ? Text.Get("customreport.f.title") : null)) return;
+            var src = sources.FirstOrDefault(s => SourceLabel(s) == source);
+            // 2) colonnes, tri, regroupement, totaux
+            var fields = ReportFields.For(src);
+            string FieldLabel(ReportField f) => $"{f.Header} ({f.Id})";
+            var none = Text.Get("customreport.none");
+            var choices = new[] { none }.Concat(fields.Select(FieldLabel)).ToList();
+            string cols = string.Join(", ", fields.Select(f => f.Id)), sort = none, group = none, desc = Text.Get("customreport.no"), totals = Text.Get("customreport.no");
+            var yesNo = new[] { Text.Get("customreport.no"), Text.Get("customreport.yes") };
+            var second = new List<FormField>
+            {
+                new(Text.Get("customreport.f.columns"), () => cols, v => cols = v),
+                new(Text.Get("customreport.f.sort"), () => sort, v => sort = v, choices),
+                new(Text.Get("customreport.f.desc"), () => desc, v => desc = v, yesNo),
+                new(Text.Get("customreport.f.group"), () => group, v => group = v, choices),
+                new(Text.Get("customreport.f.totals"), () => totals, v => totals = v, yesNo),
+            };
+            string Id(string label) => fields.FirstOrDefault(f => FieldLabel(f) == label)?.Id ?? "";
+            CustomReportArgs Make() => new(title, src, cols.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), Id(sort),
+                desc == yesNo[1], Id(group), totals == yesNo[1]);
+            string? Validate()
+            {
+                try { BuildCustomReport(Make()); return null; }
+                catch (ArgumentException ex) { return ex.Message; }
+            }
+            if (!Ui.EditForm(Text.Get("cmd.report.custom.create"), second, Validate)) return;
+            var save = Ui.AskYesNo(Text.Get("customreport.ask.save")) ? Ui.PickSaveFile(ReportJsonFilter, Text.Get("customreport.save.title"), ".json", CustomReportKey(title)) : null;
+            args = Make() with { SavePath = save };
+        }
+        var def = BuildCustomReport(args);
+        if (args.SavePath != null)
+        {
+            ReportDefinitionStore.Write(args.SavePath, def);
+            Log(Text.Format("customreport.saved", args.SavePath));
+        }
+        ReportPanel.AddLoaded(def);
+        Log(Text.Format("customreport.done", def.Title, def.Columns.Count, ReportPanel.Table?.Rows.Count ?? 0));
         Ui.ShowReportsWindow(this);
     }
 

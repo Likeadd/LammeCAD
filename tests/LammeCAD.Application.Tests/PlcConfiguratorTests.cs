@@ -170,4 +170,36 @@ public class PlcConfiguratorTests
         doc.Folios.Count().Should().Be(folios);
         doc.All<PlcDevice>().Should().ContainSingle();
     }
+
+    [Fact]
+    public void Cards_on_an_extension_rack_keep_their_rack_names_and_reach_the_bill_of_materials()
+    {
+        var doc = new ProjectDocument();
+        var c = Open(doc);
+        c.AddCard("DEMO-DDI16");
+        var ext = c.AddCard("DEMO-DDI16");
+        ext.Rack = 1; ext.Slot = 1;
+        c.RefreshChannels();
+        c.Error.Should().BeNull("même emplacement sur deux châssis différents");
+        c.Channels.Where(x => x.Rack == 1).Should().HaveCount(16);
+        c.Channels.First(x => x.Rack == 1).Card.Should().StartWith("1.1");
+        c.Channels.First(x => x.Rack == 1).Mnemonic = "EXT0";
+        var plc = c.Apply();
+
+        var modules = doc.All<IoModule>().Where(m => m.PlcId == plc.Id).ToList();
+        modules.Select(m => (m.Rack, m.Slot)).Should().BeEquivalentTo(new[] { (0, 1), (1, 1) });
+        var again = Open(doc, plc.Id);
+        again.Cards.Should().Contain(r => r.Rack == 1 && r.Slot == 1 && r.Position == "1.1");
+        again.Channels.Single(x => x.Rack == 1 && x.Channel == 0).Mnemonic.Should().Be("EXT0");
+
+        var bom = BomBuilder.Build(doc.Entities, new InMemorySymbolCatalog(), Articles);
+        bom.Lines.Single(l => l.Reference == "DEMO-DDI16").Quantity.Should().Be(2, "les cartes entrent dans la nomenclature");
+        bom.Lines.Single(l => l.Reference == "DEMO-DDI16").Tags.Should().Contain("A1:R1S1");
+
+        var dup = Open(doc, plc.Id);
+        dup.Cards[1].Rack = 0;
+        dup.Error.Should().Contain("1", "deux cartes au même emplacement du même châssis");
+        dup.Cards[1].Rack = -1;
+        dup.Error.Should().Contain("Châssis -1");
+    }
 }

@@ -1,3 +1,4 @@
+using LammeCAD.Application.Units;
 using LammeCAD.Application.Localization;
 using System.Collections;
 using System.Collections.ObjectModel;
@@ -397,7 +398,7 @@ public sealed class PropertiesViewModel : ObservableObject
         }
         var bounds = def.Bounds();
         b.Add(InspectorSectionIds.Position, new PropertyRow(Localized("inspector.dimensions"),
-            string.Format(CultureInfo.InvariantCulture, "{0:0.###} × {1:0.###} mm", bounds.Width, bounds.Height), null));
+            LengthDisplay.Number(bounds.Width, _main.DisplayUnit) + " × " + LengthDisplay.Format(bounds.Height, _main.DisplayUnit), null));
     }
 
     /// <summary>Libellé de broche propre à l'instance : vide ou égal à celui de la définition = surcharge retirée ; refus au-delà de <see cref="PinLabelOverrides.MaxLabel"/> ou avec un caractère de contrôle. Une étape d'annulation.</summary>
@@ -433,7 +434,7 @@ public sealed class PropertiesViewModel : ObservableObject
             pins.Count == 0 ? Localized("inspector.pin.open") : string.Join(", ", pins), null));
         double length = 0;
         for (int i = 1; i < wire.Points.Count; i++) length += wire.Points[i].DistanceTo(wire.Points[i - 1]);
-        b.Add(InspectorSectionIds.Position, new PropertyRow(Localized("inspector.length"), string.Format(CultureInfo.InvariantCulture, "{0:0.###} mm", length), null));
+        b.Add(InspectorSectionIds.Position, new PropertyRow(Localized("inspector.length"), LengthDisplay.Format(length, _main.DisplayUnit), null));
     }
 
     private string PinText(NodeRef node)

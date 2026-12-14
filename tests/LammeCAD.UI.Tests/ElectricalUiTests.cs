@@ -87,6 +87,17 @@ public class ElectricalUiTests
         var snap = Snap(vm);
         vm.Registry.Execute("terminal.strip.generate", x1.Id).Should().BeTrue();
         Snap(vm).Should().BeEquivalentTo(snap, "régénération idempotente");
+        // vue schéma : folio à jour affiché, rien n'est écrit
+        int undo = vm.Doc.UndoHistory.Count;
+        vm.Registry.Execute("terminal.diagram.view", x1.Id).Should().BeTrue();
+        vm.Doc.UndoHistory.Count.Should().Be(undo);
+        vm.ActiveFolio!.FolioId.Should().Be(vm.Doc.Folios.Single(f => f.Kind == FolioKind.Terminal).Id);
+        vm.Results.Last().Should().Contain("X1");
+        // vue schéma de X2 jamais générée : son folio est créé puis affiché (une étape)
+        vm.Registry.Execute("terminal.diagram.view", x2.Id).Should().BeTrue();
+        vm.Doc.UndoHistory.Count.Should().Be(undo + 1);
+        vm.Doc.Folios.Count(f => f.Kind == FolioKind.Terminal).Should().Be(2);
+        vm.Doc.Undo();
 
         // liste de raccordement en tableau
         vm.Registry.Execute("report.connections");
@@ -254,7 +265,7 @@ public class ElectricalUiTests
         using var rig = new Rig();
         var ui = new FakeUi();
         var vm = Vm(rig, ui);
-        foreach (var id in new[] { "terminal.strip.new", "terminal.add", "terminal.number.auto", "terminal.bridge", "terminal.strip.generate", "cable.new",
+        foreach (var id in new[] { "terminal.strip.new", "terminal.add", "terminal.number.auto", "terminal.bridge", "terminal.strip.generate", "terminal.diagram.view", "cable.new",
                      "cable.assign-cores", "cable.check", "plc.new", "plc.io.wizard", "plc.address.auto", "plc.io.generate", "report.connections" })
             vm.Registry.Find(id).Should().NotBeNull(id);
         vm.Registry.All.Select(c => c.Menu).Distinct().Should().Contain(new[] { "Borniers/Connecteurs", "Fils/Câbles", "Automates" });

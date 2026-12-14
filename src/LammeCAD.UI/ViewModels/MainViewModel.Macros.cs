@@ -66,6 +66,7 @@ public sealed partial class MainViewModel
     private void RegisterMacroCommands()
     {
         const string I = "Insertion", M = "F-13";
+        RegisterCommandScriptCommands();
         Reg("macro.create", "Créer une macro…", I, M, null, p => CreateMacro(p as MacroCreateArgs), HasSelection, sep: true);
         Reg("macro.insert", "Insérer une macro", I, M, MacroInsertShortcut, p => InsertMacro(p as MacroInsertArgs), HasFolio);
         Reg("macro.edit", "Modifier une macro…", I, M, null, p => EditMacro(p as MacroEditArgs));

@@ -32,6 +32,8 @@ public sealed partial class MainViewModel
         Reg("view.dock.toggle", "Dock d'outils", V, "F-20", null, _ => Chrome.ShowDock = !Chrome.ShowDock, _ => Chrome.IsEpure);
         Reg("view.card.toggle", "Carte de propriétés", V, "F-20", null, _ => Chrome.ShowCard = !Chrome.ShowCard, _ => Chrome.IsEpure);
         Reg("view.minibar.toggle", "Mini-barre contextuelle", V, "F-20", null, _ => Chrome.ShowMiniBar = !Chrome.ShowMiniBar, _ => Chrome.IsEpure);
+        Reg("view.toolbar.toggle", "Barre d'outils", V, "F-17", null, _ => Chrome.ShowToolBar = !Chrome.ShowToolBar, _ => !Chrome.IsEpure);   // barre de l'habillage classique
+        Reg("view.refresh", "Rafraîchir l'affichage", V, "F-17", "F5", _ => RefreshDisplay());
         Reg("view.statusbar.toggle", "Barre d'état", V, "F-20", null, _ => Chrome.ShowStatusBar = !Chrome.ShowStatusBar, _ => Chrome.IsEpure);
         Reg("view.rail.labels.toggle", "Libellés du rail", V, "F-20", null, _ => Chrome.ShowRailLabels = !Chrome.ShowRailLabels, _ => Chrome.IsEpure);
         Reg("view.dock.reset", "Réinitialiser le dock d'outils", V, "F-20", null, _ => Chrome.ResetDockTools(), _ => Chrome.IsEpure);

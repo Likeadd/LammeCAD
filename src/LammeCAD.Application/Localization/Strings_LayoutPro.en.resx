@@ -168,4 +168,11 @@
   <data name="lgen.side.no" xml:space="preserve"><value>no</value></data>
   <data name="lgen.nothing" xml:space="preserve"><value>Nothing to lay out: no device of the "To place" list fits on the plates or doors.</value></data>
   <data name="lgen.confirm" xml:space="preserve"><value>Generate this layout with the equipment dimensions (a single undo step)?</value></data>
+  <data name="thermal.f.ambient" xml:space="preserve"><value>Ambient temperature (°C)</value></data>
+  <data name="thermal.f.max" xml:space="preserve"><value>Maximum inside temperature (°C)</value></data>
+  <data name="thermal.t.invalid" xml:space="preserve"><value>{0}: value outside [{1}, {2}] °C.</value></data>
+  <data name="thermal.cooling.none" xml:space="preserve"><value>  Natural convection is enough to stay below {0} °C.</value></data>
+  <data name="thermal.cooling.fan" xml:space="preserve"><value>  To stay below {2} °C: filter fan of at least {0} m³/h, or air conditioner of at least {1} W.</value></data>
+  <data name="thermal.cooling.ac" xml:space="preserve"><value>  Ambient too hot for ventilation: air conditioner of at least {0} W to stay below {1} °C.</value></data>
+  <data name="thermal.cooling.unset" xml:space="preserve"><value>  Ventilation and cooling not estimated: enter the ambient temperature and the maximum inside temperature.</value></data>
 </root>

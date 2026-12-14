@@ -148,6 +148,32 @@ public class ExportServiceTests
         nav.Plain.Should().BeTrue("options vides : PDF simple d'origine");
     }
 
+    [Fact]
+    public void Attached_documents_go_to_the_writer_sorted_by_name_only_when_asked_and_never_in_pdfa()
+    {
+        var r = new Rig();
+        using (var tx = r.Doc.Begin("joints"))
+        {
+            tx.Add(new ProjectAttachment { Id = EntityId.New(), Name = "b-notice.pdf", Description = "Notice", Data = [1, 2] });
+            tx.Add(new ProjectAttachment { Id = EntityId.New(), Name = "A-pv.txt", Data = [3] });
+            tx.Commit();
+        }
+        var nav = new NavPdf();
+        var svc = new ExportService(r.Doc, Syms, r.Print, r.Lists, r.Dxf, nav, r.Files);
+        svc.ExportPdf("a.pdf", FolioSelection.All, false, options: new PdfExportOptions(false, false, false, true));
+        nav.Plain.Should().BeFalse("les documents joints seuls suffisent à passer par la navigation");
+        nav.Nav!.Files.Select(f => f.Name).Should().Equal("A-pv.txt", "b-notice.pdf");
+        nav.Nav.Files[1].Data.Should().Equal(1, 2);
+        nav.Nav.Files[1].Description.Should().Be("Notice");
+
+        svc.ExportPdf("b.pdf", FolioSelection.All, false, options: new PdfExportOptions(true, false, false, false));
+        nav.Nav!.Files.Should().BeEmpty("option non cochée");
+
+        var report = svc.ExportPdf("c.pdf", FolioSelection.All, false, options: new PdfExportOptions(false, false, true, true));
+        nav.Nav!.Files.Should().BeEmpty("PDF/A-2 : pas de fichier incorporé non PDF/A");
+        report.Notes.Should().ContainSingle(n => n.StartsWith("PDF/A") && n.Contains('2'));
+    }
+
     private sealed class WarningPdf : IFolioPdfWriter
     {
         public void Write(Stream s, IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata m, CancellationToken c, bool mono = false) => s.WriteByte(1);

@@ -324,6 +324,7 @@ public sealed class SymbolEditorWindow : Window
         Row("symed.meta.family", Box(nameof(SymbolEditorViewModel.Family)));
         Row("symed.meta.associated", Box(nameof(SymbolEditorViewModel.Associated)));
         Row("symed.meta.keywords", Box(nameof(SymbolEditorViewModel.Keywords)));
+        Row("symed.meta.tagpos", Box(nameof(SymbolEditorViewModel.TagTextPosition)));
         var source = Box(nameof(SymbolEditorViewModel.SourceKey), BindingMode.OneWay);
         source.IsReadOnly = true;
         Row("symed.meta.source", source);

@@ -304,7 +304,7 @@ public static class MenuBuilder
         foreach (var (id, on) in new (string, Func<bool>)[]
         {
             ("view.dock.toggle", () => vm.Chrome.ShowDock), ("view.card.toggle", () => vm.Chrome.ShowCard), ("view.minibar.toggle", () => vm.Chrome.ShowMiniBar),
-            ("view.statusbar.toggle", () => vm.Chrome.ShowStatusBar), ("view.rail.labels.toggle", () => vm.Chrome.ShowRailLabels),
+            ("view.statusbar.toggle", () => vm.Chrome.ShowStatusBar), ("view.toolbar.toggle", () => vm.Chrome.ShowToolBar), ("view.rail.labels.toggle", () => vm.Chrome.ShowRailLabels),
         })
         {
             var item = new MenuItem { Header = vm.Registry.Title(id), Command = vm.Cmd[id], IsCheckable = false };

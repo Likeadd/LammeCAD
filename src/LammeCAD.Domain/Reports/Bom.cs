@@ -174,6 +174,15 @@ public static class BomBuilder
             var (sec, loc) = ctx.Aspects(p.Attributes, null, p.Tag, null);
             Add(p.Id, p.Tag, Parse(ProjectArticleRefs.Read(p)), "", loc, sec);
         }
+        // Cartes d'E/S : leur référence commerciale (configurateur d'automate), repère « automate:carte », lieu de l'automate.
+        foreach (var m in ctx.All.Values.OfType<IoModule>())
+        {
+            if (string.IsNullOrWhiteSpace(m.ArticleRef)) continue;
+            var plc = ctx.All.GetValueOrDefault(m.PlcId) as PlcDevice;
+            var (sec, loc) = plc == null ? ("", "") : ctx.Aspects(plc.Attributes, null, plc.Tag, null);
+            var tag = (plc?.Tag.Trim() ?? "?") + ":" + (m.Tag.Trim().Length > 0 ? m.Tag.Trim() : $"R{m.Rack}S{m.Slot}");
+            Add(m.Id, tag, Parse(m.ArticleRef), "", loc, sec);
+        }
         list.Sort((a, b) =>
         {
             int c = a.Source.Value.CompareTo(b.Source.Value);

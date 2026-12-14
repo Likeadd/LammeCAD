@@ -60,6 +60,7 @@ public sealed partial class MainViewModel
         Reg("draw.circle", "Cercle", I, "F-02", null, _ => SetTool("draw.circle"), HasFolio, isTool: true);
         Reg("draw.arc", "Arc", I, "F-02", null, _ => SetTool("draw.arc"), HasFolio, isTool: true);
         Reg("draw.polyline", "Polyligne", I, "F-02", null, _ => SetTool("draw.polyline"), HasFolio, isTool: true);
+        Reg("draw.bus", "Bus", I, "F-04", null, _ => SetTool("draw.bus"), HasFolio, isTool: true);
         Reg("draw.text", "Texte", I, "F-02", "T", _ => SetTool("draw.text"), HasFolio, isTool: true);
         Reg("folio.add", "Nouveau folio", I, "F-20", null, _ => AddFolio(), sep: true);
 
@@ -75,6 +76,11 @@ public sealed partial class MainViewModel
         Reg("window.folio.explorer", "Explorateur de folios…", W, "F-20", "Ctrl+Shift+E", _ => Ui.ShowFolioExplorer(this), _ => Doc != null);
 
         Reg("help.docs.open", "Ouvrir la documentation", H, "F-17", "F1", _ => OpenDocs());
+        Reg("help.search", "Rechercher dans l'aide…", H, "F-17", null, p => Guard(() => SearchHelp(p as string)));
+        Reg("help.whats.new", "Nouveautés de la version", H, "F-17", null, _ => OpenDocPage("nouveautes.md"));
+        Reg("help.tutorial.start", "Didacticiel : étape suivante", H, "F-17", null, _ => ShowTutorialStep());
+        Reg("help.report.issue", "Signaler un problème…", H, "F-17", null, _ => ReportIssue());
+        Reg("help.log.open", "Ouvrir le journal d'événements", H, "F-17", null, _ => OpenEventLog());
         Reg("help.shortcuts.show", "Afficher les raccourcis", H, "F-17", null, _ => Ui.Info(ShortcutsDoc.PlainText(Registry)));
         Reg("help.shortcuts.sheet", "Aide-mémoire des raccourcis…", H, "F-17", "Shift+F1", _ => Ui.ShowShortcutSheet(this));
         Reg("help.license.info", "Informations sur la licence", H, "F-17", null, _ => Ui.Info(Text.Get("help.license.text")));
@@ -92,12 +98,76 @@ public sealed partial class MainViewModel
         return File.Exists(Path.Combine(localized, "index.md")) ? localized : Path.Combine(baseDir, "docs", "user", "fr");
     }
 
-    private void OpenDocs()
+    /// <summary>Ouvre <c>events.log</c> (créé vide au besoin) dans l'application associée aux fichiers texte.</summary>
+    private void OpenEventLog()
     {
-        var dir = DocsDirectory ?? DefaultDocsDirectory(AppContext.BaseDirectory, Text.Current.TwoLetterISOLanguageName);
-        var index = Path.Combine(dir, "index.md");
-        if (!File.Exists(index)) { Ui.Warn(string.Format(Text.Current, Text.Get("help.docs.missing"), index)); return; }
-        Ui.OpenDocument(index);
+        if (EventLog?.Ensure() is not { } path) { Ui.Warn(Text.Get("help.log.missing")); return; }
+        Ui.OpenDocument(path);
+    }
+
+    private void OpenDocs() => OpenDocPage("index.md");
+
+    private string HelpDirectory => DocsDirectory ?? DefaultDocsDirectory(AppContext.BaseDirectory, Text.Current.TwoLetterISOLanguageName);
+
+    private void OpenDocPage(string page)
+    {
+        var path = Path.Combine(HelpDirectory, page);
+        if (!File.Exists(path)) { Ui.Warn(string.Format(Text.Current, Text.Get("help.docs.missing"), path)); return; }
+        Ui.OpenDocument(path);
+    }
+
+    /// <summary>Dernière recherche dans l'aide (<c>help.search</c>).</summary>
+    public IReadOnlyList<HelpHit>? LastHelpHits { get; private set; }
+
+    /// <summary>Recherche dans les pages installées (langue de l'interface) ; résultats listés au journal, la page choisie est ouverte.</summary>
+    private void SearchHelp(string? query)
+    {
+        bool interactive = query == null;
+        query ??= Ui.PromptText(Text.Get("cmd.help.search"), Text.Get("helpsearch.prompt"));
+        if (string.IsNullOrWhiteSpace(query)) return;
+        var dir = HelpDirectory;
+        if (!Directory.Exists(dir)) { Ui.Warn(string.Format(Text.Current, Text.Get("help.docs.missing"), dir)); return; }
+        var pages = Directory.EnumerateFiles(dir, "*.md").Take(500)
+            .Where(f => new FileInfo(f).Length <= 2 * 1024 * 1024)
+            .ToDictionary(f => Path.GetFileName(f), File.ReadAllText, StringComparer.Ordinal);
+        var hits = HelpSearch.Find(pages, query);
+        LastHelpHits = hits;
+        if (hits.Count == 0) { Ui.Info(Text.Format("helpsearch.none", query.Trim())); return; }
+        Log(Text.Format("helpsearch.count", hits.Count, query.Trim()));
+        string Label(HelpHit h) => $"{Path.GetFileNameWithoutExtension(h.File)} — {(h.Section.Length > 0 ? h.Section : "…")}";
+        foreach (var h in hits) Log("  " + Label(h) + (h.Excerpt.Length > 0 ? " : " + h.Excerpt : ""));
+        var labels = hits.Select(Label).Distinct().ToList();
+        string choice = labels[0];
+        if (interactive && !Ui.EditForm(Text.Get("cmd.help.search"), new List<FormField> { new(Text.Get("helpsearch.open"), () => choice, v => choice = v, labels) }, () => null)) return;
+        Ui.OpenDocument(Path.Combine(dir, hits.First(h => Label(h) == choice).File));
+    }
+
+    /// <summary>Didacticiel : affiche l'étape courante (première non faite d'après le projet) et l'avancement.</summary>
+    private void ShowTutorialStep()
+    {
+        int i = Tutorial.Current(Doc.Entities.ToList());
+        int n = Tutorial.Steps.Count;
+        if (i == n) { Log(Text.Get("tutorial.done")); Ui.Info(Text.Get("tutorial.done")); return; }
+        var text = Text.Format("tutorial.header", i + 1, n) + Environment.NewLine + Environment.NewLine + Text.Get("tutorial.step." + Tutorial.Steps[i].Key)
+            + Environment.NewLine + Environment.NewLine + Text.Get("tutorial.next");
+        Log(Text.Format("tutorial.header", i + 1, n));
+        Ui.Info(text);
+    }
+
+    /// <summary>
+    /// Page « nouveau ticket » du dépôt (même dépôt que les mises à jour), préremplie avec la version et le système ; rien n'est envoyé :
+    /// le navigateur s'ouvre et l'utilisateur relit, complète et publie lui-même. Aucun chemin, nom de projet ni donnée personnelle.
+    /// </summary>
+    internal string IssueUrl()
+    {
+        var body = Text.Format("issue.body", AboutInfo.VersionOf(typeof(MainViewModel).Assembly), Environment.OSVersion.VersionString, Text.Current.Name);
+        return $"https://github.com/{Updater.Owner}/{Updater.Repo}/issues/new?body={Uri.EscapeDataString(body)}";
+    }
+
+    private void ReportIssue()
+    {
+        Ui.OpenDocument(IssueUrl());
+        Log(Text.Get("issue.opened"));
     }
 
     // ---------- outils ----------
@@ -109,6 +179,7 @@ public sealed partial class MainViewModel
         "draw.circle" => new CircleTool(f.Context),
         "draw.arc" => new ArcTool(f.Context),
         "draw.polyline" => new PolylineTool(f.Context),
+        "draw.bus" => new BusTool(f.Context),
         "draw.text" => new TextTool(f.Context),
         "draw.wire" => new WireTool(f.Context),
         "symbol.insert" => new InsertSymbolTool(f.Context, key ?? throw new ArgumentException(Text.Get("mvm-commands.036"))),

@@ -1,3 +1,6 @@
+using LammeCAD.Application.SymbolEditing;
+using LammeCAD.Application.Units;
+using LammeCAD.Domain.Symbols;
 using System.Globalization;
 using System.Text.Json;
 using LammeCAD.Application.Documents;
@@ -249,9 +252,53 @@ public sealed partial class MainViewModel
 
     // ---------- commande « Paramètres » ----------
 
+    /// <summary>Unité d'affichage des longueurs (curseur, inspecteur) ; le modèle et les documents produits restent en millimètres.</summary>
+    public LengthUnit DisplayUnit => LengthDisplay.Parse(UiPrefs.LengthUnit) ?? LengthUnit.Millimetre;
+
+    /// <summary>« mm » ou « in » ; sans paramètre : choix dans un formulaire. Préférence de poste (ui.json), sans effet sur le projet.</summary>
+    private void SetDisplayUnit(string? id)
+    {
+        if (id == null)
+        {
+            var labels = new[] { Text.Get("units.mm"), Text.Get("units.in") };
+            string choice = labels[DisplayUnit == LengthUnit.Inch ? 1 : 0];
+            if (!Ui.EditForm(Text.Get("cmd.env.units.set"), new List<FormField> { new(Text.Get("units.field"), () => choice, v => choice = v, labels) }, () => null)) return;
+            id = choice == labels[1] ? "in" : "mm";
+        }
+        var unit = LengthDisplay.Parse(id) ?? throw new ArgumentException(Text.Format("units.unknown", id));
+        UiPrefs.LengthUnit = LengthDisplay.Id(unit);
+        SaveUiPrefs();
+        Properties.Refresh();
+        Log(Text.Format("units.done", LengthDisplay.Id(unit)));
+    }
+
+    /// <summary>
+    /// Norme de dessin du projet (IEC, ANSI, JIC, ISO) : la base livrée de cette norme devient la seule base livrée active, en tête ;
+    /// les bases personnelles actives sont gardées. Une étape d'annulation ; les symboles déjà posés sont d'abord copiés dans le projet.
+    /// </summary>
+    private void SetDrawingStandard(object? p)
+    {
+        SymbolStandard? std = p switch { SymbolStandard s => s, string t when Enum.TryParse<SymbolStandard>(t, true, out var s) => s, _ => null };
+        if (std == null)
+        {
+            var names = ProjectSymbolBases.Standards.Select(s => s.ToString().ToUpperInvariant()).ToList();
+            var current = ActiveBases().Select(b => b.Id).FirstOrDefault(ProjectSymbolBases.IsShipped);
+            string choice = current != null ? current[ProjectSymbolBases.ShippedPrefix.Length..].ToUpperInvariant() : names[0];
+            if (!Ui.EditForm(Text.Get("cmd.env.standards.set"), new List<FormField> { new(Text.Get("standards.field"), () => choice, v => choice = v, names) }, () => null)) return;
+            std = Enum.Parse<SymbolStandard>(choice, true);
+        }
+        var ids = new[] { ProjectSymbolBases.ShippedId(std.Value) }.Concat(ActiveBases().Select(b => b.Id).Where(id => !ProjectSymbolBases.IsShipped(id)));
+        if (SetActiveBases(ids) is { } err) throw new InvalidOperationException(err);
+        Log(Text.Format("standards.done", std.Value.ToString().ToUpperInvariant()));
+    }
+
     private void RegisterSettingsCommands()
     {
         Reg("settings.open", "Paramètres…", "Outils", "F-21", "Ctrl+OemComma", _ => Ui.ShowSettingsWindow(this));
+        Reg("env.settings.general", "Réglages généraux…", "Outils", "F-21", null, _ => Ui.ShowSettingsWindow(this, "general"));
+        Reg("env.paths.config", "Configurer les chemins…", "Outils", "F-21", null, _ => Ui.ShowSettingsWindow(this, "files"));
+        Reg("env.units.set", "Choisir les unités d'affichage…", "Outils", "F-21", null, p => Guard(() => SetDisplayUnit(p as string)));
+        Reg("env.standards.set", "Choisir la norme de dessin…", "Outils", "F-21", null, p => Guard(() => SetDrawingStandard(p)), _ => Doc is { IsReadOnly: false });
         RegisterWireClassCommands();
         RegisterProjectContentCommands();
         RegisterUpdateCommands();

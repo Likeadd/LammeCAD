@@ -195,6 +195,69 @@ public sealed class PolylineTool : Tool
             : new[] { new PreviewShape(ShapeKind.Polyline, new ValueList<Point2>(_pts.Append(_cur)), Dashed: true) };
 }
 
+/// <summary>
+/// Bus : tracé épais (polyligne, <see cref="Width"/> mm) qui représente un faisceau de conducteurs, avec son nom posé au premier point.
+/// Graphique seulement : il ne relie aucun potentiel ; les conducteurs qui le quittent sont joints par des renvois de même label.
+/// Clic par point, clic sur le dernier point ou Entrée pour finir ; une étape d'annulation (tracé + nom).
+/// </summary>
+public sealed class BusTool : Tool
+{
+    /// <summary>Épaisseur du bus (mm).</summary>
+    public const double Width = 1.0;
+    private readonly List<Point2> _pts = new();
+    private Point2 _cur;
+
+    public BusTool(ToolContext c) : base(c) { }
+    public override string Id => "draw.bus";
+    public override string Name => "Bus";
+
+    public override void PointerDown(PointerInfo p)
+    {
+        var s = Ortho(_pts.Count > 0 ? _pts[^1] : p.World, Snap(p).Point, _pts.Count > 0);   // bus orthogonal
+        if (_pts.Count > 0 && s.Near(_pts[^1])) { Finish(); return; }
+        _pts.Add(s);
+        _cur = s;
+        C.Invalidate();
+    }
+
+    public override void PointerMove(PointerInfo p)
+    {
+        _cur = Ortho(_pts.Count > 0 ? _pts[^1] : p.World, Snap(p).Point, _pts.Count > 0);
+        if (_pts.Count > 0) C.Invalidate();
+    }
+
+    public override void KeyDown(ToolKey key)
+    {
+        if (key == ToolKey.Enter) Finish(); else base.KeyDown(key);
+    }
+
+    public void Finish()
+    {
+        if (_pts.Count >= 2)
+        {
+            var shape = NewShape(ShapeKind.Polyline, _pts.ToList()) with { Stroke = C.Style.Stroke with { Width = Width } };
+            var name = C.PromptText?.Invoke("")?.Trim();
+            if (string.IsNullOrEmpty(name)) Commit("Bus", shape);
+            else
+            {
+                var at = _pts[0];
+                Commit("Bus", shape, new TextItem
+                {
+                    Id = EntityId.New(), FolioId = C.FolioId, ZOrder = C.NextZ(), Layer = C.CurrentLayer,
+                    Position = new Point2(at.X, at.Y - (C.Style.TextHeight + Width)), Text = name, Height = C.Style.TextHeight, Color = C.Style.TextColor,
+                });
+            }
+        }
+        Cancel();
+    }
+
+    public override void Cancel() { _pts.Clear(); C.Invalidate(); }
+
+    public override IReadOnlyList<PreviewShape> Preview =>
+        _pts.Count == 0 ? Array.Empty<PreviewShape>()
+            : new[] { new PreviewShape(ShapeKind.Polyline, new ValueList<Point2>(_pts.Append(_cur)), Dashed: true) };
+}
+
 /// <summary>Texte : un clic pose le texte saisi via <see cref="ToolContext.PromptText"/>.</summary>
 public sealed class TextTool : Tool
 {

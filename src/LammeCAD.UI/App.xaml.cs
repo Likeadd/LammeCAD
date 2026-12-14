@@ -22,6 +22,7 @@ public partial class App : System.Windows.Application
                 a.Handled = true;
                 return;
             }
+            (MainWindow?.DataContext as MainViewModel)?.EventLog?.Append(DateTime.Now, "ERREUR " + a.Exception);
             try
             {
                 var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LammeCAD");

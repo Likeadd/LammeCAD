@@ -126,6 +126,7 @@ public partial class MainWindow : Window
         vm.ThemeChanged += ApplyTheme;
         vm.ExitRequested += Close;
         vm.FullScreenRequested += ToggleFullScreen;
+        vm.ArrangeRequested += ArrangeFolios;
         // les panneaux sont retrouvés par ContentId : après le chargement d'une disposition, les éléments nommés du XAML ne sont plus dans l'arbre
         vm.LayersPanelToggleRequested += () => TogglePanel("layers");
         vm.TogglePanel = TogglePanel;
@@ -262,7 +263,7 @@ public partial class MainWindow : Window
     private void OnChromeChanged(object? sender, PropertyChangedEventArgs e)
     {
         // seules les propriétés qui changent l'habillage de la fenêtre déclenchent un parcours des volets (pas le dock, la carte ni l'espace mémorisé)
-        if (e.PropertyName is nameof(ChromeViewModel.IsEpure) or nameof(ChromeViewModel.IsFlyoutOpen) or nameof(ChromeViewModel.ShowStatusBar) or nameof(ChromeViewModel.Mode)) ApplyChrome();
+        if (e.PropertyName is nameof(ChromeViewModel.IsEpure) or nameof(ChromeViewModel.IsFlyoutOpen) or nameof(ChromeViewModel.ShowStatusBar) or nameof(ChromeViewModel.ShowToolBar) or nameof(ChromeViewModel.Mode)) ApplyChrome();
     }
 
     internal void ApplyChrome()
@@ -272,6 +273,7 @@ public partial class MainWindow : Window
         Rail.Visibility = epure ? Visibility.Visible : Visibility.Collapsed;
         Flyout.Visibility = chrome.IsFlyoutOpen ? Visibility.Visible : Visibility.Collapsed;
         Status.Visibility = epure && !chrome.ShowStatusBar ? Visibility.Collapsed : Visibility.Visible;   // épuré : informations en surimpression, barre à la demande
+        MainToolBar.Visibility = chrome.ShowToolBar ? Visibility.Visible : Visibility.Collapsed;   // menus et recherche restent
         DockFrame.Margin = epure ? new Thickness(0, 0, 8, 8) : new Thickness(0);
         FolioTabs.Visibility = epure ? Visibility.Visible : Visibility.Collapsed;
         // épuré : aucun filet autour de la zone CAO (le gabarit AvalonDock dessine PanelBorderBrush)
@@ -377,6 +379,42 @@ public partial class MainWindow : Window
         };
         using var sr = new StringReader(xml);
         serializer.Deserialize(sr);
+    }
+
+    /// <summary>
+    /// Mosaïque : chaque folio ouvert dans son propre panneau, côte à côte (groupe horizontal) ; sinon tous regroupés dans un seul panneau d'onglets.
+    /// Les documents sont déplacés, jamais recréés : leur contenu (folio) et l'onglet actif sont conservés.
+    /// </summary>
+    private void ArrangeFolios(bool tile)
+    {
+        // zone principale seulement : les documents en fenêtre flottante restent où l'utilisateur les a mis
+        var docs = Dock.Layout.RootPanel.Descendents().OfType<LayoutDocument>().ToList();
+        if (docs.Count < 2) return;
+        var first = docs[0].Parent as LayoutDocumentPane;
+        if (first?.Parent is not LayoutDocumentPaneGroup group) return;
+        var keep = _vm.ActiveFolio;   // déplacer un document change l'onglet actif d'AvalonDock, donc le folio actif : rétabli à la fin
+        group.Orientation = Orientation.Horizontal;
+        // le premier panneau reste en place (jamais de groupe vide) ; les documents sont déplacés, pas recréés
+        foreach (var d in docs.Skip(1))
+        {
+            d.Parent?.RemoveChild(d);
+            if (tile) group.Children.Add(new LayoutDocumentPane(d));
+            else first.Children.Add(d);
+        }
+        foreach (var pane in Dock.Layout.Descendents().OfType<LayoutDocumentPane>().Where(x => x != first && x.ChildrenCount == 0).ToList())
+            pane.Parent?.RemoveChild(pane);
+        foreach (var g in Dock.Layout.RootPanel.Descendents().OfType<LayoutDocumentPaneGroup>().Where(x => x != group && x.ChildrenCount == 0).ToList())
+            g.Parent?.RemoveChild(g);
+        if (keep == null) return;
+        void Restore()
+        {
+            if (!IsLoaded || !_vm.OpenFolios.Contains(keep)) return;   // fenêtre fermée ou folio fermé entre-temps : rien à rétablir
+            _vm.ActiveFolio = keep;
+            Dock.ActiveContent = keep;
+        }
+        Restore();
+        // AvalonDock active aussi les documents déplacés par des appels différés : on repasse après eux
+        Dispatcher.BeginInvoke(Restore, System.Windows.Threading.DispatcherPriority.ContextIdle);
     }
 
     /// <summary>Garantit un document par onglet ouvert après un changement de disposition (un onglet fermé n'est pas rouvert).</summary>

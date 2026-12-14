@@ -27,6 +27,10 @@ public static class LayoutAutoSettings
         (8, 40.0, 40.0), (20, 60.0, 60.0), (40, 80.0, 80.0), (int.MaxValue, 100.0, 80.0),
     };
 
+    /// <summary>Indice dans <see cref="DuctSections"/> de la section (largeur × profondeur) ; -1 si elle n'y figure pas.</summary>
+    public static int SectionIndex(double width, double depth) =>
+        DuctSections.Select((s, i) => (s, i)).FirstOrDefault(x => x.s.Width == width && x.s.Depth == depth, (default, -1)).Item2;
+
     /// <summary>Section proposée pour <paramref name="devices"/> appareils.</summary>
     public static (double Width, double Depth) DuctFor(int devices)
     {
@@ -37,19 +41,21 @@ public static class LayoutAutoSettings
     /// <summary>
     /// Meilleure disposition de la plaque <paramref name="sheet"/> : section proposée avec goulottes latérales, puis sections plus petites, puis sans
     /// goulotte latérale. <paramref name="only"/> : objets à placer (reste d'une plaque précédente) ; nul : la liste « À placer ». Rend les réglages
-    /// retenus et leur plan (rien n'est écrit).
+    /// retenus et leur plan (rien n'est écrit). <paramref name="minSection"/> : indice de la plus petite section admise dans <see cref="DuctSections"/>
+    /// (goulottes trop remplies par les fils : la génération relance la plaque avec la section suivante).
     /// </summary>
     public static (ArrangeOptions Options, ArrangePlan Plan) Plate(LayoutContext ctx, EntityId enclosure, int sheet = 1, string railLabel = "Rail", string ductLabel = "Goulotte",
-        IReadOnlySet<EntityId>? only = null)
+        IReadOnlySet<EntityId>? only = null, int minSection = 0)
     {
         ArgumentNullException.ThrowIfNull(ctx);
         var probe = new ArrangeOptions { Gap = Gap, RailHeight = RailHeight, RailDepth = RailDepth, Order = ArrangeOrder.Function, Sheet = sheet, RailLabel = railLabel, DuctLabel = ductLabel, Only = only };
         var bare = LayoutArranger.Plan(ctx, enclosure, probe);
         int count = bare.Devices.Count + bare.NotPlaced.Count(n => n.Reason == ArrangeReason.NoRoom);
-        int start = DuctSections.Select((s, i) => (s, i)).First(x => count <= x.s.MaxDevices).i;
+        minSection = Math.Clamp(minSection, 0, DuctSections.Count - 1);
+        int start = Math.Max(minSection, DuctSections.Select((s, i) => (s, i)).First(x => count <= x.s.MaxDevices).i);
         var tries = new List<ArrangeOptions>();
         foreach (var side in new[] { true, false })
-            for (int i = start; i >= 0; i--)
+            for (int i = start; i >= minSection; i--)
                 tries.Add(probe with { DuctHeight = DuctSections[i].Width, DuctDepth = DuctSections[i].Depth, SideDucts = side });
         tries.Add(probe);
         (ArrangeOptions, ArrangePlan)? best = null;

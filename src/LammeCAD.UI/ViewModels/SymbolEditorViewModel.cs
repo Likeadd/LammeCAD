@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.SymbolEditing;
 using LammeCAD.Domain;
+using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Rendering;
@@ -163,6 +164,19 @@ public sealed class SymbolEditorViewModel : ObservableObject
         set => Meta(s => s with { Keywords = (value ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToValueList() });
     }
     public string SourceKey => Attr(SymbolEditorRules.SourceKeyAttribute);
+
+    /// <summary>Position imposée du repère (« x;y », point bas-droite, repère local) ; vide = automatique ; texte illisible : refusé (valeur inchangée).</summary>
+    public string TagTextPosition
+    {
+        get => Attr(DrawPlacement.TagTextKey);
+        set
+        {
+            var v = (value ?? "").Trim();
+            if (v.Length == 0) { Meta(s => WithAttr(s, DrawPlacement.TagTextKey, null)); return; }
+            if (DrawPlacement.TextPoint(ValueMap.Empty.With("p", v), "p") is { } p) Meta(s => WithAttr(s, DrawPlacement.TagTextKey, DrawPlacement.TextPointText(p)));
+            else OnPropertyChanged();
+        }
+    }
 
     private string Attr(string name) => Model.Symbol.Attributes.TryGetValue(name, out var v) ? v : "";
 
@@ -419,8 +433,25 @@ public sealed class SymbolEditorViewModel : ObservableObject
             int i = r.Index;
             var c = Model.Symbol.ConnectionPoints[i];
             void Pin(Func<ConnectionPoint, ConnectionPoint> f) => Model.ReplacePin(i, f(Model.Symbol.ConnectionPoints[i]));
-            Properties.Add(new SymbolPropertyRow(Text.Get("symed.prop.pin.id"), c.Id, v => { if (v.Trim().Length == 0) return false; Pin(x => x with { Id = v.Trim() }); return true; }));
+            Properties.Add(new SymbolPropertyRow(Text.Get("symed.prop.pin.id"), c.Id, v =>
+            {
+                if (v.Trim().Length == 0) return false;
+                // la position imposée du numéro suit la borne renommée
+                var key = DrawPlacement.PinTextPrefix + c.Id;
+                Pin(x => x with { Id = v.Trim() });
+                if (Model.Symbol.Attributes.TryGetValue(key, out var pos))
+                    Meta(s => s with { Attributes = s.Attributes.Without(key).With(DrawPlacement.PinTextPrefix + v.Trim(), pos) });
+                return true;
+            }));
             Properties.Add(new SymbolPropertyRow(Text.Get("symed.prop.pin.label"), c.Label, v => { Pin(x => x with { Label = v.Trim() }); return true; }));
+            Properties.Add(new SymbolPropertyRow(Text.Get("symed.prop.pin.textpos"), Attr(DrawPlacement.PinTextPrefix + c.Id), v =>
+            {
+                var key = DrawPlacement.PinTextPrefix + c.Id;
+                if (v.Trim().Length == 0) { Meta(s => WithAttr(s, key, null)); return true; }
+                if (DrawPlacement.TextPoint(ValueMap.Empty.With("p", v), "p") is not { } p) return false;
+                Meta(s => WithAttr(s, key, DrawPlacement.TextPointText(p)));
+                return true;
+            }));
             Properties.Add(Num("symed.prop.x", c.Position.X, v => Pin(x => x with { Position = new Point2(v, x.Position.Y) })));
             Properties.Add(Num("symed.prop.y", c.Position.Y, v => Pin(x => x with { Position = new Point2(x.Position.X, v) })));
             Properties.Add(new SymbolPropertyRow(Text.Get("symed.prop.pin.type"), c.Type.ToString(), v =>

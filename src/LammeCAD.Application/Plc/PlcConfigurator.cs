@@ -12,7 +12,11 @@ namespace LammeCAD.Application.Plc;
 public sealed class PlcCardRow
 {
     public EntityId? ModuleId { get; init; }
+    /// <summary>Châssis (0 = châssis principal, 1… = châssis d'extension).</summary>
+    public int Rack { get; set; }
     public int Slot { get; set; }
+    /// <summary>Position affichée : « emplacement » sur le châssis 0, sinon « châssis.emplacement ».</summary>
+    public string Position => PlcConfigurator.PositionText(Rack, Slot);
     public string Reference { get; set; } = "";
     public string Designation { get; set; } = "";
     public string Channels { get; set; } = "";
@@ -21,6 +25,7 @@ public sealed class PlcCardRow
 /// <summary>Ligne « voie » : carte (emplacement), type, numéro, adresse calculée (lecture), mnémonique et commentaire saisis.</summary>
 public sealed class PlcChannelRow
 {
+    public int Rack { get; init; }
     public required int Slot { get; init; }
     public required IoType Type { get; init; }
     public required int Channel { get; init; }
@@ -62,8 +67,8 @@ public sealed class PlcConfigurator
             {
                 var pts = doc.All<IoPoint>().Where(x => x.ModuleId == m.Id).ToList();
                 var blocks = m.Blocks.Count > 0 ? (IEnumerable<IoBlock>)m.Blocks : pts.GroupBy(x => x.Type).OrderBy(g => g.Key).Select(g => new IoBlock(g.Key, g.Count()));
-                Cards.Add(new PlcCardRow { ModuleId = m.Id, Slot = m.Slot, Reference = m.ArticleRef ?? m.TemplateKey, Designation = m.Designation, Channels = PlcChannelSpec.Format(blocks) });
-                foreach (var x in pts) _edits[(m.Slot, x.Type, x.Channel)] = (x.Signal, x.Comment);
+                Cards.Add(new PlcCardRow { ModuleId = m.Id, Rack = m.Rack, Slot = m.Slot, Reference = m.ArticleRef ?? m.TemplateKey, Designation = m.Designation, Channels = PlcChannelSpec.Format(blocks) });
+                foreach (var x in pts) _edits[(m.Rack, m.Slot, x.Type, x.Channel)] = (x.Signal, x.Comment);
             }
         }
         else
@@ -75,7 +80,7 @@ public sealed class PlcConfigurator
         RefreshChannels();
     }
 
-    private readonly Dictionary<(int Slot, IoType Type, int Channel), (string Mnemonic, string Comment)> _edits = new();
+    private readonly Dictionary<(int Rack, int Slot, IoType Type, int Channel), (string Mnemonic, string Comment)> _edits = new();
 
     public bool IsNew => _existing == null;
     public EntityId? PlcId => _existing;
@@ -89,10 +94,16 @@ public sealed class PlcConfigurator
     public List<PlcCardRow> Cards { get; } = new();
     public List<PlcChannelRow> Channels { get; } = new();
 
+    /// <summary>« 3 » sur le châssis principal, « 1.3 » sur le châssis d'extension 1.</summary>
+    public static string PositionText(int rack, int slot) =>
+        rack == 0 ? slot.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{rack}.{slot}");
+
     /// <summary>Ajoute une carte à l'emplacement libre suivant et la complète par sa référence si elle est connue.</summary>
     public PlcCardRow AddCard(string reference = "")
     {
-        var row = new PlcCardRow { Slot = Cards.Select(c => c.Slot + 1).DefaultIfEmpty(1).Max(), Reference = reference.Trim() };
+        int rack = Cards.Count == 0 ? 0 : Cards[^1].Rack;
+        var row = new PlcCardRow { Rack = rack, Slot = Cards.Where(c => c.Rack == rack).Select(c => c.Slot + 1).DefaultIfEmpty(1).Max(), Reference = reference.Trim() };
         Cards.Add(row);
         Complete(row);
         return row;
@@ -127,9 +138,9 @@ public sealed class PlcConfigurator
     /// <summary>Recopie les mnémoniques saisis puis reconstruit la liste des voies depuis les cartes (saisies conservées par emplacement, type et numéro).</summary>
     public void RefreshChannels()
     {
-        foreach (var c in Channels) _edits[(c.Slot, c.Type, c.Channel)] = (c.Mnemonic, c.Comment);
+        foreach (var c in Channels) _edits[(c.Rack, c.Slot, c.Type, c.Channel)] = (c.Mnemonic, c.Comment);
         Channels.Clear();
-        foreach (var card in Cards.OrderBy(c => c.Slot))
+        foreach (var card in Cards.OrderBy(c => c.Rack).ThenBy(c => c.Slot))
         {
             var blocks = PlcChannelSpec.Parse(card.Channels, out var err);
             if (err != null) continue;
@@ -139,10 +150,10 @@ public sealed class PlcConfigurator
                 {
                     int ch = next.GetValueOrDefault(b.Type);
                     next[b.Type] = ch + 1;
-                    var e = _edits.GetValueOrDefault((card.Slot, b.Type, ch));
+                    var e = _edits.GetValueOrDefault((card.Rack, card.Slot, b.Type, ch));
                     Channels.Add(new PlcChannelRow
                     {
-                        Slot = card.Slot, Type = b.Type, Channel = ch, Card = $"{card.Slot} {card.Reference}".Trim(),
+                        Rack = card.Rack, Slot = card.Slot, Type = b.Type, Channel = ch, Card = $"{card.Position} {card.Reference}".Trim(),
                         Name = PlcCardFolios.ChannelName(new IoPoint { Id = default, ModuleId = default, Type = b.Type, Channel = ch }),
                         Mnemonic = e.Mnemonic ?? "", Comment = e.Comment ?? "",
                     });
@@ -164,11 +175,13 @@ public sealed class PlcConfigurator
             if (Cards.Count == 0) return Text.Get("plccfg.err.nocard");
             foreach (var c in Cards)
             {
+                if (c.Rack is < 0 or > PlcEditPlans.MaxPosition) return Text.Format("plccfg.err.rack", c.Rack, PlcEditPlans.MaxPosition);
                 if (c.Slot is < 0 or > PlcEditPlans.MaxPosition) return Text.Format("plccfg.err.slot", c.Slot, PlcEditPlans.MaxPosition);
                 PlcChannelSpec.Parse(c.Channels, out var err);
-                if (err != null) return Text.Format("plccfg.err.channels", c.Slot, err);
+                if (err != null) return Text.Format("plccfg.err.channels", c.Position, err);
             }
-            if (Cards.GroupBy(c => c.Slot).FirstOrDefault(g => g.Count() > 1) is { } dup) return Text.Format("plccfg.err.slottwice", dup.Key);
+            if (Cards.GroupBy(c => (c.Rack, c.Slot)).FirstOrDefault(g => g.Count() > 1) is { } dup)
+                return Text.Format("plccfg.err.slottwice", PositionText(dup.Key.Rack, dup.Key.Slot));
             if (Channels.GroupBy(c => c.Mnemonic.Trim()).FirstOrDefault(g => g.Key.Length > 0 && g.Count() > 1) is { } twice)
                 return Text.Format("plccfg.err.mntwice", twice.Key);
             return null;
@@ -178,9 +191,9 @@ public sealed class PlcConfigurator
     private IEnumerable<string> Addresses()
     {
         var final = Build(out _).Final;
-        var byKey = final.Values.OfType<IoPoint>().Join(final.Values.OfType<IoModule>(), p => p.ModuleId, m => m.Id, (p, m) => (m.Slot, p.Type, p.Channel, p.Address))
-            .ToDictionary(x => (x.Slot, x.Type, x.Channel), x => x.Address);
-        return Channels.Select(c => byKey.GetValueOrDefault((c.Slot, c.Type, c.Channel)) ?? "");
+        var byKey = final.Values.OfType<IoPoint>().Join(final.Values.OfType<IoModule>(), p => p.ModuleId, m => m.Id, (p, m) => (m.Rack, m.Slot, p.Type, p.Channel, p.Address))
+            .ToDictionary(x => (x.Rack, x.Slot, x.Type, x.Channel), x => x.Address);
+        return Channels.Select(c => byKey.GetValueOrDefault((c.Rack, c.Slot, c.Type, c.Channel)) ?? "");
     }
 
     private sealed record Result(Dictionary<EntityId, Entity> Final, EntityId Plc);
@@ -208,14 +221,14 @@ public sealed class PlcConfigurator
             foreach (var p in all.Values.OfType<IoPoint>().Where(p => p.ModuleId == m.Id).ToList()) all.Remove(p.Id);
             all.Remove(m.Id);
         }
-        var mnemonics = Channels.ToDictionary(c => (c.Slot, c.Type, c.Channel));
+        var mnemonics = Channels.ToDictionary(c => (c.Rack, c.Slot, c.Type, c.Channel));
         foreach (var card in Cards)
         {
             var blocks = PlcChannelSpec.Parse(card.Channels, out var err);
             if (err != null) continue;
             var module = (card.ModuleId is { } mid && all.GetValueOrDefault(mid) is IoModule ex ? ex : new IoModule { Id = EntityId.New(), PlcId = plcId }) with
             {
-                Rack = 0, Slot = card.Slot, ArticleRef = card.Reference.Trim().Length > 0 ? card.Reference.Trim() : null,
+                Rack = card.Rack, Slot = card.Slot, ArticleRef = card.Reference.Trim().Length > 0 ? card.Reference.Trim() : null,
                 Designation = card.Designation.Trim(), Blocks = blocks,
                 TemplateKey = card.ModuleId is { } k2 && all.GetValueOrDefault(k2) is IoModule old ? old.TemplateKey : "",
             };
@@ -230,7 +243,7 @@ public sealed class PlcConfigurator
                     next[b.Type] = ch + 1;
                     wanted.Add((b.Type, ch));
                     var p = existing.GetValueOrDefault((b.Type, ch)) ?? new IoPoint { Id = EntityId.New(), ModuleId = module.Id, Type = b.Type, Channel = ch };
-                    if (mnemonics.GetValueOrDefault((card.Slot, b.Type, ch)) is { } row) p = p with { Signal = row.Mnemonic.Trim(), Comment = row.Comment.Trim() };
+                    if (mnemonics.GetValueOrDefault((card.Rack, card.Slot, b.Type, ch)) is { } row) p = p with { Signal = row.Mnemonic.Trim(), Comment = row.Comment.Trim() };
                     all[p.Id] = p;
                 }
             foreach (var (key, p) in existing) if (!wanted.Contains(key)) all.Remove(p.Id);

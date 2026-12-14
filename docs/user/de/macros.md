@@ -108,3 +108,9 @@ Ein gesetztes Symbol kann eigene Anschlussbezeichnungen tragen (aufeinanderfolge
 - SPS und E/A-Kanäle werden nicht mitgenommen (ihre Anzahl wird beim Erstellen gemeldet).
 - Das Vorschaubild wird bei der Anzeige neu berechnet (in der Datei wird kein Bild gespeichert).
 - Die Beschriftung `{{@CABLE}}` wird beim Setzen geschrieben: Sie folgt einer späteren Änderung des Kabels nicht.
+
+## Befehle aufzeichnen und wiedergeben
+
+Anders als die Schaltplanmakros oben: **Extras › Befehle aufzeichnen** (`macro.record`) notiert die Befehle, die Sie ausführen (Menüs, Tastenkürzel, Schaltflächen), mit ihrem einfachen Parameter (Text, Ja/Nein, Zahl); erneut ausführen, um anzuhalten und die Folge in einer `.json`-Datei zu speichern. Zeichenklicks werden nicht aufgezeichnet, und ein über ein Formular ausgeführter Befehl öffnet dieses Formular bei der Wiedergabe erneut.
+
+**Extras › Aufgezeichnete Befehle wiedergeben** (`macro.run`) gibt die Folge der Sitzung oder eine Datei wieder. Eine Datei wird geprüft (Format, Größe, dieser Version bekannte Befehle) und die Befehlsliste wird vor jeder Ausführung angezeigt. Jeder Befehl behält seinen eigenen Rückgängig-Schritt; die Wiedergabe stoppt beim ersten Befehl, der im aktuellen Projektzustand nicht ausführbar ist. Aus Sicherheitsgründen wird ein Text (Dateipfad…) oder Ja/Nein aus einer Datei nie übergeben: der Befehl fragt erneut; nur Zahlen werden übernommen. Ein fehlschlagender Befehl stoppt die Wiedergabe ebenfalls.

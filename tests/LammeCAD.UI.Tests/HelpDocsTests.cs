@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using LammeCAD.Application.Help;
+using LammeCAD.UI.ViewModels;
 using Xunit;
 
 namespace LammeCAD.UI.Tests;
@@ -120,6 +121,26 @@ public class HelpDocsTests
         vm.DocsDirectory = DocsDir;
         vm.Registry.Execute("help.docs.open");
         ui.OpenedDocuments.Should().ContainSingle().Which.Should().EndWith("index.md");
+    }
+
+    [Fact]
+    public void The_event_log_keeps_the_journal_lines_and_opens_from_the_help_menu()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = rig.Vm(ui);
+        vm.Log("message témoin du journal");
+        vm.Registry.Execute("help.log.open").Should().BeTrue();
+        var path = ui.OpenedDocuments.Should().ContainSingle().Which;
+        path.Should().Be(Path.Combine(rig.Settings, "events.log"));
+        using var read = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        new StreamReader(read).ReadToEnd().Should().Contain("  message témoin du journal");
+
+        var noLog = new MainViewModel(new MainViewModelOptions { Ui = ui, UiSettingsDirectory = rig.Settings });
+        noLog.EventLog.Should().BeNull();
+        noLog.Registry.Execute("help.log.open");
+        ui.Messages[^1].Should().StartWith("warn: ");
+        ui.OpenedDocuments.Should().HaveCount(1);
     }
 
     [Fact]

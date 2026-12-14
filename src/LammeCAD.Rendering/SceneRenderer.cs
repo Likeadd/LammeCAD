@@ -356,7 +356,7 @@ public sealed class SceneRenderer
         {
             if (pin.Label.Length == 0) continue;
             double ph = Sizes().PinLabel;
-            var a = DrawPlacement.PinLabelAnchor(bb, pin.Position, pin.Label, false, ph);
+            var a = DrawPlacement.PinLabelAnchor(def, pin, pin.Label, false, ph);
             minX = Math.Min(minX, a.X);
             maxX = Math.Max(maxX, a.X + (pin.Label.Length * ph * DrawPlacement.CharWidthRatio));
             minY = Math.Min(minY, a.Y - ph);
@@ -721,7 +721,7 @@ public sealed class SceneRenderer
         {
             var tagFont = _tagFont ??= new SKFont(_face, (float)Sizes().Tag) { Subpixel = true, Embolden = true };
             var tp = Brush(th.Ink.WithAlpha(ink.Alpha));
-            var tpos = DrawPlacement.TagPosition(b, Sizes().Tag);
+            var tpos = DrawPlacement.TagPosition(def, i, b, Sizes().Tag);
             Txt(c, DisplayTag(i), (float)tpos.X, (float)tpos.Y, SKTextAlign.Right, tagFont, tp);
         }
         if (xref) DrawCrossRef(c, i, def.Role, o.CrossRefs!, b, th, px);
@@ -859,7 +859,7 @@ public sealed class SceneRenderer
             foreach (var pin in def.ConnectionPoints)
                 if (pin.Label.Length > 0)
                 {
-                    var a = DrawPlacement.PinLabelAnchor(bb, pin.Position, pin.Label, mirror, pinH);
+                    var a = DrawPlacement.PinLabelAnchor(def, pin, pin.Label, mirror, pinH);
                     DrawLabelUnmirrored(c, pin.Label, a.X, a.Y, small, pinPaint, mirror);
                 }
         }

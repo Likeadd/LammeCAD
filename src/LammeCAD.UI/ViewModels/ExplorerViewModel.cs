@@ -31,7 +31,7 @@ public static class ExplorerActions
         [ExplorerKind.Folio] = new[] { "folio.properties", "folio.rename", "folio.delete", "folio.add", "folio.renumber", "folio.renumber.from", "folio.insert.before", "folio.insert.after", "folio.duplicate", "folio.move.up", "folio.move.down", "folio.section.set", "folio.number.set", "variant.assign" },
         [ExplorerKind.Device] = new[] { "component.rename", "component.edit.properties", "component.attribute.edit" },
         [ExplorerKind.Symbol] = new[] { "component.rename", "component.edit.properties", "component.attribute.edit", "edit.delete" },
-        [ExplorerKind.Strip] = new[] { "terminal.add", "terminal.strip.generate", "terminal.strip.report", "terminal.strip.delete" },
+        [ExplorerKind.Strip] = new[] { "terminal.add", "terminal.diagram.view", "terminal.strip.generate", "terminal.strip.report", "terminal.strip.delete" },
         [ExplorerKind.Terminal] = new[] { "terminal.bridge", "terminal.assign-symbols" },
         [ExplorerKind.Cable] = new[] { "cable.properties", "cable.wire.assign", "cable.conductors.report", "cable.delete" },
         [ExplorerKind.Core] = new[] { "cable.properties" },

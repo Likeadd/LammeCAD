@@ -4,6 +4,7 @@
 
 - **Leitung zeichnen** (`draw.wire`, teilweise): orthogonale Leitung zwischen zwei Anschlusspunkten. Die Leitungen folgen einem verschobenen Symbol (siehe [Verdrahtung und Potenziale](cablage-potentiels.md)).
 - **Polylinie zeichnen** (`draw.polyline`, teilweise).
+- **Bus** (`draw.bus`): dicke orthogonale Linie (1 mm) für ein Leiterbündel, am Ende benannt (Name optional). Er ist rein grafisch: abgehende Leiter werden über Querverweise mit gleichem Label verbunden.
 - **Alles auswählen** (`edit.select.all`, teilweise) und **Auswahl löschen** (`edit.delete`, teilweise, Delete-Taste).
 - **Ansicht verschieben**: Mausrad gedrückt halten. Eine Ansichtsverschiebung verändert das Projekt nicht.
 - **Schnell zeichnen**: Werkzeugtasten (W, S, C, T, N…), Wiederholung des letzten Befehls (Enter), zuletzt verwendete Symbole (Shift+S, Ctrl+1 bis 9), Orthogonalmodus (F8), Zoom auf Auswahl (Z): siehe [Einstellungen und Zeichenkürzel](parametres.md).

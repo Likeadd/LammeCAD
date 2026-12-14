@@ -21,3 +21,5 @@
 
 - **Renumber by sheet** (`tag.renumber.sheet`) is not yet available. Manual tagging of a wire (`wire.number.manual`) is described in [Wiring and potentials](cablage-potentiels.md).
 - Cross-references are recalculated in full at every change (no incremental update).
+
+- **Reset tag numbering** (`component.number.reset`, Components menu) renumbers all the project's unlocked tags from the start of each family; the number of tags that will change is shown first, one undo step.

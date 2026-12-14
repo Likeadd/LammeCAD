@@ -15,7 +15,7 @@ public class ReportsUiTests
 {
     private static readonly string[] Commands =
     {
-        "report.run", "report.bom", "report.definition.load", "report.export", "report.insert", "report.bom.reference", "report.bom.compare",
+        "report.run", "report.bom", "report.custom.create", "report.definition.load", "report.export", "report.insert", "report.bom.reference", "report.bom.compare",
         "window.catalog", "catalog.open", "catalog.create", "catalog.demo", "catalog.new", "catalog.edit", "catalog.delete", "catalog.import", "catalog.export",
         "catalog.check", "library.update", "catalog.channels", "component.article.assign", "window.data.explorer", "window.goto",
     };
@@ -622,5 +622,54 @@ public class ReportsUiTests
         ui.Prompt = "CT-09";
         Step(vm, "component.article.assign");
         vm.Doc.Get<Component>(comps[0].Id)!.ArticleRef.Should().Be("CT-09");
+    }
+
+    [Fact]
+    public void Custom_report_is_built_from_two_forms_runs_and_can_be_saved_then_reloaded()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi { YesNo = false };
+        var vm = Vm(rig, ui);
+        LammeCAD.Application.Localization.Text.Get("cmd.report.custom.create").Should().NotBeNullOrWhiteSpace();
+        MainViewModel.CustomReportKey("Liste des relais été").Should().Be("custom.liste-des-relais-ete");
+        MainViewModel.CustomReportKey("!!!").Should().Be("custom.rapport");
+
+        int form = 0;
+        ui.FormEdit = f =>
+        {
+            if (form++ == 0) { FakeUi.Fill(f, LammeCAD.Application.Localization.Text.Get("customreport.f.title"), "Relais"); return; }
+            FakeUi.Fill(f, LammeCAD.Application.Localization.Text.Get("customreport.f.columns"), "tag, name, attr.Calibre");
+            FakeUi.Fill(f, LammeCAD.Application.Localization.Text.Get("customreport.f.sort"), "Repère (tag)");
+            FakeUi.Fill(f, LammeCAD.Application.Localization.Text.Get("customreport.f.desc"), LammeCAD.Application.Localization.Text.Get("customreport.yes"));
+        };
+        vm.Registry.Execute("report.custom.create").Should().BeTrue();
+        var def = vm.ReportPanel.Definition;
+        def.Key.Should().Be("custom.relais");
+        def.Source.Should().Be(LammeCAD.Domain.Reports.ReportSource.Components);
+        def.Columns.Select(c => c.Field).Should().Equal("tag", "name", "attr.Calibre");
+        def.Sort.Should().ContainSingle().Which.Should().Be(new LammeCAD.Domain.Reports.ReportSort("tag", true));
+        vm.ReportPanel.Table.Should().NotBeNull();
+
+        // champ inconnu : refusé par le formulaire, rien n'est créé
+        form = 0;
+        ui.FormEdit = f =>
+        {
+            if (form++ == 0) return;
+            FakeUi.Fill(f, LammeCAD.Application.Localization.Text.Get("customreport.f.columns"), "pas_un_champ");
+        };
+        vm.Registry.Execute("report.custom.create");
+        ui.Messages.Should().Contain(m => m.StartsWith("form: ") && m.Contains("pas_un_champ"));
+
+        var path = Path.Combine(Path.GetTempPath(), $"lammecad-report-{Guid.NewGuid():N}.json");
+        try
+        {
+            vm.Registry.Execute("report.custom.create", new CustomReportArgs("Câbles longs", LammeCAD.Domain.Reports.ReportSource.Cables, new[] { "tag", "length" },
+                Totals: true, SavePath: path));
+            File.Exists(path).Should().BeTrue();
+            vm.Registry.Execute("report.definition.load", path);
+            vm.ReportPanel.Definition.Key.Should().Be("custom.cables-longs");
+            vm.ReportPanel.Definition.Totals.Should().BeTrue();
+        }
+        finally { File.Delete(path); }
     }
 }

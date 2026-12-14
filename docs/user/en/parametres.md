@@ -45,3 +45,13 @@ Holding the space bar always serves to pan the view (with the left button); it i
 "Shortcuts" section of the settings, or **Configure shortcuts** (`env.shortcuts.config`): searchable list of all commands (title, menu, identifier or shortcut). Click in the cell of a command then press the combination; Backspace removes the shortcut, Esc abandons. If the key already belongs to another command, the editor says so and offers **Replace** (the other command loses its key) or **Cancel**. The keys Esc (reserved for the selection tool) and Alt+F4 cannot be assigned. ✕ removes the shortcut, ↺ restores the original one, **Reset all** restores all shortcuts. **Import…** and **Export…** exchange a JSON profile; unknown commands, malformed shortcuts and conflicts are ignored and counted. The dock, tooltips, menus and quick reference always display the actual shortcut.
 
 Default shortcuts: see [Keyboard shortcuts](raccourcis.md).
+
+## Display, units, standard and help
+
+- In the classic interface, the **toolbar** can be hidden and shown again from View › Toolbar (`view.toolbar.toggle`); menus and search stay, the choice is remembered.
+- **Refresh the display** (`view.refresh`, `F5`) recomputes potentials and cross-references and redraws the open sheets, without writing anything to the project.
+- **General settings** (`env.settings.general`) and **Configure paths** (`env.paths.config`) open the settings on the General or Files section.
+- **Choose display units** (`env.units.set`): millimetres or inches for the cursor coordinates and the lengths in the Properties panel. The project, dimensions, lists and exports stay in millimetres.
+- **Choose the drawing standard** (`env.standards.set`): IEC, ANSI, JIC or ISO. The shipped symbol base of that standard becomes the only shipped base active in the project; your personal bases stay active and symbols already placed are kept (copied into the project). One undo step.
+- **Help**: **Search the help** (`help.search`, all words in the same section, accents ignored; the chosen page opens), **What's new in this version** (`help.whats.new`), **Tutorial: next step** (`help.tutorial.start`, five steps checked on your project: sheet, symbols, wire, tags, terminal strip; nothing is changed), **Report a problem** (`help.report.issue`, opens the repository's issue page prefilled with version, system and language; nothing is sent without you).
+- **Tile sheets** (`window.tile`) puts each open sheet in its own pane, side by side; **Group sheets as tabs** (`window.cascade`) puts them back in a single pane. **Switch to a sheet** (`window.switch.sheet`) opens the sheet chosen from the project list.

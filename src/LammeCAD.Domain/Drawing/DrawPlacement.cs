@@ -135,6 +135,36 @@ public static class DrawPlacement
     /// <summary>Repère d'un symbole : à gauche de sa boîte, aligné à droite, centré verticalement sur la boîte.</summary>
     public static Point2 TagPosition(Rect2 bounds) => TagPosition(bounds, TagHeight);
 
+    /// <summary>
+    /// Attributs de définition de symbole (éditeur de symboles) : position imposée, en repère local du symbole (« x;y », mm), du point bas-droite
+    /// du repère (<see cref="TagTextKey"/>) et du point bas-gauche du numéro d'une borne (<see cref="PinTextPrefix"/> + identifiant de la borne).
+    /// Absente ou illisible : placement automatique.
+    /// </summary>
+    public const string TagTextKey = "text.tag", PinTextPrefix = "text.pin.";
+
+    /// <summary>Point « x;y » lu dans <paramref name="attributes"/> ; nul si absent, illisible ou hors ±1000 mm.</summary>
+    public static Point2? TextPoint(ValueMap attributes, string key)
+    {
+        if (!attributes.TryGetValue(key, out var raw)) return null;
+        var parts = raw.Split(';');
+        if (parts.Length != 2) return null;
+        static bool N(string s, out double v) => double.TryParse(s.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out v) && double.IsFinite(v) && Math.Abs(v) <= 1000;
+        return N(parts[0], out var x) && N(parts[1], out var y) ? new Point2(x, y) : null;
+    }
+
+    /// <summary>Texte « x;y » d'un point (culture invariante), pour <see cref="TextPoint"/>.</summary>
+    public static string TextPointText(Point2 p) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{Math.Round(p.X, 3)};{Math.Round(p.Y, 3)}");
+
+    /// <summary>Repère d'une instance : position imposée par la définition (transformée comme le symbole), sinon placement automatique sur la boîte.</summary>
+    public static Point2 TagPosition(SymbolDefinition? def, SymbolInstance instance, Rect2 worldBounds, double height) =>
+        def != null && TextPoint(def.Attributes, TagTextKey) is { } p ? instance.Transform.Apply(p) : TagPosition(worldBounds, height);
+
+    /// <summary>Numéro de la borne <paramref name="pin"/> en repère local : position imposée par la définition, sinon placement automatique.</summary>
+    public static Point2 PinLabelAnchor(SymbolDefinition def, ConnectionPoint pin, string label, bool mirror, double h) =>
+        TextPoint(def.Attributes, PinTextPrefix + pin.Id) ?? PinLabelAnchor(def.Bounds(), pin.Position, label, mirror, h);
+
     /// <summary>Attribut de symbole : « 1 » masque son repère (symboles générés dont le repère est déjà écrit ailleurs, ex. voies d'automate).</summary>
     public const string HideTagKey = "tag.hidden";
 

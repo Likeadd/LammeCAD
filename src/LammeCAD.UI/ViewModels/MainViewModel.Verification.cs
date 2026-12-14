@@ -64,12 +64,35 @@ public sealed partial class MainViewModel
         ScheduleLiveCheck();
     }
 
+    /// <summary>Dernier plan de réparation calculé (<c>project.repair</c>).</summary>
+    public IReadOnlyList<RepairAction>? LastRepairPlan { get; private set; }
+
+    /// <summary>
+    /// Réparation automatique : liens vers un symbole ou un fil absent (<see cref="ProjectRepair"/>), listés dans le journal puis appliqués après
+    /// confirmation (paramètre <c>true</c> : sans question) en UNE transaction.
+    /// </summary>
+    private void RepairProject(bool confirmed)
+    {
+        var plan = ProjectRepair.Plan(Doc.Entities);
+        LastRepairPlan = plan;
+        if (plan.Count == 0) { Log(Text.Get("repair.none")); return; }
+        foreach (var a in plan) Log("  " + Text.Format("repair.kind." + a.Kind.ToString().ToLowerInvariant(), a.Detail.Length > 0 ? a.Detail : a.Subject.ToString()));
+        if (!confirmed && !Ui.AskYesNo(Text.Format("repair.ask", plan.Count), warning: true)) return;
+        using (var tx = Doc.Begin(Text.Get("cmd.project.repair")))
+        {
+            foreach (var a in plan) tx.Update(a.Updated);
+            tx.Commit();
+        }
+        Log(Text.Format("repair.done", plan.Count));
+    }
+
     private void RegisterVerificationCommands()
     {
         const string V = VerificationCommands.Menu, R = RevisionCommands.Menu;
         Reg(VerificationCommands.Project.Id, VerificationCommands.Project.Title, V, "F-15", null, _ => Guard(() => RunCheck(null)));
         Reg(VerificationCommands.DuplicateTags.Id, VerificationCommands.DuplicateTags.Title, V, "F-15", null, _ => Guard(() => RunCheck(VerificationService.IsDuplicateTagRule)));
         Reg(VerificationCommands.Export.Id, VerificationCommands.Export.Title, V, "F-15", null, p => Guard(() => ExportCheck(p as string)), sep: true);
+        Reg("project.repair", "Réparer le projet…", V, "F-23", null, p => Guard(() => RepairProject(p is true)), _ => !Doc.IsReadOnly);
         Reg(VerificationCommands.Settings.Id, VerificationCommands.Settings.Title, V, "F-15", null, p => Guard(() => EditCheckSettings(p as IReadOnlyDictionary<string, RuleSetting>)));
         Reg(VerificationCommands.Plugins.Id, VerificationCommands.Plugins.Title, V, "F-21", null, _ => Guard(() => { Plugins.Reload(); Ui.ShowPluginWindow(this); }), sep: true);
 

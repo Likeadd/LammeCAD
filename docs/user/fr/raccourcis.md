@@ -16,6 +16,7 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Mini-carte | `view.minimap.toggle` | `Ctrl+M` |
 | Mode orthogonal | `view.ortho.toggle` | `F8` |
 | Plein écran | `view.fullscreen` | `F11` |
+| Rafraîchir l'affichage | `view.refresh` | `F5` |
 | Règles graduées | `view.rulers.toggle` | `Ctrl+R` |
 | Thème : clair / sombre / contraste élevé / système | `view.theme.toggle` | `Ctrl+Shift+T` |
 | Vue précédente | `view.back` | `Alt+Left` |
