@@ -27,6 +27,8 @@ public sealed class ProjectImageManager
         var logo = TitleBlocks.Logo(_doc.All<ImageAsset>(), _doc.Info);
         var defs = _doc.All<TitleBlockDefinition>().ToList();
         var editors = OpenEditors.Of(_doc);
+        // image posée sur un folio : la supprimer laisserait un cadre vide
+        var placed = _doc.All<FolioImage>().ToLookup(f => f.ImageId);
         return _doc.All<ImageAsset>().OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => i.Id.ToString(), StringComparer.Ordinal).Select(i =>
         {
             var field = TitleBlocks.IsImageName(i.Name) ? TitleBlocks.ImagePrefix + i.Name : null;
@@ -36,6 +38,8 @@ public sealed class ProjectImageManager
             if (field != null)
                 foreach (var ed in editors.Where(e => e.UsesField(field)))
                     if (!used.Contains(ed.Template.Id, StringComparer.OrdinalIgnoreCase)) used.Add(ed.Template.Id);
+            foreach (var n in placed[i.Id].Select(f => _doc.Get<Folio>(f.FolioId)?.Number).OfType<int>().Distinct().Order())
+                used.Add("folio " + n.ToString(System.Globalization.CultureInfo.InvariantCulture));
             return new ProjectImageInfo(i, field, logo != null && logo.Id == i.Id, used);
         }).ToList();
     }
@@ -125,7 +129,7 @@ public sealed class ProjectImageManager
         {
             var why = new List<string>();
             if (info.IsLogo) why.Add("logo du projet");
-            if (info.UsedBy.Count > 0) why.Add("cartouches : " + string.Join(", ", info.UsedBy));
+            if (info.UsedBy.Count > 0) why.Add("cartouches ou folios : " + string.Join(", ", info.UsedBy));
             throw new InvalidOperationException($"l'image « {img.Name} » est utilisée ({string.Join(" ; ", why)})");
         }
         using var tx = _doc.Begin("Supprimer l'image « " + img.Name + " »");

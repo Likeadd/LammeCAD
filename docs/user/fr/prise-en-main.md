@@ -2,6 +2,8 @@
 
 ## Projet
 
+- **Au lancement**, la fenêtre s'ouvre en grand et l'écran d'accueil demande de créer ou d'ouvrir un projet. Un nouveau projet doit être enregistré sur l'ordinateur avant de commencer ; fermer l'écran d'accueil quitte LammeCAD. Un projet ouvert par double-clic passe outre cet écran ; une copie de récupération d'un projet jamais enregistré doit d'abord être enregistrée (refus : retour à l'écran d'accueil).
+- **Taille de l'écran** : chaque fenêtre tient dans l'écran qui l'affiche (jamais plus grande, jamais en partie hors de l'écran) ; une fenêtre trop haute fait défiler son contenu. Sur un écran peu haut (moins de 700 points une fois l'échelle d'interface appliquée, par exemple 1366 × 768 à 125 % ou 1024 × 600), les panneaux empilés passent en onglets d'un même volet : Propriétés, Bibliothèque et Aperçu à droite, Explorateur, Historique et Calques à gauche. Une disposition enregistrée reste prioritaire.
 - **Nouveau projet** (`file.new`, partiel) et **Ouvrir un projet** (`file.open`, partiel) : un projet est un fichier `.vcad` (base SQLite).
 - **Enregistrer** (`file.save`) et **Enregistrer sous** (`file.save.as`) : écriture atomique (fichier temporaire puis remplacement), vérification de l'intégrité à l'ouverture.
 - **Ouvrir en lecture seule** (`file.open.readonly`) : aucune modification possible (bandeau en haut, « (lecture seule) » dans le titre) ; navigation, recherche, export et impression restent possibles. Un projet déjà ouvert ailleurs est proposé en lecture seule ; un fichier en lecture seule sur le disque s'ouvre ainsi automatiquement. **Enregistrer** passe alors par **Enregistrer sous** : la copie enregistrée est modifiable, l'original n'est jamais écrasé.

@@ -41,9 +41,21 @@ public sealed class StartWindow : Window
         if (window.Choice is { } c) vm.Registry.Execute(c.Id, c.Parameter);
     }
 
-    public StartWindow(MainViewModel vm)
+    /// <summary>Écran obligatoire du lancement : rend la commande choisie sans l'exécuter, nulle si l'écran est fermé (l'appelant quitte l'application).</summary>
+    internal static (string Id, object? Parameter)? Pick(MainViewModel vm, Window? owner)
+    {
+        var window = new StartWindow(vm, required: true) { Owner = owner };
+        window.ShowDialog();
+        return window.Choice;
+    }
+
+    /// <summary>Écran obligatoire : ni « Afficher au démarrage » ni « Continuer sans projet » ; Bibliothèque et Paramètres (non modaux) masqués.</summary>
+    internal bool Required { get; }
+
+    public StartWindow(MainViewModel vm, bool required = false)
     {
         _vm = vm;
+        Required = required;
         Resources.MergedDictionaries.Add(Visuals.Styles());
         Title = Text.Get("start.title");
         Width = 1120; Height = 720; MinWidth = 860; MinHeight = 560;
@@ -80,8 +92,11 @@ public sealed class StartWindow : Window
         var nav = new StackPanel { Margin = new Thickness(12, 0, 12, 0) };
         nav.Children.Add(NavItem("home", "shell.home", "start.nav.home"));
         nav.Children.Add(NavItem("projects", "rail.project", "start.nav.projects"));
-        nav.Children.Add(NavItem("library", "rail.symbols", "start.nav.library"));
-        nav.Children.Add(NavItem("settings", "shell.settings", "start.nav.settings"));
+        if (!Required)
+        {
+            nav.Children.Add(NavItem("library", "rail.symbols", "start.nav.library"));
+            nav.Children.Add(NavItem("settings", "shell.settings", "start.nav.settings"));
+        }
 
         ShowAtLaunch.Content = Text.Get("start.show");
         ShowAtLaunch.SetResourceReference(ForegroundProperty, "Volt.TextMuted");
@@ -90,14 +105,16 @@ public sealed class StartWindow : Window
         ShowAtLaunch.Click += (_, _) => _vm.StorePreference(PrefKeys.StartScreen, ShowAtLaunch.IsChecked == true);
         ShowAtLaunch.Margin = new Thickness(20, 0, 16, 10);
 
-        var close = new Button { Content = Visuals.IconText("shell.chevron", Text.Get("start.close"), "Volt.TextMuted"), IsCancel = true, Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(12, 0, 12, 8) };
+        var closeKey = Required ? "start.quit" : "start.close";
+        var close = new Button { Content = Visuals.IconText("shell.chevron", Text.Get(closeKey), "Volt.TextMuted"), IsCancel = true, Padding = new Thickness(10, 7, 10, 7), Margin = new Thickness(12, 0, 12, 8) };
         close.Style = (Style)Resources["Modern.Flat"];
         close.SetResourceReference(ForegroundProperty, "Volt.TextMuted");
         close.HorizontalContentAlignment = HorizontalAlignment.Left;
-        AutomationProperties.SetName(close, Text.Get("start.close"));
+        AutomationProperties.SetName(close, Text.Get(closeKey));
         close.Click += (_, _) => Close();
 
-        var bottom = new StackPanel { Children = { ShowAtLaunch, close, User() } };
+        var bottom = new StackPanel { Children = { close, User() } };
+        if (!Required) bottom.Children.Insert(0, ShowAtLaunch);
         var dock = new DockPanel();
         DockPanel.SetDock(brand, Dock.Top);
         DockPanel.SetDock(bottom, Dock.Bottom);
@@ -123,8 +140,9 @@ public sealed class StartWindow : Window
 
     private Button NavItem(string id, string icon, string key)
     {
-        var tint = new Border { CornerRadius = new CornerRadius(8), Opacity = 0.12, Visibility = Visibility.Collapsed };
+        var tint = new Border { Visibility = Visibility.Collapsed };   // page affichée : pastille pleine d'accent (style « Cartes »)
         tint.SetResourceReference(Border.BackgroundProperty, "Volt.Accent");
+        tint.SetResourceReference(Border.CornerRadiusProperty, "Volt.RadiusPill");
         var row = Visuals.IconText(icon, Text.Get(key), "Volt.TextMuted");
         row.Margin = new Thickness(12, 9, 12, 9);
         var button = new Button { Content = new Grid { Children = { tint, row } }, Padding = new Thickness(0), Margin = new Thickness(0, 1, 0, 1), Tag = id };
@@ -186,8 +204,8 @@ public sealed class StartWindow : Window
             var row = (StackPanel)((Grid)button.Content).Children[1];
             foreach (var child in row.Children.OfType<FrameworkElement>())
             {
-                if (child is TextBlock t) { t.SetResourceReference(TextBlock.ForegroundProperty, on ? "Volt.Accent" : "Volt.Text"); t.FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal; }
-                else if (child is Viewbox { Child: Canvas { Children: [System.Windows.Shapes.Path p] } }) p.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, on ? "Volt.Accent" : "Volt.TextMuted");
+                if (child is TextBlock t) { t.SetResourceReference(TextBlock.ForegroundProperty, on ? "Volt.OnAccent" : "Volt.Text"); t.FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal; }
+                else if (child is Viewbox { Child: Canvas { Children: [System.Windows.Shapes.Path p] } }) p.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, on ? "Volt.OnAccent" : "Volt.TextMuted");
             }
         }
         ActionButtons.Clear();

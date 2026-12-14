@@ -34,6 +34,12 @@
 - Un **aperçu** (rapport) liste ce qui sera posé et ce qui n'a pas tenu avec la raison : encombrement inconnu (article absent du catalogue ou sans dimension), trop large ou trop haut pour la plaque, profondeur utile dépassée, plus de place. Après confirmation, tout est écrit en **une seule étape d'annulation** ; si rien ne peut être placé, rien n'est écrit.
 - **Placer l'appareil sélectionné sur la plaque (un clic)** (`layout.component.autoplace`, fait) : applique la dernière disposition de la session à l'objet choisi dans « À placer » (sans dernière disposition, le formulaire s'ouvre).
 
+## Générer l'implantation en un clic
+
+- **Générer l'implantation** (`layout.generate`, bouton du même nom dans la fenêtre d'implantation, rubrique Équipement du menu Implantation, fait) : sans armoire, la pose d'armoire est d'abord demandée. Puis chaque plaque de montage reçoit les appareils « À placer » sur des **rails DIN TH35-7,5** créés selon la place nécessaire, avec une **goulotte avant la première rangée et après chacune**, et **une goulotte verticale de chaque côté** quand la plaque est vide. La **section des goulottes** dépend du nombre d'appareils (jusqu'à 8 : 40 × 40 ; 20 : 60 × 60 ; 40 : 80 × 80 ; au-delà : 100 × 80 mm, tableau indicatif à valider) ; si tout ne tient pas, des goulottes plus petites puis sans goulottes latérales sont essayées, et le reste passe sur la plaque suivante. Boutons, voyants et IHM vont sur la porte. Un aperçu (appareils, rails, goulottes, non placés) est demandé avant d'écrire ; le tout, cotes comprises, est **une seule étape d'annulation**.
+- **Coter le matériel** (`layout.dimension.auto`, fait) : pour chaque rangée, une chaîne de cotes au-dessus des appareils (bord gauche de la face, bord gauche de chaque appareil, bord droit du dernier, bord droit de la face) et, à droite de la vue, les axes des rails depuis le haut. Les intervalles trop petits pour être lus à l'échelle de la vue (moins de 4 mm sur le papier, par exemple des bornes jointives) sont cotés ensemble. Relancer la commande remplace les cotes automatiques précédentes ; les cotes ajoutées à la main sont gardées.
+- Les cotes hors-tout de l'armoire sont placées à l'intérieur du cadre du folio.
+
 ## Zones
 
 - **Créer une zone** (`layout.zone.create`, fait) : rectangle nommé (par exemple « Puissance ») sur une face. Une zone ne produit ni ligne de nomenclature ni chevauchement ; seul un dépassement de la face est signalé. On la sélectionne par sa bande de titre. Une zone peut borner la disposition automatique.

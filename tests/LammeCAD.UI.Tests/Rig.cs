@@ -27,6 +27,16 @@ public sealed class FakeUi : IUiServices
     public Func<NewProjectForm, bool>? NewProject { get; set; }
     public bool? AskNewProject(NewProjectForm form) => NewProject?.Invoke(form);
 
+    /// <summary>Choix successifs de l'écran d'accueil obligatoire (nul ou file épuisée = écran fermé) ; nul = écran non fourni, pas d'obligation.</summary>
+    public Queue<(string Id, object? Parameter)>? RequiredStarts { get; set; }
+    public int RequiredStartScreens { get; private set; }
+    public bool RequiresProjectAtStart => RequiredStarts != null;
+    public (string Id, object? Parameter)? PickRequiredStart(MainViewModel vm)
+    {
+        RequiredStartScreens++;
+        return RequiredStarts is { Count: > 0 } q ? q.Dequeue() : null;
+    }
+
     public void Info(string text) => Messages.Add("info: " + text);
     public void Warn(string text) => Messages.Add("warn: " + text);
     public void Error(string text) => Messages.Add("error: " + text);

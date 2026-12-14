@@ -27,6 +27,12 @@ public sealed record SeeProjectData(string Name, string Version)
     public ValueList<SeeText> Texts { get; init; }
     public ValueList<SeeGraphic> Graphics { get; init; }
     public ValueList<SeeRevision> Revisions { get; init; }
+    /// <summary>Images posées sur les folios (objets graphiques de type 16 lisibles).</summary>
+    public ValueList<SeeImage> Images { get; init; }
+    /// <summary>Plans d'implantation : passage des unités du plan aux mm du folio.</summary>
+    public ValueList<SeePlan> Plans { get; init; }
+    /// <summary>Rails d'implantation du projet (comptés : leur structure n'est pas relevée).</summary>
+    public int Rails { get; init; }
 }
 
 /// <summary>Folio. <see cref="Type"/> : 9 schéma, 7 folio généré par SEE, 3 implantation, 13 page interne.</summary>

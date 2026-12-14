@@ -64,7 +64,8 @@ public class UserJourneyTests
         }
         public string Tag(string name) => Vm.TagOf(Now(name));
         public FolioViewModel FolioNo(int number) => Vm.Folios.Single(f => f.Number == number);
-        public void Activate(int number) { Vm.ActiveFolio = FolioNo(number); ThemeHotSwitchTests.Flush(); }
+        /// <summary>Folio actif à 100 % : la tolérance d'accrochage (en pixels) ne dépend pas de la taille de l'écran de la machine de test.</summary>
+        public void Activate(int number) { Vm.ActiveFolio = FolioNo(number); ThemeHotSwitchTests.Flush(); Folio.ZoomToPercent(100); ThemeHotSwitchTests.Flush(); }
 
         /// <summary>Pose un symbole : touche S impossible sans recherche (doublure) → commande d'insertion avec clé, puis clic, puis Échap.</summary>
         public SymbolInstance Place(string name, string key, double x, double y)

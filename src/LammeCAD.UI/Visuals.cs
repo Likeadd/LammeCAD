@@ -60,9 +60,10 @@ internal static class Visuals
     /// <summary>Carte (bord fin, coins arrondis, fond de surface).</summary>
     internal static Border Card(UIElement child, Thickness? padding = null)
     {
-        var card = new Border { Child = child, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Padding = padding ?? new Thickness(4, 2, 4, 2), Margin = new Thickness(0, 0, 0, 14) };
+        var card = new Border { Child = child, BorderThickness = new Thickness(1), Padding = padding ?? new Thickness(4, 2, 4, 2), Margin = new Thickness(0, 0, 0, 14) };
         card.SetResourceReference(Border.BackgroundProperty, "Volt.Surface");
         card.SetResourceReference(Border.BorderBrushProperty, "Volt.Border");
+        card.SetResourceReference(Border.CornerRadiusProperty, "Volt.RadiusCard");
         return card;
     }
 

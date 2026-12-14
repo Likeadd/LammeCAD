@@ -95,6 +95,8 @@ public class P26WindowShotsTests
                 break;
             case "main-inspector":
                 var main = ThemeHotSwitchTests.Show(vm, 1366, 768);
+                main.CompactForScreen(main.ActualHeight);   // comme l'application (MainWindow.AdaptToScreen) : panneaux en onglets si l'écran est court
+                ThemeHotSwitchTests.Flush();
                 var symbol = vm.Doc.All<SymbolInstance>().Single();
                 vm.ActiveFolio!.Selection.Set(new[] { symbol.Id });
                 ThemeHotSwitchTests.Flush();

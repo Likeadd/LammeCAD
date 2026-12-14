@@ -33,7 +33,7 @@ public sealed class LayoutWindow : Window
             ("layout.component.place", Text.Get("layoutwindow.015")), ("layout.rail.add", Text.Get("layoutwindow.014")), ("layout.duct.add", Text.Get("layoutwindow.013")), ("layout.accessory.add", Text.Get("layoutwindow.012")),
             ("layout.item.rotate", Text.Get("layoutwindow.011")), ("layout.item.mount", Text.Get("layoutwindow.010")), ("layout.item.delete", Text.Get("layoutwindow.009")), ("layout.dimension.add", Text.Get("layoutwindow.008")),
             ("layout.grid.toggle", Text.Get("layoutwindow.007")), ("layout.check", Text.Get("layoutwindow.006")), ("layout.export", Text.Get("dialogs.014")),
-            ("layout.bom.sync", Text.Get("lp.btn.sync")), ("layout.auto.arrange", Text.Get("lp.btn.arrange")), ("layout.component.autoplace", Text.Get("lp.btn.autoplace")),
+            ("layout.generate", Text.Get("lgen.btn.generate")), ("layout.dimension.auto", Text.Get("lgen.btn.dims")), ("layout.bom.sync", Text.Get("lp.btn.sync")), ("layout.auto.arrange", Text.Get("lp.btn.arrange")), ("layout.component.autoplace", Text.Get("lp.btn.autoplace")),
             ("layout.zone.create", Text.Get("lp.btn.zone")), ("layout.orphans.remove", Text.Get("lp.btn.orphans")),
             ("layout.zone.assign", Text.Get("lp25.btn.zoneassign")), ("layout.item.sheet", Text.Get("lp25.btn.sheet")),
             ("layout.duct.attach", Text.Get("lp25.btn.attach")), ("layout.ductfill.settings", Text.Get("lp25.btn.fill")),

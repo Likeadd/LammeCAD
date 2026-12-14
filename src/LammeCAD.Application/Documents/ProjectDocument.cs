@@ -542,6 +542,12 @@ public sealed class ProjectDocument
             case TextGlossary gl:
                 if (TextGlossary.Check(gl) is { } badGlossary) throw new ArgumentException(badGlossary);
                 break;
+            case FolioImage fi:
+                // contenu de fichier non fiable : cadre fini, non vide, à l'échelle d'un folio
+                if (!(double.IsFinite(fi.Box.X) && double.IsFinite(fi.Box.Y) && fi.Box.Width > 0 && fi.Box.Height > 0 && fi.Box.Width <= 10_000 && fi.Box.Height <= 10_000
+                      && Math.Abs(fi.Box.X) <= 100_000 && Math.Abs(fi.Box.Y) <= 100_000))
+                    throw new ArgumentException("image de folio : cadre invalide");
+                break;
             case ImageAsset img:
                 // contenu de fichier non fiable : format, dimensions et taille revérifiés sur les octets
                 if (ImageFormats.Check(img) is { } badImage) throw new ArgumentException(badImage);

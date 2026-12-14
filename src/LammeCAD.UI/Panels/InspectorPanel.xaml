@@ -55,7 +55,7 @@
                     <TextBox x:Name="PropsSearch" Text="{Binding Properties.SearchText, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="{local:T inspector.search}" AutomationProperties.Name="{local:T inspector.search}" />
                     <!-- texte d'aide dans le champ vide : sans lui, la recherche ressemble à un champ de saisie sans libellé -->
-                    <TextBlock Text="{local:T inspector.search.hint}" Foreground="{DynamicResource Volt.TextMuted}" Margin="6,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock Text="{local:T inspector.search.hint}" Foreground="{DynamicResource Volt.TextMuted}" Margin="6,0" VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Visibility" Value="Collapsed" />

@@ -69,9 +69,9 @@ internal static class CommandGroups
         ["layout"] = new[]
         {
             G("cabinet", new[] { "layout.panel.place" }, "layout.panel", "layout.view", "layout.plate", "layout.door", "layout.sheet"),
-            G("equipment", new[] { "layout.component.place", "layout.rail.add", "layout.duct.add", "layout.accessory.add" },
-                "layout.component", "layout.rail", "layout.duct", "layout.accessory", "layout.item", "layout.pebar", "layout.handle", "layout.auto", "layout.bom", "layout.zone", "layout.orphans"),
-            G("checks", new[] { "layout.dimension.add", "layout.check" }, "layout.dimension", "layout.grid", "layout.check", "layout.thermal", "layout.routes"),
+            G("equipment", new[] { "layout.generate", "layout.component.place", "layout.rail.add", "layout.duct.add", "layout.accessory.add" },
+                "layout.component", "layout.rail", "layout.duct", "layout.accessory", "layout.item", "layout.pebar", "layout.handle", "layout.auto", "layout.bom", "layout.zone", "layout.orphans", "layout.generate"),
+            G("checks", new[] { "layout.dimension.auto", "layout.dimension.add", "layout.check" }, "layout.dimension", "layout.grid", "layout.check", "layout.thermal", "layout.routes"),
             G("exports", new[] { "layout.export" }, "layout.export", "layout.drilling"),
         },
         ["reports"] = new[]

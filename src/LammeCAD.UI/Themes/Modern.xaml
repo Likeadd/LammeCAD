@@ -14,7 +14,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10"
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource Volt.RadiusCard}"
                             Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                     </Border>
@@ -57,7 +57,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="{DynamicResource Volt.RadiusPill}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -76,7 +76,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.BorderStrong}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.BorderStrong}" BorderThickness="1" CornerRadius="{DynamicResource Volt.RadiusPill}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -100,7 +100,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{DynamicResource Volt.Accent}" BorderBrush="Transparent" BorderThickness="2" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="Bd" Background="{DynamicResource Volt.Accent}" BorderBrush="Transparent" BorderThickness="2" CornerRadius="{DynamicResource Volt.RadiusPill}" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -139,20 +139,14 @@
         </Setter>
     </Style>
 
-    <!-- champs des écrans modernes : même hauteur, même arrondi et même fond que les cartes (le gabarit global reste celui de l'application) -->
+    <!-- champs des écrans modernes : même hauteur et même fond que les cartes (arrondi Volt.RadiusField du gabarit global) -->
     <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
-        <Style.Resources>
-            <CornerRadius x:Key="Volt.Radius">8</CornerRadius>
-        </Style.Resources>
         <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="Padding" Value="10,5,22,5" />
         <Setter Property="MinHeight" Value="32" />
     </Style>
     <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-        <Style.Resources>
-            <CornerRadius x:Key="Volt.Radius">8</CornerRadius>
-        </Style.Resources>
         <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="Padding" Value="8,5" />
@@ -160,7 +154,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
-    <!-- élément de la liste des sections : pastille arrondie, sélection = surface + barre d'accent -->
+    <!-- élément de la liste des sections : pastille arrondie, sélection = pastille pleine d'accent (style « Cartes ») -->
     <Style x:Key="Modern.NavItem" TargetType="ListBoxItem">
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Padding" Value="10,7" />
@@ -171,7 +165,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Grid>
-                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="{DynamicResource Volt.RadiusPill}" Padding="{TemplateBinding Padding}">
                             <ContentPresenter />
                         </Border>
                         <Border x:Name="Bar" Width="3" CornerRadius="1.5" HorizontalAlignment="Left" Margin="0,8" Background="{DynamicResource Volt.Accent}" Visibility="Collapsed" />
@@ -179,8 +173,8 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /></Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Surface}" />
-                            <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Accent}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Volt.OnAccent}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" /></Trigger>

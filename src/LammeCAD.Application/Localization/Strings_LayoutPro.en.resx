@@ -156,4 +156,16 @@
   <data name="lp26.btn.thermal" xml:space="preserve"><value>Thermal</value></data>
   <data name="lp26.btn.thermalsettings" xml:space="preserve"><value>Thermal settings</value></data>
   <data name="lp26.btn.thermalexport" xml:space="preserve"><value>Export thermal</value></data>
+  <data name="cmd.layout.generate" xml:space="preserve"><value>Generate the layout (rails, ducts, devices, dimensions)…</value></data>
+  <data name="cmd.layout.dimension.auto" xml:space="preserve"><value>Dimension the equipment</value></data>
+  <data name="lgen.btn.generate" xml:space="preserve"><value>Generate layout</value></data>
+  <data name="lgen.btn.dims" xml:space="preserve"><value>Dimension equipment</value></data>
+  <data name="lgen.dims" xml:space="preserve"><value>Equipment dimensioning: {0} dimension(s) placed (previous automatic dimensions are replaced, hand-made dimensions are kept).</value></data>
+  <data name="lgen.noenclosure" xml:space="preserve"><value>No enclosure: first place an enclosure on a layout folio.</value></data>
+  <data name="lgen.plate" xml:space="preserve"><value>Plate {0}: {1} device(s) on {2} TH35 rail(s), {3} duct(s) {4} mm, side ducts: {5}.</value></data>
+  <data name="lgen.door" xml:space="preserve"><value>Door {0}: {1} front-panel device(s).</value></data>
+  <data name="lgen.side.yes" xml:space="preserve"><value>yes</value></data>
+  <data name="lgen.side.no" xml:space="preserve"><value>no</value></data>
+  <data name="lgen.nothing" xml:space="preserve"><value>Nothing to lay out: no device of the "To place" list fits on the plates or doors.</value></data>
+  <data name="lgen.confirm" xml:space="preserve"><value>Generate this layout with the equipment dimensions (a single undo step)?</value></data>
 </root>

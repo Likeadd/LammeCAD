@@ -63,6 +63,39 @@ public class LayoutProUiTests
     }
 
     [Fact]
+    public void Generate_lays_out_and_dimensions_in_one_undo_step_and_the_dimension_command_replaces_only_its_own()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = Vm(rig, ui, 12);
+        foreach (var id in new[] { "layout.generate", "layout.dimension.auto" })
+        {
+            vm.Registry.Find(id)!.Menu.Should().Be("Implantation");
+            LammeCAD.Application.Localization.Text.Has("cmd." + id, LammeCAD.Application.Localization.Text.English).Should().BeTrue();
+        }
+        int questions = ui.Questions;
+        OneStep(vm, "layout.generate", new GenerateLayoutArgs());
+        ui.Questions.Should().Be(questions, "paramètre explicite : pas de confirmation");
+        vm.Results.Should().Contain(l => l.Contains("Plaque 1 : 12 appareil(s)") && l.Contains("goulottes latérales : oui"));
+        vm.LayoutSvc.Report.Issues.Should().BeEmpty();
+        var dims = vm.Doc.All<LayoutDimension>().ToList();
+        dims.Should().NotBeEmpty().And.OnlyContain(d => d.Auto);
+        vm.Registry.Execute("layout.dimension.auto", dims[0].EnclosureId).Should().BeTrue();
+        vm.Doc.All<LayoutDimension>().Should().HaveCount(dims.Count).And.NotContain(d => dims.Select(x => x.Id).Contains(d.Id));
+    }
+
+    [Fact]
+    public void Generate_without_an_enclosure_is_refused_when_called_with_explicit_arguments()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = rig.Vm(ui);
+        vm.Registry.Execute("layout.generate", new GenerateLayoutArgs());
+        (vm.Results.Concat(ui.Messages)).Should().Contain(l => l.Contains("Aucune armoire"));
+        vm.Doc.All<LayoutItem>().Should().BeEmpty();
+    }
+
+    [Fact]
     public void AutoArrange_with_explicit_options_is_one_undo_step_and_reports_in_the_journal()
     {
         using var rig = new Rig();

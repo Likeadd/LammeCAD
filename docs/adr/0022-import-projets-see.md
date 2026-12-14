@@ -14,4 +14,9 @@
 Nature des signaux (puissance, neutre, terre, commande, réseau) et nature des équipements d'après la classe du matériel : déduites d'un seul projet. Hauteur des textes : estimée.
 
 ## Conséquences
-L'implantation d'armoire n'est pas reprise. Le format n'est pas documenté publiquement : une évolution de SEE peut rendre un projet illisible, il est alors refusé avec un message.
+L'implantation d'armoire (armoire, rails, appareils implantés) n'est pas reprise. Le format n'est pas documenté publiquement : une évolution de SEE peut rendre un projet illisible, il est alors refusé avec un message.
+
+## Avenant du 2026-12-13 (demande de l'utilisateur)
+- **Images posées sur les folios** (objets graphiques de type 16) : désormais lues. Ce sont des images de l'utilisateur (photo, plan de son armoire), pas des éléments de SEE. Octets relus par `ImageFormats` (PNG ou JPEG, 2 Mio, 8192 px), au plus 8 images différentes par projet, une image par contenu. Cadre converti en mm ; sur un folio d'implantation, par le plan (`SEE_PLAN`). Image dessinée sans déformation, centrée dans son cadre. Structure relevée sur un seul projet : **À VALIDER** sur d'autres.
+- **Folio d'implantation** : sans appareil ni rail, repris tel quel (textes, traits, images) et signalé « converti ». Avec appareils ou rails, la perte reste signalée ; aucune structure de SEE n'est devinée sans projet d'exemple.
+- Les dessins des symboles et des cartouches de SEE restent **jamais lus** (décision 2 inchangée pour eux).

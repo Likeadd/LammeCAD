@@ -94,6 +94,10 @@ public interface IUiServices
 
     /// <summary>Écran d'accueil (nouveau projet, ouverture, projets récents).</summary>
     void ShowStartScreen(MainViewModel vm) { }
+    /// <summary>Vrai : au lancement sans fichier, un projet enregistré sur disque est exigé (<see cref="PickRequiredStart"/>). Faux par défaut.</summary>
+    bool RequiresProjectAtStart => false;
+    /// <summary>Écran d'accueil obligatoire : commande choisie (et son paramètre), nulle si l'utilisateur le ferme (l'application se ferme alors).</summary>
+    (string Id, object? Parameter)? PickRequiredStart(MainViewModel vm) => null;
     /// <summary>Dossier proposé d'abord par les sélecteurs de fichiers (nul : celui du système).</summary>
     void SetDefaultDirectory(string? directory) { }
 }
@@ -197,5 +201,7 @@ public sealed class WpfUiServices : IUiServices
     public void ShowSettingsWindow(MainViewModel vm) => SettingsWindow.ShowSingle(vm, Owner);
     public void ShowFolioExplorer(MainViewModel vm) => FolioExplorerWindow.ShowSingle(vm, Owner);
     public void ShowStartScreen(MainViewModel vm) => StartWindow.Run(vm, Owner);
+    public bool RequiresProjectAtStart => true;
+    public (string Id, object? Parameter)? PickRequiredStart(MainViewModel vm) => StartWindow.Pick(vm, Owner);
     public void ShowShortcutSheet(MainViewModel vm) => new ShortcutSheetWindow(vm) { Owner = Owner }.ShowDialog();
 }

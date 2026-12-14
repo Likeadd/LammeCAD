@@ -32,11 +32,14 @@ public partial class App : System.Windows.Application
             MessageWindow.Show(MainWindow, a.Exception.Message, MessageButtons.Ok, MessageKind.Error, Text.Get("appxaml.001"));
             a.Handled = true;
         };
+        ScreenFit.Register();   // chaque fenêtre tient dans l'écran qui l'affiche, quelle que soit sa taille
+        LammeCAD.UI.MainWindow.AdaptToScreen = true;   // petit écran : panneaux empilés regroupés en onglets
         var vm = new MainViewModel();
         var splash = new SplashWindow();
         splash.Show();
         // .vcad (projet), .vlib (base d'articles) ou .vtb (cartouche) : associations de l'installeur, traitées par MainViewModel.Startup
         var win = new MainWindow(vm, MainViewModel.StartupFileOf(e.Args));
+        win.WindowState = WindowState.Maximized;   // grande fenêtre dès le lancement
         MainWindow = win;
         splash.CloseWhenRendered(win);
         win.Show();

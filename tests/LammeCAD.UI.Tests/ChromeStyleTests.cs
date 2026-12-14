@@ -1,3 +1,4 @@
+using System.Windows.Documents;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
@@ -188,8 +189,8 @@ public class ChromeStyleTests
     public void Corner_radius_is_read_from_the_token_in_every_rounded_template()
     {
         var text = ReadPack("Controls.xaml");
-        Regex.Matches(text, "CornerRadius=\"(?!\\{DynamicResource Volt\\.Radius\\}|\\{TemplateBinding)[^\"]*\"").Should().BeEmpty("coins arrondis lus de Volt.Radius");
-        Regex.Matches(text, "RadiusX=\"(?!\\{DynamicResource Volt\\.RadiusValue\\})[^\"]*\"").Should().BeEmpty();
+        Regex.Matches(text, "CornerRadius=\"(?!\\{DynamicResource Volt\\.Radius(Pill|Card|Field)?\\}|\\{TemplateBinding)[^\"]*\"").Should().BeEmpty("coins arrondis lus de Volt.Radius ou de ses dérivés");
+        Regex.Matches(text, "RadiusX=\"(?!\\{DynamicResource Volt\\.Radius(Pill|Field)?Value\\})[^\"]*\"").Should().BeEmpty();
         StaHost.Run(() =>
         {
             ChromeResources.Apply(Tokens(ThemeMode.Light, i => i with { CornerRadius = 6 }));
@@ -199,7 +200,10 @@ public class ChromeStyleTests
             var button = new Button { Content = "x" };
             button.ApplyTemplate();
             var bd = (Border)button.Template.FindName("Bd", button);
-            bd.CornerRadius.Should().Be(new CornerRadius(6), "le gabarit lit le jeton");
+            app.Resources["Volt.RadiusPill"].Should().Be(new CornerRadius(22.5), "pilule = 3,75 × le rayon");
+            app.Resources["Volt.RadiusCard"].Should().Be(new CornerRadius(18));
+            app.Resources["Volt.RadiusField"].Should().Be(new CornerRadius(12));
+            bd.CornerRadius.Should().Be(new CornerRadius(22.5), "le bouton (pilule) lit le jeton dérivé du rayon");
             ChromeResources.Apply(Tokens(ThemeMode.Light));
             return 0;
         });
@@ -307,6 +311,32 @@ public class ChromeStyleTests
                     Contrast.Ratio(Rgb(markBrush), Rgb(fillBrush)).Should().BeGreaterOrEqualTo(3, $"{mode} {kind} désactivé et coché : marque / fond");
                     host.Close();
                 }
+            }
+            return 0;
+        });
+    }
+
+    [Fact]
+    public void Selected_tab_pill_colours_its_header_only_never_the_page_content()
+    {
+        StaHost.Run(() =>
+        {
+            foreach (var mode in Modes)
+            {
+                ChromeResources.Apply(Tokens(mode));
+                var body = new TextBlock { Text = "Mode" };
+                var tab = new TabItem { Header = "Interface", Content = body, IsSelected = true };
+                var tabs = new TabControl { Items = { tab } };
+                var host = new Window { Content = tabs, Width = 300, Height = 200, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, Left = 0, Top = 0 };
+                host.Show();
+                tabs.UpdateLayout();
+                var text = System.Windows.Application.Current.Resources["Volt.Text"];
+                var onAccent = System.Windows.Application.Current.Resources["Volt.OnAccent"];
+                tab.Foreground.Should().Be(text, $"{mode} : le contenu de l'onglet hérite de TabItem.Foreground");
+                body.Foreground.Should().Be(text, $"{mode} : libellés de la page lisibles");
+                var header = (ContentPresenter)tab.Template.FindName("Hd", tab);
+                TextElement.GetForeground(header).Should().Be(onAccent, $"{mode} : en-tête blanc sur la pilule d'accent");
+                host.Close();
             }
             return 0;
         });

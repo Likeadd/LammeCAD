@@ -384,19 +384,52 @@ public sealed partial class MainViewModel
         var entries = _autosave.FindRecoverable();
         if (entries.Count == 0)
         {
-            if (argPath == null && ShowStartScreenAtLaunch) Ui.ShowStartScreen(this);
+            if (Ui.RequiresProjectAtStart) RequireSavedProject();
+            else if (ShowStartScreenAtLaunch) Ui.ShowStartScreen(this);
             return;
         }
-        if (entries.Count > 1) { RecoveryList(entries); return; }   // liste de récupération : ouvrir, supprimer ou plus tard
+        var start = Doc;
+        if (entries.Count > 1) { RecoveryList(entries); RequireSavedAfterRecovery(start); return; }   // liste de récupération : ouvrir, supprimer ou plus tard
         var entry = entries[0];
         string src = entry.SourcePath;
         string what = src == "" ? Text.Get("mvm-commands.013") : Path.GetFileName(src);
         if (!Ui.AskYesNo(Text.Format("mvm-commands.012", what, entry.SavedUtc.ToLocalTime())))
         {
             _autosave.DiscardEntry(entry);
+            if (Ui.RequiresProjectAtStart) RequireSavedProject();
             return;
         }
         OpenRecovery(entry);
+        RequireSavedAfterRecovery(start);
+    }
+
+    /// <summary>
+    /// Démarrage obligatoire après la question de récupération : une copie restaurée sans fichier d'origine doit être enregistrée (« Enregistrer sous ») ;
+    /// refus ou aucune copie ouverte → écran d'accueil obligatoire.
+    /// </summary>
+    private void RequireSavedAfterRecovery(ProjectDocument before)
+    {
+        if (!Ui.RequiresProjectAtStart || _path != null) return;
+        bool restored = !ReferenceEquals(before, Doc);
+        if (restored && SaveAs()) return;
+        if (restored) Ui.Info(Text.Get("start.required.save"));
+        RequireSavedProject();
+    }
+
+    /// <summary>
+    /// Lancement sans fichier : l'écran d'accueil revient tant qu'aucun projet n'est enregistré sur disque. Un projet créé (nouveau, modèle, import)
+    /// sans dossier passe par « Enregistrer sous » ; refuser ramène à l'écran d'accueil ; fermer l'écran d'accueil quitte l'application.
+    /// </summary>
+    internal void RequireSavedProject()
+    {
+        while (_path == null)
+        {
+            if (Ui.PickRequiredStart(this) is not { } choice) { ExitRequested?.Invoke(); return; }
+            var before = Doc;
+            Registry.Execute(choice.Id, choice.Parameter);
+            if (_path != null || ReferenceEquals(before, Doc)) continue;   // projet ouvert, ou commande sans nouveau projet (raccourcis, aide…)
+            if (!SaveAs()) Ui.Info(Text.Get("start.required.save"));
+        }
     }
 
     /// <summary>

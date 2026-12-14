@@ -210,6 +210,8 @@
   <data name="start.shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="start.show" xml:space="preserve"><value>Show at launch</value></data>
   <data name="start.close" xml:space="preserve"><value>Continue without a project</value></data>
+  <data name="start.quit" xml:space="preserve"><value>Quit LammeCAD</value></data>
+  <data name="start.required.save" xml:space="preserve"><value>Save the project on your computer to start working.</value></data>
   <data name="start.version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="start.intro" xml:space="preserve"><value>Create a project or pick up where you left off.</value></data>
   <data name="start.docs" xml:space="preserve"><value>Documentation</value></data>

@@ -35,6 +35,7 @@ public static class FolioDrawingBuilder
         var sizes = TextSizes.Of(info);
         // langue de sortie : textes libres, titre du folio et description du projet traduits par le glossaire (sorties seulement)
         var tr = Projects.ProjectTranslation.Translator(entities, info);
+        Dictionary<EntityId, ImageAsset>? images = null;
         foreach (var e in onFolio)
         {
             if (layerFx && !layers.IsVisible(e)) continue;
@@ -52,6 +53,10 @@ public static class FolioDrawingBuilder
                     if (!string.IsNullOrWhiteSpace(w.Number)) numbered.Add(w);
                     break;
                 case SymbolInstance i: Symbol(items, i, symbols, components, terminalLabels, inputs, sizes); break;
+                case FolioImage im:
+                    images ??= entities.OfType<ImageAsset>().GroupBy(a => a.Id).ToDictionary(g => g.Key, g => g.First());
+                    if (images.TryGetValue(im.ImageId, out var asset)) items.Add(new DrawImage(DrawPlacement.UserLayer(im.Layer), 0, 0, DashStyle.Solid, im.Box, asset));
+                    break;
             }
         }
         var nodes = numbered.Count == 0 ? null : new WireNodes(onFolio.OfType<Wire>())

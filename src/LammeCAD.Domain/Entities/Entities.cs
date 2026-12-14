@@ -58,6 +58,7 @@ internal sealed class EntityIdConverter : JsonConverter<EntityId>
 [JsonDerivedType(typeof(MacroOccurrence), "macroOccurrence")]
 [JsonDerivedType(typeof(ProjectAttachment), "projectAttachment")]
 [JsonDerivedType(typeof(TextGlossary), "textGlossary")]
+[JsonDerivedType(typeof(FolioImage), "folioImage")]
 public abstract record Entity
 {
     public required EntityId Id { get; init; }
@@ -130,6 +131,16 @@ public sealed record GraphicShape : FolioEntity
     /// <summary>Vrai pour un rectangle portant une localisation.</summary>
     [JsonIgnore]
     public bool IsLocationFrame => Kind == ShapeKind.Rect && !string.IsNullOrWhiteSpace(Location) && Points.Count >= 2;
+}
+
+/// <summary>
+/// Image posée sur un folio (photo, plan, schéma reçu en image) : les octets sont ceux de l'<see cref="ImageAsset"/> <see cref="ImageId"/> du projet,
+/// dessinée dans <see cref="Box"/> (mm folio) sans déformation, centrée. Image absente du projet : rien n'est dessiné.
+/// </summary>
+public sealed record FolioImage : FolioEntity
+{
+    public EntityId ImageId { get; init; }
+    public Rect2 Box { get; init; }
 }
 
 public enum TextAnchor { TopLeft, TopCenter, TopRight, MiddleLeft, Center, MiddleRight, BottomLeft, BottomCenter, BottomRight }

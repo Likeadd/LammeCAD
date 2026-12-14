@@ -34,6 +34,12 @@
 - Una **vista previa** (informe) enumera lo que se colocará y lo que no cupo con el motivo: espacio ocupado desconocido (artículo ausente del catálogo o sin dimensión), demasiado ancho o demasiado alto para la placa, profundidad útil superada, sin más espacio. Tras confirmar, todo se escribe en **un único paso de deshacer**; si no se puede colocar nada, no se escribe nada.
 - **Colocar el aparato seleccionado en la placa (un clic)** (`layout.component.autoplace`, hecho): aplica la última disposición de la sesión al objeto elegido en «Por colocar» (sin última disposición, se abre el formulario).
 
+## Generar la implantación con un clic
+
+- **Generar la implantación** (`layout.generate`, botón del mismo nombre en la ventana de implantación, grupo Equipamiento del menú Implantación, hecho): sin armario, primero se pide colocar uno. Después cada placa de montaje recibe los aparatos «Por colocar» sobre **carriles DIN TH35-7,5** creados según el espacio necesario, con **una canaleta antes de la primera fila y después de cada fila**, y **una canaleta vertical a cada lado** cuando la placa está vacía. La **sección de las canaletas** depende del número de aparatos (hasta 8: 40 × 40; 20: 60 × 60; 40: 80 × 80; más: 100 × 80 mm, tabla orientativa a validar); si no cabe todo, se prueban canaletas más pequeñas y luego sin canaletas laterales, y el resto pasa a la placa siguiente. Pulsadores, pilotos e IHM van en la puerta. Se muestra una vista previa antes de escribir; todo, cotas incluidas, es **un solo paso de deshacer**.
+- **Acotar el material** (`layout.dimension.auto`, hecho): para cada fila, una cadena de cotas encima de los aparatos (borde izquierdo de la cara, borde izquierdo de cada aparato, borde derecho del último, borde derecho de la cara) y, a la derecha de la vista, los ejes de los carriles desde arriba. Los intervalos demasiado pequeños para leerse a la escala de la vista (menos de 4 mm en papel, p. ej. bornas contiguas) se acotan juntos. Volver a ejecutarla sustituye las cotas automáticas anteriores; las cotas añadidas a mano se conservan.
+- Las cotas totales del armario se colocan dentro del marco del folio.
+
 ## Zonas
 
 - **Crear una zona** (`layout.zone.create`, hecho): rectángulo con nombre (por ejemplo «Potencia») sobre una cara. Una zona no produce ni línea de lista de materiales ni solapamiento; solo se señala una salida de la cara. Se selecciona por su banda de título. Una zona puede limitar la disposición automática.

@@ -156,4 +156,16 @@
   <data name="lp26.btn.thermal" xml:space="preserve"><value>Thermique</value></data>
   <data name="lp26.btn.thermalsettings" xml:space="preserve"><value>Réglages thermiques</value></data>
   <data name="lp26.btn.thermalexport" xml:space="preserve"><value>Exporter thermique</value></data>
+  <data name="cmd.layout.generate" xml:space="preserve"><value>Générer l'implantation (rails, goulottes, appareils, cotes)…</value></data>
+  <data name="cmd.layout.dimension.auto" xml:space="preserve"><value>Coter le matériel</value></data>
+  <data name="lgen.btn.generate" xml:space="preserve"><value>Générer l'implantation</value></data>
+  <data name="lgen.btn.dims" xml:space="preserve"><value>Coter le matériel</value></data>
+  <data name="lgen.dims" xml:space="preserve"><value>Cotation du matériel : {0} cote(s) posée(s) (les cotes automatiques précédentes sont remplacées, les cotes saisies à la main sont gardées).</value></data>
+  <data name="lgen.noenclosure" xml:space="preserve"><value>Aucune armoire : placez d'abord une armoire sur un folio d'implantation.</value></data>
+  <data name="lgen.plate" xml:space="preserve"><value>Plaque {0} : {1} appareil(s) sur {2} rail(s) TH35, {3} goulotte(s) {4} mm, goulottes latérales : {5}.</value></data>
+  <data name="lgen.door" xml:space="preserve"><value>Porte {0} : {1} appareil(s) en façade.</value></data>
+  <data name="lgen.side.yes" xml:space="preserve"><value>oui</value></data>
+  <data name="lgen.side.no" xml:space="preserve"><value>non</value></data>
+  <data name="lgen.nothing" xml:space="preserve"><value>Rien à implanter : aucun appareil de la liste « À placer » ne tient sur les plaques ou les portes.</value></data>
+  <data name="lgen.confirm" xml:space="preserve"><value>Générer cette implantation avec la cotation du matériel (une seule étape d'annulation) ?</value></data>
 </root>

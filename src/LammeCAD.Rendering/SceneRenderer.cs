@@ -553,7 +553,30 @@ public sealed class SceneRenderer
                 c.DrawPoints(SKPointMode.Polygon, ToSk(w.Points), tint is { } wireTint ? InkPen(wireTint, DrawPlacement.WireWidth, px) : WirePen(w, th, px));
                 break;
             case SymbolInstance i: DrawSymbol(c, i, th, px, cam, o, tint, 1f); break;
+            case FolioImage im: DrawFolioImage(c, im); break;
         }
+    }
+
+    /// <summary>Images décodées une fois (et non à chaque image affichée), par image du projet ; octets remplacés = nouveau décodage.</summary>
+    private readonly Dictionary<EntityId, (ImageAsset Asset, SKImage? Image)> _folioImages = new();
+    private readonly SKPaint _folioImagePaint = new() { IsAntialias = true, FilterQuality = SKFilterQuality.High };
+
+    /// <summary>Image posée sur le folio : ajustée dans son cadre sans déformation, centrée (comme les sorties) ; image absente ou illisible : rien.</summary>
+    private void DrawFolioImage(SKCanvas c, FolioImage im)
+    {
+        if (_doc.Get(im.ImageId) is not ImageAsset asset || im.Box.Width <= 0 || im.Box.Height <= 0) return;
+        if (!_folioImages.TryGetValue(asset.Id, out var cached) || !ReferenceEquals(cached.Asset, asset))
+        {
+            cached.Image?.Dispose();
+            SKImage? decoded;
+            try { decoded = SKImage.FromEncodedData(asset.Data); }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { decoded = null; }
+            _folioImages[asset.Id] = cached = (asset, decoded);
+        }
+        if (cached.Image is not { } img) return;
+        double k = Math.Min(im.Box.Width / img.Width, im.Box.Height / img.Height);
+        double w = img.Width * k, h = img.Height * k;
+        c.DrawImage(img, SKRect.Create((float)(im.Box.X + ((im.Box.Width - w) / 2)), (float)(im.Box.Y + ((im.Box.Height - h) / 2)), (float)w, (float)h), _folioImagePaint);
     }
 
     /// <summary>Pinceau du lot de segments auquel l'entité appartiendrait (nul : entité dessinée seule).</summary>

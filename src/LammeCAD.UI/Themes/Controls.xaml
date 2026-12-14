@@ -30,16 +30,16 @@
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="12,2" />
-        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Padding" Value="16,3" />
+        <Setter Property="MinHeight" Value="30" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.RadiusPill}">
                             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
                         </Border>
-                        <Rectangle x:Name="FocusRing" Margin="-1" RadiusX="{DynamicResource Volt.RadiusValue}" RadiusY="{DynamicResource Volt.RadiusValue}" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
+                        <Rectangle x:Name="FocusRing" Margin="-1" RadiusX="{DynamicResource Volt.RadiusPillValue}" RadiusY="{DynamicResource Volt.RadiusPillValue}" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsDefaulted" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" /></Trigger>
@@ -100,10 +100,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.RadiusPill}">
                             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
                         </Border>
-                        <Rectangle x:Name="FocusRing" Margin="-1" RadiusX="{DynamicResource Volt.RadiusValue}" RadiusY="{DynamicResource Volt.RadiusValue}" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
+                        <Rectangle x:Name="FocusRing" Margin="-1" RadiusX="{DynamicResource Volt.RadiusPillValue}" RadiusY="{DynamicResource Volt.RadiusPillValue}" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -217,7 +217,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}" />
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.RadiusField}" />
                         <ToggleButton x:Name="Toggle" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
@@ -364,7 +364,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" MinHeight="{DynamicResource Volt.RowHeight}" Padding="{TemplateBinding Padding}" Margin="1,0" CornerRadius="{DynamicResource Volt.Radius}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" MinHeight="{DynamicResource Volt.RowHeight}" Padding="{TemplateBinding Padding}" Margin="1,0" CornerRadius="{DynamicResource Volt.RadiusField}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition x:Name="IconColumn" Width="Auto" MinWidth="22" SharedSizeGroup="VoltMenuIcon" />
@@ -382,7 +382,7 @@
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Bottom" PopupAnimation="None"
                                IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
                             <!-- même pastille que la barre flottante du dessin : arrondie, ombre douce (marge réservée à l'ombre) -->
-                            <Border Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1" Padding="4" CornerRadius="10"
+                            <Border Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="1" Padding="6" CornerRadius="{DynamicResource Volt.RadiusCard}"
                                     Margin="0,2,10,10" Effect="{DynamicResource Volt.Shadow}">
                                 <Grid Grid.IsSharedSizeScope="True">
                                     <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
@@ -458,7 +458,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="4" CornerRadius="{DynamicResource Volt.Radius}">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="6" CornerRadius="{DynamicResource Volt.RadiusCard}">
                         <Grid Grid.IsSharedSizeScope="True">
                             <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" /></ScrollViewer>
                         </Grid>
@@ -479,7 +479,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
-                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource Volt.Radius}">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource Volt.RadiusField}">
                         <ContentPresenter />
                     </Border>
                 </ControlTemplate>
@@ -632,10 +632,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.RadiusField}">
                             <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
                         </Border>
-                        <Rectangle x:Name="FocusRing" RadiusX="{DynamicResource Volt.RadiusValue}" RadiusY="{DynamicResource Volt.RadiusValue}" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
+                        <Rectangle x:Name="FocusRing" RadiusX="{DynamicResource Volt.RadiusFieldValue}" RadiusY="{DynamicResource Volt.RadiusFieldValue}" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" /></Trigger>
@@ -668,10 +668,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="PasswordBox">
                     <Grid SnapsToDevicePixels="True">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.Radius}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.RadiusField}">
                             <ScrollViewer x:Name="PART_ContentHost" Padding="{TemplateBinding Padding}" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
                         </Border>
-                        <Rectangle x:Name="FocusRing" RadiusX="{DynamicResource Volt.RadiusValue}" RadiusY="{DynamicResource Volt.RadiusValue}" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
+                        <Rectangle x:Name="FocusRing" RadiusX="{DynamicResource Volt.RadiusFieldValue}" RadiusY="{DynamicResource Volt.RadiusFieldValue}" Stroke="{DynamicResource Volt.Focus}" StrokeThickness="{DynamicResource Volt.FocusThickness}" IsHitTestVisible="False" Visibility="Collapsed" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" /></Trigger>
@@ -957,8 +957,8 @@
                             <RowDefinition x:Name="Row0" Height="Auto" />
                             <RowDefinition x:Name="Row1" Height="*" />
                         </Grid.RowDefinitions>
-                        <TabPanel x:Name="HeaderPanel" Grid.Row="0" Grid.Column="0" Margin="0" IsItemsHost="True" Background="Transparent" Panel.ZIndex="1" KeyboardNavigation.TabIndex="1" />
-                        <Border x:Name="ContentPanel" Grid.Row="1" Grid.Column="0" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
+                        <TabPanel x:Name="HeaderPanel" Grid.Row="0" Grid.Column="0" Margin="0,0,0,8" IsItemsHost="True" Background="Transparent" Panel.ZIndex="1" KeyboardNavigation.TabIndex="1" />
+                        <Border x:Name="ContentPanel" Grid.Row="1" Grid.Column="0" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.RadiusCard}" Padding="1" KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
                             <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                         </Border>
                     </Grid>
@@ -996,44 +996,31 @@
         </Setter>
     </Style>
 
+    <!-- onglets en pastilles (style « Cartes ») : contour fin au repos, sélection = pastille pleine d'accent -->
     <Style TargetType="TabItem">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
         <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
-        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="Padding" Value="14,5" />
+        <Setter Property="Margin" Value="0,0,6,0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-                        <Grid>
-                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
-                            <Border x:Name="Bar" Height="2" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Margin="-10,0" Background="Transparent" />
-                        </Grid>
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}" CornerRadius="{DynamicResource Volt.RadiusPill}" SnapsToDevicePixels="True">
+                        <ContentPresenter x:Name="Hd" ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="TabStripPlacement" Value="Bottom"><Setter TargetName="Bar" Property="VerticalAlignment" Value="Top" /></Trigger>
-                        <Trigger Property="TabStripPlacement" Value="Left">
-                            <Setter TargetName="Bar" Property="Height" Value="NaN" />
-                            <Setter TargetName="Bar" Property="Width" Value="2" />
-                            <Setter TargetName="Bar" Property="HorizontalAlignment" Value="Right" />
-                            <Setter TargetName="Bar" Property="VerticalAlignment" Value="Stretch" />
-                            <Setter TargetName="Bar" Property="Margin" Value="0,-4" />
-                        </Trigger>
-                        <Trigger Property="TabStripPlacement" Value="Right">
-                            <Setter TargetName="Bar" Property="Height" Value="NaN" />
-                            <Setter TargetName="Bar" Property="Width" Value="2" />
-                            <Setter TargetName="Bar" Property="HorizontalAlignment" Value="Left" />
-                            <Setter TargetName="Bar" Property="VerticalAlignment" Value="Stretch" />
-                            <Setter TargetName="Bar" Property="Margin" Value="0,-4" />
-                        </Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter Property="Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>
+                        <Trigger Property="TabStripPlacement" Value="Bottom"><Setter Property="Margin" Value="0,8,6,0" /></Trigger>
+                        <Trigger Property="TabStripPlacement" Value="Left"><Setter Property="Margin" Value="0,0,8,6" /><Setter TargetName="Bd" Property="Padding" Value="14,6" /></Trigger>
+                        <Trigger Property="TabStripPlacement" Value="Right"><Setter Property="Margin" Value="8,0,0,6" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter TargetName="Hd" Property="TextElement.Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Bg}" />
-                            <Setter TargetName="Bar" Property="Background" Value="{DynamicResource Volt.Highlight}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Accent}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Volt.Accent}" />
+                            <Setter TargetName="Hd" Property="TextElement.Foreground" Value="{DynamicResource Volt.OnAccent}" />
                         </Trigger>
-                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Hd" Property="TextElement.Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -1041,54 +1028,45 @@
     </Style>
 
     <!-- ===== Cases, boutons radio ===== -->
+    <!-- case à cocher = interrupteur (style « Cartes ») : piste arrondie, curseur à droite quand coché ; indéterminé = curseur au milieu -->
     <Style TargetType="CheckBox">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource Volt.FocusVisual}" />
         <Setter Property="FontFamily" Value="{DynamicResource Volt.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource Volt.FontSize}" />
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
-        <Setter Property="Background" Value="{DynamicResource Volt.Field}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Volt.BorderStrong}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.BorderStrong}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
                     <StackPanel Orientation="Horizontal" SnapsToDevicePixels="True" Background="Transparent">
-                        <Border x:Name="Box" Width="14" Height="14" VerticalAlignment="Center" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource Volt.Radius}">
+                        <Border x:Name="Box" Width="30" Height="17" VerticalAlignment="Center" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource Volt.RadiusPill}">
                             <Grid>
-                                <Path x:Name="Mark" Data="M2.5,6.5 L5.5,9.5 L10.5,3" Stroke="{DynamicResource Volt.HighlightText}" StrokeThickness="1.6" Visibility="Collapsed" />
-                                <Rectangle x:Name="Dash" Width="6" Height="2" Fill="{DynamicResource Volt.HighlightText}" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                                <Ellipse x:Name="Mark" Width="11" Height="11" Margin="2,0" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{DynamicResource Volt.OnAccent}" />
+                                <Ellipse x:Name="Dash" Width="11" Height="11" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource Volt.OnAccent}" Visibility="Collapsed" />
                             </Grid>
                         </Border>
-                        <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        <ContentPresenter x:Name="Label" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
                     </StackPanel>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="HasContent" Value="False"><Setter TargetName="Label" Property="Margin" Value="0" /></Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" /></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Focus}" /></Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Highlight}" />
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" />
+                            <Setter TargetName="Mark" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Accent}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="{x:Null}">
+                            <Setter TargetName="Mark" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="Dash" Property="Visibility" Value="Visible" />
                             <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Highlight}" />
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Highlight}" />
                         </Trigger>
-                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.HoverFill}" /></Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Surface}" />
-                            <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Volt.Disabled}" />
+                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Disabled}" />
+                            <Setter TargetName="Mark" Property="Fill" Value="{DynamicResource Volt.Surface}" />
+                            <Setter TargetName="Dash" Property="Fill" Value="{DynamicResource Volt.Surface}" />
                             <Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" />
                         </Trigger>
-                        <!-- désactivé et coché / indéterminé : fond Disabled, marque Surface (≥ 3:1), la case reste lisible comme cochée -->
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions><Condition Property="IsEnabled" Value="False" /><Condition Property="IsChecked" Value="True" /></MultiTrigger.Conditions>
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Disabled}" />
-                            <Setter TargetName="Mark" Property="Stroke" Value="{DynamicResource Volt.Surface}" />
-                        </MultiTrigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions><Condition Property="IsEnabled" Value="False" /><Condition Property="IsChecked" Value="{x:Null}" /></MultiTrigger.Conditions>
-                            <Setter TargetName="Box" Property="Background" Value="{DynamicResource Volt.Disabled}" />
-                            <Setter TargetName="Dash" Property="Fill" Value="{DynamicResource Volt.Surface}" />
-                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -1285,22 +1263,23 @@
     </Style>
 
     <!-- ===== Groupes, panneaux repliables, curseurs, progression ===== -->
+    <!-- cadre de groupe = carte (style « Cartes ») : fond de surface, coins arrondis, titre dans la carte -->
     <Style TargetType="GroupBox">
         <Setter Property="Foreground" Value="{DynamicResource Volt.Text}" />
+        <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="6,8,6,6" />
+        <Setter Property="Padding" Value="12,4,12,10" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="GroupBox">
-                    <Grid SnapsToDevicePixels="True">
-                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                        <Border Grid.Row="1" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Volt.Radius}" />
-                        <Border Grid.Row="0" HorizontalAlignment="Left" Margin="1,0,0,4">
-                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" TextElement.FontSize="{DynamicResource Volt.FontSection}" TextElement.FontWeight="SemiBold" />
-                        </Border>
-                        <ContentPresenter Grid.Row="1" Margin="{TemplateBinding Padding}" />
-                    </Grid>
+                    <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Volt.RadiusCard}" SnapsToDevicePixels="True">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <ContentPresenter Margin="12,10,12,2" ContentSource="Header" RecognizesAccessKey="True" TextElement.FontSize="{DynamicResource Volt.FontSection}" TextElement.FontWeight="SemiBold" />
+                            <ContentPresenter Grid.Row="1" Margin="{TemplateBinding Padding}" />
+                        </Grid>
+                    </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Volt.Disabled}" /></Trigger>
                     </ControlTemplate.Triggers>

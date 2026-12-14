@@ -156,4 +156,24 @@ public class ProjectImageManagerTests
         var logo = new TitleBlockEditor(doc).SetLogo(ImageKit.PngHeader(30, 30), "logo.png");
         ((Action)(() => mgr.Remove(logo.Id))).Should().Throw<InvalidOperationException>().WithMessage("*logo du projet*");
     }
+
+    [Fact]
+    public void An_image_placed_on_a_folio_cannot_be_removed_and_a_bad_frame_is_refused()
+    {
+        var (doc, mgr) = Rig();
+        var a = mgr.Add(ImageKit.PngHeader(40, 20), "plan.png");
+        var folio = doc.Folios.First();
+        var placed = new FolioImage { Id = EntityId.New(), FolioId = folio.Id, ImageId = a.Id, Box = new Rect2(10, 10, 40, 20) };
+        using (var tx = doc.Begin("pose")) { tx.Add(placed); tx.Commit(); }
+        mgr.List().Single().UsedBy.Should().Contain("folio " + folio.Number);
+        ((Action)(() => mgr.Remove(a.Id))).Should().Throw<InvalidOperationException>().WithMessage("*folio*");
+        doc.Get<ImageAsset>(a.Id).Should().NotBeNull();
+
+        foreach (var bad in new[] { new Rect2(0, 0, 0, 10), new Rect2(0, 0, 10, -1), new Rect2(double.NaN, 0, 10, 10), new Rect2(0, 0, 20_000, 10) })
+        {
+            int before = doc.Revision;
+            ((Action)(() => { using var tx = doc.Begin("mauvais cadre"); tx.Update(placed with { Box = bad }); tx.Commit(); })).Should().Throw<ArgumentException>();
+            doc.Revision.Should().Be(before, "rien n'est écrit");
+        }
+    }
 }

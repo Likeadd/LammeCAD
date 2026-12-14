@@ -2,6 +2,8 @@
 
 ## Projekt
 
+- **Beim Start** öffnet sich das Fenster maximiert, und der Startbildschirm verlangt, ein Projekt zu erstellen oder zu öffnen. Ein neues Projekt muss vor Arbeitsbeginn auf dem Computer gespeichert werden; das Schließen des Startbildschirms beendet LammeCAD. Ein per Doppelklick geöffnetes Projekt überspringt diesen Bildschirm; eine Wiederherstellungskopie eines nie gespeicherten Projekts muss zuerst gespeichert werden (Ablehnen führt zum Startbildschirm zurück).
+- **Bildschirmgröße**: Jedes Fenster passt auf den Bildschirm, der es zeigt (nie größer, nie teilweise außerhalb); ein zu hohes Fenster scrollt seinen Inhalt. Auf einem niedrigen Bildschirm (unter 700 Punkten nach Anwendung der Oberflächenskalierung, zum Beispiel 1366 × 768 bei 125 % oder 1024 × 600) werden gestapelte Bereiche zu Registerkarten eines Bereichs: Eigenschaften, Bibliothek und Vorschau rechts, Explorer, Verlauf und Ebenen links. Ein gespeichertes Layout hat Vorrang.
 - **Neues Projekt** (`file.new`, teilweise) und **Projekt öffnen** (`file.open`, teilweise): Ein Projekt ist eine `.vcad`-Datei (SQLite-Datenbank).
 - **Speichern** (`file.save`) und **Speichern unter** (`file.save.as`): atomares Schreiben (temporäre Datei, dann Ersetzen), Integritätsprüfung beim Öffnen.
 - **Schreibgeschützt öffnen** (`file.open.readonly`): keine Änderung möglich (Banner oben, „(schreibgeschützt)“ im Titel); Navigation, Suche, Export und Druck bleiben möglich. Ein bereits an anderer Stelle geöffnetes Projekt wird schreibgeschützt angeboten; eine auf dem Datenträger schreibgeschützte Datei wird automatisch so geöffnet. **Speichern** führt dann über **Speichern unter**: Die gespeicherte Kopie ist änderbar, das Original wird nie überschrieben.

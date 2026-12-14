@@ -102,6 +102,9 @@ public sealed class LayoutService
         }
     }
 
+    /// <summary>Contexte d'implantation d'un état hypothétique du document (avant écriture), avec les catalogues du service.</summary>
+    public LayoutContext ContextOf(IEnumerable<Entity> entities) => LayoutContext.Create(entities.ToList(), _symbols(), _articles() ?? new InMemoryArticleCatalog());
+
     public DuctFillReport? OutputDuctFill
     {
         get

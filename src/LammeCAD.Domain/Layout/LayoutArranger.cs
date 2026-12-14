@@ -40,6 +40,12 @@ public sealed record ArrangeOptions
     public bool ZoneMembersOnly { get; init; }
     /// <summary>Face avant (porte) : boutons, voyants et IHM rangés en grille, sans rail ni goulotte ni contrôle de profondeur.</summary>
     public bool FrontPanel { get; init; }
+    /// <summary>
+    /// Goulottes latérales : une goulotte le long de chaque bord de la face, perpendiculaire aux rails (verticales pour des rails horizontaux), de la
+    /// section de <see cref="DuctHeight"/> × <see cref="DuctDepth"/> ; les rangées sont rangées entre elles. Seulement sur une face sans autre élément
+    /// (hors zones) et avec goulottes ; sans effet sur la face avant.
+    /// </summary>
+    public bool SideDucts { get; init; }
 
     /// <summary>Message d'erreur, ou nul si les paramètres sont valides.</summary>
     public string? Error() =>
@@ -125,6 +131,18 @@ public static class LayoutArranger
         (double W, double H) TS(double w, double h) => vertical ? (h, w) : (w, h);
         var realArea = area;
         area = T(area);
+        var ducts = new List<ArrangedDuct>();
+        // goulottes latérales (face vide seulement) : réservées de part et d'autre, les rangées tiennent entre elles
+        if (options.SideDucts && !front && options.DuctHeight > 0 && !onFace.Any(i => i.Kind != LayoutItemKind.Zone) && area.Width > (2 * (options.DuctHeight + gap)))
+        {
+            foreach (var x in new[] { area.X, area.Right - options.DuctHeight })
+            {
+                var side = T(new Rect2(x, area.Y, options.DuctHeight, area.Height));
+                ducts.Add(new ArrangedDuct(new Point2(side.X, side.Y), vertical ? side.Width : side.Height, !vertical));
+            }
+            area = new Rect2(area.X + options.DuctHeight + gap, area.Y, area.Width - (2 * (options.DuctHeight + gap)), area.Height);
+            realArea = T(area);
+        }
 
         // obstacles : tout ce qui est déjà sur la face (hors zones) ; chaque rang d'objets planifiés s'y ajoute
         var obstacles = new List<(LayoutItem Item, Rect2 Rect)>();
@@ -162,7 +180,6 @@ public static class LayoutArranger
 
         var devices = new List<ArrangedDevice>();
         var rails = new List<ArrangedRail>();
-        var ducts = new List<ArrangedDuct>();
         int next = 0;
         bool Deep(ResolvedSize s, double railDepth) => !front && enc.UsableDepth > 0 && s.Depth + railDepth > enc.UsableDepth + LayoutChecker.Eps;
         double railHeight = front ? 0 : options.RailHeight, railDepthNew = front ? 0 : options.RailDepth;

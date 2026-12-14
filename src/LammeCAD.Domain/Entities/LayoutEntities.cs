@@ -354,6 +354,9 @@ public sealed record LayoutDimension : Entity
     public Point2 End { get; init; }
     /// <summary>Décalage signé (mm de face), perpendiculaire à Start→End.</summary>
     public double Offset { get; init; } = 10;
+    /// <summary>Cote posée par « Coter le matériel » : remplacée à la cotation suivante. Omise quand fausse (fichiers antérieurs inchangés).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Auto { get; init; }
 
     public string? Error()
     {

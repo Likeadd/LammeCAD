@@ -18,7 +18,7 @@ public sealed class LayoutCommands
     /// <summary>Échelles admises (1:n).</summary>
     public static readonly IReadOnlyList<int> Scales = new[] { 1, 2, 5, 10, 20, 25, 50 };
 
-    private const double LeftMargin = 12, TopMargin = 12, ViewGap = 20, TitleBlockReserve = 32, LegendReserve = 14;
+    private const double LeftMargin = 18, TopMargin = 18, ViewGap = 20, TitleBlockReserve = 32, LegendReserve = 14;
 
     private readonly ProjectDocument _doc;
     private readonly LayoutService _svc;
@@ -372,6 +372,41 @@ public sealed class LayoutCommands
     }
 
     /// <summary>
+    /// Cotation automatique du matériel de la face (<see cref="LayoutAutoDimensions"/>) pour une vue à l'échelle 1:<paramref name="scale"/> : les cotes
+    /// automatiques précédentes de cette face sont remplacées, les cotes saisies à la main sont gardées. Une transaction ; rend le nombre de cotes posées.
+    /// </summary>
+    public int ReplaceAutoDimensions(EntityId enclosure, LayoutFace face, int sheet, int scale)
+    {
+        var enc = RequireEnclosure(enclosure);
+        RequireSheet(enc, face, sheet);
+        var (old, dims) = AutoDimensions(_svc.Context, enc, new[] { (face, sheet) }, (_, _) => scale);
+        if (old.Count == 0 && dims.Count == 0) return 0;
+        using var tx = _doc.Begin("Coter le matériel");
+        foreach (var d in old) tx.Remove(d.Id);
+        foreach (var d in dims) tx.Add(d);
+        tx.Commit();
+        return dims.Count;
+    }
+
+    /// <summary>Cotes automatiques à retirer et à poser pour les faces données, d'après le contexte <paramref name="ctx"/> (éventuellement hypothétique).</summary>
+    private (List<LayoutDimension> Old, List<LayoutDimension> New) AutoDimensions(LayoutContext ctx, Enclosure enc, IEnumerable<(LayoutFace Face, int Sheet)> faces, Func<LayoutFace, int, int> scale)
+    {
+        var old = new List<LayoutDimension>();
+        var dims = new List<LayoutDimension>();
+        foreach (var (face, sheet) in faces)
+        {
+            old.AddRange(_doc.All<LayoutDimension>().Where(d => d.Auto && d.EnclosureId == enc.Id && d.Face == face && d.Sheet == sheet));
+            foreach (var a in LayoutAutoDimensions.Plan(ctx, enc, face, sheet, scale(face, sheet)))
+            {
+                var d = new LayoutDimension { Id = EntityId.New(), EnclosureId = enc.Id, Face = face, Sheet = sheet, Start = a.Start, End = a.End, Offset = a.Offset, Auto = true };
+                if (d.Error() is { } err) throw new ArgumentException("cote invalide : " + err);
+                dims.Add(d);
+            }
+        }
+        return (old, dims);
+    }
+
+    /// <summary>
     /// Supprime des éléments et des cotes. Les éléments posés sur un rail supprimé et conservés sont remis à « non posé » dans la même
     /// transaction. Rend le nombre d'entités supprimées ; aucun objet d'implantation désigné → refus.
     /// </summary>
@@ -423,13 +458,74 @@ public sealed class LayoutCommands
         var ctx = _svc.Context;
         var plan = LayoutArranger.Plan(ctx, enclosure, options);
         if (plan.IsEmpty) return plan;
-        var railIds = plan.Rails.Select(_ => EntityId.New()).ToList();
         var entities = new List<LayoutItem>();
+        var components = new List<(Device Device, Component Component)>();
+        Stage(ctx, enclosure, plan, options, entities, components);
+        Commit("Disposition automatique", entities, components);
+        return plan;
+    }
+
+    /// <summary>
+    /// Plans de « Générer l'implantation » (rien n'est écrit) : chaque plaque de montage reçoit, avec les réglages de <see cref="LayoutAutoSettings.Plate"/>,
+    /// ce que la précédente n'a pas pu prendre faute de place ; puis chaque porte reçoit boutons, voyants et IHM. Les plaques et portes sans rien à
+    /// poser figurent avec un plan vide (leurs objets non placés restent signalés).
+    /// </summary>
+    public IReadOnlyList<(ArrangeOptions Options, ArrangePlan Plan)> PlanGeneration(EntityId enclosure, string railLabel = "Rail", string ductLabel = "Goulotte")
+    {
+        var enc = RequireEnclosure(enclosure);
+        var ctx = _svc.Context;
+        var steps = new List<(ArrangeOptions, ArrangePlan)>();
+        foreach (var front in new[] { false, true })
+        {
+            var face = front ? LayoutFace.Front : LayoutFace.MountingPlate;
+            IReadOnlySet<EntityId>? only = null;
+            for (int s = 1; s <= enc.SheetCount(face); s++)
+            {
+                var (o, p) = front ? (LayoutAutoSettings.Front(s, only), LayoutArranger.Plan(ctx, enclosure, LayoutAutoSettings.Front(s, only)))
+                    : LayoutAutoSettings.Plate(ctx, enclosure, s, railLabel, ductLabel, only);
+                steps.Add((o, p));
+                var left = p.NotPlaced.Where(x => x.Reason == ArrangeReason.NoRoom).Select(x => x.Placeable.DeviceId).ToHashSet();
+                if (left.Count == 0) break;
+                only = left;
+            }
+        }
+        return steps;
+    }
+
+    /// <summary>
+    /// Applique des plans de <see cref="PlanGeneration"/> et cote le matériel des faces garnies (<see cref="LayoutAutoDimensions"/>, échelle de la vue
+    /// de face donnée par <paramref name="scale"/>) en UNE transaction (une étape d'annulation). Rend le nombre de cotes posées ; aucun appareil : rien n'est écrit.
+    /// </summary>
+    public int Generate(EntityId enclosure, IReadOnlyList<(ArrangeOptions Options, ArrangePlan Plan)> steps, Func<LayoutFace, int, int>? scale = null)
+    {
+        ArgumentNullException.ThrowIfNull(steps);
+        var enc = RequireEnclosure(enclosure);
+        var ctx = _svc.Context;
+        var entities = new List<LayoutItem>();
+        var components = new List<(Device Device, Component Component)>();
+        foreach (var (o, p) in steps.Where(x => !x.Plan.IsEmpty)) Stage(ctx, enclosure, p, o, entities, components);
+        if (entities.Count == 0) return 0;
+        // état après génération, pour coter les appareils qui viennent d'être posés
+        var staged = _doc.Entities.ToDictionary(e => e.Id);
+        foreach (var (device, component) in components)
+        {
+            staged[component.Id] = component;
+            foreach (var m in device.Members) staged[m.Symbol.Id] = m.Symbol with { ComponentId = component.Id };
+        }
+        foreach (var e in entities) staged[e.Id] = e;
+        var faces = entities.Select(e => (e.Face, e.Sheet)).Concat(_doc.All<LayoutItem>().Where(i => i.EnclosureId == enclosure).Select(i => (i.Face, i.Sheet))).Distinct().ToList();
+        var (old, dims) = AutoDimensions(_svc.ContextOf(staged.Values), enc, faces, scale ?? ((_, _) => 10));
+        Commit("Générer l'implantation", entities, components, old, dims);
+        return dims.Count;
+    }
+
+    private static void Stage(LayoutContext ctx, EntityId enclosure, ArrangePlan plan, ArrangeOptions options, List<LayoutItem> entities, List<(Device Device, Component Component)> components)
+    {
+        var railIds = plan.Rails.Select(_ => EntityId.New()).ToList();
         foreach (var r in plan.Rails)
             entities.Add(Own(LayoutItemKind.Rail, enclosure, plan, r.Position, new Dimensions(r.Length, options.RailHeight, options.RailDepth), options.RailArticle, $"{options.RailLabel} {r.Index + 1}", railIds[r.Index], r.Vertical));
         for (int i = 0; i < plan.Ducts.Count; i++)
             entities.Add(Own(LayoutItemKind.Duct, enclosure, plan, plan.Ducts[i].Position, new Dimensions(plan.Ducts[i].Length, options.DuctHeight, options.DuctDepth), options.DuctArticle, $"{options.DuctLabel} {i + 1}", EntityId.New(), plan.Ducts[i].Vertical));
-        var components = new List<(Device Device, Component Component)>();
         foreach (var d in plan.Devices)
         {
             var item = new LayoutItem
@@ -439,22 +535,27 @@ public sealed class LayoutCommands
             };
             if (d.Placeable.Kind == LayoutItemKind.Device && ctx.ImplicitDevice(d.Placeable.Target) is { } implicitDevice)
             {
-                var component = new Component { Id = EntityId.New(), Tag = implicitDevice.Tag };
+                var component = new Component { Id = EntityId.New(), Tag = implicitDevice.Tag };   // plans disjoints : un appareil n'est posé qu'une fois
                 components.Add((implicitDevice, component));
                 item = item with { Target = component.Id };
             }
             if (item.Error() is { } err) throw new ArgumentException("élément invalide : " + err);
             entities.Add(item);
         }
-        using var tx = _doc.Begin("Disposition automatique");
+    }
+
+    private void Commit(string name, List<LayoutItem> entities, List<(Device Device, Component Component)> components, List<LayoutDimension>? oldDims = null, List<LayoutDimension>? newDims = null)
+    {
+        using var tx = _doc.Begin(name);
+        foreach (var d in oldDims ?? new()) tx.Remove(d.Id);
         foreach (var (device, component) in components)
         {
             tx.Add(component);
             foreach (var m in device.Members) tx.Update(m.Symbol with { ComponentId = component.Id });
         }
         foreach (var e in entities) tx.Add(e);
+        foreach (var d in newDims ?? new()) tx.Add(d);
         tx.Commit();
-        return plan;
     }
 
     private static LayoutItem Own(LayoutItemKind kind, EntityId enclosure, ArrangePlan plan, Point2 position, Dimensions size, string? article, string label, EntityId id, bool vertical)

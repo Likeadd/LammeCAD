@@ -8,6 +8,9 @@ namespace LammeCAD.UI.ViewModels;
 
 /// <summary>Paramètre de <c>layout.auto.arrange</c> : réglages explicites (tests, scripts) ; l'armoire par défaut est celle du panneau. Pas de saisie ni de confirmation.</summary>
 public sealed record ArrangeLayoutArgs(ArrangeOptions Options, EntityId? Enclosure = null);
+
+/// <summary>Paramètre de <c>layout.generate</c> (tests, scripts) : génération sans confirmation ; l'armoire par défaut est celle du panneau.</summary>
+public sealed record GenerateLayoutArgs(EntityId? Enclosure = null);
 /// <summary>Paramètre de <c>layout.zone.create</c>.</summary>
 public sealed record NewZoneArgs(EntityId Enclosure, LayoutFace Face, Point2 Position, double Width, double Height, string Label, int Sheet = 1);
 /// <summary>Paramètre de <c>layout.zone.assign</c> : zone et objets affectés (liste vide : affectation retirée) ; sans paramètre, bascule des objets sélectionnés.</summary>
@@ -128,6 +131,8 @@ public sealed partial class MainViewModel
         const string L = "Implantation";
         Reg("layout.bom.sync", "Synchroniser avec le schéma (À placer, orphelins)", L, "F-22", null, SyncLayout, _ => LayoutSvc.Enclosures.Count > 0 || LayoutSvc.Context.Placeables.Count > 0, sep: true);
         Reg("layout.auto.arrange", "Disposition automatique de la plaque…", L, "F-22", null, p => ArrangeLayout(p, null, false), p => p is ArrangeLayoutArgs || EnclosureFor(p) != null);
+        Reg("layout.generate", "Générer l'implantation (rails, goulottes, appareils, cotes)…", L, "F-22", null, GenerateLayout, _ => true);
+        Reg("layout.dimension.auto", "Coter le matériel", L, "F-22", null, DimensionLayout, p => EnclosureFor(p is EntityId ? p : null) != null || ViewTarget() != null);
         Reg("layout.component.autoplace", "Placer l'appareil sélectionné sur la plaque (un clic)", L, "F-12", null, AutoPlaceComponent, p => EnclosureFor(null) != null || p is EntityId or LayoutPlaceable);
         Reg("layout.zone.create", "Créer une zone…", L, "F-12", null, CreateZone, p => p is NewZoneArgs || ViewTarget() != null);
         Reg("layout.zone.assign", "Affecter les appareils sélectionnés à la zone", L, "F-22", null, AssignZone, p => p is ZoneAssignArgs || ZoneSelection() != null);
@@ -216,6 +221,72 @@ public sealed partial class MainViewModel
         _lastArrange = options with { Only = null, Zone = null, ZoneMembersOnly = false };
         foreach (var line in ArrangeSummary(plan, 300).Split(Environment.NewLine)) Log(line);
         Log(Text.Get("x.disclaimer.layout"));
+    });
+
+    /// <summary>Échelle de la vue de face qui montre cette plaque ou porte (cotes à quelques mm du papier) ; sans vue : 1:10.</summary>
+    private int FaceScale(EntityId enclosure, LayoutFace face, int sheet) =>
+        Doc.All<LayoutView>().Where(v => v.EnclosureId == enclosure && v.Face == face && v.Sheet == sheet && v.Projection == LayoutProjection.Face)
+            .Select(v => v.ScaleDenominator).DefaultIfEmpty(10).First();
+
+    /// <summary>Cotation automatique de toutes les plaques et portes garnies de l'armoire ; rend le nombre de cotes posées.</summary>
+    private int DimensionEnclosure(EntityId id)
+    {
+        var enc = Doc.Get<Enclosure>(id) ?? throw new InvalidOperationException(Text.Get("mvm-layout.026"));
+        int total = 0;
+        foreach (var face in new[] { LayoutFace.MountingPlate, LayoutFace.Front })
+            for (int s = 1; s <= enc.SheetCount(face); s++)
+                if (Doc.All<LayoutItem>().Any(i => i.EnclosureId == id && i.Face == face && i.Sheet == s) || Doc.All<LayoutDimension>().Any(d => d.Auto && d.EnclosureId == id && d.Face == face && d.Sheet == s))
+                    total += LayoutCmds.ReplaceAutoDimensions(id, face, s, FaceScale(id, face, s));
+        return total;
+    }
+
+    /// <summary>« Coter le matériel » : la face de la vue active, sinon toutes les faces de l'armoire. Les cotes automatiques précédentes sont remplacées.</summary>
+    private void DimensionLayout(object? p) => Guard(() =>
+    {
+        int count;
+        if (p is not EntityId && ViewTarget() is var (enclosure, face, sheet)) count = LayoutCmds.ReplaceAutoDimensions(enclosure, face, sheet, FaceScale(enclosure, face, sheet));
+        else count = DimensionEnclosure(EnclosureFor(p) ?? throw new InvalidOperationException(Text.Get("mvm-layout.020")));
+        Log(Text.Format("lgen.dims", count));
+    });
+
+    /// <summary>
+    /// « Générer l'implantation » : sans armoire, la pose d'armoire est d'abord demandée. Réglages choisis d'après le matériel (rail TH35, section
+    /// des goulottes selon le nombre d'appareils, goulottes latérales), plaques puis portes, puis cotation ; aperçu, confirmation, une étape d'annulation.
+    /// </summary>
+    private void GenerateLayout(object? p) => Guard(() =>
+    {
+        var args = p as GenerateLayoutArgs;
+        var id = EnclosureFor(args?.Enclosure);
+        if (id == null)
+        {
+            if (args != null) throw new InvalidOperationException(Text.Get("lgen.noenclosure"));
+            Registry.Execute("layout.panel.place");
+            id = EnclosureFor(null);
+            if (id == null) return;
+        }
+        var steps = LayoutCmds.PlanGeneration(id.Value, Text.Get("lp.label.rail"), Text.Get("lp.label.duct"));
+        var placed = steps.SelectMany(s => s.Plan.Devices).Select(d => d.Placeable.DeviceId).ToHashSet();
+        var lost = steps.SelectMany(s => s.Plan.NotPlaced).Where(n => !placed.Contains(n.Placeable.DeviceId)).GroupBy(n => n.Placeable.DeviceId).Select(g => g.Last()).ToList();
+        var lines = new List<string>();
+        foreach (var (o, plan) in steps.Where(s => !s.Plan.IsEmpty))
+            lines.Add(o.FrontPanel
+                ? Text.Format("lgen.door", o.Sheet, plan.Devices.Count)
+                : Text.Format("lgen.plate", o.Sheet, plan.Devices.Count, plan.Rails.Count, plan.Ducts.Count, o.DuctHeight > 0 ? $"{FormParse.Num(o.DuctHeight)} × {FormParse.Num(o.DuctDepth)}" : "—",
+                    Text.Get(o.SideDucts ? "lgen.side.yes" : "lgen.side.no")));
+        foreach (var n in lost.Take(8)) lines.Add(Text.Format("lp.arrange.notplaced", PlaceName(n.Placeable), ReasonText(n.Reason), n.Detail));
+        if (lost.Count > 8) lines.Add(Text.Format("lp.more", lost.Count - 8));
+        if (placed.Count == 0)
+        {
+            foreach (var l in lines) Log(l);
+            throw new InvalidOperationException(Text.Get("lgen.nothing") + Environment.NewLine + string.Join(Environment.NewLine, lines));
+        }
+        if (args == null && !Ui.AskYesNo(string.Join(Environment.NewLine, lines) + Environment.NewLine + Text.Get("lgen.confirm"))) return;
+        var enclosureId = id.Value;
+        int dims = LayoutCmds.Generate(enclosureId, steps, (face, sheet) => FaceScale(enclosureId, face, sheet));
+        foreach (var l in lines) Log(l);
+        Log(Text.Format("lgen.dims", dims));
+        Log(Text.Get("x.disclaimer.layout"));
+        LayoutPanel.Refresh();
     });
 
     private void CreateZone(object? p) => Guard(() =>

@@ -32,7 +32,7 @@ public static class ChromeResources
     public static readonly string[] MetricKeys =
     {
         "Volt.FontFamily", "Volt.FontSize", "Volt.Scale", "Volt.IconSize", "Volt.IconStroke", "Volt.Radius", "Volt.Pad", "Volt.PadThickness", "Volt.RowHeight", "Volt.FocusThickness",
-        "Volt.RadiusValue", "Volt.TitleBarHeight", "Volt.IconGrid", "Volt.IconFillOpacity",
+        "Volt.RadiusValue", "Volt.RadiusPill", "Volt.RadiusPillValue", "Volt.RadiusCard", "Volt.RadiusField", "Volt.RadiusFieldValue", "Volt.TitleBarHeight", "Volt.IconGrid", "Volt.IconFillOpacity",
         "Volt.FontTitle", "Volt.FontSection", "Volt.FontValue", "Volt.FontSecondary",
     };
 
@@ -86,7 +86,10 @@ public static class ChromeResources
             ["Volt.FontFamily"] = new FontFamily(t.FontFamily ?? DefaultFontFamily),
             ["Volt.FontSize"] = t.FontSize, ["Volt.FontTitle"] = t.FontTitle, ["Volt.FontSection"] = t.FontSection, ["Volt.FontValue"] = t.FontValue, ["Volt.FontSecondary"] = t.FontSecondary, ["Volt.Scale"] = t.Scale, ["Volt.IconSize"] = t.IconSize, ["Volt.IconStroke"] = t.IconStroke,
             ["Volt.Radius"] = new CornerRadius(t.Radius), ["Volt.Pad"] = t.Pad, ["Volt.PadThickness"] = new Thickness(t.Pad), ["Volt.RowHeight"] = t.RowHeight,
-            ["Volt.FocusThickness"] = t.FocusThickness, ["Volt.RadiusValue"] = t.Radius, ["Volt.TitleBarHeight"] = t.TitleBarHeight,
+            ["Volt.FocusThickness"] = t.FocusThickness, ["Volt.RadiusValue"] = t.Radius,
+            // style « Cartes » : arrondis dérivés du rayon choisi (4 → bouton/onglet en pilule 15, carte 12, champ 8 ; 0 → tout carré)
+            ["Volt.RadiusPill"] = new CornerRadius(t.Radius * 3.75), ["Volt.RadiusPillValue"] = t.Radius * 3.75,
+            ["Volt.RadiusCard"] = new CornerRadius(t.Radius * 3), ["Volt.RadiusField"] = new CornerRadius(t.Radius * 2), ["Volt.RadiusFieldValue"] = t.Radius * 2, ["Volt.TitleBarHeight"] = t.TitleBarHeight,
             ["Volt.Shadow"] = Shadow(t),
             ["Volt.IconGrid"] = t.IconGrid, ["Volt.IconFillOpacity"] = t.IconFilled ? 0.28 : 0.0,
         };

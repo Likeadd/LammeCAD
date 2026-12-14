@@ -201,6 +201,17 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
                 r => (Text: new SeeText(r.Long(0), r.Long(1), r.Text(2), r.Real(3), r.Real(4), r.Int(5), r.Int(6)), Language: r.Long(7)))),
             Graphics = Rows("SELECT ID_GRAPHICAL_OBJECT, ID_SHEET, TYPE, CASE WHEN length(BINARY_DATA)<=64 THEN BINARY_DATA END FROM SEE_GRAPHICAL_OBJECT WHERE ID_SHEET IS NOT NULL ORDER BY 1",
                 r => new SeeGraphic(r.Long(0), r.Long(1), r.Int(2), r.Floats(3))).ToValueList(),
+            // images posées sur les folios : taille bornée dans la requête (au-delà, l'image figure dans les pertes), contenu relu par le domaine
+            Images = Has("SEE_GRAPHICAL_OBJECT", "BINARY_DATA")
+                ? Rows("SELECT ID_GRAPHICAL_OBJECT, ID_SHEET, BINARY_DATA FROM SEE_GRAPHICAL_OBJECT WHERE TYPE=16 AND ID_SHEET IS NOT NULL AND length(BINARY_DATA) <= "
+                    + (ImageFormats.MaxBytes + 4096).ToString(CultureInfo.InvariantCulture) + " ORDER BY 1 LIMIT 64",
+                    r => SeeImageBlob.Parse(r.Long(0), r.Long(1), r.Blob(2))).OfType<SeeImage>().ToValueList()
+                : default,
+            Plans = Has("SEE_PLAN", "ID_SHEET") && Has("SEE_PLAN", "SHEET_MAX_Y") && Has("SEE_PLAN", "PLAN_MAX_Y")
+                ? Rows("SELECT ID_SHEET, PLAN_MIN_X, PLAN_MIN_Y, PLAN_MAX_X, PLAN_MAX_Y, SHEET_MIN_X, SHEET_MIN_Y, SHEET_MAX_X, SHEET_MAX_Y FROM SEE_PLAN WHERE ID_SHEET IS NOT NULL ORDER BY ID_PLAN LIMIT 1000",
+                    r => new SeePlan(r.Long(0), r.Real(1), r.Real(2), r.Real(3), r.Real(4), r.Real(5), r.Real(6), r.Real(7), r.Real(8))).ToValueList()
+                : default,
+            Rails = Has("SEE_RAIL", "ID_RAIL") ? Rows("SELECT count(*) FROM SEE_RAIL", r => r.Int(0)).FirstOrDefault() : 0,
             Revisions = revisions.Where(r => r.Type == 2).Select(r => new SeeRevision(r.Index, r.Order, r.Date, r.Author, labels.GetValueOrDefault(r.Id, ""))).Distinct().ToValueList(),
         };
     }
@@ -263,6 +274,7 @@ public sealed class SeeExpertProjectAdapter : IProjectAdapter
             double d when double.IsFinite(d) => d.ToString(CultureInfo.InvariantCulture),
             _ => "",
         };
+        public byte[] Blob(int i) => r.GetValue(i) as byte[] ?? Array.Empty<byte>();
         public ValueList<double> Floats(int i)
         {
             if (r.GetValue(i) is not byte[] b || b.Length % 4 != 0) return default;

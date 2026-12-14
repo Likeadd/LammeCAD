@@ -374,7 +374,14 @@ public sealed class SettingsWindow : Window
 
     private sealed class SectionIconConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => Visuals.Icon(IconOf(value as string ?? ""), 17, "Volt.TextMuted", 1.5);
+        public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+        {
+            var icon = Visuals.Icon(IconOf(value as string ?? ""), 17, "Volt.TextMuted", 1.5);
+            // l'icône suit la couleur du texte de la ligne : blanche sur la pastille d'accent de la section choisie
+            if (icon is Viewbox { Child: Canvas { Children: [System.Windows.Shapes.Path p] } })
+                p.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, new Binding(nameof(Control.Foreground)) { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) });
+            return icon;
+        }
         public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => Binding.DoNothing;
     }
 

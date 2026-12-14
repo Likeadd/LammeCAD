@@ -149,9 +149,42 @@ public partial class MainWindow : Window
         vm.ApplyLayout = ApplyLayout;
         Loaded += (_, _) =>
         {
+            if (AdaptToScreen && ScreenFit.WorkArea(this) is { } area) CompactForScreen(area.Height);
             vm.DefaultLayout ??= CaptureLayout();
             vm.StartLayout();
         };
+    }
+
+    /// <summary>Disposition adaptée à la hauteur de l'écran au premier affichage (posé par l'application ; les tests gardent la disposition fixe).</summary>
+    internal static bool AdaptToScreen { get; set; }
+
+    /// <summary>Hauteur d'écran (unités d'interface, échelle comprise) sous laquelle les panneaux empilés deviennent des onglets.</summary>
+    internal const double CompactHeight = 700;
+
+    /// <summary>
+    /// Petit écran (ou grande échelle d'interface) : les panneaux empilés d'une même colonne passent en onglets d'un seul volet
+    /// (Propriétés + Bibliothèque + Aperçu, Explorateur + Historique + Calques), sinon chacun n'aurait que quelques lignes de haut.
+    /// Appliqué avant la capture de la disposition par défaut ; une disposition enregistrée par l'utilisateur reste prioritaire.
+    /// </summary>
+    internal bool CompactForScreen(double screenHeight)
+    {
+        double scale = _vm.Tokens.Scale > 0 ? _vm.Tokens.Scale : 1;
+        if (screenHeight / scale >= CompactHeight) return false;
+        MergePanels("properties", "library", "preview");
+        MergePanels("explorer", "history", "layers");
+        return true;
+    }
+
+    private void MergePanels(string target, params string[] others)
+    {
+        if (Panel(target) is not { Parent: LayoutAnchorablePane pane } first) return;
+        foreach (var id in others)
+            if (Panel(id) is { Parent: LayoutAnchorablePane from } a && !ReferenceEquals(from, pane))
+            {
+                from.RemoveChild(a);
+                pane.Children.Add(a);
+            }
+        first.IsSelected = true;
     }
 
     // ---------- espaces de travail (spec 15 § 6.3) ----------

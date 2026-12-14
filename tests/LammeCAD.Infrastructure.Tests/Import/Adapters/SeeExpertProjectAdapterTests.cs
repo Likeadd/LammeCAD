@@ -123,6 +123,41 @@ public class SeeExpertProjectAdapterTests
         svc.Preview(Options(), default).Value!.Report.Items.Should().ContainSingle(i => i.Kind == "version" && i.Outcome == ItemOutcome.Converted && i.Message.Contains("5990000"));
     }
 
+    [Fact]
+    public void A_picture_on_a_layout_folio_is_placed_through_the_plan_and_kept_once_per_content()
+    {
+        using var dir = new TempDir();
+        using var copies = new TempDir();
+        var png = ImageKit.PngHeader(60, 90);
+        string Hex(byte[] b) => Convert.ToHexString(b);
+        var blob = Hex(ImageKit.SeeImage(png, "photo.png", 10, 20, 50, 80));
+        var schema = Schema + "CREATE TABLE SEE_PLAN(ID_PLAN INTEGER, ID_SHEET INTEGER, PLAN_MIN_X REAL, PLAN_MIN_Y REAL, PLAN_MAX_X REAL, PLAN_MAX_Y REAL, "
+            + "SHEET_MIN_X REAL, SHEET_MIN_Y REAL, SHEET_MAX_X REAL, SHEET_MAX_Y REAL); CREATE TABLE SEE_RAIL(ID_RAIL INTEGER);";
+        var rows = Rows + "INSERT INTO SEE_SHEET VALUES(2,3,'\"SCHEMA\\\"','\"4\"',2,1.0);"
+            + "INSERT INTO SEE_PLAN VALUES(1,2,0,0,100,100,100,50,200,150);"
+            + $"INSERT INTO SEE_GRAPHICAL_OBJECT VALUES(5,2,16,x'{blob}'),(6,2,16,x'{blob}'),(7,2,16,x'0102');";
+        using var svc = Service(copies);
+        svc.Select(Make(dir, rows, schema));
+        svc.Probe();
+        var p = svc.Preview(Options(), default);
+        p.IsOk.Should().BeTrue(p.IsOk ? "" : p.Error!.Items[0].Message);
+        var items = p.Value!.Report.Items;
+        items.Should().ContainSingle(i => i.Kind == "layout" && i.Outcome == ItemOutcome.Converted && i.Message.Contains("aucun appareil ni rail"));
+        items.Where(i => i.Kind == "image" && i.Outcome == ItemOutcome.Converted).Should().HaveCount(2);
+        items.Should().ContainSingle(i => i.Kind == "image" && i.Outcome == ItemOutcome.Unrecognized && i.Message.Contains("illisible"));
+        svc.Validate().IsOk.Should().BeTrue();
+        svc.Acknowledged = true;
+        var doc = svc.Create(default).Value!.Document;
+        var folio = doc.Entities.OfType<Folio>().Single(f => f.Number == 4);
+        doc.Entities.OfType<ImageAsset>().Should().ContainSingle("deux poses du même contenu partagent une image").Which.Data.Should().Equal(png);
+        var placed = doc.Entities.OfType<FolioImage>().ToList();
+        placed.Should().HaveCount(2).And.OnlyContain(i => i.FolioId == folio.Id);
+        // plan 0..100 dessiné dans le folio de (100 ; 50) à (200 ; 150) : cadre (10 ; 20)-(50 ; 80) du plan = 40 × 60 mm à partir de x = 110
+        placed[0].Box.X.Should().BeApproximately(110, 1e-6);
+        placed[0].Box.Width.Should().BeApproximately(40, 1e-6);
+        placed[0].Box.Height.Should().BeApproximately(60, 1e-6);
+    }
+
     [Theory]
     [InlineData("table")]
     [InlineData("view")]

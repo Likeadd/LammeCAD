@@ -202,7 +202,13 @@ public static partial class SeeProjectConverter
                 var title = Line(s.Title);
                 var what = $"folio {One(s.Number)} « {title} »";
                 if (s.Type == SeeSheet.Internal) { Add(ItemOutcome.Missing, "folio", id, $"page interne de SEE {One(s.Number)} : non reprise"); continue; }
-                if (s.Type == SeeSheet.Layout) Add(ItemOutcome.Missing, "layout", id, what + " : implantation d'armoire non reprise, folio créé vide ou avec ses textes");
+                if (s.Type == SeeSheet.Layout)
+                {
+                    int placed = _d.Symbols.Count(x => x.SheetId == s.Id);
+                    if (placed == 0 && _d.Rails == 0) Add(ItemOutcome.Converted, "layout", id, what + " : folio d'implantation repris avec ses textes, traits et images (aucun appareil ni rail implanté dans SEE)");
+                    else Add(ItemOutcome.Missing, "layout", id, what + $" : {placed} appareil(s) implanté(s), {_d.Rails} rail(s) dans le projet ; appareils repris comme symboles du folio, "
+                        + "armoire, rails et implantation à refaire dans LammeCAD (structure de SEE non relevée faute de projet d'exemple)");
+                }
                 if (!_sheets.ContainsKey(s.Id)) { Add(ItemOutcome.Missing, "folio", id, what + " : liste générée par SEE, à régénérer dans LammeCAD"); continue; }
                 bool own = int.TryParse(s.Number.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var n) && n is >= 1 and <= 99_999 && s.Group == main && taken.Add(n);
                 if (!own)
@@ -845,12 +851,11 @@ public static partial class SeeProjectConverter
                 if (!_sheets.TryGetValue(g.SheetId, out var sheet)) continue;
                 var id = "graphic-" + N(g.Id);
                 // type 4 : deux points comme une ligne, relevé sur des traits très courts (pointes de flèche) ; À VALIDER sur d'autres projets
+                if (g.Type == 16) { Picture(g, sheet, id); continue; }
                 bool known = (g.Type is 1 or 4 && g.Values.Count == 4) || (g.Type == 2 && g.Values.Count == 8);
                 if (!known || g.Values.Any(v => !double.IsFinite(v) || Math.Abs(v) > 10_000))
                 {
-                    Add(ItemOutcome.Unrecognized, "graphic", id, g.Type == 16
-                        ? $"folio {One(sheet.Number)} : image non reprise (LammeCAD n'affiche pas d'image dans un folio)"
-                        : $"folio {One(sheet.Number)} : élément graphique de type {g.Type} non repris");
+                    Add(ItemOutcome.Unrecognized, "graphic", id, $"folio {One(sheet.Number)} : élément graphique de type {g.Type} non repris");
                     continue;
                 }
                 var pts = Enumerable.Range(0, g.Values.Count / 2).Select(i => At(sheet, g.Values[2 * i], g.Values[(2 * i) + 1])).ToList();
@@ -859,6 +864,55 @@ public static partial class SeeProjectConverter
                 _extras.Add(new GraphicShape { Id = DerivedId.Of(_seed, id), FolioId = Id(FolioId(sheet)), Kind = g.Type == 2 ? ShapeKind.Polyline : ShapeKind.Line, Points = pts.ToValueList() });
                 Add(ItemOutcome.Imported, "graphic", id, "");
             }
+        }
+
+        /// <summary>Images du projet déjà créées (une seule par contenu), au plus <see cref="MaxPictures"/>.</summary>
+        private readonly List<ImageAsset> _pictures = new();
+
+        /// <summary>Images embarquées au plus dans un projet LammeCAD (ProjectDocument.MaxImages, couche Application).</summary>
+        private const int MaxPictures = 8;
+
+        /// <summary>
+        /// Image posée sur un folio : cadre d'origine converti en mm (unités du plan ramenées au folio sur un plan d'implantation), image dessinée sans
+        /// déformation, centrée dans ce cadre (SEE peut l'étirer). Correspondance relevée sur un seul projet : À VALIDER sur d'autres projets.
+        /// </summary>
+        private void Picture(SeeGraphic g, SeeSheet sheet, string id)
+        {
+            var where = $"folio {One(sheet.Number)}";
+            if (_d.Images.FirstOrDefault(i => i.Id == g.Id) is not { } src)
+            {
+                Add(ItemOutcome.Unrecognized, "image", id, where + " : image illisible ou trop volumineuse, non reprise");
+                return;
+            }
+            var created = ImageFormats.Create(src.Data, src.Name.Length > 0 ? src.Name : "image " + N(src.Id));
+            if (!created.IsOk)
+            {
+                Add(ItemOutcome.Unrecognized, "image", id, $"{where} : image « {Line(src.Name)} » non reprise ({created.Error})");
+                return;
+            }
+            var plan = _d.Plans.FirstOrDefault(p => p.SheetId == sheet.Id);
+            var a = plan == null ? (src.X1, src.Y1) : plan.ToSheet(src.X1, src.Y1);
+            var b = plan == null ? (src.X2, src.Y2) : plan.ToSheet(src.X2, src.Y2);
+            var box = a is { } pa && b is { } pb ? Rect2.FromPoints(At(sheet, pa.X, pa.Y), At(sheet, pb.X, pb.Y)) : Rect2.Empty;
+            if (!(box.Width > 0 && box.Height > 0 && box.Width <= 10_000 && box.Height <= 10_000 && Math.Abs(box.X) <= 100_000 && Math.Abs(box.Y) <= 100_000))
+            {
+                Add(ItemOutcome.Unrecognized, "image", id, $"{where} : image « {Line(src.Name)} » non reprise (cadre de placement illisible)");
+                return;
+            }
+            var asset = _pictures.FirstOrDefault(p => p.Data.AsSpan().SequenceEqual(created.Value!.Data));
+            if (asset == null)
+            {
+                if (_pictures.Count >= MaxPictures)
+                {
+                    Add(ItemOutcome.Missing, "image", id, $"{where} : image « {Line(src.Name)} » non reprise (plus de {MaxPictures} images différentes)");
+                    return;
+                }
+                asset = created.Value! with { Id = DerivedId.Of(_seed, "image/" + N(src.Id)) };
+                _pictures.Add(asset);
+                _extras.Add(asset);
+            }
+            _extras.Add(new FolioImage { Id = DerivedId.Of(_seed, id), FolioId = Id(FolioId(sheet)), ImageId = asset.Id, Box = box });
+            Add(ItemOutcome.Converted, "image", id, $"{where} : image « {Line(src.Name)} » reprise, proportions conservées ; position à vérifier");
         }
 
         private void Note(string key, SeeSheet sheet, Point2 at, string text, double height, double angle) => _extras.Add(new TextItem

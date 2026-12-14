@@ -2,6 +2,8 @@
 
 ## Proyecto
 
+- **Al iniciar**, la ventana se abre maximizada y la pantalla de inicio pide crear o abrir un proyecto. Un proyecto nuevo debe guardarse en el ordenador antes de empezar; cerrar la pantalla de inicio cierra LammeCAD. Un proyecto abierto con doble clic omite esta pantalla; una copia de recuperación de un proyecto nunca guardado debe guardarse primero (si se rechaza, vuelve la pantalla de inicio).
+- **Tamaño de pantalla**: cada ventana cabe en la pantalla que la muestra (nunca más grande, nunca en parte fuera de la pantalla); una ventana demasiado alta desplaza su contenido. En una pantalla poco alta (menos de 700 puntos una vez aplicada la escala de la interfaz, por ejemplo 1366 × 768 al 125 % o 1024 × 600), los paneles apilados pasan a pestañas de un mismo panel: Propiedades, Biblioteca y Vista previa a la derecha, Explorador, Historial y Capas a la izquierda. Una disposición guardada tiene prioridad.
 - **Nuevo proyecto** (`file.new`, parcial) y **Abrir un proyecto** (`file.open`, parcial): un proyecto es un archivo `.vcad` (base de datos SQLite).
 - **Guardar** (`file.save`) y **Guardar como** (`file.save.as`): escritura atómica (archivo temporal y luego sustitución), verificación de integridad al abrir.
 - **Abrir en solo lectura** (`file.open.readonly`): no es posible ninguna modificación (banner arriba, «(solo lectura)» en el título); la navegación, la búsqueda, la exportación y la impresión siguen siendo posibles. Un proyecto ya abierto en otro lugar se ofrece en solo lectura; un archivo de solo lectura en el disco se abre así automáticamente. **Guardar** pasa entonces por **Guardar como**: la copia guardada es modificable y el original nunca se sobrescribe.

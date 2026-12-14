@@ -13,6 +13,7 @@ public static class EntityGeometry
         TextItem t => TextBox(t),
         SymbolInstance i => SymbolBounds(i, catalog),
         Wire w => Rect2.Bounding(w.Points),
+        FolioImage im => im.Box,
         _ => Rect2.Empty,
     };
 
@@ -52,7 +53,7 @@ public static class EntityGeometry
     {
         GraphicShape s => ShapeDistance(s, p),
         Wire w => PolylineDistance(w.Points, p),
-        TextItem or SymbolInstance => RectDistance(Bounds(e, catalog), p),
+        TextItem or SymbolInstance or FolioImage => RectDistance(Bounds(e, catalog), p),
         _ => double.PositiveInfinity,
     };
 

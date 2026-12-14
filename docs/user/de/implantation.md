@@ -34,6 +34,12 @@
 - Eine **Vorschau** (Bericht) listet auf, was gesetzt wird und was nicht Platz fand, mit Begründung: unbekannter Platzbedarf (Artikel fehlt im Katalog oder ohne Abmessung), zu breit oder zu hoch für die Platte, nutzbare Tiefe überschritten, kein Platz mehr. Nach Bestätigung wird alles in **einem einzigen Rückgängig-Schritt** geschrieben; kann nichts platziert werden, wird nichts geschrieben.
 - **Ausgewähltes Gerät auf der Platte platzieren (ein Klick)** (`layout.component.autoplace`, erledigt): wendet die letzte Anordnung der Sitzung auf das in „Zu platzieren“ gewählte Objekt an (ohne letzte Anordnung öffnet sich das Formular).
 
+## Aufbau mit einem Klick erzeugen
+
+- **Aufbau erzeugen** (`layout.generate`, gleichnamige Schaltfläche im Aufbaufenster, Gruppe Ausrüstung im Menü Aufbau, erledigt): ohne Schrank wird zuerst das Platzieren eines Schranks abgefragt. Danach erhält jede Montageplatte die Geräte der Liste „Zu platzieren“ auf **Hutschienen TH35-7,5**, die nach Bedarf angelegt werden, mit **einem Kabelkanal vor der ersten Reihe und nach jeder Reihe** und **einem senkrechten Kanal an jeder Seite**, wenn die Platte leer ist. Der **Kanalquerschnitt** hängt von der Geräteanzahl ab (bis 8: 40 × 40; 20: 60 × 60; 40: 80 × 80; darüber: 100 × 80 mm, Richtwerte, zu prüfen); passt nicht alles, werden kleinere Kanäle und dann keine Seitenkanäle versucht, der Rest kommt auf die nächste Platte. Taster, Leuchtmelder und Bediengeräte kommen auf die Tür. Vor dem Schreiben wird eine Vorschau gezeigt; alles, Bemaßung eingeschlossen, ist **ein einziger Rückgängig-Schritt**.
+- **Ausrüstung bemaßen** (`layout.dimension.auto`, erledigt): pro Reihe eine Maßkette über den Geräten (linker Rand der Fläche, linker Rand jedes Geräts, rechter Rand des letzten, rechter Rand der Fläche) und rechts der Ansicht die Schienenachsen von oben. Zu kleine Abstände (unter 4 mm auf dem Papier, z. B. aneinandergereihte Klemmen) werden zusammen bemaßt. Erneutes Ausführen ersetzt die vorherigen automatischen Maße; von Hand gesetzte Maße bleiben erhalten.
+- Die Gesamtmaße des Schranks liegen innerhalb des Blattrahmens.
+
 ## Bereiche
 
 - **Bereich anlegen** (`layout.zone.create`, erledigt): benanntes Rechteck (zum Beispiel „Leistung“) auf einer Seite. Ein Bereich erzeugt weder eine Stücklistenzeile noch eine Überlappung; nur ein Überschreiten der Seite wird gemeldet. Man wählt ihn über seine Titelleiste aus. Ein Bereich kann die automatische Anordnung begrenzen.

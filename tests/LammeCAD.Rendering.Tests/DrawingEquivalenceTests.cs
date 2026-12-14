@@ -155,6 +155,27 @@ public class DrawingEquivalenceTests
     }
 
     [Fact]
+    public void Generated_layout_with_side_ducts_and_equipment_dimensions()
+    {
+        var doc = new ProjectDocument();
+        var folio = new Folio { Id = LayoutKit.Id(900), Number = 1, Name = "Implantation", Kind = FolioKind.Layout };
+        doc.Load(new Entity[] { new ProjectInfo { Id = LayoutKit.Id(901) }, folio }
+            .Concat(Enumerable.Range(1, 14).Select(i => (Entity)LayoutKit.Comp(i, "K" + i, i % 3 == 0 ? LayoutKit.TermBlock : LayoutKit.Contactor))).ToList());
+        var catalog = LayoutKit.SymbolCatalog();
+        var articles = LayoutKit.ArticleCatalog();
+        var layout = new LayoutService(doc, catalog, () => articles);
+        var cmd = new LammeCAD.Application.Layout.LayoutCommands(doc, layout);
+        var (enc, front, plate) = cmd.PlaceEnclosure(LayoutKit.Cabinet(), folio.Id);
+        cmd.Generate(enc.Id, cmd.PlanGeneration(enc.Id), (_, _) => plate.ScaleDenominator).Should().BeGreaterThan(0);
+        layout.Report.Issues.Should().BeEmpty();
+        // les cotes hors-tout de la face restent dans le cadre intérieur du folio
+        var inner = FolioFrame.Of(folio).Inner;
+        (front.Origin.Y - (8.0 + 2.5 + 1)).Should().BeGreaterThan(inner.Y, "cote de largeur et sa valeur sous le bord du cadre");
+        (front.Origin.X - (8.0 + 2.5 + 1)).Should().BeGreaterThan(inner.X, "cote de hauteur et sa valeur à droite du bord du cadre");
+        Check("implantation-generee", doc, folio.Id, catalog, layout);
+    }
+
+    [Fact]
     public void Paper_png_is_deterministic_and_monochrome_has_no_color()
     {
         var doc = ProjectDocument.CreateNew("Mono");

@@ -35,7 +35,7 @@ public sealed class EditService
     {
         var folio = _doc.Get<Folio>(folioId);
         if (folio == null || _doc.InTransaction) return new EditResult(false, Text.Get("p12.edit.nothing"), 0);
-        var items = ids.Select(_doc.Get).OfType<FolioEntity>().Where(e => e.FolioId == folioId && e is GraphicShape or TextItem or SymbolInstance or Wire).ToList();
+        var items = ids.Select(_doc.Get).OfType<FolioEntity>().Where(e => e.FolioId == folioId && e is GraphicShape or TextItem or SymbolInstance or Wire or FolioImage).ToList();
         if (items.Count == 0) return new EditResult(false, Text.Get("p12.edit.nothing"), 0);
         if (items.Any(GeneratedContent.IsGenerated)) return new EditResult(false, Text.Get("p12.edit.generated"), 0);
         var box = Rect2.Empty;

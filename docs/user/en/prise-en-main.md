@@ -2,6 +2,8 @@
 
 ## Project
 
+- **At launch**, the window opens maximized and the start screen asks you to create or open a project. A new project must be saved on the computer before you start; closing the start screen quits LammeCAD. A project opened by double-click skips this screen; a recovery copy of a project that was never saved must be saved first (refusing brings back the start screen).
+- **Screen size**: every window fits the screen that shows it (never larger, never partly off screen); a window that is too tall scrolls its content. On a short screen (under 700 points once the interface scale is applied, for example 1366 × 768 at 125 % or 1024 × 600), stacked panels become tabs of one pane: Properties, Library and Preview on the right, Explorer, History and Layers on the left. A saved layout takes precedence.
 - **New project** (`file.new`, partial) and **Open project** (`file.open`, partial): a project is a `.vcad` file (SQLite database).
 - **Save** (`file.save`) and **Save as** (`file.save.as`): atomic write (temporary file then replacement), integrity check on opening.
 - **Open read-only** (`file.open.readonly`): no change possible (banner at the top, "(lecture seule)" in the title, i.e. "(read-only)"); navigation, search, export and printing remain possible. A project already open elsewhere is offered read-only; a file that is read-only on disk opens this way automatically. **Save** then goes through **Save as**: the saved copy is editable, the original is never overwritten.

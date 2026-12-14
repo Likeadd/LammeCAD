@@ -15,6 +15,7 @@ public static class EntityEdit
             TextItem t => t with { Position = t.Position + d },
             SymbolInstance i => i with { Position = i.Position + d },
             LayoutView v => v with { Origin = v.Origin + d },
+            FolioImage im => im with { Box = im.Box with { X = im.Box.X + d.X, Y = im.Box.Y + d.Y } },
             _ => e,
         };
     }
@@ -39,6 +40,7 @@ public static class EntityEdit
             Wire w => w with { Points = RP(w.Points) },
             TextItem t => t with { Position = R(t.Position), Angle = (t.Angle + (90 * q)) % 360 },
             SymbolInstance i => i with { Position = R(i.Position), Rotation = (Rotation90)((((int)i.Rotation / 90) + q) % 4 * 90) },
+            FolioImage im => Recenter(im, R(Center(im.Box))),   // l'image n'est jamais tournée : seul son centre suit la rotation
             _ => e,
         };
     }
@@ -59,7 +61,12 @@ public static class EntityEdit
             Wire w => w with { Points = MP(w.Points) },
             TextItem t => t with { Position = M(t.Position) },
             SymbolInstance i => i with { Position = M(i.Position), Mirror = !i.Mirror, Rotation = (Rotation90)((360 - (int)i.Rotation) % 360) },
+            FolioImage im => Recenter(im, M(Center(im.Box))),   // jamais d'image inversée : seule sa place suit le miroir
             _ => e,
         };
     }
+
+    private static Point2 Center(Rect2 r) => new(r.X + (r.Width / 2), r.Y + (r.Height / 2));
+
+    private static FolioImage Recenter(FolioImage im, Point2 c) => im with { Box = im.Box with { X = c.X - (im.Box.Width / 2), Y = c.Y - (im.Box.Height / 2) } };
 }

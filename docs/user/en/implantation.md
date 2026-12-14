@@ -34,6 +34,12 @@
 - A **preview** (report) lists what will be placed and what did not fit, with the reason: unknown footprint (part absent from the catalogue or without dimension), too wide or too high for the plate, useful depth exceeded, no more room. After confirmation, everything is written in **a single undo step**; if nothing can be placed, nothing is written.
 - **Place the selected device on the plate (one click)** (`layout.component.autoplace`, done): applies the last arrangement of the session to the object chosen in "To place" (without a last arrangement, the form opens).
 
+## Generate the layout in one click
+
+- **Generate the layout** (`layout.generate`, button of the same name in the layout window, Equipment group of the Layout menu, done): without an enclosure, placing one is asked first. Each mounting plate then receives the "To place" devices on **DIN TH35-7.5 rails** created as needed, with **a duct before the first row and after each row**, and **a vertical duct on each side** when the plate is empty. The **duct section** depends on the number of devices (up to 8: 40 × 40; 20: 60 × 60; 40: 80 × 80; more: 100 × 80 mm, indicative table to be validated); if everything does not fit, smaller ducts and then no side ducts are tried, and the rest goes to the next plate. Push buttons, pilot lights and HMIs go on the door. A preview (devices, rails, ducts, not placed) is shown before writing; everything, dimensions included, is **a single undo step**.
+- **Dimension the equipment** (`layout.dimension.auto`, done): for each row, a chain of dimensions above the devices (left edge of the face, left edge of each device, right edge of the last one, right edge of the face) and, to the right of the view, the rail axes from the top. Steps too small to read at the view scale (less than 4 mm on paper, e.g. adjacent terminals) are dimensioned together. Running it again replaces the previous automatic dimensions; hand-made dimensions are kept.
+- The overall enclosure dimensions are placed inside the folio frame.
+
 ## Zones
 
 - **Create a zone** (`layout.zone.create`, done): named rectangle (for example "Power") on a face. A zone produces no bill-of-materials line and no overlap; only a protrusion beyond the face is flagged. It is selected by its title bar. A zone can bound the automatic arrangement.
