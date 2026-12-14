@@ -62,7 +62,7 @@ public sealed partial class MainViewModel
         Reg("draw.polyline", "Polyligne", I, "F-02", null, _ => SetTool("draw.polyline"), HasFolio, isTool: true);
         Reg("draw.bus", "Bus", I, "F-04", null, _ => SetTool("draw.bus"), HasFolio, isTool: true);
         Reg("draw.text", "Texte", I, "F-02", "T", _ => SetTool("draw.text"), HasFolio, isTool: true);
-        Reg("folio.add", "Nouveau folio", I, "F-20", null, _ => AddFolio(), sep: true);
+        Reg("folio.add", "Nouveau folio", I, "F-20", null, p => AddFolio(p), sep: true);   // sans Guard : le registre traite le refus « lecture seule »
 
         Reg("tools.command-palette", "Palette de commandes…", T, "F-17", "Ctrl+Shift+P", _ => OpenPalette());
         Reg("env.shortcuts.config", "Configurer les raccourcis…", T, "F-21", null, _ => Ui.ShowShortcutsEditor(this));
@@ -240,14 +240,6 @@ public sealed partial class MainViewModel
         if (layoutIds.Count > 0) LayoutCmds.DeleteItems(layoutIds);
         foreach (var id in ids.Except(layoutIds))
             if (Doc.Contains(id)) tx.Remove(id);
-        tx.Commit();
-    }
-
-    private void AddFolio()
-    {
-        int n = Doc.Folios.Select(f => f.Number).DefaultIfEmpty(0).Max() + 1;
-        using var tx = Doc.Begin(Text.Get("mvm-commands.034"));
-        tx.Add(LammeCAD.Domain.Projects.ProjectDefaults.NewFolio(Doc.Info, EntityId.New(), Text.Format("mvm-commands.033", n), n));
         tx.Commit();
     }
 

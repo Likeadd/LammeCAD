@@ -52,10 +52,10 @@
                             <Image Source="{Binding Thumbnail}" Stretch="Uniform" Margin="2" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Name="Star" Text="★ " Foreground="{DynamicResource Volt.Accent}" />
+                            <DockPanel>
+                                <TextBlock x:Name="Star" DockPanel.Dock="Left" Text="★ " Foreground="{DynamicResource Volt.Accent}" />
                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxHeight="36" />
-                            </StackPanel>
+                            </DockPanel>
                             <TextBlock Text="{Binding Subtitle}" Foreground="{DynamicResource Volt.TextMuted}" FontSize="{DynamicResource Volt.FontSecondary}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>

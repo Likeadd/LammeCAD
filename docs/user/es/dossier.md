@@ -6,7 +6,7 @@ Un expediente agrupa, en este orden: **portada, índice, esquemas, regletas de b
 
 Comandos del menú Inserción y Edición, y del menú contextual de una hoja en el explorador de proyecto. Cada uno es **un único paso de deshacer**.
 
-- **Nueva hoja** (`folio.add`): añade una hoja al final del proyecto.
+- **Nueva hoja** (`folio.add`): una ventana propone el tipo — hojas de dibujo (esquema multifilar, unifilar, sinóptico, implantación, autómata, fluido, otro) u hojas generadas (portada, lista de hojas, lista de materiales, plano de bornas, lista de cables, lista de hilos) — y luego el nombre y la posición (al final o después de la hoja activa).
 - **Insertar una hoja antes / después** (`folio.insert.before`, `folio.insert.after`): inserta junto a la hoja actual. Se toma el número vecino si está libre; si no, las hojas siguientes se desplazan 1. La nueva hoja permanece en la sección explícita de su vecina.
 - **Duplicar la hoja** (`folio.duplicate`): copia formato, cajetín, sección y contenido justo después de la hoja. Los equipos copiados son equipos nuevos (designaciones recalculadas en caso de conflicto, como al pegar). Una hoja **generada** (expediente, cuadros) no se duplica: se regenera.
 - **Subir / Bajar la hoja** (`folio.move.up`, `folio.move.down`): intercambia la hoja con su vecina; los números libres (huecos) se conservan.

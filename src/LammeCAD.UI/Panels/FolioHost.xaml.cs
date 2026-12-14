@@ -171,8 +171,6 @@ public partial class FolioHost : UserControl
         ToolDock.Visibility = chrome.IsEpure && chrome.ShowDock ? Visibility.Visible : Visibility.Collapsed;
         OverlayObjectsText.Text = Text.Get(folio.Owner.ObjectSnapEnabled ? "chrome.overlay.objects.on" : "chrome.overlay.objects.off");
         bool empty = chrome.IsEpure && !folio.Owner.Index.Query(folio.FolioId, new Rect2(-1e7, -1e7, 2e7, 2e7)).Any();
-        if (empty) EmptyHintText.Text = Text.Get("chrome.empty.hint");
-        EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         Map.Visibility = folio.Owner.MiniMapVisible && !empty ? Visibility.Visible : Visibility.Collapsed;
         UpdateMiniBar(chrome);
     }

@@ -73,10 +73,5 @@
         </Grid>
         <!-- mini-carte : bas droite, au-dessus de la rangée du bas (Ctrl+M) -->
         <panels:MiniMap x:Name="Map" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,14,60" Visibility="Collapsed" />
-        <!-- folio vide : indique quoi faire en premier (masqué dès qu'un élément est posé) -->
-        <Border x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,80" CornerRadius="8" BorderThickness="1" Padding="14,8"
-                Background="{DynamicResource Volt.Surface}" BorderBrush="{DynamicResource Volt.Border}" Visibility="Collapsed" IsHitTestVisible="False">
-            <TextBlock x:Name="EmptyHintText" Foreground="{DynamicResource Volt.TextMuted}" TextWrapping="Wrap" MaxWidth="520" TextAlignment="Center" />
-        </Border>
     </Grid>
 </UserControl>

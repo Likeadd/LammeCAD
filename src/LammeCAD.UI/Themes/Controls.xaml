@@ -965,6 +965,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="TabStripPlacement" Value="Bottom">
                             <Setter TargetName="HeaderPanel" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="HeaderPanel" Property="Margin" Value="0,6,0,2" />
                             <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
                             <Setter TargetName="Row0" Property="Height" Value="*" />
                             <Setter TargetName="Row1" Property="Height" Value="Auto" />
@@ -1011,7 +1012,7 @@
                         <ContentPresenter x:Name="Hd" ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="TabStripPlacement" Value="Bottom"><Setter Property="Margin" Value="0,8,6,0" /></Trigger>
+                        <Trigger Property="TabStripPlacement" Value="Bottom"><Setter Property="Margin" Value="0,0,6,0" /></Trigger>
                         <Trigger Property="TabStripPlacement" Value="Left"><Setter Property="Margin" Value="0,0,8,6" /><Setter TargetName="Bd" Property="Padding" Value="14,6" /></Trigger>
                         <Trigger Property="TabStripPlacement" Value="Right"><Setter Property="Margin" Value="8,0,0,6" /></Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter TargetName="Hd" Property="TextElement.Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>

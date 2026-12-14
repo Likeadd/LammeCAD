@@ -126,6 +126,7 @@ public sealed class ShortcutEditorView : UserControl
         var key = Cell(typeof(TextBox), 2);
         key.SetValue(TextBox.IsReadOnlyProperty, true);
         key.SetValue(TextBox.IsReadOnlyCaretVisibleProperty, false);
+        key.SetValue(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center);
         key.SetBinding(TextBox.TextProperty, new Binding(nameof(ShortcutRow.Display)) { Mode = BindingMode.OneWay });
         key.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(ShortcutRow.Title)));
         key.SetValue(FrameworkElement.ToolTipProperty, Text.Get("keys.capture.tip"));
@@ -134,14 +135,20 @@ public sealed class ShortcutEditorView : UserControl
         clear.SetValue(ContentControl.ContentProperty, "✕");
         clear.SetValue(FrameworkElement.ToolTipProperty, Text.Get("keys.clear"));
         clear.SetValue(FrameworkElement.MarginProperty, new Thickness(4, 0, 0, 0));
-        clear.SetValue(Control.PaddingProperty, new Thickness(6, 0, 6, 0));
+        clear.SetValue(Control.PaddingProperty, new Thickness(0));
+        clear.SetValue(FrameworkElement.WidthProperty, 26.0);
+        clear.SetValue(FrameworkElement.HeightProperty, 26.0);
+        clear.SetValue(FrameworkElement.MinHeightProperty, 0.0);
         clear.SetValue(AutomationProperties.NameProperty, Text.Get("keys.clear"));
         clear.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((s, _) => { if (((FrameworkElement)s).DataContext is ShortcutRow r) _model.Clear(r.Id); }));
         var reset = Cell(typeof(Button), 4);
         reset.SetValue(ContentControl.ContentProperty, "↺");
         reset.SetValue(FrameworkElement.ToolTipProperty, Text.Get("keys.reset.tip"));
         reset.SetValue(FrameworkElement.MarginProperty, new Thickness(2, 0, 0, 0));
-        reset.SetValue(Control.PaddingProperty, new Thickness(6, 0, 6, 0));
+        reset.SetValue(Control.PaddingProperty, new Thickness(0));
+        reset.SetValue(FrameworkElement.WidthProperty, 26.0);
+        reset.SetValue(FrameworkElement.HeightProperty, 26.0);
+        reset.SetValue(FrameworkElement.MinHeightProperty, 0.0);
         reset.SetValue(AutomationProperties.NameProperty, Text.Get("keys.reset.tip"));
         reset.SetBinding(UIElement.VisibilityProperty, new Binding(nameof(ShortcutRow.IsCustomized)) { Converter = new BooleanToVisibilityConverter() });
         reset.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((s, _) => { if (((FrameworkElement)s).DataContext is ShortcutRow r) _model.Reset(r.Id); }));
@@ -542,7 +549,7 @@ public sealed class SettingsWindow : Window
             }
             case SettingKind.Choice:
             {
-                var combo = new ComboBox { DisplayMemberPath = nameof(SettingChoice.Label), SelectedValuePath = nameof(SettingChoice.Value), Width = 230, VerticalAlignment = VerticalAlignment.Center };
+                var combo = new ComboBox { DisplayMemberPath = nameof(SettingChoice.Label), SelectedValuePath = nameof(SettingChoice.Value), Width = 300, VerticalAlignment = VerticalAlignment.Center };
                 combo.ItemsSource = def.Choices!();
                 combo.SelectionChanged += (_, _) => { if (!_syncing && combo.SelectedValue is string v && v != item.Value) Model.Set(item.Key, v); };
                 _syncs.Add(() => combo.SelectedValue = item.Value);
@@ -578,7 +585,7 @@ public sealed class SettingsWindow : Window
 
         if (def.IsEditable)
         {
-            var reset = new Button { Content = Visuals.Icon("shell.restore", 14, "Volt.TextMuted"), Padding = new Thickness(6), Margin = new Thickness(6, 0, 0, 0), ToolTip = Text.Get("set.reset"), VerticalAlignment = VerticalAlignment.Center };
+            var reset = new Button { Content = Visuals.Icon("shell.restore", 14, "Volt.TextMuted"), Padding = new Thickness(0), Width = 30, Height = 30, MinHeight = 0, Margin = new Thickness(6, 0, 0, 0), ToolTip = Text.Get("set.reset"), VerticalAlignment = VerticalAlignment.Center };
             reset.Style = (Style)Resources["Modern.Flat"];
             AutomationProperties.SetName(reset, Text.Get("set.reset") + " : " + item.Label);
             reset.Click += (_, _) => Model.Reset(item.Key);

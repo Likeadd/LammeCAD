@@ -36,16 +36,16 @@ public sealed class FolioService
     /// Insère un folio vide avant ou après <paramref name="reference"/> (nul : en fin de projet). Le numéro suivant ou précédent est pris
     /// s'il est libre, sinon les folios qui suivent sont décalés de 1. Hérite de la section explicite du folio de référence.
     /// </summary>
-    public Folio Insert(EntityId? reference, bool after, string? name = null)
+    public Folio Insert(EntityId? reference, bool after, string? name = null, FolioKind kind = FolioKind.Multiwire)
     {
         using var tx = _doc.Begin(Text.Get(after ? "dossier.tx.insert.after" : "dossier.tx.insert.before"));
-        var folio = InsertCore(tx, reference, after, name);
+        var folio = InsertCore(tx, reference, after, name, kind: kind);
         if (Numbering.Auto) RenumberCore(tx);
         tx.Commit();
         return _doc.Get<Folio>(folio.Id)!;
     }
 
-    private Folio InsertCore(Transaction tx, EntityId? reference, bool after, string? name, Folio? template = null)
+    private Folio InsertCore(Transaction tx, EntityId? reference, bool after, string? name, Folio? template = null, FolioKind kind = FolioKind.Multiwire)
     {
         int number;
         Folio? at = reference is { } r ? Require(r) : null;
@@ -64,7 +64,7 @@ public sealed class FolioService
         var id = EntityId.New();
         var folio = template != null
             ? template with { Id = id, Number = number, Name = name ?? template.Name }
-            : ProjectDefaults.NewFolio(_doc.Info, id, name ?? Text.Format("mvm-commands.033", number), number);
+            : ProjectDefaults.NewFolio(_doc.Info, id, name ?? Text.Format("mvm-commands.033", number), number) with { Kind = kind };
         if (template == null && at != null && at.Properties.TryGetValue(FolioProps.Section, out var section))
             folio = folio with { Properties = folio.Properties.With(FolioProps.Section, section) };
         tx.Add(folio);

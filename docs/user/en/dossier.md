@@ -6,7 +6,7 @@ A dossier groups, in order: **cover page, contents, schematics, terminal strips,
 
 Commands of the Insert and Edit menus, and of the context menu of a sheet in the project explorer. Each one is **a single undo step**.
 
-- **New sheet** (`folio.add`): adds a sheet at the end of the project.
+- **New sheet** (`folio.add`): a window offers the type — drawing sheets (multiwire schematic, single line, synoptic, layout, PLC, fluid, other) or generated sheets (cover page, sheet list, bill of materials, terminal plan, cable list, wire list) — then the name and position (at the end or after the active sheet).
 - **Insert sheet before / after** (`folio.insert.before`, `folio.insert.after`): inserts next to the current sheet. The neighbouring number is taken if free; otherwise the following sheets are shifted by 1. The new sheet stays in the explicit section of its neighbour.
 - **Duplicate sheet** (`folio.duplicate`): copies format, title block, section and content just after the sheet. Copied devices are new devices (device tags recalculated in case of conflict, as with paste). A **generated** sheet (dossier, tables) is not duplicated: it is regenerated.
 - **Move sheet up / down** (`folio.move.up`, `folio.move.down`): swaps the sheet with its neighbour; free numbers (gaps) are kept.

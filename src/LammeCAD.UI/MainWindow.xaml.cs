@@ -111,7 +111,6 @@ public partial class MainWindow : Window
         InitFrame();
         DataContext = vm;
         vm.Owner = this;
-        Rail.Actions.Content = TopBar.DetachEpureActions();   // annuler, rétablir, apparence et menu : sur le côté gauche
         // les panneaux ancrés ne sont pas dans l'arbre logique de la fenêtre : le ViewModel leur est transmis par DataContext
         foreach (var panel in new FrameworkElement[] { Explorer, Library, Inspector, History, Layers, PreviewHost, Diagnostics }) panel.DataContext = vm;
         if (CollectionViewSource.GetDefaultView(vm.Folios) is ListCollectionView view)

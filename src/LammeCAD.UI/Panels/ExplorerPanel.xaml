@@ -75,8 +75,28 @@
                 </Setter>
             </Style>
 
+            <!-- onglet d'icône carré : la forme arrondie du thème reste un cercle, jamais un ovale -->
             <Style x:Key="ViewTab" TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
-                <Setter Property="Padding" Value="7,6" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Width" Value="30" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="Margin" Value="0,2" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="15" SnapsToDevicePixels="True">
+                                <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter Property="Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.Accent}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Volt.OnAccent}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
             <Style x:Key="TabIcon" TargetType="Path">
                 <Setter Property="Width" Value="16" />

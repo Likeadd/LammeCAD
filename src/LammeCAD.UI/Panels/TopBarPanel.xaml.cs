@@ -40,52 +40,8 @@ public partial class TopBarPanel : UserControl
         Unloaded += (_, _) => Bind(null);
     }
 
-    /// <summary>
-    /// Sort annuler, rétablir, apparence et menu « ≡ » de la barre du haut, en deux rangées de deux pour le bas du rail de gauche.
-    /// Les champs (<c>EpureQuick</c>, <c>EpureSettings</c>, <c>EpureMenu</c>) restent remplis par cette barre.
-    /// </summary>
-    internal FrameworkElement DetachEpureActions()
-    {
-        var host = new StackPanel { Margin = new Thickness(0, 2, 0, 4) };
-        var menus = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) };
-        var grid = (Grid)EpureQuick.Parent;
-        foreach (var element in new FrameworkElement[] { EpureQuick, EpureSettings, EpureMenu })
-        {
-            grid.Children.Remove(element);
-            element.HorizontalAlignment = HorizontalAlignment.Center;
-            element.SetResourceReference(System.Windows.Documents.TextElement.FontSizeProperty, "Volt.FontSize");
-        }
-        _inRail = true;
-        Rebuild();
-        var line = new Border { Height = 1, Margin = new Thickness(12, 0, 12, 6) };
-        line.SetResourceReference(Border.BackgroundProperty, "Volt.Border");
-        host.Children.Add(line);
-        host.Children.Add(EpureQuick);
-        menus.Children.Add(EpureSettings);
-        menus.Children.Add(EpureMenu);
-        host.Children.Add(menus);
-        foreach (var button in EpureQuick.Children.OfType<Button>()) button.Width = RailActionWidth;
-        return host;
-    }
-
-    private bool _inRail;
-
-    /// <summary>En-tête d'un menu du rail : icône puis libellé court en dessous, comme les espaces de travail.</summary>
-    private void RailHeader(MenuItem item, string label)
-    {
-        if (!_inRail) return;
-        var header = item.Header;
-        item.Header = null;   // l'icône quitte l'en-tête avant d'entrer dans le panneau
-        var text = new TextBlock { Text = label, FontSize = 10, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 0) };
-        if (header is FrameworkElement icon) icon.HorizontalAlignment = HorizontalAlignment.Center;
-        var panel = new StackPanel();
-        if (header is UIElement element) panel.Children.Add(element); else panel.Children.Add(new TextBlock { Text = header?.ToString(), HorizontalAlignment = HorizontalAlignment.Center });
-        panel.Children.Add(text);
-        item.Header = panel;
-    }
-
-    /// <summary>Largeur d'un bouton d'annulation dans le rail (deux par rangée de 64 px).</summary>
-    private const double RailActionWidth = 30;
+    /// <summary>Largeur des boutons annuler / rétablir de la barre du haut.</summary>
+    private const double QuickActionWidth = 32;
 
     /// <summary>Boutons de domaine, dans l'ordre du catalogue.</summary>
     internal IReadOnlyList<ToggleButton> DomainButtons { get; private set; } = Array.Empty<ToggleButton>();
@@ -202,23 +158,32 @@ public partial class TopBarPanel : UserControl
             {
                 var button = MenuBuilder.BuildCommandButton(vm, icons, id);
                 button.Style = (Style)Resources["EpureIconButton"];
-                button.Width = RailActionWidth;
+                button.Width = QuickActionWidth;
                 if (button.Content is FrameworkElement icon) MenuBuilder.IconSized(icon, 20, 1.8);
                 EpureQuick.Children.Add(button);
             }
         EpureSettings.Items.Clear();
         var settings = MenuBuilder.BuildSettingsMenu(vm);
         settings.ToolTip = Text.Get("chrome.appearance");
-        RailHeader(settings, Text.Get("chrome.rail.settings"));
+        EpureMenuLook(settings);
         EpureSettings.Items.Add(settings);
         EpureMenu.Items.Clear();
         var root = MenuBuilder.BuildMenus(vm)[0];
         var title = Text.Get("chrome.menu.main");
         root.Header = icons[MenuBuilder.IconKey("shell.menu")] is Geometry g ? MenuBuilder.IconVisual(icons, "shell.menu", g, typeof(MenuItem)) : "≡";
-        RailHeader(root, Text.Get("chrome.rail.menu"));
         root.ToolTip = title;
+        EpureMenuLook(root);
         AutomationProperties.SetName(root, title);
         EpureMenu.Items.Add(root);
+    }
+
+    /// <summary>Menus « apparence » et « ≡ » de la barre épurée : même pastille que annuler / rétablir (sans fond au repos, 34 × 30).</summary>
+    private static void EpureMenuLook(MenuItem item)
+    {
+        item.Background = Brushes.Transparent;
+        item.Height = 30;
+        item.Padding = new Thickness(8, 0, 8, 0);
+        item.VerticalContentAlignment = VerticalAlignment.Center;
     }
 
     private void BuildDomainRow()

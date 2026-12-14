@@ -6,7 +6,7 @@ Eine Dokumentation umfasst in dieser Reihenfolge: **Deckblatt, Inhaltsverzeichni
 
 Befehle aus dem Menü Einfügen und Bearbeiten sowie aus dem Kontextmenü eines Blatts im Projekt-Explorer. Jeder davon ist **ein einziger Rückgängig-Schritt**.
 
-- **Neues Blatt** (`folio.add`): fügt ein Blatt am Projektende hinzu.
+- **Neues Blatt** (`folio.add`): ein Fenster bietet den Typ an — Zeichnungsblätter (Stromlaufplan, Einlinienplan, Übersicht, Aufbau, SPS, Fluid, Sonstiges) oder generierte Blätter (Deckblatt, Blattliste, Stückliste, Klemmenplan, Kabelliste, Drahtliste) — dann Name und Position (am Ende oder nach dem aktiven Blatt).
 - **Blatt davor / danach einfügen** (`folio.insert.before`, `folio.insert.after`): fügt neben dem aktuellen Blatt ein. Die Nachbarnummer wird verwendet, wenn sie frei ist; andernfalls werden die folgenden Blätter um 1 verschoben. Das neue Blatt bleibt im ausdrücklich festgelegten Abschnitt seines Nachbarn.
 - **Blatt duplizieren** (`folio.duplicate`): kopiert Format, Schriftfeld, Abschnitt und Inhalt direkt hinter das Blatt. Die kopierten Betriebsmittel sind neue Betriebsmittel (Kennzeichen werden bei Konflikt neu berechnet, wie beim Einfügen). Ein **erzeugtes** Blatt (Dokumentation, Verteiler) wird nicht dupliziert: Es wird neu erzeugt.
 - **Blatt nach oben / unten verschieben** (`folio.move.up`, `folio.move.down`): tauscht das Blatt mit seinem Nachbarn; freie Nummern (Lücken) bleiben erhalten.

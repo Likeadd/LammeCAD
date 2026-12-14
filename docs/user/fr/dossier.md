@@ -6,7 +6,7 @@ Un dossier regroupe, dans l'ordre : **page de garde, sommaire, schémas, bornier
 
 Commandes du menu Insertion et Édition, et du menu contextuel d'un folio dans l'explorateur de projet. Chacune est **une seule étape d'annulation**.
 
-- **Nouveau folio** (`folio.add`) : ajoute un folio en fin de projet.
+- **Nouveau folio** (`folio.add`) : une fenêtre propose le type — folios de dessin (schéma multifilaire, unifilaire, synoptique, implantation, automate, fluide, autre) ou folios générés (page de garde, liste des folios, nomenclature, plan de bornes, liste des câbles, liste des fils) — puis le nom et la position (à la fin ou après le folio actif).
 - **Insérer un folio avant / après** (`folio.insert.before`, `folio.insert.after`) : insère à côté du folio courant. Le numéro voisin est pris s'il est libre ; sinon les folios suivants sont décalés de 1. Le nouveau folio reste dans la section explicite de son voisin.
 - **Dupliquer le folio** (`folio.duplicate`) : copie format, cartouche, section et contenu juste après le folio. Les équipements copiés sont de nouveaux équipements (repères recalculés en cas de conflit, comme au collage). Un folio **généré** (dossier, tableaux) ne se duplique pas : il se régénère.
 - **Monter / Descendre le folio** (`folio.move.up`, `folio.move.down`) : échange le folio avec son voisin ; les numéros libres (trous) sont conservés.

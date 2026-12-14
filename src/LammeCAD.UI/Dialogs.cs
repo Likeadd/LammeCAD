@@ -50,6 +50,10 @@ public sealed class MessageWindow : Window
 {
     private bool? _result;
 
+    private static readonly ControlTemplate PlainTextTemplate = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
+        "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='TextBox'>" +
+        "<ScrollViewer x:Name='PART_ContentHost' Focusable='False' HorizontalScrollBarVisibility='Hidden' VerticalScrollBarVisibility='Hidden' /></ControlTemplate>");
+
     private MessageWindow(string text, string title, MessageButtons buttons, MessageKind kind)
     {
         Title = title;
@@ -59,14 +63,15 @@ public sealed class MessageWindow : Window
         ShowInTaskbar = false;
         var (glyph, color) = kind switch
         {
-            MessageKind.Warning => ("\u26A0", System.Windows.Media.Brushes.DarkOrange),
-            MessageKind.Error => ("\u2716", System.Windows.Media.Brushes.Firebrick),
-            MessageKind.Question => ("?", System.Windows.Media.Brushes.SteelBlue),
-            _ => ("i", System.Windows.Media.Brushes.SteelBlue),
+            MessageKind.Warning => ("\u26A0", "Volt.Warning"),
+            MessageKind.Error => ("\u2716", "Volt.Error"),
+            _ => (kind == MessageKind.Question ? "?" : "i", "Volt.Accent"),
         };
-        var icon = new TextBlock { Text = glyph, FontSize = 26, FontWeight = FontWeights.Bold, Foreground = color, Width = 36, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 12, 0) };
+        var icon = new TextBlock { Text = glyph, FontSize = 26, FontWeight = FontWeights.Bold, Width = 36, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 0, 12, 0) };
+        icon.SetResourceReference(TextBlock.ForegroundProperty, color);
         System.Windows.Automation.AutomationProperties.SetName(icon, Text.Get("msg.kind." + kind.ToString().ToLowerInvariant()));
-        var body = new TextBox { Text = text, IsReadOnly = true, BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, TextWrapping = TextWrapping.Wrap, MaxWidth = 560, VerticalAlignment = VerticalAlignment.Center };
+        // texte sélectionnable (copier un message d'erreur) mais sans cadre de champ : gabarit réduit à la zone de texte
+        var body = new TextBox { Text = text, IsReadOnly = true, BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, TextWrapping = TextWrapping.Wrap, MaxWidth = 560, VerticalAlignment = VerticalAlignment.Center, Template = PlainTextTemplate };
         var scroll = new ScrollViewer { Content = body, MaxHeight = 460, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         var row = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
         DockPanel.SetDock(icon, Dock.Left);

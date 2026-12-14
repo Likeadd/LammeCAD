@@ -264,7 +264,9 @@ public sealed class AppearanceWindow : Window
         var accent = new WrapPanel { Orientation = Orientation.Horizontal };
         foreach (var color in AppearanceViewModel.AccentPresets)
         {
-            var b = new Button { Content = Swatch(color), Padding = new Thickness(3), Margin = new Thickness(0, 0, 4, 4) };
+            var dot = new Ellipse { Width = 18, Height = 18, Fill = new SolidColorBrush(System.Windows.Media.Color.FromRgb(color.R, color.G, color.B)), StrokeThickness = 1 };
+            dot.SetResourceReference(Shape.StrokeProperty, "Volt.Border");
+            var b = new Button { Content = dot, Padding = new Thickness(0), Width = 30, Height = 30, MinHeight = 0, Margin = new Thickness(0, 0, 4, 4) };
             Named(b, color.ToString());
             b.Click += (_, _) => _vm.TrySetAccent(color.ToString());
             accent.Children.Add(b);

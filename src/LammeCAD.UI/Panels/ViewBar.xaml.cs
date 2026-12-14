@@ -61,7 +61,7 @@ public partial class ViewBar : UserControl
         ViewGroup.Children.Add(IconButton(Page, "viewbar.zoom.page", () => Run("view.zoom.fit")));
         ViewGroup.Children.Add(IconButton(PageWidthIcon, "viewbar.zoom.width", () => _vm?.ActiveFolio?.ZoomPageWidth()));
         ViewGroup.Children.Add(IconButton(Selection, "cmd.view.zoom.selection", () => Run("view.zoom.selection")));
-        _grid = new ToggleButton { Width = 30, Height = 26, Focusable = false, Content = Glyph(null, "Icon.view.grid.toggle"), Margin = new Thickness(4, 0, 0, 0) };
+        _grid = new ToggleButton { Width = 28, Height = 28, Focusable = false, Content = Glyph(null, "Icon.view.grid.toggle"), Margin = new Thickness(4, 0, 0, 0) };
         _grid.SetResourceReference(StyleProperty, ToolBar.ToggleButtonStyleKey);
         Describe(_grid, "cmd.view.grid.toggle", "view.grid.toggle");
         _grid.Click += (_, _) => { Run("view.grid.toggle"); SyncGrid(); };
@@ -70,7 +70,7 @@ public partial class ViewBar : UserControl
 
     private Button IconButton(string? data, string textKey, Action click, string? iconKey = null)
     {
-        var b = new Button { Width = 30, Height = 26, Focusable = false, Content = Glyph(data, iconKey) };
+        var b = new Button { Width = 28, Height = 28, Padding = new Thickness(0), Focusable = false, Content = Glyph(data, iconKey) };
         b.SetResourceReference(StyleProperty, ToolBar.ButtonStyleKey);
         Describe(b, textKey, textKey.StartsWith("cmd.", StringComparison.Ordinal) ? textKey[4..] : null);
         b.Click += (_, _) => click();

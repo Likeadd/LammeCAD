@@ -87,9 +87,6 @@
   <data name="chrome.layout.previous" xml:space="preserve"><value>Previous layout</value></data>
   <data name="chrome.tile.report.endfolios.generate" xml:space="preserve"><value>End of project</value></data>
   <data name="chrome.tile.report.endfolios.update" xml:space="preserve"><value>Update</value></data>
-  <data name="chrome.empty.hint" xml:space="preserve"><value>Empty sheet: open Symbols in the rail to place a component, or pick Wire in the toolbar.</value></data>
-  <data name="chrome.rail.settings" xml:space="preserve"><value>Theme</value></data>
-  <data name="chrome.rail.menu" xml:space="preserve"><value>Menu</value></data>
   <data name="dock.label.draw.select" xml:space="preserve"><value>Select</value></data>
   <data name="dock.label.symbol.insert" xml:space="preserve"><value>Symbol</value></data>
   <data name="dock.label.draw.wire" xml:space="preserve"><value>Wire</value></data>
