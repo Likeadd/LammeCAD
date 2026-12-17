@@ -371,6 +371,9 @@ internal static class EndFolioDrawing
             // ponts : points et traits sur la page ; un trait qui franchit la limite de page va jusqu'au bord, avec le numéro de la page voisine
             double BoxCx(int pos) => left + xOff[pos] + (Stages(terms[pos]) * Pitch / 2);
             double BoxY(int level) => stripTop + ((level - 1) * lh) + 1.2;
+            // emplacements de pont (ADR-0023) : décalés vers le bas par rang, côté droit à mi-pas ; L1 inchangé
+            double BY((int Pos, Terminal T, int Level, string Slot) m) =>
+                BoxY(m.Level) + (BridgeSlots.TryParse(m.Slot, out var sd, out var rk) ? (((rk - 1) * 2) + (sd == BridgeSide.Right ? 1 : 0)) * Math.Min(0.6, lh / 9) : 0);   // reste dans l'étage (revue m2)
             foreach (var (label, members) in bridges)
             {
                 var ordered = members.OrderBy(m => m.Pos).ThenBy(m => m.Level).ToList();
@@ -382,7 +385,7 @@ internal static class EndFolioDrawing
                     var slot = $"t{m.Pos - first}";
                     if (pm == p)
                     {
-                        double mx = BoxCx(m.Pos), my = BoxY(m.Level);
+                        double mx = BoxCx(m.Pos), my = BY(m);
                         b.Shape(f, slot, $"dot.{label}.{m.Level}", ShapeKind.Circle, 0.6, true, new Point2(mx, my));
                         if (!labelled) { b.Text(f, slot, $"lbl.{label}.{m.Level}", mx + 1.2, my, label, 2.5); labelled = true; }
                     }
@@ -390,25 +393,25 @@ internal static class EndFolioDrawing
                     var nx = ordered[k + 1];
                     int pn = pageOf[nx.Pos];
                     if (pm == p && pn == p)
-                        b.Shape(f, slot, $"bridge.{label}.{m.Level}", ShapeKind.Line, 0, false, new Point2(BoxCx(m.Pos), BoxY(m.Level)), new Point2(BoxCx(nx.Pos), BoxY(nx.Level)));
+                        b.Shape(f, slot, $"bridge.{label}.{m.Level}", ShapeKind.Line, 0, false, new Point2(BoxCx(m.Pos), BY(m)), new Point2(BoxCx(nx.Pos), BY(nx)));
                     else if (pm == p)
                     {
                         // le pont continue sur la page suivante
-                        double y = BoxY(m.Level);
+                        double y = BY(m);
                         b.Shape(f, slot, $"bridge.{label}.{m.Level}", ShapeKind.Line, 0, false, new Point2(BoxCx(m.Pos), y), new Point2(right, y));
                         b.Text(f, "bridgepage", $"{label}.{k}.r", right - 0.5, y - 1.8, $"{label} → {pn + 1}", 2.5, TextAnchor.MiddleRight);
                     }
                     else if (pn == p)
                     {
                         // le pont vient de la page précédente
-                        double y = BoxY(nx.Level);
+                        double y = BY(nx);
                         b.Shape(f, $"t{nx.Pos - first}", $"bridgein.{label}.{nx.Level}", ShapeKind.Line, 0, false, new Point2(left, y), new Point2(BoxCx(nx.Pos), y));
                         b.Text(f, "bridgepage", $"{label}.{k}.l", left + 0.5, y - 1.8, $"← {pm + 1} {label}", 2.5, TextAnchor.MiddleLeft);
                     }
                     else if (pm < p && pn > p)
                     {
                         // le pont traverse toute la page
-                        double y = BoxY(m.Level);
+                        double y = BY(m);
                         b.Shape(f, "bridgethru", $"{label}.{k}", ShapeKind.Line, 0, false, new Point2(left, y), new Point2(right, y));
                         b.Text(f, "bridgepage", $"{label}.{k}.t", (left + right) / 2, y - 1.8, $"← {pm + 1}  {label}  → {pn + 1}", 2.5, TextAnchor.Center);
                     }

@@ -355,4 +355,17 @@ public class MacroServiceTests
         refused.Should().BeGreaterThan(0);
         accepted.Should().BeGreaterThan(0);
     }
+
+    [Fact]
+    public void Starter_macro_flags_side_by_side_are_staggered_so_their_labels_stay_readable()
+    {
+        // bêta-test : les renvois N et 0V de « Alimentation 24 V », à 10 mm de L1 et 24V sur la même ligne, recouvraient leurs libellés
+        foreach (var m in StarterMacros.All)
+        {
+            var flags = m.Fragment.Items.OfType<SymbolInstance>().Where(x => x.SymbolKey.Contains("flag", StringComparison.Ordinal)).ToList();
+            foreach (var a in flags)
+                flags.Where(b => !ReferenceEquals(a, b) && a.Position.Y == b.Position.Y && Math.Abs(a.Position.X - b.Position.X) < 15)
+                    .Should().BeEmpty($"{m.Header.Name} : renvoi « {a.Tag} »");
+        }
+    }
 }

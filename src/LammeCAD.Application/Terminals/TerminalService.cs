@@ -37,6 +37,9 @@ public sealed class TerminalService
         {
             Id = EntityId.New(), Tag = tag, Kind = kind, FirstNumber = firstNumber ?? "1", Location = location ?? "", Description = description ?? "",
         };
+        // réglages de la racine (ADR-0023 § 6) : premier numéro seulement s'il n'est pas donné autrement que par défaut
+        if (RootOf(tag) is { } root)
+            strip = root.ApplyTo(strip) with { FirstNumber = firstNumber is null or "1" ? root.FirstNumber.Trim() : firstNumber };
         using var tx = _doc.Begin("Nouveau bornier");
         tx.Add(strip);
         tx.Commit();
@@ -89,12 +92,15 @@ public sealed class TerminalService
         tx.Commit();
     }
 
-    /// <summary>Ajoute <paramref name="count"/> bornes en fin de bornier et les numérote (sans toucher aux numéros existants).</summary>
-    public IReadOnlyList<Terminal> AddTerminals(EntityId stripId, int count, TerminalKind kind = TerminalKind.Feedthrough, int levels = 1, bool reserved = false)
+    /// <summary>Ajoute <paramref name="count"/> bornes en fin de bornier et les numérote (sans toucher aux numéros existants).
+    /// Étages par borne : <c>levels</c>, sinon ceux de la méthode de la racine du bornier, sinon 1 (ADR-0023 § 6).</summary>
+    public IReadOnlyList<Terminal> AddTerminals(EntityId stripId, int count, TerminalKind kind = TerminalKind.Feedthrough, int? levels = null, bool reserved = false)
     {
         if (_doc.Get<TerminalStrip>(stripId) == null) throw new InvalidOperationException("bornier introuvable");
         if (count is < 1 or > MaxTerminalsPerCall) throw new ArgumentException($"nombre de bornes hors [1, {MaxTerminalsPerCall}] : {count}", nameof(count));
-        if (levels is < 1 or > 16) throw new ArgumentException($"nombre de niveaux hors [1, 16] : {levels}", nameof(levels));
+        var root = RootOf(_doc.Get<TerminalStrip>(stripId)!.Tag);
+        int n = levels ?? root?.Levels ?? 1;
+        if (n is < 1 or > 16) throw new ArgumentException($"nombre de niveaux hors [1, 16] : {n}", nameof(levels));
         int order = _doc.All<Terminal>().Where(t => t.StripId == stripId).Select(t => t.Order).DefaultIfEmpty(0).Max();
         var added = new List<Terminal>();
         using var tx = _doc.Begin("Ajouter des bornes");
@@ -103,12 +109,19 @@ public sealed class TerminalService
             var t = new Terminal
             {
                 Id = EntityId.New(), StripId = stripId, Order = ++order, Kind = kind, Reserved = reserved,
-                Levels = Enumerable.Range(0, levels).Select(_ => new TerminalLevel()).ToValueList(),
+                Levels = Enumerable.Range(0, n).Select(_ => new TerminalLevel()).ToValueList(),
             };
+            if (root != null) t = root.ApplyTo(t);
             tx.Add(t);
             added.Add(t);
         }
         Apply(TerminalNumbering.Plan(_doc.Entities.ToList(), renumberExisting: false));
+        // noms d'étages des seules bornes ajoutées (revue lot 1 M3 : les noms des bornes existantes ne sont jamais écrasés)
+        if (n > 1 && _doc.Get<TerminalStrip>(stripId) is { } strip && (TerminalLevelNaming.FirstOf(strip) != "1" || strip.LevelOrder != LevelOrder.PerTerminal))
+        {
+            var ids = added.Select(t => t.Id).ToHashSet();
+            foreach (var e in TerminalLevelNaming.PlanLevels(_doc.Entities.ToList(), stripId).Edits.Where(e => ids.Contains(e.Terminal))) tx.Update(e.After);
+        }
         tx.Commit();
         return added.Select(t => _doc.Get<Terminal>(t.Id)!).ToList();
     }
@@ -133,11 +146,174 @@ public sealed class TerminalService
 
     // ---------- ponts, cavaliers, ordre (plans purs, ADR-0017) ----------
 
-    public TerminalEditPlan PlanBridge(IReadOnlyList<EntityId> terminals, int level, string? label = null)
+    public TerminalEditPlan PlanBridge(IReadOnlyList<EntityId> terminals, int level, string? label = null, string slot = BridgeSlots.Default)
     {
         CheckCount(terminals.Count);
         var s = ElectricalSnapshot.Take(_doc, _catalog, _potentials);
-        return BridgePlan.Add(s.Entities, terminals, level, label, _catalog, s.Potentials) with { Revision = _doc.Revision };
+        return BridgePlan.Add(s.Entities, terminals, level, label, _catalog, s.Potentials, slot) with { Revision = _doc.Revision };
+    }
+
+    /// <summary>Cavaliers du bornier (tous si <paramref name="labels"/> est nul) convertis en ponts mécaniques (ADR-0023 § 3).</summary>
+    public TerminalEditPlan PlanJumpersToBridges(EntityId strip, IReadOnlyCollection<string>? labels = null) =>
+        JumperPlan.ToBridges(_doc.Entities.ToList(), strip, labels) with { Revision = _doc.Revision };
+
+    /// <summary>« Renuméroter à partir d'ici » (ADR-0023 § 5).</summary>
+    public TerminalEditPlan PlanRenumberFrom(EntityId terminal, string firstNumber, string? firstLevel = null) =>
+        TerminalLevelNaming.RenumberFrom(_doc.Entities.ToList(), terminal, firstNumber, firstLevel) with { Revision = _doc.Revision };
+
+    /// <summary>
+    /// Réglage de la numérotation des étages du bornier puis renommage de ses étages, en UNE transaction (ADR-0023 § 4).
+    /// Retourne le nombre de bornes renommées.
+    /// </summary>
+    public int SetLevelNaming(EntityId stripId, string firstLevel, LevelOrder order)
+    {
+        var strip = _doc.Get<TerminalStrip>(stripId) ?? throw new InvalidOperationException("bornier introuvable");
+        var first = firstLevel?.Trim() ?? "";
+        if (first.Length == 0) throw new ArgumentException("premier étage vide", nameof(firstLevel));
+        if (!Enum.IsDefined(order)) throw new ArgumentException($"enchaînement inconnu : {(int)order}", nameof(order));
+        var updated = strip with { FirstLevel = first, LevelOrder = order };
+        var entities = _doc.Entities.Select(e => e.Id == stripId ? updated : e).ToList();
+        var plan = TerminalLevelNaming.PlanLevels(entities, stripId);
+        if (plan.IsRefused) throw new InvalidOperationException(string.Join(" ; ", plan.Refusals));
+        if (updated == strip && plan.IsEmpty) return 0;
+        using var tx = _doc.Begin("Numérotation des étages");
+        if (updated != strip) tx.Update(updated);
+        foreach (var e in plan.Edits) tx.Update(e.After);
+        tx.Commit();
+        return plan.Edits.Count;
+    }
+
+    /// <summary>Rangs de pont et fils par côté des bornes données, en une transaction (ADR-0023 § 2 et 8). Rang sous un pont posé : refus.</summary>
+    public int SetCapacity(IReadOnlyCollection<EntityId> terminals, int ranksLeft, int ranksRight, int maxWiresPerSide)
+    {
+        if (ranksLeft is < 1 or > BridgeSlots.MaxRank || ranksRight is < 1 or > BridgeSlots.MaxRank) throw new ArgumentException($"rangs de pont hors [1, {BridgeSlots.MaxRank}]");
+        if (maxWiresPerSide is < 0 or > Terminal.MaxWiresLimit) throw new ArgumentException($"fils par côté hors [0, {Terminal.MaxWiresLimit}]");
+        CheckCount(terminals.Count);
+        var list = terminals.Distinct().Select(id => _doc.Get<Terminal>(id) ?? throw new InvalidOperationException("borne introuvable")).ToList();
+        var changed = new List<Terminal>();
+        foreach (var t in list)
+        {
+            var after = t with { BridgeRanksLeft = ranksLeft, BridgeRanksRight = ranksRight, MaxWiresPerSide = maxWiresPerSide };
+            if (after.Levels.SelectMany(l => l.Bridges()).FirstOrDefault(b => !after.HasSlot(b.Slot)) is { Label: { } lost })
+                throw new InvalidOperationException($"la borne {t.Number.Trim()} porte le pont « {lost} » au-delà des rangs demandés");
+            if (after != t) changed.Add(after);
+        }
+        if (changed.Count == 0) return 0;
+        using var tx = _doc.Begin("Rangs de pont et fils par côté");
+        foreach (var t in changed) tx.Update(t);
+        tx.Commit();
+        return changed.Count;
+    }
+
+    /// <summary>Niveaux de borne non représentés dans le schéma (lien absent ou vers un symbole disparu), dans l'ordre du bornier.</summary>
+    public IReadOnlyList<(Terminal Terminal, int Level)> UnplacedLevels(EntityId stripId) =>
+        TerminalNumbering.Ordered(_doc.Entities.ToList(), stripId)
+            .SelectMany(t => Enumerable.Range(1, t.Levels.Count).Select(lv => (t, lv)))
+            .Where(x => x.t.Levels[x.lv - 1].Symbol is not { } l || _doc.Get<SymbolInstance>(l.Symbol) == null)
+            .ToList();
+
+    /// <summary>
+    /// Lie un symbole de borne qui vient d'être posé au niveau d'une borne (pose depuis le bornier) : l'ancien lien du symbole est retiré,
+    /// le symbole affiche le repère du bornier. Niveau déjà représenté par un autre symbole : refus. Joint la transaction ouverte s'il y en a une.
+    /// </summary>
+    public void LinkPlaced(EntityId symbol, EntityId terminalId, int level)
+    {
+        var sym = _doc.Get<SymbolInstance>(symbol) ?? throw new InvalidOperationException("symbole introuvable");
+        if (!IsTerminalSymbol(symbol)) throw new InvalidOperationException($"« {sym.SymbolKey} » n'est pas un symbole de borne");
+        var terminal = _doc.Get<Terminal>(terminalId) ?? throw new InvalidOperationException("borne introuvable");
+        if (level < 1 || level > terminal.Levels.Count) throw new ArgumentException($"niveau {level} absent de la borne", nameof(level));
+        var strip = _doc.Get<TerminalStrip>(terminal.StripId) ?? throw new InvalidOperationException("bornier introuvable");
+        if (terminal.Levels[level - 1].Symbol is { } other && other.Symbol != symbol && _doc.Get<SymbolInstance>(other.Symbol) != null)
+            throw new InvalidOperationException($"{TerminalNumbering.Designation(strip, terminal, level)} est déjà représentée");
+        using var tx = _doc.Begin("Poser la borne");
+        foreach (var t in _doc.All<Terminal>().Where(t => t.Id != terminalId && t.Levels.Any(l => l.Symbol?.Symbol == symbol)).ToList())
+            tx.Update(t with { Levels = t.Levels.Select(l => l.Symbol?.Symbol == symbol ? l with { Symbol = null } : l).ToValueList() });
+        var levels = terminal.Levels.Select((l, i) => i == level - 1 ? l with { Symbol = new SymbolLink(symbol) } : l.Symbol?.Symbol == symbol ? l with { Symbol = null } : l).ToValueList();
+        tx.Update(terminal with { Levels = levels });
+        if (sym.Tag != strip.Tag) tx.Update(sym with { Tag = strip.Tag });
+        tx.Commit();
+    }
+
+    // ---------- réglages par racine (ADR-0023 § 6) ----------
+
+    private ValueMap Settings => _doc.Info?.Settings ?? ValueMap.Empty;
+
+    public IReadOnlyList<StripRootDefaults> RootDefaults => StripRootDefaults.All(Settings);
+
+    /// <summary>Réglage de la racine du repère, nul si aucun.</summary>
+    public StripRootDefaults? RootOf(string? tag) => StripRootDefaults.For(Settings, tag);
+
+    /// <summary>Enregistre (ou remplace) le réglage d'une racine. Une étape d'annulation.</summary>
+    public void SaveRootDefaults(StripRootDefaults defaults)
+    {
+        if (defaults.Error() is { } e) throw new ArgumentException(e);
+        UpdateSettings("Méthode de bornier", s => s.With(StripRootDefaults.Prefix + defaults.Root, defaults.Format()));
+    }
+
+    public void RemoveRootDefaults(string root) => UpdateSettings("Supprimer la méthode de bornier", s => s.Without(StripRootDefaults.Prefix + (root ?? "").Trim()));
+
+    /// <summary>
+    /// Réapplique au bornier le réglage de sa racine : numérotation, étages (renommés), rangs de pont, fils par côté, article manquant. UNE transaction ;
+    /// retourne le nombre d'entités modifiées. Sans réglage pour la racine : <see cref="InvalidOperationException"/>.
+    /// </summary>
+    public int UpdateStripFromRoot(EntityId stripId)
+    {
+        var strip = _doc.Get<TerminalStrip>(stripId) ?? throw new InvalidOperationException("bornier introuvable");
+        var root = RootOf(strip.Tag) ?? throw new InvalidOperationException($"aucune méthode pour la racine « {StripRootDefaults.RootOf(strip.Tag)} »");
+        var newStrip = root.ApplyTo(strip);
+        var terms = _doc.All<Terminal>().Where(t => t.StripId == stripId).ToDictionary(t => t.Id, t => root.ApplyTo(t));
+        var entities = _doc.Entities.Select(e => e.Id == stripId ? newStrip : e is Terminal t && terms.TryGetValue(t.Id, out var a) ? a : e).ToList();
+        foreach (var edit in TerminalLevelNaming.PlanLevels(entities, stripId).Edits) terms[edit.Terminal] = edit.After;
+        var changed = terms.Values.Where(t => _doc.Get<Terminal>(t.Id) != t).Cast<Entity>().ToList();
+        if (newStrip != strip) changed.Add(newStrip);
+        if (changed.Count == 0) return 0;
+        using var tx = _doc.Begin("Mettre à jour selon la méthode");
+        foreach (var e in changed) tx.Update(e);
+        tx.Commit();
+        return changed.Count;
+    }
+
+    // ---------- configurations de génération (ADR-0023 § 7) ----------
+
+    public IReadOnlyList<StripFolioConfig> FolioConfigs => StripFolioConfigs.All(Settings);
+
+    public StripFolioConfig? DefaultFolioConfig => StripFolioConfigs.Default(Settings);
+
+    public void SaveFolioConfig(StripFolioConfig config, bool makeDefault = false)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        config = config with { Name = (config.Name ?? "").Trim(), Description = config.Description ?? "" };
+        if (StripFolioConfigs.NameError(config.Name) is { } e) throw new ArgumentException(e);
+        if ((config.Description ?? "").Length > 200 || (config.Description ?? "").Any(c => char.IsControl(c) || c == ';')) throw new ArgumentException("description : 200 caractères au plus, sans « ; »");
+        _ = StripFolioConfigs.Parse(config.Name.Trim(), StripFolioConfigs.Format(config));   // format borné : même contrôle qu'à la lecture
+        var name = config.Name.Trim();
+        UpdateSettings("Configuration de folio de bornier", s =>
+        {
+            var next = s.With(StripFolioConfigs.Prefix + name, StripFolioConfigs.Format(config with { Name = name }));
+            return makeDefault ? next.With(StripFolioConfigs.DefaultKey, name) : next;
+        });
+    }
+
+    public void SetDefaultFolioConfig(string? name)
+    {
+        if (name != null && FolioConfigs.All(c => c.Name != name)) throw new InvalidOperationException($"configuration « {name} » introuvable");
+        UpdateSettings("Configuration par défaut", s => name == null ? s.Without(StripFolioConfigs.DefaultKey) : s.With(StripFolioConfigs.DefaultKey, name));
+    }
+
+    public void RemoveFolioConfig(string name) => UpdateSettings("Supprimer la configuration", s =>
+    {
+        var next = s.Without(StripFolioConfigs.Prefix + name);
+        return next.TryGetValue(StripFolioConfigs.DefaultKey, out var d) && d == name ? next.Without(StripFolioConfigs.DefaultKey) : next;
+    });
+
+    private void UpdateSettings(string name, Func<ValueMap, ValueMap> change)
+    {
+        var info = _doc.Info ?? throw new InvalidOperationException("projet sans informations");
+        var settings = change(info.Settings);
+        if (settings == info.Settings) return;
+        using var tx = _doc.Begin(name);
+        tx.Update(info with { Settings = settings });
+        tx.Commit();
     }
 
     public TerminalEditPlan PlanBridgeRemove(EntityId strip, string label) => BridgePlan.Remove(_doc.Entities.ToList(), strip, label) with { Revision = _doc.Revision };
@@ -348,7 +524,8 @@ public sealed class TerminalService
     public GeneratedFolioPlan PlanFolios(EntityId stripId, ConnectionReport? report = null, GeneratedFolioOptions? options = null)
     {
         if (_doc.Get<TerminalStrip>(stripId) == null) throw new InvalidOperationException("bornier introuvable");
-        return TerminalStripFolioGenerator.Plan(VariantProjection.Current(_doc).Contains(stripId) ? VariantProjection.PlanningEntities(_doc) : _doc.Entities.ToList(), stripId, report ?? BuildReport(), options);
+        return TerminalStripFolioGenerator.Plan(VariantProjection.Current(_doc).Contains(stripId) ? VariantProjection.PlanningEntities(_doc) : _doc.Entities.ToList(), stripId, report ?? BuildReport(),
+            options ?? DefaultFolioConfig?.Options);
     }
 
     /// <summary>Génère ou régénère le folio de bornier ; retourne le nombre d'entités ajoutées, mises à jour ou retirées (0 = déjà à jour).</summary>

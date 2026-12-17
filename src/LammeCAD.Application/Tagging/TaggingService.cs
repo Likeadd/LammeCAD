@@ -206,6 +206,38 @@ public sealed class TaggingService
         tx.Commit();
     }
 
+    /// <summary>
+    /// Même valeur d'aspect pour les équipements des symboles donnés, en UNE transaction (sélecteur d'aspect V6) ; retourne le nombre
+    /// d'équipements modifiés (0 : déjà à cette valeur, aucune étape). Valeur : 200 caractères au plus, sans caractère de contrôle.
+    /// </summary>
+    public int SetAspects(IReadOnlyCollection<EntityId> symbols, string key, string value)
+    {
+        if (key is not (TagEngine.FunctionAttribute or TagEngine.LocationAttribute)) throw new ArgumentException("aspect inconnu : " + key, nameof(key));
+        value = (value ?? "").Trim();
+        if (value.Length > 200 || value.Any(char.IsControl)) throw new ArgumentException("valeur d'aspect : 200 caractères au plus, sans caractère de contrôle", nameof(value));
+        // revue lots 2-4 m5 : les préfixes d'aspect découperaient la valeur à la relecture du repère
+        if (value.IndexOfAny(new[] { '=', '+', '-' }) >= 0) throw new ArgumentException("valeur d'aspect : sans « = », « + » ni « - » (préfixes IEC 81346)", nameof(value));
+        ValueMap With(ValueMap a) => value.Length == 0 ? a.Without(key) : a.With(key, value);
+        var changed = new List<Entity>();
+        foreach (var dev in DevicesOf(Model(), symbols).DistinctBy(d => d.Id))
+        {
+            Entity after = dev.Component is { } c ? c with { Attributes = With(c.Attributes) } : dev.Anchor.Symbol with { Attributes = With(dev.Anchor.Symbol.Attributes) };
+            Entity before = dev.Component is { } c0 ? c0 : dev.Anchor.Symbol;
+            if (after != before) changed.Add(after);
+            // effacement : l'attribut porté aussi par le symbole d'ancrage d'un composant garderait la valeur effective (revue lots 2-4 m5)
+            if (value.Length == 0 && dev.Component != null && dev.Anchor.Symbol.Attributes.ContainsKey(key))
+                changed.Add(dev.Anchor.Symbol with { Attributes = dev.Anchor.Symbol.Attributes.Without(key) });
+        }
+        if (changed.Count == 0) return 0;
+        using var tx = _doc.Begin(key == TagEngine.FunctionAttribute ? "Modifier la fonction" : "Modifier la localisation");
+        foreach (var e in changed) tx.Update(e);
+        tx.Commit();
+        return changed.Count;
+    }
+
+    /// <summary>Arbre des équipements par fonction ou par localisation effective (vue par aspect V6).</summary>
+    public AspectNode AspectTree(AspectKind kind) => Domain.Tagging.AspectTree.Build(Model(), CurrentTagSettings, kind);
+
     // ---------- réglages ----------
 
     /// <summary>Réglages courants (<see cref="FormatException"/> si ceux du projet sont invalides).</summary>

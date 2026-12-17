@@ -102,4 +102,16 @@ public class TerminalCoherenceTests
         es.Should().Equal(copy);
         Run(es.OrderBy(_ => Guid.NewGuid()).ToList()).Should().Equal(a);
     }
+
+    [Fact]
+    public void T6_a_side_with_more_wires_than_allowed_is_reported()
+    {
+        var (es, _, t, f) = GoldenX1();
+        es[es.IndexOf(t[1])] = t[1] with { MaxWiresPerSide = 1 };
+        Run(es).Should().NotContain(i => i.Kind == TerminalIssueKind.TooManyWires, "un seul fil par côté");
+        // deuxième raccordement sur le côté A de la borne 1 : Q9 (x = 30) relié à la broche haute (50, 95)
+        es.AddRange(new Entity[] { S(f, Dev, 30, 70, "Q9"), W(f, 30, 80, 30, 95), W(f, 30, 95, 50, 95) });
+        Run(es).Should().ContainSingle(i => i.Kind == TerminalIssueKind.TooManyWires && i.Subject == t[1].Id)
+            .Which.Detail.Should().Contain("2 fils pour 1");
+    }
 }

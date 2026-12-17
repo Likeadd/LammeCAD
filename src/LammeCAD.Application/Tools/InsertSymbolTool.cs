@@ -16,11 +16,16 @@ public sealed class InsertSymbolTool : Tool
 {
     private readonly string _key;
     private readonly string? _contactOf;
+    private readonly Action<EntityId>? _onPlaced;
     private Rotation90 _rot;
     private bool _mirror, _hasPos, _onWire, _noWire;
     private Point2 _raw, _pos;
 
-    public InsertSymbolTool(ToolContext c, string symbolKey, string? contactOf = null) : base(c) { _key = symbolKey; _contactOf = contactOf; }
+    /// <summary><c>onPlaced</c> : appelé dans la transaction de pose à la place du repérage automatique (pose d'une borne du bornier) ; une seule pose.</summary>
+    public InsertSymbolTool(ToolContext c, string symbolKey, string? contactOf = null, Action<EntityId>? onPlaced = null) : base(c)
+    {
+        _key = symbolKey; _contactOf = contactOf; _onPlaced = onPlaced;
+    }
     public override string Id => "insert.symbol";
     public override string Name => "Insérer symbole";
 
@@ -96,6 +101,7 @@ public sealed class InsertSymbolTool : Tool
 
     public override void PointerDown(PointerInfo p)
     {
+        if (Completed) return;   // pose unique terminée (contact, borne du bornier, article) : plus aucune pose
         PointerMove(p);
         var sym = new SymbolInstance
         {
@@ -113,6 +119,7 @@ public sealed class InsertSymbolTool : Tool
                 && C.Doc.Get<SymbolInstance>(sym.Id) is { } placed)
                 tx.Update(PinLabelOverrides.With(placed, labels));
         }
+        else if (_onPlaced != null) _onPlaced(sym.Id);
         else C.Tagging?.AutoTagInserted(sym.Id);
         if (cut > 0 && C.AutoNumberWires && C.Tagging != null)
         {
@@ -122,7 +129,7 @@ public sealed class InsertSymbolTool : Tool
         }
         tx.Commit();
         C.Invalidate();
-        if (_contactOf != null) { _hasPos = false; Completed = true; }   // contact choisi d'après la capacité de la bobine : une seule pose, jamais au-delà
+        if (_contactOf != null || _onPlaced != null) { _hasPos = false; Completed = true; }   // contact choisi d'après la capacité de la bobine : une seule pose, jamais au-delà
     }
 
     public override void KeyDown(ToolKey key)

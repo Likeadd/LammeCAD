@@ -56,6 +56,16 @@ Das Makro wird in `%APPDATA%\LammeCAD\macros` gespeichert (Datei `.vmacro`); das
 - Eine Vorschau listet die anzulegenden Blätter und Kennzeichen und die Fehler Zeile für Zeile auf (unbekanntes Makro, abgelehnter Wert, zu großes Makro, abgelehnte Excel-Formel). Fehlerhafte Zeilen werden ignoriert, die anderen erzeugt.
 - Alles ist ein einziger Rückgängig-Schritt. Höchstens 500 Zeilen je Erzeugung.
 
+## Projekt aus einer XML-Beschreibung erzeugen
+
+**Einfügen › Projekt aus einer XML-Beschreibung erzeugen…** (`project.recipe.run`) erstellt Blätter und Makros aus einer bearbeitbaren XML-Datei (von Hand oder von einem anderen Werkzeug erzeugt). **XML-Beschreibungsvorlage speichern…** (`project.recipe.template`) schreibt ein Beispiel der Struktur.
+
+- Wurzel `<lammecad-project version="1">`; `<property name="name|client|job" value="…"/>` füllt die Projektangaben.
+- `<group name="…">` fasst `<folio name="…" title="…">` zusammen (die Gruppe wird zum Abschnitt der Dokumentation). Jedes `<macro name="…">` wird nebeneinander gesetzt; bei Bedarf entsteht ein Folgeblatt. `<var name="…" value="…"/>` setzt eine Variable.
+- `<option-point name="…" macro="…"/>` in einem Makro setzt ein Untermakro auf diesen Optionspunkt (das Untermakro muss den Filter des Punkts tragen).
+- Attribut `option="…"` an Gruppe, Blatt, Makro oder Optionspunkt: Das Element wird nur erzeugt, wenn die Option angehakt ist („Standard + Optionen").
+- Vorschau mit Fehlern je Dateizeile, dann ein einziger Rückgängig-Schritt. DTD und Entitäten werden abgelehnt; höchstens 500 Blätter und 2 000 Makros.
+
 ## Projektmakros
 
 Ein Makro kann **in die Projektdatei eingebettet** werden: Es reist mit ihr und bleibt auf einem anderen Rechner identisch. Im Makro-Bereich Quelle **Projekt** (am Listenanfang); ein Projektmakro verdeckt das gleichnamige Bibliotheks- oder Start-Makro.
@@ -95,6 +105,13 @@ Ein über die Oberfläche gesetztes Makro (Setzwerkzeug, Drag-and-drop, `macro.i
 Die **E/A-Kanäle, Klemmen und äußeren Adern**, die auf den Inhalt eines Vorkommens verweisen, werden auf die neuen Symbole **übertragen**: Zuordnung über den Makroschlüssel (Betriebsmittel des Makros, Symboltyp, Rang je Seite, Y, X), Anschluss bleibt erhalten, wenn er am neuen Symbol existiert, Aderleitung über ihren Verlauf wiedergefunden; die Anzahl der übertragenen Verknüpfungen steht im Bericht. Eine einzige Verknüpfung ohne Entsprechung genügt, um das Vorkommen abzulehnen (nichts wird verändert).
 
 Der **Bericht** (Bereich Ergebnisse) gibt je Vorkommen die Aktualisierung oder den Ablehnungsgrund an. Ein Vorkommen bleibt unberührt und steht im Bericht, wenn: eines seiner Blätter gelöscht wurde; ein E/A-Kanal, eine Klemme oder eine äußere Ader, die mit seinem Inhalt verknüpft ist, **keine Entsprechung** in der neuen Version hat; ein Betriebsmittel mit äußerem Inhalt geteilt wird; die Validierung das Ergebnis ablehnt. Bei einem Vorkommen, dessen gesamter Inhalt gelöscht wurde, wird die Verknüpfung entfernt. Hat die neue Version weniger Seiten, bleiben die überzähligen Blätter leer bestehen, und dies wird gemeldet.
+
+## Varianten, Filter und Optionspunkte
+
+- **Varianten, Filter und Optionspunkte des Makros** (`macro.smart.edit`): Variantenfamilie, Filter (durch „," getrennt) und Optionspunkte im Format `name@x,y:filter` (Positionen in mm im Makro-Koordinatensystem, durch „;" getrennt).
+- **Makros filtern** (`macro.filter`): Nur Makros mit dem gewählten Filter bleiben im Makro-Bereich.
+- **Variante wechseln** (`macro.variant`): Ein von einem Makro gesetztes Objekt wählen, dann ein anderes Makro derselben Familie. Platzierung, Variablenwerte und Kennzeichen mit gleichem Schlüssel bleiben erhalten; ein Rückgängig-Schritt.
+- **Makro-Option setzen** (`macro.option.fill`): Einen Optionspunkt des gewählten Vorkommens wählen, dann ein Makro mit dem Filter des Punkts; es wird mit gleicher Drehung und Spiegelung auf diesen Punkt gesetzt.
 
 ## Anschlussbezeichnungen je Instanz
 

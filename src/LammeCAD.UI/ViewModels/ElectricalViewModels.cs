@@ -61,7 +61,7 @@ public sealed class ElectricalTreesViewModel
             var node = Node(s.Id, Text.Format("electricalvms.015", (s.Tag.Length > 0 ? s.Tag : "?"), (s.Kind == TerminalStripKind.Connector ? Text.Get("x.connector") : Text.Get("x.strip")), terms.Count));
             foreach (var t in terms)
             {
-                var bridges = t.Levels.Select(l => l.Bridge).Where(b => b.Trim().Length > 0).Distinct().ToList();
+                var bridges = t.Levels.SelectMany(l => l.Bridges().Select(b => b.Label)).Where(b => b.Trim().Length > 0).Distinct().ToList();
                 bool drawn = t.Levels.Any(l => l.Symbol is { } k && doc.Get(k.Symbol) != null);
                 var extras = new List<string> { t.Kind.ToString() };
                 if (t.Levels.Count > 1) extras.Add(Text.Format("electricalvms.014", t.Levels.Count));

@@ -2,6 +2,11 @@
 
 ## Versión en desarrollo (después de 0.2.1)
 
+- **Regletas**: puentes en varios rangos (izquierda/derecha), conversión de puentes enchufables (`terminal.jumper.convert`), renumeración desde un borne (`terminal.renumber.from`), numeración de niveles (`terminal.levels.naming`), hilos por lado (`terminal.capacity`), métodos por raíz (`terminal.method.edit`, `terminal.method.update`), configuraciones de hojas de regleta (`terminal.genconfig`), colocar un borne de la regleta (`terminal.place`).
+- **Artículos**: etiquetas de terminales por canal, comprobar y aplicar (`article.pins.check`, `article.pins.apply`), inserción por artículo (`article.insert`).
+- **Designación**: orden de los aspectos IEC 81346 (`tag.aspects.settings`), selector en árbol de función o ubicación (`tag.aspect.pick`), vista por aspecto (`tag.aspect.view`).
+- **Macros**: familias de variantes, filtros y puntos de opción (`macro.smart.edit`, `macro.filter`, `macro.variant`, `macro.option.fill`); generación de un proyecto desde una descripción XML con opciones (`project.recipe.run`).
+- **Exportación**: selección a Excel (`file.export.selection`) y configuraciones de exportación con nombre (`file.export.config.save`, `file.export.config.run`).
 - **Implantación**: generación automática (`layout.generate`), cotas del material (`layout.dimension.auto`), canaletas dimensionadas según los hilos, necesidad de ventilación o climatización en el balance térmico.
 - **Autómatas**: bastidores de extensión, bornes comunes en los folios de tarjetas, tarjetas en la lista de materiales, vínculo de un símbolo con un canal (`plc.symbol.link`), referencias cruzadas de E/S (`plc.io.cross.reference`), comparación con una tabla de símbolos del programa (`plc.program.link`).
 - **Símbolos**: posición de la referencia y de los números de bornes ajustable en el editor.

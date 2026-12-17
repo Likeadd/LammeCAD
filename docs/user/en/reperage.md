@@ -13,6 +13,12 @@
 - **Edit attributes** (`component.attribute.edit`): key/value grid of the component and the symbol; key not empty (64 characters at most, unique), value of 4,096 characters at most, empty value = attribute removed. Function, location, lock and part remain reserved to their own commands.
 - The ANSI tagging table is **À VALIDER** by an electrician.
 
+## IEC 81346 aspects
+
+- **Aspect order** (`tag.aspects.settings`): function then location (=F+L-) or the reverse. Prefixes stay those of the standard ("=", "+", "-"). Run tagging again to apply it.
+- **Pick a function or location** (`tag.aspect.pick`): offers the values already in use as a tree (levels separated by ".") or a new one, for all selected devices in one step.
+- **Aspect view** (`tag.aspect.view`): devices sorted by function or location, level by level, in the log.
+
 ## Cross-references
 
 - Coil/contact cross-references and potential cross-references, recalculated at every change.

@@ -81,6 +81,8 @@ public interface IUiServices
     bool? AskNewProject(NewProjectForm form) => null;
     /// <summary>Dialogue « Nouveau folio » (type, nom, position) : vrai = créer avec <paramref name="form"/> rempli, faux = annulé, nul = dialogue non fourni.</summary>
     bool? AskNewFolio(NewFolioForm form) => null;
+    /// <summary>Fenêtre de proposition de mise à jour : choix de l'utilisateur, nul = fenêtre non fournie (question générique).</summary>
+    UpdateChoice? AskUpdate(UpdateOffer offer) => null;
     /// <summary>Assistant d'import (L7-g) ; sans effet tant qu'aucune implémentation ne le fournit.</summary>
     void ShowImportAssistant(MainViewModel vm) { }
     /// <summary>Recherche globale Ctrl+K (L7-c) ; sans effet tant qu'aucune implémentation ne la fournit.</summary>
@@ -193,6 +195,12 @@ public sealed class WpfUiServices : IUiServices
     public bool EditForm(string title, IReadOnlyList<FormField> fields, Func<string?> validate) => new FormWindow(title, fields, validate) { Owner = Owner }.ShowDialog() == true;
     public bool? AskNewProject(NewProjectForm form) => new NewProjectWindow(form) { Owner = Owner }.ShowDialog() == true;
     public bool? AskNewFolio(NewFolioForm form) => new NewFolioWindow(form) { Owner = Owner }.ShowDialog() == true;
+    public UpdateChoice? AskUpdate(UpdateOffer offer)
+    {
+        var window = new UpdateWindow(offer) { Owner = Owner };
+        window.ShowDialog();
+        return window.Choice;
+    }
 
     public bool EditAttributes(AttributeGridViewModel grid, Func<string?> validate) => new AttributesWindow(grid, validate) { Owner = Owner }.ShowDialog() == true;
 

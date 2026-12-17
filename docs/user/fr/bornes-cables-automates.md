@@ -6,7 +6,13 @@
 - **Vue schéma des bornes** (`terminal.diagram.view`, clic droit sur un bornier dans l'explorateur) : affiche le folio dessiné du bornier (bornes, ponts, fils et câbles de chaque côté). S'il manque ou n'est plus à jour, il est d'abord créé ou mis à jour (une étape d'annulation) ; sinon rien n'est écrit.
 - **Ajouter une borne** (`terminal.add`, partiel) et **Numérotation automatique des bornes** (`terminal.number.auto`, partiel).
 - Les bornes sont numérotées par niveau ; la liaison borne vers symbole est limitée au niveau 1.
-- Non disponibles : ponts entre bornes (`terminal.bridge.add`), cavaliers (`terminal.jumper.add`), réordonnancement (`terminal.reorder`), vue schéma des bornes (`terminal.diagram.view`), connecteurs (`connector.create`, `connector.pin.assign`).
+- **Ponts sur plusieurs rangs** (`terminal.bridge.add`) : jusqu'à 4 rangs à gauche et 4 à droite par borne (`terminal.capacity`, qui règle aussi le nombre de fils au plus par côté, signalé par `terminal.check`). Deux ponts peuvent se chevaucher s'ils sont sur des emplacements différents.
+- **Convertir les cavaliers en ponts mécaniques** (`terminal.jumper.convert`) : chaque cavalier prend le premier emplacement libre ; ceux qui ne peuvent pas l'être sont expliqués dans le journal.
+- **Numérotation des étages** (`terminal.levels.naming`) : premier nom d'étage (1, A, a…) et enchaînement (par borne, à la suite, étage par étage). **Renuméroter à partir d'ici** (`terminal.renumber.from`) : numéros verrouillés à partir de la borne choisie ; un numéro en double est refusé.
+- **Méthodes de bornier** (`terminal.method.edit`) : réglages par racine de repère (X, XP…) appliqués à la création du bornier et aux bornes ajoutées ; **Mettre à jour selon la méthode** (`terminal.method.update`) les réapplique.
+- **Configurations de génération** (`terminal.genconfig`) : formats de folio nommés, l'un par défaut pour la génération des folios de bornier.
+- **Poser une borne du bornier** (`terminal.place`) : choisit une borne non encore dessinée et la pose d'un clic, déjà reliée.
+- Non disponibles : connecteurs (`connector.create`, `connector.pin.assign`).
 
 ## Câbles
 

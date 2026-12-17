@@ -111,6 +111,7 @@ public sealed partial class MainViewModel
         Reg("window.goto", "Aller à…", W, "F-20", "Ctrl+G", p => Guard(() => GoTo(p as string)));
         RegisterCatalogVersionCommands();
         RegisterCatalogImportCommands();
+        RegisterConnectivityCommands();
         RegisterCoherenceCommands();
     }
 

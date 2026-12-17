@@ -1,4 +1,5 @@
 using System.Globalization;
+using LammeCAD.Application.Clipboard;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Tools;
@@ -86,6 +87,71 @@ public sealed class MacroOccurrenceService
         if (changed) tx.Commit();
         else tx.Rollback();
         return new OccurrenceUpdateReport(updated, upToDate, skipped, warnings);
+    }
+
+    /// <summary>
+    /// Change de variante (V6) : l'occurrence est remplacée par <paramref name="variant"/> (même famille, autre nom) avec ses paramètres de pose,
+    /// ses valeurs de variables et les repères des équipements de même clé. Une seule étape d'annulation ; refus = message, rien n'est écrit.
+    /// </summary>
+    public OccurrenceUpdateReport ChangeVariant(EntityId occurrence, Macro current, Macro variant, bool autoNumberWires = false)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentNullException.ThrowIfNull(variant);
+        var none = new List<OccurrenceSkip>();
+        OccurrenceUpdateReport Refuse(string m) => new(0, 0, none, new List<string>(), m);
+        if (_doc.InTransaction) return Refuse(Text.Get("p23.macro.busy"));
+        if (_doc.Get<MacroOccurrence>(occurrence) is not { } occ) return Refuse(Text.Get("v6.mac.noocc"));
+        if (!string.Equals(occ.Macro, current.Header.Name, StringComparison.OrdinalIgnoreCase)) return Refuse(Text.Get("v6.mac.noocc"));
+        if (current.Header.Family.Length == 0 || !string.Equals(current.Header.Family, variant.Header.Family, StringComparison.OrdinalIgnoreCase))
+            return Refuse(Text.Format("v6.mac.family", variant.Header.Name));
+        if (string.Equals(variant.Header.Name, occ.Macro, StringComparison.OrdinalIgnoreCase)) return Refuse(Text.Format("v6.mac.same", variant.Header.Name));
+        var where = Where(occ.Folios[0]);
+        using var tx = _doc.Begin(Text.Format("v6.mac.tx.variant", occ.Macro, variant.Header.Name));
+        var (reason, notes) = UpdateOne(variant, occ, autoNumberWires, Context(variant, new[] { occ }));
+        if (reason != null) { tx.Rollback(); return Refuse(where + " : " + reason); }
+        tx.Commit();
+        return new OccurrenceUpdateReport(1, 0, none, notes.Select(n => where + " : " + n).ToList());
+    }
+
+    /// <summary>
+    /// Pose une sous-macro sur un point d'option (V6) d'une occurrence de <paramref name="owner"/> : même folio (page 1), mêmes miroir et quarts
+    /// de tour, point d'insertion de la sous-macro sur le point d'option. Occurrence liée (mise à jour possible) ; refus = message.
+    /// </summary>
+    public PasteResult FillOption(EntityId occurrence, Macro owner, string option, Macro sub, IReadOnlyDictionary<string, string>? values = null, bool autoNumberWires = false)
+    {
+        ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(sub);
+        if (_doc.InTransaction) return PasteResult.Refused(Text.Get("p23.macro.busy"));
+        if (_doc.Get<MacroOccurrence>(occurrence) is not { } occ || !string.Equals(occ.Macro, owner.Header.Name, StringComparison.OrdinalIgnoreCase))
+            return PasteResult.Refused(Text.Get("v6.mac.noocc"));
+        // revue lots 2-4 M4 : positions lues sur la version posée, recalées sur un déplacement d'ensemble de l'occurrence
+        if (occ.Fingerprint != MacroRules.Fingerprint(owner)) return PasteResult.Refused(Text.Format("v6.mac.outdated", owner.Header.Name));
+        if (Shift(occ) is not { } shift) return PasteResult.Refused(Text.Get("v6.mac.moved"));
+        if (owner.Options.FirstOrDefault(o => string.Equals(o.Name, option, StringComparison.OrdinalIgnoreCase)) is not { } point)
+            return PasteResult.Refused(Text.Format("v6.mac.nooption", option, owner.Header.Name));
+        if (!MacroRules.HasFilter(sub.Header, point.Filter)) return PasteResult.Refused(Text.Format("v6.mac.filtered", sub.Header.Name, point.Filter));
+        if (string.Equals(sub.Header.Name, owner.Header.Name, StringComparison.OrdinalIgnoreCase)) return PasteResult.Refused(Text.Format("v6.mac.same", sub.Header.Name));
+        var at = MacroRules.OptionPosition(owner, point, new Vector2(occ.Offset.X + shift.X, occ.Offset.Y + shift.Y), occ.QuarterTurns, occ.Mirror);
+        var offset = new Vector2(at.X - sub.Header.InsertionPoint.X, at.Y - sub.Header.InsertionPoint.Y);
+        return _macros.InsertCore(sub, occ.Folios[0], offset, occ.QuarterTurns, occ.Mirror, values, autoNumberWires, allowNested: false, new MacroInsertOptions { Link = true }).Result;
+    }
+
+    /// <summary>
+    /// Déplacement d'ensemble de l'occurrence depuis sa pose, lu sur ses symboles encore présents (position actuelle − position de pose) ;
+    /// nul si les symboles n'ont pas tous bougé de la même façon (occurrence déformée : la position des options n'est plus définie).
+    /// </summary>
+    private Vector2? Shift(MacroOccurrence occ)
+    {
+        Vector2? shift = null;
+        foreach (var (k, v) in occ.Keys)
+        {
+            if (!MacroOccurrence.TryParseIdentityKey(k, out _, out var posed) || posed is not { } p || !Guid.TryParse(v, out var g)) continue;
+            if (_doc.Get(new EntityId(g)) is not SymbolInstance s) continue;
+            var d = new Vector2(s.Position.X - p.X, s.Position.Y - p.Y);
+            if (shift is { } prev && (Math.Abs(prev.X - d.X) > MoveTolerance || Math.Abs(prev.Y - d.Y) > MoveTolerance)) return null;
+            shift = d;
+        }
+        return shift ?? new Vector2(0, 0);
     }
 
     /// <summary>Entité posée par une occurrence de la macro : occurrence, élément de la version posée, position de pose (symboles).</summary>

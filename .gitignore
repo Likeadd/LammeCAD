@@ -10,3 +10,9 @@ artifacts/
 
 # graphify
 graphify-out/
+
+# worktrees des agents
+.claude/worktrees/
+
+# stratégie (dépôt public : ne pas publier)
+founder/

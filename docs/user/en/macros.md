@@ -56,6 +56,16 @@ The macro is saved in `%APPDATA%\LammeCAD\macros` (`.vmacro` file); the project 
 - A preview lists the sheets and tags to create and the errors line by line (unknown macro, refused value, macro too large, Excel formula refused). Lines in error are ignored, the others are generated.
 - Everything is a single undo step. 500 rows at most per generation.
 
+## Generating the project from an XML description
+
+**Insert › Generate the project from an XML description…** (`project.recipe.run`) creates sheets and macros from an editable XML file (written by hand or by another tool). **Save an XML description template…** (`project.recipe.template`) writes an example of the structure.
+
+- Root `<lammecad-project version="1">`; `<property name="name|client|job" value="…"/>` fills in the project.
+- `<group name="…">` groups `<folio name="…" title="…">` elements (the group becomes the dossier section). Each `<macro name="…">` is placed side by side; a continuation sheet is created when needed. `<var name="…" value="…"/>` sets a variable.
+- `<option-point name="…" macro="…"/>` inside a macro places a sub-macro on that option point (the sub-macro must have the point's filter).
+- `option="…"` on a group, sheet, macro or option point: the element is generated only if the option is ticked ("standard + options" projects).
+- Preview with errors per file line, then a single undo step. DTD and entities are refused; 500 sheets and 2,000 macros at most.
+
 ## Project macros
 
 A macro can be **embedded in the project file**: it travels with it and remains identical on another workstation. In the Macros panel, source **Project** (at the top of the list); a project macro hides the library or starter macro of the same name.
@@ -95,6 +105,13 @@ A macro placed from the interface (placement tool, drag and drop, `macro.insert`
 - the panel layout targets (`LayoutItem`) of the devices found.
 
 The **report** (Results panel) gives, per occurrence, the update or the reason for refusal. An occurrence remains intact and appears in the report when: one of its sheets has been deleted; I/O channels, terminals or outer cores are linked to its content; a device is shared with external content; validation refuses the result. An occurrence whose whole content has been deleted has its link removed. If the new version has fewer pages, the surplus sheets remain, empty, and this is flagged.
+
+## Variants, filters and option points
+
+- **Macro variants, filters and option points** (`macro.smart.edit`): variant family, filters (separated by ",") and option points as `name@x,y:filter` (positions in mm in the macro frame, separated by ";").
+- **Filter macros** (`macro.filter`): only macros with the chosen filter stay in the Macros space.
+- **Change variant** (`macro.variant`): select an object placed by a macro, then pick another macro of the same family. Placement, variable values and tags with the same key are kept; one undo step.
+- **Place a macro option** (`macro.option.fill`): pick an option point of the selected occurrence, then a macro with the point's filter; it is placed on that point with the same rotation and mirror.
 
 ## Pin labels per instance
 

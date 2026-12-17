@@ -13,6 +13,12 @@
 - **Modificar los atributos** (`component.attribute.edit`): cuadrícula clave/valor del componente y del símbolo; clave no vacía (64 caracteres como máximo, única), valor de 4 096 caracteres como máximo, valor vacío = atributo eliminado. Función, ubicación, bloqueo y artículo siguen reservados a sus propios comandos.
 - La tabla de designación ANSI está **À VALIDER** (por validar) por un electricista.
 
+## Aspectos IEC 81346
+
+- **Orden de los aspectos** (`tag.aspects.settings`): función y luego ubicación (=F+L-) o al revés. Los prefijos son los de la norma («=», «+», «-»). Vuelva a designar para aplicarlo.
+- **Elegir una función o una ubicación** (`tag.aspect.pick`): propone en árbol los valores ya usados (niveles separados por «.») o uno nuevo, para todos los aparatos seleccionados en un paso.
+- **Vista por aspecto** (`tag.aspect.view`): aparatos ordenados por función o ubicación, nivel por nivel, en el registro.
+
 ## Referencias cruzadas
 
 - Referencias bobina/contactos y referencias de potencial, recalculadas en cada cambio.

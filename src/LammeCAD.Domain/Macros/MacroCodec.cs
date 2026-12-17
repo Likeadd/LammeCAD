@@ -28,6 +28,7 @@ public static class MacroCodec
         ArgumentNullException.ThrowIfNull(macro.Logic);
         if (MacroRules.ValidateHeader(macro.Header) is { } bad) throw new ArgumentException(bad, nameof(macro));
         if (macro.IsMultiFolio && MacroRules.ValidatePages(macro.Fragment, macro.Pages) is { } badPages) throw new ArgumentException(badPages, nameof(macro));
+        if (MacroRules.ValidateOptions(macro.Options) is { } badOptions) throw new ArgumentException(badOptions, nameof(macro));
         var h = macro.Header;
         var fragment = ClipboardCodec.Encode(macro.Fragment);
         using var ms = new MemoryStream();
@@ -59,6 +60,15 @@ public static class MacroCodec
                 w.WriteEndObject();
             }
             w.WriteEndArray();
+            // V6 : écrits seulement s'ils sont renseignés (octets et empreintes des macros existantes inchangés)
+            if (h.Family.Length > 0) w.WriteString("family", h.Family);
+            if (h.Filters.Count > 0)
+            {
+                w.WritePropertyName("filters");
+                w.WriteStartArray();
+                foreach (var f in h.Filters) w.WriteStringValue(f);
+                w.WriteEndArray();
+            }
             w.WriteEndObject();
             w.WritePropertyName("fragment");
             w.WriteRawValue(fragment, skipInputValidation: true);
@@ -79,6 +89,21 @@ public static class MacroCodec
                     w.WriteString("folio", pg.Folio.ToString());
                     w.WriteString("name", pg.Name);
                     w.WriteString("title", pg.Title);
+                    w.WriteEndObject();
+                }
+                w.WriteEndArray();
+            }
+            if (macro.Options.Count > 0)
+            {
+                w.WritePropertyName("options");
+                w.WriteStartArray();
+                foreach (var o in macro.Options)
+                {
+                    w.WriteStartObject();
+                    w.WriteString("name", o.Name);
+                    w.WriteNumber("x", o.Position.X);
+                    w.WriteNumber("y", o.Position.Y);
+                    w.WriteString("filter", o.Filter);
                     w.WriteEndObject();
                 }
                 w.WriteEndArray();
@@ -154,7 +179,23 @@ public static class MacroCodec
             if (pages.Count > 0 && pages.Count < 2) pages = ValueList<MacroPage>.Empty;   // une seule page = macro à un folio
             if (MacroRules.ValidatePages(fragment, pages) is { } badPages) return Fail("pages : " + badPages);
         }
-        return Result<Macro, string>.Ok(new Macro(header, fragment, logic) { Pages = pages });
+        var options = ValueList<MacroOptionPoint>.Empty;
+        if (root.TryGetProperty("options", out var op))
+        {
+            if (op.ValueKind != JsonValueKind.Array || op.GetArrayLength() > MacroRules.MaxOptions) return Fail($"points d'option invalides ({MacroRules.MaxOptions} au plus)");
+            var list = new List<MacroOptionPoint>();
+            foreach (var o in op.EnumerateArray())
+            {
+                if (o.ValueKind != JsonValueKind.Object || !o.TryGetProperty("name", out var on) || on.ValueKind != JsonValueKind.String
+                    || !o.TryGetProperty("x", out var ox) || !ox.TryGetDouble(out var x) || !o.TryGetProperty("y", out var oy) || !oy.TryGetDouble(out var y)
+                    || !o.TryGetProperty("filter", out var of) || of.ValueKind != JsonValueKind.String)
+                    return Fail("point d'option incomplet");
+                list.Add(new MacroOptionPoint(on.GetString()!, new Point2(x, y), of.GetString()!));
+            }
+            options = list.ToValueList();
+            if (MacroRules.ValidateOptions(options) is { } badOptions) return Fail(badOptions);
+        }
+        return Result<Macro, string>.Ok(new Macro(header, fragment, logic) { Pages = pages, Options = options });
     }
 
     private static ValueList<MacroPage> ReadPages(JsonElement arr, out string? error)
@@ -198,7 +239,24 @@ public static class MacroCodec
             if (Field("name") is not { } vn || Field("label") is not { } vl || Field("default") is not { } vd) { error = "variable incomplète"; return null; }
             list.Add(new MacroVariable(vn, vl, vd));
         }
-        var header = new MacroHeader(name, description, category, when.ToUniversalTime(), new Point2(px, py), rn.GetBoolean(), list.ToValueList());
+        var family = "";
+        if (h.TryGetProperty("family", out var fam))
+        {
+            if (fam.ValueKind != JsonValueKind.String) { error = "famille de variantes invalide"; return null; }
+            family = fam.GetString()!;
+        }
+        var filters = new List<string>();
+        if (h.TryGetProperty("filters", out var fl))
+        {
+            if (fl.ValueKind != JsonValueKind.Array || fl.GetArrayLength() > MacroRules.MaxFilters) { error = $"filtres invalides ({MacroRules.MaxFilters} au plus)"; return null; }
+            foreach (var f in fl.EnumerateArray())
+            {
+                if (f.ValueKind != JsonValueKind.String) { error = "filtre invalide"; return null; }
+                filters.Add(f.GetString()!);
+            }
+        }
+        var header = new MacroHeader(name, description, category, when.ToUniversalTime(), new Point2(px, py), rn.GetBoolean(), list.ToValueList())
+        { Family = family, Filters = filters.ToValueList() };
         error = MacroRules.ValidateHeader(header);
         return error == null ? header : null;
     }
@@ -276,6 +334,7 @@ public static class MacroCodec
             if (!Enum.IsDefined(s.Kind) || !Enum.IsDefined(s.Gender)) return $"bornier : genre inconnu : {s.Id}";
             if (!TagOk(s.Tag) || !Clean(s.Location) || !Clean(s.Description) || !Clean(s.FirstNumber) || !CleanMap(s.Attributes))
                 return $"bornier : caractère interdit ou repère trop long : {s.Id}";
+            if (s.FirstLevel == null || !TagOk(s.FirstLevel) || !Enum.IsDefined(s.LevelOrder)) return $"bornier : étages invalides : {s.Id}";
         }
         foreach (var t in logic.Terminals)
         {
@@ -283,11 +342,15 @@ public static class MacroCodec
             if (!strips.Contains(t.StripId)) return $"borne d'un bornier hors macro : {t.Id}";
             if (!Enum.IsDefined(t.Kind)) return $"borne : type inconnu : {t.Id}";
             if (!TagOk(t.Number) || !Clean(t.ArticleRef) || !CleanMap(t.Attributes)) return $"borne : caractère interdit ou numéro trop long : {t.Id}";
+            if (t.BridgeRanksLeft is < 1 or > BridgeSlots.MaxRank || t.BridgeRanksRight is < 1 or > BridgeSlots.MaxRank || t.MaxWiresPerSide is < 0 or > Terminal.MaxWiresLimit)
+                return $"borne : rangs de pont ou fils par côté hors bornes : {t.Id}";
             foreach (var lv in t.Levels)
             {
                 if (lv?.Name == null || lv.Bridge == null || lv.Jumper == null) return $"niveau de borne incomplet : {t.Id}";
                 if (!LinkOk(lv.Symbol)) return $"niveau de borne lié hors macro : {t.Id}";
                 if (!Clean(lv.Name) || !Clean(lv.Bridge) || !Clean(lv.Jumper) || !Clean(lv.Symbol?.Pin)) return $"niveau de borne : caractère interdit : {t.Id}";
+                if (!CleanMap(lv.ExtraBridges) || lv.ExtraBridges.Keys.Any(k => k == BridgeSlots.Default || !BridgeSlots.TryParse(k, out _, out _)))
+                    return $"niveau de borne : emplacement de pont invalide : {t.Id}";
             }
         }
         foreach (var c in logic.Cables)

@@ -56,7 +56,8 @@ public sealed class TerminalStripReport
                 var a = byLevel[(t.Id, lv)].Where(r => r.Side == "A").ToList();
                 var b = byLevel[(t.Id, lv)].Where(r => r.Side == "B").ToList();
                 result.Add(new StripReportRow(t.Id, TerminalNumbering.Designation(strip, t, lv), lv, TerminalNumbering.LevelName(t, lv), t.Kind, t.Reserved,
-                    level.Bridge.Trim(), level.Jumper.Trim(),
+                    // ADR-0023 : L1 seul tel quel (colonne historique) ; autres emplacements suffixés « (R1) »
+                    string.Join(" ", level.Bridges().Select(b => b.Slot == BridgeSlots.Default ? b.Label.Trim() : $"{b.Label.Trim()} ({b.Slot})")), level.Jumper.Trim(),
                     Join(a.Select(r => r.To)), Join(b.Select(r => r.To)),
                     Join(a.Select(r => r.WireNumber)), Join(b.Select(r => r.WireNumber)),
                     Join(a.Select(r => r.Cable)), Join(b.Select(r => r.Cable)),

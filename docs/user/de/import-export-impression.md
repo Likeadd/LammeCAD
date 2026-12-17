@@ -14,6 +14,8 @@
 ## Export
 
 - **Daten exportieren** (`file.export.data`, erledigt): Listen als Excel oder CSV. Die Zellen sind gegen Formelinjektion geschützt.
+- **Auswahl nach Excel exportieren** (`file.export.selection`, erledigt): Listen auf die gewählten Objekte, ihre Betriebsmittel, die sie darstellenden Klemmen und die Kabel ihrer Drähte beschränkt.
+- **Exportkonfigurationen** (`file.export.config.save`, `file.export.config.run`, `file.export.config.delete`, erledigt): Listenarten, Format (Excel oder CSV) und „nur Auswahl" unter einem Namen im Projekt gespeichert und mit einer Auswahl wiederverwendet.
 - **Als PDF exportieren** (`file.export.pdf`, erledigt): Vektorformat, exakte Seitenabmessungen.
 - **Aufbauplan exportieren** (DXF, `layout.export.dxf`, erledigt): DXF R12.
 - PDF-Optionen: Lesezeichen, Querverweis-Links und **PDF/A-2b** (SkiaSharp). **PDF/A-3b wird nicht angeboten**: SkiaSharp erzeugt nur PDF/A-2b, und die Kennzeichnung der Datei wird nicht neu geschrieben. Eine minimale interne Kontrolle wird durch die Tests abgedeckt (XMP-Metadaten, eingebettete Schriften, keine Verschlüsselung, Links `/F 4`); sie **ersetzt keine** Validierung mit veraPDF.

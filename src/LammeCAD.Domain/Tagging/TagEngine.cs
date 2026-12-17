@@ -104,7 +104,7 @@ public static class TagEngine
         var (ff, _) = s.FolioAspects(d.Anchor.Symbol.FolioId);
         var func = Attr(d, FunctionAttribute) ?? ff;
         var loc = EffectiveLocation(d, s, model).Value;
-        return (func.Length > 0 ? "=" + func : "") + (loc.Length > 0 ? "+" + loc : "") + "-";
+        return s.AspectPrefix(func, loc);
     }
 
     /// <summary>
@@ -119,6 +119,9 @@ public static class TagEngine
         var (_, project) = s.FolioAspects(d.Anchor.Symbol.FolioId);
         return project.Length == 0 ? ("", LocationSource.None) : (project, LocationSource.Project);
     }
+
+    /// <summary>Fonction effective d'un équipement : saisie sur l'équipement, sinon celle du folio de l'ancre, sinon du projet ; vide si rien.</summary>
+    public static string EffectiveFunction(Device d, TagSettings s) => Attr(d, FunctionAttribute) ?? s.FolioAspects(d.Anchor.Symbol.FolioId).Function;
 
     private static string? Attr(Device d, string key) =>
         d.Component?.Attributes is { } ca && ca.TryGetValue(key, out var v) && v.Trim().Length > 0 ? v.Trim()

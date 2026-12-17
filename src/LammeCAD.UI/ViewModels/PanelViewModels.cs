@@ -138,7 +138,9 @@ public sealed class PropertyRow : ObservableObject, INotifyDataErrorInfo
 public sealed class PropertiesViewModel : ObservableObject
 {
     private static readonly MethodInfo Clone = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic)!;
-    private static readonly HashSet<string> Hidden = new() { "Id", "FolioId", "EqualityContract", "ComponentId", "StripId", "CableId", "PlcId", "ModuleId", "MateId", "From", "To", "Wire", "Symbol" };
+    private static readonly HashSet<string> Hidden = new() { "Id", "FolioId", "EqualityContract", "ComponentId", "StripId", "CableId", "PlcId", "ModuleId", "MateId", "From", "To", "Wire", "Symbol",
+        // ADR-0023 (revue lot 1 M5) : modifiés par terminal.capacity et terminal.levels.naming, qui gardent les invariants
+        "BridgeRanksLeft", "BridgeRanksRight", "MaxWiresPerSide", "FirstLevel", "LevelOrder" };
     private static readonly HashSet<string> Fixed = new() { "SymbolKey", "Kind" };
     /// <summary>Identifient un objet ou le placent : jamais communs à plusieurs objets.</summary>
     private static readonly HashSet<string> SingleOnly = new() { "Tag", "Number", "Position" };

@@ -38,7 +38,7 @@ internal static class CommandGroups
         {
             G("draw", new[] { "draw.select", "symbol.insert", "draw.wire", "draw.line", "draw.rect", "draw.text" }, "draw."),
             G("folios", new[] { "folio.add" }, "folio.", "titleblock.", "cover.", "endlist."),
-            G("macros", new[] { "macro.insert", "macro.create" }, "macro.", "block."),
+            G("macros", new[] { "macro.insert", "macro.create" }, "macro.", "block.", "project.recipe."),
             G("symbols", new[] { "symbol.editor.new", "symbol.bases" }, "symbol."),
             G("power", new[] { "power.boards" }, "power.", "sld."),
         },
@@ -46,7 +46,7 @@ internal static class CommandGroups
         {
             G("tags", new[] { "tag.auto", "tag.auto.selection" }, "tag."),
             G("components", new[] { "component.edit.properties", "component.replace", "contact.from.coil" }, "component.", "symbol.", "contact.", "variant."),
-            G("catalog", new[] { "window.catalog", "catalog.check" }, "catalog.", "library."),
+            G("catalog", new[] { "window.catalog", "catalog.check" }, "catalog.", "library.", "article."),
         },
         ["terminals"] = new[]
         {

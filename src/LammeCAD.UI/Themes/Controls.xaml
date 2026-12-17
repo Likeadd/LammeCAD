@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:th="clr-namespace:LammeCAD.UI.Themes">
     <!-- Gabarits plats de l'interface LammeCAD (ADR-0020, spec 17 § 4 et L6-e). Fusionné UNE fois dans les ressources d'APPLICATION (ChromeResources) :
          aucune couleur littérale ici (hors Transparent), uniquement {DynamicResource Volt.*} (jetons remplacés à chaque bascule) ; aucun pinceau local posé par le code.
          États (même vocabulaire partout) : survol = HoverFill/HoverText ; appui = Highlight/HighlightText ; sélection = Highlight (active) ou SurfaceAlt (inactive) ;
@@ -957,7 +958,7 @@
                             <RowDefinition x:Name="Row0" Height="Auto" />
                             <RowDefinition x:Name="Row1" Height="*" />
                         </Grid.RowDefinitions>
-                        <TabPanel x:Name="HeaderPanel" Grid.Row="0" Grid.Column="0" Margin="0,0,0,8" IsItemsHost="True" Background="Transparent" Panel.ZIndex="1" KeyboardNavigation.TabIndex="1" />
+                        <th:PillTabPanel x:Name="HeaderPanel" Grid.Row="0" Grid.Column="0" Margin="0,0,-6,2" IsItemsHost="True" Background="Transparent" Panel.ZIndex="1" KeyboardNavigation.TabIndex="1" />
                         <Border x:Name="ContentPanel" Grid.Row="1" Grid.Column="0" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Volt.RadiusCard}" Padding="1" KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
                             <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                         </Border>
@@ -965,13 +966,14 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="TabStripPlacement" Value="Bottom">
                             <Setter TargetName="HeaderPanel" Property="Grid.Row" Value="1" />
-                            <Setter TargetName="HeaderPanel" Property="Margin" Value="0,6,0,2" />
+                            <Setter TargetName="HeaderPanel" Property="Margin" Value="0,8,-6,-4" />
                             <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
                             <Setter TargetName="Row0" Property="Height" Value="*" />
                             <Setter TargetName="Row1" Property="Height" Value="Auto" />
                         </Trigger>
                         <Trigger Property="TabStripPlacement" Value="Left">
                             <Setter TargetName="HeaderPanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="HeaderPanel" Property="Margin" Value="0" />
                             <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
                             <Setter TargetName="HeaderPanel" Property="Grid.Column" Value="0" />
                             <Setter TargetName="ContentPanel" Property="Grid.Column" Value="1" />
@@ -982,6 +984,7 @@
                         </Trigger>
                         <Trigger Property="TabStripPlacement" Value="Right">
                             <Setter TargetName="HeaderPanel" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="HeaderPanel" Property="Margin" Value="0" />
                             <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
                             <Setter TargetName="HeaderPanel" Property="Grid.Column" Value="1" />
                             <Setter TargetName="ContentPanel" Property="Grid.Column" Value="0" />
@@ -1004,7 +1007,7 @@
         <Setter Property="Background" Value="{DynamicResource Volt.Surface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Volt.Border}" />
         <Setter Property="Padding" Value="14,5" />
-        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="Margin" Value="0,0,6,6" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TabItem">
@@ -1012,7 +1015,7 @@
                         <ContentPresenter x:Name="Hd" ContentSource="Header" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="TabStripPlacement" Value="Bottom"><Setter Property="Margin" Value="0,0,6,0" /></Trigger>
+                        <Trigger Property="TabStripPlacement" Value="Bottom"><Setter Property="Margin" Value="0,0,6,6" /></Trigger>
                         <Trigger Property="TabStripPlacement" Value="Left"><Setter Property="Margin" Value="0,0,8,6" /><Setter TargetName="Bd" Property="Padding" Value="14,6" /></Trigger>
                         <Trigger Property="TabStripPlacement" Value="Right"><Setter Property="Margin" Value="8,0,0,6" /></Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Volt.HoverFill}" /><Setter TargetName="Hd" Property="TextElement.Foreground" Value="{DynamicResource Volt.HoverText}" /></Trigger>

@@ -122,6 +122,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterCommands();
         RegisterEditCommands();
         RegisterTaggingCommands();
+        RegisterAspectCommands();
         RegisterElectricalCommands();
         RegisterExchangeCommands();
         RegisterPowerCommands();
@@ -135,6 +136,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterDailyCommands();
         RegisterCableCommands();
         RegisterTerminalCommands();
+        RegisterTerminalV6Commands();
         RegisterTerminalLinkCommands();
         RegisterConnectorCommands();
         RegisterPlcCommands();

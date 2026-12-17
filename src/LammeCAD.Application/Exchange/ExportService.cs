@@ -45,13 +45,20 @@ public sealed class ExportService
     }
 
     /// <summary>Listes au schéma d'échange (aller-retour sans perte avec l'import). Excel : un classeur ; CSV : un fichier par nature.</summary>
-    public ExportReport ExportLists(string path, IReadOnlyCollection<ExchangeKind> kinds, ListFormat format, bool overwrite = false)
+    /// <remarks><paramref name="only"/> (V6) : lignes restreintes aux objets choisis et aux objets logiques qui les portent ; une sélection vide est refusée.</remarks>
+    public ExportReport ExportLists(string path, IReadOnlyCollection<ExchangeKind> kinds, ListFormat format, bool overwrite = false, IReadOnlyCollection<EntityId>? only = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentNullException.ThrowIfNull(kinds);
         if (kinds.Count == 0) throw new ArgumentException("aucune nature de liste choisie", nameof(kinds));
+        if (only is { Count: 0 }) throw new ArgumentException("sélection vide", nameof(only));
         var entities = VariantProjection.Current(_doc).Entities.ToList();
         var tables = kinds.Distinct().OrderBy(k => k).Select(k => ExchangeTables.Build(k, entities, _articles(), _symbols)).ToList();
+        if (only != null)
+        {
+            var ids = ExchangeSelection.Expand(entities, only);
+            tables = tables.Select(t => ExchangeSelection.Restrict(t, ids)).ToList();
+        }
         var files = _lists.Write(path, tables, format, overwrite);
         return new ExportReport(files, [], []);
     }
@@ -153,5 +160,29 @@ public sealed class ExportService
         var drawing = new FolioDrawing(view.Id, Math.Max(1, allX.DefaultIfEmpty(0).Max()), Math.Max(1, maxY), items);
         var report = _dxf.WriteFile(drawing, path, new DxfOptions(), overwrite);
         return new ExportReport([path], [], report.Notes);
+    }
+
+    // ---------- configurations d'export nommées (V6) ----------
+
+    /// <summary>Configurations du projet (valeurs illisibles ignorées).</summary>
+    public IReadOnlyList<ExportConfig> Configs() => ExportConfig.All(_doc.Info?.Settings ?? LammeCAD.Domain.ValueMap.Empty);
+
+    /// <summary>Enregistre ou remplace une configuration (une étape d'annulation ; aucune si identique). Refus = <see cref="ArgumentException"/>.</summary>
+    public void SaveConfig(ExportConfig config)
+    {
+        var value = ExportConfig.Format(config);
+        UpdateSettings("Configuration d'export", s => s.With(ExportConfig.Prefix + config.Name, value));
+    }
+
+    public void RemoveConfig(string name) => UpdateSettings("Supprimer la configuration d'export", s => s.Without(ExportConfig.Prefix + (name ?? "")));
+
+    private void UpdateSettings(string name, Func<LammeCAD.Domain.ValueMap, LammeCAD.Domain.ValueMap> change)
+    {
+        var info = _doc.Info ?? throw new InvalidOperationException("projet sans informations");
+        var settings = change(info.Settings);
+        if (settings == info.Settings) return;
+        using var tx = _doc.Begin(name);
+        tx.Update(info with { Settings = settings });
+        tx.Commit();
     }
 }

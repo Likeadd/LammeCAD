@@ -76,6 +76,8 @@ public enum ArticleIssueKind
     ArticleConflict,
     /// <summary>Quantité non entière d'un article à la pièce, ou nombre d'emplacements de canaux d'un équipement hors borne.</summary>
     QuantityOutOfRange,
+    /// <summary>Repères des broches d'un symbole différents des repères de bornes de son canal d'article (connectivité V6).</summary>
+    PinMismatch,
 }
 
 public sealed record ArticleIssue(ArticleIssueKind Kind, EntityId Subject, string Detail);
@@ -239,7 +241,8 @@ public static class ArticleUpdatePlanner
 }
 
 /// <summary>Liaison d'un symbole à un canal d'article.</summary>
-public sealed record ChannelLink(EntityId Symbol, string Article, string Channel);
+/// <summary>Symbole lié à un canal ; <see cref="Pins"/> : repères attendus par broche (dans l'ordre des broches du symbole), vide = non contrôlé.</summary>
+public sealed record ChannelLink(EntityId Symbol, string Article, string Channel, ValueList<string> Pins = default);
 
 /// <summary>Emplacements de canal libres d'un équipement (<see cref="Device"/> : <c>Device.Id</c>), agrégés par (article, canal).</summary>
 public sealed record ChannelSlot(EntityId Device, string Article, string Channel, long Count = 1);
@@ -289,14 +292,32 @@ public static class ChannelLinker
                     }
                 }
             if (total == 0) continue;
+            var slotTotals = slots.Select(s => s.Free).ToList();
             if (total > MaxSlotsPerDevice) issues.Add(new(ArticleIssueKind.QuantityOutOfRange, d.Id, $"{d.Tag} : {total} emplacements de canaux (> {MaxSlotsPerDevice})"));
             foreach (var m in d.Members)
             {
                 int i = slots.FindIndex(s => s.Free > 0 && s.C.SymbolKey.Trim().Length > 0 && string.Equals(s.C.SymbolKey.Trim(), m.Symbol.SymbolKey, StringComparison.Ordinal));
                 if (i < 0) i = slots.FindIndex(s => s.Free > 0 && s.C.SymbolKey.Trim().Length == 0 && s.C.Role == m.Role);
                 if (i < 0) { issues.Add(new(ArticleIssueKind.SymbolWithoutChannel, m.Symbol.Id, $"{d.Tag} : {m.Symbol.SymbolKey}")); continue; }
-                slots[i] = slots[i] with { Free = slots[i].Free - 1 };
-                links.Add(new ChannelLink(m.Symbol.Id, slots[i].A.Reference, slots[i].C.Id));
+                var (art, ch, left) = slots[i];
+                slots[i] = slots[i] with { Free = left - 1 };
+                // connectivité (V6) : emplacement = rang dans le canal (modulo Count : plusieurs exemplaires de l'article)
+                long used = slotTotals[i] - left;
+                var expected = m.Definition is { } def ? ch.PinsFor((int)(used % ch.Count), def.ConnectionPoints.Count) : null;
+                links.Add(new ChannelLink(m.Symbol.Id, art.Reference, ch.Id, expected?.ToValueList() ?? default));
+                if (m.Definition is { } d2 && ch.Pins.Count > 0)
+                {
+                    if (expected == null)
+                        issues.Add(new(ArticleIssueKind.PinMismatch, m.Symbol.Id,
+                            $"{d.Tag} : symbole à {d2.ConnectionPoints.Count} broche(s), canal {ch.Id} de {art.Reference} à {ch.Pins.Count} repère(s)"));
+                    else
+                    {
+                        var actual = d2.ConnectionPoints.Select(cp => PinLabelOverrides.LabelOf(d2, m.Symbol, cp.Id)).ToList();
+                        if (!actual.SequenceEqual(expected.Select(x => x.Trim()), StringComparer.Ordinal))
+                            issues.Add(new(ArticleIssueKind.PinMismatch, m.Symbol.Id,
+                                $"{d.Tag} : broches {string.Join("-", actual)}, article {art.Reference} {string.Join("-", expected)}"));
+                    }
+                }
             }
             free.AddRange(slots.Where(s => s.Free > 0).Select(s => new ChannelSlot(d.Id, s.A.Reference, s.C.Id, s.Free)));
         }

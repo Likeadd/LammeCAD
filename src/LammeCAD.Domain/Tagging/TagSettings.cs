@@ -24,6 +24,26 @@ public sealed record TagSettings
         FunctionKey = "tag.function", LocationKey = "tag.location", FolioPrefix = "tag.folio.";
 
     /// <summary>
+    /// Aspects IEC 81346 (V6) : ordre (<c>function,location</c> ou <c>location,function</c>). Les préfixes restent ceux de la norme (« = », « + »,
+    /// « - ») : rapports, renvois, bornes et macros lisent les repères avec eux ; leurs clés ne sont acceptées qu'avec la valeur normalisée.
+    /// </summary>
+    public const string AspectOrderKey = "tag.aspect.order", FunctionSepKey = "tag.aspect.sep.function", LocationSepKey = "tag.aspect.sep.location",
+        ProductSepKey = "tag.aspect.sep.product";
+
+    /// <summary>Vrai : localisation avant fonction.</summary>
+    public bool LocationFirst { get; init; }
+    public string FunctionSeparator { get; init; } = "=";
+    public string LocationSeparator { get; init; } = "+";
+    public string ProductSeparator { get; init; } = "-";
+
+    /// <summary>Préfixe d'aspects d'un repère : aspects non vides dans l'ordre réglé, puis préfixe produit.</summary>
+    public string AspectPrefix(string function, string location)
+    {
+        string f = function.Length > 0 ? FunctionSeparator + function : "", l = location.Length > 0 ? LocationSeparator + location : "";
+        return (LocationFirst ? l + f : f + l) + ProductSeparator;
+    }
+
+    /// <summary>
     /// Gabarit écrit dans un projet NEUF au schéma séquentiel (P20 / I1) : « -{L}{N} » (-Q1, -KM1, -X1), convention de désignation produit IEC 81346.
     /// Un projet existant sans clé <see cref="TemplateKey"/> garde le gabarit du schéma (« {L}{N} »).
     /// </summary>
@@ -91,9 +111,35 @@ public sealed record TagSettings
             Scheme = ParseEnum<TagScheme>(settings, SchemeKey),
             Template = settings.TryGetValue(TemplateKey, out var t) && t.Trim().Length > 0 ? t.Trim() : null,
             Raw = settings,
+            LocationFirst = ParseOrder(settings),
+            FunctionSeparator = Separator(settings, FunctionSepKey, "="),
+            LocationSeparator = Separator(settings, LocationSepKey, "+"),
+            ProductSeparator = Separator(settings, ProductSepKey, "-"),
         };
+        if (new[] { s.FunctionSeparator, s.LocationSeparator, s.ProductSeparator }.Distinct(StringComparer.Ordinal).Count() < 3)
+            throw new FormatException($"{FunctionSepKey} : les préfixes de fonction, de localisation et de produit doivent être différents");
         Validate(s.EffectiveTemplate, Fields, TemplateKey);
         return s;
+    }
+
+    private static bool ParseOrder(ValueMap settings)
+    {
+        if (!settings.TryGetValue(AspectOrderKey, out var v) || v.Trim().Length == 0) return false;
+        var parts = v.Split(',', StringSplitOptions.TrimEntries).Select(p => p.ToLowerInvariant()).ToArray();
+        return parts switch
+        {
+            ["function", "location"] => false,
+            ["location", "function"] => true,
+            _ => throw new FormatException($"{AspectOrderKey} : « function,location » ou « location,function » attendu"),
+        };
+    }
+
+    /// <summary>Préfixe d'aspect : seule la valeur normalisée est acceptée (revue lot 3 M2 : les analyses de repères en dépendent).</summary>
+    // À VALIDER par un électricien/BE avant usage réel : la norme IEC 81346-1 fixe « = », « + », « - ».
+    private static string Separator(ValueMap settings, string key, string standard)
+    {
+        if (!settings.TryGetValue(key, out var v) || v.Trim().Length == 0 || v.Trim() == standard) return standard;
+        throw new FormatException($"{key} : seul le préfixe normalisé IEC 81346 « {standard} » est accepté");
     }
 
     internal static TagTemplate Validate(string template, IReadOnlyCollection<string> fields, string key)

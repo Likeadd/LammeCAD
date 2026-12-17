@@ -2,6 +2,11 @@
 
 ## Aktuelle Entwicklungsversion (nach 0.2.1)
 
+- **Klemmleisten**: Brücken auf mehreren Rängen (links/rechts), Steckbrücken in Brücken umwandeln (`terminal.jumper.convert`), Neunummerierung ab einer Klemme (`terminal.renumber.from`), Etagennummerierung (`terminal.levels.naming`), Drähte je Seite (`terminal.capacity`), Methoden je Stamm (`terminal.method.edit`, `terminal.method.update`), Klemmenblatt-Konfigurationen (`terminal.genconfig`), Klemme der Leiste setzen (`terminal.place`).
+- **Artikel**: Anschlussbezeichnungen je Kanal, prüfen und anwenden (`article.pins.check`, `article.pins.apply`), Einfügen nach Artikel (`article.insert`).
+- **Kennzeichnung**: Reihenfolge der Aspekte nach IEC 81346 (`tag.aspects.settings`), Baumauswahl für Funktion oder Ort (`tag.aspect.pick`), Ansicht nach Aspekt (`tag.aspect.view`).
+- **Makros**: Variantenfamilien, Filter und Optionspunkte (`macro.smart.edit`, `macro.filter`, `macro.variant`, `macro.option.fill`); Projekterzeugung aus einer XML-Beschreibung mit Optionen (`project.recipe.run`).
+- **Export**: Auswahl nach Excel (`file.export.selection`) und benannte Exportkonfigurationen (`file.export.config.save`, `file.export.config.run`).
 - **Aufbau**: automatische Erzeugung (`layout.generate`), Bemaßung der Betriebsmittel (`layout.dimension.auto`), Kabelkanäle nach den Drähten bemessen, Lüftungs- oder Klimatisierungsbedarf in der Wärmebilanz.
 - **SPS**: Erweiterungsbaugruppenträger, gemeinsame Klemmen auf den Kartenblättern, Karten in der Stückliste, Verknüpfung eines Symbols mit einem Kanal (`plc.symbol.link`), E/A-Querverweise (`plc.io.cross.reference`), Vergleich mit einer Symboltabelle des Programms (`plc.program.link`).
 - **Symbole**: Position von Kennzeichen und Anschlussnummern im Editor einstellbar.

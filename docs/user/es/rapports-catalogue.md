@@ -55,6 +55,12 @@ Espacio «Informes» del carril (mosaicos «Final de expediente» y «Actualizar
 - **Catálogo incluido**: unas 10 300 referencias de WAGO, Doepke y Fibox recogidas en la web, **POR VALIDAR** antes de un uso real, además de la base inicial (Schneider, Siemens, ABB, Legrand…). Se añaden una sola vez a la base articles.vlib; un artículo existente nunca se modifica y uno eliminado no vuelve. `catalog.starter` añade de nuevo las referencias que falten.
 - No se incluye ninguna canaleta y los únicos cables son latiguillos prefabricados: importar el catálogo oficial del fabricante (`catalog.import.bmecat`, Excel o CSV).
 
+### Conectividad del artículo
+
+- Cada canal de un artículo puede llevar las marcas de bornes del aparato (A1, A2; 13, 14, 23, 24 para dos contactos) y un canal puede marcarse como maestro.
+- **Insertar por artículo** (`article.insert`): coloca con un clic el símbolo maestro del artículo elegido, referenciado, con el artículo y sus marcas de pines.
+- **Comprobar las marcas de pines** (`article.pins.check`, también en la verificación del proyecto) y **Aplicar las marcas del artículo** (`article.pins.apply`, un paso de deshacer).
+
 ## Limitaciones
 
 - La creación de un informe personalizado (`report.custom.create`) no está disponible.

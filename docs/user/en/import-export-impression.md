@@ -14,6 +14,8 @@
 ## Export
 
 - **Export data** (`file.export.data`, done): lists in Excel or CSV. Cells are protected against formula injection.
+- **Export the selection to Excel** (`file.export.selection`, done): lists restricted to the selected objects, their devices, the terminals that represent them and the cables of their wires.
+- **Export configurations** (`file.export.config.save`, `file.export.config.run`, `file.export.config.delete`, done): list kinds, format (Excel or CSV) and "selection only" saved under a name in the project, then reused in one choice.
 - **Export to PDF** (`file.export.pdf`, done): vector format, exact page dimensions.
 - **Export the panel layout drawing** (DXF, `layout.export.dxf`, done): DXF R12.
 - Not available: binary DXF or version R2000 and later, PDF/A, PDF links and bookmarks, SVG and PNG in batch.

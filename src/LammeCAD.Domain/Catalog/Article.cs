@@ -14,8 +14,21 @@ public sealed record Dimensions(double Width, double Height, double Depth);
 /// <summary>
 /// Canal (« channel ») d'un article : fonction qu'une représentation dessinée peut occuper (bobine, pôle, contact auxiliaire…).
 /// Correspondance : <see cref="SymbolKey"/> exacte, sinon <see cref="Role"/> (si <see cref="SymbolKey"/> est vide). <see cref="Count"/> emplacements.
+/// Connectivité (V6) : <see cref="Pins"/> = repères de bornes du matériel dans l'ordre des broches du symbole, soit une fois (tous les
+/// emplacements), soit à la suite pour chaque emplacement (13, 14, 23, 24 pour deux contacts) ; vide = non contrôlé.
+/// <see cref="Master"/> : symbole maître inséré par « Insérer par article » (sinon le premier canal à symbole).
 /// </summary>
-public sealed record ArticleChannel(string Id, string SymbolKey = "", SymbolRole? Role = null, int Count = 1);
+public sealed record ArticleChannel(string Id, string SymbolKey = "", SymbolRole? Role = null, int Count = 1, ValueList<string> Pins = default, bool Master = false)
+{
+    /// <summary>Repères attendus pour l'emplacement <paramref name="slot"/> (0 = premier) d'un symbole à <paramref name="pinCount"/> broches ; nul = non contrôlé ou incohérent.</summary>
+    public IReadOnlyList<string>? PinsFor(int slot, int pinCount)
+    {
+        if (Pins.Count == 0 || pinCount <= 0) return null;
+        if (Pins.Count == pinCount) return Pins;
+        if (Pins.Count == pinCount * Count && slot >= 0 && slot < Count) return Pins.Skip(slot * pinCount).Take(pinCount).ToList();
+        return null;
+    }
+}
 
 /// <summary>Article lié / accessoire, compté avec l'article parent (× <see cref="Quantity"/>, un seul niveau).</summary>
 public sealed record ArticleAccessory(string Reference, decimal Quantity = 1);

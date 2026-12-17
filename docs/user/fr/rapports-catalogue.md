@@ -55,6 +55,12 @@ Espace « Rapports » du rail (tuiles « Fin de dossier » et « Mettre à jour 
 - **Catalogue livré** : environ 10 300 références WAGO, Doepke et Fibox relevées sur le web, **À VALIDER** avant usage réel, plus la base de départ (Schneider, Siemens, ABB, Legrand…). Elles sont ajoutées une seule fois à la base articles.vlib ; un article existant n'est jamais modifié et un article supprimé ne revient pas. `catalog.starter` ajoute à nouveau les références manquantes.
 - Aucune goulotte n'est livrée, et les seuls câbles sont des cordons préfabriqués : importer le catalogue officiel du fabricant (`catalog.import.bmecat`, Excel ou CSV).
 
+### Connectivité de l'article
+
+- Chaque canal d'un article peut porter les repères de bornes du matériel (A1, A2 ; 13, 14, 23, 24 pour deux contacts) et un canal peut être marqué maître.
+- **Insérer par article** (`article.insert`) : pose d'un clic le symbole maître de l'article choisi, repéré, avec l'article et ses repères de broches.
+- **Contrôler les repères de broches** (`article.pins.check`, aussi dans la vérification du projet, règle « repères de broches ») et **Appliquer les repères de l'article** (`article.pins.apply`, une étape d'annulation).
+
 ## Limites
 
 - Création d'un rapport personnalisé (`report.custom.create`) non disponible.

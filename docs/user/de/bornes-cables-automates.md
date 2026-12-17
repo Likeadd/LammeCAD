@@ -6,7 +6,13 @@
 - **Schemaansicht der Klemmen** (`terminal.diagram.view`, Rechtsklick auf eine Klemmleiste im Explorer): zeigt das gezeichnete Blatt der Klemmleiste (Klemmen, Brücken, Drähte und Kabel auf jeder Seite). Fehlt es oder ist es veraltet, wird es zuerst erstellt oder aktualisiert (ein Rückgängig-Schritt); sonst wird nichts geschrieben.
 - **Klemme hinzufügen** (`terminal.add`, teilweise) und **Automatische Klemmennummerierung** (`terminal.number.auto`, teilweise).
 - Die Klemmen werden ebenenweise nummeriert; die Verknüpfung Klemme zu Symbol ist auf Ebene 1 beschränkt.
-- Nicht verfügbar: Brücken zwischen Klemmen (`terminal.bridge.add`), Steckbrücken (`terminal.jumper.add`), Neuordnung (`terminal.reorder`), Schemaansicht der Klemmen (`terminal.diagram.view`), Steckverbinder (`connector.create`, `connector.pin.assign`).
+- **Brücken auf mehreren Reihen** (`terminal.bridge.add`): bis zu 4 Reihen links und 4 rechts je Klemme (`terminal.capacity`, das auch die Höchstzahl der Leiter je Seite festlegt, gemeldet von `terminal.check`). Zwei Brücken dürfen sich auf verschiedenen Plätzen überlappen.
+- **Steckbrücken in feste Brücken umwandeln** (`terminal.jumper.convert`): jede Steckbrücke erhält den ersten freien Platz; nicht umwandelbare werden im Protokoll begründet.
+- **Etagennummerierung** (`terminal.levels.naming`): erster Etagenname (1, A, a…) und Reihenfolge. **Ab hier neu nummerieren** (`terminal.renumber.from`): Nummern ab der gewählten Klemme gesperrt; doppelte Nummern werden abgelehnt.
+- **Klemmleisten-Methoden** (`terminal.method.edit`): Einstellungen je Kennzeichen-Stamm (X, XP…) beim Anlegen der Leiste und für neue Klemmen; **Nach Methode aktualisieren** (`terminal.method.update`) wendet sie erneut an.
+- **Generierungskonfigurationen** (`terminal.genconfig`): benannte Blattformate, eines davon als Standard.
+- **Klemme aus der Leiste platzieren** (`terminal.place`): wählt eine noch nicht gezeichnete Klemme und platziert sie mit einem Klick, bereits verknüpft.
+- Nicht verfügbar: Steckverbinder (`connector.create`, `connector.pin.assign`).
 
 ## Kabel
 

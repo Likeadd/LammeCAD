@@ -29,6 +29,10 @@ public sealed class FakeUi : IUiServices
     /// <summary>Simule le dialogue « Nouveau folio » (remplit le formulaire et rend vrai/faux) ; nul = dialogue non fourni (schéma en fin de projet).</summary>
     public Func<NewFolioForm, bool>? NewFolio { get; set; }
     public bool? AskNewFolio(NewFolioForm form) => NewFolio?.Invoke(form);
+    /// <summary>Simule la fenêtre de mise à jour ; nul = fenêtre non fournie (question générique).</summary>
+    public Func<UpdateOffer, UpdateChoice>? Update { get; set; }
+    public UpdateOffer? LastOffer { get; private set; }
+    public UpdateChoice? AskUpdate(UpdateOffer offer) { LastOffer = offer; return Update?.Invoke(offer); }
 
     /// <summary>Choix successifs de l'écran d'accueil obligatoire (nul ou file épuisée = écran fermé) ; nul = écran non fourni, pas d'obligation.</summary>
     public Queue<(string Id, object? Parameter)>? RequiredStarts { get; set; }

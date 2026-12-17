@@ -124,9 +124,10 @@ public static class StarterMacros
     private static Macro Supply()
     {
         var k = new Sketch();
-        k.Flag("iec.term.flag_in", 0, 0, "L1");
+        // renvois décalés en hauteur : le libellé du second (à gauche de son renvoi) ne recouvre pas le premier
+        k.Flag("iec.term.flag_in", 0, -10, "L1");
         k.Flag("iec.term.flag_in", 10, 0, "N");
-        k.Wire((0, 0), (0, 20));
+        k.Wire((0, -10), (0, 20));
         k.Wire((10, 0), (10, 20));
         var q = k.Comp("-Q?", "{{ART_Q}}");
         k.Sym("iec.prot.breaker2p", 5, 30, q);
@@ -135,9 +136,9 @@ public static class StarterMacros
         var g = k.Comp("-G?", "{{ART_G}}");
         k.Sym("iec.mach.smps_24v", 5, 65, g);
         k.Text(18, 67, "24 V DC", 2.5);
-        k.Wire((0, 80), (0, 90));
+        k.Wire((0, 80), (0, 100));
         k.Wire((10, 80), (10, 90));
-        k.Flag("iec.flag.offpage_out", 0, 90, "24V");
+        k.Flag("iec.flag.offpage_out", 0, 100, "24V");
         k.Flag("iec.flag.offpage_out", 10, 90, "0V");
         return k.Build(Supply24V, "Alimentations", "Alimentation à découpage 230 V AC / 24 V DC protégée par un disjoncteur 2P ; sorties sur les renvois 24V et 0V." + Note,
             Var("ART_Q", "Article du disjoncteur", "DEMO-DJ-2P-C06"), Var("ART_G", "Article de l'alimentation", "DEMO-AL-24-5"));

@@ -46,8 +46,21 @@ public static class TerminalCoherence
                 issues.Add(new(TerminalIssueKind.UnmanagedTerminalSymbol, s.Id, s.Tag.Trim().Length > 0 ? $"{s.SymbolKey} « {s.Tag.Trim()} »" : s.SymbolKey));
         // T4, T5 et anomalies existantes réutilisées
         issues.AddRange(TerminalNumbering.Check(idx.Values).Where(i => i.Kind == TerminalIssueKind.InvalidJumper));
-        issues.AddRange(ConnectionLists.Build(idx.Values, catalog, potentials).Issues
+        var report = ConnectionLists.Build(idx.Values, catalog, potentials);
+        issues.AddRange(report.Issues
             .Where(i => i.Kind is TerminalIssueKind.JumperJoinsPotentials or TerminalIssueKind.ReservedTerminalWired or TerminalIssueKind.CoreEndOpen));
+        // T6 : fils par côté au-delà du réglage de la borne (ADR-0023 § 8) — À VALIDER : limite saisie par l'utilisateur
+        foreach (var (strip, terms) in TerminalNumbering.Strips(idx))
+        {
+            var rows = (report.ForStrip(strip.Id)?.Rows ?? default).Where(r => r.Target != null)
+                .GroupBy(r => (r.Item, r.Level, r.Side)).ToDictionary(g => g.Key, g => g.Count());
+            foreach (var t in terms.Where(t => t.MaxWiresPerSide > 0))
+                for (int lv = 1; lv <= t.Levels.Count; lv++)
+                    foreach (var side in new[] { "A", "B" })
+                        if (rows.GetValueOrDefault((t.Id, lv, side)) is var n && n > t.MaxWiresPerSide)
+                            issues.Add(new(TerminalIssueKind.TooManyWires, t.Id,
+                                $"{TerminalNumbering.Designation(strip, t, lv)} côté {side} : {n} fils pour {t.MaxWiresPerSide} au plus"));
+        }
         TerminalNumbering.Sort(issues);
         return issues.AsReadOnly();
     }

@@ -227,7 +227,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     public void PointerDown(Point2 w, ModifierKeys m)
     {
         Tool.PointerDown(Info(w, m));
-        if (Tool is LayoutPlaceTool { Completed: true } or PasteTool { Completed: true }) _owner.ReturnToSelect(this);   // un objet existant n'est placé qu'une fois ; un collage = un clic
+        if (Tool is LayoutPlaceTool { Completed: true } or PasteTool { Completed: true } or InsertSymbolTool { Completed: true }) _owner.ReturnToSelect(this);   // un objet existant n'est placé qu'une fois ; un collage = un clic
         RaiseRedraw();
     }
     public void PointerUp(Point2 w, ModifierKeys m) { Tool.PointerUp(Info(w, m)); RaiseRedraw(); }

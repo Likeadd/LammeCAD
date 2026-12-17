@@ -13,6 +13,12 @@
 - **Attribute bearbeiten** (`component.attribute.edit`): Schlüssel/Wert-Tabelle des Bauteils und des Symbols; nicht leerer Schlüssel (höchstens 64 Zeichen, eindeutig), Wert mit höchstens 4 096 Zeichen, leerer Wert = Attribut entfernt. Funktion, Aufstellungsort, Sperre und Artikel bleiben ihren eigenen Befehlen vorbehalten.
 - Die ANSI-Kennzeichnungstabelle ist durch eine Elektrofachkraft **À VALIDER** (zu validieren).
 
+## Aspekte nach IEC 81346
+
+- **Reihenfolge der Aspekte** (`tag.aspects.settings`): Funktion dann Ort (=F+L-) oder umgekehrt. Die Präfixe bleiben die der Norm („=", „+", „-"). Kennzeichnung erneut ausführen, um sie anzuwenden.
+- **Funktion oder Ort wählen** (`tag.aspect.pick`): bietet die bereits verwendeten Werte als Baum (Ebenen durch „." getrennt) oder einen neuen Wert an, für alle gewählten Betriebsmittel in einem Schritt.
+- **Ansicht nach Aspekt** (`tag.aspect.view`): Betriebsmittel nach Funktion oder Ort geordnet, Ebene für Ebene, im Protokoll.
+
 ## Querverweise
 
 - Spulen-/Kontakt-Querverweise und Potenzial-Querverweise, bei jeder Änderung neu berechnet.

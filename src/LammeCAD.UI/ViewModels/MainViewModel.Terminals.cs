@@ -8,7 +8,7 @@ using LammeCAD.Infrastructure.Export;
 namespace LammeCAD.UI.ViewModels;
 
 /// <summary>Paramètre de <c>terminal.bridge.add</c> (tests, scripts) : bornes (nul = sélection), niveau (1-based) et label (nul = prochain libre).</summary>
-public sealed record BridgeAddArgs(IReadOnlyList<EntityId>? Terminals = null, int Level = 1, string? Label = null);
+public sealed record BridgeAddArgs(IReadOnlyList<EntityId>? Terminals = null, int Level = 1, string? Label = null, string Slot = BridgeSlots.Default);
 
 /// <summary>Paramètre de <c>terminal.jumper.add</c> : membres (borne, niveau) (nul = sélection) et label (nul = prochain libre).</summary>
 public sealed record JumperAddArgs(IReadOnlyList<(EntityId Terminal, int Level)>? Members = null, string? Label = null);
@@ -70,6 +70,7 @@ public sealed partial class MainViewModel
         var terminals = args.Terminals?.ToList() ?? SelectedTerminalLevels().Select(x => x.T.Id).Distinct().ToList();
         if (terminals.Count < 2) throw new InvalidOperationException(Text.Get("p13.l3a.bridge.select"));
         int level = args.Level;
+        string slot = args.Slot;
         if (given == null)
         {
             int max = terminals.Select(id => Doc.Get<Terminal>(id)?.Levels.Count ?? 1).Min();
@@ -79,10 +80,18 @@ public sealed partial class MainViewModel
                 if (string.IsNullOrWhiteSpace(text)) return;
                 if (!int.TryParse(text.Trim(), out level)) throw new FormatException(Text.Get("p13.l3a.level.bad"));
             }
+            // emplacement (ADR-0023) : demandé seulement si toutes les bornes en offrent plusieurs
+            var slots = BridgeSlots.All.Where(k => terminals.All(id => Doc.Get<Terminal>(id)?.HasSlot(k) ?? false)).ToList();
+            if (slots.Count > 1)
+            {
+                var names = slots.Select(k => $"{k} ({BridgeSlots.Describe(k)})").ToList();
+                if (ChooseIndex(Text.Get("t6.slot.title"), Text.Get("t6.slot.prompt"), names) is not { } i) return;
+                slot = slots[i];
+            }
         }
-        var plan = TerminalSvc.PlanBridge(terminals, level, args.Label);
+        var plan = TerminalSvc.PlanBridge(terminals, level, args.Label, slot);
         int n = TerminalSvc.Apply(plan, "Ajouter un pont");
-        var label = plan.Edits.Select(e => e.After.Levels[level - 1].Bridge).FirstOrDefault() ?? "";
+        var label = plan.Edits.Select(e => e.After.Levels[level - 1].BridgeAt(slot)).FirstOrDefault() ?? "";
         Log(Text.Format("p13.l3a.bridge.done", label, n));
         LogPlanIssues(plan);
         ShowIssues(ElectricalIssueRow.TerminalOrigin, TerminalIssueRows(TerminalSvc.Check()));
@@ -108,7 +117,7 @@ public sealed partial class MainViewModel
         if (label == null)
         {
             var terms = TerminalNumbering.Ordered(Doc.Entities.ToList(), strip);
-            var labels = terms.SelectMany(t => t.Levels.Select(l => (jumper ? l.Jumper : l.Bridge).Trim())).Where(l => l.Length > 0).Distinct(StringComparer.Ordinal)
+            var labels = terms.SelectMany(t => t.Levels.SelectMany(l => jumper ? new[] { l.Jumper.Trim() } : l.Bridges().Select(b => b.Label.Trim()))).Where(l => l.Length > 0).Distinct(StringComparer.Ordinal)
                 .OrderBy(l => l, StringComparer.Ordinal).ToList();
             if (labels.Count == 0) throw new InvalidOperationException(Text.Get(jumper ? "p13.l3a.jumper.none" : "p13.l3a.bridge.none"));
             string chosen = labels[0];

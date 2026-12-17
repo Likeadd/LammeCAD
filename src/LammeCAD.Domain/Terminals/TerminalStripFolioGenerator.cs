@@ -69,6 +69,9 @@ public static class TerminalStripFolioGenerator
         // ponts : point plein + trait vers le membre suivant sur la même page
         foreach (var (label, ms) in TerminalNumbering.Bridges(terms))
         {
+            // emplacement (ADR-0023) : côté gauche avant la case, côté droit après, 1,5 mm d'écart par rang (L1 compris : « gauche 1 » est à gauche)
+            BridgeSlots.TryParse(ms[0].Slot, out var side, out var rank);
+            double bx = side == BridgeSide.Left ? X(0.40) - (Math.Max(1, rank) * 1.5) : X(BridgeX) + (rank * 1.5);
             var pos = ms.Select(m => position[(m.T.Id, m.Level)]).Order().ToList();
             for (int k = 0; k < pos.Count; k++)
             {
@@ -76,9 +79,9 @@ public static class TerminalStripFolioGenerator
                 var f = folioOf[i / perPage];
                 double ym = b.RowY(i % perPage) + (h / 2);
                 var slot = $"r{i % perPage}";
-                b.Shape(f, slot, $"dot.{label}", ShapeKind.Circle, 0.8, true, new Point2(X(BridgeX), ym));
+                b.Shape(f, slot, $"dot.{label}", ShapeKind.Circle, 0.8, true, new Point2(bx, ym));
                 if (k + 1 < pos.Count && pos[k + 1] / perPage == i / perPage)
-                    b.Shape(f, slot, $"bridge.{label}", ShapeKind.Line, 0, false, new Point2(X(BridgeX), ym), new Point2(X(BridgeX), b.RowY(pos[k + 1] % perPage) + (h / 2)));
+                    b.Shape(f, slot, $"bridge.{label}", ShapeKind.Line, 0, false, new Point2(bx, ym), new Point2(bx, b.RowY(pos[k + 1] % perPage) + (h / 2)));
             }
         }
         return b.Diff(all);

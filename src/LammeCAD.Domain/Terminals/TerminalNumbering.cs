@@ -38,6 +38,8 @@ public enum TerminalIssueKind
     ProtectiveTerminalMismatch,
     /// <summary>Repère affiché d'un symbole lié différent du repère du bornier (affichage périmé).</summary>
     SymbolTagMismatch,
+    /// <summary>Côté de borne recevant plus de fils que <see cref="Terminal.MaxWiresPerSide"/> (ADR-0023 § 8).</summary>
+    TooManyWires,
 }
 
 public sealed record TerminalIssue(TerminalIssueKind Kind, EntityId Subject, string Detail);
@@ -228,18 +230,29 @@ public static class TerminalNumbering
         return issues;
     }
 
-    /// <summary>Membres des ponts d'un bornier : label → (position dans l'ordre, borne, niveau 1-based).</summary>
-    internal static Dictionary<string, List<(int Pos, Terminal T, int Level)>> Bridges(List<Terminal> ordered)
+    /// <summary>Membres des ponts d'un bornier : label → (position dans l'ordre, borne, niveau 1-based, emplacement), ADR-0023 § 1.</summary>
+    internal static Dictionary<string, List<(int Pos, Terminal T, int Level, string Slot)>> Bridges(IReadOnlyList<Terminal> ordered)
     {
-        var d = new Dictionary<string, List<(int, Terminal, int)>>(StringComparer.Ordinal);
+        var d = new Dictionary<string, List<(int, Terminal, int, string)>>(StringComparer.Ordinal);
         for (int i = 0; i < ordered.Count; i++)
             for (int l = 0; l < ordered[i].Levels.Count; l++)
-                if (ordered[i].Levels[l]?.Bridge?.Trim() is { Length: > 0 } label)
-                {
-                    if (!d.TryGetValue(label, out var list)) d[label] = list = new();
-                    list.Add((i, ordered[i], l + 1));
-                }
+                if (ordered[i].Levels[l] is { } level)
+                    foreach (var (slot, label) in level.Bridges())
+                    {
+                        if (!d.TryGetValue(label, out var list)) d[label] = list = new();
+                        list.Add((i, ordered[i], l + 1, slot));
+                    }
         return d;
+    }
+
+    /// <summary>Étendues des ponts valides (≥ 2 bornes, un niveau, un emplacement) : label, niveau, emplacement, positions min et max.</summary>
+    internal static List<(string Label, int Level, string Slot, int Min, int Max)> BridgeSpans(IReadOnlyList<Terminal> ordered)
+    {
+        var spans = new List<(string, int, string, int, int)>();
+        foreach (var (label, ms) in Bridges(ordered))
+            if (ms.Select(m => m.T.Id).Distinct().Count() >= 2 && ms.Select(m => (m.Level, m.Slot)).Distinct().Count() == 1)
+                spans.Add((label, ms[0].Level, ms[0].Slot, ms.Min(m => m.Pos), ms.Max(m => m.Pos)));
+        return spans;
     }
 
     /// <summary>Membres des cavaliers d'un bornier : label → (position dans l'ordre, borne, niveau 1-based).</summary>
@@ -271,20 +284,22 @@ public static class TerminalNumbering
     private static void CheckBridges(TerminalStrip strip, List<Terminal> terms, List<TerminalIssue> issues)
     {
         var tag = strip.Tag.Trim();
-        var spans = new List<(string Label, int Level, int Min, int Max, EntityId Subject)>();
+        var spans = new List<(string Label, int Level, string Slot, int Min, int Max, EntityId Subject)>();
         foreach (var (label, ms) in Bridges(terms))
         {
             var subject = ms.Select(m => m.T.Id).MinBy(id => id.Value);
             void Bad(string why) => issues.Add(new(TerminalIssueKind.InvalidBridge, subject, $"{tag} « {label} » : {why}"));
             if (ms.Select(m => m.T.Id).Distinct().Count() < 2) { Bad("une seule borne"); continue; }
             if (ms.Select(m => m.Level).Distinct().Count() > 1) { Bad("niveaux différents"); continue; }
+            if (ms.Select(m => m.Slot).Distinct().Count() > 1) { Bad("emplacements différents"); continue; }
             if (ms.Select(m => m.T.Kind == TerminalKind.Protective).Distinct().Count() > 1) Bad("PE et non PE");
-            spans.Add((label, ms[0].Level, ms.Min(m => m.Pos), ms.Max(m => m.Pos), subject));
+            if (ms.FirstOrDefault(m => !m.T.HasSlot(m.Slot)) is { T: { } over }) Bad($"emplacement {BridgeSlots.Describe(ms[0].Slot)} absent de la borne {over.Number.Trim()}");
+            spans.Add((label, ms[0].Level, ms[0].Slot, ms.Min(m => m.Pos), ms.Max(m => m.Pos), subject));
         }
-        // ponytail: O(ponts²) par bornier (quelques dizaines de ponts au plus)
+        // ponytail: O(ponts²) par bornier (quelques dizaines de ponts au plus) ; chevauchement = même niveau ET même emplacement (ADR-0023)
         for (int i = 0; i < spans.Count; i++)
             for (int j = 0; j < spans.Count; j++)
-                if (i != j && spans[i].Level == spans[j].Level && spans[i].Min <= spans[j].Max && spans[j].Min <= spans[i].Max)
+                if (i != j && spans[i].Level == spans[j].Level && spans[i].Slot == spans[j].Slot && spans[i].Min <= spans[j].Max && spans[j].Min <= spans[i].Max)
                     issues.Add(new(TerminalIssueKind.InvalidBridge, spans[i].Subject, $"{tag} « {spans[i].Label} » : chevauche « {spans[j].Label} »"));
     }
 

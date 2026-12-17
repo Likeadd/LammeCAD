@@ -588,6 +588,9 @@ public sealed class ProjectDocument
                 if (!Enum.IsDefined(ts.Gender)) throw new ArgumentException($"genre de connecteur invalide : {(int)ts.Gender}");
                 if (ts.Gender != ConnectorGender.None && ts.Kind != TerminalStripKind.Connector) throw new ArgumentException("un genre n'est permis que sur un connecteur");
                 if (ts.MateId == ts.Id) throw new ArgumentException("un connecteur ne peut pas être apparié à lui-même");
+                NotNull(ts.FirstLevel, "premier étage");
+                if (ts.FirstLevel.Length > 64 || ts.FirstLevel.Any(char.IsControl)) throw new ArgumentException("premier étage : 64 caractères au plus, sans caractère de contrôle");
+                if (!Enum.IsDefined(ts.LevelOrder)) throw new ArgumentException($"enchaînement d'étages invalide : {(int)ts.LevelOrder}");
                 break;
             case Terminal t:
                 Parent<TerminalStrip>(t.StripId, "bornier");
@@ -600,7 +603,16 @@ public sealed class ProjectDocument
                     NotNull(l.Name, "nom de niveau"); NotNull(l.Bridge, "pont"); NotNull(l.Jumper, "cavalier");
                     if (l.Jumper.Length > 64 || l.Jumper.Any(char.IsControl)) throw new ArgumentException("cavalier : 64 caractères au plus, sans caractère de contrôle");
                     if (l.Symbol is { Pin: null }) throw new ArgumentException("broche de lien nulle");
+                    // ADR-0023 : emplacements connus, L1 seulement dans Bridge, labels bornés
+                    foreach (var (slot, label) in l.ExtraBridges)
+                        if (slot == BridgeSlots.Default || !BridgeSlots.TryParse(slot, out _, out _) || label == null || label.Length > 64 || label.Any(char.IsControl))
+                            throw new ArgumentException($"pont d'emplacement invalide : {slot}");
                 }
+                if (t.BridgeRanksLeft is < 1 or > BridgeSlots.MaxRank || t.BridgeRanksRight is < 1 or > BridgeSlots.MaxRank)
+                    throw new ArgumentException($"rangs de pont hors [1, {BridgeSlots.MaxRank}]");
+                if (t.MaxWiresPerSide is < 0 or > Terminal.MaxWiresLimit) throw new ArgumentException($"fils par côté hors [0, {Terminal.MaxWiresLimit}] : {t.MaxWiresPerSide}");
+                if (t.Levels.SelectMany(l => l.Bridges()).FirstOrDefault(b => !t.HasSlot(b.Slot)) is { Label: { } over })
+                    throw new ArgumentException($"pont « {over} » au-delà des rangs de pont de la borne");
                 break;
             case Cable c:
                 NotNull(c.Tag, "repère"); NotNull(c.Reference, "référence"); NotNull(c.Type, "type");

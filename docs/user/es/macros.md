@@ -56,6 +56,16 @@ La macro se guarda en `%APPDATA%\LammeCAD\macros` (archivo `.vmacro`); el proyec
 - Una vista previa enumera las hojas y designaciones que se van a crear y los errores línea por línea (macro desconocida, valor rechazado, macro demasiado grande, fórmula de Excel rechazada). Las líneas con error se ignoran, las demás se generan.
 - Todo es un único paso de deshacer. 500 líneas como máximo por generación.
 
+## Generar el proyecto desde una descripción XML
+
+**Insertar › Generar el proyecto desde una descripción XML…** (`project.recipe.run`) crea hojas y macros desde un archivo XML editable (escrito a mano o por otra herramienta). **Guardar una plantilla de descripción XML…** (`project.recipe.template`) escribe un ejemplo de la estructura.
+
+- Raíz `<lammecad-project version="1">`; `<property name="name|client|job" value="…"/>` rellena el proyecto.
+- `<group name="…">` agrupa elementos `<folio name="…" title="…">` (el grupo pasa a ser la sección del dossier). Cada `<macro name="…">` se coloca una junto a otra; se crea una hoja de continuación si hace falta. `<var name="…" value="…"/>` fija una variable.
+- `<option-point name="…" macro="…"/>` dentro de una macro coloca una submacro en ese punto de opción (la submacro debe llevar el filtro del punto).
+- Atributo `option="…"` en un grupo, hoja, macro o punto de opción: el elemento solo se genera si la opción está marcada (proyectos «estándar + opciones»).
+- Vista previa con los errores por línea del archivo y un solo paso de deshacer. DTD y entidades rechazadas; 500 hojas y 2 000 macros como máximo.
+
 ## Macros del proyecto
 
 Una macro puede **incrustarse en el archivo del proyecto**: viaja con él y permanece idéntica en otro equipo. En el panel Macros, fuente **Proyecto** (al principio de la lista); una macro del proyecto oculta la macro de la biblioteca o inicial del mismo nombre.
@@ -95,6 +105,13 @@ Una macro colocada desde la interfaz (herramienta de colocación, arrastrar y so
 Los **canales de E/S, bornes y conductores exteriores** que apuntan al contenido de una ocurrencia se **trasladan** a los nuevos símbolos: correspondencia por clave de macro (equipo de la macro, tipo de símbolo, rango por página, Y, X), terminal conservado si existe en el nuevo símbolo, hilo de conductor encontrado por su trazado; el número de vínculos trasladados figura en el informe. Basta un solo vínculo sin correspondencia para rechazar la ocurrencia (no se modifica nada).
 
 El **informe** (panel Resultados) da, por ocurrencia, la actualización o el motivo del rechazo. Una ocurrencia permanece intacta y figura en el informe cuando: una de sus hojas se ha eliminado; un canal de E/S, un borne o un conductor exterior vinculado a su contenido **no tiene ninguna correspondencia** en la nueva versión; un equipo se comparte con contenido exterior; la validación rechaza el resultado. Una ocurrencia cuyo contenido se ha eliminado por completo pierde su vínculo. Si la nueva versión tiene menos páginas, las hojas sobrantes permanecen, vacías, y se señala.
+
+## Variantes, filtros y puntos de opción
+
+- **Variantes, filtros y puntos de opción de la macro** (`macro.smart.edit`): familia de variantes, filtros (separados por «,») y puntos de opción con el formato `nombre@x,y:filtro` (posiciones en mm en el sistema de la macro, separados por «;»).
+- **Filtrar las macros** (`macro.filter`): solo las macros con el filtro elegido quedan en el espacio Macros.
+- **Cambiar de variante** (`macro.variant`): seleccione un objeto colocado por una macro y elija otra macro de la misma familia. Se conservan la colocación, los valores de las variables y las designaciones con la misma clave; un solo paso de deshacer.
+- **Colocar una opción de la macro** (`macro.option.fill`): elija un punto de opción de la ocurrencia seleccionada y luego una macro con el filtro del punto; se coloca en ese punto con la misma rotación y simetría.
 
 ## Etiquetas de terminales por instancia
 

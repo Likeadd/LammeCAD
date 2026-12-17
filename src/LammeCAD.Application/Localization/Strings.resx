@@ -160,8 +160,6 @@ Génération PDF : QuestPDF, licence Community (MIT) sous conditions, payante au
   <data name="dialogs.009" xml:space="preserve"><value>Annuler</value></data>
   <data name="dialogs.010" xml:space="preserve"><value>Gabarit du schéma : {0}</value></data>
   <data name="dialogs.011" xml:space="preserve"><value>Réglages de repérage</value></data>
-  <data name="dialogs.012" xml:space="preserve"><value>Attention : « {0} » est aussi affecté à {1}.</value></data>
-  <data name="dialogs.013" xml:space="preserve"><value>Réinitialiser</value></data>
   <data name="dialogs.014" xml:space="preserve"><value>Exporter…</value></data>
   <data name="dialogs.015" xml:space="preserve"><value>Importer…</value></data>
   <data name="dialogs.016" xml:space="preserve"><value>Configurer les raccourcis</value></data>
@@ -335,14 +333,11 @@ Génération PDF : QuestPDF, licence Community (MIT) sous conditions, payante au
   <data name="mainwindowui.002" xml:space="preserve"><value>Renommer</value></data>
   <data name="mainwindowui.003" xml:space="preserve"><value>Renuméroter</value></data>
   <data name="mainwindowui.004" xml:space="preserve"><value>Double-clic : aller au symbole</value></data>
-  <data name="mainwindowui.005" xml:space="preserve"><value>Borniers</value></data>
   <data name="mainwindowui.006" xml:space="preserve"><value>Clic : propriétés ; double-clic : aller au symbole</value></data>
   <data name="mainwindowui.007" xml:space="preserve"><value>Clic : propriétés ; double-clic : aller au fil</value></data>
-  <data name="mainwindowui.008" xml:space="preserve"><value>Automates/E/S</value></data>
   <data name="mainwindowui.009" xml:space="preserve"><value>Bibliothèque</value></data>
   <data name="mainwindowui.010" xml:space="preserve"><value>Rechercher un symbole</value></data>
   <data name="mainwindowui.011" xml:space="preserve"><value>Résultats</value></data>
-  <data name="mainwindowui.012" xml:space="preserve"><value>Double-clic : aller à l'objet</value></data>
   <data name="mainwindowui.013" xml:space="preserve"><value>Origine</value></data>
   <data name="mainwindowui.014" xml:space="preserve"><value>Liste</value></data>
   <data name="mainwindowui.015" xml:space="preserve"><value>Niv.</value></data>
@@ -409,7 +404,6 @@ La restaurer ?</value></data>
 {0}</value></data>
   <data name="mvm-commands.021" xml:space="preserve"><value>Avertissement : </value></data>
   <data name="mvm-commands.022" xml:space="preserve"><value>Projet ouvert : {0}</value></data>
-  <data name="mvm-commands.023" xml:space="preserve"><value>Ce projet est déjà ouvert ({0}).</value></data>
   <data name="mvm-commands.024" xml:space="preserve"><value>Fichier introuvable :
 {0}</value></data>
   <data name="mvm-commands.025" xml:space="preserve"><value>Ouvrir un projet</value></data>
@@ -690,7 +684,6 @@ Action non annulable.</value></data>
   <data name="outputwindows.045" xml:space="preserve"><value>Classeur Excel (.xlsx)</value></data>
   <data name="outputwindows.046" xml:space="preserve"><value>Exporter en DXF</value></data>
   <data name="outputwindows.047" xml:space="preserve"><value>« {0} » : nombre attendu (virgule ou point), reçu « {1} ».</value></data>
-  <data name="panelvms.001" xml:space="preserve"><value>Propriété {0} : {1}</value></data>
   <data name="panelvms.002" xml:space="preserve"><value>Modifier </value></data>
   <data name="panelvms.003" xml:space="preserve"><value>format attendu : x ; y</value></data>
   <data name="panelvms.004" xml:space="preserve"><value>Forme : {0}</value></data>
@@ -1091,7 +1084,6 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="a11y.canvas" xml:space="preserve"><value>Folio {0} : {1} élément(s) sélectionné(s)</value></data>
   <data name="mainwindowui.029" xml:space="preserve"><value>Historique</value></data>
   <data name="mainwindowui.030" xml:space="preserve"><value>Aperçu</value></data>
-  <data name="mainwindowui.031" xml:space="preserve"><value>Filtrer les folios…</value></data>
   <data name="mainwindowui.032" xml:space="preserve"><value>Langue de l'interface</value></data>
   <data name="mainwindowui.033" xml:space="preserve"><value>(non enregistré)</value></data>
   <data name="mainwindowui.034" xml:space="preserve"><value>{0} élément(s) sélectionné(s)</value></data>
@@ -1101,9 +1093,7 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="mainwindowui.038" xml:space="preserve"><value>Aucun symbole sélectionné</value></data>
   <data name="mainwindowui.039" xml:space="preserve"><value>Général</value></data>
   <data name="mainwindowui.040" xml:space="preserve"><value>Fichier et affichage</value></data>
-  <data name="mainwindowui.041" xml:space="preserve"><value>Dessin et insertion</value></data>
   <data name="mainwindowui.042" xml:space="preserve"><value>Projet : {0}</value></data>
-  <data name="mainwindowui.043" xml:space="preserve"><value>Explorateur : filtre</value></data>
   <data name="prop.Name" xml:space="preserve"><value>Nom</value></data>
   <data name="prop.Number" xml:space="preserve"><value>Numéro</value></data>
   <data name="prop.Title" xml:space="preserve"><value>Titre</value></data>
@@ -1406,6 +1396,139 @@ Affecter malgré tout ?</value></data>
   <data name="cmd.terminal.reorder" xml:space="preserve"><value>Réordonner les bornes</value></data>
   <data name="cmd.terminal.strip.report" xml:space="preserve"><value>Plan de bornes</value></data>
   <data name="cmd.terminal.check" xml:space="preserve"><value>Contrôler la cohérence des bornes</value></data>
+  <data name="v6.mac.outdated" xml:space="preserve"><value>L'occurrence n'est plus à jour : mettez d'abord à jour les occurrences de « {0} ».</value></data>
+  <data name="v6.mac.moved" xml:space="preserve"><value>Les objets de l'occurrence ont été déplacés séparément : position des points d'option indéfinie.</value></data>
+  <data name="cmd.file.export.selection" xml:space="preserve"><value>Exporter la sélection vers Excel…</value></data>
+  <data name="cmd.file.export.config.save" xml:space="preserve"><value>Enregistrer une configuration d'export…</value></data>
+  <data name="cmd.file.export.config.run" xml:space="preserve"><value>Exporter avec une configuration…</value></data>
+  <data name="cmd.file.export.config.delete" xml:space="preserve"><value>Supprimer une configuration d'export…</value></data>
+  <data name="v6.exp.noselection" xml:space="preserve"><value>Sélectionnez des objets sur le folio.</value></data>
+  <data name="v6.exp.kind.components" xml:space="preserve"><value>Équipements</value></data>
+  <data name="v6.exp.kind.terminals" xml:space="preserve"><value>Bornes</value></data>
+  <data name="v6.exp.kind.cables" xml:space="preserve"><value>Câbles</value></data>
+  <data name="v6.exp.kind.articles" xml:space="preserve"><value>Articles</value></data>
+  <data name="v6.exp.f.name" xml:space="preserve"><value>Nom de la configuration</value></data>
+  <data name="v6.exp.f.format" xml:space="preserve"><value>Format</value></data>
+  <data name="v6.exp.f.selection" xml:space="preserve"><value>Sélection seule</value></data>
+  <data name="v6.exp.saved" xml:space="preserve"><value>Configuration d'export « {0} » enregistrée.</value></data>
+  <data name="v6.exp.deleted" xml:space="preserve"><value>Configuration d'export « {0} » supprimée.</value></data>
+  <data name="v6.exp.unknown" xml:space="preserve"><value>Configuration d'export inconnue : {0}</value></data>
+  <data name="v6.exp.none" xml:space="preserve"><value>Aucune configuration d'export dans ce projet.</value></data>
+  <data name="cmd.project.recipe.run" xml:space="preserve"><value>Générer le projet depuis une description XML…</value></data>
+  <data name="cmd.project.recipe.template" xml:space="preserve"><value>Enregistrer un modèle de description XML…</value></data>
+  <data name="v6.gen.tx" xml:space="preserve"><value>Générer le projet depuis une description</value></data>
+  <data name="v6.gen.folio.next" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="v6.gen.err.macro" xml:space="preserve"><value>Macro vide ou multi-folios : non prise en charge dans une description de projet.</value></data>
+  <data name="v6.gen.unknownoptions" xml:space="preserve"><value>Options absentes de la description : {0}.</value></data>
+  <data name="v6.gen.toolarge" xml:space="preserve"><value>Description trop volumineuse ({0} caractères au plus).</value></data>
+  <data name="v6.gen.invalid" xml:space="preserve"><value>Description de projet refusée : {0}</value></data>
+  <data name="v6.gen.f.option" xml:space="preserve"><value>Option « {0} »</value></data>
+  <data name="v6.gen.options" xml:space="preserve"><value>Options retenues : {0}</value></data>
+  <data name="v6.gen.standard" xml:space="preserve"><value>standard seul</value></data>
+  <data name="v6.gen.template" xml:space="preserve"><value>Modèle de description enregistré : {0}</value></data>
+  <data name="cmd.macro.smart.edit" xml:space="preserve"><value>Variantes, filtres et points d'option de la macro…</value></data>
+  <data name="cmd.macro.filter" xml:space="preserve"><value>Filtrer les macros…</value></data>
+  <data name="cmd.macro.variant" xml:space="preserve"><value>Changer de variante…</value></data>
+  <data name="cmd.macro.option.fill" xml:space="preserve"><value>Poser une option de la macro…</value></data>
+  <data name="v6.mac.f.family" xml:space="preserve"><value>Famille de variantes</value></data>
+  <data name="v6.mac.f.filters" xml:space="preserve"><value>Filtres (séparés par « , »)</value></data>
+  <data name="v6.mac.f.options" xml:space="preserve"><value>Points d'option (nom@x,y:filtre ; …)</value></data>
+  <data name="v6.mac.f.filter" xml:space="preserve"><value>Filtre</value></data>
+  <data name="v6.mac.f.variant" xml:space="preserve"><value>Variante de « {0} »</value></data>
+  <data name="v6.mac.f.option" xml:space="preserve"><value>Point d'option</value></data>
+  <data name="v6.mac.f.sub" xml:space="preserve"><value>Macro à poser</value></data>
+  <data name="v6.mac.allmacros" xml:space="preserve"><value>(toutes les macros)</value></data>
+  <data name="v6.mac.nofilter" xml:space="preserve"><value>Aucune macro ne porte de filtre.</value></data>
+  <data name="v6.mac.filter.on" xml:space="preserve"><value>Filtre « {0} » : {1} macro(s) proposée(s).</value></data>
+  <data name="v6.mac.filter.off" xml:space="preserve"><value>Filtre de macros retiré.</value></data>
+  <data name="v6.mac.noocc" xml:space="preserve"><value>Sélectionnez un objet posé par une macro.</value></data>
+  <data name="v6.mac.nofamily" xml:space="preserve"><value>La macro « {0} » n'a pas de famille de variantes.</value></data>
+  <data name="v6.mac.novariant" xml:space="preserve"><value>Aucune autre macro dans la famille « {0} ».</value></data>
+  <data name="v6.mac.family" xml:space="preserve"><value>La macro « {0} » n'est pas de la même famille de variantes.</value></data>
+  <data name="v6.mac.same" xml:space="preserve"><value>« {0} » est déjà la macro posée.</value></data>
+  <data name="v6.mac.tx.variant" xml:space="preserve"><value>Changer de variante : {0} → {1}</value></data>
+  <data name="v6.mac.variant.done" xml:space="preserve"><value>Variante changée : {0} → {1}.</value></data>
+  <data name="v6.mac.nooptions" xml:space="preserve"><value>La macro « {0} » n'a pas de point d'option.</value></data>
+  <data name="v6.mac.nooption" xml:space="preserve"><value>Point d'option « {0} » absent de la macro « {1} ».</value></data>
+  <data name="v6.mac.filtered" xml:space="preserve"><value>La macro « {0} » ne porte pas le filtre « {1} ».</value></data>
+  <data name="v6.mac.nosub" xml:space="preserve"><value>Aucune macro ne porte le filtre « {0} ».</value></data>
+  <data name="v6.mac.option.done" xml:space="preserve"><value>Macro « {0} » posée sur le point d'option « {1} ».</value></data>
+  <data name="cmd.tag.aspects.settings" xml:space="preserve"><value>Ordre des aspects…</value></data>
+  <data name="cmd.tag.aspect.pick" xml:space="preserve"><value>Choisir une fonction ou une localisation…</value></data>
+  <data name="cmd.tag.aspect.view" xml:space="preserve"><value>Vue par aspect</value></data>
+  <data name="v6.asp.function" xml:space="preserve"><value>Fonction</value></data>
+  <data name="v6.asp.location" xml:space="preserve"><value>Localisation</value></data>
+  <data name="v6.asp.order.fl" xml:space="preserve"><value>Fonction puis localisation (=F+L-)</value></data>
+  <data name="v6.asp.order.lf" xml:space="preserve"><value>Localisation puis fonction (+L=F-)</value></data>
+  <data name="v6.asp.f.order" xml:space="preserve"><value>Ordre des aspects</value></data>
+  <data name="v6.asp.saved" xml:space="preserve"><value>Ordre des aspects enregistré ; relancez le repérage pour l'appliquer.</value></data>
+  <data name="v6.asp.noselection" xml:space="preserve"><value>Sélectionnez des symboles d'équipements.</value></data>
+  <data name="v6.asp.kind" xml:space="preserve"><value>Aspect</value></data>
+  <data name="v6.asp.value" xml:space="preserve"><value>Valeur (niveaux séparés par « . »)</value></data>
+  <data name="v6.asp.other" xml:space="preserve"><value>Autre valeur…</value></data>
+  <data name="v6.asp.clear" xml:space="preserve"><value>(retirer la valeur)</value></data>
+  <data name="v6.asp.applied" xml:space="preserve"><value>{0} « {1} » appliquée à {2} équipement(s).</value></data>
+  <data name="v6.asp.view" xml:space="preserve"><value>Vue par aspect ({0}) : {1} équipement(s).</value></data>
+  <data name="v6.asp.none" xml:space="preserve"><value>(sans valeur)</value></data>
+  <data name="cmd.article.insert" xml:space="preserve"><value>Insérer par article…</value></data>
+  <data name="cmd.article.pins.check" xml:space="preserve"><value>Contrôler les repères de broches</value></data>
+  <data name="cmd.article.pins.apply" xml:space="preserve"><value>Appliquer les repères de l'article</value></data>
+  <data name="v6.art.search" xml:space="preserve"><value>Référence ou mot de la désignation</value></data>
+  <data name="v6.art.none" xml:space="preserve"><value>Aucun article insérable pour « {0} ».</value></data>
+  <data name="v6.art.pick" xml:space="preserve"><value>Article</value></data>
+  <data name="v6.art.unknown" xml:space="preserve"><value>Article inconnu : {0}</value></data>
+  <data name="v6.art.nosymbol" xml:space="preserve"><value>L'article {0} n'a pas de symbole connu de la bibliothèque.</value></data>
+  <data name="v6.art.click" xml:space="preserve"><value>Cliquez sur le folio pour poser {0} ({1}) ; Échap pour annuler.</value></data>
+  <data name="v6.pins.checked" xml:space="preserve"><value>{0} symbole(s) avec des repères de broches différents de leur article.</value></data>
+  <data name="v6.pins.applied" xml:space="preserve"><value>{0} symbole(s) mis à jour avec les repères de l'article.</value></data>
+  <data name="cmd.terminal.jumper.convert" xml:space="preserve"><value>Convertir les cavaliers en ponts mécaniques</value></data>
+  <data name="cmd.terminal.renumber.from" xml:space="preserve"><value>Renuméroter à partir d'ici…</value></data>
+  <data name="cmd.terminal.levels.naming" xml:space="preserve"><value>Numérotation des étages…</value></data>
+  <data name="cmd.terminal.capacity" xml:space="preserve"><value>Rangs de pont et fils par côté…</value></data>
+  <data name="cmd.terminal.method.edit" xml:space="preserve"><value>Méthodes de bornier…</value></data>
+  <data name="cmd.terminal.method.update" xml:space="preserve"><value>Mettre à jour selon la méthode</value></data>
+  <data name="cmd.terminal.genconfig" xml:space="preserve"><value>Configurations de génération…</value></data>
+  <data name="cmd.terminal.place" xml:space="preserve"><value>Poser une borne du bornier…</value></data>
+  <data name="t6.order.per" xml:space="preserve"><value>Étages de chaque borne à la suite</value></data>
+  <data name="t6.order.across" xml:space="preserve"><value>Même numéro d'étage par borne</value></data>
+  <data name="t6.order.bylevel" xml:space="preserve"><value>Étage par étage sur tout le bornier</value></data>
+  <data name="t6.f.number" xml:space="preserve"><value>Premier numéro</value></data>
+  <data name="t6.f.level" xml:space="preserve"><value>Premier étage (vide = inchangé)</value></data>
+  <data name="t6.f.firstlevel" xml:space="preserve"><value>Premier étage</value></data>
+  <data name="t6.f.order" xml:space="preserve"><value>Enchaînement des étages</value></data>
+  <data name="t6.f.left" xml:space="preserve"><value>Rangs de pont à gauche</value></data>
+  <data name="t6.f.right" xml:space="preserve"><value>Rangs de pont à droite</value></data>
+  <data name="t6.f.wires" xml:space="preserve"><value>Fils par côté au plus (0 = sans limite, 50 au plus)</value></data>
+  <data name="t6.f.root" xml:space="preserve"><value>Racine du repère (lettres majuscules)</value></data>
+  <data name="t6.f.levels" xml:space="preserve"><value>Nombre d'étages</value></data>
+  <data name="t6.f.article" xml:space="preserve"><value>Article par défaut</value></data>
+  <data name="t6.f.name" xml:space="preserve"><value>Nom</value></data>
+  <data name="t6.f.desc" xml:space="preserve"><value>Description</value></data>
+  <data name="t6.f.width" xml:space="preserve"><value>Largeur du folio (mm)</value></data>
+  <data name="t6.f.height" xml:space="preserve"><value>Hauteur du folio (mm)</value></data>
+  <data name="t6.f.row" xml:space="preserve"><value>Hauteur de ligne (mm)</value></data>
+  <data name="t6.f.default" xml:space="preserve"><value>Configuration par défaut</value></data>
+  <data name="t6.f.terminal" xml:space="preserve"><value>Borne à poser</value></data>
+  <data name="t6.f.symbol" xml:space="preserve"><value>Symbole</value></data>
+  <data name="t6.yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="t6.no" xml:space="preserve"><value>Non</value></data>
+  <data name="t6.convert.done" xml:space="preserve"><value>{0} borne(s) modifiée(s) : cavaliers convertis en ponts.</value></data>
+  <data name="t6.renumber.done" xml:space="preserve"><value>{0} borne(s) renumérotée(s) à partir de {1}.</value></data>
+  <data name="t6.levels.done" xml:space="preserve"><value>Étages renommés sur {0} borne(s).</value></data>
+  <data name="t6.capacity.done" xml:space="preserve"><value>{0} borne(s) mise(s) à jour.</value></data>
+  <data name="t6.method.saved" xml:space="preserve"><value>Méthode de la racine {0} enregistrée.</value></data>
+  <data name="t6.method.removed" xml:space="preserve"><value>Méthode de la racine {0} supprimée.</value></data>
+  <data name="t6.update.ask" xml:space="preserve"><value>Appliquer la méthode de sa racine au bornier {0} ?</value></data>
+  <data name="t6.update.done" xml:space="preserve"><value>{0} objet(s) mis à jour selon la méthode.</value></data>
+  <data name="t6.gen.saved" xml:space="preserve"><value>Configuration « {0} » enregistrée.</value></data>
+  <data name="t6.gen.removed" xml:space="preserve"><value>Configuration « {0} » supprimée.</value></data>
+  <data name="t6.place.nofolio" xml:space="preserve"><value>Ouvrez un folio pour y poser la borne.</value></data>
+  <data name="t6.place.nosymbol" xml:space="preserve"><value>Aucun symbole de borne dans la bibliothèque.</value></data>
+  <data name="t6.place.none" xml:space="preserve"><value>Toutes les bornes de {0} sont déjà posées.</value></data>
+  <data name="t6.place.notterminal" xml:space="preserve"><value>« {0} » n'est pas un symbole de borne.</value></data>
+  <data name="t6.place.click" xml:space="preserve"><value>Cliquez sur le folio pour poser la borne (Échap pour annuler).</value></data>
+  <data name="t6.slot.title" xml:space="preserve"><value>Emplacement du pont</value></data>
+  <data name="t6.slot.prompt" xml:space="preserve"><value>Emplacement</value></data>
   <data name="p13.l3a.bridge.select" xml:space="preserve"><value>Sélectionnez au moins deux bornes (explorateur ou symboles liés).</value></data>
   <data name="p13.l3a.jumper.select" xml:space="preserve"><value>Sélectionnez au moins deux niveaux de bornes (symboles liés à des bornes).</value></data>
   <data name="p13.l3a.level.title" xml:space="preserve"><value>Niveau du pont</value></data>
@@ -1963,7 +2086,6 @@ Les retirer ?</value></data>
   <data name="p19.db.starter.merged" xml:space="preserve"><value>Base d'articles : {0} référence(s) de départ ajoutée(s) ; les articles existants ne sont pas modifiés.</value></data>
   <data name="p19.db.starter.merge.label" xml:space="preserve"><value>Ajout des références de départ</value></data>
   <data name="p19.db.starter.missing" xml:space="preserve"><value>Données de départ introuvables : {0}</value></data>
-  <data name="p19.db.all" xml:space="preserve"><value>(tous)</value></data>
   <data name="p19.card.article.ok" xml:space="preserve"><value>Référence : {0}</value></data>
   <data name="p19.card.article.unknown" xml:space="preserve"><value>Référence {0} absente de la base d'articles</value></data>
   <data name="p19.card.article.nocatalog" xml:space="preserve"><value>Aucune base d'articles ouverte</value></data>
@@ -2188,6 +2310,14 @@ Ce qui était attendu :
   <data name="update.choice.install" xml:space="preserve"><value>Télécharger et installer maintenant (l'application redémarre)</value></data>
   <data name="update.choice.later" xml:space="preserve"><value>Plus tard (reproposé au prochain démarrage)</value></data>
   <data name="update.choice.skip" xml:space="preserve"><value>Ignorer la version {0}</value></data>
+  <data name="update.window.headline" xml:space="preserve"><value>Une nouvelle version est disponible</value></data>
+  <data name="update.window.size" xml:space="preserve"><value>Téléchargement de {0} Mo, mise à jour {1}.</value></data>
+  <data name="update.window.restart" xml:space="preserve"><value>LammeCAD se ferme, applique la mise à jour et redémarre. Aucune désinstallation n'est nécessaire.</value></data>
+  <data name="update.window.notes" xml:space="preserve"><value>Nouveautés</value></data>
+  <data name="update.window.changelog" xml:space="preserve"><value>Voir tous les changements</value></data>
+  <data name="update.btn.install" xml:space="preserve"><value>Installer maintenant</value></data>
+  <data name="update.btn.later" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="update.btn.skip" xml:space="preserve"><value>Ignorer cette version</value></data>
   <data name="update.skipped" xml:space="preserve"><value>Version {0} ignorée : elle ne sera plus proposée au démarrage (Aide › Rechercher une mise à jour la propose toujours).</value></data>
   <data name="update.downloading" xml:space="preserve"><value>Téléchargement de la version {0} : {1} %</value></data>
   <data name="newfolio.title" xml:space="preserve"><value>Nouveau folio</value></data>

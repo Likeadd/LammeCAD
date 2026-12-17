@@ -96,7 +96,17 @@ public partial class MainViewModel
             var notes = string.IsNullOrWhiteSpace(release.Notes) ? "" : "\n\n" + release.Notes.Trim();
             var kindText = Text.Get(kind == InstallKind.Installed ? "update.kind.installed" : "update.kind.portable");
             var question = Text.Format("update.available", Show(release.Version), Show(CurrentVersion), kindText, Math.Round(asset.Size / 1048576.0, 1), notes);
-            if (silent)
+            var offer = new UpdateOffer(Show(CurrentVersion), Show(release.Version), kindText, asset.Size / 1048576.0, release.Notes ?? "", CanSkip: silent);
+            if (Ui.AskUpdate(offer) is { } window)
+            {
+                if (window == UpdateChoice.Skip)
+                {
+                    StorePreference(PrefKeys.UpdateSkip, Show(release.Version));
+                    Log(Text.Format("update.skipped", Show(release.Version)));
+                }
+                if (window != UpdateChoice.Install) return;
+            }
+            else if (silent)
             {
                 var choices = new[] { Text.Get("update.choice.install"), Text.Get("update.choice.later"), Text.Format("update.choice.skip", Show(release.Version)) };
                 int? pick = ChooseIndex(Text.Get("update.title"), question, choices);

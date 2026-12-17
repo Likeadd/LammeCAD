@@ -2,7 +2,7 @@
   "format": "lammecad-check/1",
   "input": {
     "path": "g1.vcad",
-    "contentSha256": "b2076c014ffc28fdcb45c550e89e05d6335e31243a052e9dbfb08df1093c464f",
+    "contentSha256": "15cc272229ca4985d232b2b86406013bda10b764bf929d57289aa093cd5664d0",
     "schemaVersion": 4
   },
   "summary": {
@@ -706,6 +706,12 @@
       "origin": "builtIn"
     },
     {
+      "id": "terminal.too-many-wires",
+      "module": "terminal",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
       "id": "terminal.unmanaged-terminal-symbol",
       "module": "terminal",
       "severity": "warning",
@@ -741,6 +747,10 @@
     },
     {
       "id": "article.obsolete-article",
+      "reason": "catalogue d'articles absent"
+    },
+    {
+      "id": "article.pin-mismatch",
       "reason": "catalogue d'articles absent"
     },
     {

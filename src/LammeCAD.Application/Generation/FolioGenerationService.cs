@@ -5,7 +5,9 @@ using LammeCAD.Application.Localization;
 using LammeCAD.Application.Macros;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
+using LammeCAD.Domain.Dossier;
 using LammeCAD.Domain.Exchange;
+using LammeCAD.Domain.Generation;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Macros;
 using LammeCAD.Domain.Projects;
@@ -243,6 +245,130 @@ public sealed class FolioGenerationService
     }
 
     private static GenerationRowResult Refused(GenerationRow row, string error) => new(row.Line, row.Macro, "", Array.Empty<string>(), 0, error);
+
+    // ---------- description de projet (V6) ----------
+
+    /// <summary>Nom de l'étape d'annulation d'une génération depuis une description de projet.</summary>
+    public static string RecipeTransactionName => Text.Get("v6.gen.tx");
+
+    /// <summary>Aperçu : mêmes folios, repères et refus que <see cref="ApplyRecipe"/>, document inchangé.</summary>
+    public GenerationResult PreviewRecipe(ProjectRecipe recipe, IEnumerable<string> options, bool autoNumberWires = false) => RunRecipe(recipe, options, autoNumberWires, commit: false);
+
+    /// <summary>
+    /// Génère le projet décrit (V6), réduit au standard et aux <paramref name="options"/> choisies : propriétés du dossier, folios (groupe =
+    /// section du dossier), macros posées côte à côte (folio de suite créé si besoin), sous-macros sur leurs points d'option. Une seule étape
+    /// d'annulation ; une macro refusée est signalée avec sa ligne et les autres sont générées.
+    /// </summary>
+    public GenerationResult ApplyRecipe(ProjectRecipe recipe, IEnumerable<string> options, bool autoNumberWires = false) => RunRecipe(recipe, options, autoNumberWires, commit: true);
+
+    private GenerationResult RunRecipe(ProjectRecipe recipe, IEnumerable<string> options, bool autoNumberWires, bool commit)
+    {
+        ArgumentNullException.ThrowIfNull(recipe);
+        var results = new List<GenerationRowResult>();
+        var messages = new List<GenerationMessage>();
+        var chosen = (options ?? Array.Empty<string>()).ToList();
+        var unknown = chosen.Where(o => !recipe.Options().Contains(o, StringComparer.OrdinalIgnoreCase)).ToList();
+        if (unknown.Count > 0) messages.Add(new GenerationMessage(0, Text.Format("v6.gen.unknownoptions", string.Join(", ", unknown))));
+        var plan = recipe.Filter(chosen);
+        if (_doc.InTransaction || plan.Folios.Count == 0) return new GenerationResult(false, Array.Empty<string>(), results, messages);
+
+        var template = ProjectDefaults.NewFolio(_doc.Info, EntityId.New(), "", 1);
+        double grid = template.GridSpacing > 0 ? template.GridSpacing : 5;
+        var frame = FolioFrame.Of(template);
+        double left = frame.Inner.X + Padding, right = frame.Inner.Right - Padding;
+        double top = frame.Inner.Y + TopPadding, bottom = frame.Inner.Bottom - TitleBlockReserve;
+        var cache = new Dictionary<string, Result<Macro, string>>(StringComparer.OrdinalIgnoreCase);
+        Result<Macro, string> Find(string n) => cache.TryGetValue(n, out var r) ? r : cache[n] = _find(n);
+        var folioNames = new List<string>();
+
+        using var tx = _doc.Begin(RecipeTransactionName);
+        try
+        {
+            if (plan.Properties.Count > 0 && _doc.Info is { } info)
+                tx.Update(info with
+                {
+                    Name = plan.Properties.TryGetValue("name", out var pn) && pn.Length > 0 ? pn : info.Name,
+                    Client = plan.Properties.TryGetValue("client", out var pc) ? pc : info.Client,
+                    Job = plan.Properties.TryGetValue("job", out var pj) ? pj : info.Job,
+                });
+            foreach (var rf in plan.Folios)
+            {
+                int part = 1;
+                Folio NewFolio()
+                {
+                    int number = _doc.Folios.Select(f => f.Number).DefaultIfEmpty(0).Max() + 1;
+                    var name = part == 1 ? rf.Name : Text.Format("v6.gen.folio.next", rf.Name, part);
+                    var f = ProjectDefaults.NewFolio(_doc.Info, EntityId.New(), name, number) with { Title = rf.Title };
+                    if (rf.Group.Length > 0) f = f with { Properties = f.Properties.With(FolioProps.Section, rf.Group) };
+                    tx.Add(f);
+                    folioNames.Add(f.Name);
+                    return f;
+                }
+                var folio = NewFolio();
+                double cursor = left;
+                bool hasRows = false;
+                foreach (var rm in rf.Macros)
+                {
+                    GenerationRowResult Fail(string macro, string error) => new(rm.Line, macro, folio.Name, Array.Empty<string>(), 0, error);
+                    var found = Find(rm.Name);
+                    if (!found.IsOk) { results.Add(Fail(rm.Name, found.Error ?? Text.Format("gen.err.unknownmacro", rm.Name))); continue; }
+                    var macro = found.Value!;
+                    var values = rm.Values.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+                    var applied = MacroRules.ApplyVariables(macro, values);
+                    if (!applied.IsOk) { results.Add(Fail(rm.Name, applied.Error!)); continue; }
+                    if (macro.Fragment.Items.Count == 0 || macro.IsMultiFolio) { results.Add(Fail(rm.Name, Text.Get("v6.gen.err.macro"))); continue; }
+                    var box = Rect2.Empty;
+                    foreach (var e in applied.Value!.Fragment.Items) box = box.Union(EntityGeometry.Bounds(e, _catalog));
+                    if (box.IsEmpty || box.Width > right - left || box.Height > bottom - top)
+                    {
+                        results.Add(Fail(rm.Name, Text.Format("gen.err.toolarge", Math.Round(box.Width), Math.Round(box.Height), Math.Round(right - left), Math.Round(bottom - top))));
+                        continue;
+                    }
+                    double dx = Math.Ceiling((cursor - box.X) / grid) * grid;
+                    if (box.X + dx + box.Width > right && hasRows)
+                    {
+                        part++;
+                        folio = NewFolio();
+                        cursor = left;
+                        dx = Math.Ceiling((cursor - box.X) / grid) * grid;
+                    }
+                    double dy = Math.Ceiling((top - box.Y) / grid) * grid;
+                    var offset = new Vector2(dx, dy);
+                    var outcome = _macros.InsertCore(macro, folio.Id, offset, 0, false, values, autoNumberWires, allowNested: true, new MacroInsertOptions { Link = true });
+                    if (!outcome.Result.Ok) { results.Add(Fail(rm.Name, outcome.Result.Message)); continue; }
+                    cursor = box.X + dx + box.Width + Gap;
+                    hasRows = true;
+                    results.Add(new GenerationRowResult(rm.Line, rm.Name, folio.Name, outcome.Result.Renamed.Select(x => x.New).Where(t => t.Length > 0).ToList(), outcome.Result.Pasted.Count, null));
+                    foreach (var fill in rm.Fills)
+                    {
+                        var label = rm.Name + " › " + fill.Point;
+                        GenerationRowResult FailFill(string error) => new(fill.Line, label, folio.Name, Array.Empty<string>(), 0, error);
+                        if (macro.Options.FirstOrDefault(o => string.Equals(o.Name, fill.Point, StringComparison.OrdinalIgnoreCase)) is not { } point)
+                        { results.Add(FailFill(Text.Format("v6.mac.nooption", fill.Point, macro.Header.Name))); continue; }
+                        var sub = Find(fill.Macro);
+                        if (!sub.IsOk) { results.Add(FailFill(sub.Error ?? Text.Format("gen.err.unknownmacro", fill.Macro))); continue; }
+                        if (!MacroRules.HasFilter(sub.Value!.Header, point.Filter)) { results.Add(FailFill(Text.Format("v6.mac.filtered", fill.Macro, point.Filter))); continue; }
+                        if (sub.Value!.IsMultiFolio) { results.Add(FailFill(Text.Get("v6.gen.err.macro"))); continue; }
+                        var at = MacroRules.OptionPosition(macro, point, offset, 0, false);
+                        var subOffset = new Vector2(at.X - sub.Value.Header.InsertionPoint.X, at.Y - sub.Value.Header.InsertionPoint.Y);
+                        var fv = fill.Values.ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
+                        var so = _macros.InsertCore(sub.Value, folio.Id, subOffset, 0, false, fv, autoNumberWires, allowNested: true, new MacroInsertOptions { Link = true });
+                        results.Add(so.Result.Ok
+                            ? new GenerationRowResult(fill.Line, label + " : " + fill.Macro, folio.Name, so.Result.Renamed.Select(x => x.New).Where(t => t.Length > 0).ToList(), so.Result.Pasted.Count, null)
+                            : FailFill(so.Result.Message));
+                    }
+                }
+            }
+            if (commit) { tx.Commit(); return new GenerationResult(true, folioNames, results.OrderBy(r => r.Line).ToList(), messages); }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or InvalidDataException)
+        {
+            tx.Rollback();
+            return new GenerationResult(false, Array.Empty<string>(), results.Append(new GenerationRowResult(0, "", "", Array.Empty<string>(), 0, ex.Message)).ToList(), messages);
+        }
+        tx.Rollback();   // aperçu
+        return new GenerationResult(false, folioNames, results.OrderBy(r => r.Line).ToList(), messages);
+    }
 
     /// <summary>Comparaison d'en-têtes : sans casse, accents, espaces ni accolades (« {Puissance} » = « puissance »).</summary>
     internal static string Fold(string s)

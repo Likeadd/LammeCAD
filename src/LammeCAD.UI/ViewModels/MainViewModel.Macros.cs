@@ -81,7 +81,9 @@ public sealed partial class MainViewModel
         Reg("macro.import", "Importer des macros…", I, M, null, p => ImportMacro(p as MacroFileArgs));
         Reg("macro.export", "Exporter une macro…", I, M, null, p => ExportMacro(p as MacroFileArgs));
         RegisterGenerationCommands();
+        RegisterExportV6Commands();
         RegisterDraftingCommands();
+        RegisterSmartMacroCommands();
     }
 
     /// <summary>Macro de ce nom : bibliothèque utilisateur d'abord (elle masque une macro de départ homonyme), puis macros de départ.</summary>
@@ -151,7 +153,12 @@ public sealed partial class MainViewModel
         }
         var r = MacroSvc.Create(f.FolioId, selection, new MacroDraft(args.Name, args.Category, args.Description, args.Anchor, args.RenumberTags, args.Variables));
         if (!r.IsOk) { Refuse(r.Error!); return; }
-        var macro = r.Value!;
+        var fresh = r.Value!;
+        var fname = fresh.Header.Name;
+        Macro? replaced = toProject || args.InProject
+            ? (ProjectMacros.Contains(fname) && ProjectMacros.Load(fname) is { IsOk: true } pm ? pm.Value : null)
+            : (!ProjectMacros.Contains(fname) && !IsStarterMacro(fname) && FindMacro(fname) is { IsOk: true } lm ? lm.Value : null);
+        var macro = KeepSmart(fresh, replaced);
         var name2 = macro.Header.Name;
         if (toProject || args.InProject)
         {
@@ -470,7 +477,7 @@ public sealed partial class MainViewModel
             new MacroDraft(name, old.Header.Category, old.Header.Description, MacroAnchor.BottomLeft, old.Header.RenumberTags, old.Header.Variables.ToList()));
         if (!r.IsOk) { Refuse(r.Error!); return; }
         if (args?.Confirmed != true && !Ui.AskYesNo(Text.Format("p24.replace.confirm", name), warning: true)) return;
-        var macro = r.Value!;
+        var macro = KeepSmart(r.Value!, old);
         if (SaveEdited(name, macro, project) is { } err) { Refuse(err); return; }
         if (project) Log(Text.Format("p24.replace.done", name, macro.Fragment.Items.Count, MacroOccurrences.Outdated(macro)));
         else Log(Text.Format("p24.replace.library", name, macro.Fragment.Items.Count));

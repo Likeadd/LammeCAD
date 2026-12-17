@@ -55,6 +55,12 @@ For a complete dossier (cover page, contents, classification by section, numberi
 - **Shipped catalogue**: about 10,300 WAGO, Doepke and Fibox references collected from the web, **TO BE VALIDATED** before real use, plus the starter database (Schneider, Siemens, ABB, Legrand…). They are added only once to the articles.vlib database; an existing article is never modified and a deleted one does not come back. `catalog.starter` adds the missing references again.
 - No wiring duct is shipped, and the only cables are pre-assembled leads: import the manufacturer's official catalogue (`catalog.import.bmecat`, Excel or CSV).
 
+### Part connectivity
+
+- Each channel of a part can carry the device terminal markings (A1, A2; 13, 14, 23, 24 for two contacts) and one channel can be marked as master.
+- **Insert by part** (`article.insert`): places with one click the master symbol of the chosen part, tagged, with the part and its pin labels.
+- **Check pin labels** (`article.pins.check`, also in the project check) and **Apply part pin labels** (`article.pins.apply`, one undo step).
+
 ## Limits
 
 - Creating a custom report (`report.custom.create`) not available.

@@ -2,6 +2,11 @@
 
 ## Version en cours (après 0.2.1)
 
+- **Borniers** : ponts sur plusieurs rangs (gauche/droite), cavaliers convertis en ponts (`terminal.jumper.convert`), renumérotation à partir d'une borne (`terminal.renumber.from`), numérotation des étages (`terminal.levels.naming`), fils par côté (`terminal.capacity`), méthodes par racine (`terminal.method.edit`, `terminal.method.update`), configurations de folios de bornier (`terminal.genconfig`), pose d'une borne du bornier (`terminal.place`).
+- **Articles** : repères de broches par canal, contrôle et application (`article.pins.check`, `article.pins.apply`), insertion par article (`article.insert`).
+- **Repérage** : ordre des aspects IEC 81346 (`tag.aspects.settings`), sélecteur de fonction ou de localisation en arbre (`tag.aspect.pick`), vue par aspect (`tag.aspect.view`).
+- **Macros** : familles de variantes, filtres et points d'option (`macro.smart.edit`, `macro.filter`, `macro.variant`, `macro.option.fill`) ; génération d'un projet depuis une description XML avec options (`project.recipe.run`).
+- **Export** : sélection vers Excel (`file.export.selection`) et configurations d'export nommées (`file.export.config.save`, `file.export.config.run`).
 - **Implantation** : génération automatique (`layout.generate`), cotes du matériel (`layout.dimension.auto`), goulottes dimensionnées d'après les fils, besoin de ventilation ou de climatisation dans le bilan thermique.
 - **Automates** : châssis d'extension, bornes communes sur les folios de cartes, cartes en nomenclature, liaison d'un symbole à une voie (`plc.symbol.link`), références croisées des E/S (`plc.io.cross.reference`), comparaison avec une table de symboles du programme (`plc.program.link`).
 - **Symboles** : position du repère et des numéros de bornes réglables dans l'éditeur.

@@ -29,7 +29,7 @@ public class FullUiAuditTests
 
     public static readonly string[] Windows =
     {
-        "main", "epure", "epure-1920", "epure-spaces", "start", "new-project", "new-folio", "settings", "appearance", "power", "layout", "reports", "revisions", "plugins",
+        "main", "epure", "epure-1920", "epure-spaces", "start", "new-project", "new-folio", "update", "settings", "appearance", "power", "layout", "reports", "revisions", "plugins",
         "import", "export-lists", "export-pdf", "export-dxf", "page-setup", "page-setup-titleblock", "print-preview", "explorer", "catalog",
         "goto", "shortcuts", "shortcut-sheet", "folio-explorer", "palette", "message", "prompt", "import-assistant", "catalog-versions", "catalog-import",
     };
@@ -45,6 +45,7 @@ public class FullUiAuditTests
             "start" => new StartWindow(vm),
             "new-project" => new NewProjectWindow(new NewProjectForm { Name = "Projet", Templates = new[] { ("", "Projet vierge"), ("tpl", "Armoire de commande") } }),
             "new-folio" => new NewFolioWindow(new NewFolioForm { Name = "Folio 2", DefaultName = "Folio 2", CanInsertAfter = true }),
+            "update" => new UpdateWindow(new UpdateOffer("0.3.0", "0.3.1", "de l'installation", 93.9, "## Nouveautés\n* Fenêtre **Nouveau folio**\n* Boutons en haut à droite\n* Audit visuel complet\n\n**Full Changelog**: https://github.com/Likeadd/LammeCAD/compare/v0.3.0...v0.3.1", true)),
             "settings" => new SettingsWindow(vm),
             "appearance" => new AppearanceWindow(new AppearanceViewModel(vm, AppearanceViewModel.InstalledFontNames())),
             "power" => new PowerWindow(vm),

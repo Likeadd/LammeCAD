@@ -13,6 +13,12 @@
 - **Modifier les attributs** (`component.attribute.edit`) : grille clé/valeur du composant et du symbole ; clé non vide (64 caractères au plus, unique), valeur de 4 096 caractères au plus, valeur vide = attribut retiré. Fonction, emplacement, verrou et article restent réservés à leurs commandes.
 - La table de repérage ANSI est **À VALIDER** par un électricien.
 
+## Aspects IEC 81346
+
+- **Ordre des aspects** (`tag.aspects.settings`) : fonction puis localisation (=F+L-) ou l'inverse. Les préfixes restent ceux de la norme (« = », « + », « - »). Relancez le repérage pour l'appliquer.
+- **Choisir une fonction ou une localisation** (`tag.aspect.pick`) : propose en arbre les valeurs déjà utilisées (niveaux séparés par « . ») ou une nouvelle, pour tous les équipements sélectionnés en une étape.
+- **Vue par aspect** (`tag.aspect.view`) : équipements rangés par fonction ou par localisation, niveau par niveau, dans le journal.
+
 ## Renvois croisés
 
 - Renvois bobine/contacts et renvois de potentiel, recalculés à chaque changement.

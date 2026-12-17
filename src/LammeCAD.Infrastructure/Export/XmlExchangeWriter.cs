@@ -53,7 +53,25 @@ public static class XmlExchangeWriter
         ms.Position = 0;
         var check = XmlDataAdapter.Plan(ms, symbols, new Guid(1, 0, 0, new byte[8]), "export", CancellationToken.None);
         if (!check.IsOk) throw new InvalidDataException("export impossible : projet hors des limites du format : " + check.Error!.Items.First(i => i.Outcome == ItemOutcome.Error).Message);
-        return (ms.ToArray(), ReadBack(result, check.Value!.Report));
+        return (ms.ToArray(), V6Losses(ReadBack(result, check.Value!.Report), entities));
+    }
+
+    /// <summary>
+    /// Réglages de bornier de l'ADR-0023 absents du format d'échange (ponts hors L1, rangs de pont, fils par côté, étages du bornier) :
+    /// annoncés comme pertes.
+    /// </summary>
+    private static XmlExportResult V6Losses(XmlExportResult result, IEnumerable<Entity> entities)
+    {
+        var list = entities as IReadOnlyCollection<Entity> ?? entities.ToList();
+        int bridges = list.OfType<Terminal>().Count(t => t.Levels.Any(l => l.ExtraBridges.Count > 0));
+        int capacity = list.OfType<Terminal>().Count(t => t.BridgeRanksLeft != 1 || t.BridgeRanksRight != 1 || t.MaxWiresPerSide != 0);
+        int strips = list.OfType<TerminalStrip>().Count(s => (s.FirstLevel.Trim() is { Length: > 0 } f && f != "1") || s.LevelOrder != LevelOrder.PerTerminal);
+        if (bridges + capacity + strips == 0) return result;
+        var notes = result.Notes.ToList();
+        if (bridges > 0) notes.Add($"perte : {bridges} borne(s) portent des ponts hors de l'emplacement gauche 1 (non exportés)");
+        if (capacity > 0) notes.Add($"perte : {capacity} borne(s) ont des rangs de pont ou une limite de fils par côté (non exportés)");
+        if (strips > 0) notes.Add($"perte : {strips} bornier(s) ont une numérotation d'étages propre (non exportée ; les noms d'étages le sont)");
+        return result with { Notes = notes, HasLosses = true };
     }
 
     /// <summary>Ce que la relecture du fichier par l'import ne reprend pas tel quel : ajouté aux notes, avec un exemple par issue.</summary>

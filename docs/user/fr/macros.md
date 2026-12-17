@@ -56,6 +56,16 @@ La macro est enregistrée dans `%APPDATA%\LammeCAD\macros` (fichier `.vmacro`) ;
 - Un aperçu liste les folios et repères à créer et les erreurs ligne par ligne (macro inconnue, valeur refusée, macro trop grande, formule Excel refusée). Les lignes en erreur sont ignorées, les autres sont générées.
 - Tout est une seule étape d'annulation. 500 lignes au plus par génération.
 
+## Générer le projet depuis une description XML
+
+**Insertion › Générer le projet depuis une description XML…** (`project.recipe.run`) crée folios et macros depuis un fichier XML modifiable (produit à la main ou par un autre outil). **Enregistrer un modèle de description XML…** (`project.recipe.template`) écrit un exemple commenté par sa structure.
+
+- Racine `<lammecad-project version="1">` ; `<property name="name|client|job" value="…"/>` renseigne le dossier.
+- `<group name="…">` regroupe des `<folio name="…" title="…">` (le groupe devient la section du dossier). Chaque `<macro name="…">` est posée côte à côte ; un folio de suite est créé si besoin. `<var name="…" value="…"/>` renseigne une variable.
+- `<option-point name="…" macro="…"/>` dans une macro pose une sous-macro sur ce point d'option (la sous-macro doit porter le filtre du point).
+- Attribut `option="…"` sur un groupe, un folio, une macro ou un point d'option : l'élément n'est généré que si l'option est cochée (projets « standard + options »).
+- Aperçu avec les erreurs par ligne du fichier, puis une seule étape d'annulation. DTD et entités refusées, 500 folios et 2 000 macros au plus.
+
 ## Macros du projet
 
 Une macro peut être **embarquée dans le fichier du projet** : elle voyage avec lui et reste identique sur un autre poste. Dans le panneau Macros, source **Projet** (en tête de liste) ; une macro du projet masque la macro de la bibliothèque ou de départ de même nom.
@@ -95,6 +105,13 @@ Une macro posée depuis l'interface (outil de pose, glisser-déposer, `macro.ins
 Les **voies d'E/S, bornes et âmes extérieures** qui visent le contenu d'une occurrence sont **reportées** sur les nouveaux symboles : correspondance par clé de macro (équipement de la macro, type de symbole, rang par page, Y, X), broche conservée si elle existe sur le nouveau symbole, fil d'âme retrouvé par son tracé ; le nombre de liaisons reportées figure au rapport. Une seule liaison sans correspondance suffit à refuser l'occurrence (rien n'est modifié).
 
 Le **rapport** (panneau Résultats) donne, par occurrence, la mise à jour ou le motif du refus. Une occurrence reste intacte et figure au rapport quand : un de ses folios a été supprimé ; une voie d'E/S, une borne ou une âme extérieure liée à son contenu n'a **aucune correspondance** dans la nouvelle version ; un équipement est partagé avec du contenu extérieur ; la validation refuse le résultat. Une occurrence dont tout le contenu a été supprimé voit son lien retiré. Si la nouvelle version a moins de pages, les folios en trop restent, vides, et c'est signalé.
+
+## Variantes, filtres et points d'option
+
+- **Variantes, filtres et points d'option de la macro** (`macro.smart.edit`) : famille de variantes, filtres (séparés par « , ») et points d'option au format `nom@x,y:filtre` (positions en mm dans le repère de la macro, séparés par « ; »).
+- **Filtrer les macros** (`macro.filter`) : seules les macros qui portent le filtre choisi restent dans l'espace Macros.
+- **Changer de variante** (`macro.variant`) : sélectionnez un objet posé par une macro, puis choisissez une autre macro de la même famille. Pose, valeurs des variables et repères de même clé sont repris ; une seule étape d'annulation.
+- **Poser une option de la macro** (`macro.option.fill`) : choisissez un point d'option de l'occurrence sélectionnée, puis une macro portant le filtre du point ; elle est posée sur ce point avec la même rotation et le même miroir.
 
 ## Libellés de broches par instance
 

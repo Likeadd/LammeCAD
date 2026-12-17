@@ -6,7 +6,13 @@
 - **Vista esquema de los bornes** (`terminal.diagram.view`, clic derecho en una regleta del explorador): muestra el folio dibujado de la regleta (bornes, puentes, hilos y cables de cada lado). Si falta o no está al día, primero se crea o actualiza (un paso de deshacer); si no, no se escribe nada.
 - **Añadir un borne** (`terminal.add`, parcial) y **Numeración automática de bornes** (`terminal.number.auto`, parcial).
 - Los bornes se numeran por nivel; el vínculo borne-símbolo se limita al nivel 1.
-- No disponibles: puentes entre bornes (`terminal.bridge.add`), puentes de conexión (`terminal.jumper.add`), reordenación (`terminal.reorder`), vista esquema de los bornes (`terminal.diagram.view`), conectores (`connector.create`, `connector.pin.assign`).
+- **Puentes en varias filas** (`terminal.bridge.add`): hasta 4 filas a la izquierda y 4 a la derecha por borne (`terminal.capacity`, que también fija el número máximo de hilos por lado, señalado por `terminal.check`). Dos puentes pueden solaparse si usan posiciones distintas.
+- **Convertir los puentes enchufables en puentes mecánicos** (`terminal.jumper.convert`): cada uno toma la primera posición libre; los no convertibles se explican en el registro.
+- **Numeración de pisos** (`terminal.levels.naming`): primer nombre de piso (1, A, a…) y secuencia. **Renumerar desde aquí** (`terminal.renumber.from`): números bloqueados desde el borne elegido; un número duplicado se rechaza.
+- **Métodos de regleta** (`terminal.method.edit`): ajustes por raíz de referencia (X, XP…) aplicados al crear la regleta y a los bornes añadidos; **Actualizar según el método** (`terminal.method.update`) los vuelve a aplicar.
+- **Configuraciones de generación** (`terminal.genconfig`): formatos de folio con nombre, uno por defecto.
+- **Colocar un borne de la regleta** (`terminal.place`): elige un borne aún no dibujado y lo coloca con un clic, ya vinculado.
+- No disponible: conectores (`connector.create`, `connector.pin.assign`).
 
 ## Cables
 

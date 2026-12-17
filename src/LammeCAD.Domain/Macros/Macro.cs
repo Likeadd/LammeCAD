@@ -15,7 +15,20 @@ public sealed record MacroVariable(string Name, string Label, string Default);
 /// règle de repérage (<see cref="RenumberTags"/> : tous les équipements reçoivent les prochains repères libres) et variables.
 /// </summary>
 public sealed record MacroHeader(string Name, string Description, string Category, DateTimeOffset CreatedUtc, Point2 InsertionPoint, bool RenumberTags,
-    ValueList<MacroVariable> Variables);
+    ValueList<MacroVariable> Variables)
+{
+    /// <summary>Famille de variantes (V6) : les macros d'une même famille s'échangent sur une occurrence posée ; vide = aucune.</summary>
+    public string Family { get; init; } = "";
+
+    /// <summary>Filtres (V6, par exemple « puissance ») : seules les macros portant le filtre choisi sont proposées ; jamais dans l'empreinte.</summary>
+    public ValueList<string> Filters { get; init; } = ValueList<string>.Empty;
+}
+
+/// <summary>
+/// Point d'option d'une macro (V6) : emplacement nommé (mm, repère de la macro) où une sous-macro peut être posée après la macro principale ;
+/// <see cref="Filter"/> restreint les sous-macros proposées (vide = toutes).
+/// </summary>
+public sealed record MacroOptionPoint(string Name, Point2 Position, string Filter = "");
 
 /// <summary>Objets logiques emportés par la macro, tous rattachés au contenu dessiné (spec 20 § 1).</summary>
 public sealed record MacroLogic(ValueList<TerminalStrip> Strips, ValueList<Terminal> Terminals, ValueList<Cable> Cables, ValueList<CableCore> Cores)
@@ -41,6 +54,9 @@ public sealed record Macro(MacroHeader Header, ClipboardFragment Fragment, Macro
 
     /// <summary>Vrai pour une macro répartie sur plusieurs folios.</summary>
     public bool IsMultiFolio => Pages.Count > 1;
+
+    /// <summary>Points d'option (V6) : vide pour une macro classique (octets et empreinte inchangés).</summary>
+    public ValueList<MacroOptionPoint> Options { get; init; } = ValueList<MacroOptionPoint>.Empty;
 }
 
 /// <summary>Règles pures des variables et des repères de macro (spec 20 § 1 et § 4).</summary>
@@ -49,6 +65,7 @@ public static partial class MacroRules
     public const int MaxVariables = 16, MaxVariableName = 32, MaxVariableLabel = 64, MaxVariableValue = 128;
     public const int MaxName = 64, MaxCategory = 64, MaxDescription = 1024;
     public const int MaxPages = 32, MaxPageName = 64, MaxPageTitle = 256;
+    public const int MaxFamily = 64, MaxFilters = 16, MaxFilter = 32, MaxOptions = 16, MaxOptionName = 32;
 
     /// <summary>
     /// Empreinte (32 hexadécimaux) de ce que la macro pose : contenu dessiné, partie logique, pages, variables (et défauts), point d'insertion, règle de repérage.
@@ -57,9 +74,30 @@ public static partial class MacroRules
     public static string Fingerprint(Macro macro)
     {
         ArgumentNullException.ThrowIfNull(macro);
-        var neutral = macro with { Header = macro.Header with { Name = "-", Description = "", Category = "", CreatedUtc = DateTimeOffset.UnixEpoch } };
-        var hash = System.Security.Cryptography.SHA256.HashData(MacroCodec.Encode(neutral));
+        var neutral = macro with { Header = macro.Header with { Name = "-", Description = "", Category = "", CreatedUtc = DateTimeOffset.UnixEpoch, Family = "", Filters = ValueList<string>.Empty }, Options = ValueList<MacroOptionPoint>.Empty };
+        var hash = System.Security.Cryptography.SHA256.HashData(WithoutV6Defaults(MacroCodec.Encode(neutral)));
         return Convert.ToHexString(hash, 0, 16).ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// Champs ajoutés aux bornes et borniers par la V6 (ADR-0023), retirés des octets hachés quand ils valent leur défaut : une macro antérieure
+    /// garde exactement son empreinte et ses occurrences ne deviennent pas « à mettre à jour » (revue lots 2-4 M1). Retrait textuel sur la
+    /// sortie compacte de l'encodeur (jamais de réécriture du JSON, qui changerait l'échappement) ; un tel motif ne peut pas figurer dans une
+    /// chaîne, où les guillemets sont échappés.
+    /// </summary>
+    private static readonly string[] V6Defaults =
+    {
+        ",\"FirstLevel\":\"\"", ",\"LevelOrder\":\"PerTerminal\"", ",\"BridgeRanksLeft\":1", ",\"BridgeRanksRight\":1",
+        ",\"MaxWiresPerSide\":0", ",\"ExtraBridges\":{}",
+    };
+
+    private static byte[] WithoutV6Defaults(byte[] encoded)
+    {
+        var text = System.Text.Encoding.UTF8.GetString(encoded);
+        var stripped = text;
+        foreach (var d in V6Defaults)
+            stripped = System.Text.RegularExpressions.Regex.Replace(stripped, System.Text.RegularExpressions.Regex.Escape(d) + "(?=[,}])", "");
+        return ReferenceEquals(stripped, text) || stripped == text ? encoded : System.Text.Encoding.UTF8.GetBytes(stripped);
     }
 
     /// <summary>Motif du refus des pages d'une macro (nul si valides ou si la macro n'a qu'un folio) : bornes, caractères, unicité, entités rattachées à une page.</summary>
@@ -118,7 +156,86 @@ public static partial class MacroRules
             if (v.Label.Length > MaxVariableLabel || !Clean(v.Label)) return $"libellé de variable invalide : {v.Name}";
             if (ValidateValue(v.Default) is { } bad) return $"{v.Name} : {bad}";
         }
+        if (h.Family == null || h.Family.Length > MaxFamily || !Clean(h.Family) || h.Family != h.Family.Trim()) return $"famille de variantes : {MaxFamily} caractères au plus, sans espace en bordure";
+        if (h.Filters.Count > MaxFilters) return $"plus de {MaxFilters} filtres";
+        var filters = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in h.Filters)
+        {
+            if (FilterError(f) is { } bf) return bf;
+            if (!filters.Add(f)) return $"filtre en double : {f}";
+        }
         return null;
+    }
+
+    /// <summary>Motif du refus d'un filtre (nul si valide) : 1 à <see cref="MaxFilter"/> caractères, sans « , » ni « ; » ni espace en bordure.</summary>
+    public static string? FilterError(string? f) =>
+        f == null || f.Trim().Length == 0 || f.Length > MaxFilter || f != f.Trim() || !Clean(f) || f.IndexOfAny(new[] { ',', ';' }) >= 0
+            ? $"filtre invalide : « {Short(f ?? "")} » (1 à {MaxFilter} caractères, sans « , » ni « ; »)" : null;
+
+    /// <summary>Vrai si la macro porte le filtre (insensible à la casse) ; un filtre vide accepte toutes les macros.</summary>
+    public static bool HasFilter(MacroHeader h, string? filter) =>
+        string.IsNullOrWhiteSpace(filter) || h.Filters.Any(f => string.Equals(f, filter.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Motif du refus des points d'option (nul si valides) : nombre, noms uniques, positions finies et bornées, filtres.</summary>
+    public static string? ValidateOptions(ValueList<MacroOptionPoint> options)
+    {
+        if (options.Count > MaxOptions) return $"plus de {MaxOptions} points d'option";
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var o in options)
+        {
+            if (o?.Name == null || o.Filter == null) return "point d'option incomplet";
+            if (o.Name.Trim().Length == 0 || o.Name.Length > MaxOptionName || o.Name != o.Name.Trim() || !Clean(o.Name) || o.Name.IndexOfAny(new[] { ',', ';', '@', ':' }) >= 0)
+                return $"nom de point d'option invalide : « {Short(o.Name)} »";
+            if (!names.Add(o.Name)) return $"point d'option en double : {o.Name}";
+            if (!(double.IsFinite(o.Position.X) && double.IsFinite(o.Position.Y)
+                  && Math.Abs(o.Position.X) <= ClipboardCodec.MaxCoordinate && Math.Abs(o.Position.Y) <= ClipboardCodec.MaxCoordinate))
+                return $"point d'option {o.Name} : position non finie ou hors limites";
+            if (o.Filter.Length > 0 && FilterError(o.Filter) is { } bf) return $"point d'option {o.Name} : {bf}";
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Position sur le folio d'un point d'option d'une occurrence : mêmes miroir (autour de l'abscisse du point d'insertion), quarts de tour
+    /// (autour du point d'insertion) et translation que la pose du contenu.
+    /// </summary>
+    public static Point2 OptionPosition(Macro macro, MacroOptionPoint option, Vector2 offset, int quarterTurns, bool mirror)
+    {
+        ArgumentNullException.ThrowIfNull(macro);
+        ArgumentNullException.ThrowIfNull(option);
+        var c = macro.Header.InsertionPoint;
+        double dx = option.Position.X - c.X, dy = option.Position.Y - c.Y;
+        if (mirror) dx = -dx;
+        for (int k = 0, q = ((quarterTurns % 4) + 4) % 4; k < q; k++) (dx, dy) = (-dy, dx);
+        return new Point2(c.X + dx + offset.X, c.Y + dy + offset.Y);
+    }
+
+    /// <summary>Texte d'édition des points d'option : « nom@x,y:filtre » séparés par « ; » (invariant, mm).</summary>
+    public static string FormatOptions(ValueList<MacroOptionPoint> options) =>
+        string.Join("; ", options.Select(o => FormattableString.Invariant($"{o.Name}@{o.Position.X},{o.Position.Y}") + (o.Filter.Length > 0 ? ":" + o.Filter : "")));
+
+    /// <summary>Lit <see cref="FormatOptions"/> ; <see cref="FormatException"/> au premier défaut (validation comprise).</summary>
+    public static ValueList<MacroOptionPoint> ParseOptions(string? text)
+    {
+        var list = new List<MacroOptionPoint>();
+        foreach (var raw in (text ?? "").Split(';'))
+        {
+            var part = raw.Trim();
+            if (part.Length == 0) continue;
+            int at = part.IndexOf('@');
+            if (at <= 0) throw new FormatException($"point d'option sans « nom@x,y » : « {Short(part)} »");
+            var rest = part[(at + 1)..];
+            int colon = rest.IndexOf(':');
+            var filter = colon >= 0 ? rest[(colon + 1)..].Trim() : "";
+            var xy = (colon >= 0 ? rest[..colon] : rest).Split(',');
+            if (xy.Length != 2 || !double.TryParse(xy[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
+                || !double.TryParse(xy[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var y))
+                throw new FormatException($"position invalide pour le point d'option « {Short(part[..at])} » (x,y en mm, point décimal)");
+            list.Add(new MacroOptionPoint(part[..at].Trim(), new Point2(x, y), filter));
+        }
+        var options = list.ToValueList();
+        if (ValidateOptions(options) is { } bad) throw new FormatException(bad);
+        return options;
     }
 
     private static string Short(string s) => s.Length > 32 ? s[..32] + "…" : s;

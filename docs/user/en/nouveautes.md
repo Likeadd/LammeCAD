@@ -2,6 +2,11 @@
 
 ## Current development version (after 0.2.1)
 
+- **Terminal strips**: bridges on several ranks (left/right), jumpers converted to bridges (`terminal.jumper.convert`), renumbering from a terminal (`terminal.renumber.from`), level numbering (`terminal.levels.naming`), wires per side (`terminal.capacity`), methods per root (`terminal.method.edit`, `terminal.method.update`), terminal sheet configurations (`terminal.genconfig`), placing a strip terminal (`terminal.place`).
+- **Articles**: pin labels per channel, check and apply (`article.pins.check`, `article.pins.apply`), insertion by article (`article.insert`).
+- **Tagging**: IEC 81346 aspect order (`tag.aspects.settings`), tree picker for function or location (`tag.aspect.pick`), aspect view (`tag.aspect.view`).
+- **Macros**: variant families, filters and option points (`macro.smart.edit`, `macro.filter`, `macro.variant`, `macro.option.fill`); project generation from an XML description with options (`project.recipe.run`).
+- **Export**: selection to Excel (`file.export.selection`) and named export configurations (`file.export.config.save`, `file.export.config.run`).
 - **Panel layout**: automatic generation (`layout.generate`), equipment dimensions (`layout.dimension.auto`), ducts sized from the wires, ventilation or air-conditioning need in the thermal balance.
 - **PLCs**: extension racks, common terminals on card sheets, cards in the bill of materials, linking a symbol to a channel (`plc.symbol.link`), I/O cross-references (`plc.io.cross.reference`), comparison with a program symbol table (`plc.program.link`).
 - **Symbols**: tag and pin number positions adjustable in the editor.

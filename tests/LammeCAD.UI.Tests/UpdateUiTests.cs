@@ -224,4 +224,50 @@ public class UpdateUiTests
         vm.Registry.Execute("help.update.auto");
         vm.AutoUpdateCheck.Should().BeTrue();
     }
+
+    [Fact]
+    public void Release_notes_are_reduced_to_readable_lines_and_a_changelog_link()
+    {
+        var (lines, url) = UpdateNotes.Clean("## Nouveautés\r\n* Fenêtre **Nouveau folio**\r\n- [Audit](https://x.y/z) `complet`\r\n\r\n**Full Changelog**: https://github.com/Likeadd/LammeCAD/compare/v0.3.0...v0.3.1");
+        lines.Should().Equal("Nouveautés", "• Fenêtre Nouveau folio", "• Audit complet");
+        url.Should().Be("https://github.com/Likeadd/LammeCAD/compare/v0.3.0...v0.3.1");
+        UpdateNotes.Clean(null).Lines.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task The_update_window_drives_install_later_and_skip_and_only_startup_may_skip()
+    {
+        using var rig = new Rig();
+        var (vm, ui, _, launched) = Startup(rig);
+        ui.Update = _ => UpdateChoice.Later;
+        await vm.CheckForUpdateAsync(silent: true);
+        launched().Should().BeNull();
+        ui.LastOffer.Should().NotBeNull();
+        ui.LastOffer!.CanSkip.Should().BeTrue();
+        ui.LastOffer.Latest.Should().Be("0.2.0");
+        ui.LastOffer.Current.Should().Be("0.1.0");
+
+        ui.Update = _ => UpdateChoice.Skip;
+        await vm.CheckForUpdateAsync(silent: true);
+        vm.UiPrefs.PrefText(PrefKeys.UpdateSkip, "").Should().Be("0.2.0");
+
+        ui.Update = _ => UpdateChoice.Install;
+        await vm.CheckForUpdateAsync();
+        ui.LastOffer!.CanSkip.Should().BeFalse("la commande manuelle n'ignore pas");
+        launched().Should().NotBeNull();
+    }
+
+    [Fact]
+    public void The_update_window_builds_with_its_three_buttons_and_records_the_choice()
+    {
+        StaHost.Run(() =>
+        {
+            var w = new UpdateWindow(new UpdateOffer("0.3.0", "0.3.1", "de l'installation", 93.9, "* a\n* b", true));
+            w.SkipButton.Should().NotBeNull();
+            w.Close(UpdateChoice.Skip);
+            w.Choice.Should().Be(UpdateChoice.Skip);
+            new UpdateWindow(new UpdateOffer("0.3.0", "0.3.1", "x", 1, "", false)).SkipButton.Should().BeNull();
+            return 0;
+        });
+    }
 }

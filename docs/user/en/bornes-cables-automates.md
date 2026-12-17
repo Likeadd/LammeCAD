@@ -6,7 +6,13 @@
 - **Terminal diagram view** (`terminal.diagram.view`, right-click a terminal strip in the explorer): shows the strip's drawn sheet (terminals, bridges, wires and cables on each side). If it is missing or out of date it is first created or updated (one undo step); otherwise nothing is written.
 - **Add a terminal** (`terminal.add`, partial) and **Automatic terminal numbering** (`terminal.number.auto`, partial).
 - Terminals are numbered by level; the terminal-to-symbol link is limited to level 1.
-- Not available: bridges between terminals (`terminal.bridge.add`), jumpers (`terminal.jumper.add`), reordering (`terminal.reorder`), schematic view of the terminals (`terminal.diagram.view`), connectors (`connector.create`, `connector.pin.assign`).
+- **Multi-rank bridges** (`terminal.bridge.add`): up to 4 ranks on the left and 4 on the right per terminal (`terminal.capacity`, which also sets the maximum number of wires per side, reported by `terminal.check`). Two bridges may overlap when they use different slots.
+- **Convert jumpers to mechanical bridges** (`terminal.jumper.convert`): each jumper takes the first free slot; those that cannot be converted are explained in the log.
+- **Level numbering** (`terminal.levels.naming`): first level name (1, A, a…) and sequence (per terminal, running on, level by level). **Renumber from here** (`terminal.renumber.from`): numbers locked from the chosen terminal; a duplicate number is refused.
+- **Terminal strip methods** (`terminal.method.edit`): settings per tag root (X, XP…) applied when the strip is created and to added terminals; **Update from method** (`terminal.method.update`) applies them again.
+- **Generation configurations** (`terminal.genconfig`): named sheet formats, one of them the default for terminal strip sheets.
+- **Place a terminal from the strip** (`terminal.place`): picks a terminal not yet drawn and places it with one click, already linked.
+- Not available: connectors (`connector.create`, `connector.pin.assign`).
 
 ## Cables
 

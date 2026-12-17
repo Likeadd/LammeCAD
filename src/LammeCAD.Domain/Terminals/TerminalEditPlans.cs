@@ -61,8 +61,9 @@ internal static class TerminalEditSupport
     {
         foreach (var t in terms)
         {
-            var levels = t.Levels.Select(l => (jumper ? l.Jumper : l.Bridge).Trim() == label
-                ? (jumper ? l with { Jumper = "" } : l with { Bridge = "" }) : l).ToValueList();
+            var levels = t.Levels.Select(l => jumper
+                ? (l.Jumper.Trim() == label ? l with { Jumper = "" } : l)
+                : l.Bridges().Where(b => b.Label == label).Aggregate(l, (acc, b) => acc.WithBridge(b.Slot, ""))).ToValueList();
             if (!levels.SequenceEqual(t.Levels)) yield return t with { Levels = levels };
         }
     }
@@ -82,8 +83,9 @@ internal static class TerminalEditSupport
 public static class BridgePlan
 {
     public static TerminalEditPlan Add(IReadOnlyList<Entity> all, IReadOnlyList<EntityId> terminals, int level, string? label = null,
-        ISymbolCatalog? catalog = null, PotentialResult? potentials = null)
+        ISymbolCatalog? catalog = null, PotentialResult? potentials = null, string slot = BridgeSlots.Default)
     {
+        if (!BridgeSlots.TryParse(slot, out _, out _)) return TerminalEditSupport.Refuse($"emplacement de pont inconnu : {slot}");
         var idx = Snapshot.Index(all);
         var ids = terminals.Distinct().ToList();
         if (ids.Count < 2) return TerminalEditSupport.Refuse("un pont relie au moins deux bornes");
@@ -98,8 +100,10 @@ public static class BridgePlan
         if (terms.Any(t => level < 1 || level > t.Levels.Count)) return TerminalEditSupport.Refuse($"niveau {level} absent d'une des bornes");
         if (terms.Any(t => t.Reserved)) return TerminalEditSupport.Refuse("une borne de réserve ne peut pas être pontée");
         if (terms.Select(t => t.Kind == TerminalKind.Protective).Distinct().Count() > 1) return TerminalEditSupport.Refuse("pont mêlant bornes PE et non PE");
-        if (terms.FirstOrDefault(t => t.Levels[level - 1].Bridge.Trim().Length > 0) is { } bridged)
-            return TerminalEditSupport.Refuse($"la borne {bridged.Id} est déjà dans le pont « {bridged.Levels[level - 1].Bridge.Trim()} » à ce niveau");
+        if (terms.FirstOrDefault(t => !t.HasSlot(slot)) is { } small)
+            return TerminalEditSupport.Refuse($"la borne {small.Number.Trim()} n'a pas l'emplacement {BridgeSlots.Describe(slot)} (rangs de pont : {small.BridgeRanksLeft} à gauche, {small.BridgeRanksRight} à droite)");
+        if (terms.FirstOrDefault(t => t.Levels[level - 1].BridgeAt(slot).Length > 0) is { } bridged)
+            return TerminalEditSupport.Refuse($"la borne {bridged.Id} est déjà dans le pont « {bridged.Levels[level - 1].BridgeAt(slot)} » à ce niveau et à cet emplacement");
         var existing = TerminalNumbering.Bridges(TerminalEditSupport.OrderedOf(idx, terms[0].StripId)).Keys;
         var name = label?.Trim() ?? "";
         if (name.Length == 0) name = TerminalEditSupport.FreeLabel(existing, "P1");
@@ -109,7 +113,7 @@ public static class BridgePlan
             if (existing.Contains(name, StringComparer.Ordinal)) return TerminalEditSupport.Refuse($"le pont « {name} » existe déjà dans ce bornier");
         }
         var plan = TerminalEditSupport.Finish(idx,
-            terms.Select(t => new TerminalEdit(t.Id, t, TerminalEditSupport.WithLevel(t, level, l => l with { Bridge = name }))), null, catalog, potentials);
+            terms.Select(t => new TerminalEdit(t.Id, t, TerminalEditSupport.WithLevel(t, level, l => l.WithBridge(slot, name)))), null, catalog, potentials);
         // revue M1 : seules les anomalies du bornier visé comptent (Issues porte tout le projet)
         var inStrip = idx.Values.OfType<Terminal>().Where(t => t.StripId == terms[0].StripId).Select(t => t.Id).Append(terms[0].StripId).ToHashSet();
         var invalid = plan.Issues.Where(i => i.Kind == TerminalIssueKind.InvalidBridge && inStrip.Contains(i.Subject) && i.Detail.Contains($"« {name} »", StringComparison.Ordinal))
@@ -177,6 +181,47 @@ public static class JumperPlan
         var edits = TerminalEditSupport.ClearLabel(terms, label, jumper: true).Select(a => new TerminalEdit(a.Id, (Terminal)idx[a.Id], a)).ToList();
         return edits.Count == 0 || label.Length == 0 ? TerminalEditSupport.Refuse($"cavalier « {label} » introuvable") : TerminalEditSupport.Finish(idx, edits);
     }
+
+    /// <summary>
+    /// Convertit des cavaliers en ponts mécaniques (ADR-0023 § 3). <paramref name="labels"/> nul = tous les cavaliers du bornier ;
+    /// un cavalier non convertible (niveaux différents, une seule borne, aucun emplacement libre) est laissé et motivé dans <see cref="TerminalEditPlan.Notes"/>.
+    /// Aucun convertible : refus.
+    /// </summary>
+    public static TerminalEditPlan ToBridges(IReadOnlyList<Entity> all, EntityId stripId, IReadOnlyCollection<string>? labels = null)
+    {
+        var idx = Snapshot.Index(all);
+        if (idx.GetValueOrDefault(stripId) is not TerminalStrip) return TerminalEditSupport.Refuse("bornier introuvable");
+        var ordered = TerminalEditSupport.OrderedOf(idx, stripId);
+        var jumpers = TerminalNumbering.Jumpers(ordered);
+        var wanted = labels?.Select(l => l.Trim()).ToHashSet(StringComparer.Ordinal);
+        var current = ordered.ToDictionary(t => t.Id);
+        var notes = new List<string>();
+        int converted = 0;
+        foreach (var (jumper, ms) in jumpers.OrderBy(j => j.Key, StringComparer.Ordinal))
+        {
+            if (wanted != null && !wanted.Contains(jumper)) continue;
+            if (ms.Select(m => m.Level).Distinct().Count() > 1) { notes.Add($"cavalier « {jumper} » laissé : niveaux différents"); continue; }
+            if (ms.Select(m => m.T.Id).Distinct().Count() < 2) { notes.Add($"cavalier « {jumper} » laissé : une seule borne"); continue; }
+            // revue lot 1 M1 : mêmes règles que BridgePlan.Add
+            if (ms.Any(m => m.T.Reserved)) { notes.Add($"cavalier « {jumper} » laissé : borne de réserve"); continue; }
+            if (ms.Select(m => m.T.Kind == TerminalKind.Protective).Distinct().Count() > 1) { notes.Add($"cavalier « {jumper} » laissé : bornes PE et non PE"); continue; }
+            int level = ms[0].Level, min = ms.Min(m => m.Pos), max = ms.Max(m => m.Pos);
+            var after = ordered.Select(t => current[t.Id]).ToList();
+            var spans = TerminalNumbering.BridgeSpans(after);
+            var members = ms.Select(m => m.T.Id).Distinct().Select(id => current[id]).ToList();
+            var slot = BridgeSlots.All.FirstOrDefault(s =>
+                members.All(t => t.HasSlot(s) && t.Levels[level - 1].BridgeAt(s).Length == 0)
+                && !spans.Any(sp => sp.Level == level && sp.Slot == s && sp.Min <= max && min <= sp.Max));
+            if (slot == null) { notes.Add($"cavalier « {jumper} » laissé : aucun emplacement de pont libre"); continue; }
+            var name = TerminalEditSupport.FreeLabel(TerminalNumbering.Bridges(after).Keys, "P1");
+            foreach (var t in members)
+                current[t.Id] = TerminalEditSupport.WithLevel(t, level, l => l.WithBridge(slot, name) with { Jumper = "" });
+            notes.Add($"cavalier « {jumper} » → pont « {name} » ({BridgeSlots.Describe(slot)})");
+            converted++;
+        }
+        if (converted == 0) return TerminalEditSupport.Refuse(notes.Count > 0 ? notes.ToArray() : new[] { "aucun cavalier à convertir" });
+        return TerminalEditSupport.Finish(idx, current.Values.Select(t => new TerminalEdit(t.Id, (Terminal)idx[t.Id], t)), notes);
+    }
 }
 
 /// <summary>
@@ -217,17 +262,15 @@ public static class TerminalOrderPlan
         return TerminalEditSupport.Finish(idx, edits, notes);
     }
 
-    /// <summary>Labels de ponts valides (≥ 2 bornes, un seul niveau) dont l'étendue chevauche un autre pont du même niveau.</summary>
+    /// <summary>Labels de ponts valides dont l'étendue chevauche un autre pont du même niveau et du même emplacement.</summary>
     private static HashSet<string> Broken(List<Terminal> ordered)
     {
-        var spans = new List<(string Label, int Level, int Min, int Max)>();
-        foreach (var (label, ms) in TerminalNumbering.Bridges(ordered))
-            if (ms.Select(m => m.T.Id).Distinct().Count() >= 2 && ms.Select(m => m.Level).Distinct().Count() == 1)
-                spans.Add((label, ms[0].Level, ms.Min(m => m.Pos), ms.Max(m => m.Pos)));
+        var spans = TerminalNumbering.BridgeSpans(ordered);
         var res = new HashSet<string>(StringComparer.Ordinal);
         for (int i = 0; i < spans.Count; i++)
             for (int j = 0; j < spans.Count; j++)
-                if (i != j && spans[i].Level == spans[j].Level && spans[i].Min <= spans[j].Max && spans[j].Min <= spans[i].Max) res.Add(spans[i].Label);
+                if (i != j && spans[i].Level == spans[j].Level && spans[i].Slot == spans[j].Slot && spans[i].Min <= spans[j].Max && spans[j].Min <= spans[i].Max)
+                    res.Add(spans[i].Label);
         return res;
     }
 }

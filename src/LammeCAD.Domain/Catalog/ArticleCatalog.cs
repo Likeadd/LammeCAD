@@ -116,7 +116,7 @@ public sealed class InMemoryArticleCatalog : IArticleCatalog
 public static class ArticleValidator
 {
     public const int MaxReference = 128, MaxText = 200, MaxDesignation = 500, MaxUrl = 2000, MaxCharacteristics = 200,
-        MaxCharacteristicKey = 64, MaxCharacteristicValue = 500, MaxSymbolKeys = 64, MaxChannels = 256, MaxChannelCount = 1024, MaxAccessories = 64;
+        MaxCharacteristicKey = 64, MaxCharacteristicValue = 500, MaxSymbolKeys = 64, MaxChannels = 256, MaxChannelCount = 1024, MaxAccessories = 64, MaxChannelPins = 256;
     public const decimal MaxPrice = 1_000_000_000m;
     public const double MaxWeight = 1_000_000, MaxDimension = 100_000;
 
@@ -164,7 +164,12 @@ public static class ArticleValidator
             if (c.Role is { } role && !Enum.IsDefined(role)) return $"rôle de canal inconnu : {role}";
             if (c.SymbolKey.Trim().Length == 0 && c.Role == null) return $"canal {c.Id} sans symbole ni rôle";
             if (c.Count is < 1 or > MaxChannelCount) return $"canal {c.Id} : nombre hors [1, {MaxChannelCount}]";
+            if (c.Pins.Count > MaxChannelPins) return $"canal {c.Id} : plus de {MaxChannelPins} repères de bornes";
+            foreach (var pin in c.Pins)
+                if (pin == null || pin.Trim().Length == 0 || pin.Length > Symbols.PinLabelOverrides.MaxLabel || pin.Any(char.IsControl))
+                    return $"canal {c.Id} : repère de borne vide, trop long ({Symbols.PinLabelOverrides.MaxLabel} au plus) ou avec caractère de contrôle";
         }
+        if (a.Channels.Count(c => c.Master) > 1) return "plus d'un canal maître";
         if (a.Accessories.Count > MaxAccessories) return $"plus de {MaxAccessories} accessoires";
         foreach (var x in a.Accessories)
         {

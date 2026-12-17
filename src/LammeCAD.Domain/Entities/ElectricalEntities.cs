@@ -30,6 +30,49 @@ public sealed record TerminalStrip : Entity
     public ConnectorGender Gender { get; init; }
     /// <summary>Connecteur apparié (association : la cible peut être absente, anomalie signalée par le contrôle, ADR-0017).</summary>
     public EntityId? MateId { get; init; }
+    /// <summary>Nom du premier étage des bornes à plusieurs niveaux (« 1 », « A », « a »…), ADR-0023 § 4 ; vide = « 1 ».</summary>
+    public string FirstLevel { get; init; } = "";
+    /// <summary>Enchaînement des noms d'étages (ADR-0023 § 4).</summary>
+    public LevelOrder LevelOrder { get; init; }
+}
+
+/// <summary>Enchaînement des noms d'étages d'un bornier (ADR-0023 § 4).</summary>
+public enum LevelOrder
+{
+    /// <summary>Chaque borne recommence au premier nom (A B C, A B C).</summary>
+    PerTerminal,
+    /// <summary>La suite continue de borne en borne (A B C D, E F G H).</summary>
+    AcrossTerminals,
+    /// <summary>Tous les premiers étages se suivent, puis les deuxièmes, etc.</summary>
+    ByLevel,
+}
+
+/// <summary>Côté d'un emplacement de pont : gauche (arrivée) ou droit (départ).</summary>
+public enum BridgeSide { Left, Right }
+
+/// <summary>Emplacements de pont d'un niveau de borne (ADR-0023 § 1) : <c>L1</c>…<c>L4</c>, <c>R1</c>…<c>R4</c> ; <c>L1</c> = <see cref="TerminalLevel.Bridge"/>.</summary>
+public static class BridgeSlots
+{
+    public const int MaxRank = 4;
+    public const string Default = "L1";
+
+    /// <summary>Tous les emplacements, dans l'ordre de recherche d'un emplacement libre (L1, R1, L2, R2…).</summary>
+    public static IReadOnlyList<string> All { get; } = Enumerable.Range(1, MaxRank).SelectMany(r => new[] { $"L{r}", $"R{r}" }).ToArray();
+
+    public static string Key(BridgeSide side, int rank) =>
+        rank is < 1 or > MaxRank ? throw new ArgumentOutOfRangeException(nameof(rank)) : (side == BridgeSide.Left ? "L" : "R") + rank.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public static bool TryParse(string? key, out BridgeSide side, out int rank)
+    {
+        side = BridgeSide.Left; rank = 0;
+        if (key is not { Length: 2 } || key[0] is not ('L' or 'R') || key[1] is < '1' or > '4') return false;
+        side = key[0] == 'L' ? BridgeSide.Left : BridgeSide.Right;
+        rank = key[1] - '0';
+        return true;
+    }
+
+    /// <summary>Libellé lisible : « gauche 1 », « droite 3 ».</summary>
+    public static string Describe(string key) => TryParse(key, out var side, out var rank) ? $"{(side == BridgeSide.Left ? "gauche" : "droite")} {rank}" : key;
 }
 
 public enum TerminalKind { Feedthrough, Protective, Neutral, Fuse, Disconnect, Diode, Sensor, Other }
@@ -46,6 +89,28 @@ public sealed record TerminalLevel
     /// </summary>
     public string Jumper { get; init; } = "";
     public SymbolLink? Symbol { get; init; }
+    /// <summary>Ponts des emplacements autres que <c>L1</c> (clé d'emplacement → label), ADR-0023 § 1.</summary>
+    public ValueMap ExtraBridges { get; init; } = ValueMap.Empty;
+
+    /// <summary>Label du pont de l'emplacement (vide si aucun).</summary>
+    public string BridgeAt(string slot) =>
+        slot == BridgeSlots.Default ? (Bridge ?? "").Trim() : ExtraBridges.TryGetValue(slot, out var v) ? (v ?? "").Trim() : "";
+
+    /// <summary>Niveau avec le pont de l'emplacement remplacé (label vide = retiré).</summary>
+    public TerminalLevel WithBridge(string slot, string label)
+    {
+        if (!BridgeSlots.TryParse(slot, out _, out _)) throw new ArgumentException($"emplacement de pont inconnu : {slot}", nameof(slot));
+        label = label?.Trim() ?? "";
+        if (slot == BridgeSlots.Default) return this with { Bridge = label };
+        return this with { ExtraBridges = label.Length == 0 ? ExtraBridges.Without(slot) : ExtraBridges.With(slot, label) };
+    }
+
+    /// <summary>Ponts du niveau (emplacement, label non blanc), dans l'ordre de <see cref="BridgeSlots.All"/>.</summary>
+    public IEnumerable<(string Slot, string Label)> Bridges()
+    {
+        foreach (var slot in BridgeSlots.All)
+            if (BridgeAt(slot) is { Length: > 0 } label) yield return (slot, label);
+    }
 }
 
 /// <summary>Borne physique d'un bornier (1 à 16 niveaux).</summary>
@@ -62,6 +127,17 @@ public sealed record Terminal : Entity
     public bool Reserved { get; init; }
     public string? ArticleRef { get; init; }
     public ValueMap Attributes { get; init; } = ValueMap.Empty;
+    /// <summary>Rangs de pont disponibles à gauche et à droite (1 à <see cref="BridgeSlots.MaxRank"/>), ADR-0023 § 2.</summary>
+    public int BridgeRanksLeft { get; init; } = 1;
+    public int BridgeRanksRight { get; init; } = 1;
+    /// <summary>Fils au plus par côté de borne (0 = sans limite, au plus 50), ADR-0023 § 8.</summary>
+    public int MaxWiresPerSide { get; init; }
+
+    public const int MaxWiresLimit = 50;
+
+    /// <summary>Vrai si l'emplacement existe sur cette borne (rang ≤ capacité du côté).</summary>
+    public bool HasSlot(string slot) =>
+        BridgeSlots.TryParse(slot, out var side, out var rank) && rank <= (side == BridgeSide.Left ? BridgeRanksLeft : BridgeRanksRight);
 }
 
 /// <summary>Câble. <see cref="CrossSection"/> en mm², <see cref="Length"/> en m. <see cref="From"/>/<see cref="To"/> : bornier, composant ou automate.</summary>

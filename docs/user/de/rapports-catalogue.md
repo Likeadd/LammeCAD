@@ -55,6 +55,12 @@ Bereich „Berichte“ der Leiste (Kacheln „Dokumentationsabschluss“ und „
 - **Mitgelieferter Katalog**: etwa 10 300 im Web erfasste Artikel von WAGO, Doepke und Fibox, vor dem realen Einsatz **ZU PRÜFEN**, dazu die Startdatenbank (Schneider, Siemens, ABB, Legrand…). Sie werden nur einmal in die Datenbank articles.vlib übernommen; vorhandene Artikel werden nie geändert, gelöschte kommen nicht zurück. `catalog.starter` ergänzt fehlende Artikel erneut.
 - Verdrahtungskanäle sind nicht enthalten, und die einzigen Kabel sind vorkonfektionierte Leitungen: den offiziellen Herstellerkatalog importieren (`catalog.import.bmecat`, Excel oder CSV).
 
+### Konnektivität des Artikels
+
+- Jeder Kanal eines Artikels kann die Anschlussbezeichnungen des Geräts tragen (A1, A2; 13, 14, 23, 24 für zwei Kontakte); ein Kanal kann als Master markiert werden.
+- **Nach Artikel einfügen** (`article.insert`): setzt mit einem Klick das Master-Symbol des gewählten Artikels, gekennzeichnet, mit Artikel und Anschlussbezeichnungen.
+- **Anschlussbezeichnungen prüfen** (`article.pins.check`, auch in der Projektprüfung) und **Bezeichnungen des Artikels übernehmen** (`article.pins.apply`, ein Rückgängig-Schritt).
+
 ## Einschränkungen
 
 - Das Anlegen eines benutzerdefinierten Berichts (`report.custom.create`) ist nicht verfügbar.

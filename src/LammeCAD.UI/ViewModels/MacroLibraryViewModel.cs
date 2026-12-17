@@ -75,6 +75,10 @@ public sealed class MacroLibraryViewModel : ObservableObject
 
     public bool FavoritesOnly { get => _favoritesOnly; set { if (SetProperty(ref _favoritesOnly, value)) Refresh(); } }
 
+    private string _filter = "";
+    /// <summary>Filtre de macros (V6) : vide = toutes, sinon seules les macros qui portent ce filtre.</summary>
+    public string Filter { get => _filter; set { if (SetProperty(ref _filter, (value ?? "").Trim())) Refresh(); } }
+
     public MacroItem? Selected { get => _selected; set => SetProperty(ref _selected, value); }
 
     public string StatusText { get => _status; private set => SetProperty(ref _status, value); }
@@ -114,7 +118,7 @@ public sealed class MacroLibraryViewModel : ObservableObject
             .Concat(StarterMacros.All.Where(m => _owner.OffersStarterMacros && !names.Contains(m.Header.Name)).Select(m => (Header: m.Header, Starter: true, Project: false, Base: ""))).ToList();
         var query = SearchText.Trim();
         var keep = _selected?.Name;
-        var shown = all.Where(x => Matches(x.Header, query) && (!FavoritesOnly || IsFavorite(x.Header.Name)))
+        var shown = all.Where(x => Matches(x.Header, query) && (!FavoritesOnly || IsFavorite(x.Header.Name)) && MacroRules.HasFilter(x.Header, Filter))
             .OrderByDescending(x => IsFavorite(x.Header.Name)).ThenBy(x => x.Starter).ThenBy(x => !x.Project).ThenBy(x => x.Header.Category, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(x => x.Header.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         Items.Clear();

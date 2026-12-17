@@ -16,7 +16,7 @@ namespace LammeCAD.UI.ViewModels;
 
 /// <summary>Paramètres des commandes P5 (le paramètre nul ouvre la saisie ; un paramètre explicite sert aux tests et aux scripts).</summary>
 public sealed record NewStripArgs(string Tag, TerminalStripKind Kind = TerminalStripKind.TerminalBlock, string FirstNumber = "1");
-public sealed record AddTerminalsArgs(int Count, EntityId? Strip = null, int Levels = 1, TerminalKind Kind = TerminalKind.Feedthrough, bool Reserved = false);
+public sealed record AddTerminalsArgs(int Count, EntityId? Strip = null, int? Levels = null, TerminalKind Kind = TerminalKind.Feedthrough, bool Reserved = false);
 public sealed record BridgeArgs(IReadOnlyList<EntityId> Terminals, string Label, int Level = 1);
 public sealed record NewCableArgs(CableSpec Spec, string Type = "", EntityId? From = null, EntityId? To = null);
 public sealed record AssignCoresArgs(EntityId Cable, IReadOnlyList<EntityId> Wires);
