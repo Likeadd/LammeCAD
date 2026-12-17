@@ -1957,9 +1957,10 @@ Remove them?</value></data>
   <data name="appearance.frame.custom" xml:space="preserve"><value>LammeCAD frame (drawn title bar)</value></data>
   <data name="appearance.frame.note" xml:space="preserve"><value>The Windows frame is always used in high contrast.</value></data>
   <data name="cmd.catalog.duplicate" xml:space="preserve"><value>Duplicate article</value></data>
-  <data name="cmd.catalog.starter" xml:space="preserve"><value>Load the starter article database (user material)</value></data>
+  <data name="cmd.catalog.starter" xml:space="preserve"><value>Load the starter article database</value></data>
   <data name="p19.db.duplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="p19.db.duplicated" xml:space="preserve"><value>Article {0} duplicated as {1}.</value></data>
+  <data name="p19.db.starter.empty" xml:space="preserve"><value>Empty article database created: import the official catalogue of your manufacturers (BMEcat, Excel or CSV).</value></data>
   <data name="p19.db.starter.built" xml:space="preserve"><value>Starter article database loaded: {0} articles. Families and characteristics TO BE VALIDATED.</value></data>
   <data name="p19.db.starter.merged" xml:space="preserve"><value>Article database: {0} starter reference(s) added; existing articles are not modified.</value></data>
   <data name="p19.db.starter.merge.label" xml:space="preserve"><value>Starter references added</value></data>

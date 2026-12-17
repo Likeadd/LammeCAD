@@ -51,6 +51,7 @@ Type: files; Name: "{app}\assets\articles-catalogue\doepke.json"
 Type: files; Name: "{app}\assets\articles-catalogue\fibox.json"
 Type: dirifempty; Name: "{app}\assets\articles-catalogue"
 Type: files; Name: "{app}\assets\articles-start\fabricants-sites-officiels.json"
+Type: files; Name: "{app}\assets\articles-start\materiel-utilisateur.json"
 
 [Icons]
 Name: "{autoprograms}\LammeCAD"; Filename: "{app}\LammeCAD.exe"

@@ -2,6 +2,7 @@ using FluentAssertions;
 using LammeCAD.Application.Localization;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Infrastructure.Articles;
+using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;
 
@@ -10,18 +11,11 @@ namespace LammeCAD.UI.Tests;
 /// <summary>Import d'un modèle ETIM depuis le catalogue (DONNÉES FICTIVES : « EC9999xx », « Classe de test »).</summary>
 public class EtimImportUiTests
 {
-    private static string StartFolder()
-    {
-        var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (d != null && !Directory.Exists(Path.Combine(d.FullName, "assets", "articles-start"))) d = d.Parent;
-        return d == null ? throw new DirectoryNotFoundException("assets/articles-start") : Path.Combine(d.FullName, "assets", "articles-start");
-    }
-
     private static MainViewModel Vm(Rig rig, FakeUi ui) => new(new MainViewModelOptions
     {
         SettingsDirectory = rig.Settings, UiSettingsDirectory = rig.UiDir, InterfaceMode = "classic", AutosaveDirectory = rig.Autosave, LibraryDirectory = Path.Combine(rig.Root, "lib"),
         Ui = ui, AutosaveTimer = false, LoadLibrary = false, LoadArticles = false, ArticleAssetsDirectory = Path.Combine(rig.Root, "none"),
-        ArticleStartDirectory = StartFolder(), CrossRefDebounce = TimeSpan.Zero, Clipboard = new FakeClipboard(), BlocksDirectory = Path.Combine(rig.Root, "blocks"),
+        ArticleStartDirectory = FictiveEquipment.StartFolder, CrossRefDebounce = TimeSpan.Zero, Clipboard = new FakeClipboard(), BlocksDirectory = Path.Combine(rig.Root, "blocks"),
     });
 
     [Fact]

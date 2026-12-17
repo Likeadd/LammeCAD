@@ -18,7 +18,9 @@ public class ShippedAssetsTests
     public void No_manufacturer_catalogue_is_shipped()
     {
         Json("articles-catalogue").Should().BeEmpty("un catalogue fabricant ne se livre qu'avec l'accord écrit du fabricant (assets/articles-catalogue/README.md)");
-        Json("articles-start").Select(Path.GetFileName).Should().Equal("materiel-utilisateur.json");
+        // base de départ livrée vide : ni références de fabricants, ni nomenclature dont l'origine n'est pas établie
+        Json("articles-start").Select(Path.GetFileName).Should().Equal("base-vide.json");
+        Json("articles-start").SelectMany(f => ArticleLibrary.ReadJsonFile(f).Articles).Should().BeEmpty();
         var project = File.ReadAllText(Path.Combine(FictiveEquipment.RepoAssets(), "..", "src", "LammeCAD.UI", "LammeCAD.UI.csproj"));
         project.Should().NotContain("articles-catalogue");
     }

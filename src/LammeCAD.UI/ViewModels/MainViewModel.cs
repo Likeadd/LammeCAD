@@ -54,7 +54,7 @@ public sealed record MainViewModelOptions
     public bool CheckUpdatesAtStartup { get; init; }
     /// <summary>Dossier des JSON de la base de démonstration (nul : assets/articles à côté de l'exe).</summary>
     public string? ArticleAssetsDirectory { get; init; }
-    /// <summary>Dossier des JSON de la base de départ (matériel de l'utilisateur ; nul : assets/articles-start à côté de l'exe).</summary>
+    /// <summary>Dossier des JSON de la base de départ (livrée vide ; nul : assets/articles-start à côté de l'exe).</summary>
     public string? ArticleStartDirectory { get; init; }
     /// <summary>Dossier du catalogue de matériel livré (nul : assets/articles-catalogue à côté de l'exe, sauf si <see cref="ArticleStartDirectory"/> est imposé).</summary>
     public string? ArticleCatalogueDirectory { get; init; }

@@ -1957,9 +1957,10 @@ Les retirer ?</value></data>
   <data name="appearance.frame.custom" xml:space="preserve"><value>Cadre LammeCAD (barre de titre dessinée)</value></data>
   <data name="appearance.frame.note" xml:space="preserve"><value>Le cadre Windows est toujours utilisé en contraste élevé.</value></data>
   <data name="cmd.catalog.duplicate" xml:space="preserve"><value>Dupliquer l'article</value></data>
-  <data name="cmd.catalog.starter" xml:space="preserve"><value>Charger la base d'articles de départ (matériel de l'utilisateur)</value></data>
+  <data name="cmd.catalog.starter" xml:space="preserve"><value>Charger la base d'articles de départ</value></data>
   <data name="p19.db.duplicate" xml:space="preserve"><value>Dupliquer</value></data>
   <data name="p19.db.duplicated" xml:space="preserve"><value>Article {0} dupliqué en {1}.</value></data>
+  <data name="p19.db.starter.empty" xml:space="preserve"><value>Base d'articles vide créée : importez le catalogue officiel de vos fabricants (BMEcat, Excel ou CSV).</value></data>
   <data name="p19.db.starter.built" xml:space="preserve"><value>Base d'articles de départ chargée : {0} articles. Caractéristiques et familles À VALIDER.</value></data>
   <data name="p19.db.starter.merged" xml:space="preserve"><value>Base d'articles : {0} référence(s) de départ ajoutée(s) ; les articles existants ne sont pas modifiés.</value></data>
   <data name="p19.db.starter.merge.label" xml:space="preserve"><value>Ajout des références de départ</value></data>

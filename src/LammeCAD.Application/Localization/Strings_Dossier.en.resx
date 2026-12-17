@@ -137,7 +137,7 @@ Continue?</value></data>
   <data name="breaker.reference" xml:space="preserve"><value>Reference</value></data>
   <data name="breaker.any" xml:space="preserve"><value>(all)</value></data>
   <data name="breaker.spec" xml:space="preserve"><value>{0} {1} A curve {2}, manufacturer: {3}</value></data>
-  <data name="breaker.none" xml:space="preserve"><value>No circuit breaker in the article database matches ({0}). Extend the database (Import a catalog, Load the starter article database) or assign the reference manually.</value></data>
+  <data name="breaker.none" xml:space="preserve"><value>No circuit breaker in the article database matches ({0}). Extend the database (Import a catalog) or assign the reference manually.</value></data>
   <data name="breaker.pick" xml:space="preserve"><value>{0} circuit breakers match ({1})</value></data>
   <data name="breaker.err.nocatalog" xml:space="preserve"><value>No article database is open.</value></data>
   <data name="breaker.err.poles" xml:space="preserve"><value>Poles: 1P, 1P+N, 2P, 3P, 3P+N or 4P.</value></data>

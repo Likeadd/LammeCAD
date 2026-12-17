@@ -37,9 +37,9 @@ public class ArticleDatabaseUiTests
         finally { again.Shutdown(); }
     }
 
-    /// <summary>Contenu réellement livré : aucun catalogue fabricant, le démarrage et la relance s'en passent.</summary>
+    /// <summary>Contenu réellement livré : base de départ vide, aucun catalogue ; la base est créée, reçoit les articles de l'utilisateur et les garde.</summary>
     [Fact]
-    public void Application_starts_twice_on_the_shipped_starter_base_without_any_catalogue_folder()
+    public void Application_starts_twice_on_the_shipped_empty_base_which_accepts_the_user_articles()
     {
         using var rig = new Rig();
         var start = Path.Combine(FictiveEquipment.RepoAssets(), "articles-start");
@@ -55,10 +55,13 @@ public class ArticleDatabaseUiTests
             vm.StartArticleCatalog();
             try
             {
-                vm.ArticleCatalog!.Count.Should().Be(41, "nomenclature utilisateur seule");
+                Path.GetFileName(vm.ArticleCatalogPath).Should().Be(MainViewModel.StarterCatalogFile);
+                vm.ArticleCatalog!.Count.Should().Be(run, "aucun article livré, puis celui de l'utilisateur");
                 vm.Settings.ShippedCatalogVersion.Should().Be(0, "aucun catalogue livré : rien n'est mémorisé");
                 vm.Registry.Execute("catalog.starter").Should().BeTrue();
-                vm.ArticleCatalog!.Count.Should().Be(41);
+                vm.ArticleCatalog!.Count.Should().Be(run);
+                vm.ArticleCatalog.Upsert(new Article { Reference = "PERSO-1" });
+                vm.ArticleCatalog.Count.Should().Be(1);
                 ui.Messages.Should().NotContain(m => m.StartsWith("error: ") || m.StartsWith("warn: "));
             }
             finally { vm.Shutdown(); }
@@ -79,21 +82,21 @@ public class ArticleDatabaseUiTests
             p.Text = "demo-var02";
             p.Articles.Select(a => a.Reference).Should().Equal("DEMO-VAR02X");
             p.Text = "";
-            p.Manufacturer = "LEGRAND";
-            p.Articles.Count.Should().Be(3, "nomenclature utilisateur");
+            p.Manufacturer = FictiveEquipment.Protection;
+            p.Articles.Count.Should().Be(3, "nomenclature fictive");
             p.Manufacturer = FictiveEquipment.Modular;
             p.Articles.Count.Should().Be(11, "6 disjoncteurs + 5 interrupteurs différentiels fictifs");
-            p.Manufacturers.Should().Contain("LEGRAND").And.Contain("IFM").And.StartWith("");
+            p.Manufacturers.Should().Contain(FictiveEquipment.Protection).And.Contain(FictiveEquipment.Sensors).And.StartWith("");
             p.Families.Should().Contain("Contacteur");
             p.Family = "Contacteur";
             p.Articles.Should().BeEmpty();
             p.Manufacturer = "";
-            p.Articles.Select(a => a.Reference).Should().Contain("LC1D09BL").And.Contain("DEMO-CT-05").And.Contain("DEMO-MC-01").And.HaveCount(20, "LC1D09BL + 10 et 9 contacteurs fictifs de deux fabricants");
+            p.Articles.Select(a => a.Reference).Should().Contain(FictiveEquipment.Contactor).And.Contain("DEMO-CT-05").And.Contain("DEMO-MC-01").And.HaveCount(20, "1 + 10 + 9 contacteurs fictifs de trois fabricants");
 
-            vm.DuplicateArticle("LC1D09BL").Should().Be("LC1D09BL-COPIE");
-            vm.ArticleCatalog!.Find("LC1D09BL-COPIE")!.Designation.Should().Be(vm.ArticleCatalog.Find("LC1D09BL")!.Designation);
+            vm.DuplicateArticle(FictiveEquipment.Contactor).Should().Be(FictiveEquipment.Contactor + "-COPIE");
+            vm.ArticleCatalog!.Find(FictiveEquipment.Contactor + "-COPIE")!.Designation.Should().Be(vm.ArticleCatalog.Find(FictiveEquipment.Contactor)!.Designation);
             p.Articles.Count.Should().Be(21);
-            vm.DuplicateArticle("LC1D09BL").Should().Be("LC1D09BL-COPIE2");
+            vm.DuplicateArticle(FictiveEquipment.Contactor).Should().Be(FictiveEquipment.Contactor + "-COPIE2");
         }
         finally { vm.Shutdown(); }
     }

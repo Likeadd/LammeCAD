@@ -122,7 +122,7 @@ public class UserJourneyTests
         var ui = new FakeUi { YesNoCancel = false, YesNo = true };
         StaHost.Run(() =>
         {
-            CopyDir(System.IO.Path.Combine(RealSymbols.Root(), "assets", "articles-start"), System.IO.Path.Combine(rig.Root, "assets-articles-start"));
+            CopyDir(LammeCAD.TestSupport.FictiveEquipment.StartFolder, System.IO.Path.Combine(rig.Root, "assets-articles-start"));
             var vm = rig.Vm(ui, interfaceMode: mode);
             var catalog = FullCatalog();
             vm.UseCatalog(catalog);
@@ -512,21 +512,21 @@ public class UserJourneyTests
         j.Run("catalog.starter");
         j.Vm.ArticleCatalog.Should().NotBeNull();
         var panel = j.Vm.CatalogPanel;
-        panel.Text = "lc1d09";
-        panel.Articles.Select(a => a.Reference).Should().Contain("LC1D09BL");
-        panel.Selected = panel.Articles.First(a => a.Reference == "LC1D09BL");
+        panel.Text = "fictif-km09";
+        panel.Articles.Select(a => a.Reference).Should().Contain(LammeCAD.TestSupport.FictiveEquipment.Contactor);
+        panel.Selected = panel.Articles.First(a => a.Reference == LammeCAD.TestSupport.FictiveEquipment.Contactor);
 
         j.Activate(2);
         j.Folio.Selection.Set(new[] { j.S["KM1"].Id });
         ThemeHotSwitchTests.Flush();
         int steps = j.Vm.Doc.UndoHistory.Count;
         j.Ui.YesNo = false;   // pas de proposition d'article compatible
-        j.Ui.Prompt = "LC1D09BL";
+        j.Ui.Prompt = LammeCAD.TestSupport.FictiveEquipment.Contactor;
         j.Run("component.article.assign");
         j.Ui.YesNo = true;
         j.Vm.Doc.UndoHistory.Count.Should().Be(steps + 1);
-        ArticleOf(j, "KM1").Should().Be("LC1D09BL");
-        ArticleOf(j, "KM1p").Should().Be("LC1D09BL", "les contacts partagent l'article de leur appareil");
+        ArticleOf(j, "KM1").Should().Be(LammeCAD.TestSupport.FictiveEquipment.Contactor);
+        ArticleOf(j, "KM1p").Should().Be(LammeCAD.TestSupport.FictiveEquipment.Contactor, "les contacts partagent l'article de leur appareil");
         if (j.Vm.Chrome.IsEpure)
         {
             // indicateur de la carte : l'article de l'appareil (porté par le composant) est affiché pour la bobine sélectionnée
@@ -534,18 +534,18 @@ public class UserJourneyTests
             j.Folio.Selection.Ids.Should().Equal(j.S["KM1"].Id);
             var card = Host(j).PropertyCardView;
             card.IsVisible.Should().BeTrue();
-            card.ArticleInfo.Text.Should().Contain("LC1D09BL");
+            card.ArticleInfo.Text.Should().Contain(LammeCAD.TestSupport.FictiveEquipment.Contactor);
         }
 
         // nomenclature
         j.Run("report.bom");
-        j.Vm.ReportPanel.Rows.Should().Contain(r => r.Cells.Any(c => c.Contains("LC1D09BL")));
+        j.Vm.ReportPanel.Rows.Should().Contain(r => r.Cells.Any(c => c.Contains(LammeCAD.TestSupport.FictiveEquipment.Contactor)));
 
         // annuler
         j.Run("edit.undo");
         string.IsNullOrEmpty(ArticleOf(j, "KM1")).Should().BeTrue();
         j.Run("edit.redo");
-        ArticleOf(j, "KM1").Should().Be("LC1D09BL");
+        ArticleOf(j, "KM1").Should().Be(LammeCAD.TestSupport.FictiveEquipment.Contactor);
         j.Folio.Selection.Clear();
     }
 
@@ -762,7 +762,7 @@ public class UserJourneyTests
         var nets = Nets(j.Vm);
         var tags = Tags(j.Vm);
         string? article = ArticleOf(j, "KM1");
-        article.Should().Be("LC1D09BL");
+        article.Should().Be(LammeCAD.TestSupport.FictiveEquipment.Contactor);
         var contacts = j.Vm.CrossRefs.Current.ForTag("KM1")!.Contacts.Select(CrossRefText.Contact).ToList();
         j.Path = j.Rig.Project("moteur.vcad");
         j.Ui.SaveFile = j.Path;
@@ -968,7 +968,7 @@ public class UserJourneyFindingsTests
         using var rig = new Rig();
         StaHost.Run(() =>
         {
-            UserJourneyTests.CopyDir(System.IO.Path.Combine(RealSymbols.Root(), "assets", "articles-start"), System.IO.Path.Combine(rig.Root, "assets-articles-start"));
+            UserJourneyTests.CopyDir(LammeCAD.TestSupport.FictiveEquipment.StartFolder, System.IO.Path.Combine(rig.Root, "assets-articles-start"));
             var vm = rig.Vm(new FakeUi(), interfaceMode: "epure");
             vm.UseCatalog(RealSymbols.Catalog());
             var win = ThemeHotSwitchTests.Show(vm);
@@ -984,12 +984,12 @@ public class UserJourneyFindingsTests
                 vm.Registry.Execute("component.assign", "KM1").Should().BeTrue();
                 vm.Registry.Execute("catalog.starter").Should().BeTrue();
                 vm.ArticleCatalog.Should().NotBeNull();
-                vm.Registry.Execute("component.article.assign", "LC1D09BL").Should().BeTrue();
+                vm.Registry.Execute("component.article.assign", LammeCAD.TestSupport.FictiveEquipment.Contactor).Should().BeTrue();
                 vm.Doc.Get<SymbolInstance>(coil.Id)!.ComponentId.Should().NotBeNull();
                 ThemeHotSwitchTests.Flush();
                 var card = UserJourneyTests.Descendants<Panels.FolioHost>(win).Single(h => h.IsVisible).PropertyCardView;
                 card.IsVisible.Should().BeTrue();
-                card.ArticleInfo.Text.Should().Contain("LC1D09BL");
+                card.ArticleInfo.Text.Should().Contain(LammeCAD.TestSupport.FictiveEquipment.Contactor);
                 return 0;
             }
             finally { win.Close(); }

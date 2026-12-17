@@ -97,7 +97,7 @@ public sealed partial class MainViewModel
         Reg("catalog.open", "Ouvrir une base d'articles…", C, "F-09", null, p => Guard(() => OpenCatalog(p as string)), sep: true);
         Reg("catalog.create", "Nouvelle base d'articles…", C, "F-09", null, p => Guard(() => CreateCatalog(p as CreateCatalogArgs)));
         Reg("catalog.demo", "Construire la base de démonstration (données fictives)", C, "F-09", null, _ => Guard(() => BuildDemoCatalog(askFirst: false)));
-        Reg("catalog.starter", "Charger la base d'articles de départ (matériel de l'utilisateur)", C, "F-09", null, _ => Guard(() => BuildStarterCatalog(addMissing: true)));
+        Reg("catalog.starter", "Charger la base d'articles de départ", C, "F-09", null, _ => Guard(() => BuildStarterCatalog(addMissing: true)));
         Reg("catalog.new", "Nouvel article…", C, "F-09", null, p => Guard(() => EditArticle(p, creating: true)), _ => ArticleCatalog != null, sep: true);
         Reg("catalog.edit", "Modifier l'article…", C, "F-09", null, p => Guard(() => EditArticle(p, creating: false)), _ => ArticleCatalog != null);
         Reg("catalog.delete", "Supprimer l'article", C, "F-09", null, p => Guard(() => DeleteArticle(p as string)), _ => ArticleCatalog != null);
@@ -387,7 +387,7 @@ public sealed partial class MainViewModel
         else { Settings.ArticleDemoDeclined = true; SaveSettings(); }
     });
 
-    /// <summary>Ouvre la base de départ (<c>articles.vlib</c>) ; elle est construite une fois depuis assets/articles-start, jamais écrasée ensuite.</summary>
+    /// <summary>Ouvre la base de départ (<c>articles.vlib</c>) ; elle est construite une fois depuis assets/articles-start (livré vide), jamais écrasée ensuite.</summary>
     private void BuildStarterCatalog() => BuildStarterCatalog(addMissing: false);
 
     /// <param name="addMissing">
@@ -418,7 +418,7 @@ public sealed partial class MainViewModel
         var built = SqliteArticleCatalog.Open(vlib);
         AddMissingArticles(built, start: false);
         SetArticleCatalog(built);
-        Log(Text.Format("p19.db.starter.built", ArticleCatalog!.Count));
+        Log(ArticleCatalog!.Count == 0 ? Text.Get("p19.db.starter.empty") : Text.Format("p19.db.starter.built", ArticleCatalog.Count));
     }
 
     /// <summary>

@@ -18,7 +18,7 @@ namespace LammeCAD.Infrastructure.Tests;
 /// <summary>Base d'articles (P19/b) : données de départ, migration du schéma, import CSV hostile, dédoublonnage.</summary>
 public class ArticleDatabaseTests
 {
-    /// <summary>Nomenclature utilisateur livrée + références fabricants fictives.</summary>
+    /// <summary>Nomenclature de 41 lignes + 149 références de fabricants, fictives : rien de tel n'est livré.</summary>
     private static string StartFolder() => FictiveEquipment.StartFolder;
 
     [Fact]
@@ -26,9 +26,9 @@ public class ArticleDatabaseTests
     {
         using var dir = new TempDir();
         var cat = ArticleLibrary.BuildFromFolder(StartFolder(), dir.File("articles.vlib"));
-        cat.Count.Should().Be(41 + 149, "nomenclature utilisateur + références fabricants fictives");
+        cat.Count.Should().Be(41 + 149, "nomenclature + références fabricants, fictives");
         cat.All.Select(a => a.Key).Should().OnlyHaveUniqueItems();
-        var user = cat.All.Where(a => a.Characteristics[ArticleKeys.Source] == "nomenclature utilisateur").ToList();
+        var user = cat.All.Where(a => a.Characteristics[ArticleKeys.Source] == FictiveEquipment.UserSource).ToList();
         user.Should().HaveCount(41);
         cat.All.Should().OnlyContain(a => a.Characteristics[ArticleKeys.Status] == ArticleKeys.ToValidate);
         // références fabricants : chacune porte l'adresse de sa page (domaine fictif), jamais de prix
@@ -39,11 +39,11 @@ public class ArticleDatabaseTests
         cat.Find("DEMO-DM-09")!.Characteristics["Plage de réglage"].Should().Be("4..6,3A");
         cat.Find("DEMO-CT-05")!.Characteristics["Tension bobine"].Should().Be("230Vca");
         cat.All.Should().OnlyContain(a => a.Price == null && a.Supplier == "");
-        cat.Find("lc1d09bl")!.Manufacturer.Should().Be("SCHNEIDER ELECTRIC");
-        cat.Find("lc1d09bl")!.Family.Should().Be("Contacteur");
-        cat.Find("GV2L07")!.Manufacturer.Should().BeEmpty("le fabricant n'est pas dans le texte d'origine : il reste vide");
-        cat.Find("2476450000")!.Designation.Should().BeEmpty();
-        var text = File.ReadAllText(Path.Combine(StartFolder(), "materiel-utilisateur.json"));
+        cat.Find(FictiveEquipment.Contactor.ToLowerInvariant())!.Manufacturer.Should().Be(FictiveEquipment.Power);
+        cat.Find(FictiveEquipment.Contactor.ToLowerInvariant())!.Family.Should().Be("Contacteur");
+        cat.Find(FictiveEquipment.NoManufacturer)!.Manufacturer.Should().BeEmpty("le fabricant n'est pas dans le texte d'origine : il reste vide");
+        cat.Find(FictiveEquipment.NoDesignation)!.Designation.Should().BeEmpty();
+        var text = File.ReadAllText(Path.Combine(StartFolder(), "nomenclature-fictive.json"));
         text.ToUpperInvariant().Should().NotContain("FOLIO");
         // nom du client et codes / intitulés du projet d'origine : jamais en clair dans le dépôt, comparés par condensat SHA-256 de chaque mot normalisé
         var tokens = Tokens(text).Select(Sha256).ToHashSet(StringComparer.Ordinal);
