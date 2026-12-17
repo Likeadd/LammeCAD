@@ -18,22 +18,15 @@ using Xunit;
 
 namespace LammeCAD.UI.Tests;
 
-/// <summary>Choix guidé du matériel, propriétés ouvertes par un double-clic et ajout unique du catalogue livré à la base de l'utilisateur.</summary>
+/// <summary>Choix guidé du matériel, propriétés ouvertes par un double-clic et ajout unique d'un catalogue à la base de l'utilisateur.</summary>
 [Collection("MainWindow")]
 public class EquipmentUiTests
 {
-    private static string Assets(string folder)
-    {
-        var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (d != null && !Directory.Exists(Path.Combine(d.FullName, "assets", "articles-catalogue"))) d = d.Parent;
-        return Path.Combine(d!.FullName, "assets", folder);
-    }
-
     private static MainViewModel Vm(Rig rig, FakeUi ui, bool loadArticles = false) => new(new MainViewModelOptions
     {
         SettingsDirectory = rig.Settings, UiSettingsDirectory = rig.UiDir, InterfaceMode = "classic", AutosaveDirectory = rig.Autosave, LibraryDirectory = Path.Combine(rig.Root, "lib"),
         Ui = ui, AutosaveTimer = false, LoadLibrary = false, LoadArticles = loadArticles, ArticleAssetsDirectory = Path.Combine(rig.Root, "none"),
-        ArticleStartDirectory = Assets("articles-start"), ArticleCatalogueDirectory = Assets("articles-catalogue"),
+        ArticleStartDirectory = FictiveEquipment.StartFolder, ArticleCatalogueDirectory = FictiveEquipment.CatalogueFolder,
         CrossRefDebounce = TimeSpan.Zero, Clipboard = new FakeClipboard(), BlocksDirectory = Path.Combine(rig.Root, "blocks"),
     });
 
@@ -57,7 +50,7 @@ public class EquipmentUiTests
         try
         {
             vm.Registry.Execute("catalog.starter").Should().BeTrue();
-            vm.ArticleCatalog!.Count.Should().BeGreaterThan(10_000, "base de départ et catalogue livré");
+            vm.ArticleCatalog!.Count.Should().BeGreaterThan(10_000, "base de départ et grand catalogue");
             var (_, comp) = Breaker(vm);
             string? reference = null;
             ui.EquipmentPick = p =>
@@ -77,12 +70,12 @@ public class EquipmentUiTests
             vm.Doc.UndoHistory.Count.Should().Be(steps + 1);
 
             // une seconde référence s'ajoute à la suite, ou remplace sur demande
-            ui.EquipmentPick = p => { p.Current.Should().Be(reference); p.SearchText = "2002-1401"; p.Quantity = "2"; return p.Accept(); };
+            ui.EquipmentPick = p => { p.Current.Should().Be(reference); p.SearchText = FictiveEquipment.Terminal; p.Quantity = "2"; return p.Accept(); };
             vm.Registry.Execute("component.breaker.choose");
-            vm.Doc.Get<Component>(comp)!.ArticleRef.Should().Be(reference, "« 2002-1401 » n'est pas un disjoncteur : rien de validé");
-            ui.EquipmentPick = p => { p.SelectCategory(null); p.SearchText = "2002-1401"; p.Quantity = "2"; return p.Accept(); };
+            vm.Doc.Get<Component>(comp)!.ArticleRef.Should().Be(reference, "une borne n'est pas un disjoncteur : rien de validé");
+            ui.EquipmentPick = p => { p.SelectCategory(null); p.SearchText = FictiveEquipment.Terminal; p.Quantity = "2"; return p.Accept(); };
             vm.Registry.Execute("component.article.choose");
-            vm.Doc.Get<Component>(comp)!.ArticleRef.Should().Be(reference + "; 2*2002-1401");
+            vm.Doc.Get<Component>(comp)!.ArticleRef.Should().Be(reference + "; 2*" + FictiveEquipment.Terminal);
             ui.EquipmentPick = p => { p.Clear(); p.SearchText = "REF-HORS-BASE"; p.FreeReference.Should().Be("REF-HORS-BASE"); p.Replace = true; return p.AcceptFree(); };
             vm.Registry.Execute("component.article.choose");
             vm.Doc.Get<Component>(comp)!.ArticleRef.Should().Be("REF-HORS-BASE");
@@ -99,14 +92,14 @@ public class EquipmentUiTests
         try
         {
             vm.Registry.Execute("catalog.starter");
-            var (q, comp) = Breaker(vm, "A9F74316");
+            var (q, comp) = Breaker(vm, FictiveEquipment.Breaker3P16AC);
             vm.ActiveFolio!.Selection.Clear();
             int steps = vm.Doc.UndoHistory.Count;
-            ui.EquipmentPick = p => { p.Category.Should().Be("breaker"); p.SelectCategory(null); p.SearchText = "2002-1401"; return p.Accept(); };
+            ui.EquipmentPick = p => { p.Category.Should().Be("breaker"); p.SelectCategory(null); p.SearchText = FictiveEquipment.Terminal; return p.Accept(); };
             ui.ComponentEdit = form =>
             {
                 form.Title.Should().Contain("Q1");
-                form.References.Select(r => r.Reference).Should().Equal("A9F74316");
+                form.References.Select(r => r.Reference).Should().Equal(FictiveEquipment.Breaker3P16AC);
                 form.AddReference().Should().BeTrue();
                 form.AddReference().Should().BeTrue();
                 form.References.Should().HaveCount(2, "même référence : les quantités s'additionnent");
@@ -122,7 +115,7 @@ public class EquipmentUiTests
             vm.ActiveFolio!.Selection.Ids.Should().Equal(q.Id);
             var after = vm.Doc.Get<Component>(comp)!;
             after.Tag.Should().Be("Q7");
-            after.ArticleRef.Should().Be("A9F74316; 3*2002-1401");
+            after.ArticleRef.Should().Be(FictiveEquipment.Breaker3P16AC + "; 3*" + FictiveEquipment.Terminal);
             vm.Doc.UndoHistory.Count.Should().Be(steps + 1, "nom et références en une seule étape");
 
             // ouvrir puis enregistrer sans rien changer n'écrit rien
@@ -135,14 +128,14 @@ public class EquipmentUiTests
     }
 
     [Fact]
-    public void Shipped_catalogue_is_merged_once_into_an_existing_database()
+    public void A_catalogue_folder_is_merged_once_into_an_existing_database()
     {
         using var rig = new Rig();
         var first = Vm(rig, new FakeUi(), loadArticles: true);
         first.Registry.Execute("catalog.starter");
         first.Settings.ShippedCatalogVersion.Should().Be(1);
         int count = first.ArticleCatalog!.Count;
-        first.ArticleCatalog.Remove("2002-1401");
+        first.ArticleCatalog.Remove(FictiveEquipment.Terminal);
         first.Shutdown();
 
         var watch = Stopwatch.StartNew();
@@ -260,7 +253,7 @@ public class EquipmentUiTests
                 vm.Registry.Execute("appearance.interface.set", theme);
                 ChromeResources.Apply(vm.Tokens);
                 vm.Registry.Execute("catalog.starter");
-                Breaker(vm, "A9F74316");
+                Breaker(vm, FictiveEquipment.Breaker3P16AC);
 
                 ui.EquipmentPick = p =>
                 {
@@ -288,9 +281,9 @@ public class EquipmentUiTests
                         Flush();
                         w.ResultGrid.Items.Count.Should().Be(0);
                         Shot(w, "picker-empty-" + theme);
-                        w.SearchBox.Text = "2002-1401";
+                        w.SearchBox.Text = FictiveEquipment.Terminal;
                         w.FlushSearch();
-                        p.Selected!.Reference.Should().Be("2002-1401", "référence exacte : Entrée suffit");
+                        p.Selected!.Reference.Should().Be(FictiveEquipment.Terminal, "référence exacte : Entrée suffit");
                         return p.Accept();
                     }
                     finally { w.Close(); }
@@ -310,7 +303,7 @@ public class EquipmentUiTests
                     finally { w.Close(); }
                 };
                 vm.Registry.Execute("component.edit.properties").Should().BeTrue();
-                vm.Doc.All<Component>().Single().ArticleRef.Should().Be("A9F74316; 2002-1401");
+                vm.Doc.All<Component>().Single().ArticleRef.Should().Be(FictiveEquipment.Breaker3P16AC + "; " + FictiveEquipment.Terminal);
             }
             finally { vm.Shutdown(); }
             return 0;

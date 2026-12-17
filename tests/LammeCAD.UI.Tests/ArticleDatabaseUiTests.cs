@@ -1,5 +1,6 @@
 ﻿using FluentAssertions;
 using LammeCAD.Domain.Articles;
+using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;
 
@@ -8,18 +9,11 @@ namespace LammeCAD.UI.Tests;
 /// <summary>Base d'articles (P19/b) : base de départ au premier lancement, recherche instantanée, duplication, indicateur de la carte.</summary>
 public class ArticleDatabaseUiTests
 {
-    private static string StartFolder()
-    {
-        var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (d != null && !Directory.Exists(Path.Combine(d.FullName, "assets", "articles-start"))) d = d.Parent;
-        return d == null ? throw new DirectoryNotFoundException("assets/articles-start") : Path.Combine(d.FullName, "assets", "articles-start");
-    }
-
     private static MainViewModel Vm(Rig rig, bool loadArticles) => new(new MainViewModelOptions
     {
         SettingsDirectory = rig.Settings, UiSettingsDirectory = rig.UiDir, InterfaceMode = "classic", AutosaveDirectory = rig.Autosave, LibraryDirectory = Path.Combine(rig.Root, "lib"),
         Ui = new FakeUi(), AutosaveTimer = false, LoadLibrary = false, LoadArticles = loadArticles, ArticleAssetsDirectory = Path.Combine(rig.Root, "none"),
-        ArticleStartDirectory = StartFolder(), CrossRefDebounce = TimeSpan.Zero, Clipboard = new FakeClipboard(), BlocksDirectory = Path.Combine(rig.Root, "blocks"),
+        ArticleStartDirectory = FictiveEquipment.StartFolder, CrossRefDebounce = TimeSpan.Zero, Clipboard = new FakeClipboard(), BlocksDirectory = Path.Combine(rig.Root, "blocks"),
     });
 
     [Fact]
@@ -43,6 +37,34 @@ public class ArticleDatabaseUiTests
         finally { again.Shutdown(); }
     }
 
+    /// <summary>Contenu réellement livré : aucun catalogue fabricant, le démarrage et la relance s'en passent.</summary>
+    [Fact]
+    public void Application_starts_twice_on_the_shipped_starter_base_without_any_catalogue_folder()
+    {
+        using var rig = new Rig();
+        var start = Path.Combine(FictiveEquipment.RepoAssets(), "articles-start");
+        for (int run = 0; run < 2; run++)
+        {
+            var ui = new FakeUi();
+            var vm = new MainViewModel(new MainViewModelOptions
+            {
+                SettingsDirectory = rig.Settings, UiSettingsDirectory = rig.UiDir, InterfaceMode = "classic", AutosaveDirectory = rig.Autosave, LibraryDirectory = Path.Combine(rig.Root, "lib"),
+                Ui = ui, AutosaveTimer = false, LoadLibrary = false, LoadArticles = true, ArticleAssetsDirectory = Path.Combine(rig.Root, "none"),
+                ArticleStartDirectory = start, ArticleCatalogueDirectory = Path.Combine(rig.Root, "absent"), CrossRefDebounce = TimeSpan.Zero, Clipboard = new FakeClipboard(), BlocksDirectory = Path.Combine(rig.Root, "blocks"),
+            });
+            vm.StartArticleCatalog();
+            try
+            {
+                vm.ArticleCatalog!.Count.Should().Be(41, "nomenclature utilisateur seule");
+                vm.Settings.ShippedCatalogVersion.Should().Be(0, "aucun catalogue livré : rien n'est mémorisé");
+                vm.Registry.Execute("catalog.starter").Should().BeTrue();
+                vm.ArticleCatalog!.Count.Should().Be(41);
+                ui.Messages.Should().NotContain(m => m.StartsWith("error: ") || m.StartsWith("warn: "));
+            }
+            finally { vm.Shutdown(); }
+        }
+    }
+
     [Fact]
     public void Search_is_instant_filters_are_listed_and_duplicate_creates_a_free_copy()
     {
@@ -54,17 +76,19 @@ public class ArticleDatabaseUiTests
             var p = vm.CatalogPanel;
             p.Articles.Count.Should().Be(190);
 
-            p.Text = "atv320u04";
-            p.Articles.Select(a => a.Reference).Should().Equal("ATV320U04N4B");
+            p.Text = "demo-var02";
+            p.Articles.Select(a => a.Reference).Should().Equal("DEMO-VAR02X");
             p.Text = "";
             p.Manufacturer = "LEGRAND";
-            p.Articles.Count.Should().Be(3 + 11, "3 de la nomenclature + 11 relevées sur legrand.fr");
+            p.Articles.Count.Should().Be(3, "nomenclature utilisateur");
+            p.Manufacturer = FictiveEquipment.Modular;
+            p.Articles.Count.Should().Be(11, "6 disjoncteurs + 5 interrupteurs différentiels fictifs");
             p.Manufacturers.Should().Contain("LEGRAND").And.Contain("IFM").And.StartWith("");
             p.Families.Should().Contain("Contacteur");
             p.Family = "Contacteur";
             p.Articles.Should().BeEmpty();
             p.Manufacturer = "";
-            p.Articles.Select(a => a.Reference).Should().Contain("LC1D09BL").And.Contain("LC1D18P7").And.Contain("3RT2016-1AP01").And.HaveCount(20, "LC1D09BL + 10 contacteurs TeSys (se.com) + 9 contacteurs SIRIUS (siemens.com)");
+            p.Articles.Select(a => a.Reference).Should().Contain("LC1D09BL").And.Contain("DEMO-CT-05").And.Contain("DEMO-MC-01").And.HaveCount(20, "LC1D09BL + 10 et 9 contacteurs fictifs de deux fabricants");
 
             vm.DuplicateArticle("LC1D09BL").Should().Be("LC1D09BL-COPIE");
             vm.ArticleCatalog!.Find("LC1D09BL-COPIE")!.Designation.Should().Be(vm.ArticleCatalog.Find("LC1D09BL")!.Designation);

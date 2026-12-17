@@ -54,10 +54,13 @@ public sealed partial class MainViewModel
     private string ArticleAssetsDirectory => _opt.ArticleAssetsDirectory ?? Path.Combine(AppContext.BaseDirectory, "assets", "articles");
     private string ArticleStartDirectory => _opt.ArticleStartDirectory ?? Path.Combine(AppContext.BaseDirectory, "assets", "articles-start");
 
-    /// <summary>Catalogue de matériel livré (10 000 références) ; nul quand la base de départ est imposée (tests) sans catalogue.</summary>
+    /// <summary>Catalogue de matériel placé à côté de l'exe ; aucun n'est livré (droits des fabricants), l'utilisateur importe les siens. Nul quand la base de départ est imposée (tests) sans catalogue.</summary>
     private string? ArticleCatalogueDirectory => _opt.ArticleCatalogueDirectory
         ?? (_opt.ArticleStartDirectory == null ? Path.Combine(AppContext.BaseDirectory, "assets", "articles-catalogue") : null);
-    /// <summary>À augmenter quand <c>assets/articles-catalogue</c> reçoit de nouvelles références : elles sont ajoutées une fois aux bases existantes.</summary>
+    /// <summary>
+    /// À augmenter si un catalogue livrable (accord écrit du fabricant) entre dans <c>assets/articles-catalogue</c> : il est ajouté une fois aux bases
+    /// existantes. Dossier absent (cas normal) : rien n'est ajouté ni mémorisé. <c>ShippedAssetsTests</c> interdit tout autre contenu.
+    /// </summary>
     private const int ShippedCatalogVersion = 1;
 
     private void CreateReportServices()

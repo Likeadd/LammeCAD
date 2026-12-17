@@ -31,6 +31,16 @@ foreach ($d in 'assets\symbols', 'assets\articles-start', 'docs\user\fr') {
   if (-not (Test-Path $dst)) { Write-Warning "Dossier absent du paquet : $d" }
 }
 
+# Mentions des composants tiers : obligatoires dans tout paquet livré (licences MIT, Apache-2.0, Ms-PL, OFL).
+$notices = 'THIRD-PARTY-NOTICES.txt'
+Copy-Item "$repo\$notices" (Join-Path $app $notices) -Force
+$runtime = (Get-Content "$app\LammeCAD.runtimeconfig.json" -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks | Where-Object name -eq 'Microsoft.NETCore.App'
+if ($runtime -and -not (Select-String "$repo\$notices" -Pattern $runtime.version -SimpleMatch -Quiet)) {
+  Write-Warning "Runtime .NET publié : $($runtime.version), absent de $notices : mettre à jour build/licenses et ThirdPartyNotices.cs"
+}
+# Catalogues relevés sur des sites de fabricants : jamais livrés (droit des bases de données).
+if (Test-Path "$app\assets\articles-catalogue\*.json") { throw 'assets\articles-catalogue : aucun catalogue fabricant dans un paquet livré' }
+
 $zip = Join-Path $Out "LammeCAD-$version-win-x64-portable.zip"
 Compress-Archive -Path "$app\*" -DestinationPath $zip -CompressionLevel Optimal
 $mb = [math]::Round(((Get-ChildItem $app -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB, 1)

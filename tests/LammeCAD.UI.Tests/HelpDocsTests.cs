@@ -108,6 +108,44 @@ public class HelpDocsTests
     }
 
     [Fact]
+    public void About_opens_the_third_party_notices_shipped_next_to_the_application()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = rig.Vm(ui);
+        File.Exists(vm.ThirdPartyNoticesPath).Should().BeTrue("THIRD-PARTY-NOTICES.txt est copié à côté de l'exécutable");
+        vm.Registry.Execute("help.about").Should().BeTrue();
+        ui.OpenedDocuments.Should().BeEmpty();
+        ui.AboutLicenses!.Invoke();
+        ui.OpenedDocuments.Should().Equal(vm.ThirdPartyNoticesPath);
+
+        vm.ThirdPartyNoticesPath = Path.Combine(rig.Root, "absent.txt");
+        vm.DocsDirectory = DocsDir;
+        vm.Registry.Execute("help.license.thirdparty").Should().BeTrue();
+        ui.OpenedDocuments[^1].Should().EndWith("licences.md", "à défaut du fichier, la page de la documentation");
+    }
+
+    [Fact]
+    public void About_window_shows_the_licences_button_which_keeps_the_window_open() => StaHost.Run(() =>
+    {
+        int opened = 0;
+        var w = new MessageWindow("LammeCAD", "LammeCAD", MessageButtons.Ok, MessageKind.Info, ("Licences", () => opened++)) { ShowActivated = false };
+        w.Show();
+        try
+        {
+            static IEnumerable<System.Windows.Controls.Button> Buttons(System.Windows.DependencyObject d) => System.Windows.LogicalTreeHelper.GetChildren(d).OfType<System.Windows.DependencyObject>()
+                .SelectMany(c => c is System.Windows.Controls.Button b ? [b] : Buttons(c));
+            var buttons = Buttons(w).ToList();
+            buttons.Should().HaveCount(2);
+            buttons.Single(b => Equals(b.Content, "Licences")).RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            opened.Should().Be(1);
+            w.IsVisible.Should().BeTrue();
+        }
+        finally { w.Close(); }
+        return 0;
+    });
+
+    [Fact]
     public void Docs_open_launches_index_when_present_and_warns_when_missing()
     {
         using var rig = new Rig();

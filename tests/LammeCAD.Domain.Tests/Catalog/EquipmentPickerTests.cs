@@ -1,21 +1,17 @@
 using FluentAssertions;
 using LammeCAD.Domain.Articles;
+using LammeCAD.TestSupport;
 using Xunit;
 using Xunit.Abstractions;
 
 namespace LammeCAD.Domain.Tests;
 
-/// <summary>Choix guidé du matériel : classement en catégories, critères normalisés, filtres en cascade, sur la base réellement livrée.</summary>
+/// <summary>Choix guidé du matériel : classement en catégories, critères normalisés, filtres en cascade, sur une base de départ et un grand catalogue fictifs.</summary>
 public class EquipmentPickerTests(ITestOutputHelper output)
 {
-    private static readonly Lazy<IReadOnlyList<EquipmentItem>> Shipped = new(() =>
-    {
-        var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (d != null && !Directory.Exists(Path.Combine(d.FullName, "assets", "articles-catalogue"))) d = d.Parent;
-        var root = Path.Combine(d!.FullName, "assets");
-        return EquipmentItem.Index(new[] { "articles-start", "articles-catalogue" }.SelectMany(f => Directory.EnumerateFiles(Path.Combine(root, f), "*.json"))
-            .SelectMany(f => ArticleJson.Parse(File.ReadAllText(f)).Articles));
-    });
+    private static readonly Lazy<IReadOnlyList<EquipmentItem>> Catalogue = new(() =>
+        EquipmentItem.Index(new[] { FictiveEquipment.StartFolder, FictiveEquipment.CatalogueFolder }.SelectMany(f => Directory.EnumerateFiles(f, "*.json"))
+            .SelectMany(f => ArticleJson.Parse(File.ReadAllText(f)).Articles)));
 
     private static Article A(string reference, string family, string designation = "", params (string K, string V)[] c) => new()
     {
@@ -82,9 +78,9 @@ public class EquipmentPickerTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Shipped_catalogue_is_large_classified_and_every_offered_choice_finds_equipment()
+    public void A_large_catalogue_is_classified_and_every_offered_choice_finds_equipment()
     {
-        var items = Shipped.Value;
+        var items = Catalogue.Value;
         items.Count.Should().BeGreaterThan(10_400);
         items.Select(i => i.Article.Key).Should().OnlyHaveUniqueItems();
         var picker = new EquipmentPicker(items);
@@ -101,20 +97,20 @@ public class EquipmentPickerTests(ITestOutputHelper output)
                     picker.Choose(f.Facet, null);
                 }
         }
-        picker.CategoryCounts()["other"].Should().BeLessThan(20, "le matériel livré est classé");
+        picker.CategoryCounts()["other"].Should().BeLessThan(20, "le matériel est classé");
     }
 
     [Fact]
     public void Breaker_is_found_step_by_step_and_the_remaining_choices_stay_coherent()
     {
-        var p = new EquipmentPicker(Shipped.Value);
+        var p = new EquipmentPicker(Catalogue.Value);
         p.Apply(EquipmentCategories.ForSymbol("iec.prot.breaker1pn"));
         p.Category.Should().Be("breaker");
         p.Choices[EquipmentFacet.Poles].Should().Be("1P+N");
         p.Choose(EquipmentFacet.Rating, "2 A");
         p.Facets().Single(f => f.Facet == EquipmentFacet.Curve).Options.Select(o => o.Value).Should().Equal("C");
         p.Choose(EquipmentFacet.Curve, "C");
-        p.Results().Select(a => a.Reference).Should().Contain("A9P22602");
+        p.Results().Select(a => a.Reference).Should().Contain(FictiveEquipment.Breaker1PN2AC);
         p.Results().Should().OnlyContain(a => BreakerSelector.Read(a) == new BreakerSpec("1P+N", 2, "C"));
 
         p.SetCategory("rcbo");
@@ -126,11 +122,11 @@ public class EquipmentPickerTests(ITestOutputHelper output)
     [Fact]
     public void Text_finds_a_reference_first_and_words_in_any_order_accents_ignored()
     {
-        var p = new EquipmentPicker(Shipped.Value);
-        p.SetText("2002-1401");
-        p.Results()[0].Reference.Should().Be("2002-1401");
-        p.SetText("wago RELAIS temporise");
-        p.Results().Should().NotBeEmpty().And.OnlyContain(a => a.Manufacturer == "WAGO");
+        var p = new EquipmentPicker(Catalogue.Value);
+        p.SetText(FictiveEquipment.Terminal);
+        p.Results()[0].Reference.Should().Be(FictiveEquipment.Terminal);
+        p.SetText("bornes RELAIS temporise");
+        p.Results().Should().NotBeEmpty().And.OnlyContain(a => a.Manufacturer == FictiveEquipment.Terminals);
         p.SetText("alimentation 24v 10a");
         p.Results().Should().NotBeEmpty("« 24v » trouve « 24 V »");
         p.SetText("zzz-inconnu");
@@ -139,16 +135,16 @@ public class EquipmentPickerTests(ITestOutputHelper output)
     }
 
     [Fact]
-    public void Scraped_type_codes_take_precedence_over_the_ambiguous_fields()
+    public void Curve_and_residual_current_type_are_not_confused_and_every_article_is_to_validate()
     {
-        var byRef = Shipped.Value.ToDictionary(i => i.Article.Reference, i => i);
-        var rcbo = byRef["09959223"];   // FIC 13/0,03/1+N-B NK : courbe C, type B (le champ relevé « courbe » valait B, « pôles » valait 1)
+        var byRef = Catalogue.Value.ToDictionary(i => i.Article.Reference, i => i);
+        var rcbo = byRef[FictiveEquipment.Rcbo];   // 13 A, 30 mA, 1P+N : courbe C, type B
         rcbo.Values[EquipmentFacet.Curve].Should().Be("C");
         rcbo.Values[EquipmentFacet.RcdType].Should().Be("B");
         rcbo.Values[EquipmentFacet.Poles].Should().Be("1P+N");
         rcbo.Values[EquipmentFacet.Rating].Should().Be("13 A");
         rcbo.Values[EquipmentFacet.Sensitivity].Should().Be("30 mA");
-        Shipped.Value.Where(i => i.Article.Reference.Length > 0 && i.Article.Manufacturer is "WAGO" or "DOEPKE" or "FIBOX")
+        Catalogue.Value.Where(i => i.Article.Reference.Length > 0 && i.Article.Manufacturer is FictiveEquipment.Terminals or FictiveEquipment.Din or FictiveEquipment.Boxes)
             .Should().OnlyContain(i => i.Article.Characteristics[ArticleKeys.Status] == ArticleKeys.ToValidate);
     }
 }

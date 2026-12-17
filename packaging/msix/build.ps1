@@ -22,6 +22,9 @@ if ($LASTEXITCODE) { throw 'publish UI' }
 dotnet publish "$repo\src\LammeCAD.Cli\LammeCAD.Cli.csproj" -c Release -r win-x64 --self-contained -o "$stage\cli" | Out-Host
 if ($LASTEXITCODE) { throw 'publish CLI' }
 
+Copy-Item "$repo\THIRD-PARTY-NOTICES.txt" "$stage\THIRD-PARTY-NOTICES.txt"
+if (Test-Path "$stage\app\assets\articles-catalogue\*.json") { throw 'assets\articles-catalogue : aucun catalogue fabricant dans un paquet livré' }
+
 # 2. Logos : dessin vectoriel propre (éclair sur fond uni), aucun asset tiers
 function New-Logo($name, $w, $h) {
   $bmp = New-Object System.Drawing.Bitmap $w, $h
@@ -48,7 +51,7 @@ $pkg = Join-Path $Out "LammeCAD_$version`_x64_UNSIGNED.msix"
 # 5. Contrôle : dépaquetage et présence des éléments attendus
 $chk = Join-Path $Out 'unpacked'
 & $makeappx unpack /p $pkg /d $chk /o | Out-Host; if ($LASTEXITCODE) { throw 'makeappx unpack' }
-$need = 'app\LammeCAD.exe','cli\lammecad.exe','resources.pri','AppxManifest.xml','Assets\StoreLogo.png',
+$need = 'app\LammeCAD.exe','cli\lammecad.exe','resources.pri','AppxManifest.xml','Assets\StoreLogo.png','THIRD-PARTY-NOTICES.txt','app\THIRD-PARTY-NOTICES.txt',
         'app\assets\symbols','app\assets\articles','app\assets\plc','cli\assets\symbols','app\docs\user\fr\index.md'
 $miss = $need | Where-Object { -not (Test-Path (Join-Path $chk $_)) }
 if (-not (Get-ChildItem "$chk\app" -Directory | Where-Object Name -eq 'en')) { $miss += 'app\en (satellites)' }

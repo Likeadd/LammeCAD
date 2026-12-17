@@ -61,10 +61,11 @@
   <data name="cmd.help.about" xml:space="preserve"><value>About LammeCAD</value></data>
   <data name="cmd.help.docs.open" xml:space="preserve"><value>Open the documentation</value></data>
   <data name="cmd.help.license.info" xml:space="preserve"><value>License information</value></data>
+  <data name="cmd.help.license.thirdparty" xml:space="preserve"><value>Third-party licences</value></data>
   <data name="cmd.help.shortcuts.show" xml:space="preserve"><value>Show shortcuts</value></data>
   <data name="help.docs.missing" xml:space="preserve"><value>Documentation not found: {0}</value></data>
   <data name="help.license.text" xml:space="preserve"><value>LammeCAD is proprietary software, all rights reserved (LICENSE file).
-Third-party licenses: "Licences" page of the documentation (Help, Open the documentation).
+Third-party licences: THIRD-PARTY-NOTICES.txt file (Help, Third-party licences).
 PDF generation: QuestPDF, Community license (MIT) under conditions, paid above USD 1M annual gross revenue (source: license shipped with the package). To be checked before commercial distribution.</value></data>
   <data name="cmd.layout.accessory.add" xml:space="preserve"><value>Add an accessory…</value></data>
   <data name="cmd.layout.check" xml:space="preserve"><value>Check the layout (indicative)</value></data>

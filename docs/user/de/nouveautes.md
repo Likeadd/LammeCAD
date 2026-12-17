@@ -10,6 +10,7 @@
 - **Prüfung**: Reparatur von Verknüpfungen auf ein fehlendes Symbol oder einen fehlenden Draht (`project.repair`).
 - **Hilfe**: Ereignisprotokoll (`help.log.open`), Suche in der Hilfe (`help.search`), geführtes Tutorial (`help.tutorial.start`), Problem melden (`help.report.issue`).
 - **Anzeige und Einstellungen**: ausblendbare Symbolleiste (`view.toolbar.toggle`), Aktualisieren (`view.refresh`), Anzeigeeinheiten mm oder Zoll (`env.units.set`), Zeichnungsnorm des Projekts (`env.standards.set`).
+- **Betriebsmittelkatalog**: Herstellerkataloge werden nicht mehr mitgeliefert; die offizielle Datei des Herstellers importieren (BMEcat, Excel, CSV). Vorhandene Datenbanken bleiben unverändert. **Hilfe**: vollständige Lizenzen der Drittkomponenten (`help.license.thirdparty`).
 
 ## 0.2.1
 

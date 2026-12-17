@@ -10,6 +10,7 @@
 - **Verificación**: reparación de vínculos a un símbolo o hilo desaparecido (`project.repair`).
 - **Ayuda**: registro de eventos (`help.log.open`), búsqueda en la ayuda (`help.search`), tutorial guiado (`help.tutorial.start`), informar de un problema (`help.report.issue`).
 - **Visualización y ajustes**: barra de herramientas ocultable (`view.toolbar.toggle`), actualizar (`view.refresh`), unidades de visualización mm o pulgadas (`env.units.set`), norma de dibujo del proyecto (`env.standards.set`).
+- **Catálogo de material**: ya no se incluyen catálogos de fabricantes; importe el archivo oficial del fabricante (BMEcat, Excel, CSV). Sus bases existentes no cambian. **Ayuda**: licencias completas de terceros (`help.license.thirdparty`).
 
 ## 0.2.1
 

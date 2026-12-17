@@ -40,6 +40,9 @@ public sealed class FakeUi : IUiServices
         return RequiredStarts is { Count: > 0 } q ? q.Dequeue() : null;
     }
 
+    /// <summary>Action du bouton « licences » de la dernière fenêtre « À propos ».</summary>
+    public Action? AboutLicenses { get; private set; }
+    public void ShowAbout(string text, string licensesLabel, Action openLicenses) { Messages.Add("info: " + text); AboutLicenses = openLicenses; }
     public void Info(string text) => Messages.Add("info: " + text);
     public void Warn(string text) => Messages.Add("warn: " + text);
     public void Error(string text) => Messages.Add("error: " + text);

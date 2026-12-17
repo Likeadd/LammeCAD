@@ -41,6 +41,16 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+; Déjà compris dans SourceDir ; nommé ici pour que la compilation échoue s'il manque.
+Source: "{#SourceDir}\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
+
+[InstallDelete]
+; Mise à jour depuis une version <= 0.3.1 : catalogues fabricants retirés de la distribution.
+Type: files; Name: "{app}\assets\articles-catalogue\wago.json"
+Type: files; Name: "{app}\assets\articles-catalogue\doepke.json"
+Type: files; Name: "{app}\assets\articles-catalogue\fibox.json"
+Type: dirifempty; Name: "{app}\assets\articles-catalogue"
+Type: files; Name: "{app}\assets\articles-start\fabricants-sites-officiels.json"
 
 [Icons]
 Name: "{autoprograms}\LammeCAD"; Filename: "{app}\LammeCAD.exe"

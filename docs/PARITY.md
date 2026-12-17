@@ -347,6 +347,7 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 | Ouvrir le journal d'événements | `help.log.open` | F-17 | fait | `events.log` dans le dossier des réglages, rotation à 2 Mo ; HelpDocsTests.The_event_log_keeps_the_journal_lines_and_opens_from_the_help_menu |
 | Signaler un problème | `help.report.issue` | F-17 | fait | page « nouveau ticket » du dépôt préremplie (version, système, langue), rien n'est envoyé ; HelpAndEnvironmentUiTests.Help_search_lists_sections_and_opens_the_best_page_whats_new_and_issue_page_open |
 | Informations sur la licence | `help.license.info` | F-17 | partiel | la licence de LammeCAD lui-même n'est pas définie ; composants tiers : `licences.md` généré ; `HelpDocGeneratorTests.E2_licences_md_equals_generator_output_and_no_commercial_license` |
+| Licences des composants tiers | `help.license.thirdparty` | F-17 | fait | ouvre `THIRD-PARTY-NOTICES.txt`, à défaut `licences.md` ; `HelpDocsTests.About_opens_the_third_party_notices_shipped_next_to_the_application` |
 | À propos | `help.about` | F-17 | fait | `HelpDocsTests.Help_commands_are_registered_and_show_the_expected_information` (version d'assemblage, mention QuestPDF Community à vérifier) |
 
 ## Raccourcis par défaut
