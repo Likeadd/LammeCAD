@@ -10,6 +10,7 @@ using LammeCAD.Infrastructure.Articles;
 using LammeCAD.Infrastructure.Exchange;
 using LammeCAD.Infrastructure.Import;
 using LammeCAD.Infrastructure.Persistence;
+using LammeCAD.TestSupport;
 using Xunit;
 
 namespace LammeCAD.Infrastructure.Tests;
@@ -17,43 +18,39 @@ namespace LammeCAD.Infrastructure.Tests;
 /// <summary>Base d'articles (P19/b) : données de départ, migration du schéma, import CSV hostile, dédoublonnage.</summary>
 public class ArticleDatabaseTests
 {
-    private static string StartFolder()
-    {
-        var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (d != null && !Directory.Exists(Path.Combine(d.FullName, "assets", "articles-start"))) d = d.Parent;
-        return d == null ? throw new DirectoryNotFoundException("assets/articles-start") : Path.Combine(d.FullName, "assets", "articles-start");
-    }
+    /// <summary>Nomenclature de 41 lignes + 149 références de fabricants, fictives : rien de tel n'est livré.</summary>
+    private static string StartFolder() => FictiveEquipment.StartFolder;
 
     [Fact]
     public void Starter_library_holds_the_deduplicated_user_articles_without_project_data()
     {
         using var dir = new TempDir();
         var cat = ArticleLibrary.BuildFromFolder(StartFolder(), dir.File("articles.vlib"));
-        cat.Count.Should().Be(41 + 149, "nomenclature utilisateur + références relevées sur les sites des fabricants");
+        cat.Count.Should().Be(41 + 149, "nomenclature + références fabricants, fictives");
         cat.All.Select(a => a.Key).Should().OnlyHaveUniqueItems();
-        var user = cat.All.Where(a => a.Characteristics[ArticleKeys.Source] == "nomenclature utilisateur").ToList();
+        var user = cat.All.Where(a => a.Characteristics[ArticleKeys.Source] == FictiveEquipment.UserSource).ToList();
         user.Should().HaveCount(41);
         cat.All.Should().OnlyContain(a => a.Characteristics[ArticleKeys.Status] == ArticleKeys.ToValidate);
-        // références fabricants : chacune porte l'adresse de la page officielle lue (se.com ou legrand.fr), jamais de prix
+        // références fabricants : chacune porte l'adresse de sa page (domaine fictif), jamais de prix
         var official = cat.All.Except(user).ToList();
         official.Should().OnlyContain(a => a.DatasheetUrl.StartsWith("https://", StringComparison.Ordinal)
-            && (new[] { "se.com/", "legrand.fr/", "siemens.com/", "new.abb.com/" }.Any(d => a.DatasheetUrl.Contains(d, StringComparison.Ordinal)))
+            && a.DatasheetUrl.Contains("fabricant-fictif.example/", StringComparison.Ordinal)
             && a.Characteristics[ArticleKeys.Source].Contains(a.DatasheetUrl, StringComparison.Ordinal));
-        cat.Find("GV2ME10")!.Characteristics["Plage de réglage"].Should().Be("4..6,3A");
-        cat.Find("LC1D18P7")!.Characteristics["Tension bobine"].Should().Be("230Vca");
+        cat.Find("DEMO-DM-09")!.Characteristics["Plage de réglage"].Should().Be("4..6,3A");
+        cat.Find("DEMO-CT-05")!.Characteristics["Tension bobine"].Should().Be("230Vca");
         cat.All.Should().OnlyContain(a => a.Price == null && a.Supplier == "");
-        cat.Find("lc1d09bl")!.Manufacturer.Should().Be("SCHNEIDER ELECTRIC");
-        cat.Find("lc1d09bl")!.Family.Should().Be("Contacteur");
-        cat.Find("GV2L07")!.Manufacturer.Should().BeEmpty("le fabricant n'est pas dans le texte d'origine : il reste vide");
-        cat.Find("2476450000")!.Designation.Should().BeEmpty();
-        var text = File.ReadAllText(Path.Combine(StartFolder(), "materiel-utilisateur.json"));
+        cat.Find(FictiveEquipment.Contactor.ToLowerInvariant())!.Manufacturer.Should().Be(FictiveEquipment.Power);
+        cat.Find(FictiveEquipment.Contactor.ToLowerInvariant())!.Family.Should().Be("Contacteur");
+        cat.Find(FictiveEquipment.NoManufacturer)!.Manufacturer.Should().BeEmpty("le fabricant n'est pas dans le texte d'origine : il reste vide");
+        cat.Find(FictiveEquipment.NoDesignation)!.Designation.Should().BeEmpty();
+        var text = File.ReadAllText(Path.Combine(StartFolder(), "nomenclature-fictive.json"));
         text.ToUpperInvariant().Should().NotContain("FOLIO");
         // nom du client et codes / intitulés du projet d'origine : jamais en clair dans le dépôt, comparés par condensat SHA-256 de chaque mot normalisé
         var tokens = Tokens(text).Select(Sha256).ToHashSet(StringComparer.Ordinal);
         tokens.Intersect(ForbiddenDigests).Should().BeEmpty("aucune donnée du projet d'origine dans la base de départ");
         Tokens("Société X — projet ÀBC-12").Should().Equal("SOCIETE", "X", "PROJET", "ABC", "12");
         SqliteArticleCatalog.Open(dir.File("articles.vlib")).Count.Should().Be(41 + 149, "écrit puis relu après integrity_check");
-        var officialTokens = Tokens(File.ReadAllText(Path.Combine(StartFolder(), "fabricants-sites-officiels.json"))).Select(Sha256).ToHashSet(StringComparer.Ordinal);
+        var officialTokens = Tokens(File.ReadAllText(Path.Combine(StartFolder(), "fabricants-fictifs.json"))).Select(Sha256).ToHashSet(StringComparer.Ordinal);
         officialTokens.Intersect(ForbiddenDigests).Should().BeEmpty();
     }
 

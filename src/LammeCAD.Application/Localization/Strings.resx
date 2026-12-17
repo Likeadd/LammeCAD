@@ -61,10 +61,11 @@
   <data name="cmd.help.about" xml:space="preserve"><value>À propos de LammeCAD</value></data>
   <data name="cmd.help.docs.open" xml:space="preserve"><value>Ouvrir la documentation</value></data>
   <data name="cmd.help.license.info" xml:space="preserve"><value>Informations sur la licence</value></data>
+  <data name="cmd.help.license.thirdparty" xml:space="preserve"><value>Licences des composants tiers</value></data>
   <data name="cmd.help.shortcuts.show" xml:space="preserve"><value>Afficher les raccourcis</value></data>
   <data name="help.docs.missing" xml:space="preserve"><value>Documentation introuvable : {0}</value></data>
   <data name="help.license.text" xml:space="preserve"><value>LammeCAD est un logiciel propriétaire, tous droits réservés (fichier LICENSE).
-Licences des composants tiers : page « Licences » de la documentation (Aide, Ouvrir la documentation).
+Licences des composants tiers : fichier THIRD-PARTY-NOTICES.txt (Aide, Licences des composants tiers).
 Génération PDF : QuestPDF, licence Community (MIT) sous conditions, payante au-delà de 1 M USD de chiffre d'affaires annuel (source : licence livrée avec le paquet). À vérifier avant diffusion commerciale.</value></data>
   <data name="cmd.layout.accessory.add" xml:space="preserve"><value>Ajouter un accessoire…</value></data>
   <data name="cmd.layout.check" xml:space="preserve"><value>Contrôler l'implantation (indicatif)</value></data>
@@ -2079,9 +2080,10 @@ Les retirer ?</value></data>
   <data name="appearance.frame.custom" xml:space="preserve"><value>Cadre LammeCAD (barre de titre dessinée)</value></data>
   <data name="appearance.frame.note" xml:space="preserve"><value>Le cadre Windows est toujours utilisé en contraste élevé.</value></data>
   <data name="cmd.catalog.duplicate" xml:space="preserve"><value>Dupliquer l'article</value></data>
-  <data name="cmd.catalog.starter" xml:space="preserve"><value>Charger la base d'articles de départ (matériel de l'utilisateur)</value></data>
+  <data name="cmd.catalog.starter" xml:space="preserve"><value>Charger la base d'articles de départ</value></data>
   <data name="p19.db.duplicate" xml:space="preserve"><value>Dupliquer</value></data>
   <data name="p19.db.duplicated" xml:space="preserve"><value>Article {0} dupliqué en {1}.</value></data>
+  <data name="p19.db.starter.empty" xml:space="preserve"><value>Base d'articles vide créée : importez le catalogue officiel de vos fabricants (BMEcat, Excel ou CSV).</value></data>
   <data name="p19.db.starter.built" xml:space="preserve"><value>Base d'articles de départ chargée : {0} articles. Caractéristiques et familles À VALIDER.</value></data>
   <data name="p19.db.starter.merged" xml:space="preserve"><value>Base d'articles : {0} référence(s) de départ ajoutée(s) ; les articles existants ne sont pas modifiés.</value></data>
   <data name="p19.db.starter.merge.label" xml:space="preserve"><value>Ajout des références de départ</value></data>

@@ -52,8 +52,8 @@ Espacio «Informes» del carril (mosaicos «Final de expediente» y «Actualizar
   - Izquierda: categorías (interruptores automáticos, guardamotores, relés, contactores, variadores, bornes, cables, canaletas, armarios…) con su número de artículos. La categoría y el número de polos proceden del símbolo seleccionado cuando se conocen.
   - Centro: criterios propios de la categoría (polos, calibre, curva, tensión de bobina, sección, dimensiones…). Solo se ofrecen valores compatibles con las demás elecciones.
   - Un material con una característica desconocida desaparece en cuanto se elige ese criterio.
-- **Catálogo incluido**: unas 10 300 referencias de WAGO, Doepke y Fibox recogidas en la web, **POR VALIDAR** antes de un uso real, además de la base inicial (Schneider, Siemens, ABB, Legrand…). Se añaden una sola vez a la base articles.vlib; un artículo existente nunca se modifica y uno eliminado no vuelve. `catalog.starter` añade de nuevo las referencias que falten.
-- No se incluye ninguna canaleta y los únicos cables son latiguillos prefabricados: importar el catálogo oficial del fabricante (`catalog.import.bmecat`, Excel o CSV).
+- **Datos incluidos**: no se incluye ningún artículo. En el primer inicio se crea una base articles.vlib vacía, lista para sus artículos. `catalog.starter` la vuelve a abrir sin modificar sus artículos.
+- Para disponer de un catálogo completo, importe usted mismo el archivo oficial del fabricante: BMEcat con clases ETIM (`catalog.import.bmecat`), Excel o CSV. Respete sus condiciones de uso.
 
 ### Conectividad del artículo
 

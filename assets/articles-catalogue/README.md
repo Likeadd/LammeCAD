@@ -1,13 +1,11 @@
-# Catalogue de matériel livré
+# Catalogues de fabricants : aucun n'est livré
 
-10 319 articles (WAGO 6 894, Doepke 953, Fibox 2 472), produits par :
+Ce dossier ne contient plus de données. Les 10 319 articles WAGO, Doepke et Fibox relevés sur les sites des fabricants ont été retirés le 2026-12-17 :
+un catalogue en ligne est protégé par le droit du producteur de base de données, et le redistribuer demande l'accord écrit du fabricant.
 
-```
-python -I tools/import_bdsee.py <bibliotheque_electrique.jsonl> assets/articles-catalogue
-```
-
-- Source : pages publiques des fabricants, relevées par l'utilisateur ; chaque article porte « Source » (date du relevé) et l'adresse de sa fiche.
-- **Statut « À VALIDER »** : caractéristiques non vérifiées par un électricien ou un bureau d'études. Une valeur illisible est absente, jamais devinée.
-- Les descriptions longues ne sont pas reprises. Vérifier les conditions de réutilisation des fabricants avant toute diffusion commerciale.
-- Non couverts : goulottes, câbles au mètre, disjoncteurs moteur et variateurs (ces deux derniers viennent de `assets/articles-start`).
-- Après ajout de références, augmenter `ShippedCatalogVersion` dans `MainViewModel.Reports.cs` : les bases existantes reçoivent alors les nouveautés.
+- **L'utilisateur importe lui-même les catalogues officiels** dans LammeCAD : BMEcat 1.2 ou 2005 avec classes ETIM (`catalog.import.bmecat`), CSV ou Excel
+  (assistant d'import), modèle de classes ETIM (`catalog.import.etim`).
+- `tools/import_bdsee.py` reste disponible pour un **usage personnel**. Ses sorties ne doivent être ni ajoutées au dépôt ni livrées sans accord écrit du fabricant.
+- Garde-fous : `ShippedAssetsTests` échoue si un `.json` revient ici, `build/publish.ps1` et `packaging/msix/build.ps1` refusent de construire le paquet.
+- Avec un accord écrit : conserver l'accord, ajouter le fichier, rétablir le `Content` de `LammeCAD.UI.csproj`, adapter les garde-fous, puis augmenter
+  `ShippedCatalogVersion` (`MainViewModel.Reports.cs`) pour que les bases existantes reçoivent les articles.

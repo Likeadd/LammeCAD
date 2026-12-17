@@ -52,8 +52,8 @@ Bereich „Berichte“ der Leiste (Kacheln „Dokumentationsabschluss“ und „
   - Links: Kategorien (Leitungsschutzschalter, Motorschutzschalter, Relais, Schütze, Frequenzumrichter, Klemmen, Kabel, Verdrahtungskanäle, Gehäuse…) mit Anzahl. Kategorie und Polzahl stammen vom ausgewählten Symbol, sofern bekannt.
   - Mitte: Kriterien der Kategorie (Pole, Nennstrom, Charakteristik, Spulenspannung, Querschnitt, Abmessungen…). Es werden nur Werte angeboten, die zu den übrigen Angaben passen.
   - Ein Betriebsmittel mit unbekanntem Merkmal entfällt, sobald dieses Kriterium gewählt wird.
-- **Mitgelieferter Katalog**: etwa 10 300 im Web erfasste Artikel von WAGO, Doepke und Fibox, vor dem realen Einsatz **ZU PRÜFEN**, dazu die Startdatenbank (Schneider, Siemens, ABB, Legrand…). Sie werden nur einmal in die Datenbank articles.vlib übernommen; vorhandene Artikel werden nie geändert, gelöschte kommen nicht zurück. `catalog.starter` ergänzt fehlende Artikel erneut.
-- Verdrahtungskanäle sind nicht enthalten, und die einzigen Kabel sind vorkonfektionierte Leitungen: den offiziellen Herstellerkatalog importieren (`catalog.import.bmecat`, Excel oder CSV).
+- **Mitgelieferte Daten**: Es werden keine Artikel mitgeliefert. Beim ersten Start wird eine leere Datenbank articles.vlib für Ihre eigenen Artikel angelegt. `catalog.starter` öffnet sie wieder, ohne Ihre Artikel zu ändern.
+- Für einen vollständigen Katalog die offizielle Datei des Herstellers selbst importieren: BMEcat mit ETIM-Klassen (`catalog.import.bmecat`), Excel oder CSV. Dessen Nutzungsbedingungen beachten.
 
 ### Konnektivität des Artikels
 

@@ -52,8 +52,8 @@ For a complete dossier (cover page, contents, classification by section, numberi
   - Left: categories (circuit breakers, motor circuit breakers, relays, contactors, drives, terminal blocks, cables, wiring ducts, enclosures…) with the number of items. The category and the number of poles come from the selected symbol when they are known.
   - Centre: criteria specific to the category (poles, rated current, curve, coil voltage, cross-section, dimensions…). Only values compatible with the other choices are offered.
   - An item with an unknown characteristic disappears as soon as that criterion is chosen.
-- **Shipped catalogue**: about 10,300 WAGO, Doepke and Fibox references collected from the web, **TO BE VALIDATED** before real use, plus the starter database (Schneider, Siemens, ABB, Legrand…). They are added only once to the articles.vlib database; an existing article is never modified and a deleted one does not come back. `catalog.starter` adds the missing references again.
-- No wiring duct is shipped, and the only cables are pre-assembled leads: import the manufacturer's official catalogue (`catalog.import.bmecat`, Excel or CSV).
+- **Shipped data**: no article is shipped. On first start an empty articles.vlib database is created, ready for your own articles. `catalog.starter` reopens it without changing your articles.
+- For a full catalogue, import the official file supplied by the manufacturer yourself: BMEcat with ETIM classes (`catalog.import.bmecat`), Excel or CSV. Follow its terms of use.
 
 ### Part connectivity
 

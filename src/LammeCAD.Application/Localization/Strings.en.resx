@@ -61,10 +61,11 @@
   <data name="cmd.help.about" xml:space="preserve"><value>About LammeCAD</value></data>
   <data name="cmd.help.docs.open" xml:space="preserve"><value>Open the documentation</value></data>
   <data name="cmd.help.license.info" xml:space="preserve"><value>License information</value></data>
+  <data name="cmd.help.license.thirdparty" xml:space="preserve"><value>Third-party licences</value></data>
   <data name="cmd.help.shortcuts.show" xml:space="preserve"><value>Show shortcuts</value></data>
   <data name="help.docs.missing" xml:space="preserve"><value>Documentation not found: {0}</value></data>
   <data name="help.license.text" xml:space="preserve"><value>LammeCAD is proprietary software, all rights reserved (LICENSE file).
-Third-party licenses: "Licences" page of the documentation (Help, Open the documentation).
+Third-party licences: THIRD-PARTY-NOTICES.txt file (Help, Third-party licences).
 PDF generation: QuestPDF, Community license (MIT) under conditions, paid above USD 1M annual gross revenue (source: license shipped with the package). To be checked before commercial distribution.</value></data>
   <data name="cmd.layout.accessory.add" xml:space="preserve"><value>Add an accessory…</value></data>
   <data name="cmd.layout.check" xml:space="preserve"><value>Check the layout (indicative)</value></data>
@@ -2079,9 +2080,10 @@ Remove them?</value></data>
   <data name="appearance.frame.custom" xml:space="preserve"><value>LammeCAD frame (drawn title bar)</value></data>
   <data name="appearance.frame.note" xml:space="preserve"><value>The Windows frame is always used in high contrast.</value></data>
   <data name="cmd.catalog.duplicate" xml:space="preserve"><value>Duplicate article</value></data>
-  <data name="cmd.catalog.starter" xml:space="preserve"><value>Load the starter article database (user material)</value></data>
+  <data name="cmd.catalog.starter" xml:space="preserve"><value>Load the starter article database</value></data>
   <data name="p19.db.duplicate" xml:space="preserve"><value>Duplicate</value></data>
   <data name="p19.db.duplicated" xml:space="preserve"><value>Article {0} duplicated as {1}.</value></data>
+  <data name="p19.db.starter.empty" xml:space="preserve"><value>Empty article database created: import the official catalogue of your manufacturers (BMEcat, Excel or CSV).</value></data>
   <data name="p19.db.starter.built" xml:space="preserve"><value>Starter article database loaded: {0} articles. Families and characteristics TO BE VALIDATED.</value></data>
   <data name="p19.db.starter.merged" xml:space="preserve"><value>Article database: {0} starter reference(s) added; existing articles are not modified.</value></data>
   <data name="p19.db.starter.merge.label" xml:space="preserve"><value>Starter references added</value></data>

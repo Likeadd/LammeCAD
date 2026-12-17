@@ -52,8 +52,8 @@ Espace « Rapports » du rail (tuiles « Fin de dossier » et « Mettre à jour 
   - À gauche : catégories (disjoncteurs, disjoncteurs moteur, relais, contacteurs, variateurs, bornes, câbles, goulottes, coffrets…) avec leur nombre de matériels. La catégorie et le nombre de pôles viennent du symbole sélectionné quand ils sont connus.
   - Au centre : critères propres à la catégorie (pôles, calibre, courbe, tension de bobine, section, dimensions…). Seules les valeurs compatibles avec les autres choix sont proposées.
   - Un matériel dont une caractéristique est inconnue n'apparaît plus dès que ce critère est choisi.
-- **Catalogue livré** : environ 10 300 références WAGO, Doepke et Fibox relevées sur le web, **À VALIDER** avant usage réel, plus la base de départ (Schneider, Siemens, ABB, Legrand…). Elles sont ajoutées une seule fois à la base articles.vlib ; un article existant n'est jamais modifié et un article supprimé ne revient pas. `catalog.starter` ajoute à nouveau les références manquantes.
-- Aucune goulotte n'est livrée, et les seuls câbles sont des cordons préfabriqués : importer le catalogue officiel du fabricant (`catalog.import.bmecat`, Excel ou CSV).
+- **Données livrées** : aucun article n'est livré. Au premier démarrage, une base articles.vlib vide est créée, prête à recevoir vos articles. `catalog.starter` la rouvre sans modifier vos articles.
+- Pour disposer d'un catalogue complet, importer vous-même le fichier officiel fourni par le fabricant : BMEcat avec classes ETIM (`catalog.import.bmecat`), Excel ou CSV. Respecter ses conditions d'utilisation.
 
 ### Connectivité de l'article
 

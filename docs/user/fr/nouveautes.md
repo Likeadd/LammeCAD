@@ -15,6 +15,7 @@
 - **Vérification** : réparation des liens vers un symbole ou un fil disparu (`project.repair`).
 - **Aide** : journal d'événements (`help.log.open`), recherche dans l'aide (`help.search`), didacticiel guidé (`help.tutorial.start`), signaler un problème (`help.report.issue`).
 - **Affichage et réglages** : barre d'outils masquable (`view.toolbar.toggle`), rafraîchissement (`view.refresh`), unités d'affichage mm ou pouces (`env.units.set`), norme de dessin du projet (`env.standards.set`).
+- **Catalogue de matériel** : aucun article de fabricant n'est plus livré, la base de départ est vide ; importez le fichier officiel du fabricant (BMEcat, Excel, CSV). Vos bases existantes ne changent pas. **Aide** : licences complètes des composants tiers (`help.license.thirdparty`).
 
 ## 0.2.1
 

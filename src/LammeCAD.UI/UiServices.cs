@@ -16,6 +16,8 @@ public enum ExportMode { Lists, Pdf, Dxf }
 public interface IUiServices
 {
     void Info(string text);
+    /// <summary>Fenêtre « À propos » : texte et bouton ouvrant les licences des composants tiers.</summary>
+    void ShowAbout(string text, string licensesLabel, Action openLicenses);
     void Warn(string text);
     void Error(string text);
     /// <summary>Vrai = oui, faux = non, nul = annuler.</summary>
@@ -115,6 +117,7 @@ public sealed class WpfUiServices : IUiServices
     public void SetDefaultDirectory(string? directory) => _defaultDirectory = directory;
 
     // Boîtes traduites dans la langue de l'interface (MessageBox prend ses boutons dans la langue de Windows).
+    public void ShowAbout(string text, string licensesLabel, Action openLicenses) => MessageWindow.Show(Owner, text, link: (licensesLabel, openLicenses));
     public void Info(string text) => MessageWindow.Show(Owner, text, MessageButtons.Ok, MessageKind.Info);
     public void Warn(string text) => MessageWindow.Show(Owner, text, MessageButtons.Ok, MessageKind.Warning);
     public void Error(string text) => MessageWindow.Show(Owner, text, MessageButtons.Ok, MessageKind.Error);

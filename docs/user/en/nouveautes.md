@@ -15,6 +15,7 @@
 - **Check**: repair of links to a missing symbol or wire (`project.repair`).
 - **Help**: event log (`help.log.open`), search in the help (`help.search`), guided tutorial (`help.tutorial.start`), report a problem (`help.report.issue`).
 - **Display and settings**: hideable toolbar (`view.toolbar.toggle`), refresh (`view.refresh`), display units mm or inches (`env.units.set`), project drawing standard (`env.standards.set`).
+- **Equipment catalogue**: no manufacturer article is shipped any more, the starter database is empty; import the manufacturer's official file (BMEcat, Excel, CSV). Your existing databases are unchanged. **Help**: full third-party licences (`help.license.thirdparty`).
 
 ## 0.2.1
 

@@ -84,8 +84,20 @@ public sealed partial class MainViewModel
         Reg("help.shortcuts.show", "Afficher les raccourcis", H, "F-17", null, _ => Ui.Info(ShortcutsDoc.PlainText(Registry)));
         Reg("help.shortcuts.sheet", "Aide-mémoire des raccourcis…", H, "F-17", "Shift+F1", _ => Ui.ShowShortcutSheet(this));
         Reg("help.license.info", "Informations sur la licence", H, "F-17", null, _ => Ui.Info(Text.Get("help.license.text")));
+        Reg("help.license.thirdparty", "Licences des composants tiers", H, "F-17", null, _ => OpenThirdPartyNotices());
         Reg("help.about", "À propos de LammeCAD", H, "F-17", null,
-            _ => Ui.Info(string.Format(Text.Current, Text.Get("mvm-commands.037"), AboutInfo.VersionOf(typeof(MainViewModel).Assembly))));
+            _ => Ui.ShowAbout(string.Format(Text.Current, Text.Get("mvm-commands.037"), AboutInfo.VersionOf(typeof(MainViewModel).Assembly)),
+                Text.Get("cmd.help.license.thirdparty"), () => Registry.Execute("help.license.thirdparty")));
+    }
+
+    /// <summary>Mentions et textes de licence des composants tiers, installés à côté de l'exécutable (modifiable par les tests).</summary>
+    internal string ThirdPartyNoticesPath { get; set; } = Path.Combine(AppContext.BaseDirectory, ThirdPartyNotices.FileName);
+
+    /// <summary>Ouvre les mentions des composants tiers ; à défaut du fichier, la page « Licences » de la documentation.</summary>
+    private void OpenThirdPartyNotices()
+    {
+        if (File.Exists(ThirdPartyNoticesPath)) Ui.OpenDocument(ThirdPartyNoticesPath);
+        else OpenDocPage("licences.md");
     }
 
     /// <summary>Dossier de la documentation installée (copiée à côté de l'exécutable).</summary>

@@ -137,7 +137,7 @@ Continuer ?</value></data>
   <data name="breaker.reference" xml:space="preserve"><value>Référence</value></data>
   <data name="breaker.any" xml:space="preserve"><value>(tous)</value></data>
   <data name="breaker.spec" xml:space="preserve"><value>{0} {1} A courbe {2}, fabricant : {3}</value></data>
-  <data name="breaker.none" xml:space="preserve"><value>Aucun disjoncteur de la base d'articles ne correspond ({0}). Complétez la base (Importer un catalogue, Charger la base d'articles de départ) ou affectez la référence à la main.</value></data>
+  <data name="breaker.none" xml:space="preserve"><value>Aucun disjoncteur de la base d'articles ne correspond ({0}). Complétez la base (Importer un catalogue) ou affectez la référence à la main.</value></data>
   <data name="breaker.pick" xml:space="preserve"><value>{0} disjoncteurs correspondent ({1})</value></data>
   <data name="breaker.err.nocatalog" xml:space="preserve"><value>Aucune base d'articles ouverte.</value></data>
   <data name="breaker.err.poles" xml:space="preserve"><value>Pôles : 1P, 1P+N, 2P, 3P, 3P+N ou 4P.</value></data>

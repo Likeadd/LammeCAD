@@ -54,7 +54,9 @@ public sealed class MessageWindow : Window
         "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='TextBox'>" +
         "<ScrollViewer x:Name='PART_ContentHost' Focusable='False' HorizontalScrollBarVisibility='Hidden' VerticalScrollBarVisibility='Hidden' /></ControlTemplate>");
 
-    private MessageWindow(string text, string title, MessageButtons buttons, MessageKind kind)
+    private MessageWindow(string text, string title, MessageButtons buttons, MessageKind kind) : this(text, title, buttons, kind, null) { }
+
+    internal MessageWindow(string text, string title, MessageButtons buttons, MessageKind kind, (string Label, Action Run)? link)
     {
         Title = title;
         SizeToContent = SizeToContent.WidthAndHeight;
@@ -85,6 +87,12 @@ public sealed class MessageWindow : Window
             panel.Children.Add(b);
             return b;
         }
+        if (link is { } l)   // action facultative, à gauche des boutons ; la fenêtre reste ouverte
+        {
+            var b = new Button { Content = l.Label, MinWidth = 80, Padding = new Thickness(10, 3, 10, 3) };
+            b.Click += (_, _) => l.Run();
+            panel.Children.Add(b);
+        }
         var first = buttons == MessageButtons.Ok ? Add("msg.ok", true, true, true) : Add("msg.yes", true, true, false);
         if (buttons == MessageButtons.YesNo) Add("msg.no", false, false, true);
         if (buttons == MessageButtons.YesNoCancel) { Add("msg.no", false, false, false); Add("msg.cancel", null, false, true); }
@@ -101,9 +109,9 @@ public sealed class MessageWindow : Window
     }).Select(k => Text.Get(k, culture)).ToList();
 
     /// <summary>Affiche le message ; vrai pour OK/Oui, faux pour Non, nul pour Annuler ou la fermeture de la fenêtre.</summary>
-    public static bool? Show(Window? owner, string text, MessageButtons buttons = MessageButtons.Ok, MessageKind kind = MessageKind.Info, string title = "LammeCAD")
+    public static bool? Show(Window? owner, string text, MessageButtons buttons = MessageButtons.Ok, MessageKind kind = MessageKind.Info, string title = "LammeCAD", (string Label, Action Run)? link = null)
     {
-        var w = new MessageWindow(text, title, buttons, kind);
+        var w = new MessageWindow(text, title, buttons, kind, link);
         if (owner is { IsLoaded: true }) w.Owner = owner;
         else w.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         w.ShowDialog();
