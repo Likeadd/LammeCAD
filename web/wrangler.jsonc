@@ -1,0 +1,9 @@
+{
+  // Site statique (landing et atelier) : aucun code serveur, /api n'est pas déployé.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lammecad",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./dist"
+  }
+}
