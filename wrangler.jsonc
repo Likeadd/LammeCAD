@@ -1,0 +1,12 @@
+{
+  // Publie le site de web/ depuis la racine du dépôt, sans réglage dans Cloudflare.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "lammecad",
+  "compatibility_date": "2026-12-20",
+  "build": {
+    "command": "npm ci --prefix web && npm run build --prefix web"
+  },
+  "assets": {
+    "directory": "./web/dist"
+  }
+}
