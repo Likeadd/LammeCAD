@@ -9,11 +9,13 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Befehl | Kennung | Kürzel |
 |---|---|---|
 | Am Raster fangen | `view.snap.toggle` | `F9` |
+| Am Raster fangen (Schnelltaste) | `view.snap.quick` | `G` |
 | Texte am Raster fangen | `view.snap.text.toggle` | `Ctrl+F9` |
 | Betriebsmittel am Raster fangen | `view.snap.symbols.toggle` | `Shift+F9` |
 | Raster anzeigen | `view.grid.toggle` | `F7` |
 | Darstellung… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Orthogonalmodus | `view.ortho.toggle` | `F8` |
+| Nächster Rasterschritt (1 / 2,5 / 5 / 10 mm) | `view.grid.step.next` | `Shift+G` |
 | Vollbild | `view.fullscreen` | `F11` |
 | Anzeige aktualisieren | `view.refresh` | `F5` |
 | Lineale | `view.rulers.toggle` | `Ctrl+R` |

@@ -17,6 +17,12 @@ With the **Insert a symbol** tool (`symbol.insert`), the ghost hovering over a w
 - `view.snap.symbols.toggle` (`Shift+F9`): grid for **equipment** (placing and moving symbols). When disabled, the symbol is placed freely, but its pins still snap to neighbouring pins, wire ends and midpoints.
 - `view.snap.text.toggle` (`Ctrl+F9`): grid for text.
 
+Quick key **`G`** (`view.snap.quick`): toggles grid snapping, like `F9`, and shows a short message in the status bar ("Grid: on, step 5 mm"). Held for more than 0.4 s, it only acts while pressed: on release the previous state comes back.
+
+**`Shift+G`** (`view.grid.step.next`): next grid step of the active folio (1 / 2.5 / 5 / 10 mm), saved with the folio and undoable. The displayed grid thins out by itself when zooming out.
+
+**Snap to the middle of frame columns** (`view.snap.frame.toggle`, no default shortcut): when placing or moving a symbol, the insertion point locks onto the middle of the nearest frame column (and row), within one grid step. Off by default.
+
 The three settings are stored in the interface preferences (never in the project). If the general grid (`F9`) is off, no grid is applied.
 
 ## Multiple wires

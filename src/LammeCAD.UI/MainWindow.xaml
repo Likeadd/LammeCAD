@@ -6,7 +6,7 @@
         xmlns:panels="clr-namespace:LammeCAD.UI.Panels"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="{Binding Title}" Width="1400" Height="860" AllowDrop="True" Drop="Window_Drop"
-        PreviewKeyDown="Window_PreviewKeyDown"
+        PreviewKeyDown="Window_PreviewKeyDown" PreviewKeyUp="Window_PreviewKeyUp"
         Background="{DynamicResource Volt.Bg}" Foreground="{DynamicResource Volt.Text}"
         FontFamily="{DynamicResource Volt.FontFamily}" FontSize="{DynamicResource Volt.FontSize}">
     <Border x:Name="FrameRoot" BorderBrush="{DynamicResource Volt.Border}" BorderThickness="0">

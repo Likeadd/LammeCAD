@@ -20,6 +20,20 @@ public partial class StatusPanel : UserControl
         InitializeComponent();
         Loaded += (_, _) => { CursorMoved -= OnCursorMoved; CursorMoved += OnCursorMoved; };
         Unloaded += (_, _) => CursorMoved -= OnCursorMoved;
+        // message bref (« Grille : activée, pas 5 mm ») : visible 2,5 s après chaque bascule rapide
+        var hide = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+        hide.Tick += (_, _) => { hide.Stop(); StatusNotice.Visibility = Visibility.Collapsed; };
+        DataContextChanged += (_, e) =>
+        {
+            if (e.OldValue is MainViewModel old) old.PropertyChanged -= OnMainChanged;
+            if (e.NewValue is MainViewModel vm) vm.PropertyChanged += OnMainChanged;
+        };
+        void OnMainChanged(object? s, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(MainViewModel.QuickNotice)) return;
+            StatusNotice.Visibility = Visibility.Visible;
+            hide.Stop(); hide.Start();
+        }
     }
 
     /// <summary>Point du folio sous une position du canevas (unités indépendantes) à la densité donnée : même conversion que le canevas.</summary>

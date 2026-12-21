@@ -17,6 +17,12 @@ Mit dem Werkzeug **Symbol einfügen** (`symbol.insert`) übernimmt das Vorschau-
 - `view.snap.symbols.toggle` (`Shift+F9`): Raster für **Betriebsmittel** (Setzen und Verschieben von Symbolen). Ist es deaktiviert, wird das Symbol frei gesetzt, aber seine Anschlüsse rasten weiterhin an benachbarten Anschlüssen, Leitungsenden und Mittelpunkten ein.
 - `view.snap.text.toggle` (`Ctrl+F9`): Raster für Texte.
 
+Schnelltaste **`G`** (`view.snap.quick`): schaltet das Rasterfangen um, wie `F9`, und zeigt eine kurze Meldung in der Statusleiste („Raster: ein, Schritt 5 mm"). Länger als 0,4 s gehalten, wirkt sie nur während des Drückens: beim Loslassen kehrt der vorherige Zustand zurück.
+
+**`Umschalt+G`** (`view.grid.step.next`): nächster Rasterschritt des aktiven Blatts (1 / 2,5 / 5 / 10 mm), mit dem Blatt gespeichert und rückgängig zu machen. Das angezeigte Raster lichtet sich beim Herauszoomen von selbst.
+
+**Fangen in der Mitte der Rahmenspalten** (`view.snap.frame.toggle`, ohne Standardkürzel): beim Platzieren oder Verschieben eines Symbols rastet der Einfügepunkt in der Mitte der nächsten Rahmenspalte (und -zeile) ein, innerhalb eines Rasterschritts. Standardmäßig aus.
+
 Die drei Einstellungen werden in den Oberflächeneinstellungen gespeichert (nie im Projekt). Ist das allgemeine Raster (`F9`) ausgeschaltet, wird kein Raster angewendet.
 
 ## Mehrfachleitungen

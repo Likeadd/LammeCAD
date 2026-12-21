@@ -9,11 +9,13 @@ Default shortcuts; they can be modified in Settings › Shortcuts (`settings.ope
 | Command | Identifier | Shortcut |
 |---|---|---|
 | Snap to grid | `view.snap.toggle` | `F9` |
+| Snap to grid (quick key) | `view.snap.quick` | `G` |
 | Snap to grid for text | `view.snap.text.toggle` | `Ctrl+F9` |
 | Snap to grid for equipment | `view.snap.symbols.toggle` | `Shift+F9` |
 | Show grid | `view.grid.toggle` | `F7` |
 | Appearance… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Orthogonal mode | `view.ortho.toggle` | `F8` |
+| Next grid step (1 / 2.5 / 5 / 10 mm) | `view.grid.step.next` | `Shift+G` |
 | Full screen | `view.fullscreen` | `F11` |
 | Refresh the display | `view.refresh` | `F5` |
 | Rulers | `view.rulers.toggle` | `Ctrl+R` |

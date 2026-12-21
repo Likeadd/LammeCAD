@@ -32,6 +32,27 @@ public sealed class Snapper
     /// <summary>Accrochage à la grille des textes ; sans effet si <see cref="GridEnabled"/> est faux.</summary>
     public bool TextGridEnabled { get; set; } = true;
 
+    /// <summary>Pose de symboles : accrochage au milieu des colonnes et des rangées du cadre du folio, à moins d'un pas de grille (faux par défaut).</summary>
+    public bool FrameSnapEnabled { get; set; }
+
+    /// <summary>Pas de grille proposés par <c>Maj+G</c>, en mm.</summary>
+    public static readonly IReadOnlyList<double> GridSteps = new[] { 1, 2.5, 5, 10 };
+
+    /// <summary>Pas suivant de <see cref="GridSteps"/> (cycle) ; un pas hors liste passe au premier pas supérieur.</summary>
+    public static double NextGridStep(double current) =>
+        GridSteps.FirstOrDefault(s => s > current + 1e-9) is var n && n > 0 ? n : GridSteps[0];
+
+    /// <summary>Milieux de colonnes et de rangées du cadre les plus proches, s'ils sont à moins de <paramref name="reach"/> mm (sinon la coordonnée reçue).</summary>
+    public static Point2 ToFrameMiddles(Point2 p, Point2 raw, FolioFrame fr, double reach)
+    {
+        double x = p.X, y = p.Y;
+        int col = (int)Math.Floor((raw.X - FolioFrame.InnerMargin) / fr.ColumnWidth) + 1;
+        if (col >= 1 && col <= fr.Columns && Math.Abs(raw.X - (fr.ColumnX(col) + (fr.ColumnWidth / 2))) <= reach) x = fr.ColumnX(col) + (fr.ColumnWidth / 2);
+        int row = (int)Math.Floor((raw.Y - FolioFrame.InnerMargin) / fr.RowHeight) + 1;
+        if (row >= 1 && row <= fr.Rows && Math.Abs(raw.Y - (fr.RowY(row) + (fr.RowHeight / 2))) <= reach) y = fr.RowY(row) + (fr.RowHeight / 2);
+        return new Point2(x, y);
+    }
+
     private bool GridFor(SnapFor purpose) => GridEnabled && purpose switch { SnapFor.Symbol => SymbolGridEnabled, SnapFor.Text => TextGridEnabled, _ => true };
 
     /// <summary>Distance d'accrochage aux objets, en mm (le rendu la dérive du zoom : ~8 px).</summary>
@@ -88,6 +109,12 @@ public sealed class Snapper
             // une broche à portée l'emporte sur tout autre point d'objet, même plus proche (P23)
             if (foundPin != null) return foundPin.Value;
             if (found != null) return found.Value;
+        }
+        if (purpose == SnapFor.Symbol && FrameSnapEnabled && f != null)
+        {
+            var basePoint = GridFor(purpose) && grid > 0 ? ToGrid(raw, grid) : raw;
+            var framed = ToFrameMiddles(basePoint, raw, FolioFrame.Of(f), Math.Max(grid, ObjectTolerance));
+            if (framed != basePoint || GridFor(purpose) && grid > 0) return new SnapResult(framed, SnapKind.Grid);
         }
         return GridFor(purpose) && grid > 0 ? new SnapResult(ToGrid(raw, grid), SnapKind.Grid) : new SnapResult(raw, SnapKind.None);
     }

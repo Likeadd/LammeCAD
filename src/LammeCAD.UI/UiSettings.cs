@@ -43,6 +43,9 @@ public sealed class UiSettings
     /// <summary>Accrochage à la grille du matériel (symboles) et des textes, en plus de <see cref="SnapToGrid"/> (P23) ; les broches restent accrochées.</summary>
     public bool SnapSymbolsToGrid { get; set; } = true;
     public bool SnapTextToGrid { get; set; } = true;
+
+    /// <summary>Pose de symboles accrochée au milieu des colonnes et rangées du cadre (désactivé par défaut).</summary>
+    public bool SnapToFrame { get; set; }
     public bool ShowRulers { get; set; }
 
     /// <summary>Nom du dernier espace de travail chargé ou enregistré (spec 15 § 6) ; nul = disposition par défaut. Jamais dans le document.</summary>

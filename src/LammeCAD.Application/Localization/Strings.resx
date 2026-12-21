@@ -2435,4 +2435,11 @@ Ce qui était attendu :
   <data name="bulk.field.signal" xml:space="preserve"><value>Signal</value></data>
   <data name="bulk.field.comment" xml:space="preserve"><value>Commentaire</value></data>
   <data name="bulk.field.location" xml:space="preserve"><value>Localisation</value></data>
+  <data name="cmd.view.snap.quick" xml:space="preserve"><value>Accrochage à la grille (touche rapide)</value></data>
+  <data name="cmd.view.grid.step.next" xml:space="preserve"><value>Pas de grille suivant (1 / 2,5 / 5 / 10 mm)</value></data>
+  <data name="cmd.view.snap.frame.toggle" xml:space="preserve"><value>Accrochage au milieu des colonnes du cadre</value></data>
+  <data name="snap.notice.on" xml:space="preserve"><value>Grille : activée, pas {0} mm</value></data>
+  <data name="snap.notice.off" xml:space="preserve"><value>Grille : désactivée (pas {0} mm)</value></data>
+  <data name="snap.frame.on" xml:space="preserve"><value>Accrochage aux colonnes du cadre : activé</value></data>
+  <data name="snap.frame.off" xml:space="preserve"><value>Accrochage aux colonnes du cadre : désactivé</value></data>
 </root>

@@ -517,6 +517,12 @@ public partial class MainWindow : Window
         return false;
     }
 
+    /// <summary>Relâchement d'une touche : fin de l'accrochage « maintenu » de la touche rapide (G).</summary>
+    private void Window_PreviewKeyUp(object sender, KeyEventArgs e)
+    {
+        if (Gestures.From(e) is { } g) _vm.QuickSnapReleased(g);
+    }
+
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         var g = Gestures.From(e);

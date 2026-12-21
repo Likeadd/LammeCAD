@@ -21,6 +21,7 @@
             <Button x:Name="SnapToggle" Command="{Binding Cmd[view.snap.toggle]}" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="4,0"
                     ToolTip="{Binding ActiveFolio.SnapText}"><TextBlock Text="{Binding StatusBarState.SnapText, Mode=OneWay}" /></Button>
         </StatusBarItem>
+        <StatusBarItem Padding="6,1"><TextBlock x:Name="StatusNotice" Text="{Binding QuickNotice, Mode=OneWay}" FontWeight="SemiBold" Visibility="Collapsed" /></StatusBarItem>
         <StatusBarItem Padding="6,1"><TextBlock x:Name="StatusLayer" Text="{Binding StatusBarState.LayerText, Mode=OneWay}" /></StatusBarItem>
         <StatusBarItem Visibility="{Binding StatusBarState.HasVariants, Mode=OneWay, Converter={StaticResource BoolToVis}}">
             <Button x:Name="VariantStatus" Click="Variant_Click" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="4,0"

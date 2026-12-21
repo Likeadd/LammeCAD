@@ -17,6 +17,12 @@ Con la herramienta **Insertar un símbolo** (`symbol.insert`), el símbolo fanta
 - `view.snap.symbols.toggle` (`Shift+F9`): cuadrícula para el **material** (colocación y desplazamiento de símbolos). Desactivada, el símbolo se coloca libremente, pero sus terminales siguen ajustándose a terminales, extremos de hilos y puntos medios vecinos.
 - `view.snap.text.toggle` (`Ctrl+F9`): cuadrícula para los textos.
 
+Tecla rápida **`G`** (`view.snap.quick`): activa o desactiva el ajuste a la cuadrícula, como `F9`, y muestra un breve mensaje en la barra de estado («Cuadrícula: activada, paso 5 mm»). Mantenida más de 0,4 s, solo actúa mientras se pulsa: al soltarla vuelve el estado anterior.
+
+**`Mayús+G`** (`view.grid.step.next`): paso de cuadrícula siguiente del folio activo (1 / 2,5 / 5 / 10 mm), guardado con el folio y anulable. La cuadrícula mostrada se aclara sola al alejar el zoom.
+
+**Ajuste al centro de las columnas del marco** (`view.snap.frame.toggle`, sin atajo por defecto): al colocar o mover un símbolo, el punto de inserción se cala en el centro de la columna (y fila) del marco más cercana, a menos de un paso de cuadrícula. Desactivado por defecto.
+
 Los tres ajustes se guardan en las preferencias de interfaz (nunca en el proyecto). Si la cuadrícula general (`F9`) está desactivada, no se aplica ninguna cuadrícula.
 
 ## Hilos múltiples

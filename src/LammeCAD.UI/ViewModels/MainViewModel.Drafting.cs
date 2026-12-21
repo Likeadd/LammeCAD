@@ -43,6 +43,7 @@ public sealed partial class MainViewModel
     {
         Snapper.SymbolGridEnabled = UiPrefs.SnapSymbolsToGrid;
         Snapper.TextGridEnabled = UiPrefs.SnapTextToGrid;
+        Snapper.FrameSnapEnabled = UiPrefs.SnapToFrame;
         Aligner = new AlignService(Doc, Index);
         ContactSvc = new ContactFromCoilService(Doc, Catalog);
         Doc.Changed += (_, e) =>
@@ -56,6 +57,9 @@ public sealed partial class MainViewModel
         const string E = "Édition", V = "Affichage", I = "Insertion", M = "F-13", C = "Composants";
         Reg("view.snap.symbols.toggle", "Accrochage à la grille du matériel", V, "F-02", "Shift+F9", _ => ToggleSymbolSnap());
         Reg("view.snap.text.toggle", "Accrochage à la grille des textes", V, "F-02", "Ctrl+F9", _ => ToggleTextSnap());
+        Reg("view.snap.quick", "Accrochage à la grille (touche rapide)", V, "F-02", "G", _ => QuickSnapPressed());
+        Reg("view.grid.step.next", "Pas de grille suivant (1 / 2,5 / 5 / 10 mm)", V, "F-02", "Shift+G", _ => NextGridStep(), HasFolio);
+        Reg("view.snap.frame.toggle", "Accrochage au milieu des colonnes du cadre", V, "F-02", null, _ => ToggleFrameSnap());
         Reg("draw.insert.onwire.toggle", "Pose sur fil : couper le fil sous le symbole", V, "F-04", null, _ => ToggleInsertOnWire());
         Reg("draw.wire.multi","Fils multiples (L1 L2 L3…)", I, "F-04", "Shift+W", p => StartMultiWire(p as MultiWireArgs), HasFolio, isTool: true);
         Reg("edit.repeat.array", "Répéter à pas constant…", E, "F-02", "Ctrl+Shift+D", p => RepeatArray(p as RepeatArgs), HasSelection);
@@ -73,6 +77,62 @@ public sealed partial class MainViewModel
     }
 
     // ---------- accrochage ----------
+
+    /// <summary>Durée au-delà de laquelle la touche rapide d'accrochage, relâchée, rétablit l'état d'avant (accrochage « maintenu »), en ms.</summary>
+    public const int QuickSnapHoldMs = 400;
+
+    private long? _quickSnapDownAt;
+    private string? _quickNotice;
+
+    /// <summary>Horloge en ms de la touche maintenue (remplaçable par les tests).</summary>
+    internal Func<long> ClockMs { get; set; } = () => Environment.TickCount64;
+
+    /// <summary>Message bref affiché dans la barre d'état après une bascule rapide (« Grille : activée, pas 5 mm »).</summary>
+    public string? QuickNotice { get => _quickNotice; private set => SetProperty(ref _quickNotice, value); }
+
+    private void Notify(string message) { QuickNotice = message; Log(message); }
+
+    private string GridNotice() => Text.Format(Snapper.GridEnabled ? "snap.notice.on" : "snap.notice.off",
+        (ActiveFolio != null && Doc.Get<Folio>(ActiveFolio.FolioId) is { } f ? f.GridSpacing : 5).ToString("0.##", Text.Current));
+
+    /// <summary>Touche rapide enfoncée : bascule l'accrochage à la grille ; les répétitions clavier pendant l'appui sont ignorées.</summary>
+    private void QuickSnapPressed()
+    {
+        if (_quickSnapDownAt != null) return;
+        _quickSnapDownAt = ClockMs();
+        ToggleSnap();
+        Notify(GridNotice());
+    }
+
+    /// <summary>Touche rapide relâchée : appui long = accrochage le temps de l'appui seulement (l'état d'avant revient).</summary>
+    public void QuickSnapReleased(string gesture)
+    {
+        if (_quickSnapDownAt is not { } down || Registry.CommandFor(gesture) != "view.snap.quick") return;
+        _quickSnapDownAt = null;
+        if (ClockMs() - down < QuickSnapHoldMs) return;
+        ToggleSnap();
+        Notify(GridNotice());
+    }
+
+    /// <summary>Pas de grille du folio actif suivant dans <see cref="Snapper.GridSteps"/> (une étape d'annulation, enregistré avec le folio).</summary>
+    private void NextGridStep()
+    {
+        if (ActiveFolio == null || Doc.Get<Folio>(ActiveFolio.FolioId) is not { } f) return;
+        using (var tx = Doc.Begin(Text.Get("cmd.view.grid.step.next")))
+        {
+            tx.Update(f with { GridSpacing = Snapper.NextGridStep(f.GridSpacing) });
+            tx.Commit();
+        }
+        ActiveFolio.RaiseRedraw();
+        Notify(GridNotice());
+    }
+
+    private void ToggleFrameSnap()
+    {
+        Snapper.FrameSnapEnabled = UiPrefs.SnapToFrame = !Snapper.FrameSnapEnabled;
+        SaveUiPrefs();
+        Notify(Text.Get(Snapper.FrameSnapEnabled ? "snap.frame.on" : "snap.frame.off"));
+    }
 
     private void ToggleSymbolSnap()
     {

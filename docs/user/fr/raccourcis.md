@@ -9,12 +9,14 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Accrochage à la grille | `view.snap.toggle` | `F9` |
+| Accrochage à la grille (touche rapide) | `view.snap.quick` | `G` |
 | Accrochage à la grille des textes | `view.snap.text.toggle` | `Ctrl+F9` |
 | Accrochage à la grille du matériel | `view.snap.symbols.toggle` | `Shift+F9` |
 | Afficher la grille | `view.grid.toggle` | `F7` |
 | Apparence… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Mini-carte | `view.minimap.toggle` | `Ctrl+M` |
 | Mode orthogonal | `view.ortho.toggle` | `F8` |
+| Pas de grille suivant (1 / 2,5 / 5 / 10 mm) | `view.grid.step.next` | `Shift+G` |
 | Plein écran | `view.fullscreen` | `F11` |
 | Rafraîchir l'affichage | `view.refresh` | `F5` |
 | Règles graduées | `view.rulers.toggle` | `Ctrl+R` |

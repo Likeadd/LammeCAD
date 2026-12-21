@@ -24,6 +24,7 @@ public class DraftingCommandsUiTests
         "view.snap.symbols.toggle", "view.snap.text.toggle", "draw.wire.multi", "edit.repeat.array", "contact.from.coil",
         "edit.align.left", "edit.align.right", "edit.align.top", "edit.align.bottom", "edit.align.center.h", "edit.align.center.v",
         "edit.distribute.h", "edit.distribute.v", "macro.create.project", "macro.project.save",
+        "view.snap.quick", "view.grid.step.next",
     };
 
     private static readonly Lazy<InMemorySymbolCatalog> Iec = new(RealSymbols.FullIec);
@@ -73,6 +74,76 @@ public class DraftingCommandsUiTests
             reg.All.Where(c => c.Id != id && c.DefaultShortcut is { } other && ShortcutRules.TryParse(other, out var oc) && oc == canonical).Should().BeEmpty($"{canonical} libre");
         }
         reg.Find("draw.wire.multi")!.IsTool.Should().BeTrue();
+    }
+
+    [Fact]
+    public void G_toggles_grid_snap_with_a_notice_and_a_long_press_is_momentary()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        using var _ = Text.Use(Text.French);
+        long now = 0;
+        vm.ClockMs = () => now;
+        vm.Registry.CommandFor("G").Should().Be("view.snap.quick");
+        vm.Registry.ShortcutOf("view.snap.toggle").Should().Be("F9", "F9 reste disponible");
+        vm.Snapper.GridEnabled.Should().BeTrue();
+
+        vm.HandleKey("G", KeyFocus.Canvas).Should().BeTrue();
+        vm.Snapper.GridEnabled.Should().BeFalse();
+        vm.QuickNotice.Should().StartWith("Grille : désactivée");
+        vm.HandleKey("G", KeyFocus.Canvas);   // répétition clavier pendant l'appui : ignorée
+        vm.Snapper.GridEnabled.Should().BeFalse();
+        now = 100;
+        vm.QuickSnapReleased("G");
+        vm.Snapper.GridEnabled.Should().BeFalse("appui bref : la bascule reste");
+        vm.UiPrefs.SnapToGrid.Should().BeFalse();
+
+        vm.HandleKey("G", KeyFocus.Canvas);
+        vm.Snapper.GridEnabled.Should().BeTrue();
+        vm.QuickNotice.Should().Be("Grille : activée, pas 5 mm");
+        now += 900;
+        vm.QuickSnapReleased("G");
+        vm.Snapper.GridEnabled.Should().BeFalse("appui long : accrochage le temps de l'appui seulement");
+        vm.QuickSnapReleased("G");
+        vm.Snapper.GridEnabled.Should().BeFalse("un relâchement sans appui ne fait rien");
+    }
+
+    [Fact]
+    public void Shift_G_cycles_the_folio_grid_step_in_one_undo_step()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        using var _ = Text.Use(Text.French);
+        double Step() => vm.Doc.Get<Folio>(vm.ActiveFolio!.FolioId)!.GridSpacing;
+        Step().Should().Be(5);
+        vm.Registry.CommandFor("Shift+G").Should().Be("view.grid.step.next");
+        vm.Registry.Execute("view.grid.step.next");
+        Step().Should().Be(10);
+        vm.QuickNotice.Should().Be("Grille : activée, pas 10 mm");
+        vm.Registry.Execute("view.grid.step.next");
+        Step().Should().Be(1);
+        vm.Registry.Execute("view.grid.step.next");
+        Step().Should().Be(2.5);
+        vm.Doc.Undo();
+        Step().Should().Be(1);
+    }
+
+    [Fact]
+    public void Frame_snap_places_symbols_on_column_middles_when_enabled()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        var f = vm.Doc.Get<Folio>(vm.ActiveFolio!.FolioId)!;
+        var fr = FolioFrame.Of(f);
+        double mid = fr.ColumnX(3) + (fr.ColumnWidth / 2), y = fr.RowY(2) + (fr.RowHeight / 2) + 20;
+        var raw = new Point2(mid + 1.2, y);
+        vm.Snapper.Snap(raw, f.Id, purpose: SnapFor.Symbol).Point.X.Should().Be(Snapper.ToGrid(raw, f.GridSpacing).X, "désactivé par défaut");
+        vm.Registry.Execute("view.snap.frame.toggle");
+        vm.UiPrefs.SnapToFrame.Should().BeTrue();
+        var p = vm.Snapper.Snap(raw, f.Id, purpose: SnapFor.Symbol).Point;
+        p.X.Should().BeApproximately(mid, 1e-9);
+        p.Y.Should().Be(Snapper.ToGrid(raw, f.GridSpacing).Y, "loin du milieu de rangée : la grille");
+        vm.Snapper.Snap(raw, f.Id, purpose: SnapFor.Wire).Point.X.Should().Be(Snapper.ToGrid(raw, f.GridSpacing).X, "les fils gardent la grille");
     }
 
     [Fact]

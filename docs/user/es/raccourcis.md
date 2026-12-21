@@ -9,11 +9,13 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Comando | Identificador | Atajo |
 |---|---|---|
 | Ajustar a la cuadrícula | `view.snap.toggle` | `F9` |
+| Ajustar a la cuadrícula (tecla rápida) | `view.snap.quick` | `G` |
 | Ajustar los textos a la cuadrícula | `view.snap.text.toggle` | `Ctrl+F9` |
 | Ajustar el material a la cuadrícula | `view.snap.symbols.toggle` | `Shift+F9` |
 | Mostrar la cuadrícula | `view.grid.toggle` | `F7` |
 | Apariencia… | `appearance.open` | `Ctrl+Shift+OemComma` |
 | Modo ortogonal | `view.ortho.toggle` | `F8` |
+| Paso de cuadrícula siguiente (1 / 2,5 / 5 / 10 mm) | `view.grid.step.next` | `Shift+G` |
 | Pantalla completa | `view.fullscreen` | `F11` |
 | Actualizar la visualización | `view.refresh` | `F5` |
 | Reglas graduadas | `view.rulers.toggle` | `Ctrl+R` |

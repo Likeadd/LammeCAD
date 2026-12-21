@@ -17,6 +17,12 @@ Avec l'outil **Insérer un symbole** (`symbol.insert`), le fantôme qui survole 
 - `view.snap.symbols.toggle` (`Shift+F9`) : grille pour le **matériel** (pose et déplacement de symboles). Désactivée, le symbole se pose librement, mais ses broches restent accrochées aux broches, extrémités de fils et milieux voisins.
 - `view.snap.text.toggle` (`Ctrl+F9`) : grille pour les textes.
 
+Touche rapide **`G`** (`view.snap.quick`) : bascule l'accrochage à la grille, comme `F9`, et affiche un bref message dans la barre d'état (« Grille : activée, pas 5 mm »). Maintenue plus de 0,4 s, elle n'agit que le temps de l'appui : au relâchement, l'état d'avant revient.
+
+**`Maj+G`** (`view.grid.step.next`) : pas de grille du folio actif suivant (1 / 2,5 / 5 / 10 mm), enregistré avec le folio et annulable. La grille affichée s'éclaircit d'elle-même quand on dézoome.
+
+**Accrochage au milieu des colonnes du cadre** (`view.snap.frame.toggle`, sans raccourci par défaut) : à la pose et au déplacement d'un symbole, le point d'insertion se cale sur le milieu de la colonne (et de la rangée) du cadre la plus proche, à moins d'un pas de grille. Désactivé par défaut.
+
 Les trois réglages sont mémorisés dans les préférences d'interface (jamais dans le projet). Si la grille générale (`F9`) est coupée, aucune grille n'est appliquée.
 
 ## Fils multiples
