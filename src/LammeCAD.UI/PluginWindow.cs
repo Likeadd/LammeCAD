@@ -44,7 +44,7 @@ public sealed class PluginWindow : Window
             Text = Text.Format("pluginwindow.004", vm.PluginsDirectory),
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 4, 6, 4),
         };
-        var panel = new DockPanel();
+        var panel = new DockPanel { Margin = new Thickness(8) };
         DockPanel.SetDock(info, Dock.Top); DockPanel.SetDock(bar, Dock.Top); DockPanel.SetDock(diagnostics, Dock.Bottom); DockPanel.SetDock(orphans, Dock.Bottom);
         panel.Children.Add(info); panel.Children.Add(bar); panel.Children.Add(diagnostics); panel.Children.Add(orphans); panel.Children.Add(_list);
         Content = panel;

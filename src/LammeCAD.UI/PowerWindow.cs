@@ -103,7 +103,7 @@ public sealed class PowerWindow : Window
         Grid.SetRow(circuits, 1);
         split.Children.Add(boards);
         split.Children.Add(circuits);
-        var root = new DockPanel();
+        var root = new DockPanel { Margin = new Thickness(8) };
         DockPanel.SetDock(head, Dock.Top);
         DockPanel.SetDock(tabs, Dock.Bottom);
         root.Children.Add(head);

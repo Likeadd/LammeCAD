@@ -133,7 +133,7 @@ public sealed class ReportsWindow : Window
         tabs.Items.Add(new TabItem { Header = Text.Get("reportwindows.039"), Content = cmp });
 
         var head = new StackPanel { Children = { tools, GridKit.Notice(nameof(ReportsViewModel.Notice)), warning } };
-        var root = new DockPanel();
+        var root = new DockPanel { Margin = new Thickness(8) };
         DockPanel.SetDock(head, Dock.Top);
         root.Children.Add(head);
         root.Children.Add(tabs);
@@ -183,7 +183,7 @@ public sealed class ExplorerWindow : Window
         var status = GridKit.Bound(nameof(ExplorerViewModel.Status));
         var bottom = new StackPanel { Children = { bulk, plan, status } };
 
-        var root = new DockPanel();
+        var root = new DockPanel { Margin = new Thickness(8) };
         DockPanel.SetDock(top, Dock.Top);
         DockPanel.SetDock(bottom, Dock.Bottom);
         root.Children.Add(top);
@@ -290,7 +290,7 @@ public sealed class CatalogWindow : Window
         tabs.Items.Add(new TabItem { Header = Text.Get("reportwindows.005"), Content = update });
         tabs.Items.Add(new TabItem { Header = Text.Get("reportwindows.004"), Content = link });
 
-        var root = new DockPanel();
+        var root = new DockPanel { Margin = new Thickness(8) };
         var notice = GridKit.Notice(nameof(CatalogViewModel.Notice));
         DockPanel.SetDock(notice, Dock.Top);
         root.Children.Add(notice);
@@ -352,7 +352,7 @@ public sealed class GoToWindow : Window
 
         var head = new StackPanel { Children = { new TextBlock { Text = p.Hint, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6) }, input } };
         var status = GridKit.Bound(nameof(GoToViewModel.Status));
-        var root = new DockPanel();
+        var root = new DockPanel { Margin = new Thickness(8) };
         DockPanel.SetDock(head, Dock.Top);
         DockPanel.SetDock(status, Dock.Bottom);
         root.Children.Add(head);

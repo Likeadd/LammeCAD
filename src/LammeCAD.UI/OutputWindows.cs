@@ -257,9 +257,9 @@ public sealed class PageSetupWindow : Window
         Width = 520; SizeToContent = SizeToContent.Height; MaxHeight = 820;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var (s, warnings) = vm.PrintSvc.Settings;
-        var paper = new ComboBox { ItemsSource = Enum.GetValues<PaperKind>(), SelectedItem = s.Paper };
-        var orient = new ComboBox { ItemsSource = Enum.GetValues<PaperOrientation>(), SelectedItem = s.Orientation };
-        var scale = new ComboBox { ItemsSource = Enum.GetValues<ScaleMode>(), SelectedItem = s.Scale };
+        var paper = Choices(s.Paper);
+        var orient = Choices(s.Orientation);
+        var scale = Choices(s.Scale);
         var mono = new CheckBox { Content = Text.Get("outputwindows.032"), IsChecked = s.Monochrome };
         var footer = new CheckBox { Content = Text.Get("outputwindows.031"), IsChecked = s.Footer };
         string F(double v) => v.ToString("0.###", CultureInfo.GetCultureInfo("fr-FR"));
@@ -285,6 +285,7 @@ public sealed class PageSetupWindow : Window
             grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var l = new TextBlock { Text = rows[i].Item1, Margin = new Thickness(0, 4, 6, 4), VerticalAlignment = VerticalAlignment.Center };
             rows[i].Item2.Margin = new Thickness(0, 2, 0, 2);
+            if (rows[i].Item1.Length > 0) System.Windows.Automation.AutomationProperties.SetLabeledBy(rows[i].Item2, l);
             Grid.SetRow(l, i); Grid.SetRow(rows[i].Item2, i); Grid.SetColumn(rows[i].Item2, 1);
             grid.Children.Add(l); grid.Children.Add(rows[i].Item2);
         }
@@ -303,7 +304,7 @@ public sealed class PageSetupWindow : Window
             {
                 var next = new PrintSettings
                 {
-                    Paper = (PaperKind)paper.SelectedItem, Orientation = (PaperOrientation)orient.SelectedItem, Scale = (ScaleMode)scale.SelectedItem,
+                    Paper = Chosen<PaperKind>(paper), Orientation = Chosen<PaperOrientation>(orient), Scale = Chosen<ScaleMode>(scale),
                     CustomWidth = nums["cw"], CustomHeight = nums["ch"], Margins = new Margins(nums["mt"], nums["mr"], nums["mb"], nums["ml"]),
                     Factor = nums["f"], Overlap = nums["o"], Monochrome = mono.IsChecked == true, Footer = footer.IsChecked == true,
                 };
@@ -329,6 +330,22 @@ public sealed class PageSetupWindow : Window
     }
 
     private static string Get(LammeCAD.Domain.Entities.ProjectInfo? info, string key) => info != null && info.Settings.TryGetValue(key, out var v) ? v : "";
+
+    /// <summary>Valeur d'énumération et son libellé traduit (<c>print.choice.&lt;Type&gt;.&lt;Valeur&gt;</c>).</summary>
+    private sealed record Choice<T>(T Value, string Label) where T : struct, Enum
+    {
+        public override string ToString() => Label;
+    }
+
+    internal static string Label<T>(T value) where T : struct, Enum => Text.Get($"print.choice.{typeof(T).Name}.{value}");
+
+    private static ComboBox Choices<T>(T current) where T : struct, Enum
+    {
+        var items = Enum.GetValues<T>().Select(v => new Choice<T>(v, Label(v))).ToList();
+        return new ComboBox { ItemsSource = items, SelectedItem = items.Single(c => c.Value.Equals(current)) };
+    }
+
+    private static T Chosen<T>(ComboBox box) where T : struct, Enum => ((Choice<T>)box.SelectedItem).Value;
 }
 
 /// <summary>Aperçu avant impression : vignettes PNG par <see cref="DrawingPainter"/> (même dessin que le PDF), navigation de pages, sélection de folios.</summary>

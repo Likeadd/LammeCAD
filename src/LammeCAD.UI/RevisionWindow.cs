@@ -28,7 +28,7 @@ public sealed class RevisionWindow : Window
         _list.ItemsSource = vm.RevisionPanel.Rows;
         GridKit.Columns(_list, (Text.Get("pluginwindow.012"), nameof(RevisionRow.Name)), (Text.Get("revisionwindow.019"), nameof(RevisionRow.CreatedText)), (Text.Get("revisionwindow.018"), nameof(RevisionRow.CountText)),
             (Text.Get("revisionwindow.017"), nameof(RevisionRow.Note)), (Text.Get("pluginwindow.009"), nameof(RevisionRow.StateText)));
-        _list.MaxHeight = 220;
+        _list.MinHeight = 110; _list.MaxHeight = 220;   // vide, la liste garderait sinon la seule hauteur de son en-tête
         System.Windows.Automation.AutomationProperties.SetName(_list, Text.Get("revisionwindow.020"));
         _list.SelectionChanged += (_, _) => vm.RevisionPanel.SelectedId = (_list.SelectedItem as RevisionRow)?.Id;
 
@@ -74,7 +74,7 @@ public sealed class RevisionWindow : Window
         DockPanel.SetDock(filterBar, Dock.Top); DockPanel.SetDock(summary, Dock.Top);
         bottom.Children.Add(filterBar); bottom.Children.Add(summary); bottom.Children.Add(_diff);
 
-        var grid = new Grid();
+        var grid = new Grid { Margin = new Thickness(8) };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         Grid.SetRow(bottom, 1);

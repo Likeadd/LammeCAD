@@ -229,8 +229,15 @@
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <ContentPresenter x:Name="SelectionBox" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}"
-                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" HorizontalAlignment="Left" VerticalAlignment="Center" />
+                        <!-- marge droite réservée au chevron ; un libellé trop long se termine par « … » au lieu de passer sous la flèche -->
+                        <Border Margin="0,0,18,0" ClipToBounds="True" IsHitTestVisible="False">
+                            <ContentPresenter x:Name="SelectionBox" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
+                        </Border>
                         <!-- Liste éditable (IsEditable) : champ de saisie par-dessus la sélection -->
                         <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Background="Transparent" BorderThickness="0" Margin="4,1,20,1" Padding="0"
                                  VerticalContentAlignment="Center" IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
@@ -626,7 +633,7 @@
         <Setter Property="CaretBrush" Value="{DynamicResource Volt.Text}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource Volt.Highlight}" />
         <Setter Property="SelectionTextBrush" Value="{DynamicResource Volt.HighlightText}" />
-        <Setter Property="SelectionOpacity" Value="1" />
+        <Setter Property="SelectionOpacity" Value="0.4" /><!-- rendu par adorneur (défaut WPF) : à 1, le surlignage masque le texte sélectionné -->
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="2,1" />
         <Setter Property="Template">
@@ -662,7 +669,7 @@
         <Setter Property="CaretBrush" Value="{DynamicResource Volt.Text}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource Volt.Highlight}" />
         <Setter Property="SelectionTextBrush" Value="{DynamicResource Volt.HighlightText}" />
-        <Setter Property="SelectionOpacity" Value="1" />
+        <Setter Property="SelectionOpacity" Value="0.4" /><!-- rendu par adorneur (défaut WPF) : à 1, le surlignage masque le texte sélectionné -->
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="2,1" />
         <Setter Property="Template">

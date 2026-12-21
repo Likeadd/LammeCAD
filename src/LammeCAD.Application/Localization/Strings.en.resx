@@ -2359,4 +2359,20 @@ Steps to reproduce:
   <data name="newfolio.type.Wires" xml:space="preserve"><value>Wire list</value></data>
   <data name="newfolio.hint.Wires" xml:space="preserve"><value>Wires and numbers</value></data>
   <data name="newfolio.create" xml:space="preserve"><value>Create sheet</value></data>
+  <data name="print.choice.PaperKind.FolioSize" xml:space="preserve"><value>Folio size</value></data>
+  <data name="print.choice.PaperKind.A4" xml:space="preserve"><value>A4</value></data>
+  <data name="print.choice.PaperKind.A3" xml:space="preserve"><value>A3</value></data>
+  <data name="print.choice.PaperKind.A2" xml:space="preserve"><value>A2</value></data>
+  <data name="print.choice.PaperKind.A1" xml:space="preserve"><value>A1</value></data>
+  <data name="print.choice.PaperKind.A0" xml:space="preserve"><value>A0</value></data>
+  <data name="print.choice.PaperKind.Letter" xml:space="preserve"><value>Letter</value></data>
+  <data name="print.choice.PaperKind.Legal" xml:space="preserve"><value>Legal</value></data>
+  <data name="print.choice.PaperKind.Tabloid" xml:space="preserve"><value>Tabloid</value></data>
+  <data name="print.choice.PaperKind.Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="print.choice.PaperOrientation.Auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="print.choice.PaperOrientation.Portrait" xml:space="preserve"><value>Portrait</value></data>
+  <data name="print.choice.PaperOrientation.Landscape" xml:space="preserve"><value>Landscape</value></data>
+  <data name="print.choice.ScaleMode.Fit" xml:space="preserve"><value>Fit to page</value></data>
+  <data name="print.choice.ScaleMode.FitReduceOnly" xml:space="preserve"><value>Shrink only if needed</value></data>
+  <data name="print.choice.ScaleMode.Fixed" xml:space="preserve"><value>Fixed factor</value></data>
 </root>
