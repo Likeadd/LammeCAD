@@ -429,6 +429,20 @@ public sealed partial class MainViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
     }
 
+    /// <summary>
+    /// Échéance de la minuterie : même copie que <see cref="AutosaveNow"/>, mais écrite hors du fil de l'interface (un gros projet ne fige plus
+    /// l'application chaque minute). L'instantané est pris tout de suite ; l'erreur éventuelle est journalisée au retour sur le fil de l'interface.
+    /// </summary>
+    internal async Task AutosaveInBackgroundAsync()
+    {
+        if (!Settings.AutosaveEnabled || !IsModified) return;
+        try
+        {
+            if (_autosave.WriteInBackground(Doc, Revisions, _path) is { } write) await write;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
+    }
+
     /// <summary>Extensions acceptées en argument de démarrage (double-clic dans l'Explorateur) : projet, base d'articles, cartouche.</summary>
     public static readonly IReadOnlyList<string> StartupExtensions = new[] { ".vcad", ".vlib", ".vtb" };
 
