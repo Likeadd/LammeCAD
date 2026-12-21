@@ -186,7 +186,7 @@
                 <DockPanel Background="{DynamicResource Volt.Field}">
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Folios.Header}" />
                     <Grid>
-                        <ListBox x:Name="FolioList" Style="{StaticResource ExplorerList}" ItemsSource="{Binding ProjectExplorer.Folios.Roots}" SelectedItem="{Binding ProjectExplorer.SelectedFolioNode, Mode=TwoWay}" />
+                        <ListBox x:Name="FolioList" AutomationProperties.Name="{local:T explorer.view.folios}" Style="{StaticResource ExplorerList}" ItemsSource="{Binding ProjectExplorer.Folios.Roots}" SelectedItem="{Binding ProjectExplorer.SelectedFolioNode, Mode=TwoWay}" />
                         <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Folios.EmptyText}" Visibility="{Binding ProjectExplorer.Folios.IsEmpty, Converter={StaticResource BoolToVis}}" />
                     </Grid>
                 </DockPanel>
@@ -206,7 +206,7 @@
                 <DockPanel Background="{DynamicResource Volt.Field}">
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Terminals.Header}" />
                     <Grid>
-                        <TreeView x:Name="StripTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Terminals.Roots}" ToolTip="{local:T mainwindowui.006}" />
+                        <TreeView x:Name="StripTree" AutomationProperties.Name="{local:T explorer.view.terminals}" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Terminals.Roots}" ToolTip="{local:T mainwindowui.006}" />
                         <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Terminals.EmptyText}" Visibility="{Binding ProjectExplorer.Terminals.IsEmpty, Converter={StaticResource BoolToVis}}" />
                     </Grid>
                 </DockPanel>
@@ -216,7 +216,7 @@
                 <DockPanel Background="{DynamicResource Volt.Field}">
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Cables.Header}" />
                     <Grid>
-                        <TreeView x:Name="CableTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Cables.Roots}" ToolTip="{local:T mainwindowui.007}" />
+                        <TreeView x:Name="CableTree" AutomationProperties.Name="{local:T explorer.view.cables}" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Cables.Roots}" ToolTip="{local:T mainwindowui.007}" />
                         <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Cables.EmptyText}" Visibility="{Binding ProjectExplorer.Cables.IsEmpty, Converter={StaticResource BoolToVis}}" />
                     </Grid>
                 </DockPanel>
@@ -226,7 +226,7 @@
                 <DockPanel Background="{DynamicResource Volt.Field}">
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Plcs.Header}" />
                     <Grid>
-                        <TreeView x:Name="PlcTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Plcs.Roots}" ToolTip="{local:T mainwindowui.006}" />
+                        <TreeView x:Name="PlcTree" AutomationProperties.Name="{local:T explorer.view.plcs}" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Plcs.Roots}" ToolTip="{local:T mainwindowui.006}" />
                         <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Plcs.EmptyText}" Visibility="{Binding ProjectExplorer.Plcs.IsEmpty, Converter={StaticResource BoolToVis}}" />
                     </Grid>
                 </DockPanel>

@@ -93,4 +93,45 @@ public class LayoutMoveSheetTests
         var rail = env.Cmd.AddRail(enc.Id, LayoutFace.MountingPlate, new Point2(20, 100), new Dimensions(200, 35, 7.5));
         FluentActions.Invoking(() => env.Cmd.AttachWire(rail.Id, "1")).Should().Throw<InvalidOperationException>("seule une goulotte reçoit un fil");
     }
+
+    [Fact]
+    public void Revue_M1_renumbering_moves_the_duct_attachment_with_the_wire_and_never_to_another_wire()
+    {
+        var (env, enc, _) = Env(0);
+        var duct = env.Cmd.AddDuct(enc.Id, LayoutFace.MountingPlate, new Point2(20, 200), new Dimensions(300, 40, 60));
+        var folio = env.Doc.Folios.First().Id;
+        Wire W(string n, double y) => new() { Id = EntityId.New(), FolioId = folio, Number = n, Points = new[] { new Point2(0, y), new Point2(50, y) }.ToValueList() };
+        var a = W("12", 10);
+        var b = W("13", 20);
+        var c = W("40", 30);
+        env.Add(a, b, c);
+        env.Cmd.AttachWire(duct.Id, "12");
+        env.Cmd.AttachWire(duct.Id, "40");
+        IReadOnlyList<string> Attached() => DuctWires.Attached(env.Get<LayoutItem>(duct.Id));
+
+        // renumérotation en une étape : 12 → 20, 13 → 12 (le fil b reprend l'ancien numéro de a)
+        using (var tx = env.Doc.Begin("renuméroter"))
+        {
+            tx.Update(a with { Number = "20" });
+            tx.Update(b with { Number = "12" });
+            tx.Commit();
+        }
+        Attached().Should().Equal("20", "40");
+        env.Doc.Undo();
+        Attached().Should().Equal(new[] { "12", "40" }, "même étape d'annulation que la renumérotation");
+        env.Doc.Redo();
+        Attached().Should().Equal("20", "40");
+
+        // un numéro encore porté par un autre fil qui l'avait déjà reste rattaché
+        var c2 = W("40", 40);
+        env.Add(c2);
+        using (var tx = env.Doc.Begin("x")) { tx.Update(env.Get<Wire>(c.Id) with { Number = "41" }); tx.Commit(); }
+        Attached().Should().Equal("20", "40");
+
+        // suppression du dernier fil d'un numéro : rattachement retiré, aucun autre fil ne l'hérite plus tard
+        using (var tx = env.Doc.Begin("y")) { tx.Remove(a.Id); tx.Commit(); }
+        Attached().Should().Equal("40");
+        using (var tx = env.Doc.Begin("z")) { tx.Update(env.Get<Wire>(b.Id) with { WireType = "x" }); tx.Commit(); }
+        env.Doc.UndoHistory[^1].Changes.Select(ch => ch.Id).Should().Equal(new[] { b.Id }, "numéro inchangé : goulotte non réécrite");
+    }
 }

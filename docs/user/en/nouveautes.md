@@ -2,6 +2,7 @@
 
 ## Current development version (after 0.2.1)
 
+- **As in a professional schematic package**: error badges on the sheet during the live check (red error, orange warning); cross-reference jump contact ↔ coil and between sheet links, Ctrl+Shift+X (`tag.xref.goto`, a coil cycles through its contacts); project spreadsheet (tags, wires, terminals, cables) with sorting, filtering and bulk editing in one undo step (`window.data.table`).
 - **Terminal strips**: bridges on several ranks (left/right), jumpers converted to bridges (`terminal.jumper.convert`), renumbering from a terminal (`terminal.renumber.from`), level numbering (`terminal.levels.naming`), wires per side (`terminal.capacity`), methods per root (`terminal.method.edit`, `terminal.method.update`), terminal sheet configurations (`terminal.genconfig`), placing a strip terminal (`terminal.place`).
 - **Articles**: pin labels per channel, check and apply (`article.pins.check`, `article.pins.apply`), insertion by article (`article.insert`).
 - **Tagging**: IEC 81346 aspect order (`tag.aspects.settings`), tree picker for function or location (`tag.aspect.pick`), aspect view (`tag.aspect.view`).

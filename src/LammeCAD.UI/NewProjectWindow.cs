@@ -88,6 +88,7 @@ public sealed class NewProjectWindow : Window
         var folderRow = new DockPanel();
         DockPanel.SetDock(browse, Dock.Right);
         folderRow.Children.Add(browse);
+        AutomationProperties.SetName(FolderBox, Text.Get("newproj.location"));
         folderRow.Children.Add(FolderBox);
 
         var tiles = new WrapPanel { Margin = new Thickness(-4, 0, 0, 0) };

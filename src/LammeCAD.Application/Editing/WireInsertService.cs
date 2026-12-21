@@ -2,6 +2,8 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
+using LammeCAD.Domain.Layers;
+using LammeCAD.Domain.Reports;
 using LammeCAD.Domain.Symbols;
 
 namespace LammeCAD.Application.Editing;
@@ -41,6 +43,13 @@ public sealed class WireInsertService
         return horizontal.Count > vertical.Count ? horizontal : vertical;
     }
 
+    /// <summary>Fils que la pose peut couper : calque visible et déverrouillé, contenu non généré (un fil caché ou verrouillé reste intact).</summary>
+    private IEnumerable<Wire> Editable(EntityId folio)
+    {
+        var layers = LayerTable.Build(_doc.Entities);
+        return _doc.EntitiesOf(folio).OfType<Wire>().Where(w => (!layers.HasEffect || layers.IsPickable(w)) && !GeneratedContent.IsGenerated(w));
+    }
+
     private static bool IsVertical(Point2 a, Point2 b) => Math.Abs(a.X - b.X) < Point2.Tolerance;
 
     private static bool IsHorizontal(Point2 a, Point2 b) => Math.Abs(a.Y - b.Y) < Point2.Tolerance;
@@ -62,7 +71,7 @@ public sealed class WireInsertService
         Wire? bestWire = null;
         Point2 s0 = default, s1 = default;
         double best = tolerance;
-        foreach (var w in _doc.EntitiesOf(folio).OfType<Wire>())
+        foreach (var w in Editable(folio))
             for (int i = 1; i < w.Points.Count; i++)
             {
                 double d = EntityGeometry.SegDistance(raw, w.Points[i - 1], w.Points[i]);
@@ -106,7 +115,7 @@ public sealed class WireInsertService
         {
             var pa = symbol.Transform.Apply(la);
             var pb = symbol.Transform.Apply(lb);
-            foreach (var w in _doc.EntitiesOf(symbol.FolioId).OfType<Wire>().ToList())
+            foreach (var w in Editable(symbol.FolioId).ToList())
             {
                 int seg = -1;
                 for (int i = 1; i < w.Points.Count && seg < 0; i++)

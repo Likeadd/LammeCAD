@@ -350,6 +350,45 @@ public class PotentialEngineTests
         Canon(engine.Update(Array.Empty<EntityId>(), NoOp)).Should().Be(canon);
     }
 
+    /// <summary>
+    /// Étage global incrémental : les composantes seules des folios non touchés sont reprises du calcul précédent (même instance de
+    /// <see cref="Potential"/>) ; le résultat reste identique à un calcul complet (ajout, modification, folio vidé ou supprimé). Les renvois et le PE
+    /// (groupes de plusieurs composantes, jamais mis en cache) sont couverts par les tests de propriétés du moteur.
+    /// </summary>
+    [Fact]
+    public void Incremental_global_stage_reuses_untouched_potentials_and_equals_a_full_compute()
+    {
+        var f3 = EntityId.New();
+        var content = new Dictionary<EntityId, List<FolioEntity>>
+        {
+            [F1] = new() { W(F1, (0, 0), (0, 10)), W(F1, (20, 0), (20, 10)) },
+            [F2] = new() { W(F2, (0, 0), (0, 10)) },
+            [f3] = new() { W(f3, (0, 0), (10, 0)) },
+        };
+        var engine = new PotentialEngine(Catalog);
+        var first = engine.Compute(content.Values.SelectMany(l => l));
+        var untouched = first.OfWire(content[F2][0].Id)!;
+
+        void Check(params EntityId[] touched)
+        {
+            var inc = engine.Update(touched, id => content.TryGetValue(id, out var l) ? l : new List<FolioEntity>());
+            var full = new PotentialEngine(Catalog).Compute(content.Values.SelectMany(l => l));
+            Canon(inc).Should().Be(Canon(full));
+        }
+
+        content[F1].Add(W(F1, (40, 0), (40, 10)));
+        Check(F1);
+        engine.Result.OfWire(content[F2][0].Id).Should().BeSameAs(untouched, "folio non touché : potentiel repris tel quel");
+        content[F1][0] = W(F1, (0, 0), (0, 20)) with { Id = content[F1][0].Id };
+        Check(F1);
+        content.Remove(f3);
+        Check(f3);
+        content[F2].Clear();
+        Check(F2);
+        content[F2].Add(W(F2, (5, 5), (5, 15)));
+        Check(F1, F2);
+    }
+
     /// <summary>m4 (sondes P8, P8b) : identifiant en double → ArgumentException (invariant 1), cache intact.</summary>
     [Fact]
     public void Duplicate_entity_ids_are_rejected()

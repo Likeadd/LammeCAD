@@ -74,6 +74,7 @@ public sealed partial class MainViewModel
         Reg("window.folio.next", "Folio suivant", W, "F-17", "Ctrl+PageDown", _ => CycleFolio(1), p => Folios.Count > 1);
         Reg("window.folio.previous", "Folio précédent", W, "F-17", "Ctrl+PageUp", _ => CycleFolio(-1), p => Folios.Count > 1);
         Reg("window.folio.explorer", "Explorateur de folios…", W, "F-20", "Ctrl+Shift+E", _ => Ui.ShowFolioExplorer(this), _ => Doc != null);
+        Reg("window.data.table", "Tableur du projet…", W, "F-20", null, _ => Ui.ShowDataExplorer(this), _ => Doc != null);
 
         Reg("help.docs.open", "Ouvrir la documentation", H, "F-17", "F1", _ => OpenDocs());
         Reg("help.search", "Rechercher dans l'aide…", H, "F-17", null, p => Guard(() => SearchHelp(p as string)));
@@ -426,6 +427,20 @@ public sealed partial class MainViewModel
         if (!Settings.AutosaveEnabled || !IsModified) return;
         try { _autosave.Write(Doc, Revisions, _path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
+    }
+
+    /// <summary>
+    /// Échéance de la minuterie : même copie que <see cref="AutosaveNow"/>, mais écrite hors du fil de l'interface (un gros projet ne fige plus
+    /// l'application chaque minute). L'instantané est pris tout de suite ; l'erreur éventuelle est journalisée au retour sur le fil de l'interface.
+    /// </summary>
+    internal async Task AutosaveInBackgroundAsync()
+    {
+        if (!Settings.AutosaveEnabled || !IsModified) return;
+        try
+        {
+            if (_autosave.WriteInBackground(Doc, Revisions, _path) is { } write) await write;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
     }
 
     /// <summary>Extensions acceptées en argument de démarrage (double-clic dans l'Explorateur) : projet, base d'articles, cartouche.</summary>

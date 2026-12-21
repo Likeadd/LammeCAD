@@ -78,6 +78,40 @@ public class CameraTests
 
 public class RenderTests
 {
+    [Fact]
+    public void Issue_markers_are_drawn_in_the_interaction_layer_only()
+    {
+        var e = new Env();
+        var s = new SymbolInstance { Id = EntityId.New(), FolioId = e.Folio, SymbolKey = "t.box", Position = new Point2(100, 100) };
+        e.Add(s);
+        var cam = new Camera();
+        cam.SetView(new Point2(0, 0), 2);
+        var opt = new RenderOptions
+        {
+            ShowGrid = false,
+            Markers = new LammeCAD.Application.Verification.IssueMarkers(new[] { new LammeCAD.Application.Verification.IssueMarker(e.Folio, s.Id, LammeCAD.Domain.Verification.Severity.Error) }),
+        };
+        // coin haut-droit du symbole (110, 90) mm → (220, 180) px
+        static bool Red(SKColor c) => c.Red > 180 && c.Green < 90 && c.Blue < 90;
+        using (var bmp = new SKBitmap(W, H))
+        using (var canvas = new SKCanvas(bmp))
+        {
+            using var cache = e.Cache();
+            cache.Render(canvas, W, H, e.Folio, cam, opt);
+            canvas.Flush();
+            Enumerable.Range(214, 4).Any(x => Red(bmp.GetPixel(x, 180))).Should().BeTrue("pastille rouge d'erreur sur le symbole");
+            Red(cache.GetContent(e.Folio, W, H, cam, opt).GetPixel(215, 180)).Should().BeFalse("le contenu en cache ne porte pas les pastilles");
+        }
+        opt.Markers = null;
+        using (var bmp = new SKBitmap(W, H))
+        using (var canvas = new SKCanvas(bmp))
+        {
+            using var cache = e.Cache();
+            cache.Render(canvas, W, H, e.Folio, cam, opt);
+            Enumerable.Range(214, 4).Any(x => Red(bmp.GetPixel(x, 180))).Should().BeFalse("sans pastilles");
+        }
+    }
+
     // Médianes mesurées au repos : zoomé ~65 ms, entier ~105 ms. Seuils volontairement larges (~6 x) : le test détecte une régression d'ordre de grandeur,
     // jamais la simple contention CPU d'une machine chargée (suites de tests en parallèle).
     private const int ZOOMED_MS = 400, FULL_MS = 650, SAMPLES = 11;
@@ -107,6 +141,7 @@ public class RenderTests
         }
 
         public void Add(params Entity[] es) { using var tx = Doc.Begin("add"); foreach (var e in es) tx.Add(e); tx.Commit(); }
+        public FolioRasterCache Cache() => new(Doc, Renderer, () => Index.Catalog);
         public byte[] Png(Theme? theme = null, Selection? sel = null, Tool? tool = null, bool grid = true, double origin = 0)
         {
             var cam = new Camera();

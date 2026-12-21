@@ -14,6 +14,8 @@ using LammeCAD.Domain.Layers;
 using LammeCAD.Domain.Layout;
 using LammeCAD.Domain.Potentials;
 using LammeCAD.Domain.Symbols;
+using LammeCAD.Domain.Verification;
+using LammeCAD.Application.Verification;
 
 namespace LammeCAD.Rendering;
 
@@ -67,7 +69,14 @@ public sealed class RenderOptions
     /// dans le contenu en cache ni dans le document (nul : aucun tracé).
     /// </summary>
     public TraceHighlight? Trace { get; set; }
+    /// <summary>
+    /// Pastilles d'anomalies de la vérification en continu (fil non raccordé, repère en double, borne surchargée…) : calque d'interaction
+    /// seulement, jamais dans le contenu en cache, l'impression ni l'export (nul : aucune pastille).
+    /// </summary>
+    public IssueMarkers? Markers { get; set; }
 }
+
+
 
 /// <summary>Membres d'un potentiel à surligner : fils entiers et broches de symboles (tous folios ; chaque folio dessine les siens).</summary>
 public sealed record TraceHighlight(IReadOnlySet<EntityId> Wires, IReadOnlyList<NodeRef> Pins)
@@ -324,7 +333,7 @@ public sealed class SceneRenderer
     public void RenderOverlay(SKCanvas canvas, EntityId folioId, Camera cam, RenderOptions? options = null, Selection? selection = null, Tool? tool = null)
     {
         options ??= new RenderOptions();
-        if (_doc.Get<Folio>(folioId) == null || (selection == null && tool == null && options.Trace == null)) return;
+        if (_doc.Get<Folio>(folioId) == null || (selection == null && tool == null && options.Trace == null && options.Markers == null)) return;
         canvas.Save();
         var mat = cam.Matrix;
         canvas.Concat(ref mat);
@@ -342,6 +351,37 @@ public sealed class SceneRenderer
                 else if (_index.IsLayoutSource(folioId, id)) DrawLayoutSelection(canvas, folioId, id, th, px);
 
         if (tool != null) DrawTool(canvas, tool, th, px, options);
+        if (!_contentOnly && options.Markers is { } markers) DrawMarkers(canvas, folioId, markers, px * options.DeviceScale);
+    }
+
+/// <summary>Erreur : rouge ; avertissement : orange ; information : bleu (lisibles sur les folios clair et sombre).</summary>
+    internal static SKColor MarkerColor(Severity s) => s switch
+    {
+        Severity.Error => new SKColor(0xD3, 0x2F, 0x2F),
+        Severity.Warning => new SKColor(0xEF, 0x8F, 0x00),
+        _ => new SKColor(0x1E, 0x88, 0xE5),
+    };
+
+    /// <summary>Pastille de taille fixe à l'écran (rayon 7 px logiques) au coin haut-droit de l'élément, avec un point d'exclamation blanc.</summary>
+    private void DrawMarkers(SKCanvas c, EntityId folioId, IssueMarkers markers, double px)
+    {
+        var list = markers.On(folioId);
+        if (list.Count == 0) return;
+        float r = (float)(7 * px);
+        using var white = Fill(SKColors.White);
+        using var ring = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Stroke, StrokeWidth = (float)(1.5 * px), IsAntialias = true };
+        foreach (var m in list)
+        {
+            var b = _index.BoundsOf(m.Subject);
+            if (b.IsEmpty) b = _index.BoundsIn(folioId, m.Subject);
+            if (b.IsEmpty) continue;
+            float x = (float)b.Right, y = (float)b.Y;
+            using var fill = Fill(MarkerColor(m.Severity));
+            c.DrawCircle(x, y, r, fill);
+            c.DrawCircle(x, y, r, ring);
+            c.DrawRect(SKRect.Create(x - (0.9f * r / 7), y - (4.2f * r / 7), 1.8f * r / 7, 5.2f * r / 7), white);
+            c.DrawCircle(x, y + (3.2f * r / 7), 1.1f * r / 7, white);
+        }
     }
 
     /// <summary>Aperçu d'un symbole de bibliothèque seul (même tracé que sur le folio), centré et ajusté à la zone, fond = papier du thème.</summary>

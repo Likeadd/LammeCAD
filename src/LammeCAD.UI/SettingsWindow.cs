@@ -73,9 +73,10 @@ public sealed class ShortcutEditorView : UserControl
 
         var footer = new StackPanel { Children = { ConflictBar, StatusText, bar } };
         var root = new DockPanel();
-        DockPanel.SetDock(SearchBox, Dock.Top);
+        var searchField = GridKit.Hinted(SearchBox, Text.Get("keys.search"));   // texte d'aide visible tant que le champ est vide
+        DockPanel.SetDock(searchField, Dock.Top);
         DockPanel.SetDock(footer, Dock.Bottom);
-        root.Children.Add(SearchBox);
+        root.Children.Add(searchField);
         root.Children.Add(footer);
         root.Children.Add(List);
         Content = root;

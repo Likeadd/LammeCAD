@@ -63,10 +63,19 @@ public sealed class DxfImportWindow : Window
             if (f != null) { _path.Text = f; Reload(); }
         };
         var top = new WrapPanel { Margin = new Thickness(4) };
+        // libellé et champs dans un même groupe : le retour à la ligne ne les sépare jamais ; le libellé nomme les champs (lecteur d'écran)
         void Row(string label, params FrameworkElement[] cs)
         {
-            if (label.Length > 0) top.Children.Add(new TextBlock { Text = label, Margin = new Thickness(8, 4, 4, 0), VerticalAlignment = VerticalAlignment.Center });
-            foreach (var c in cs) top.Children.Add(c);
+            var group = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 12, 2) };
+            var text = new TextBlock { Text = label, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+            group.Children.Add(text);
+            foreach (var c in cs)
+            {
+                if (c is Control { } field && c is not Button) System.Windows.Automation.AutomationProperties.SetLabeledBy(field, text);
+                if (group.Children.Count > 1) c.Margin = new Thickness(4, 0, 0, 0);
+                group.Children.Add(c);
+            }
+            top.Children.Add(group);
         }
         Row(Text.Get("p15.l5c.w.file"), _path, browse);
         Row(Text.Get("p15.l5c.w.folio"), _folio);

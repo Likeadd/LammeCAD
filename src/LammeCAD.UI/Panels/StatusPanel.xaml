@@ -29,7 +29,7 @@
         <StatusBarItem Padding="6,1"><TextBlock x:Name="StatusTool" Text="{Binding StatusBarState.ToolText, Mode=OneWay}" /></StatusBarItem>
         <StatusBarItem Padding="6,1"><TextBlock x:Name="StatusSelection" Text="{Binding StatusBarState.SelectionText, Mode=OneWay}" /></StatusBarItem>
         <StatusBarItem>
-            <Button x:Name="CoherenceStatus" Command="{Binding Cmd[check.project]}" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="4,0"
+            <Button x:Name="CoherenceStatus" AutomationProperties.Name="{local:T coh.tooltip}" Command="{Binding Cmd[check.project]}" Style="{DynamicResource {x:Static ToolBar.ButtonStyleKey}}" Padding="4,0"
                     ToolTip="{local:T coh.tooltip}"><TextBlock Text="{Binding CoherenceStatus, Mode=OneWay}" /></Button>
         </StatusBarItem>
         <StatusBarItem Padding="6,1">

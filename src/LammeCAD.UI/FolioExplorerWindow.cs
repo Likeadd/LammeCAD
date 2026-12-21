@@ -79,6 +79,8 @@ public sealed class FolioExplorerWindow : Window
         _grid.DragOver += OnDragOver;
         _grid.Drop += OnDrop;
 
+        GridKit.Named(_filter, Text.Get("folioexplorer.filter"));
+        GridKit.Named(_grid, Text.Get("folioexplorer.title"));
         _filter.TextChanged += (_, _) => Rebuild();
         var top = new DockPanel { Margin = new Thickness(4, 4, 4, 0) };
         var filterLabel = new TextBlock { Text = Text.Get("folioexplorer.filter"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0) };

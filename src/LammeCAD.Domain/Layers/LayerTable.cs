@@ -85,7 +85,7 @@ public sealed class LayerTable
     /// <summary>Calque système (<c>VC_*</c>, insensible à la casse) ou de contenu généré (<c>gen.*</c>) : aucun contenu utilisateur ne doit y être placé.</summary>
     public static bool IsReserved(string? name) =>
         name != null && (name.StartsWith(ReservedPrefix, StringComparison.OrdinalIgnoreCase)
-            || name.StartsWith(LammeCAD.Domain.Reports.GeneratedContent.LayerPrefix, StringComparison.Ordinal));
+            || name.StartsWith(LammeCAD.Domain.Reports.GeneratedContent.LayerPrefix, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Motif de refus d'un nom de calque (saisie), ou nul s'il est valide.</summary>
     public static string? CheckName(string name)

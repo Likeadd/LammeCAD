@@ -32,8 +32,13 @@ public static class ReportTexts
     public static string NoCatalog => L10n.Get("reporttexts.NoCatalog");
     public static string CatalogChangeNotice => L10n.Get("reporttexts.CatalogChangeNotice");
 
-    public static string Money(decimal v) => v.ToString("0.00", CultureInfo.InvariantCulture);
-    public static string Qty(decimal v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+    // Affichage à l'écran : culture de l'interface (« 0,00 » en français) ; les exports gardent leur format invariant.
+    public static string Money(decimal v) => v.ToString("0.00", L10n.Current);
+    public static string Qty(decimal v) => v.ToString("0.###", L10n.Current);
+
+    /// <summary>Texte d'une cellule à l'écran : un nombre (écrit au format invariant par le rapport) prend le séparateur décimal de l'interface.</summary>
+    public static string Cell(string text, decimal? number) =>
+        number == null ? text : text.Replace(".", L10n.Current.NumberFormat.NumberDecimalSeparator, StringComparison.Ordinal);
 
     public static string Reason(BulkEditRejection r) => r switch
     {
@@ -105,7 +110,7 @@ public sealed class ReportsViewModel : ObservableObject
         Table = table;
         Headers = export.Headers;
         Rows.Clear();
-        foreach (var r in export.Rows) Rows.Add(new PreviewRow(r.Cells.Select(c => c.Text).ToList(), r.Kind, r.Error, r.Warning, Array.Empty<EntityId>()));
+        foreach (var r in export.Rows) Rows.Add(new PreviewRow(r.Cells.Select(c => ReportTexts.Cell(c.Text, c.Number)).ToList(), r.Kind, r.Error, r.Warning, Array.Empty<EntityId>()));
         int errors = Rows.Count(r => r.IsError), warnings = Rows.Count(r => r.IsWarning && !r.IsError);
         Status = L10n.Format("reportvms.056", table.Title, table.Rows.Count) + (errors > 0 ? L10n.Format("reportvms.055", errors) : "") + (warnings > 0 ? L10n.Format("reportvms.054", warnings) : "") + ".";
         OnPropertyChanged(nameof(Notice));
@@ -190,7 +195,7 @@ public sealed class ExplorerViewModel : ObservableObject
         Headers = table.Columns.Select(c => c.Header).ToList();
         Rows.Clear();
         foreach (var r in table.Rows)
-            Rows.Add(new PreviewRow(r.Cells.Select(c => c.Text).ToList(), ExportRowKind.Data, (r.Flags & ReportRowFlags.Error) != 0,
+            Rows.Add(new PreviewRow(r.Cells.Select(c => ReportTexts.Cell(c.Text, c.Number)).ToList(), ExportRowKind.Data, (r.Flags & ReportRowFlags.Error) != 0,
                 (r.Flags & (ReportRowFlags.Warning | ReportRowFlags.Unknown | ReportRowFlags.Obsolete)) != 0, r.Entities.ToList(), r.Folio));
         Status = L10n.Format("reportvms.042", Label(_list), Rows.Count);
     }

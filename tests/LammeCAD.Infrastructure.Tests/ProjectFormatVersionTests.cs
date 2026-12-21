@@ -44,14 +44,14 @@ public class ProjectFormatVersionTests
     }
 
     [Fact]
-    public void Every_save_writes_version_4_even_without_any_v4_content()
+    public void Every_save_writes_the_current_version_even_without_any_v5_content()
     {
         using var t = new TempDir();
-        ProjectStore.CurrentVersion.Should().Be(4);
+        ProjectStore.CurrentVersion.Should().Be(5);
         var path = t.File("simple.vcad");
         ProjectStore.Save(ProjectDocument.CreateNew("A"), path);
-        UserVersion(path).Should().Be(4);
-        ProjectStore.OpenProject(path).SchemaVersion.Should().Be(4);
+        UserVersion(path).Should().Be(ProjectStore.CurrentVersion);
+        ProjectStore.OpenProject(path).SchemaVersion.Should().Be(5);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public class ProjectFormatVersionTests
         Sha(path).Should().Be(before, "la migration est faite sur une copie : le fichier v2 n'est pas modifié à l'ouverture");
 
         ProjectStore.Save(file.Document, file.Revisions, path);
-        UserVersion(path).Should().Be(4);
+        UserVersion(path).Should().Be(ProjectStore.CurrentVersion);
     }
 
     [Fact]
@@ -102,23 +102,23 @@ public class ProjectFormatVersionTests
         var v2Reader = new IMigration[] { new MigrationV0ToV1(), new MigrationV1ToV2() };
         var act = () => ProjectStore.Open(path, v2Reader, targetVersion: 2);
         var ex = act.Should().Throw<UnsupportedVersionException>().Which;
-        (ex.Found, ex.Supported).Should().Be((4, 2));
+        (ex.Found, ex.Supported).Should().Be((5, 2));
         ex.Message.Should().Contain("version plus récente");
     }
 
     [Fact]
-    public void A_future_v5_file_is_refused_cleanly_with_the_newer_version_message_and_left_intact()
+    public void A_future_v6_file_is_refused_cleanly_with_the_newer_version_message_and_left_intact()
     {
         using var t = new TempDir();
-        var path = t.File("v5.vcad");
+        var path = t.File("v6.vcad");
         ProjectStore.Save(Rich(), path);
-        SetUserVersion(path, 5);
+        SetUserVersion(path, 6);
         var before = Sha(path);
 
         var open = () => ProjectStore.OpenProject(path);
         var ex = open.Should().Throw<UnsupportedVersionException>().Which;
-        (ex.Found, ex.Supported).Should().Be((5, 4));
-        ex.Message.Should().Be("fichier enregistré par une version plus récente de LammeCAD (format 5, ce logiciel lit jusqu'au format 4) : mettre l'application à jour");
+        (ex.Found, ex.Supported).Should().Be((6, 5));
+        ex.Message.Should().Be("fichier enregistré par une version plus récente de LammeCAD (format 6, ce logiciel lit jusqu'au format 5) : mettre l'application à jour");
         var ro = () => ProjectStore.OpenReadOnly(path);
         ro.Should().Throw<UnsupportedVersionException>();
         var plain = () => ProjectStore.Open(path);
@@ -178,7 +178,7 @@ public class ProjectFormatVersionTests
         Sha(path).Should().Be(before, "la migration est faite sur une copie");
 
         ProjectStore.Save(file.Document, file.Revisions, path);
-        UserVersion(path).Should().Be(4);
+        UserVersion(path).Should().Be(ProjectStore.CurrentVersion);
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public class ProjectFormatVersionTests
         }
         var path = t.File("v4.vcad");
         ProjectStore.Save(doc, path);
-        UserVersion(path).Should().Be(4);
+        UserVersion(path).Should().Be(ProjectStore.CurrentVersion);
         var back = ProjectStore.OpenProject(path);
         back.Warnings.Should().BeEmpty();
         foreach (var e in doc.Entities) back.Document.Get(e.Id).Should().Be(e);
@@ -210,7 +210,7 @@ public class ProjectFormatVersionTests
         var v3Reader = new IMigration[] { new MigrationV0ToV1(), new MigrationV1ToV2(), new MigrationV2ToV3() };
         var act = () => ProjectStore.Open(path, v3Reader, targetVersion: 3);
         var ex = act.Should().Throw<UnsupportedVersionException>().Which;
-        (ex.Found, ex.Supported).Should().Be((4, 3));
+        (ex.Found, ex.Supported).Should().Be((5, 3));
         ex.Message.Should().Contain("version plus récente");
     }
 
@@ -231,6 +231,81 @@ public class ProjectFormatVersionTests
         using (var c = SqliteFile.Connect(path, SqliteOpenMode.ReadWrite)) new MigrationV3ToV4().Apply(c);
         Schema().Should().Be(before);
         new MigrationV3ToV4().From.Should().Be(3);
-        ProjectStore.DefaultMigrations.Select(m => m.From).Should().Equal(0, 1, 2, 3);
+        ProjectStore.DefaultMigrations.Select(m => m.From).Should().Equal(0, 1, 2, 3, 4);
+    }
+
+    /// <summary>Bornier V6 (ADR-0023) : étages nommés, ponts L2/R2, rangs de pont et limite de fils.</summary>
+    private static ProjectDocument WithV6Terminal(out TerminalStrip strip, out Terminal terminal)
+    {
+        var doc = ProjectDocument.CreateNew("P");
+        strip = new TerminalStrip { Id = EntityId.New(), Tag = "X1", FirstLevel = "A", LevelOrder = LevelOrder.ByLevel };
+        terminal = new Terminal
+        {
+            Id = EntityId.New(), StripId = strip.Id, Number = "1", BridgeRanksLeft = 2, BridgeRanksRight = 3, MaxWiresPerSide = 2,
+            Levels = ValueList.Of(new TerminalLevel { Bridge = "P1" }.WithBridge("R2", "P7").WithBridge("L2", "P8")),
+        };
+        using var tx = doc.Begin("seed");
+        tx.Add(strip);
+        tx.Add(terminal);
+        tx.Commit();
+        return doc;
+    }
+
+    [Fact]
+    public void Terminal_v6_members_round_trip_exactly()
+    {
+        using var t = new TempDir();
+        var doc = WithV6Terminal(out var strip, out var terminal);
+        var path = t.File("v5.vcad");
+        ProjectStore.Save(doc, path);
+        UserVersion(path).Should().Be(5);
+        var back = ProjectStore.OpenProject(path);
+        back.Warnings.Should().BeEmpty();
+        back.Document.Get<TerminalStrip>(strip.Id).Should().Be(strip);
+        var b = back.Document.Get<Terminal>(terminal.Id)!;
+        b.Should().Be(terminal);
+        (b.BridgeRanksLeft, b.BridgeRanksRight, b.MaxWiresPerSide).Should().Be((2, 3, 2));
+        b.Levels[0].BridgeAt("R2").Should().Be("P7");
+        b.Levels[0].BridgeAt("L2").Should().Be("P8");
+    }
+
+    [Fact]
+    public void A_v5_file_is_refused_as_newer_by_a_reader_that_only_knows_v4()
+    {
+        // v0.3.1 lit le format 4 et ignorait les membres des borniers V6 sans erreur, puis les effaçait en réenregistrant : il doit refuser le fichier
+        using var t = new TempDir();
+        var path = t.File("v5.vcad");
+        ProjectStore.Save(WithV6Terminal(out _, out _), path);
+        var before = Sha(path);
+        var v4Reader = new IMigration[] { new MigrationV0ToV1(), new MigrationV1ToV2(), new MigrationV2ToV3(), new MigrationV3ToV4() };
+        var act = () => ProjectStore.Open(path, v4Reader, targetVersion: 4);
+        var ex = act.Should().Throw<UnsupportedVersionException>().Which;
+        (ex.Found, ex.Supported).Should().Be((5, 4));
+        ex.Message.Should().Contain("version plus récente");
+        Sha(path).Should().Be(before);
+    }
+
+    [Fact]
+    public void A_v4_file_without_the_v6_terminal_members_opens_unchanged_and_is_written_back_as_v5()
+    {
+        using var t = new TempDir();
+        var doc = ProjectDocument.CreateNew("P");
+        var strip = new TerminalStrip { Id = EntityId.New(), Tag = "X1" };
+        var terminal = new Terminal { Id = EntityId.New(), StripId = strip.Id, Number = "1", Levels = ValueList.Of(new TerminalLevel { Bridge = "P1" }) };
+        using (var tx = doc.Begin("seed")) { tx.Add(strip); tx.Add(terminal); tx.Commit(); }
+        var path = t.File("v4.vcad");
+        ProjectStore.Save(doc, path);
+        SetUserVersion(path, 4);   // fichier tel qu'écrit par v0.3.1 : borne sans membre V6
+        var before = Sha(path);
+
+        var file = ProjectStore.OpenProject(path);
+        file.SchemaVersion.Should().Be(4);
+        file.Warnings.Should().BeEmpty();
+        foreach (var e in doc.Entities) file.Document.Get(e.Id).Should().Be(e);
+        file.Document.Get<Terminal>(terminal.Id)!.BridgeRanksLeft.Should().Be(1);
+        Sha(path).Should().Be(before, "la migration est faite sur une copie");
+
+        ProjectStore.Save(file.Document, file.Revisions, path);
+        UserVersion(path).Should().Be(5);
     }
 }

@@ -12,14 +12,15 @@ namespace LammeCAD.UI;
 public sealed class AttributesWindow : Window
 {
     private readonly Func<string?> _validate;
-    private readonly TextBlock _error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+    private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
     private readonly List<DataGrid> _grids = new();
 
     public AttributesWindow(AttributeGridViewModel grid, Func<string?> validate)
     {
         _validate = validate;
+        _error.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorText");
         Title = Text.Get("cmd.component.attribute.edit");
-        Width = 620; Height = 520;
+        Width = 620; SizeToContent = SizeToContent.Height; MaxHeight = 760;   // hauteur du contenu : boutons au pied, sans vide sous les grilles
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
         var panel = new StackPanel { Margin = new Thickness(12) };

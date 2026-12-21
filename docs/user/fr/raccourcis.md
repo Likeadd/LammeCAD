@@ -50,6 +50,7 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 
 | Commande | Identifiant | Raccourci |
 |---|---|---|
+| Aller au renvoi (contact ↔ bobine, renvoi de folio) | `tag.xref.goto` | `Ctrl+Shift+X` |
 | Poser un contact de l'équipement… | `contact.from.coil` | `Shift+C` |
 | Propriétés du composant… | `component.edit.properties` | `Alt+Enter` |
 | Repérer tout le projet | `tag.auto` | `N` |

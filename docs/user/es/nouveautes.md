@@ -2,6 +2,7 @@
 
 ## Versión en desarrollo (después de 0.2.1)
 
+- **Como en un programa profesional de esquemas**: marcas de error en el folio durante la verificación continua (rojo error, naranja advertencia); salto por referencia cruzada contacto ↔ bobina y entre reenvíos de folio, Ctrl+Mayús+X (`tag.xref.goto`, una bobina recorre sus contactos); hoja de cálculo del proyecto (referencias, hilos, bornes, cables) con orden, filtro y modificación masiva en un solo paso de deshacer (`window.data.table`).
 - **Regletas**: puentes en varios rangos (izquierda/derecha), conversión de puentes enchufables (`terminal.jumper.convert`), renumeración desde un borne (`terminal.renumber.from`), numeración de niveles (`terminal.levels.naming`), hilos por lado (`terminal.capacity`), métodos por raíz (`terminal.method.edit`, `terminal.method.update`), configuraciones de hojas de regleta (`terminal.genconfig`), colocar un borne de la regleta (`terminal.place`).
 - **Artículos**: etiquetas de terminales por canal, comprobar y aplicar (`article.pins.check`, `article.pins.apply`), inserción por artículo (`article.insert`).
 - **Designación**: orden de los aspectos IEC 81346 (`tag.aspects.settings`), selector en árbol de función o ubicación (`tag.aspect.pick`), vista por aspecto (`tag.aspect.view`).

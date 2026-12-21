@@ -89,7 +89,7 @@ public sealed class LayoutWindow : Window
         };
 
         var head = new StackPanel { Children = { banner, tools, status } };
-        var root = new DockPanel();
+        var root = new DockPanel { Margin = new Thickness(8) };
         DockPanel.SetDock(head, Dock.Top);
         DockPanel.SetDock(issues, Dock.Bottom);
         DockPanel.SetDock(left, Dock.Left);

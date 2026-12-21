@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Revisions;
+using LammeCAD.Domain.Entities;
 using LammeCAD.Infrastructure.Persistence;
 
 namespace LammeCAD.Infrastructure.Recovery;
@@ -23,11 +24,17 @@ public sealed record RecoveryEntry(string AutosavePath, string SourcePath, DateT
 public sealed class AutosaveManager : IDisposable
 {
     private const string SourceKey = "source_path";
+    /// <summary>Heure de l'instantané (et non de la fin d'écriture) : c'est elle qu'on compare à la date du fichier d'origine.</summary>
+    private const string SnapshotKey = "snapshot_utc";
     private readonly string _dir;
     private readonly string _session = Guid.NewGuid().ToString("N");
     private readonly Dictionary<string, FileStream> _owned = new(StringComparer.OrdinalIgnoreCase);
     /// <summary>Copies orphelines de documents sans fichier effectivement <b>ouvertes</b> par l'utilisateur (<see cref="Adopt"/>) : <c>Discard(null)</c> les retire aussi. Une copie seulement listée n'est jamais adoptée.</summary>
     private readonly HashSet<string> _adoptedUntitled = new(StringComparer.OrdinalIgnoreCase);
+    // toutes les opérations sur les fichiers de copie passent par ce verrou ; _generation change à chaque suppression (écriture en retard abandonnée)
+    private readonly object _gate = new();
+    private long _generation;
+    private int _writing;
 
     public AutosaveManager(string? directory = null)
     {
@@ -50,17 +57,57 @@ public sealed class AutosaveManager : IDisposable
     /// <summary>Copie de récupération avec le journal des révisions (une récupération après plantage ne les perd pas). Ni le document ni le journal ne sont marqués « enregistrés ».</summary>
     public string Write(ProjectDocument doc, RevisionLog? revisions, string? projectPath)
     {
-        var file = FileFor(projectPath);
-        if (!_owned.ContainsKey(file))
+        var snapshot = Snapshot(doc, revisions, projectPath);
+        lock (_gate) return WriteLocked(snapshot);
+    }
+
+    /// <summary>
+    /// Même copie, écrite <b>hors du fil de l'interface</b> : l'instantané (entités immuables, révisions) est pris tout de suite, sur le fil appelant ;
+    /// la sérialisation et l'écriture se font en arrière-plan. Une écriture déjà en cours : rien n'est relancé (tâche nulle, la prochaine échéance réessaiera).
+    /// <see cref="Discard"/>, <see cref="DiscardEntry"/> et <see cref="Dispose"/> attendent la fin d'une écriture en cours : une copie supprimée
+    /// n'est jamais recréée par une écriture en retard (elle serait proposée à tort au prochain démarrage).
+    /// </summary>
+    public Task<string>? WriteInBackground(ProjectDocument doc, RevisionLog? revisions, string? projectPath)
+    {
+        if (Interlocked.CompareExchange(ref _writing, 1, 0) != 0) return null;
+        try
+        {
+            var snapshot = Snapshot(doc, revisions, projectPath);
+            long generation = Volatile.Read(ref _generation);
+            return Task.Run(() =>
+            {
+                try
+                {
+                    lock (_gate)
+                        // un Discard passé entre l'instantané et l'écriture : la copie n'a plus lieu d'être
+                        return generation == _generation ? WriteLocked(snapshot) : snapshot.File;
+                }
+                finally { Volatile.Write(ref _writing, 0); }
+            });
+        }
+        catch
+        {
+            Volatile.Write(ref _writing, 0);
+            throw;
+        }
+    }
+
+    private sealed record WriteSnapshot(string File, List<Entity> Entities, string Source, List<RevisionRow>? Revisions, DateTime TakenUtc);
+
+    private WriteSnapshot Snapshot(ProjectDocument doc, RevisionLog? revisions, string? projectPath) =>
+        // ponytail: pendant une transaction ouverte la copie contient l'état en cours (valide entité par entité) ; sans effet sur IsDirty.
+        new(FileFor(projectPath), doc.Entities.ToList(), projectPath == null ? "" : Path.GetFullPath(projectPath),
+            revisions == null ? null : ProjectStore.RowsOf(revisions, out _), DateTime.UtcNow);
+
+    private string WriteLocked(WriteSnapshot s)
+    {
+        if (!_owned.ContainsKey(s.File))
         {
             Directory.CreateDirectory(_dir);
-            _owned[file] = new FileStream(OwnerFile(file), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
+            _owned[s.File] = new FileStream(OwnerFile(s.File), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
         }
-        // ponytail: pendant une transaction ouverte la copie contient l'état en cours (valide entité par entité) ; sans effet sur IsDirty.
-        ProjectStore.WriteAtomic(doc.Entities.ToList(), file,
-            new Dictionary<string, string> { [SourceKey] = projectPath == null ? "" : Path.GetFullPath(projectPath) }, null,
-            revisions == null ? null : ProjectStore.RowsOf(revisions, out _));
-        return file;
+        ProjectStore.WriteAtomic(s.Entities, s.File, new Dictionary<string, string> { [SourceKey] = s.Source, [SnapshotKey] = s.TakenUtc.ToString("O", System.Globalization.CultureInfo.InvariantCulture) }, null, s.Revisions);
+        return s.File;
     }
 
     /// <summary>
@@ -69,16 +116,20 @@ public sealed class AutosaveManager : IDisposable
     /// </summary>
     public void Discard(string? projectPath)
     {
-        var files = new List<string> { FileFor(projectPath) };
-        if (projectPath == null) { files.AddRange(_adoptedUntitled); _adoptedUntitled.Clear(); }
-        foreach (var f in files)
+        lock (_gate)
         {
-            if (_owned.Remove(f, out var owner))
+            Interlocked.Increment(ref _generation);
+            var files = new List<string> { FileFor(projectPath) };
+            if (projectPath == null) { files.AddRange(_adoptedUntitled); _adoptedUntitled.Clear(); }
+            foreach (var f in files)
             {
-                if (File.Exists(f)) File.Delete(f);
-                owner.Dispose();
+                if (_owned.Remove(f, out var owner))
+                {
+                    if (File.Exists(f)) File.Delete(f);
+                    owner.Dispose();
+                }
+                else if (!OwnedByAnotherInstance(f) && File.Exists(f)) File.Delete(f);
             }
-            else if (!OwnedByAnotherInstance(f) && File.Exists(f)) File.Delete(f);
         }
     }
 
@@ -86,7 +137,8 @@ public sealed class AutosaveManager : IDisposable
     public void Adopt(RecoveryEntry entry)
     {
         var f = Path.GetFullPath(entry.AutosavePath);
-        if (entry.SourcePath == "" && !_owned.ContainsKey(entry.AutosavePath) && !OwnedByAnotherInstance(f)) _adoptedUntitled.Add(entry.AutosavePath);
+        lock (_gate)
+            if (entry.SourcePath == "" && !_owned.ContainsKey(entry.AutosavePath) && !OwnedByAnotherInstance(f)) _adoptedUntitled.Add(entry.AutosavePath);
     }
 
     /// <summary>
@@ -98,13 +150,17 @@ public sealed class AutosaveManager : IDisposable
         var f = Path.GetFullPath(entry.AutosavePath);
         if (!string.Equals(Path.GetDirectoryName(f), Path.GetFullPath(_dir).TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase)
             || !f.EndsWith(".autosave.vcad", StringComparison.OrdinalIgnoreCase)) return;
-        _adoptedUntitled.Remove(entry.AutosavePath);
-        if (_owned.Remove(entry.AutosavePath, out var owner))
+        lock (_gate)
         {
-            if (File.Exists(f)) File.Delete(f);
-            owner.Dispose();
+            Interlocked.Increment(ref _generation);
+            _adoptedUntitled.Remove(entry.AutosavePath);
+            if (_owned.Remove(entry.AutosavePath, out var owner))
+            {
+                if (File.Exists(f)) File.Delete(f);
+                owner.Dispose();
+            }
+            else if (!OwnedByAnotherInstance(f) && File.Exists(f)) File.Delete(f);
         }
-        else if (!OwnedByAnotherInstance(f) && File.Exists(f)) File.Delete(f);
     }
 
     /// <summary>
@@ -117,12 +173,15 @@ public sealed class AutosaveManager : IDisposable
         if (!Directory.Exists(_dir)) return list;
         foreach (var f in Directory.EnumerateFiles(_dir, "*.autosave.vcad"))
         {
-            if (!_owned.ContainsKey(f) && OwnedByAnotherInstance(f)) continue;
+            bool mine;
+            lock (_gate) mine = _owned.ContainsKey(f);
+            if (!mine && OwnedByAnotherInstance(f)) continue;
             try
             {
                 var meta = ProjectStore.ReadMeta(f);
                 var source = meta.GetValueOrDefault(SourceKey, "");
-                var saved = DateTime.Parse(meta["saved_utc"], null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime();
+                var ended = DateTime.Parse(meta["saved_utc"], null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime();   // copie sans date lisible : ignorée
+                var saved = meta.TryGetValue(SnapshotKey, out var taken) && taken != null ? DateTime.Parse(taken, null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime() : ended;
                 if (source == "" || !File.Exists(source) || File.GetLastWriteTimeUtc(source) < saved)
                 {
                     list.Add(new RecoveryEntry(f, source, saved) { EntityCount = meta.TryGetValue("entity_count", out var n) && int.TryParse(n, out var count) && count >= 0 ? count : 0 });
@@ -149,7 +208,11 @@ public sealed class AutosaveManager : IDisposable
     /// <summary>Libère la propriété des copies sans les supprimer (elles redeviennent récupérables, comme après un arrêt brutal).</summary>
     public void Dispose()
     {
-        foreach (var s in _owned.Values) s.Dispose();
-        _owned.Clear();
+        lock (_gate)
+        {
+            Interlocked.Increment(ref _generation);
+            foreach (var s in _owned.Values) s.Dispose();
+            _owned.Clear();
+        }
     }
 }

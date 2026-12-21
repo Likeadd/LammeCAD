@@ -58,8 +58,12 @@ internal static partial class PdfMediaBoxFix
         return sb.ToString();
     }
 
-    public static byte[] Apply(byte[] pdf, IReadOnlyList<(double W, double H)> pagesPt)
+    public static byte[] Apply(byte[] pdf, IReadOnlyList<(double W, double H)> pagesPt) => Apply(pdf, pagesPt, out _);
+
+    /// <summary><paramref name="applied"/> : vrai si toutes les MediaBox ont été remises à la taille exacte (sinon le PDF est rendu tel quel).</summary>
+    public static byte[] Apply(byte[] pdf, IReadOnlyList<(double W, double H)> pagesPt, out bool applied)
     {
+        applied = false;
         var text = Encoding.Latin1.GetString(pdf);
         // seuls les dictionnaires /Type /Page comptent : un texte « /MediaBox [0 0 595 842] » dans une chaîne (/Title) n'est jamais une page
         var matches = Box().Matches(text).Where(m => IsPageBox(text, m.Index)).ToList();
@@ -114,6 +118,7 @@ internal static partial class PdfMediaBoxFix
         var tail = Regex.Match(outText[sxNew..], @"^startxref\n(\d+)\n");
         if (!tail.Success) return pdf;
         outText = outText[..(sxNew + "startxref\n".Length)] + tableStart.ToString(CultureInfo.InvariantCulture) + outText[(sxNew + "startxref\n".Length + tail.Groups[1].Length)..];
+        applied = true;
         return Encoding.Latin1.GetBytes(outText);
     }
 }

@@ -22,6 +22,32 @@ public class RubberBandTests
     }
 
     [Fact]
+    public void Mouse_moves_within_one_grid_step_neither_recompute_nor_repaint_and_the_result_is_unchanged()
+    {
+        var t = new TestEnv();
+        var s = t.Sym(100, 100);
+        var w = t.Wire(1, (105, 110), (105, 140));
+        t.Selection.Set(new[] { s.Id });
+        var tool = new SelectTool(t.Ctx);
+        int repaints = 0;
+        t.Ctx.Invalidated += () => repaints++;
+        tool.PointerDown(P(100, 100));
+        tool.PointerMove(P(100, 110));
+        var first = tool.Preview.Select(p => string.Join(";", p.Points)).ToList();
+        int after = repaints;
+        after.Should().BeGreaterThan(0, "le premier décalage s'affiche");
+        tool.PointerMove(P(100.1, 110.1));          // même pas de grille : même décalage
+        tool.PointerMove(P(99.9, 110.05));
+        repaints.Should().Be(after, "un mouvement qui ne change pas le décalage ne redessine pas");
+        tool.Preview.Select(p => string.Join(";", p.Points)).Should().Equal(first);
+        tool.PointerMove(P(100, 120));              // nouveau pas : aperçu mis à jour
+        repaints.Should().BeGreaterThan(after);
+        tool.PointerUp(P(100, 120));
+        t.Doc.Get<SymbolInstance>(s.Id)!.Position.Should().Be(new Point2(100, 120));
+        t.Doc.Get<Wire>(w.Id)!.Points.Should().Equal(new Point2(105, 130), new Point2(105, 140));
+    }
+
+    [Fact]
     public void Wire_end_follows_pin_along_wire_axis_without_elbow()
     {
         var t = new TestEnv();

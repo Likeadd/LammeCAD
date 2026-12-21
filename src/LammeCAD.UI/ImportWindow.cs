@@ -75,13 +75,20 @@ public sealed class ImportWindow : Window
             (Text.Get("importwindow.022"), _kind), (Text.Get("importwindow.021"), _path), ("", browse), (Text.Get("importwindow.020"), _sheet), (Text.Get("importwindow.019"), _encoding), (Text.Get("importwindow.018"), _delimiter),
         })
         {
-            if (label.Length > 0) top.Children.Add(new TextBlock { Text = label, Margin = new Thickness(8, 4, 4, 0), VerticalAlignment = VerticalAlignment.Center });
-            top.Children.Add(c);
+            // libellé et champ groupés : le retour à la ligne ne les sépare pas ; le libellé nomme le champ (lecteur d'écran)
+            if (label.Length == 0) { top.Children.Add(c); continue; }
+            var text = new TextBlock { Text = label, Margin = new Thickness(8, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+            System.Windows.Automation.AutomationProperties.SetLabeledBy(c, text);
+            top.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2), Children = { text, c } });
         }
+        GridKit.Named(_mode, Text.Get("import.mode"));
+        GridKit.Named(_policy, Text.Get("import.policy"));
+        GridKit.Named(_grid, Text.Get("importwindow.033"));
         var options = new WrapPanel { Margin = new Thickness(4) };
         foreach (FrameworkElement c in new FrameworkElement[] { _mode, _policy, _strips, _obsolete, _errorsOnly }) { if (c is ComboBox) c.Margin = new Thickness(4, 0, 0, 0); options.Children.Add(c); }
         var profileBar = new WrapPanel { Margin = new Thickness(4) };
         profileBar.Children.Add(new TextBlock { Text = Text.Get("p15.l5b.profile.label"), Margin = new Thickness(8, 4, 4, 0), VerticalAlignment = VerticalAlignment.Center });
+        GridKit.Named(_profiles, Text.Get("p15.l5b.profile.label"));
         foreach (var c in new FrameworkElement[] { _profiles, _profileLoad, _profileSave, _profileDelete }) profileBar.Children.Add(c);
         _profileLoad.Click += (_, _) => LoadProfile();
         _profileSave.Click += (_, _) => SaveProfile();
@@ -232,7 +239,7 @@ public sealed class ImportWindow : Window
         {
             var h = p.Table.Header[i];
             if (string.IsNullOrWhiteSpace(h)) continue;
-            var combo = new ComboBox { Width = 220, IsEditable = false };
+            var combo = GridKit.Named(new ComboBox { Width = 220, IsEditable = false }, h);
             combo.Items.Add("(ignorer)");
             foreach (var c in cols) combo.Items.Add(c.Header);
             string key = ExchangeText.Fold(h);

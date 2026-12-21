@@ -50,6 +50,7 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 
 | Befehl | Kennung | Kürzel |
 |---|---|---|
+| Zum Querverweis springen (Kontakt ↔ Spule, Blattverweis) | `tag.xref.goto` | `Ctrl+Shift+X` |
 | Kontakt des Betriebsmittels setzen… | `contact.from.coil` | `Shift+C` |
 | Eigenschaften des Bauteils… | `component.edit.properties` | `Alt+Enter` |
 | Gesamtes Projekt kennzeichnen | `tag.auto` | `N` |

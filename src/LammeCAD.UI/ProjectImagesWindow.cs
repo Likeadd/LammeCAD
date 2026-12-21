@@ -49,7 +49,7 @@ public sealed class ProjectImagesWindow : Window
         buttons.Children.Add(Btn("tbd.images.replace", () => WithSelection(r => Run("titleblock.image.replace", new ProjectImageArgs(Id: r.Info.Image.Id)))));
         buttons.Children.Add(Btn("tbd.images.remove", () => WithSelection(r => Run("titleblock.image.remove", new ProjectImageArgs(Id: r.Info.Image.Id)))));
         buttons.Children.Add(Btn("tbd.close", Close));
-        var root = new DockPanel();
+        var root = new DockPanel { Margin = new Thickness(8) };
         DockPanel.SetDock(buttons, Dock.Top);
         DockPanel.SetDock(_status, Dock.Bottom);
         root.Children.Add(buttons);

@@ -51,7 +51,7 @@
                     AutomationProperties.Name="{local:T chrome.overlay.name}">
             <TextBlock x:Name="OverlayCursor" Text="{Binding Owner.StatusBarState.CursorText, Mode=OneWay}" VerticalAlignment="Center" />
             <TextBlock x:Name="OverlayZoom" Text="{Binding Owner.StatusBarState.ZoomText, Mode=OneWay}" Margin="10,0,0,0" VerticalAlignment="Center" />
-            <Button x:Name="OverlayGrid" Style="{StaticResource OverlayLink}" Command="{Binding Owner.Cmd[view.grid.toggle]}" ToolTip="{local:T cmd.view.grid.toggle}">
+            <Button x:Name="OverlayGrid" AutomationProperties.Name="{local:T cmd.view.grid.toggle}" Style="{StaticResource OverlayLink}" Command="{Binding Owner.Cmd[view.grid.toggle]}" ToolTip="{local:T cmd.view.grid.toggle}">
                 <TextBlock><Run Text="{Binding Owner.StatusBarState.GridText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Owner.StatusBarState.GridStepText, Mode=OneWay}" /></TextBlock>
             </Button>
             <Button x:Name="OverlaySnap" Style="{StaticResource OverlayLink}" Command="{Binding Owner.Cmd[view.snap.toggle]}" ToolTip="{Binding SnapText}">

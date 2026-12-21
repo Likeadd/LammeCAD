@@ -131,7 +131,7 @@ public sealed class VariantsWindow : Window
         left.Children.Add(add);
         left.Children.Add(new ScrollViewer { Content = _list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
 
-        var grid = GridKit.Grid(_vm.Diff);
+        var grid = GridKit.Named(GridKit.Grid(_vm.Diff), Text.Get("variant.compare"));
         GridKit.Columns(grid, (Text.Get("reportwindows.024"), nameof(DiffRow.Reference)), (Text.Get("reportwindows.046"), nameof(DiffRow.Kind)),
             (Text.Get("reportwindows.045"), nameof(DiffRow.OldQuantity)), (Text.Get("reportwindows.044"), nameof(DiffRow.NewQuantity)),
             (Text.Get("reportwindows.043"), nameof(DiffRow.DeltaTotal)), (Text.Get("reportwindows.042"), nameof(DiffRow.Tags)));

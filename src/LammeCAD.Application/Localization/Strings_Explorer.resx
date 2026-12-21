@@ -45,4 +45,41 @@
   <data name="history.unsaved" xml:space="preserve"><value>Non enregistré</value></data>
   <data name="history.saved" xml:space="preserve"><value>Incluse à l'enregistrement</value></data>
   <data name="layers.col.modified" xml:space="preserve"><value>Mod.</value></data>
+  <data name="cmd.window.data.table" xml:space="preserve"><value>Tableur du projet…</value></data>
+  <data name="data.title" xml:space="preserve"><value>Tableur du projet (repères, fils, bornes, câbles)</value></data>
+  <data name="data.table" xml:space="preserve"><value>Tableau</value></data>
+  <data name="data.table.Components" xml:space="preserve"><value>Repères (composants)</value></data>
+  <data name="data.table.Wires" xml:space="preserve"><value>Fils</value></data>
+  <data name="data.table.Terminals" xml:space="preserve"><value>Bornes</value></data>
+  <data name="data.table.Cables" xml:space="preserve"><value>Câbles</value></data>
+  <data name="data.filter" xml:space="preserve"><value>Filtrer</value></data>
+  <data name="data.column" xml:space="preserve"><value>Colonne</value></data>
+  <data name="data.value" xml:space="preserve"><value>Valeur</value></data>
+  <data name="data.apply" xml:space="preserve"><value>Appliquer à la sélection</value></data>
+  <data name="data.count" xml:space="preserve"><value>{0} ligne(s) sur {1}, {2} sélectionnée(s)</value></data>
+  <data name="data.applied" xml:space="preserve"><value>{0} ligne(s) modifiée(s) : {1} = « {2} » (une étape d&apos;annulation)</value></data>
+  <data name="data.refused" xml:space="preserve"><value>Modification refusée : {0}</value></data>
+  <data name="data.none" xml:space="preserve"><value>Sélectionnez une ou plusieurs lignes et une colonne modifiable.</value></data>
+  <data name="data.hint" xml:space="preserve"><value>Double-clic : montrer l&apos;élément sur son folio. Les repères et numéros automatiques se gèrent par les commandes de repérage.</value></data>
+  <data name="data.col.tag" xml:space="preserve"><value>Repère</value></data>
+  <data name="data.col.function" xml:space="preserve"><value>Fonction</value></data>
+  <data name="data.col.article" xml:space="preserve"><value>Article</value></data>
+  <data name="data.col.description" xml:space="preserve"><value>Description</value></data>
+  <data name="data.col.folios" xml:space="preserve"><value>Folios</value></data>
+  <data name="data.col.symbols" xml:space="preserve"><value>Symboles</value></data>
+  <data name="data.col.folio" xml:space="preserve"><value>Folio</value></data>
+  <data name="data.col.number" xml:space="preserve"><value>Numéro</value></data>
+  <data name="data.col.color" xml:space="preserve"><value>Couleur</value></data>
+  <data name="data.col.class" xml:space="preserve"><value>Classe</value></data>
+  <data name="data.col.wiretype" xml:space="preserve"><value>Type de fil</value></data>
+  <data name="data.col.strip" xml:space="preserve"><value>Bornier</value></data>
+  <data name="data.col.levels" xml:space="preserve"><value>Niveaux</value></data>
+  <data name="data.col.reserved" xml:space="preserve"><value>Réserve</value></data>
+  <data name="data.col.reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="data.col.type" xml:space="preserve"><value>Type</value></data>
+  <data name="data.col.cores" xml:space="preserve"><value>Conducteurs</value></data>
+  <data name="data.col.section" xml:space="preserve"><value>Section (mm²)</value></data>
+  <data name="data.col.length" xml:space="preserve"><value>Longueur (m)</value></data>
+  <data name="cmd.tag.xref.goto" xml:space="preserve"><value>Aller au renvoi (contact ↔ bobine, renvoi de folio)</value></data>
+  <data name="xref.goto.none" xml:space="preserve"><value>Aucun renvoi depuis ce symbole (contact sans bobine, bobine sans contact ou renvoi sans extrémité en face).</value></data>
 </root>

@@ -147,6 +147,8 @@ public sealed class ClipboardService
 
     /// <summary>Plafond de copies d'une répétition (P23).</summary>
     public const int MaxRepeat = 200;
+    /// <summary>Plafond d'éléments créés par une répétition (copies × éléments copiés) : au-delà, l'interface se figerait.</summary>
+    public const int MaxRepeatItems = ClipboardCodec.MaxItems * 4;
 
     /// <summary>
     /// Répétition à pas constant (P23) : <paramref name="count"/> copies de la sélection, la k-ième décalée de k × <paramref name="step"/>, en UNE
@@ -158,6 +160,7 @@ public sealed class ClipboardService
         if (!(double.IsFinite(step.X) && double.IsFinite(step.Y)) || (step.X == 0 && step.Y == 0)) return PasteResult.Refused(Text.Get("p23.repeat.step"));
         var r = CreateFragment(folioId, ids);
         if (!r.IsOk) return PasteResult.Refused(r.Error!);
+        if ((long)count * r.Value!.Items.Count > MaxRepeatItems) return PasteResult.Refused(Text.Format("p23.repeat.toomany", MaxRepeatItems));
         var offsets = Enumerable.Range(1, count).Select(k => new Vector2(step.X * k, step.Y * k)).ToList();
         return PasteCore(r.Value!, folioId, offsets, 0, false, Text.Format("p23.tx.repeat", count), false, false, RepeatTerminals);
     }

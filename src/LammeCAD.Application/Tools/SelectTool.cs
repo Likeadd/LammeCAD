@@ -17,6 +17,9 @@ public sealed class SelectTool : Tool
     private Point2 _origin, _cur;
     private Vector2 _delta;
     private List<Wire> _rubber = new();
+    private Point2 _anchor;
+    private SnapFor _purpose;
+    private bool _shown;
 
     public SelectTool(ToolContext c) : base(c) { }
     public override string Id => "select";
@@ -48,15 +51,20 @@ public sealed class SelectTool : Tool
         {
             case State.Pending when _origin.DistanceTo(_cur) > 3 / Math.Max(C.Zoom, 1e-6):
                 _state = State.Moving;
+                // invariants du geste (document et sélection inchangés jusqu'au relâchement) : calculés une fois
+                _purpose = MovePurpose();
+                _anchor = C.Snapper.Snap(_origin, C.FolioId, C.Selection.Ids, _purpose).Point;
+                _shown = false;
                 goto case State.Moving;
             case State.Moving:
-                var ex = C.Selection.Ids;
-                var purpose = MovePurpose();
-                var a = C.Snapper.Snap(_origin, C.FolioId, ex, purpose).Point;
-                var b = C.Snapper.Snap(_cur, C.FolioId, ex, purpose).Point;
-                _delta = Ortho(default, new Point2(b.X - a.X, b.Y - a.Y), p.Shift) is var d ? new Vector2(d.X, d.Y) : default;
-                _delta = KeepOut(_delta);
+                var b = C.Snapper.Snap(_cur, C.FolioId, C.Selection.Ids, _purpose).Point;
+                var delta = Ortho(default, new Point2(b.X - _anchor.X, b.Y - _anchor.Y), p.Shift) is var d ? new Vector2(d.X, d.Y) : default;
+                delta = KeepOut(delta);
+                // déplacement accroché à la grille : la plupart des mouvements de souris ne changent pas le décalage, ni retenue ni repaint
+                if (_shown && delta == _delta) break;
+                _delta = delta;
                 _rubber = RubberBand(_delta);
+                _shown = true;
                 C.Invalidate();
                 break;
             case State.Marquee:

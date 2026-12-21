@@ -51,7 +51,7 @@ public sealed partial class MainViewModel
         var plan = preview.Plan;
         Log(Text.Format("p15.l5c.log", preview.FileName, plan.ShapeCount, plan.TextCount, plan.NewLayerCount));
         if (plan.IgnoredCounts.Count > 0)
-            Log(Text.Format("p15.l5c.log.ignored", plan.IgnoredCounts.Sum(kv => int.Parse(kv.Value, System.Globalization.CultureInfo.InvariantCulture)),
+            Log(Text.Format("p15.l5c.log.ignored", plan.IgnoredCounts.Sum(kv => long.TryParse(kv.Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : 0L),
                 string.Join(", ", plan.IgnoredCounts.Select(kv => $"{kv.Key} × {kv.Value}"))));
         foreach (var w in plan.Warnings) Log(Text.Format("p15.l5c.log.warning", w));
     }

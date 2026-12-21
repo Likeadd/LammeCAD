@@ -132,6 +132,8 @@ public static class ClipboardCodec
             if (Geometry((FolioEntity)e) is { } g) return Fail(g);
             var fe = (FolioEntity)e;
             if (fe is SymbolInstance { ComponentId: { } cid } s && !compIds.Contains(cid)) fe = s with { ComponentId = null };
+            // calque système, de contenu généré ou nom invalide (contrôle, espaces) : jamais recopié, l'élément va sur le calque par défaut
+            if (fe.Layer != Layers.LayerTable.Default && Layers.LayerTable.CheckName(fe.Layer) != null) fe = fe with { Layer = Layers.LayerTable.Default };
             items.Add(fe);
         }
         return Result<ClipboardFragment, string>.Ok(new ClipboardFragment(version, items.ToValueList(), comps.ToValueList(), p.Anchor, p.SourceGridSpacing, p.SourceProject) { Token = token });
@@ -158,6 +160,9 @@ public static class ClipboardCodec
         return tag != null && tag.Contains(ReservedTagChar) ? $"repère contenant un caractère réservé (U+2060) : {e.Id}" : null;
     }
 
+    /// <summary>Épaisseur de trait et hauteur de texte maximales acceptées au collage (mm).</summary>
+    public const double MaxSize = 1000;
+
     private static bool Coord(Point2 p) => Coord(p.X) && Coord(p.Y);
     private static bool Coord(double v) => double.IsFinite(v) && Math.Abs(v) <= MaxCoordinate;
 
@@ -165,12 +170,12 @@ public static class ClipboardCodec
     {
         bool ok = e switch
         {
-            GraphicShape s => s.Points.All(Coord) && Coord(s.Radius) && double.IsFinite(s.StartAngle) && double.IsFinite(s.SweepAngle),
+            GraphicShape s => s.Points.All(Coord) && Coord(s.Radius) && double.IsFinite(s.StartAngle) && double.IsFinite(s.SweepAngle) && s.Stroke.Width is >= 0 and <= MaxSize,
             Wire w => w.Points.All(Coord),
-            TextItem t => Coord(t.Position) && double.IsFinite(t.Height) && double.IsFinite(t.Angle),
+            TextItem t => Coord(t.Position) && t.Height is > 0 and <= MaxSize && double.IsFinite(t.Angle),
             SymbolInstance i => Coord(i.Position),
             _ => false,
         };
-        return ok ? null : $"coordonnée non finie ou hors ±{MaxCoordinate} mm : {e.Id}";
+        return ok ? null : $"coordonnée non finie ou hors ±{MaxCoordinate} mm, ou épaisseur / hauteur de texte hors 0–{MaxSize} mm : {e.Id}";
     }
 }

@@ -164,7 +164,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (options.AutosaveTimer)
         {
             _autosaveTimer = new DispatcherTimer { Interval = AutosaveInterval };
-            _autosaveTimer.Tick += (_, _) => AutosaveNow();
+            _autosaveTimer.Tick += async (_, _) => await AutosaveInBackgroundAsync();
             if (Settings.AutosaveEnabled) _autosaveTimer.Start();
         }
     }
