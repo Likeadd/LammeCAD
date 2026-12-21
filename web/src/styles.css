@@ -94,18 +94,7 @@ img {
   border: 0;
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
+/* Apparitions au défilement : voir motion.css */
 
 /* ---------- Header ---------- */
 
@@ -2949,6 +2938,32 @@ img {
   color: #8a817d;
 }
 
+.cad-downloads {
+  margin: 4px 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.cad-downloads .cad-account-sublabel {
+  margin-top: 0;
+}
+
+.cad-downloads-version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 6px 0 10px;
+  font-size: 14px;
+}
+
+.cad-downloads-version span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .cad-account-sublabel {
   margin-bottom: 6px;
   font-size: 10px;
@@ -4207,11 +4222,6 @@ img {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-  }
-
-  .reveal {
-    opacity: 1;
-    transform: none;
   }
 
   .media-frame img,

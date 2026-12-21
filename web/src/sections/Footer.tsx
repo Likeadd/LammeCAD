@@ -1,16 +1,16 @@
 import { Icon } from '../components/Icons';
+import { Reveal } from '../components/Reveal';
 
 const COLS = [
   {
     title: 'Produit',
     links: [
       { label: 'Fonctions', href: '#fonctions' },
-      { label: 'Nouveautés', href: '#nouveautes' },
-      { label: 'Application en ligne', href: '#application' },
+      { label: 'Atelier en ligne', href: '#application' },
       { label: 'Cas d’usage', href: '#cas-usage' },
       { label: 'Tarifs', href: '#tarifs' },
       { label: 'Pré-inscription', href: '#preinscription' },
-      { label: 'Télécharger pour Windows (Pro)', href: 'https://github.com/Likeadd/LammeCAD/releases/latest' }
+      { label: 'Télécharger (espace Pro)', href: '#application' }
     ]
   },
   {
@@ -39,24 +39,24 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-top">
-        <div className="footer-statement">
+        <Reveal className="footer-statement">
           <p className="section-kicker light">LammeCAD®</p>
           <h2>
             Conçu pour durer.
             <br />
             Pensé pour résister.
           </h2>
-        </div>
-        <div className="footer-cta">
+        </Reveal>
+        <Reveal delay={120} className="footer-cta">
           <p>Prêt à dessiner votre prochain schéma ?</p>
           <a href="#application" className="btn btn-yellow">
             Dessiner gratuitement <Icon name="play" size={15} />
           </a>
-        </div>
+        </Reveal>
       </div>
 
       <div className="container footer-grid">
-        <div className="footer-brand">
+        <Reveal className="footer-brand">
           <a href="#top" className="brand brand-light">
             LammeCAD<sup>®</sup>
           </a>
@@ -68,9 +68,10 @@ export function Footer() {
             <span>Fichiers locaux</span>
             <span>.vcad</span>
           </div>
-        </div>
-        {COLS.map((col) => (
-          <nav key={col.title} className="footer-col" aria-label={col.title}>
+        </Reveal>
+        {COLS.map((col, i) => (
+          <Reveal key={col.title} delay={(i + 1) * 80}>
+          <nav className="footer-col" aria-label={col.title}>
             <p>{col.title}</p>
             {col.links.map((link) => (
               <a
@@ -82,6 +83,7 @@ export function Footer() {
               </a>
             ))}
           </nav>
+          </Reveal>
         ))}
       </div>
 

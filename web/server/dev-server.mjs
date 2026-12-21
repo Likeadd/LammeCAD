@@ -22,6 +22,10 @@ const MAX_BODY = 4 * 1024 * 1024;
 const MAX_PROJECTS_PER_USER = 200;
 const MAX_SESSIONS_PER_USER = 20;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Zone de téléchargement Pro : dernière release du dépôt GitHub privé.
+// Le jeton (lecture seule sur le dépôt, « Contents: read ») reste sur le serveur, jamais envoyé au navigateur.
+const GITHUB_TOKEN = process.env.LAMMECAD_GITHUB_TOKEN || '';
+const RELEASES_REPO = process.env.LAMMECAD_RELEASES_REPO || 'Likeadd/LammeCAD';
 
 // ---------- stockage fichier ----------
 
@@ -191,6 +195,34 @@ function projectInfo(project) {
   return { id: project.id, name: project.name, updatedAt: project.updatedAt };
 }
 
+// ---------- téléchargements Pro ----------
+
+function github(pathname, accept = 'application/vnd.github+json') {
+  return fetch(`https://api.github.com/repos/${RELEASES_REPO}${pathname}`, {
+    headers: {
+      Accept: accept,
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      'User-Agent': 'lammecad-site',
+      'X-GitHub-Api-Version': '2022-11-28'
+    },
+    redirect: 'manual'
+  });
+}
+
+async function latestRelease() {
+  const response = await github('/releases/latest');
+  if (response.status === 404) return null;
+  if (!response.ok) throw Object.assign(new Error('github'), { status: 502 });
+  const release = await response.json();
+  return {
+    tag: release.tag_name,
+    name: release.name || release.tag_name,
+    publishedAt: release.published_at,
+    notes: typeof release.body === 'string' ? release.body.slice(0, 4000) : '',
+    assets: (release.assets || []).map((a) => ({ id: a.id, name: a.name, size: a.size }))
+  };
+}
+
 // ---------- routes ----------
 
 async function handle(req, res) {
@@ -248,6 +280,32 @@ async function handle(req, res) {
     const user = currentUser(req);
     if (!user) return fail(req, res, 401, 'unauthorized');
     return send(req, res, 200, publicUser(user));
+  }
+
+  if (route === '/api/downloads/latest' && method === 'GET') {
+    const user = currentUser(req);
+    if (!user) return fail(req, res, 401, 'unauthorized');
+    if (planOf(user.email) !== 'pro') return fail(req, res, 403, 'pro_required');
+    if (!GITHUB_TOKEN) return fail(req, res, 503, 'downloads_unconfigured');
+    const release = await latestRelease();
+    if (!release) return fail(req, res, 404, 'no_release');
+    return send(req, res, 200, release);
+  }
+
+  const asset = route.match(/^\/api\/downloads\/assets\/(\d+)$/);
+  if (asset && method === 'GET') {
+    const user = currentUser(req);
+    if (!user) return fail(req, res, 401, 'unauthorized');
+    if (planOf(user.email) !== 'pro') return fail(req, res, 403, 'pro_required');
+    if (!GITHUB_TOKEN) return fail(req, res, 503, 'downloads_unconfigured');
+    // Seuls les fichiers de la dernière release sont servis.
+    const release = await latestRelease();
+    if (!release || !release.assets.some((a) => String(a.id) === asset[1])) return fail(req, res, 404, 'not_found');
+    const response = await github(`/releases/assets/${asset[1]}`, 'application/octet-stream');
+    const location = response.headers.get('location');
+    if (response.status < 300 || response.status >= 400 || !location) return fail(req, res, 502, 'server_error');
+    // Lien signé par GitHub, valable quelques minutes, sans le jeton.
+    return send(req, res, 200, { url: location });
   }
 
   if (route === '/api/projects' && method === 'GET') {

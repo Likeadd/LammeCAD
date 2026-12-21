@@ -1,0 +1,354 @@
+/* ---------- Refonte graphique de la landing page (déc. 2026) ----------
+   Chargé après styles.css et motion.css : typographie, espacements,
+   pastilles Pro, menu actif, titres mot par mot, mobile. */
+
+/* Pastille « Pro », identique partout */
+.pro-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 2px 8px 1px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--yellow);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+  white-space: nowrap;
+}
+
+.feature-topline .pro-pill {
+  margin-left: 0;
+}
+
+/* Menu : section en cours */
+.nav-pills a.is-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.header-cta .cta-short {
+  display: none;
+}
+
+/* Titres de section qui montent mot par mot */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  margin: -0.12em 0 -0.22em;
+  padding: 0.12em 0 0.22em;
+  vertical-align: top;
+}
+
+.word > span {
+  display: inline-block;
+}
+
+.reveal .word > span {
+  transform: translate3d(0, 108%, 0);
+  transition: transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--reveal-delay, 0ms) + 120ms + var(--w, 0) * 55ms);
+}
+
+.reveal.is-visible .word > span {
+  transform: none;
+}
+
+/* Hero : une seule promesse, plus grande ; moins d'animations continues */
+.hero h1 {
+  font-size: clamp(3rem, 5.6vw, 6.4rem);
+}
+
+.hero-grid-lines,
+.hero-stage-halo,
+.hero-float,
+.hero-node,
+.app-theater-glow,
+.app-chip,
+.media-frame img,
+.media-frame img.media-fade {
+  animation: none;
+}
+
+.hero-callout strong {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+}
+
+/* Espacement régulier entre les sections */
+.intro,
+.app-section,
+.cases-section,
+.pricing-section,
+.faq-section {
+  padding-top: clamp(64px, 8vw, 112px);
+  padding-bottom: clamp(64px, 8vw, 112px);
+}
+
+.feature {
+  padding: clamp(48px, 5vw, 80px) 0;
+}
+
+/* Visuels des fonctions : même cadre pour les cinq */
+.media-frame.full img,
+.media-frame.sheet img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.feature-media {
+  width: 100%;
+}
+
+/* Typographie : rien sous 13 px sur la page */
+.section-kicker,
+.feature-label,
+.feature-number,
+.media-bar em,
+.hero-meta,
+.marquee-item,
+.footer-col p,
+.case-top,
+.compare-tag,
+.price-badge,
+.nav-pills a,
+.pill,
+.billing-toggle button,
+.app-compare thead th,
+.feature-index a span,
+.hero-cue {
+  font-size: 13px;
+}
+
+.media-caption,
+.app-note,
+.cases-note,
+.pricing-note,
+.footer-bottom,
+.price-amount span,
+.hero-callout span,
+.hero-float figcaption,
+.preorder-note,
+.footer-cta p,
+.feature-index a {
+  font-size: 14px;
+}
+
+.text-link,
+.price-name {
+  font-size: 14px;
+}
+
+.case-body p,
+.price-features li,
+.price-tagline,
+.footer-col a,
+.footer-brand p,
+.app-step p,
+.app-compare {
+  font-size: 15px;
+}
+
+/* Comparatif Gratuit / Pro, replié dans les tarifs */
+.compare-details {
+  margin-top: 32px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--white);
+}
+
+.compare-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.compare-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.compare-details summary span {
+  font-size: 22px;
+  font-weight: 500;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.compare-details[open] summary span {
+  transform: rotate(45deg);
+}
+
+.compare-details .app-compare-scroll {
+  margin: 0 12px 12px;
+}
+
+/* Atelier sur téléphone : capture + invitation */
+.app-mobile-preview {
+  position: relative;
+  background: #ffffff;
+}
+
+.app-mobile-preview img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 30% 0;
+}
+
+.app-mobile-preview-card {
+  position: absolute;
+  inset: auto 12px 12px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+}
+
+.app-mobile-preview-card strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.app-mobile-preview-card p {
+  margin: 6px 0 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.app-mobile-preview-card .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 1020px) {
+  .nav-pills a.is-active {
+    background: none;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-cta .cta-long {
+    display: none;
+  }
+
+  .header-cta .cta-short {
+    display: inline;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.6rem, 12.5vw, 3.6rem);
+  }
+
+  .statement {
+    font-size: clamp(2rem, 9vw, 2.7rem);
+  }
+
+  .feature h2,
+  .app-head h2,
+  .pricing-head h2,
+  .cases-head h2,
+  .faq-head h2 {
+    font-size: clamp(1.9rem, 8.4vw, 2.5rem);
+  }
+
+  .feature-index {
+    display: none;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 20px;
+  }
+
+  .footer-grid > .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .compare-details summary {
+    padding: 18px;
+    font-size: 16px;
+  }
+
+  /* Comparatif en cartes empilées sur téléphone */
+  .compare-details .app-compare {
+    min-width: 0;
+  }
+
+  .compare-details .app-compare thead {
+    display: none;
+  }
+
+  .compare-details .app-compare tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(36, 31, 33, 0.1);
+  }
+
+  .compare-details .app-compare tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .compare-details .app-compare td {
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+  }
+
+  .compare-details .app-compare td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .word > span {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.compare-details .app-compare-scroll {
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+/* Fonctions en miroir : le visuel garde la grande colonne */
+.feature-reverse .feature-grid {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+}
+
+@media (max-width: 1020px) {
+  .feature-reverse .feature-grid {
+    grid-template-columns: 1fr;
+  }
+}

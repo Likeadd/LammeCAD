@@ -1,4 +1,5 @@
 import { Reveal } from '../components/Reveal';
+import { Words } from '../components/Words';
 
 const QUESTIONS = [
   {
@@ -33,7 +34,9 @@ export function Faq() {
       <div className="container faq-grid">
         <Reveal className="faq-head">
           <p className="section-kicker">Questions fréquentes</p>
-          <h2>Tout ce qu’il faut savoir avant de dessiner.</h2>
+          <h2>
+            <Words text="Tout ce qu’il faut savoir avant de dessiner." />
+          </h2>
           <p>
             Une autre question ? Le dépôt GitHub centralise la documentation et les retours.
           </p>

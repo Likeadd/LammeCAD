@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Icon } from '../components/Icons';
 import { Reveal } from '../components/Reveal';
+import { Words } from '../components/Words';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 import { Preorder } from './Preorder';
+import { CompareTable } from '../components/CompareTable';
 
 const PLANS = [
   {
@@ -76,9 +79,7 @@ export function Pricing() {
           <Reveal>
             <p className="section-kicker">Tarifs</p>
             <h2>
-              Un prix simple.
-              <br />
-              Un outil qui dure.
+              <Words text={'Un prix simple.\nUn outil qui dure.'} />
             </h2>
           </Reveal>
           <Reveal delay={100} className="pricing-head-side">
@@ -120,7 +121,9 @@ export function Pricing() {
                   {plan.badge && <span className="price-badge">{plan.badge}</span>}
                 </div>
                 <div className="price-amount">
-                  <strong>{price} €</strong>
+                  <strong>
+                    <AnimatedNumber value={price} /> €
+                  </strong>
                   <span>{price === 0 ? 'pour toujours' : `/ mois${yearly ? ', facturé annuellement' : ''}`}</span>
                 </div>
                 <ul className="price-features">
@@ -146,12 +149,18 @@ export function Pricing() {
           })}
         </div>
 
-        <p className="pricing-note">
-          <strong>Offres de lancement.</strong> Tarifs TTC en euros, sans engagement. La facturation en ligne
-          n’est pas encore activée : les offres payantes sont attribuées manuellement. Les calculs et les
-          tables normatives sont indicatifs et doivent être validés par un électricien ou un bureau d’études
-          avant tout usage réel.
-        </p>
+        <Reveal>
+          <CompareTable />
+        </Reveal>
+
+        <Reveal>
+          <p className="pricing-note">
+            <strong>Offres de lancement.</strong> Tarifs TTC en euros, sans engagement. La facturation en ligne
+            n’est pas encore activée : les offres payantes sont attribuées manuellement. Les calculs et les
+            tables normatives sont indicatifs et doivent être validés par un électricien ou un bureau d’études
+            avant tout usage réel.
+          </p>
+        </Reveal>
 
         <Preorder />
       </div>

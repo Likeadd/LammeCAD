@@ -1,8 +1,8 @@
 import { useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { Icon } from '../components/Icons';
 
-const TITLE = ['Dessinez', 'vos', 'schémas', 'électriques.', 'LammeCAD', 'repère', 'et', 'contrôle.'];
-const MARKED = new Set(['repère', 'contrôle.']);
+const TITLE = ['Vos', 'schémas', 'électriques,', 'repérés', 'et', 'contrôlés.'];
+const MARKED = new Set(['repérés', 'contrôlés.']);
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
@@ -26,7 +26,6 @@ export function Hero() {
   return (
     <section className="hero" id="top" ref={heroRef} onPointerMove={onMove} onPointerLeave={onLeave}>
       <div className="hero-bg" aria-hidden="true">
-        <div className="hero-glow" />
         <svg className="hero-wires" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
           <g className="hero-wire hero-wire-flow">
             <path d="M1080 120 H 1260 V 250 H 1460" />
@@ -64,7 +63,7 @@ export function Hero() {
               Dessiner gratuitement <Icon name="play" size={15} />
             </a>
             <a href="#tarifs" className="btn btn-ghost">
-              Découvrir Pro <span aria-hidden="true">→</span>
+              Voir l’offre Pro <span aria-hidden="true">→</span>
             </a>
           </div>
           <p className="hero-meta hero-enter" style={{ '--enter': 3 } as CSSProperties}>
@@ -98,15 +97,17 @@ export function Hero() {
           <div className="hero-callout hero-callout-a">
             <i aria-hidden="true" />
             <div>
-              <strong>Potentiels recalculés</strong>
-              <span>avec Pro</span>
+              <strong>
+                Potentiels recalculés <span className="pro-pill">Pro</span>
+              </strong>
             </div>
           </div>
           <div className="hero-callout hero-callout-b">
             <span className="hero-callout-check" aria-hidden="true">✓</span>
             <div>
-              <strong>Contrôle intégré</strong>
-              <span>avec Pro</span>
+              <strong>
+                Contrôle intégré <span className="pro-pill">Pro</span>
+              </strong>
             </div>
           </div>
         </div>

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
 import { FeatureSections } from './sections/FeatureSections';
-import { NewsSection } from './sections/NewsSection';
 import { ApplicationSection } from './sections/ApplicationSection';
 import { UseCases } from './sections/UseCases';
 import { Pricing } from './sections/Pricing';
@@ -47,9 +46,8 @@ export default function App() {
         <main>
           <Hero />
           <Marquee />
-          <FeatureSections />
-          <NewsSection />
           <ApplicationSection />
+          <FeatureSections />
           <UseCases />
           <Pricing />
           <Faq />

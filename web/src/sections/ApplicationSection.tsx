@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { CadStudio } from '../cad/CadStudio';
 import { Reveal } from '../components/Reveal';
 import { Icon } from '../components/Icons';
+import { Words } from '../components/Words';
 
 const STEPS = [
   {
@@ -20,70 +22,43 @@ const STEPS = [
   }
 ];
 
-const TOOLS: {
-  icon: 'symbol' | 'rect' | 'wire' | 'fit' | 'alert' | 'rotate' | 'download' | 'help';
-  title: string;
-  body: string;
-}[] = [
-  {
-    icon: 'symbol',
-    title: '634 symboles normalisés',
-    body: 'IEC, ANSI, JIC et ISO. Recherchez par norme, famille ou mot-clé, posez au clic ou au double-clic.'
-  },
-  {
-    icon: 'rect',
-    title: 'Folio A3, grille 5 mm',
-    body: 'Zoom autour du curseur, déplacement de la vue, accrochage grille et broches, affichage des broches.'
-  },
-  {
-    icon: 'wire',
-    title: 'Fils orthogonaux',
-    body: 'Tracez de broche à broche. Coudes, jonctions et accrochage sont gérés par le moteur. Cinq classes de conducteurs.'
-  },
-  {
-    icon: 'fit',
-    title: 'Potentiels calculés · Pro',
-    body: 'Chaque fil rejoint son potentiel et reçoit son numéro. Les symboles posés sont repérés automatiquement.'
-  },
-  {
-    icon: 'alert',
-    title: 'Contrôle intégré · Pro',
-    body: 'Broches non connectées, repères en double, fils sans segment : chaque anomalie est cliquable.'
-  },
-  {
-    icon: 'rotate',
-    title: 'Édition complète',
-    body: 'Sélection simple ou multiple, déplacement, rotation, miroir, duplication, suppression, annuler et rétablir.'
-  },
-  {
-    icon: 'download',
-    title: 'Import et export',
-    body: 'Ouvrez un projet JSON, exportez le folio en JSON ou en PNG, avec sauvegarde locale automatique.'
-  },
-  {
-    icon: 'help',
-    title: 'Texte, formes et aide',
-    body: 'Ajoutez des annotations, des rectangles, des lignes et des cercles. La visite guidée présente l’atelier en cinq étapes ; l’aide rappelle les raccourcis clavier.'
-  }
-];
 
-const COMPARE: { label: string; browser: string; desktop: string }[] = [
-  { label: 'Symboles', browser: '634 symboles', desktop: '634 symboles' },
-  { label: 'Folio', browser: '1 folio A3', desktop: 'Folios illimités, formats personnalisés' },
-  { label: 'Câblage', browser: 'Oui', desktop: 'Oui' },
-  { label: 'Repérage et numérotation', browser: 'À la main', desktop: 'Automatiques' },
-  { label: 'Potentiels', browser: '—', desktop: 'Calculés' },
-  {
-    label: 'Contrôle',
-    browser: '—',
-    desktop: 'Règles complètes : câbles, tensions, implantation'
-  },
-  { label: 'Projets', browser: 'JSON, sauvegarde du navigateur', desktop: '.vcad, modèles, macros, révisions' },
-  { label: 'Rapports', browser: '—', desktop: '16 modèles : PDF, Excel, CSV' },
-  { label: 'Import', browser: 'JSON', desktop: 'DXF, Excel, .seexpprj' },
-  { label: 'Export', browser: 'PNG, JSON', desktop: 'PDF vectoriel, DXF, Excel, CSV' },
-  { label: 'Installation', browser: 'Aucune', desktop: 'Windows 10 / 11, .NET 8' }
-];
+
+
+
+const SMALL_SCREEN = '(max-width: 760px)';
+
+/** Sur téléphone, l'atelier se dessine mal au doigt : on montre une capture, l'atelier reste à un clic. */
+function StudioOrPreview() {
+  const [small, setSmall] = useState(() => typeof window !== 'undefined' && window.matchMedia(SMALL_SCREEN).matches);
+  const [forced, setForced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(SMALL_SCREEN);
+    const onChange = () => setSmall(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  if (!small || forced) return <CadStudio />;
+  return (
+    <div className="app-mobile-preview">
+      <img
+        src="/screenshots/atelier-demo.png"
+        alt="Atelier en ligne LammeCAD : bibliothèque de symboles, folio A3 câblé et panneau de propriétés."
+        loading="lazy"
+        decoding="async"
+      />
+      <div className="app-mobile-preview-card">
+        <strong>L’atelier est pensé pour l’ordinateur.</strong>
+        <p>Ouvrez cette page sur votre PC pour dessiner à la souris, ou essayez-le quand même ici.</p>
+        <button type="button" className="btn btn-dark" onClick={() => setForced(true)}>
+          Ouvrir l’atelier ici <Icon name="play" size={14} />
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function ApplicationSection() {
   return (
@@ -91,8 +66,10 @@ export function ApplicationSection() {
       <div className="container">
         <div className="app-head">
           <Reveal>
-            <p className="section-kicker light">L’application · LammeCAD Atelier</p>
-            <h2>Le moteur de dessin, directement dans votre navigateur.</h2>
+            <p className="section-kicker light">L’atelier en ligne · gratuit</p>
+            <h2>
+              <Words text="Essayez maintenant, sans rien installer." />
+            </h2>
           </Reveal>
           <Reveal delay={100}>
             <p>
@@ -101,7 +78,7 @@ export function ApplicationSection() {
               vous pouvez exporter le folio en PNG ou en JSON à tout moment.
             </p>
             <a href="#tarifs" className="text-link light">
-              Voir les offres <span aria-hidden="true">→</span>
+              Voir l’offre Pro <span aria-hidden="true">→</span>
             </a>
           </Reveal>
         </div>
@@ -125,7 +102,7 @@ export function ApplicationSection() {
                   En direct
                 </span>
               </div>
-              <CadStudio />
+              <StudioOrPreview />
             </div>
           </Reveal>
 
@@ -170,89 +147,16 @@ export function ApplicationSection() {
           ))}
         </div>
 
-        <div className="app-tools-head">
-          <Reveal>
-            <p className="section-kicker light">Fonctions de l’application en ligne</p>
-            <h3>Ce que vous pouvez faire dans le navigateur.</h3>
-          </Reveal>
-          <Reveal delay={80}>
-            <p>
-              Les mêmes gestes que dans l’application Windows, sur un seul folio. Cliquez un outil dans la
-              fenêtre ci-dessus pour l’essayer.
-            </p>
-          </Reveal>
-        </div>
-
-        <div className="app-tools">
-          {TOOLS.map((tool, i) => (
-            <Reveal key={tool.title} delay={i * 45} className="app-tool">
-              <span className="app-tool-icon">
-                <Icon name={tool.icon} size={17} />
-              </span>
-              <strong>{tool.title}</strong>
-              <p>{tool.body}</p>
-            </Reveal>
-          ))}
-        </div>
-
-        <div className="app-compare-wrap">
-          <Reveal className="app-compare-head">
-            <p className="section-kicker light">Navigateur et Windows</p>
-            <h3>La bonne version au bon moment.</h3>
-            <p>
-              La version gratuite suffit pour dessiner, câbler et partager un folio. Les automatismes, le
-              contrôle et le dossier complet sont dans Pro, avec l’application Windows.
-            </p>
-            <figure className="app-compare-visual">
-              <img
-                src="/screenshots/lammecad-clair.png"
-                alt="Application Windows LammeCAD : bibliothèque de symboles, folio A3 et propriétés d’un contacteur."
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>Application Windows · folios illimités, rapports, implantation d’armoire</figcaption>
-            </figure>
-          </Reveal>
-          <Reveal delay={100} className="app-compare-scroll">
-            <table className="app-compare">
-              <caption className="sr-only">
-                Comparaison des fonctions entre la version gratuite en ligne et l’offre Pro sous Windows
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Fonction</th>
-                  <th scope="col">
-                    <span className="compare-tag">Gratuit</span> En ligne
-                  </th>
-                  <th scope="col">
-                    <span className="compare-tag dark">Pro</span> Windows
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARE.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row">{row.label}</th>
-                    <td>{row.browser}</td>
-                    <td>{row.desktop}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Reveal>
-        </div>
-
-        <p className="app-note">
-          <strong>Version gratuite.</strong> Le fichier projet .vcad complet, les rapports, les
-          calculs et l’implantation d’armoire sont dans l’application Windows, incluse dans Pro. Un
-          compte Pro débloque aussi les potentiels, le repérage et le contrôle en ligne.{' '}
-          <a className="text-link light" href="#tarifs">
-            Voir l’offre Pro <span aria-hidden="true">→</span>
-          </a>{' '}
-          <a className="text-link light" href="https://github.com/Likeadd/LammeCAD/releases/latest" target="_blank" rel="noreferrer">
-            Dernière version Windows <span aria-hidden="true">→</span>
-          </a>
-        </p>
+        <Reveal>
+          <p className="app-note">
+            <strong>Version gratuite.</strong> Le fichier projet .vcad complet, les rapports, les
+            calculs et l’implantation d’armoire sont dans l’application Windows, incluse dans Pro. Un
+            compte Pro débloque aussi les potentiels, le repérage et le contrôle en ligne.{' '}
+            <a className="text-link light" href="#tarifs">
+              Voir l’offre Pro <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        </Reveal>
       </div>
     </section>
   );

@@ -1,10 +1,12 @@
 import { Reveal } from '../components/Reveal';
 import { Icon } from '../components/Icons';
+import { Words } from '../components/Words';
 
 type Feature = {
   id: string;
   number: string;
   label: string;
+  pro?: boolean;
   title: string;
   body: string;
   points: string[];
@@ -38,7 +40,7 @@ const FEATURES: Feature[] = [
     alt: 'Atelier en ligne LammeCAD : bibliothèque de symboles, folio A3 câblé et panneau de propriétés.',
     accent: '#bacfa3',
     link: '#application',
-    linkLabel: 'Essayer le dessin',
+    linkLabel: 'Dessiner gratuitement',
     external: false,
     imageClass: 'full',
     caption: 'Atelier en ligne : bibliothèque de symboles et folio A3 d’un circuit de commande 24 V.'
@@ -59,7 +61,7 @@ const FEATURES: Feature[] = [
     alt: 'Planche de symboles de commande IEC dessinée par LammeCAD : boutons poussoirs, contacts, bobines, voyants.',
     accent: '#e9e778',
     link: '#application',
-    linkLabel: 'Ouvrir la bibliothèque',
+    linkLabel: 'Dessiner gratuitement',
     external: false,
     imageClass: 'sheet',
     caption: 'Planche de symboles de commande IEC — dessinée par LammeCAD, issue des normes publiques.'
@@ -67,7 +69,8 @@ const FEATURES: Feature[] = [
   {
     id: 'cablage',
     number: '03',
-    label: 'Câblage & potentiels · Pro',
+    label: 'Câblage & potentiels',
+    pro: true,
     title: 'Les fils suivent la logique. Les potentiels se calculent.',
     body:
       'Tracez des fils orthogonaux, posez des symboles sur un fil, numérotez par potentiel. Le moteur relie broches, points de jonction et liens internes : aucun potentiel n’est saisi à la main.',
@@ -88,7 +91,8 @@ const FEATURES: Feature[] = [
   {
     id: 'verification',
     number: '04',
-    label: 'Vérification & contrôle · Pro',
+    label: 'Vérification & contrôle',
+    pro: true,
     title: 'Le contrôle est dans le dessin, pas ajouté après.',
     body:
       'Broches non connectées, repères en double, fils sans segment : les anomalies remontent au fil de la saisie. Dans l’application Windows, la vérification complète couvre aussi les câbles, les tensions et l’implantation.',
@@ -109,7 +113,8 @@ const FEATURES: Feature[] = [
   {
     id: 'dossier',
     number: '05',
-    label: 'Dossier & échanges · Pro',
+    label: 'Dossier & échanges',
+    pro: true,
     title: 'Du schéma au dossier complet, sans ressaisie.',
     body:
       'Nomenclature, listes de câbles, borniers, câblage et étiquettes : 16 modèles de rapports, export PDF, Excel et DXF. Importez aussi vos projets SEE Electrical Expert (.seexpprj) et vos listes Excel.',
@@ -168,6 +173,7 @@ export function FeatureSections() {
             <a key={f.id} href={`#${f.id}`}>
               <span>{f.number}</span>
               {f.label}
+              {f.pro && <em className="pro-pill">Pro</em>}
             </a>
           ))}
         </div>
@@ -186,8 +192,11 @@ export function FeatureSections() {
                 <div className="feature-topline">
                   <span className="feature-number">{f.number}</span>
                   <span className="feature-label">{f.label}</span>
+                  {f.pro && <span className="pro-pill">Pro</span>}
                 </div>
-                <h2>{f.title}</h2>
+                <h2>
+                  <Words text={f.title} />
+                </h2>
                 <p className="feature-body">{f.body}</p>
                 <ul className="feature-list">
                   {f.points.map((point) => (

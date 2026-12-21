@@ -1,4 +1,5 @@
 import { Reveal } from '../components/Reveal';
+import { Words } from '../components/Words';
 
 const CASES: {
   tag: string;
@@ -49,7 +50,9 @@ export function UseCases() {
         <div className="cases-head">
           <Reveal>
             <p className="section-kicker">Cas d’usage</p>
-            <h2>Trois façons de travailler avec LammeCAD.</h2>
+            <h2>
+              <Words text="Trois façons de travailler avec LammeCAD." />
+            </h2>
           </Reveal>
           <Reveal delay={100}>
             <p>
@@ -83,11 +86,13 @@ export function UseCases() {
           ))}
         </div>
 
-        <p className="cases-note">
-          <strong>Pas de témoignages inventés.</strong> Ces parcours décrivent des usages réels des fonctions
-          livrées, sans citation ni client fictif. Les calculs restent indicatifs et doivent être validés par
-          un électricien ou un bureau d’études.
-        </p>
+        <Reveal>
+          <p className="cases-note">
+            <strong>Pas de témoignages inventés.</strong> Ces parcours décrivent des usages réels des fonctions
+            livrées, sans citation ni client fictif. Les calculs restent indicatifs et doivent être validés par
+            un électricien ou un bureau d’études.
+          </p>
+        </Reveal>
       </div>
     </section>
   );

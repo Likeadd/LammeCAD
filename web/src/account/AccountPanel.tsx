@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ProjectState } from '../cad/types';
 import { Icon } from '../components/Icons';
+import { ProDownloads } from './ProDownloads';
 import {
   CloudError,
   deleteProject,
@@ -238,6 +239,8 @@ export function AccountPanel({
                 Se déconnecter
               </button>
             </div>
+
+            <ProDownloads token={account.token} isPro={isPro} />
 
             <button type="button" className="cad-account-btn" disabled={busy} onClick={() => void pushCurrent()}>
               <Icon name="upload" size={14} /> Enregistrer « {project.name.trim() || 'Projet sans nom'} » sur le serveur

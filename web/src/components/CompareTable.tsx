@@ -1,0 +1,55 @@
+// Comparaison détaillée Gratuit (en ligne) / Pro (Windows), affichée dans les tarifs.
+export const COMPARE: { label: string; browser: string; desktop: string }[] = [
+  { label: 'Symboles', browser: '634 symboles', desktop: '634 symboles' },
+  { label: 'Folio', browser: '1 folio A3', desktop: 'Folios illimités, formats personnalisés' },
+  { label: 'Câblage', browser: 'Oui', desktop: 'Oui' },
+  { label: 'Repérage et numérotation', browser: 'À la main', desktop: 'Automatiques' },
+  { label: 'Potentiels', browser: '—', desktop: 'Calculés' },
+  {
+    label: 'Contrôle',
+    browser: '—',
+    desktop: 'Règles complètes : câbles, tensions, implantation'
+  },
+  { label: 'Projets', browser: 'JSON, sauvegarde du navigateur', desktop: '.vcad, modèles, macros, révisions' },
+  { label: 'Rapports', browser: '—', desktop: '16 modèles : PDF, Excel, CSV' },
+  { label: 'Import', browser: 'JSON', desktop: 'DXF, Excel, .seexpprj' },
+  { label: 'Export', browser: 'PNG, JSON', desktop: 'PDF vectoriel, DXF, Excel, CSV' },
+  { label: 'Installation', browser: 'Aucune', desktop: 'Windows 10 / 11, .NET 8' }
+];
+
+export function CompareTable() {
+  return (
+    <details className="compare-details">
+      <summary>
+        Comparer Gratuit et Pro en détail <span aria-hidden="true">+</span>
+      </summary>
+      <div className="app-compare-scroll">
+        <table className="app-compare">
+          <caption className="sr-only">
+            Comparaison des fonctions entre la version gratuite en ligne et l’offre Pro sous Windows
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Fonction</th>
+              <th scope="col">
+                <span className="compare-tag">Gratuit</span> En ligne
+              </th>
+              <th scope="col">
+                <span className="compare-tag dark">Pro</span> Windows
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARE.map((row) => (
+              <tr key={row.label}>
+                <th scope="row">{row.label}</th>
+                <td data-label="Gratuit">{row.browser}</td>
+                <td data-label="Pro">{row.desktop}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}

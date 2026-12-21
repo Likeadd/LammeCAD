@@ -2,15 +2,39 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/Icons';
 
 const LINKS = [
-  { href: '#produit', label: 'Produit' },
+  { href: '#application', label: 'Atelier' },
   { href: '#fonctions', label: 'Fonctions' },
-  { href: '#application', label: 'Application' },
+  { href: '#cas-usage', label: 'Cas d’usage' },
   { href: '#tarifs', label: 'Tarifs' }
 ];
+
+/** Section visible au milieu de l'écran, pour surligner le lien du menu. */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    const hero = document.getElementById('top');
+    const els = [hero, ...ids.map((id) => document.getElementById(id))].filter((el): el is HTMLElement => !!el);
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [ids]);
+  return active;
+}
+
+const IDS = LINKS.map((l) => l.href.slice(1));
 
 export function Header() {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const active = useActiveSection(IDS);
 
   useEffect(() => {
     if (!open) return;
@@ -35,14 +59,21 @@ export function Header() {
           aria-label="Navigation principale"
         >
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+            <a
+              key={link.href}
+              href={link.href}
+              className={active === link.href.slice(1) ? 'is-active' : ''}
+              aria-current={active === link.href.slice(1) ? 'true' : undefined}
+              onClick={() => setOpen(false)}
+            >
               {link.label}
             </a>
           ))}
         </nav>
         <div className="header-actions">
           <a href="#application" className="pill pill-dark header-cta" onClick={() => setOpen(false)}>
-            Essayer en ligne <Icon name="play" size={13} />
+            <span className="cta-long">Dessiner gratuitement</span>
+            <span className="cta-short">Dessiner</span> <Icon name="play" size={13} />
           </a>
           <button
             ref={toggleRef}

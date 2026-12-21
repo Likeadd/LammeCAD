@@ -29,7 +29,10 @@ const MESSAGES: Record<string, string> = {
   invalid_data: 'Le serveur a refusé le projet (format ou taille).',
   too_many_projects: 'Limite de projets du compte atteinte.',
   too_large: 'Projet trop volumineux (3 Mo maximum).',
-  server_error: 'Erreur du serveur de développement.'
+  server_error: 'Erreur du serveur de développement.',
+  pro_required: 'Le téléchargement est réservé aux comptes Pro.',
+  downloads_unconfigured: 'Téléchargements pas encore configurés sur le serveur.',
+  no_release: 'Aucune version publiée pour l’instant.'
 };
 
 export function loadAccount(): CloudAccount | null {
@@ -106,6 +109,20 @@ export async function login(email: string, password: string): Promise<CloudAccou
 export async function fetchIsPro(token: string): Promise<boolean> {
   const me = await request<{ plan?: string }>('/me', { token });
   return me?.plan === 'pro';
+}
+
+export type ReleaseAsset = { id: number; name: string; size: number };
+export type LatestRelease = { tag: string; name: string; publishedAt: string; notes: string; assets: ReleaseAsset[] };
+
+/** Dernière version de l'application Windows (comptes Pro). */
+export async function fetchLatestRelease(token: string): Promise<LatestRelease> {
+  return request<LatestRelease>('/downloads/latest', { token });
+}
+
+/** Lien de téléchargement temporaire d'un fichier de la dernière version. */
+export async function fetchAssetUrl(token: string, assetId: number): Promise<string> {
+  const data = await request<{ url: string }>(`/downloads/assets/${assetId}`, { token });
+  return data.url;
 }
 
 export async function logout(token: string): Promise<void> {
