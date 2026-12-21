@@ -102,6 +102,15 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Hilo | `draw.wire` | `W` |
 | Hilos múltiples (L1 L2 L3…) | `draw.wire.multi` | `Shift+W` |
 | Insertar el último símbolo | `symbol.last` | `Shift+S` |
+| Insertar el símbolo favorito n.º 1 | `symbol.favorite.1` | `1` |
+| Insertar el símbolo favorito n.º 2 | `symbol.favorite.2` | `2` |
+| Insertar el símbolo favorito n.º 3 | `symbol.favorite.3` | `3` |
+| Insertar el símbolo favorito n.º 4 | `symbol.favorite.4` | `4` |
+| Insertar el símbolo favorito n.º 5 | `symbol.favorite.5` | `5` |
+| Insertar el símbolo favorito n.º 6 | `symbol.favorite.6` | `6` |
+| Insertar el símbolo favorito n.º 7 | `symbol.favorite.7` | `7` |
+| Insertar el símbolo favorito n.º 8 | `symbol.favorite.8` | `8` |
+| Insertar el símbolo favorito n.º 9 | `symbol.favorite.9` | `9` |
 | Insertar el símbolo reciente n.º 1 | `symbol.recent.1` | `Ctrl+1` |
 | Insertar el símbolo reciente n.º 2 | `symbol.recent.2` | `Ctrl+2` |
 | Insertar el símbolo reciente n.º 3 | `symbol.recent.3` | `Ctrl+3` |

@@ -82,6 +82,22 @@ public partial class MainViewModel
         CreateFolio(args);
     }
 
+    /// <summary>Folio modèle à barres de potentiel, créé en fin de projet en une étape d'annulation ; il devient le folio actif.</summary>
+    private void AddRailFolio(LammeCAD.Domain.Drawing.RailPreset preset)
+    {
+        int n = NextFolioNumber();
+        var name = Text.Get(preset == LammeCAD.Domain.Drawing.RailPreset.Power ? "folio.rails.power" : "folio.rails.control");
+        var folio = LammeCAD.Domain.Projects.ProjectDefaults.NewFolio(Doc.Info, EntityId.New(), name, n) with { Kind = FolioKind.Multiwire };
+        var titleBlock = LammeCAD.Domain.Drawing.DrawingZone.Of(folio, LammeCAD.Domain.Drawing.TitleBlocks.Resolve(Doc.Info, folio, Doc.All<TitleBlockDefinition>().ToList())).TitleBlock;
+        using (var tx = Doc.Begin(Text.Get("cmd.folio.add." + (preset == LammeCAD.Domain.Drawing.RailPreset.Power ? "power" : "control"))))
+        {
+            tx.Add(folio);
+            foreach (var e in LammeCAD.Domain.Drawing.PotentialRails.Build(preset, folio, titleBlock, EntityId.New)) tx.Add(e);
+            tx.Commit();
+        }
+        if (Folios.FirstOrDefault(f => f.FolioId == folio.Id) is { } vm) ActiveFolio = vm;
+    }
+
     private int NextFolioNumber() => Doc.Folios.Select(f => f.Number).DefaultIfEmpty(0).Max() + 1;
 
     private void CreateFolio(NewFolioArgs args)

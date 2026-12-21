@@ -24,7 +24,7 @@ public class DraftingCommandsUiTests
         "view.snap.symbols.toggle", "view.snap.text.toggle", "draw.wire.multi", "edit.repeat.array", "contact.from.coil",
         "edit.align.left", "edit.align.right", "edit.align.top", "edit.align.bottom", "edit.align.center.h", "edit.align.center.v",
         "edit.distribute.h", "edit.distribute.v", "macro.create.project", "macro.project.save",
-        "view.snap.quick", "view.grid.step.next",
+        "view.snap.quick", "view.grid.step.next", "symbol.favorite.1", "symbol.favorite.9",
     };
 
     private static readonly Lazy<InMemorySymbolCatalog> Iec = new(RealSymbols.FullIec);
@@ -106,6 +106,48 @@ public class DraftingCommandsUiTests
         vm.Snapper.GridEnabled.Should().BeFalse("appui long : accrochage le temps de l'appui seulement");
         vm.QuickSnapReleased("G");
         vm.Snapper.GridEnabled.Should().BeFalse("un relâchement sans appui ne fait rien");
+    }
+
+    [Fact]
+    public void Digit_keys_place_library_favourites_in_order()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        vm.HandleKey("1", KeyFocus.Canvas);
+        vm.ActiveFolio!.Tool.Should().BeOfType<SelectTool>("aucun favori : rien n'est posé");
+        vm.Results.Last().Should().Contain("1");
+        vm.Library.ToggleFavorite("iec.coil.contactor");
+        vm.Library.ToggleFavorite("iec.contact.no");
+        vm.HandleKey("2", KeyFocus.Canvas).Should().BeTrue();
+        vm.ActiveFolio!.Tool.Should().BeOfType<InsertSymbolTool>().Which.SymbolKey.Should().Be(vm.Library.Favorites[1], "ordre de la liste des favoris");
+        vm.Library.Favorites.Should().BeEquivalentTo("iec.coil.contactor", "iec.contact.no");
+        vm.HandleKey("1", KeyFocus.TextInput).Should().BeFalse("un chiffre tapé dans un champ reste au champ");
+    }
+
+    [Fact]
+    public void Rail_folios_come_with_named_potential_bars_in_one_undo_step()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        int before = vm.Doc.Folios.Count();
+        vm.Registry.Execute("folio.add.power");
+        vm.Doc.Folios.Count().Should().Be(before + 1);
+        var f = vm.Doc.Folios.OrderBy(x => x.Number).Last();
+        vm.ActiveFolio!.FolioId.Should().Be(f.Id);
+        var wires = vm.Doc.EntitiesOf(f.Id).OfType<Wire>().OrderBy(w => w.Points[0].Y).ToList();
+        wires.Select(w => w.Number).Should().Equal("L1", "L2", "L3", "N", "PE");
+        wires.Should().OnlyContain(w => w.NumberLocked && w.Points.Count == 2 && w.Points[0].Y == w.Points[1].Y);
+        wires.Select(w => w.Class).Should().Equal("power", "power", "power", "neutral", "pe");
+        vm.Doc.EntitiesOf(f.Id).OfType<TextItem>().Select(t => t.Text).Should().BeEquivalentTo("L1", "L2", "L3", "N", "PE");
+
+        vm.Registry.Execute("folio.add.control");
+        var c = vm.Doc.Folios.OrderBy(x => x.Number).Last();
+        var bars = vm.Doc.EntitiesOf(c.Id).OfType<Wire>().OrderBy(w => w.Points[0].Y).ToList();
+        bars.Select(w => w.Number).Should().Equal("24V", "0V");
+        var zone = vm.Snapper.Zone(c.Id)!.Value;
+        bars[1].Points[0].Y.Should().BeLessThan(zone.TitleBlock.Y, "le 0 V passe au-dessus du cartouche");
+        vm.Doc.Undo();
+        vm.Doc.Get<Folio>(c.Id).Should().BeNull("folio et barres : une seule étape");
     }
 
     [Fact]

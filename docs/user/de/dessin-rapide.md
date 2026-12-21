@@ -65,3 +65,11 @@ Bereits verfügbar: `wire.number.auto` und die Option „Leitungen beim Zeichnen
 ## Projektmakros
 
 Siehe [Makros](macros.md): `macro.create.project` und `macro.project.save` binden ein Makro in die Projektdatei ein; blattübergreifende Makros, Aktualisierung von Vorkommen, Ersetzen und Umbenennen sind dort beschrieben.
+
+## Schneller zeichnen
+
+- **Draht ab einem Anschluss**: mit dem Auswahlwerkzeug startet ein Klick auf einen freien Anschluss einen Draht; der nächste Klick (anderer Anschluss, Draht oder Punkt) beendet ihn mit einer orthogonalen Führung um die Symbole. Esc bricht ab. Ein bereits verdrahteter Anschluss wird wie bisher ausgewählt.
+- **Ausrichtungshilfen**: beim Platzieren oder Verschieben eines Symbols verbinden gestrichelte Linien seine Anschlüsse mit ausgerichteten Anschlüssen anderer Symbole.
+- **Favoriten auf den Ziffern**: `1` bis `9` platzieren das n-te Favoritensymbol der Bibliothek (Rechtsklick auf ein Symbol, Zu Favoriten hinzufügen); `Ctrl+1` bis `Ctrl+9` bleiben die zuletzt verwendeten Symbole, `Enter` wiederholt das zuletzt platzierte Symbol (nächstes Kennzeichen automatisch), `S` öffnet die Schnellsuche.
+- **Vorlagenblätter**: `folio.add.power` erstellt ein Blatt mit den Schienen L1, L2, L3, N und PE; `folio.add.control` ein Blatt mit 24 V oben und 0 V über dem Schriftfeld. Die Schienen sind nummerierte Drähte (gesperrte Nummer) der passenden Drahtklasse.
+- Bereits vorhanden: Kontakt von der Spule aus (`contact.from.coil`, `Shift+C`), Mehrfachdrähte (`Shift+W`), Platzieren auf einem Draht, der ihn auftrennt, Verbindungspunkt beim Beenden auf einem Draht, Kopieren mit Neunummerierung der Kennzeichen.

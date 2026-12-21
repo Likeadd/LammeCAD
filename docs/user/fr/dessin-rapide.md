@@ -65,3 +65,11 @@ Déjà disponibles : `wire.number.auto` et l'option « numéroter les fils au tr
 ## Macros du projet
 
 Voir [Macros](macros.md) : `macro.create.project` et `macro.project.save` embarquent une macro dans le fichier du projet ; macros multi-folios, mise à jour des occurrences, remplacement et renommage y sont décrits.
+
+## Dessiner plus vite
+
+- **Fil depuis une broche** : avec l'outil de sélection, un clic sur une broche libre démarre un fil ; le clic suivant (autre broche, fil ou point) le termine par un tracé orthogonal qui contourne les symboles. Échap l'abandonne. Une broche déjà raccordée se sélectionne comme avant.
+- **Guides d'alignement** : en posant ou en déplaçant un symbole, des pointillés relient ses broches aux broches alignées des autres symboles.
+- **Favoris sur les chiffres** : `1` à `9` posent le n-ième symbole favori de la bibliothèque (clic droit sur un symbole, Ajouter aux favoris) ; `Ctrl+1` à `Ctrl+9` restent les symboles récents, `Entrée` reprend le dernier symbole posé (repère suivant attribué automatiquement), `S` ouvre la recherche rapide.
+- **Folios modèles** : `folio.add.power` crée un folio avec les barres L1, L2, L3, N et PE ; `folio.add.control` un folio avec 24 V en haut et 0 V au-dessus du cartouche. Les barres sont des fils numérotés (numéro verrouillé), de la classe de fil correspondante.
+- Déjà disponibles : contact posé depuis la bobine (`contact.from.coil`, `Maj+C`), fils multiples (`Maj+W`), pose sur un fil qui le coupe, jonction en terminant un fil sur un autre, copier-coller qui renumérote les repères.

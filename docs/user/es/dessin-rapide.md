@@ -65,3 +65,11 @@ Ya disponibles: `wire.number.auto` y la opción «numerar los hilos al trazar» 
 ## Macros del proyecto
 
 Véase [Macros](macros.md): `macro.create.project` y `macro.project.save` incrustan una macro en el archivo del proyecto; allí se describen las macros multihoja, la actualización de ocurrencias, la sustitución y el cambio de nombre.
+
+## Dibujar más rápido
+
+- **Hilo desde un borne**: con la herramienta de selección, un clic en un borne libre inicia un hilo; el clic siguiente (otro borne, un hilo o un punto) lo termina con un trazado ortogonal que rodea los símbolos. Esc lo abandona. Un borne ya conectado se selecciona como antes.
+- **Guías de alineación**: al colocar o mover un símbolo, líneas de puntos unen sus bornes con los bornes alineados de otros símbolos.
+- **Favoritos en las cifras**: `1` a `9` colocan el n-ésimo símbolo favorito de la biblioteca (clic derecho en un símbolo, Añadir a favoritos); `Ctrl+1` a `Ctrl+9` siguen siendo los símbolos recientes, `Intro` repite el último símbolo colocado (referencia siguiente asignada automáticamente), `S` abre la búsqueda rápida.
+- **Folios modelo**: `folio.add.power` crea un folio con las barras L1, L2, L3, N y PE; `folio.add.control` un folio con 24 V arriba y 0 V encima del cajetín. Las barras son hilos numerados (número bloqueado) de la clase de hilo correspondiente.
+- Ya disponibles: contacto colocado desde la bobina (`contact.from.coil`, `Shift+C`), hilos múltiples (`Shift+W`), colocación sobre un hilo que lo corta, unión al terminar un hilo sobre otro, copiar y pegar con renumeración de referencias.

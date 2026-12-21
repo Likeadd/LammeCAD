@@ -63,6 +63,8 @@ public sealed partial class MainViewModel
         Reg("draw.bus", "Bus", I, "F-04", null, _ => SetTool("draw.bus"), HasFolio, isTool: true);
         Reg("draw.text", "Texte", I, "F-02", "T", _ => SetTool("draw.text"), HasFolio, isTool: true);
         Reg("folio.add", "Nouveau folio", I, "F-20", null, p => AddFolio(p), sep: true);   // sans Guard : le registre traite le refus « lecture seule »
+        Reg("folio.add.power", "Nouveau folio de puissance (L1 L2 L3 N PE)", I, "F-20", null, _ => AddRailFolio(LammeCAD.Domain.Drawing.RailPreset.Power));
+        Reg("folio.add.control", "Nouveau folio de commande (24 V / 0 V)", I, "F-20", null, _ => AddRailFolio(LammeCAD.Domain.Drawing.RailPreset.Control));
 
         Reg("tools.command-palette", "Palette de commandes…", T, "F-17", "Ctrl+Shift+P", _ => OpenPalette());
         Reg("env.shortcuts.config", "Configurer les raccourcis…", T, "F-21", null, _ => Ui.ShowShortcutsEditor(this));

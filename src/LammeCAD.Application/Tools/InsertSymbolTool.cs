@@ -38,6 +38,21 @@ public sealed class InsertSymbolTool : Tool
         ? new SymbolInstance { Id = default, FolioId = C.FolioId, SymbolKey = _key, Position = _pos, Rotation = _rot, Mirror = _mirror }
         : null;
 
+    /// <summary>Guides d'alignement entre les broches du fantôme et celles des symboles du folio.</summary>
+    public override IReadOnlyList<PreviewShape> Preview
+    {
+        get
+        {
+            if (!_hasPos) return Array.Empty<PreviewShape>();
+            var ghost = PinOffsets().Select(o => new Point2(_pos.X + o.X, _pos.Y + o.Y)).ToList();
+            var others = new List<Point2>();
+            foreach (var s in C.Doc.EntitiesOf(C.FolioId).OfType<SymbolInstance>())
+                if (C.Index.Catalog.Find(s.SymbolKey) is { } def)
+                    foreach (var cp in def.ConnectionPoints) others.Add(s.Transform.Apply(cp.Position));
+            return AlignmentGuides.Between(ghost, others);
+        }
+    }
+
     /// <summary>Décalages des broches par rapport à la position du symbole, pour la rotation/le miroir courants.</summary>
     private List<Point2> PinOffsets()
     {

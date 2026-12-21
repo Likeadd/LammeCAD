@@ -2442,4 +2442,18 @@ Steps to reproduce:
   <data name="snap.notice.off" xml:space="preserve"><value>Grid: off (step {0} mm)</value></data>
   <data name="snap.frame.on" xml:space="preserve"><value>Frame column snap: on</value></data>
   <data name="snap.frame.off" xml:space="preserve"><value>Frame column snap: off</value></data>
+  <data name="cmd.folio.add.power" xml:space="preserve"><value>New power folio (L1 L2 L3 N PE)</value></data>
+  <data name="cmd.folio.add.control" xml:space="preserve"><value>New control folio (24 V / 0 V)</value></data>
+  <data name="folio.rails.power" xml:space="preserve"><value>Power</value></data>
+  <data name="folio.rails.control" xml:space="preserve"><value>Control</value></data>
+  <data name="keys.favorite.none" xml:space="preserve"><value>No favourite symbol #{0}: add it from the library (right-click, Add to favourites).</value></data>
+  <data name="cmd.symbol.favorite.1" xml:space="preserve"><value>Insert favourite symbol #1</value></data>
+  <data name="cmd.symbol.favorite.2" xml:space="preserve"><value>Insert favourite symbol #2</value></data>
+  <data name="cmd.symbol.favorite.3" xml:space="preserve"><value>Insert favourite symbol #3</value></data>
+  <data name="cmd.symbol.favorite.4" xml:space="preserve"><value>Insert favourite symbol #4</value></data>
+  <data name="cmd.symbol.favorite.5" xml:space="preserve"><value>Insert favourite symbol #5</value></data>
+  <data name="cmd.symbol.favorite.6" xml:space="preserve"><value>Insert favourite symbol #6</value></data>
+  <data name="cmd.symbol.favorite.7" xml:space="preserve"><value>Insert favourite symbol #7</value></data>
+  <data name="cmd.symbol.favorite.8" xml:space="preserve"><value>Insert favourite symbol #8</value></data>
+  <data name="cmd.symbol.favorite.9" xml:space="preserve"><value>Insert favourite symbol #9</value></data>
 </root>

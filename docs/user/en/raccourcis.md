@@ -89,6 +89,15 @@ Default shortcuts; they can be modified in Settings › Shortcuts (`settings.ope
 | Wire | `draw.wire` | `W` |
 | Multiple wires (L1 L2 L3…) | `draw.wire.multi` | `Shift+W` |
 | Insert the last symbol | `symbol.last` | `Shift+S` |
+| Insert favourite symbol #1 | `symbol.favorite.1` | `1` |
+| Insert favourite symbol #2 | `symbol.favorite.2` | `2` |
+| Insert favourite symbol #3 | `symbol.favorite.3` | `3` |
+| Insert favourite symbol #4 | `symbol.favorite.4` | `4` |
+| Insert favourite symbol #5 | `symbol.favorite.5` | `5` |
+| Insert favourite symbol #6 | `symbol.favorite.6` | `6` |
+| Insert favourite symbol #7 | `symbol.favorite.7` | `7` |
+| Insert favourite symbol #8 | `symbol.favorite.8` | `8` |
+| Insert favourite symbol #9 | `symbol.favorite.9` | `9` |
 | Insert recent symbol no. 1 | `symbol.recent.1` | `Ctrl+1` |
 | Insert recent symbol no. 2 | `symbol.recent.2` | `Ctrl+2` |
 | Insert recent symbol no. 3 | `symbol.recent.3` | `Ctrl+3` |

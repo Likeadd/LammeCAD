@@ -102,6 +102,15 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Fil | `draw.wire` | `W` |
 | Fils multiples (L1 L2 L3…) | `draw.wire.multi` | `Shift+W` |
 | Insérer le dernier symbole | `symbol.last` | `Shift+S` |
+| Insérer le symbole favori n°1 | `symbol.favorite.1` | `1` |
+| Insérer le symbole favori n°2 | `symbol.favorite.2` | `2` |
+| Insérer le symbole favori n°3 | `symbol.favorite.3` | `3` |
+| Insérer le symbole favori n°4 | `symbol.favorite.4` | `4` |
+| Insérer le symbole favori n°5 | `symbol.favorite.5` | `5` |
+| Insérer le symbole favori n°6 | `symbol.favorite.6` | `6` |
+| Insérer le symbole favori n°7 | `symbol.favorite.7` | `7` |
+| Insérer le symbole favori n°8 | `symbol.favorite.8` | `8` |
+| Insérer le symbole favori n°9 | `symbol.favorite.9` | `9` |
 | Insérer le symbole récent n°1 | `symbol.recent.1` | `Ctrl+1` |
 | Insérer le symbole récent n°2 | `symbol.recent.2` | `Ctrl+2` |
 | Insérer le symbole récent n°3 | `symbol.recent.3` | `Ctrl+3` |

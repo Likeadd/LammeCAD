@@ -123,6 +123,14 @@ public class WireTool : Tool
         (Math.Abs(a.X - b.X) < Point2.Tolerance && Math.Abs(b.X - c.X) < Point2.Tolerance)
         || (Math.Abs(a.Y - b.Y) < Point2.Tolerance && Math.Abs(b.Y - c.Y) < Point2.Tolerance);
 
+    /// <summary>Crée le fil d'un tracé déjà calculé (routage automatique) avec la classe, la couleur et la numérotation habituelles.</summary>
+    public void CommitRoute(IEnumerable<Point2> pts)
+    {
+        _pts.Clear();
+        _pts.AddRange(pts);
+        Finish();
+    }
+
     public void Finish()
     {
         var pts = Normalize(_pts);

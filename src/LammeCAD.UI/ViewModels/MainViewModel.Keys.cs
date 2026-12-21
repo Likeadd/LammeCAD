@@ -64,6 +64,12 @@ public sealed partial class MainViewModel
             int slot = n - 1;
             Reg($"symbol.recent.{n}", $"Insérer le symbole récent n°{n}", I, "F-03", $"Ctrl+{n}", _ => InsertRecentSymbol(slot), _ => HasFolio(null));
         }
+        // 1 … 9 : le n-ième symbole favori de la bibliothèque (ordre des favoris)
+        for (int n = 1; n <= QuickSymbolSlots; n++)
+        {
+            int slot = n - 1;
+            Reg($"symbol.favorite.{n}", $"Insérer le symbole favori n°{n}", I, "F-03", $"{n}", _ => InsertFavoriteSymbol(slot), _ => HasFolio(null));
+        }
         Registry.Executed += NoteExecuted;
     }
 
@@ -91,6 +97,14 @@ public sealed partial class MainViewModel
         if (index < recent.Count && Catalog.Find(recent[index]) != null) { SetTool("symbol.insert", recent[index]); return; }
         if (index == 0) { InsertSymbol(null); return; }
         Log(LammeCAD.Application.Localization.Text.Format("keys.recent.none", index + 1));
+    }
+
+    /// <summary>Pose l'outil d'insertion sur le n-ième favori de la bibliothèque ; sans favori à ce rang, un message l'explique.</summary>
+    private void InsertFavoriteSymbol(int index)
+    {
+        var fav = Library.Favorites;
+        if (index < fav.Count && Catalog.Find(fav[index]) != null) { SetTool("symbol.insert", fav[index]); return; }
+        Log(LammeCAD.Application.Localization.Text.Format("keys.favorite.none", index + 1));
     }
 
     /// <summary>« Symbole » sans clé : recherche au curseur si l'interface la fournit, sinon bibliothèque.</summary>

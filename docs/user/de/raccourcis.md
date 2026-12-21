@@ -102,6 +102,15 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Leitung | `draw.wire` | `W` |
 | Mehrfachleitungen (L1 L2 L3…) | `draw.wire.multi` | `Shift+W` |
 | Zuletzt verwendetes Symbol einfügen | `symbol.last` | `Shift+S` |
+| Favoritensymbol Nr. 1 einfügen | `symbol.favorite.1` | `1` |
+| Favoritensymbol Nr. 2 einfügen | `symbol.favorite.2` | `2` |
+| Favoritensymbol Nr. 3 einfügen | `symbol.favorite.3` | `3` |
+| Favoritensymbol Nr. 4 einfügen | `symbol.favorite.4` | `4` |
+| Favoritensymbol Nr. 5 einfügen | `symbol.favorite.5` | `5` |
+| Favoritensymbol Nr. 6 einfügen | `symbol.favorite.6` | `6` |
+| Favoritensymbol Nr. 7 einfügen | `symbol.favorite.7` | `7` |
+| Favoritensymbol Nr. 8 einfügen | `symbol.favorite.8` | `8` |
+| Favoritensymbol Nr. 9 einfügen | `symbol.favorite.9` | `9` |
 | Zuletzt verwendetes Symbol Nr. 1 einfügen | `symbol.recent.1` | `Ctrl+1` |
 | Zuletzt verwendetes Symbol Nr. 2 einfügen | `symbol.recent.2` | `Ctrl+2` |
 | Zuletzt verwendetes Symbol Nr. 3 einfügen | `symbol.recent.3` | `Ctrl+3` |

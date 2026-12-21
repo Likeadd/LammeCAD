@@ -65,3 +65,11 @@ Already available: `wire.number.auto` and the "number wires when drawn" option n
 ## Project macros
 
 See [Macros](macros.md): `macro.create.project` and `macro.project.save` embed a macro in the project file; multi-sheet macros, updating of occurrences, replacement and renaming are described there.
+
+## Drawing faster
+
+- **Wire from a pin**: with the selection tool, clicking a free pin starts a wire; the next click (another pin, a wire or a point) ends it with an orthogonal route around the symbols. Escape abandons it. A pin that is already wired is selected as before.
+- **Alignment guides**: while placing or moving a symbol, dashed lines link its pins to aligned pins of other symbols.
+- **Favourites on digits**: `1` to `9` place the n-th favourite symbol of the library (right-click a symbol, Add to favourites); `Ctrl+1` to `Ctrl+9` stay the recent symbols, `Enter` repeats the last placed symbol (next tag assigned automatically), `S` opens the quick search.
+- **Template folios**: `folio.add.power` creates a folio with the L1, L2, L3, N and PE bars; `folio.add.control` a folio with 24 V at the top and 0 V above the title block. The bars are numbered wires (locked number) of the matching wire class.
+- Already available: contact placed from the coil (`contact.from.coil`, `Shift+C`), multiple wires (`Shift+W`), placing on a wire that splits it, junction by ending a wire on another, copy-paste that renumbers tags.
