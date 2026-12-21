@@ -24,6 +24,8 @@ public sealed record RecoveryEntry(string AutosavePath, string SourcePath, DateT
 public sealed class AutosaveManager : IDisposable
 {
     private const string SourceKey = "source_path";
+    /// <summary>Heure de l'instantané (et non de la fin d'écriture) : c'est elle qu'on compare à la date du fichier d'origine.</summary>
+    private const string SnapshotKey = "snapshot_utc";
     private readonly string _dir;
     private readonly string _session = Guid.NewGuid().ToString("N");
     private readonly Dictionary<string, FileStream> _owned = new(StringComparer.OrdinalIgnoreCase);
@@ -90,12 +92,12 @@ public sealed class AutosaveManager : IDisposable
         }
     }
 
-    private sealed record WriteSnapshot(string File, List<Entity> Entities, string Source, List<RevisionRow>? Revisions);
+    private sealed record WriteSnapshot(string File, List<Entity> Entities, string Source, List<RevisionRow>? Revisions, DateTime TakenUtc);
 
     private WriteSnapshot Snapshot(ProjectDocument doc, RevisionLog? revisions, string? projectPath) =>
         // ponytail: pendant une transaction ouverte la copie contient l'état en cours (valide entité par entité) ; sans effet sur IsDirty.
         new(FileFor(projectPath), doc.Entities.ToList(), projectPath == null ? "" : Path.GetFullPath(projectPath),
-            revisions == null ? null : ProjectStore.RowsOf(revisions, out _));
+            revisions == null ? null : ProjectStore.RowsOf(revisions, out _), DateTime.UtcNow);
 
     private string WriteLocked(WriteSnapshot s)
     {
@@ -104,7 +106,7 @@ public sealed class AutosaveManager : IDisposable
             Directory.CreateDirectory(_dir);
             _owned[s.File] = new FileStream(OwnerFile(s.File), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
         }
-        ProjectStore.WriteAtomic(s.Entities, s.File, new Dictionary<string, string> { [SourceKey] = s.Source }, null, s.Revisions);
+        ProjectStore.WriteAtomic(s.Entities, s.File, new Dictionary<string, string> { [SourceKey] = s.Source, [SnapshotKey] = s.TakenUtc.ToString("O", System.Globalization.CultureInfo.InvariantCulture) }, null, s.Revisions);
         return s.File;
     }
 
@@ -178,7 +180,8 @@ public sealed class AutosaveManager : IDisposable
             {
                 var meta = ProjectStore.ReadMeta(f);
                 var source = meta.GetValueOrDefault(SourceKey, "");
-                var saved = DateTime.Parse(meta["saved_utc"], null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime();
+                var ended = DateTime.Parse(meta["saved_utc"], null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime();   // copie sans date lisible : ignorée
+                var saved = meta.TryGetValue(SnapshotKey, out var taken) && taken != null ? DateTime.Parse(taken, null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime() : ended;
                 if (source == "" || !File.Exists(source) || File.GetLastWriteTimeUtc(source) < saved)
                 {
                     list.Add(new RecoveryEntry(f, source, saved) { EntityCount = meta.TryGetValue("entity_count", out var n) && int.TryParse(n, out var count) && count >= 0 ? count : 0 });

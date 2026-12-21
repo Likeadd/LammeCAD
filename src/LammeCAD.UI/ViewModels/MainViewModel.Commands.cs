@@ -440,7 +440,7 @@ public sealed partial class MainViewModel
         {
             if (_autosave.WriteInBackground(Doc, Revisions, _path) is { } write) await write;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException) { Log(Text.Get("mvm-commands.014") + ex.Message); }
     }
 
     /// <summary>Extensions acceptées en argument de démarrage (double-clic dans l'Explorateur) : projet, base d'articles, cartouche.</summary>

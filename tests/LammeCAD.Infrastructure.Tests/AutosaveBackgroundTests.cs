@@ -52,6 +52,26 @@ public class AutosaveBackgroundTests
     }
 
     [Fact]
+    public async Task Revue_m1_a_project_saved_after_the_snapshot_is_not_older_than_the_copy()
+    {
+        using var t = new TempDir();
+        using var mgr = new AutosaveManager(t.File("auto"));
+        var d = Doc(3000);
+        var path = t.File("p.vcad");
+        ProjectStore.Save(d, path);
+        var file = await mgr.WriteInBackground(d, null, path)!;
+        var meta = ProjectStore.ReadMeta(file);
+        var taken = DateTime.Parse(meta["snapshot_utc"], null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime();
+        var ended = DateTime.Parse(meta["saved_utc"], null, System.Globalization.DateTimeStyles.RoundtripKind).ToUniversalTime();
+        ended.Should().BeOnOrAfter(taken);
+        // enregistré par l'utilisateur pendant l'écriture de la copie : le fichier contient déjà tout ce que la copie contient
+        File.SetLastWriteTimeUtc(path, taken.AddTicks((ended - taken).Ticks / 2 + 1));
+        mgr.FindRecoverable().Should().BeEmpty("la copie date de son instantané, antérieur à l'enregistrement");
+        File.SetLastWriteTimeUtc(path, taken.AddSeconds(-5));
+        mgr.FindRecoverable().Should().ContainSingle().Which.SavedUtc.Should().Be(taken);
+    }
+
+    [Fact]
     public async Task A_second_request_during_a_write_is_skipped_and_the_next_one_works()
     {
         using var t = new TempDir();
