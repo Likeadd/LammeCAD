@@ -854,6 +854,7 @@ public sealed class Transaction : IDisposable
     public void Commit()
     {
         Check();
+        if (_parent == null) FollowWireNumbers();
         _done = true;
         _doc.Finish(_parent, _changes, Name, commit: true);
     }
@@ -871,6 +872,26 @@ public sealed class Transaction : IDisposable
         }
         _changes.RemoveRange(_start, _changes.Count - _start);
         _doc.Finish(_parent, _changes, Name, commit: false);
+    }
+
+    /// <summary>
+    /// Un fil qui change de numéro (renumérotation, saisie, suppression) emporte ses rattachements aux goulottes dans la même étape d'annulation
+    /// (<see cref="Domain.Layout.DuctWires.FollowRenumbering"/>) : quel que soit le service qui renumérote, le rattachement ne passe jamais à un autre fil.
+    /// </summary>
+    private void FollowWireNumbers()
+    {
+        static string? Num(Entity? e) => (e as Wire)?.Number?.Trim();
+        Dictionary<EntityId, (string? Before, string? After)>? numbers = null;
+        foreach (var c in _changes)
+        {
+            if (c.Before is not Wire && c.After is not Wire) continue;
+            numbers ??= new();
+            numbers[c.Id] = numbers.TryGetValue(c.Id, out var prev) ? (prev.Before, Num(c.After)) : (Num(c.Before), Num(c.After));
+        }
+        if (numbers == null || !numbers.Values.Any(n => !string.IsNullOrEmpty(n.Before) && !string.Equals(n.Before, n.After, StringComparison.OrdinalIgnoreCase))) return;
+        var changes = numbers.Select(kv => (kv.Key, kv.Value.Before, kv.Value.After)).ToList();
+        foreach (var duct in Domain.Layout.DuctWires.FollowRenumbering(changes, _doc.All<Wire>(), _doc.All<LayoutItem>()))
+            Update(duct);
     }
 
     /// <summary>Sans <see cref="Commit"/>, la fin de portée annule tout (sécurité en cas d'exception).</summary>

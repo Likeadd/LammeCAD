@@ -73,6 +73,51 @@ public static class DuctWires
         list.Sort(StringComparer.OrdinalIgnoreCase);
         return list.Count == 0 ? attributes.Without(Key) : attributes.With(Key, string.Join(';', list));
     }
+
+    /// <summary>
+    /// Goulottes à réécrire quand des fils changent de numéro (renumérotation, saisie, suppression) : le rattachement suit le fil, il ne passe
+    /// jamais à un autre fil qui reprendrait l'ancien numéro. Un ancien numéro encore porté par un fil qui l'avait déjà reste tel quel ; sinon il
+    /// devient le nouveau numéro de ses fils s'il est unique, et il est retiré si ses fils ont pris plusieurs numéros, plus aucun, ou un numéro
+    /// inutilisable. <paramref name="changes"/> : tous les fils ajoutés, modifiés ou supprimés (numéro avant, numéro après ; nul = absent).
+    /// Fonction pure ; liste vide si rien ne change.
+    /// </summary>
+    public static IReadOnlyList<LayoutItem> FollowRenumbering(IReadOnlyList<(EntityId Wire, string? Before, string? After)> changes, IEnumerable<Wire> wiresAfter,
+        IEnumerable<LayoutItem> ducts)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        ArgumentNullException.ThrowIfNull(wiresAfter);
+        ArgumentNullException.ThrowIfNull(ducts);
+        var cmp = StringComparer.OrdinalIgnoreCase;
+        static string Norm(string? s) => s?.Trim() ?? "";
+        var moved = changes.Where(c => Norm(c.Before).Length > 0 && !cmp.Equals(Norm(c.Before), Norm(c.After))).ToList();
+        if (moved.Count == 0) return Array.Empty<LayoutItem>();
+        var attached = ducts.Where(d => d.Kind == LayoutItemKind.Duct).Select(d => (Duct: d, Numbers: Attached(d))).Where(x => x.Numbers.Count > 0).ToList();
+        if (attached.Count == 0) return Array.Empty<LayoutItem>();
+        var olds = moved.Select(c => Norm(c.Before)).ToHashSet(cmp);
+        var beforeOf = new Dictionary<EntityId, string>();
+        foreach (var c in changes) beforeOf[c.Wire] = Norm(c.Before);
+        // ancien numéro toujours porté par un fil qui l'avait déjà (non modifié, ou modifié sans changer de numéro) : le rattachement reste
+        var persistent = new HashSet<string>(cmp);
+        foreach (var w in wiresAfter)
+        {
+            var n = Norm(w.Number);
+            if (n.Length > 0 && olds.Contains(n) && (!beforeOf.TryGetValue(w.Id, out var was) || cmp.Equals(was, n))) persistent.Add(n);
+        }
+        var map = new Dictionary<string, string?>(cmp);
+        foreach (var o in olds.Where(o => !persistent.Contains(o)))
+        {
+            var targets = moved.Where(c => cmp.Equals(Norm(c.Before), o)).Select(c => Norm(c.After)).Where(n => n.Length > 0).Distinct(cmp).ToList();
+            map[o] = targets.Count == 1 && NumberError(targets[0]) == null ? targets[0] : null;
+        }
+        var result = new List<LayoutItem>();
+        foreach (var (duct, numbers) in attached)
+        {
+            if (!numbers.Any(map.ContainsKey)) continue;
+            var next = numbers.Select(n => map.TryGetValue(n, out var m) ? m : n).OfType<string>().Distinct(cmp).ToList();
+            result.Add(duct with { Attributes = WithAttached(duct.Attributes, next) });
+        }
+        return result;
+    }
 }
 
 /// <summary>
