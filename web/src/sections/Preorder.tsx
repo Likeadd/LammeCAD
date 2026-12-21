@@ -39,7 +39,6 @@ export function Preorder() {
   return (
     <Reveal className="preorder" >
       <div className="preorder-copy" id="preinscription">
-        <p className="section-kicker">Pré-inscription</p>
         <h3>Réservez votre place sur Pro ou Studio.</h3>
         <p>
           La facturation en ligne n’est pas encore active : les offres payantes sont attribuées
@@ -105,7 +104,7 @@ export function Preorder() {
         </label>
         <div className="preorder-actions">
           <button type="submit" className="btn btn-dark">
-            Préparer la demande <span aria-hidden="true">→</span>
+            Préparer la demande
           </button>
           {preparedUrl && (
             <a href={preparedUrl} target="_blank" rel="noreferrer" className="text-link">

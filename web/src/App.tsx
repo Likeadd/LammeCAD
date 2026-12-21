@@ -8,7 +8,6 @@ import { Pricing } from './sections/Pricing';
 import { Faq } from './sections/Faq';
 import { Footer } from './sections/Footer';
 import { LegalPage, type LegalKind } from './sections/Legal';
-import { ScrollProgress } from './components/ScrollProgress';
 import { Marquee } from './components/Marquee';
 import { CadStudio } from './cad/CadStudio';
 
@@ -52,7 +51,6 @@ export default function App() {
 
   return (
     <>
-      <ScrollProgress />
       <Header />
       {legal ? (
         <main>

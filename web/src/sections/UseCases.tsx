@@ -49,7 +49,6 @@ export function UseCases() {
       <div className="container">
         <div className="cases-head">
           <Reveal>
-            <p className="section-kicker">Cas d’usage</p>
             <h2>
               <Words text="Trois façons de travailler avec LammeCAD." />
             </h2>

@@ -40,11 +40,10 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container footer-top">
         <Reveal className="footer-statement">
-          <p className="section-kicker light">LammeCAD®</p>
           <h2>
-            Conçu pour durer.
+            Vos schémas restent des fichiers,
             <br />
-            Pensé pour résister.
+            sur votre poste.
           </h2>
         </Reveal>
         <Reveal delay={120} className="footer-cta">

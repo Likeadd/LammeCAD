@@ -65,7 +65,6 @@ export function ApplicationSection() {
       <div className="container">
         <div className="app-head">
           <Reveal>
-            <p className="section-kicker light">L’atelier en ligne · gratuit</p>
             <h2>
               <Words text="Essayez maintenant, sans rien installer." />
             </h2>
@@ -83,55 +82,11 @@ export function ApplicationSection() {
         </div>
 
         <div className="app-theater">
-          <div className="app-theater-glow" aria-hidden="true" />
           <Reveal delay={140} className="app-frame">
             <div className="app-browser">
-              <div className="app-browser-bar">
-                <span className="app-dots" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                <span className="app-url">
-                  <span className="app-url-dot" aria-hidden="true" />
-                  lammecad · atelier en ligne
-                </span>
-                <span className="app-browser-tag">
-                  <i aria-hidden="true" />
-                  En direct
-                </span>
-              </div>
               <StudioOrPreview />
             </div>
           </Reveal>
-
-          <div className="app-chip app-chip-a" aria-hidden="true">
-            <span className="app-chip-icon">
-              <Icon name="wire" size={16} />
-            </span>
-            <div>
-              <strong>Fils orthogonaux</strong>
-              <span>accrochés aux broches</span>
-            </div>
-          </div>
-          <div className="app-chip app-chip-b" aria-hidden="true">
-            <span className="app-chip-icon">
-              <Icon name="symbol" size={16} />
-            </span>
-            <div>
-              <strong>634 symboles</strong>
-              <span>IEC · ANSI · JIC · ISO</span>
-            </div>
-          </div>
-          <div className="app-chip app-chip-c" aria-hidden="true">
-            <span className="app-chip-icon">
-              <Icon name="download" size={16} />
-            </span>
-            <div>
-              <strong>PNG · JSON</strong>
-              <span>export en un clic</span>
-            </div>
-          </div>
         </div>
 
         <div className="app-steps">

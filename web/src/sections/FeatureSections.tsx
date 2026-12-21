@@ -139,9 +139,6 @@ export function FeatureSections() {
     <div id="fonctions">
       <section className="intro" id="produit">
         <div className="container">
-          <Reveal>
-            <p className="section-kicker">Conçu pour durer</p>
-          </Reveal>
           <Reveal delay={80}>
             <h2 className="statement">
               Un schéma n’est pas une image. C’est un document qui doit rester{' '}
@@ -213,18 +210,12 @@ export function FeatureSections() {
                   href={f.link}
                   {...(f.external ? { target: '_blank', rel: 'noreferrer' } : {})}
                 >
-                  {f.linkLabel} <span aria-hidden="true">→</span>
+                  {f.linkLabel}
                 </a>
               </Reveal>
 
               <Reveal className="feature-media" delay={120}>
                 <div className={`media-frame ${f.imageClass}`}>
-                  <div className="media-bar" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                    <em>LammeCAD</em>
-                  </div>
                   {f.imageB ? (
                     <div className="media-stack">
                       <img src={f.image} alt={f.alt} loading="lazy" decoding="async" />
