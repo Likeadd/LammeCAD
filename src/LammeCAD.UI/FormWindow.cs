@@ -34,7 +34,9 @@ public sealed class FormWindow : Window
             var label = new TextBlock { Text = fields[i].Label, Margin = new Thickness(0, 3, 6, 3), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
             Control editor = fields[i].Choices is { } choices
                 ? new ComboBox { IsEditable = true, ItemsSource = choices, Text = fields[i].Get(), Margin = new Thickness(0, 2, 0, 2) }
-                : new TextBox { Text = fields[i].Get(), Margin = new Thickness(0, 2, 0, 2) };
+                : fields[i].Secret
+                    ? new PasswordBox { Password = fields[i].Get(), Margin = new Thickness(0, 2, 0, 2) }
+                    : new TextBox { Text = fields[i].Get(), Margin = new Thickness(0, 2, 0, 2) };
             AutomationProperties.SetName(editor, fields[i].Label);
             AutomationProperties.SetLabeledBy(editor, label);
             editor.TabIndex = i;
@@ -59,7 +61,7 @@ public sealed class FormWindow : Window
     private void Accept()
     {
         for (int i = 0; i < _fields.Count; i++)
-            _fields[i].Set(_editors[i] is ComboBox cb ? cb.Text : ((TextBox)_editors[i]).Text);
+            _fields[i].Set(_editors[i] switch { ComboBox cb => cb.Text, PasswordBox pb => pb.Password, TextBox tb => tb.Text, _ => "" });
         var error = _validate();
         if (error != null) { _error.Text = error; return; }
         DialogResult = true;

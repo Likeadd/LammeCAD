@@ -24,7 +24,7 @@ internal static class CommandGroups
     {
         ["project"] = new[]
         {
-            G("file", new[] { "file.new", "file.open", "file.save", "file.print", "file.export.pdf" }, "file.", "titleblock."),
+            G("file", new[] { "file.new", "file.open", "file.save", "file.print", "file.export.pdf" }, "file.", "titleblock.", "cloud."),
             G("edit", new[] { "edit.undo", "edit.redo", "edit.delete", "edit.duplicate" }, "edit.", "draw.select"),
             G("folios", Array.Empty<string>(), "folio."),
             G("view", new[] { "view.zoom.fit", "view.grid.toggle", "view.theme.toggle" }, "view.", "layer.", "appearance.", "draw.insert"),

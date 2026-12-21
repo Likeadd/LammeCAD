@@ -40,6 +40,11 @@ public sealed class AppSettings
     /// <summary>Nombre de sauvegardes de secours conservées par projet (bornées à [1, 100]).</summary>
     public int BackupKeep { get; set; } = DefaultBackupKeep;
 
+    /// <summary>Compte en ligne (serveur de développement, sans base de données) : adresse du serveur, jeton de session et adresse du compte.</summary>
+    public string CloudUrl { get; set; } = "";
+    public string CloudToken { get; set; } = "";
+    public string CloudEmail { get; set; } = "";
+
     public static int ClampAutosaveSeconds(int seconds) => Math.Clamp(seconds, MinAutosaveSeconds, MaxAutosaveSeconds);
 
     public static string DefaultDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LammeCAD");
@@ -57,6 +62,9 @@ public sealed class AppSettings
             s.SymbolBaseFolders = (s.SymbolBaseFolders ?? new()).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
             s.SymbolBaseCurrent ??= "";
             s.SymbolBasesDefault ??= "";
+            s.CloudUrl ??= "";
+            s.CloudToken ??= "";
+            s.CloudEmail ??= "";
             s.ShortcutOverrides = (s.ShortcutOverrides ?? new()).Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value);
             s.ApprovedPlugins = (s.ApprovedPlugins ?? new()).Where(kv => !string.IsNullOrEmpty(kv.Key) && !string.IsNullOrEmpty(kv.Value)).ToDictionary(kv => kv.Key, kv => kv.Value);
             return s;

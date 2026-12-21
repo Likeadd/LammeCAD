@@ -15,15 +15,17 @@ namespace LammeCAD.UI.ViewModels;
 /// <summary>Champ d'un formulaire générique (texte ou liste de choix) : l'écran ne connaît que ce contrat, les tests le pilotent sans fenêtre.</summary>
 public sealed class FormField
 {
-    public FormField(string label, Func<string> get, Action<string> set, IReadOnlyList<string>? choices = null)
+    public FormField(string label, Func<string> get, Action<string> set, IReadOnlyList<string>? choices = null, bool secret = false)
     {
-        Label = label; Get = get; Set = set; Choices = choices;
+        Label = label; Get = get; Set = set; Choices = choices; Secret = secret;
     }
 
     public string Label { get; }
     public Func<string> Get { get; }
     public Action<string> Set { get; }
     public IReadOnlyList<string>? Choices { get; }
+    /// <summary>Champ masqué (mot de passe) : l'écran affiche des étoiles à la place des caractères.</summary>
+    public bool Secret { get; }
     /// <summary>Valeur en cours d'édition (lue/écrite par la fenêtre).</summary>
     public string Text { get; set; } = "";
 }

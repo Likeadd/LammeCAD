@@ -143,6 +143,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterProjectCommands();
         RegisterTitleBlockCommands();
         RegisterFileCommands();
+        RegisterCloudCommands();
         RegisterBlockCommands();
         RegisterMacroCommands();
         RegisterSymbolEditorCommands();

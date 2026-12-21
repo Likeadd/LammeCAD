@@ -2359,4 +2359,49 @@ Ce qui était attendu :
   <data name="newfolio.type.Wires" xml:space="preserve"><value>Liste des fils</value></data>
   <data name="newfolio.hint.Wires" xml:space="preserve"><value>Fils et repères</value></data>
   <data name="newfolio.create" xml:space="preserve"><value>Créer le folio</value></data>
+  <data name="cloud.signin.title" xml:space="preserve"><value>Compte en ligne</value></data>
+  <data name="cloud.signin.mode.signin" xml:space="preserve"><value>Se connecter</value></data>
+  <data name="cloud.signin.mode.signup" xml:space="preserve"><value>Créer un compte</value></data>
+  <data name="cloud.field.action" xml:space="preserve"><value>Action</value></data>
+  <data name="cloud.field.server" xml:space="preserve"><value>Adresse du serveur (développement)</value></data>
+  <data name="cloud.field.email" xml:space="preserve"><value>Adresse e-mail</value></data>
+  <data name="cloud.field.password" xml:space="preserve"><value>Mot de passe (8 caractères minimum)</value></data>
+  <data name="cloud.bad.server" xml:space="preserve"><value>Adresse du serveur invalide (http:// ou https:// attendu).</value></data>
+  <data name="cloud.bad.email" xml:space="preserve"><value>Adresse e-mail invalide.</value></data>
+  <data name="cloud.bad.password" xml:space="preserve"><value>Le mot de passe doit contenir au moins 8 caractères.</value></data>
+  <data name="cloud.bad.name" xml:space="preserve"><value>Nom de projet invalide (1 à 200 caractères).</value></data>
+  <data name="cloud.account.created" xml:space="preserve"><value>Compte en ligne créé : {0}</value></data>
+  <data name="cloud.signed.in" xml:space="preserve"><value>Connecté au compte en ligne : {0}</value></data>
+  <data name="cloud.signed.out" xml:space="preserve"><value>Déconnecté du compte en ligne.</value></data>
+  <data name="cloud.push.title" xml:space="preserve"><value>Envoyer le projet en ligne</value></data>
+  <data name="cloud.push.name" xml:space="preserve"><value>Nom du projet en ligne</value></data>
+  <data name="cloud.push.empty" xml:space="preserve"><value>Le projet ne contient aucun objet à envoyer.</value></data>
+  <data name="cloud.push.created" xml:space="preserve"><value>Projet en ligne créé : {0} ({1} folio(s), {2} objet(s)).</value></data>
+  <data name="cloud.push.updated" xml:space="preserve"><value>Projet en ligne remplacé : {0} ({1} folio(s), {2} objet(s)).</value></data>
+  <data name="cloud.push.skipped" xml:space="preserve"><value>{0} objet(s) non représentable(s) en ligne ignoré(s).</value></data>
+  <data name="cloud.pull.title" xml:space="preserve"><value>Ouvrir un projet en ligne</value></data>
+  <data name="cloud.pull.field" xml:space="preserve"><value>Projet</value></data>
+  <data name="cloud.pull.item" xml:space="preserve"><value>{0} — modifié le {1}</value></data>
+  <data name="cloud.pull.done" xml:space="preserve"><value>Projet en ligne « {0} » ouvert ({1} folio(s), {2} objet(s)) ; enregistrez-le en .vcad.</value></data>
+  <data name="cloud.pull.skipped" xml:space="preserve"><value>{0} objet(s) ignoré(s) à l’ouverture.</value></data>
+  <data name="cloud.none" xml:space="preserve"><value>Aucun projet sur le compte en ligne.</value></data>
+  <data name="cloud.delete.title" xml:space="preserve"><value>Supprimer un projet en ligne</value></data>
+  <data name="cloud.delete.confirm" xml:space="preserve"><value>Supprimer le projet en ligne « {0} » ?</value></data>
+  <data name="cloud.delete.done" xml:space="preserve"><value>Projet en ligne supprimé : {0}</value></data>
+  <data name="cloud.err.network" xml:space="preserve"><value>Serveur de développement injoignable. Lancez « npm run server » dans web/.</value></data>
+  <data name="cloud.err.unauthorized" xml:space="preserve"><value>Session expirée : reconnectez-vous.</value></data>
+  <data name="cloud.err.credentials" xml:space="preserve"><value>Adresse e-mail ou mot de passe incorrect.</value></data>
+  <data name="cloud.err.exists" xml:space="preserve"><value>Un compte existe déjà avec cette adresse.</value></data>
+  <data name="cloud.err.email" xml:space="preserve"><value>Adresse e-mail invalide.</value></data>
+  <data name="cloud.err.password" xml:space="preserve"><value>Le mot de passe doit contenir au moins 8 caractères.</value></data>
+  <data name="cloud.err.notfound" xml:space="preserve"><value>Projet introuvable sur le serveur.</value></data>
+  <data name="cloud.err.toolarge" xml:space="preserve"><value>Projet trop volumineux (3 Mo maximum).</value></data>
+  <data name="cloud.err.invalid" xml:space="preserve"><value>Le serveur a refusé la demande.</value></data>
+  <data name="cloud.err.server" xml:space="preserve"><value>Erreur du serveur de développement ({0}).</value></data>
+  <data name="cloud.err.data" xml:space="preserve"><value>Projet en ligne illisible ou refusé.</value></data>
+  <data name="cmd.cloud.signin" xml:space="preserve"><value>Compte en ligne : se connecter…</value></data>
+  <data name="cmd.cloud.signout" xml:space="preserve"><value>Compte en ligne : se déconnecter</value></data>
+  <data name="cmd.cloud.push" xml:space="preserve"><value>Envoyer le projet en ligne…</value></data>
+  <data name="cmd.cloud.pull" xml:space="preserve"><value>Ouvrir un projet en ligne…</value></data>
+  <data name="cmd.cloud.delete" xml:space="preserve"><value>Supprimer un projet en ligne…</value></data>
 </root>

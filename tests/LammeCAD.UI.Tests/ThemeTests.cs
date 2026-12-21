@@ -218,6 +218,26 @@ public class ThemeTests
     }
 
     [Fact]
+    public void Secret_form_field_uses_a_password_box_and_keeps_its_value_separate_from_plain_text()
+    {
+        OnSta(() =>
+        {
+            var password = "";
+            var fields = new[]
+            {
+                new FormField("Courriel", () => "dev@example.com", _ => { }),
+                new FormField("Mot de passe", () => password, v => password = v, secret: true),
+            };
+            var w = new FormWindow("t", fields, () => null);
+            w.Editors[0].Should().BeOfType<TextBox>();
+            var box = w.Editors[1].Should().BeOfType<PasswordBox>().Subject;
+            AutomationProperties.GetName(box).Should().Be("Mot de passe");
+            box.Password.Should().Be("");
+            return 0;
+        });
+    }
+
+    [Fact]
     public void Canvas_automation_name_gives_folio_and_selection_count_in_both_languages()
     {
         using (Text.Use(Text.French)) FolioCanvas.AutomationName("F1", 3).Should().Be("Folio F1 : 3 élément(s) sélectionné(s)");
