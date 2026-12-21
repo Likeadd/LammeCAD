@@ -161,7 +161,7 @@ public sealed class SymbolEditorWindow : Window
 
     private UIElement Toolbar()
     {
-        var bar = new WrapPanel { Margin = new Thickness(4, 4, 4, 0) };
+        var bar = new WrapPanel { Margin = new Thickness(4, 4, 12, 0) };   // marge droite : les outils ne touchent pas le bord
         foreach (var tool in Enum.GetValues<SymbolEditorTool>())
         {
             var b = new RadioButton { GroupName = "symed-tools", Content = Text.Get("symed.tool." + tool.ToString().ToLowerInvariant()), Margin = new Thickness(0, 0, 4, 0), Padding = new Thickness(6, 2, 6, 2) };

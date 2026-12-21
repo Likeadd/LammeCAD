@@ -45,11 +45,13 @@ public sealed class PowerWindow : Window
             (Text.Get("powerwindow.010"), nameof(BoardBalanceRow.Imbalance)), (Text.Get("powerwindow.009"), nameof(BoardBalanceRow.Note)),
         })
             boards.Columns.Add(new DataGridTextColumn { Header = h, Binding = new Binding(path) });
+        GridKit.Named(boards, Text.Get("power.boards"));
         boards.SelectionChanged += (_, _) => p.SelectedBoard = (boards.SelectedItem as BoardBalanceRow)?.Board;
 
         var circuits = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Circuits, SelectionMode = DataGridSelectionMode.Single };
         for (int i = 0; i < p.Columns.Count; i++)
             circuits.Columns.Add(new DataGridTextColumn { Header = p.Columns[i], Binding = new Binding($"Cells[{i}]") });
+        GridKit.Named(circuits, Text.Get("power.circuits"));
         circuits.SelectionChanged += (_, _) => p.SelectedCircuit = (circuits.SelectedItem as GridRow)?.Circuit;
 
         var issues = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Issues };
@@ -63,6 +65,7 @@ public sealed class PowerWindow : Window
         trigger.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Bold));
         provisionalStyle.Triggers.Add(trigger);
         issues.RowStyle = provisionalStyle;
+        GridKit.Named(issues, Text.Get("powerwindow.002"));
 
         var lines = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.CalcLines };
         lines.Columns.Add(new DataGridTextColumn { Header = Text.Get("powerwindow.007"), Binding = new Binding(nameof(CalcLineRow.Name)), Width = 230 });
@@ -74,6 +77,8 @@ public sealed class PowerWindow : Window
             ElementStyle = new Style(typeof(TextBlock)) { Setters = { new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap) } },
         });
 
+        GridKit.Named(lines, Text.Get("powerwindow.001"));
+
         var defaultStyle = new Style(typeof(TextBlock));
         var defaultTrigger = new DataTrigger { Binding = new Binding(nameof(AssumptionRow.IsDefault)), Value = true };
         defaultTrigger.Setters.Add(new Setter(TextBlock.FontWeightProperty, FontWeights.Bold));
@@ -84,6 +89,7 @@ public sealed class PowerWindow : Window
         cell.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
         cell.SetValue(FrameworkElement.StyleProperty, defaultStyle);
         var assumptions = new ListBox { ItemsSource = p.Assumptions, MinHeight = 80, MaxHeight = 120, ItemTemplate = new DataTemplate(typeof(AssumptionRow)) { VisualTree = cell } };
+        GridKit.Named(assumptions, Text.Get("power.assumptions"));
         var hint = new TextBlock { Text = Text.Get("powerwindow.003"), Margin = new Thickness(4) };
         var calcPanel = new DockPanel();
         DockPanel.SetDock(hint, Dock.Bottom);

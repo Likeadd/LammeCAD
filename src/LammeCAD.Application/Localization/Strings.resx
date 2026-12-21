@@ -2375,4 +2375,19 @@ Ce qui était attendu :
   <data name="print.choice.ScaleMode.Fit" xml:space="preserve"><value>Ajuster à la page</value></data>
   <data name="print.choice.ScaleMode.FitReduceOnly" xml:space="preserve"><value>Réduire seulement si nécessaire</value></data>
   <data name="print.choice.ScaleMode.Fixed" xml:space="preserve"><value>Facteur fixe</value></data>
+  <data name="goto.hint" xml:space="preserve"><value>Repère, folio /N, borne X1:5, fil, câble, adresse…</value></data>
+  <data name="palette.hint" xml:space="preserve"><value>Rechercher une commande…</value></data>
+  <data name="power.boards" xml:space="preserve"><value>Bilan des tableaux</value></data>
+  <data name="power.circuits" xml:space="preserve"><value>Circuits</value></data>
+  <data name="power.assumptions" xml:space="preserve"><value>Hypothèses de calcul</value></data>
+  <data name="plugins.diagnostics" xml:space="preserve"><value>Diagnostic des extensions</value></data>
+  <data name="import.mode" xml:space="preserve"><value>Mode d'import</value></data>
+  <data name="import.policy" xml:space="preserve"><value>Comportement en cas d'erreur</value></data>
+  <data name="plcwizard.count" xml:space="preserve"><value>Nombre de cartes</value></data>
+  <data name="bulk.field.tag" xml:space="preserve"><value>Repère</value></data>
+  <data name="bulk.field.description" xml:space="preserve"><value>Désignation</value></data>
+  <data name="bulk.field.article" xml:space="preserve"><value>Article</value></data>
+  <data name="bulk.field.signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="bulk.field.comment" xml:space="preserve"><value>Commentaire</value></data>
+  <data name="bulk.field.location" xml:space="preserve"><value>Localisation</value></data>
 </root>

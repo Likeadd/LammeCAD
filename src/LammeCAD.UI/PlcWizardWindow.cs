@@ -56,7 +56,13 @@ public sealed class PlcWizardWindow : Window
     private static StackPanel Col(params UIElement[] items)
     {
         var p = new StackPanel();
-        foreach (var x in items) p.Children.Add(x);
+        for (int i = 0; i < items.Length; i++)
+        {
+            // un libellé suivi de son champ : le libellé en est le nom accessible
+            if (i > 0 && items[i - 1] is TextBlock label && items[i] is Control field and not Button)
+                System.Windows.Automation.AutomationProperties.SetLabeledBy(field, label);
+            p.Children.Add(items[i]);
+        }
         return p;
     }
 
@@ -111,8 +117,8 @@ public sealed class PlcWizardWindow : Window
                 DockPanel.SetDock(add, Dock.Right);
                 DockPanel.SetDock(_count, Dock.Right);
                 row.Children.Add(add);
-                row.Children.Add(_count);
-                row.Children.Add(_card);
+                row.Children.Add(GridKit.Named(_count, Text.Get("plcwizard.count")));
+                row.Children.Add(GridKit.Named(_card, Text.Get("plcwizardwindow.008")));
                 _body.Content = Col(Lbl(Text.Get("plcwizardwindow.008")), row, Lbl(Text.Get("plcwizardwindow.007")), _cards, del);
                 FillCards();
                 break;
@@ -129,7 +135,7 @@ public sealed class PlcWizardWindow : Window
                 break;
             default:
                 _title.Text = Text.Get("plcwizardwindow.001");
-                _body.Content = new ListBox { ItemsSource = _w.Preview().Select(r => $"{r.Module}   {r.Type} {r.Channel}   {r.Address}").ToList() };
+                _body.Content = GridKit.Named(new ListBox { ItemsSource = _w.Preview().Select(r => $"{r.Module}   {r.Type} {r.Channel}   {r.Address}").ToList() }, _title.Text);
                 break;
         }
     }

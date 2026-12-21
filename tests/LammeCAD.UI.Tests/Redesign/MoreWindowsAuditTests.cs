@@ -49,7 +49,7 @@ public class MoreWindowsAuditTests
     }
 
     /// <summary>FenÃªtre ouverte comme par l'application : la commande remplit le modÃ¨le par la doublure, la vraie fenÃªtre est construite dessus.</summary>
-    private static Window Open(string name, MainViewModel vm, FakeUi ui, string root)
+    internal static Window Open(string name, MainViewModel vm, FakeUi ui, string root)
     {
         Window? win = null;
         switch (name)
@@ -111,6 +111,23 @@ public class MoreWindowsAuditTests
         foreach (var v in Enum.GetValues<LammeCAD.Domain.Printing.PaperOrientation>()) PageSetupWindow.Label(v).Should().NotStartWith("print.choice");
         foreach (var v in Enum.GetValues<LammeCAD.Domain.Printing.ScaleMode>()) PageSetupWindow.Label(v).Should().NotBe(v.ToString()).And.NotStartWith("print.choice");
         PageSetupWindow.Label(LammeCAD.Domain.Printing.PaperKind.Custom).Should().NotBe("Custom");
+    }
+
+    [Fact]
+    public void Amounts_and_bulk_fields_follow_the_interface_language()
+    {
+        using var _ = LammeCAD.Application.Localization.Text.Use(LammeCAD.Application.Localization.Text.French);
+        ReportTexts.Money(0m).Should().Be("0,00");
+        ReportTexts.Cell("12.50", 12.5m).Should().Be("12,50");
+        ReportTexts.Cell("A.1", null).Should().Be("A.1");
+        var conv = new BulkFieldLabel();
+        foreach (var f in LammeCAD.Domain.Navigation.BulkEdit.Fields)
+        {
+            var label = BulkFieldLabel.Of(f);
+            label.Should().NotBe(f).And.NotStartWith("bulk.field");
+            conv.ConvertBack(label, typeof(string), null!, System.Globalization.CultureInfo.InvariantCulture).Should().Be(f);
+        }
+        conv.ConvertBack("attr.marque", typeof(string), null!, System.Globalization.CultureInfo.InvariantCulture).Should().Be("attr.marque");
     }
 
     [ScreenTheory]

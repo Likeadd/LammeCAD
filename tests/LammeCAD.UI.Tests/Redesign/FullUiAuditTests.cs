@@ -36,7 +36,7 @@ public class FullUiAuditTests
 
     public static IEnumerable<object[]> Cases() => Windows.Select(w => new object[] { w });
 
-    private static Window Open(string name, MainViewModel vm)
+    internal static Window Open(string name, MainViewModel vm)
     {
         Window win = name switch
         {

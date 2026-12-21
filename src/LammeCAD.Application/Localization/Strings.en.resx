@@ -2375,4 +2375,19 @@ Steps to reproduce:
   <data name="print.choice.ScaleMode.Fit" xml:space="preserve"><value>Fit to page</value></data>
   <data name="print.choice.ScaleMode.FitReduceOnly" xml:space="preserve"><value>Shrink only if needed</value></data>
   <data name="print.choice.ScaleMode.Fixed" xml:space="preserve"><value>Fixed factor</value></data>
+  <data name="goto.hint" xml:space="preserve"><value>Tag, folio /N, terminal X1:5, wire, cable, address…</value></data>
+  <data name="palette.hint" xml:space="preserve"><value>Search for a command…</value></data>
+  <data name="power.boards" xml:space="preserve"><value>Board balance</value></data>
+  <data name="power.circuits" xml:space="preserve"><value>Circuits</value></data>
+  <data name="power.assumptions" xml:space="preserve"><value>Calculation assumptions</value></data>
+  <data name="plugins.diagnostics" xml:space="preserve"><value>Extension diagnostics</value></data>
+  <data name="import.mode" xml:space="preserve"><value>Import mode</value></data>
+  <data name="import.policy" xml:space="preserve"><value>Behaviour on error</value></data>
+  <data name="plcwizard.count" xml:space="preserve"><value>Number of cards</value></data>
+  <data name="bulk.field.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="bulk.field.description" xml:space="preserve"><value>Description</value></data>
+  <data name="bulk.field.article" xml:space="preserve"><value>Article</value></data>
+  <data name="bulk.field.signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="bulk.field.comment" xml:space="preserve"><value>Comment</value></data>
+  <data name="bulk.field.location" xml:space="preserve"><value>Location</value></data>
 </root>

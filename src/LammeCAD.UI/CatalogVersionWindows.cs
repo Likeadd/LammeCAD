@@ -40,11 +40,14 @@ public sealed class CatalogVersionsWindow : Window
             (Text.Get("p15.l5b.col.added"), nameof(CatalogVersionRow.Added), 70.0), (Text.Get("p15.l5b.col.changed"), nameof(CatalogVersionRow.Changed), 70.0),
             (Text.Get("p15.l5b.col.obsoleted"), nameof(CatalogVersionRow.Obsoleted), 70.0), (Text.Get("p15.l5b.col.removed"), nameof(CatalogVersionRow.Removed), 70.0),
         })
-            _versions.Columns.Add(new DataGridTextColumn { Header = h, Binding = new Binding(p), Width = w });
+            // libellé en largeur restante : toutes les colonnes tiennent dans la fenêtre (la dernière était coupée)
+            _versions.Columns.Add(new DataGridTextColumn { Header = h, Binding = new Binding(p), Width = p == nameof(CatalogVersionRow.Label) ? new DataGridLength(1, DataGridLengthUnitType.Star) : new DataGridLength(w), MinWidth = Math.Min(w, 160) });
         _changes.Columns.Add(new DataGridTextColumn { Header = Text.Get("p15.l5b.col.key"), Binding = new Binding(nameof(CatalogChangeRow.Key)), Width = 200 });
         _changes.Columns.Add(new DataGridTextColumn { Header = Text.Get("p15.l5b.col.change"), Binding = new Binding(nameof(CatalogChangeRow.Change)), Width = 110 });
         _changes.Columns.Add(new DataGridTextColumn { Header = Text.Get("p15.l5b.col.detail"), Binding = new Binding(nameof(CatalogChangeRow.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
 
+        System.Windows.Automation.AutomationProperties.SetName(_versions, Text.Get("cmd.catalog.versions"));
+        System.Windows.Automation.AutomationProperties.SetName(_changes, Text.Get("p15.l5b.col.change"));
         _versions.SelectionChanged += (_, _) => ShowChanges();
         _rollback.Click += (_, _) =>
         {
@@ -120,6 +123,7 @@ public sealed class CatalogDuplicatesWindow : Window
         Width = 800; Height = 500;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true };
+        System.Windows.Automation.AutomationProperties.SetName(grid, Text.Get("cmd.catalog.duplicates"));
         grid.Columns.Add(new DataGridTextColumn { Header = Text.Get("p15.l5b.col.reason"), Binding = new Binding("Reason"), Width = 220 });
         grid.Columns.Add(new DataGridTextColumn { Header = Text.Get("p15.l5b.col.signature"), Binding = new Binding("Signature"), Width = 160 });
         grid.Columns.Add(new DataGridTextColumn { Header = Text.Get("p15.l5b.col.keys"), Binding = new Binding("Keys"), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });

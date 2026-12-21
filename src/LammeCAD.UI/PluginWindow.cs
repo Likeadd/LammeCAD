@@ -27,8 +27,9 @@ public sealed class PluginWindow : Window
         GridKit.Columns(_list, (Text.Get("pluginwindow.013"), nameof(PluginRow.Id)), (Text.Get("pluginwindow.012"), nameof(PluginRow.Name)), (Text.Get("pluginwindow.011"), nameof(PluginRow.Version)),
             (Text.Get("pluginwindow.010"), nameof(PluginRow.ContentText)), (Text.Get("pluginwindow.009"), nameof(PluginRow.StateText)));
 
-        var diagnostics = new ListBox { ItemsSource = plugins.Diagnostics, MaxHeight = 150 };
-        var orphans = new ListBox { ItemsSource = plugins.OrphanApprovals, MaxHeight = 70, ToolTip = Text.Get("pluginwindow.008") };
+        GridKit.Named(_list, Text.Get("pluginwindow.014"));
+        var diagnostics = GridKit.Named(new ListBox { ItemsSource = plugins.Diagnostics, MaxHeight = 150 }, Text.Get("plugins.diagnostics"));
+        var orphans = GridKit.Named(new ListBox { ItemsSource = plugins.OrphanApprovals, MaxHeight = 70, ToolTip = Text.Get("pluginwindow.008") }, Text.Get("pluginwindow.008"));
         var bar = new WrapPanel
         {
             Children =

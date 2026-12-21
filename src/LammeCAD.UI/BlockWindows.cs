@@ -61,6 +61,7 @@ public sealed class BlockLibraryWindow : Window
         Title = Text.Get("cmd.block.library");
         Width = 700; Height = 420;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        GridKit.Named(_list, Text.Get("cmd.block.library"));
         _list.SelectionChanged += (_, _) => ShowSelected();
 
         var insert = GridKit.Btn(Text.Get("cmd.block.insert"), () =>

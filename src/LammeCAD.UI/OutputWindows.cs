@@ -177,12 +177,12 @@ public sealed class ExportWindow : Window
             _options.Children.Add(Label(Text.Get("export.lists")));
             foreach (var (box, _) in _kinds) _options.Children.Add(box);
             _options.Children.Add(Label(Text.Get("export.fileformat")));
-            _options.Children.Add(Format);
+            _options.Children.Add(GridKit.Named(Format, Text.Get("export.fileformat")));
         }
         else
         {
             _options.Children.Add(Label(Text.Get("outputwindows.040")));
-            _options.Children.Add(Selection);
+            _options.Children.Add(GridKit.Named(Selection, Text.Get("outputwindows.040")));
             _options.Children.Add(Label(Text.Get("export.options")));
             if (mode == ExportMode.Pdf) { _options.Children.Add(Layout); _options.Children.Add(Bookmarks); _options.Children.Add(Links); _options.Children.Add(Attachments); _options.Children.Add(PdfA); }
             else _options.Children.Add(Mono);
@@ -388,6 +388,7 @@ public sealed class PrintPreviewWindow : Window
         var title = new TextBlock { Text = Title, FontSize = 18, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 20, 0) };
         _status.SetResourceReference(TextBlock.ForegroundProperty, "Volt.TextMuted");
         var label = new TextBlock { Text = Text.Get("outputwindows.002"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        System.Windows.Automation.AutomationProperties.SetLabeledBy(_selection, label);
         var leftBar = new StackPanel { Orientation = Orientation.Horizontal, Children = { StartWindow.Logo(26), title, label, _selection, refresh, prev, next, _status } };
         var bar = new DockPanel { Margin = new Thickness(16, 12, 16, 12) };
         DockPanel.SetDock(print, Dock.Right);

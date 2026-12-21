@@ -236,7 +236,7 @@ public class ReportsUiTests
         var p = vm.ReportPanel;
         p.Headers.Should().NotBeEmpty();
         var ct = p.Rows.Single(r => r.Cells.Contains("CT-09"));
-        ct.Cells.Should().Contain("76.20");
+        ct.Cells.Should().Contain("76,20");
         var unknown = p.Rows.Single(r => r.Cells.Any(c => c == "UNKNOWN-9"));
         unknown.IsWarning.Should().BeTrue();
         unknown.Cells.Should().Contain("", "prix inconnu = cellule vide, jamais 0");
@@ -332,7 +332,7 @@ public class ReportsUiTests
         vm.Doc.UndoHistory.Count.Should().Be(after, "régénération identique : aucune étape");
         // les folios générés ne comptent pas dans la nomenclature
         vm.ReportPanel.Run();
-        vm.ReportPanel.Rows.Single(r => r.Cells.Contains("CT-09")).Cells.Should().Contain("76.20");
+        vm.ReportPanel.Rows.Single(r => r.Cells.Contains("CT-09")).Cells.Should().Contain("76,20");
     }
 
     [Fact]
@@ -354,7 +354,7 @@ public class ReportsUiTests
         vm.Registry.Execute("report.bom.compare").Should().BeTrue();
         ui.ReportsWindows.Should().BeGreaterThan(0);
         var d = vm.ReportPanel.Diff;
-        d.Should().Contain(r => r.Reference == "CT-09" && r.Kind == "Modifié" && r.NewQuantity == "4" && r.OldQuantity == "3" && r.DeltaTotal == "25.40");
+        d.Should().Contain(r => r.Reference == "CT-09" && r.Kind == "Modifié" && r.NewQuantity == "4" && r.OldQuantity == "3" && r.DeltaTotal == "25,40");
         d.Should().Contain(r => r.Reference == "NEW-1" && r.Kind == "Ajouté");
         d.Should().Contain(r => r.Reference == "UNKNOWN-9" && r.Kind == "Retiré");
         vm.ReportPanel.DiffSummary.Should().Contain("écart");

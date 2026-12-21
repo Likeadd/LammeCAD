@@ -74,6 +74,7 @@ public sealed class MessageWindow : Window
         System.Windows.Automation.AutomationProperties.SetName(icon, Text.Get("msg.kind." + kind.ToString().ToLowerInvariant()));
         // texte sélectionnable (copier un message d'erreur) mais sans cadre de champ : gabarit réduit à la zone de texte
         var body = new TextBox { Text = text, IsReadOnly = true, BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, TextWrapping = TextWrapping.Wrap, MaxWidth = 560, VerticalAlignment = VerticalAlignment.Center, Template = PlainTextTemplate };
+        System.Windows.Automation.AutomationProperties.SetName(body, title);
         var scroll = new ScrollViewer { Content = body, MaxHeight = 460, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
         var row = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
         DockPanel.SetDock(icon, Dock.Left);
@@ -135,7 +136,8 @@ public sealed class PaletteWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         ShowInTaskbar = false;
         _list.DisplayMemberPath = nameof(Row.Text);
-        Content = new StackPanel { Margin = new Thickness(10), Children = { _query, _list } };
+        GridKit.Named(_list, Title);
+        Content = new StackPanel { Margin = new Thickness(10), Children = { GridKit.Hinted(_query, Text.Get("palette.hint")), _list } };
         _query.TextChanged += (_, _) => Fill();
         _query.PreviewKeyDown += OnKey;
         _list.MouseDoubleClick += (_, _) => Accept();
@@ -224,6 +226,9 @@ public sealed class TagSettingsWindow : Window
             _tth.Text = Text.Format("dialogs.010", _draft.TagTemplateHint);
             _wth.Text = Text.Format("dialogs.010", _draft.WireTemplateHint);
         }
+        GridKit.Named(_scheme, Text.Get("dialogs.008"));
+        GridKit.Named(_wire, Text.Get("dialogs.006"));
+        GridKit.Named(_xref, Text.Get("dialogs.xref"));
         _scheme.SelectionChanged += (_, _) => Hints();
         _wire.SelectionChanged += (_, _) => Hints();
         Hints();
@@ -261,7 +266,9 @@ public sealed class TagSettingsWindow : Window
         var g = new Grid { Margin = new Thickness(0, 2, 0, 2) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(100) });
         g.ColumnDefinitions.Add(new ColumnDefinition());
-        g.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
+        var text = new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetLabeledBy(box, text);
+        g.Children.Add(text);
         Grid.SetColumn(box, 1);
         g.Children.Add(box);
         return g;
