@@ -46,7 +46,7 @@ export function Faq() {
             target="_blank"
             rel="noreferrer"
           >
-            Ouvrir le dépôt GitHub <span aria-hidden="true">→</span>
+            Ouvrir le dépôt GitHub
           </a>
         </Reveal>
 

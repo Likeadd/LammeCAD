@@ -79,7 +79,7 @@ export function Pricing() {
           <Reveal>
             <p className="section-kicker">Tarifs</p>
             <h2>
-              <Words text={'Un prix simple.\nUn outil qui dure.'} />
+              <Words text={'Un folio gratuit.\nPro à 29 € par mois.'} />
             </h2>
           </Reveal>
           <Reveal delay={100} className="pricing-head-side">
@@ -142,7 +142,6 @@ export function Pricing() {
                   {...(plan.external ? { target: '_blank', rel: 'noreferrer' } : {})}
                 >
                   {plan.cta}
-                  <span aria-hidden="true">→</span>
                 </a>
               </Reveal>
             );

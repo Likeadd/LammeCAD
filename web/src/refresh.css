@@ -352,3 +352,61 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Sobriété (audit « design généré par IA », déc. 2026) ----------
+   Fonds unis, captures sans faux navigateur, contenu affiché sans attendre le défilement. */
+
+/* Fonds unis : plus de halos ni de dégradés */
+.hero {
+  background: var(--paper);
+}
+
+.app-section {
+  background: var(--forest);
+}
+
+/* Le folio du hero posé à plat, avec un filet plutôt qu'une grande ombre */
+.hero-visual {
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgba(36, 31, 33, 0.08);
+  transform: none;
+}
+
+/* Captures : filet fin, pas d'ombre portée ni de bascule au survol */
+.media-frame {
+  border-color: var(--line);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.feature-media:hover .media-frame {
+  transform: none;
+  box-shadow: none;
+}
+
+.app-browser {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.app-browser:hover {
+  transform: none;
+}
+
+.app-theater {
+  padding-bottom: 0;
+}
+
+/* Contenu affiché directement : seules les grandes captures arrivent en fondu */
+.reveal:not(.feature-media):not(.app-frame) {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal .word > span,
+.reveal :is(.feature-list, .price-features) > li,
+.reveal:is(.news-card, .case-card) ul > li {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
