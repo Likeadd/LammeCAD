@@ -45,4 +45,41 @@
   <data name="history.unsaved" xml:space="preserve"><value>Unsaved</value></data>
   <data name="history.saved" xml:space="preserve"><value>In last save</value></data>
   <data name="layers.col.modified" xml:space="preserve"><value>Mod.</value></data>
+  <data name="cmd.window.data.table" xml:space="preserve"><value>Project spreadsheet…</value></data>
+  <data name="data.title" xml:space="preserve"><value>Project spreadsheet (tags, wires, terminals, cables)</value></data>
+  <data name="data.table" xml:space="preserve"><value>Table</value></data>
+  <data name="data.table.Components" xml:space="preserve"><value>Tags (components)</value></data>
+  <data name="data.table.Wires" xml:space="preserve"><value>Wires</value></data>
+  <data name="data.table.Terminals" xml:space="preserve"><value>Terminals</value></data>
+  <data name="data.table.Cables" xml:space="preserve"><value>Cables</value></data>
+  <data name="data.filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="data.column" xml:space="preserve"><value>Column</value></data>
+  <data name="data.value" xml:space="preserve"><value>Value</value></data>
+  <data name="data.apply" xml:space="preserve"><value>Apply to selection</value></data>
+  <data name="data.count" xml:space="preserve"><value>{0} row(s) of {1}, {2} selected</value></data>
+  <data name="data.applied" xml:space="preserve"><value>{0} row(s) changed: {1} = &quot;{2}&quot; (one undo step)</value></data>
+  <data name="data.refused" xml:space="preserve"><value>Change refused: {0}</value></data>
+  <data name="data.none" xml:space="preserve"><value>Select one or more rows and an editable column.</value></data>
+  <data name="data.hint" xml:space="preserve"><value>Double-click: show the element on its sheet. Automatic tags and numbers are managed by the tagging commands.</value></data>
+  <data name="data.col.tag" xml:space="preserve"><value>Tag</value></data>
+  <data name="data.col.function" xml:space="preserve"><value>Function</value></data>
+  <data name="data.col.article" xml:space="preserve"><value>Article</value></data>
+  <data name="data.col.description" xml:space="preserve"><value>Description</value></data>
+  <data name="data.col.folios" xml:space="preserve"><value>Sheets</value></data>
+  <data name="data.col.symbols" xml:space="preserve"><value>Symbols</value></data>
+  <data name="data.col.folio" xml:space="preserve"><value>Sheet</value></data>
+  <data name="data.col.number" xml:space="preserve"><value>Number</value></data>
+  <data name="data.col.color" xml:space="preserve"><value>Colour</value></data>
+  <data name="data.col.class" xml:space="preserve"><value>Class</value></data>
+  <data name="data.col.wiretype" xml:space="preserve"><value>Wire type</value></data>
+  <data name="data.col.strip" xml:space="preserve"><value>Terminal strip</value></data>
+  <data name="data.col.levels" xml:space="preserve"><value>Levels</value></data>
+  <data name="data.col.reserved" xml:space="preserve"><value>Spare</value></data>
+  <data name="data.col.reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="data.col.type" xml:space="preserve"><value>Type</value></data>
+  <data name="data.col.cores" xml:space="preserve"><value>Cores</value></data>
+  <data name="data.col.section" xml:space="preserve"><value>Cross-section (mm²)</value></data>
+  <data name="data.col.length" xml:space="preserve"><value>Length (m)</value></data>
+  <data name="cmd.tag.xref.goto" xml:space="preserve"><value>Go to cross-reference (contact ↔ coil, sheet link)</value></data>
+  <data name="xref.goto.none" xml:space="preserve"><value>No cross-reference from this symbol (contact without coil, coil without contact, or sheet link without opposite end).</value></data>
 </root>

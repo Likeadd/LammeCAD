@@ -1,0 +1,436 @@
+format 5
+Board.Attributes : ValueMap
+Board.Description : String
+Board.Earthing : EarthingSystem
+Board.Id : EntityId
+Board.Ks : Double
+Board.Location : String
+Board.PhaseCount : Int32
+Board.PhaseVoltage : Double
+Board.RatedCurrent : Double
+Board.Source : String
+Board.SupplyCircuit : Nullable<EntityId>
+Board.Tag : String
+Board.Voltage : Double
+Cable.Attributes : ValueMap
+Cable.CoreCount : Int32
+Cable.CrossSection : Double
+Cable.From : Nullable<EntityId>
+Cable.HasProtectiveCore : Boolean
+Cable.Id : EntityId
+Cable.Length : Double
+Cable.Reference : String
+Cable.Tag : String
+Cable.To : Nullable<EntityId>
+Cable.Type : String
+CableCore.CableId : EntityId
+CableCore.Color : String
+CableCore.CrossSection : Double
+CableCore.From : SymbolLink
+CableCore.Id : EntityId
+CableCore.Index : Int32
+CableCore.Marking : String
+CableCore.To : SymbolLink
+CableCore.Wire : Nullable<EntityId>
+Circuit.Attributes : ValueMap
+Circuit.BoardId : EntityId
+Circuit.Cable : CircuitCable
+Circuit.Designation : String
+Circuit.Id : EntityId
+Circuit.Load : CircuitLoad
+Circuit.LoadRef : Nullable<EntityId>
+Circuit.Order : Int32
+Circuit.PhaseCount : Int32
+Circuit.Phases : PhaseSet
+Circuit.PhasesLocked : Boolean
+Circuit.Protection : CircuitProtection
+Circuit.Tag : String
+CircuitCable.Conductor : ConductorMaterial
+CircuitCable.CrossSection : Double
+CircuitCable.InstallationMethod : String
+CircuitCable.Insulation : InsulationKind
+CircuitCable.Length : Double
+CircuitCable.Reference : String
+CircuitLoad.DesignCurrent : Nullable<Double>
+CircuitLoad.Efficiency : Double
+CircuitLoad.Kind : LoadKind
+CircuitLoad.Ku : Double
+CircuitLoad.Power : Double
+CircuitLoad.PowerFactor : Double
+CircuitProtection.BreakingCapacity : Double
+CircuitProtection.Curve : String
+CircuitProtection.Kind : ProtectionKind
+CircuitProtection.Rating : Double
+CircuitProtection.ResidualCurrent : Double
+Component.ArticleRef : String
+Component.Attributes : ValueMap
+Component.FunctionCode : String
+Component.Id : EntityId
+Component.Tag : String
+ConductorMaterial = Copper, Aluminium
+ConnectionPoint.Id : String
+ConnectionPoint.Label : String
+ConnectionPoint.Position : Point2
+ConnectionPoint.Type : PinType
+ConnectorGender = None, Male, Female
+DashStyle = Solid, Dash, Dot, DashDot
+Dimensions.Depth : Double
+Dimensions.Height : Double
+Dimensions.Width : Double
+DrawingRevision.Author : String
+DrawingRevision.Date : String
+DrawingRevision.Description : String
+DrawingRevision.Fingerprints : ValueMap
+DrawingRevision.Index : String
+EarthingSystem = TT, TNC, TNS, TNCS, IT
+EmbeddedSymbol.Definition : SymbolDefinition
+EmbeddedSymbol.Id : EntityId
+Enclosure.ArticleRef : String
+Enclosure.Attributes : ValueMap
+Enclosure.BoardId : Nullable<EntityId>
+Enclosure.Depth : Double
+Enclosure.Description : String
+Enclosure.Doors : Int32
+Enclosure.ExtraDoors : Int32
+Enclosure.ExtraPlates : Int32
+Enclosure.Height : Double
+Enclosure.Id : EntityId
+Enclosure.Location : String
+Enclosure.PlateHeight : Double
+Enclosure.PlateWidth : Double
+Enclosure.Plates : Int32
+Enclosure.Rules : LayoutRules
+Enclosure.UsableDepth : Double
+Enclosure.Width : Double
+Entity <- board : Board
+Entity <- cable : Cable
+Entity <- cableCore : CableCore
+Entity <- circuit : Circuit
+Entity <- component : Component
+Entity <- embeddedSymbol : EmbeddedSymbol
+Entity <- enclosure : Enclosure
+Entity <- folio : Folio
+Entity <- folioImage : FolioImage
+Entity <- imageAsset : ImageAsset
+Entity <- ioModule : IoModule
+Entity <- ioPoint : IoPoint
+Entity <- layerDefinition : LayerDefinition
+Entity <- layoutDimension : LayoutDimension
+Entity <- layoutItem : LayoutItem
+Entity <- layoutView : LayoutView
+Entity <- macroOccurrence : MacroOccurrence
+Entity <- networkSettings : NetworkSettings
+Entity <- plc : PlcDevice
+Entity <- project : ProjectInfo
+Entity <- projectAttachment : ProjectAttachment
+Entity <- projectMacro : ProjectMacro
+Entity <- shape : GraphicShape
+Entity <- symbol : SymbolInstance
+Entity <- terminal : Terminal
+Entity <- terminalStrip : TerminalStrip
+Entity <- text : TextItem
+Entity <- textGlossary : TextGlossary
+Entity <- titleBlockDefinition : TitleBlockDefinition
+Entity <- wire : Wire
+Entity.Id : EntityId
+Folio.Columns : Int32
+Folio.GridSpacing : Double
+Folio.Height : Double
+Folio.Id : EntityId
+Folio.Kind : FolioKind
+Folio.Name : String
+Folio.Number : Int32
+Folio.Properties : ValueMap
+Folio.Revision : String
+Folio.Rows : Int32
+Folio.Title : String
+Folio.Width : Double
+FolioImage.Box : Rect2
+FolioImage.FolioId : EntityId
+FolioImage.Id : EntityId
+FolioImage.ImageId : EntityId
+FolioImage.Layer : String
+FolioImage.ZOrder : Int32
+FolioKind = Multiwire, SingleLine, Synoptic, Terminal, Plc, Layout, Fluid, Cover, Bom, Other
+GlossaryEntry.Source : String
+GlossaryEntry.Translations : ValueMap
+GraphicShape.Filled : Boolean
+GraphicShape.FolioId : EntityId
+GraphicShape.Id : EntityId
+GraphicShape.IsLocationFrame : Boolean
+GraphicShape.Kind : ShapeKind
+GraphicShape.Layer : String
+GraphicShape.Location : String
+GraphicShape.Points : ValueList<Point2>
+GraphicShape.Radius : Double
+GraphicShape.StartAngle : Double
+GraphicShape.Stroke : Stroke
+GraphicShape.SweepAngle : Double
+GraphicShape.ZOrder : Int32
+ImageAsset.Data : Byte[]
+ImageAsset.Id : EntityId
+ImageAsset.MediaType : String
+ImageAsset.Name : String
+ImageAsset.PixelHeight : Int32
+ImageAsset.PixelWidth : Int32
+InsulationKind = Pvc, Xlpe
+InternalLink.Pins : ValueList<String>
+IoBlock.Count : Int32
+IoBlock.Type : IoType
+IoModule.ArticleRef : String
+IoModule.Blocks : ValueList<IoBlock>
+IoModule.Designation : String
+IoModule.Id : EntityId
+IoModule.InputStart : Nullable<Int32>
+IoModule.OutputStart : Nullable<Int32>
+IoModule.PlcId : EntityId
+IoModule.Rack : Int32
+IoModule.Slot : Int32
+IoModule.Tag : String
+IoModule.TemplateKey : String
+IoPoint.Address : String
+IoPoint.AddressLocked : Boolean
+IoPoint.Channel : Int32
+IoPoint.Comment : String
+IoPoint.Id : EntityId
+IoPoint.ModuleId : EntityId
+IoPoint.Signal : String
+IoPoint.Symbol : SymbolLink
+IoPoint.Type : IoType
+IoType = DI, DO, AI, AO
+LayerDefinition.Color : Nullable<UInt32>
+LayerDefinition.Description : String
+LayerDefinition.Id : EntityId
+LayerDefinition.Locked : Boolean
+LayerDefinition.Name : String
+LayerDefinition.Visible : Boolean
+LayoutDimension.Auto : Boolean
+LayoutDimension.EnclosureId : EntityId
+LayoutDimension.End : Point2
+LayoutDimension.Face : LayoutFace
+LayoutDimension.Id : EntityId
+LayoutDimension.Offset : Double
+LayoutDimension.Sheet : Int32
+LayoutDimension.SheetOffset : Int32
+LayoutDimension.Start : Point2
+LayoutFace = Front, MountingPlate
+LayoutItem.ArticleRef : String
+LayoutItem.Attributes : ValueMap
+LayoutItem.EnclosureId : EntityId
+LayoutItem.Face : LayoutFace
+LayoutItem.Id : EntityId
+LayoutItem.IsOwn : Boolean
+LayoutItem.Kind : LayoutItemKind
+LayoutItem.Label : String
+LayoutItem.MountedOn : Nullable<EntityId>
+LayoutItem.Position : Point2
+LayoutItem.Rotation : Rotation90
+LayoutItem.Sheet : Int32
+LayoutItem.SheetOffset : Int32
+LayoutItem.Size : Dimensions
+LayoutItem.Target : Nullable<EntityId>
+LayoutItemKind = Device, TerminalStrip, Plc, Rail, Duct, Accessory, Zone
+LayoutProjection = Face, Left, Right, Top, Drilling
+LayoutRules.EdgeMargin : Double
+LayoutRules.MinGap : Double
+LayoutView.EnclosureId : EntityId
+LayoutView.Face : LayoutFace
+LayoutView.FolioId : EntityId
+LayoutView.Id : EntityId
+LayoutView.Layer : String
+LayoutView.Origin : Point2
+LayoutView.Projection : LayoutProjection
+LayoutView.ScaleDenominator : Int32
+LayoutView.Sheet : Int32
+LayoutView.SheetOffset : Int32
+LayoutView.ZOrder : Int32
+LevelOrder = PerTerminal, AcrossTerminals, ByLevel
+LoadKind = Other, Motor, Lighting, Socket, Heating
+MacroOccurrence.Content : ValueList<EntityId>
+MacroOccurrence.Fingerprint : String
+MacroOccurrence.Folios : ValueList<EntityId>
+MacroOccurrence.Id : EntityId
+MacroOccurrence.Keys : ValueMap
+MacroOccurrence.Macro : String
+MacroOccurrence.Mirror : Boolean
+MacroOccurrence.Offset : Point2
+MacroOccurrence.QuarterTurns : Int32
+MacroOccurrence.Values : ValueMap
+NetworkSettings.AmbientTemperature : Nullable<Double>
+NetworkSettings.Circuits : Nullable<Int32>
+NetworkSettings.EarthResistance : Nullable<Double>
+NetworkSettings.Id : EntityId
+NetworkSettings.NetworkShortCircuitPowerMva : Nullable<Double>
+NetworkSettings.Transformer : TransformerData
+NetworkSettings.VoltageDropLimitPercent : Nullable<Double>
+PhaseSet = None, L1, L2, L3, All
+PinType = Any, Power, Control, Signal, Earth, Bus
+PlcAddressFormat.AnalogBytes : Int32
+PlcAddressFormat.AnalogInput : String
+PlcAddressFormat.AnalogOutput : String
+PlcAddressFormat.BitsPerByte : Int32
+PlcAddressFormat.DigitalInput : String
+PlcAddressFormat.DigitalOutput : String
+PlcAddressFormat.IsPositional : Boolean
+PlcDevice.Addressing : PlcAddressFormat
+PlcDevice.Attributes : ValueMap
+PlcDevice.Family : String
+PlcDevice.Id : EntityId
+PlcDevice.InputStart : Int32
+PlcDevice.Manufacturer : String
+PlcDevice.OutputStart : Int32
+PlcDevice.Tag : String
+Point2.X : Double
+Point2.Y : Double
+PrimitiveKind = Line, Rect, Circle, Arc, Polyline, Text
+ProjectAttachment.Data : Byte[]
+ProjectAttachment.Description : String
+ProjectAttachment.Id : EntityId
+ProjectAttachment.Name : String
+ProjectInfo.Client : String
+ProjectInfo.Id : EntityId
+ProjectInfo.Job : String
+ProjectInfo.Language : String
+ProjectInfo.Name : String
+ProjectInfo.Revisions : ValueList<DrawingRevision>
+ProjectInfo.Settings : ValueMap
+ProjectInfo.Standard : String
+ProjectMacro.Data : Byte[]
+ProjectMacro.Id : EntityId
+ProjectMacro.Name : String
+ProtectionKind = None, CircuitBreaker, ResidualCurrentBreaker, MotorCircuitBreaker, Fuse, SwitchDisconnector
+Rect2.Bottom : Double
+Rect2.Center : Point2
+Rect2.Height : Double
+Rect2.IsEmpty : Boolean
+Rect2.Right : Double
+Rect2.Width : Double
+Rect2.X : Double
+Rect2.Y : Double
+Rotation90 = R0, R90, R180, R270
+ShapeKind = Line, Rect, Circle, Arc, Polyline
+Stroke.Color : UInt32
+Stroke.Dash : DashStyle
+Stroke.Width : Double
+SymbolDefinition.Attributes : ValueMap
+SymbolDefinition.Category : String
+SymbolDefinition.ConnectionPoints : ValueList<ConnectionPoint>
+SymbolDefinition.FunctionLetter : String
+SymbolDefinition.InternalLinks : ValueList<InternalLink>
+SymbolDefinition.Key : String
+SymbolDefinition.Keywords : ValueList<String>
+SymbolDefinition.Name : String
+SymbolDefinition.Primitives : ValueList<SymbolPrimitive>
+SymbolDefinition.Role : SymbolRole
+SymbolDefinition.Standard : SymbolStandard
+SymbolInstance.Attributes : ValueMap
+SymbolInstance.ComponentId : Nullable<EntityId>
+SymbolInstance.FolioId : EntityId
+SymbolInstance.Id : EntityId
+SymbolInstance.Layer : String
+SymbolInstance.Mirror : Boolean
+SymbolInstance.Position : Point2
+SymbolInstance.Rotation : Rotation90
+SymbolInstance.SymbolKey : String
+SymbolInstance.Tag : String
+SymbolInstance.Transform : Transform2
+SymbolInstance.ZOrder : Int32
+SymbolLink.Pin : String
+SymbolLink.Symbol : EntityId
+SymbolPrimitive.Filled : Boolean
+SymbolPrimitive.Kind : PrimitiveKind
+SymbolPrimitive.Start : Double
+SymbolPrimitive.Sweep : Double
+SymbolPrimitive.Text : String
+SymbolPrimitive.h : Double
+SymbolPrimitive.pts : ValueList<Point2>
+SymbolPrimitive.r : Double
+SymbolPrimitive.w : Double
+SymbolRole = Generic, Coil, ContactNo, ContactNc, ContactCo, PowerContact, Terminal, Connector, Cable, PlcInput, PlcOutput, PlcModule, Earth, OffPageIn, OffPageOut, Jumper, Source, Load, Sensor, Protection, Indicator, Motor, Transformer
+SymbolStandard = Iec, Ansi, Jic, Iso
+Terminal.ArticleRef : String
+Terminal.Attributes : ValueMap
+Terminal.BridgeRanksLeft : Int32
+Terminal.BridgeRanksRight : Int32
+Terminal.Id : EntityId
+Terminal.Kind : TerminalKind
+Terminal.Levels : ValueList<TerminalLevel>
+Terminal.MaxWiresPerSide : Int32
+Terminal.Number : String
+Terminal.NumberLocked : Boolean
+Terminal.Order : Int32
+Terminal.Reserved : Boolean
+Terminal.StripId : EntityId
+TerminalKind = Feedthrough, Protective, Neutral, Fuse, Disconnect, Diode, Sensor, Other
+TerminalLevel.Bridge : String
+TerminalLevel.ExtraBridges : ValueMap
+TerminalLevel.Jumper : String
+TerminalLevel.Name : String
+TerminalLevel.Symbol : SymbolLink
+TerminalStrip.Attributes : ValueMap
+TerminalStrip.Description : String
+TerminalStrip.FirstLevel : String
+TerminalStrip.FirstNumber : String
+TerminalStrip.Gender : ConnectorGender
+TerminalStrip.Id : EntityId
+TerminalStrip.Kind : TerminalStripKind
+TerminalStrip.LevelOrder : LevelOrder
+TerminalStrip.Location : String
+TerminalStrip.MateId : Nullable<EntityId>
+TerminalStrip.Tag : String
+TerminalStripKind = TerminalBlock, Connector
+TextAnchor = TopLeft, TopCenter, TopRight, MiddleLeft, Center, MiddleRight, BottomLeft, BottomCenter, BottomRight
+TextGlossary.Entries : ValueList<GlossaryEntry>
+TextGlossary.Id : EntityId
+TextItem.Anchor : TextAnchor
+TextItem.Angle : Double
+TextItem.Color : UInt32
+TextItem.FolioId : EntityId
+TextItem.Height : Double
+TextItem.Id : EntityId
+TextItem.Layer : String
+TextItem.Position : Point2
+TextItem.Text : String
+TextItem.ZOrder : Int32
+TitleBlockCell.Anchor : TextAnchor
+TitleBlockCell.Bold : Boolean
+TitleBlockCell.Box : Rect2
+TitleBlockCell.Color : String
+TitleBlockCell.Field : String
+TitleBlockCell.Label : String
+TitleBlockCell.MaxChars : Int32
+TitleBlockCell.MaxLines : Int32
+TitleBlockCell.ShowIf : String
+TitleBlockCell.TextHeight : Double
+TitleBlockDefinition.Id : EntityId
+TitleBlockDefinition.Name : String
+TitleBlockDefinition.Template : TitleBlockTemplate
+TitleBlockFill.Box : Rect2
+TitleBlockFill.Color : String
+TitleBlockTemplate.BottomOffset : Double
+TitleBlockTemplate.Cells : ValueList<TitleBlockCell>
+TitleBlockTemplate.EffectiveKeepOut : Rect2
+TitleBlockTemplate.Fills : ValueList<TitleBlockFill>
+TitleBlockTemplate.Height : Double
+TitleBlockTemplate.Id : String
+TitleBlockTemplate.KeepOut : Rect2
+TitleBlockTemplate.Lines : ValueList<Rect2>
+TitleBlockTemplate.Outline : Boolean
+TitleBlockTemplate.RightOffset : Double
+TitleBlockTemplate.Width : Double
+Transform2.Mirror : Boolean
+Transform2.Position : Point2
+Transform2.Rotation : Rotation90
+TransformerData.LoadLossesW : Double
+TransformerData.RatedPowerKva : Double
+TransformerData.ShortCircuitVoltagePercent : Double
+Wire.Class : String
+Wire.Color : String
+Wire.FolioId : EntityId
+Wire.Id : EntityId
+Wire.Layer : String
+Wire.Number : String
+Wire.NumberLocked : Boolean
+Wire.Points : ValueList<Point2>
+Wire.WireType : String
+Wire.ZOrder : Int32

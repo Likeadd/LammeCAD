@@ -50,6 +50,7 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 
 | Comando | Identificador | Atajo |
 |---|---|---|
+| Ir a la referencia cruzada (contacto ↔ bobina, reenvío de folio) | `tag.xref.goto` | `Ctrl+Shift+X` |
 | Colocar un contacto del equipo… | `contact.from.coil` | `Shift+C` |
 | Propiedades del componente… | `component.edit.properties` | `Alt+Enter` |
 | Designar todo el proyecto | `tag.auto` | `N` |

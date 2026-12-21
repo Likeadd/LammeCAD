@@ -31,7 +31,7 @@ public class FullUiAuditTests
     {
         "main", "epure", "epure-1920", "epure-spaces", "start", "new-project", "new-folio", "update", "settings", "appearance", "power", "layout", "reports", "revisions", "plugins",
         "import", "export-lists", "export-pdf", "export-dxf", "page-setup", "page-setup-titleblock", "print-preview", "explorer", "catalog",
-        "goto", "shortcuts", "shortcut-sheet", "folio-explorer", "palette", "message", "prompt", "import-assistant", "catalog-versions", "catalog-import",
+        "goto", "shortcuts", "shortcut-sheet", "folio-explorer", "data-explorer", "palette", "message", "prompt", "import-assistant", "catalog-versions", "catalog-import",
     };
 
     public static IEnumerable<object[]> Cases() => Windows.Select(w => new object[] { w });
@@ -66,6 +66,7 @@ public class FullUiAuditTests
             "shortcuts" => new ShortcutsWindow(vm),
             "shortcut-sheet" => new ShortcutSheetWindow(vm),
             "folio-explorer" => new FolioExplorerWindow(vm),
+            "data-explorer" => new DataExplorerWindow(vm),
             "palette" => new PaletteWindow(vm.Registry),
             "message" => Private<MessageWindow>(new object[] { "Enregistrer les modifications du projet avant de fermer ?", "LammeCAD", MessageButtons.YesNoCancel, MessageKind.Question }),
             "prompt" => Private<PromptWindow>(new object[] { "Renommer le folio", "Nom du folio :", "Folio 1" }),

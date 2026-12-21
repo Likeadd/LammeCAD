@@ -2,6 +2,7 @@
 
 ## Version en cours (après 0.2.1)
 
+- **Comme dans un logiciel de schéma pro** : pastilles d'erreur sur le folio pendant la vérification en continu (rouge erreur, orange avertissement) ; saut par renvoi contact ↔ bobine et entre renvois de folio, Ctrl+Maj+X (`tag.xref.goto`, une bobine fait défiler ses contacts) ; tableur du projet (repères, fils, bornes, câbles), tri, filtre et modification en masse en une étape d'annulation (`window.data.table`).
 - **Borniers** : ponts sur plusieurs rangs (gauche/droite), cavaliers convertis en ponts (`terminal.jumper.convert`), renumérotation à partir d'une borne (`terminal.renumber.from`), numérotation des étages (`terminal.levels.naming`), fils par côté (`terminal.capacity`), méthodes par racine (`terminal.method.edit`, `terminal.method.update`), configurations de folios de bornier (`terminal.genconfig`), pose d'une borne du bornier (`terminal.place`).
 - **Articles** : repères de broches par canal, contrôle et application (`article.pins.check`, `article.pins.apply`), insertion par article (`article.insert`).
 - **Repérage** : ordre des aspects IEC 81346 (`tag.aspects.settings`), sélecteur de fonction ou de localisation en arbre (`tag.aspect.pick`), vue par aspect (`tag.aspect.view`).

@@ -114,6 +114,17 @@ public class LayerPlanTests
     }
 
     [Fact]
+    public void Revue_M1_M2_generated_layers_stay_protected_whatever_the_case_typed()
+    {
+        var all = new Entity[] { Info, T("gen.strip"), T("Notes") };
+        LayerPlans.Rename(all, "GEN.STRIP", "X").IsRefused.Should().BeTrue("renommer un calque généré, même saisi en majuscules");
+        LayerPlans.Delete(all, "GEN.STRIP", "0").IsRefused.Should().BeTrue("supprimer un calque généré, même saisi en majuscules");
+        LayerPlans.Delete(all, "Notes", "GEN.STRIP").IsRefused.Should().BeTrue("du contenu utilisateur ne passe jamais sur un calque généré");
+        LayerTable.IsReserved("GEN.x").Should().BeTrue();
+        LayerPlans.Delete(all, "Notes", "0").IsRefused.Should().BeFalse();
+    }
+
+    [Fact]
     public void Rename_case_only_is_allowed_and_current_follows()
     {
         var info = Info with { Settings = Info.Settings.With("layers.current", "A") };

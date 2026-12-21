@@ -22,7 +22,7 @@ Demande de l'utilisateur : reprendre les fonctions de borniers annoncées pour S
 8. **Fils par côté.** `Terminal.MaxWiresPerSide` (0 = sans limite, au plus 50, ce qui couvre les bornes à commun) ; le contrôle de cohérence signale un côté qui reçoit plus de fils.
 
 ## Conséquences
-- Le format JSON du projet gagne quatre champs facultatifs (`extraBridges`, `bridgeRanksLeft`, `bridgeRanksRight`, `maxWiresPerSide`) et deux sur le bornier (`firstLevel`, `levelOrder`). Un projet sans eux se lit à l'identique.
+- Le format JSON du projet gagne quatre champs facultatifs (`extraBridges`, `bridgeRanksLeft`, `bridgeRanksRight`, `maxWiresPerSide`) et deux sur le bornier (`firstLevel`, `levelOrder`). Un projet sans eux se lit à l'identique. Ces champs imposent le format `.vcad` v5 (`MigrationV4ToV5`, sans changement SQL, 2026-12-21) : un lecteur v4 (v0.3.1) les ignorait puis les effaçait en réenregistrant ; il refuse désormais le fichier (« version plus récente »).
 - L'échange neutre et le format XML n'exportent que l'emplacement `L1`. Les autres emplacements sont signalés comme non exportés (perte listée), pas perdus en silence.
 - Le folio de bornier dessine chaque emplacement à sa place : à gauche de la case pour `L`, à droite pour `R`, décalé de 1,5 mm par rang.
 

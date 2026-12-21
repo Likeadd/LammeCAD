@@ -95,6 +95,8 @@ public interface IUiServices
     void ShowSettingsWindow(MainViewModel vm, string? section = null) { }
     /// <summary>Explorateur de folios (liste et actions de dossier), une seule fenêtre à la fois.</summary>
     void ShowFolioExplorer(MainViewModel vm) { }
+    /// <summary>Explorateur de données du projet (tableaux repères, fils, bornes, câbles ; modification en masse), une seule fenêtre à la fois.</summary>
+    void ShowDataExplorer(MainViewModel vm) { }
     /// <summary>Aide-mémoire imprimable des raccourcis ; sans effet par défaut.</summary>
     void ShowShortcutSheet(MainViewModel vm) { }
 
@@ -214,6 +216,7 @@ public sealed class WpfUiServices : IUiServices
     public bool ShowSymbolSearch(MainViewModel vm) => SymbolQuickPicker.Show(vm, Owner);
     public void ShowSettingsWindow(MainViewModel vm, string? section = null) => SettingsWindow.ShowSingle(vm, Owner, section);
     public void ShowFolioExplorer(MainViewModel vm) => FolioExplorerWindow.ShowSingle(vm, Owner);
+    public void ShowDataExplorer(MainViewModel vm) => DataExplorerWindow.ShowSingle(vm, Owner);
     public void ShowStartScreen(MainViewModel vm) => StartWindow.Run(vm, Owner);
     public bool RequiresProjectAtStart => true;
     public (string Id, object? Parameter)? PickRequiredStart(MainViewModel vm) => StartWindow.Pick(vm, Owner);

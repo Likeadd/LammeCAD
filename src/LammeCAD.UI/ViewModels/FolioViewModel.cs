@@ -569,5 +569,8 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Repaint();
     }
 
+    /// <summary>Calque d'interaction seul changé (pastilles d'anomalies…) : repaint sans libérer l'image du contenu en cache.</summary>
+    public void RepaintOverlay() => Repaint();
+
     private void Repaint() => Redraw?.Invoke();
 }

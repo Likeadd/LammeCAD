@@ -83,8 +83,16 @@ public sealed class PotentialEngine
     {
         var result = Assemble(next);
         _folios = next;
+        _singles = _pendingSingles;
         return Result = result;
     }
+
+    /// <summary>Résultat global d'une composante seule dans son groupe : ne dépend que de la composante (instance immuable une fois calculée).</summary>
+    private sealed record SoloResult(Potential Pot, Issue[] Issues, string[] Numbers);
+
+    // étage global : composantes seules du dernier résultat (identité de référence), pour ne refaire que les folios touchés
+    private Dictionary<Comp, SoloResult> _singles = new(ReferenceEqualityComparer.Instance);
+    private Dictionary<Comp, SoloResult> _pendingSingles = new(ReferenceEqualityComparer.Instance);
 
     // ---------------- étage local (un folio) ----------------
 
@@ -357,10 +365,27 @@ public sealed class PotentialEngine
         }
 
         var potentials = new List<Potential>(groups.Count);
-        var byNode = new Dictionary<NodeRef, Potential>();
+        var byNode = new Dictionary<NodeRef, Potential>(comps.Sum(c => c.Members.Length));
         var numberOwners = new Dictionary<string, List<(Potential P, EntityId Folio)>>(StringComparer.Ordinal);
+        var singles = new Dictionary<Comp, SoloResult>(ReferenceEqualityComparer.Instance);
         foreach (var g in groups.Values)
         {
+            // composante seule (cas courant) : résultat local repris du calcul précédent si la composante est la même instance (folio non touché)
+            if (g.Count == 1 && _singles.TryGetValue(g[0], out var cached))
+            {
+                singles[g[0]] = cached;
+                potentials.Add(cached.Pot);
+                foreach (var m in cached.Pot.Members)
+                    if (!byNode.TryAdd(m, cached.Pot)) throw new ArgumentException($"identifiant d'entité en double : {m}", "entities");
+                issues.AddRange(cached.Issues);
+                foreach (var n in cached.Numbers)
+                {
+                    if (!numberOwners.TryGetValue(n, out var list)) numberOwners[n] = list = new();
+                    list.Add((cached.Pot, g[0].Folio));
+                }
+                continue;
+            }
+            int issuesBefore = issues.Count;
             NodeRef[] members;
             if (g.Count == 1) members = g[0].Members; // déjà trié (cas courant : pas de renvoi ni de PE)
             else
@@ -391,7 +416,9 @@ public sealed class PotentialEngine
                 foreach (var c in g)
                     foreach (var m in c.Members)
                         issues.Add(new Issue(IssueKind.FloatingWire, c.Folio, m, ""));
+            if (g.Count == 1) singles[g[0]] = new SoloResult(pot, issues.GetRange(issuesBefore, issues.Count - issuesBefore).ToArray(), numbers);
         }
+        _pendingSingles = singles;
         foreach (var (n, owners) in numberOwners)
             if (owners.Count >= 2)
                 foreach (var (p, f) in owners) issues.Add(new Issue(IssueKind.WireNumberDuplicate, f, p.Id, n));

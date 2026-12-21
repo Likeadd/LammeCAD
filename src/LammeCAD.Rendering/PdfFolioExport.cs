@@ -39,6 +39,26 @@ public sealed class PdfFolioExport : IFolioPdfWriter
             if (p.PaperWidth > MaxPageMm || p.PaperHeight > MaxPageMm)
                 throw new InvalidOperationException($"page de {p.PaperWidth:0.#} × {p.PaperHeight:0.#} mm : au-delà de la limite PDF de {MaxPageMm:0} mm (choisissez un papier plus petit avec « ajuster »)");
         cancel.ThrowIfCancellationRequested();
+        var sizes = pages.Select(p => (Math.Round(p.Page.PaperWidth * PointsPerMm, 2), Math.Round(p.Page.PaperHeight * PointsPerMm, 2))).ToList();
+        // Skia retourne l'axe vertical sur la hauteur ARRONDIE au point (841,89 → 842) : une fois la MediaBox remise à la taille exacte, le dessin
+        // serait décalé de cet écart (jusqu'à 0,5 pt = 0,18 mm). On le compense ; si la MediaBox ne peut pas être corrigée, on redessine sans compensation.
+        var fixedPdf = PdfMediaBoxFix.Apply(Render(pages, metadata, cancel, monochrome, navigation, compensate: true), sizes, out bool fixedBoxes);
+        if (!fixedBoxes) fixedPdf = Render(pages, metadata, cancel, monochrome, navigation, compensate: false);
+        if (navigation != null)
+        {
+            var bookmarks = navigation.Options.Bookmarks ? Bookmarks(pages, navigation) : [];
+            var links = navigation.Options.Links ? Links(pages, navigation) : [];
+            fixedPdf = WithNavigation(fixedPdf, bookmarks, links, navigation.Warn, navigation.Files);
+        }
+        stream.Write(fixedPdf);
+    }
+
+    /// <summary>Hauteur de page telle que Skia l'écrit et la retourne (point entier le plus proche).</summary>
+    internal static double SkiaPageHeight(double heightPt) => Math.Round(heightPt, MidpointRounding.AwayFromZero);
+
+    private byte[] Render(IReadOnlyList<(FolioDrawing Drawing, PrintPage Page)> pages, PdfMetadata metadata, CancellationToken cancel, bool monochrome,
+        PdfNavigation? navigation, bool compensate)
+    {
         using var buffer = new MemoryStream();
         using var wstream = new SKManagedWStream(buffer, false);
         var meta = new SKDocumentPdfMetadata
@@ -57,21 +77,16 @@ public sealed class PdfFolioExport : IFolioPdfWriter
                 doc.Abort();
                 cancel.ThrowIfCancellationRequested();
             }
-            var canvas = doc.BeginPage((float)(page.PaperWidth * PointsPerMm), (float)(page.PaperHeight * PointsPerMm));
+            float heightPt = (float)(page.PaperHeight * PointsPerMm);
+            var canvas = doc.BeginPage((float)(page.PaperWidth * PointsPerMm), heightPt);
+            if (compensate) canvas.Translate(0, (float)(SkiaPageHeight(heightPt) - Math.Round(page.PaperHeight * PointsPerMm, 2)));
             canvas.Scale((float)PointsPerMm);
             painter.PaintPage(canvas, drawing, page);
             doc.EndPage();
         }
         doc.Close();
         wstream.Flush();
-        var fixedPdf = PdfMediaBoxFix.Apply(buffer.ToArray(), pages.Select(p => (Math.Round(p.Page.PaperWidth * PointsPerMm, 2), Math.Round(p.Page.PaperHeight * PointsPerMm, 2))).ToList());
-        if (navigation != null)
-        {
-            var bookmarks = navigation.Options.Bookmarks ? Bookmarks(pages, navigation) : [];
-            var links = navigation.Options.Links ? Links(pages, navigation) : [];
-            fixedPdf = WithNavigation(fixedPdf, bookmarks, links, navigation.Warn, navigation.Files);
-        }
-        stream.Write(fixedPdf);
+        return buffer.ToArray();
     }
 
     /// <summary>

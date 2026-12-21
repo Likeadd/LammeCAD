@@ -120,6 +120,26 @@ public class DraftingTests
         t.Doc.All<Wire>().Should().ContainSingle().Which.Should().Be(w);
     }
 
+    [Theory]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, true)]
+    public void Revue_M3_a_hidden_locked_or_generated_wire_is_never_cut_by_a_symbol_insertion(bool visible, bool unlocked, bool generated)
+    {
+        var t = new Env();
+        var w = t.AddWire((100, 50), (100, 150));
+        using (var tx = t.Doc.Begin("calque"))
+        {
+            var layer = generated ? LammeCAD.Domain.Reports.GeneratedContent.LayerPrefix + "strip" : "cache";
+            if (!generated) tx.Add(new LayerDefinition { Id = EntityId.New(), Name = layer, Visible = visible, Locked = !unlocked });
+            tx.Update(w = w with { Layer = layer });
+            tx.Commit();
+        }
+        Env.Click(new InsertSymbolTool(t.Ctx, "iec.contact.no"), 100, 100);
+        t.Doc.All<SymbolInstance>().Should().ContainSingle("le symbole est posé");
+        t.Doc.All<Wire>().Should().ContainSingle().Which.Should().Be(w, "le fil caché, verrouillé ou généré reste intact");
+    }
+
     [Fact]
     public void Three_pole_contact_cuts_one_wire_per_pole()
     {
@@ -290,6 +310,31 @@ public class DraftingTests
         t.M.Clip.Repeat(t.Folio, new[] { k.Id }, 3, new Vector2(double.NaN, 0)).Ok.Should().BeFalse();
         t.M.Clip.Repeat(t.Folio, new[] { k.Id }, LammeCAD.Application.Clipboard.ClipboardService.MaxRepeat + 1, new Vector2(10, 0)).Ok.Should().BeFalse();
         t.Doc.All<SymbolInstance>().Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Revue_m3_repeat_that_would_create_too_many_elements_is_refused_before_any_change()
+    {
+        var t = new Env();
+        const int n = (LammeCAD.Application.Clipboard.ClipboardService.MaxRepeatItems / LammeCAD.Application.Clipboard.ClipboardService.MaxRepeat) + 1;
+        var ids = new List<EntityId>();
+        using (var tx = t.Doc.Begin("traits"))
+        {
+            for (int i = 0; i < n; i++)
+            {
+                var g = new GraphicShape { Id = EntityId.New(), FolioId = t.Folio, Kind = ShapeKind.Line, Points = ValueList.Of(new Point2(i, 0), new Point2(i, 5)) };
+                tx.Add(g);
+                ids.Add(g.Id);
+            }
+            tx.Commit();
+        }
+        int steps = t.Doc.UndoHistory.Count, count = t.Doc.Entities.Count();
+        var r = t.M.Clip.Repeat(t.Folio, ids, LammeCAD.Application.Clipboard.ClipboardService.MaxRepeat, new Vector2(0, 10));
+        r.Ok.Should().BeFalse();
+        r.Message.Should().Contain(LammeCAD.Application.Clipboard.ClipboardService.MaxRepeatItems.ToString(System.Globalization.CultureInfo.CurrentCulture));
+        t.Doc.UndoHistory.Count.Should().Be(steps);
+        t.Doc.Entities.Count().Should().Be(count);
+        t.M.Clip.Repeat(t.Folio, ids, 2, new Vector2(0, 10)).Ok.Should().BeTrue("sous le plafond, la répétition reste possible");
     }
 
     // ---------- e. contact depuis une bobine ----------

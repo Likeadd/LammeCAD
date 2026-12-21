@@ -30,11 +30,31 @@ public sealed partial class MainViewModel
         Reg("component.rename", "Renommer le composant…", C, "F-05", null, RenameComponent, HasOneSymbol);
         Reg("tag.lock", "Verrouiller le repère", C, "F-05", null, _ => RunTagging(() => Tagging.SetLocked(SelectedSymbols(), true)), HasSymbolSelection, sep: true);
         Reg("tag.unlock", "Déverrouiller le repère", C, "F-05", null, _ => RunTagging(() => Tagging.SetLocked(SelectedSymbols(), false)), HasSymbolSelection);
+        Reg("tag.xref.goto", "Aller au renvoi (contact ↔ bobine, renvoi de folio)", C, "F-06", "Ctrl+Shift+X", _ => GoToCrossReference(), HasOneSymbol);
         Reg("tag.settings", "Réglages de repérage…", C, "F-05", null, _ => EditTagSettings(), null, sep: true);
         Reg("wire.number.auto", "Numéroter les fils automatiquement", W, "F-04", "Shift+N",
             p => RunTagging(() => Log(Tagging.AutoNumberWires(p is true) is var n and > 0 ? Text.Format("mvm-tagging.011", n) : Text.Get("mvm-tagging.010"))));
     }
 
+    // dernière destination atteinte depuis chaque symbole : une bobine fait défiler ses contacts, un renvoi ses extrémités d'en face
+    private readonly Dictionary<EntityId, EntityId> _xrefLast = new();
+
+    /// <summary>
+    /// Saut par renvoi depuis le symbole sélectionné (Ctrl+Maj+X) : contact → bobine ; bobine → contact suivant ; renvoi de folio → extrémité
+    /// suivante. Le folio d'arrivée est ouvert, l'élément sélectionné et cadré.
+    /// </summary>
+    private void GoToCrossReference()
+    {
+        if (SelectedSymbols() is not [var from]) return;
+        CrossRefs.Flush();
+        var previous = _xrefLast.TryGetValue(from, out var p) ? p : (EntityId?)null;
+        if (LammeCAD.Domain.CrossRef.CrossRefNavigation.Next(CrossRefs.Current, from, previous) is not { } target || !NavigateTo(target))
+        {
+            Log(Text.Get("xref.goto.none"));
+            return;
+        }
+        _xrefLast[from] = target;
+    }
     /// <summary>Au-delà de ce nombre de repères existants modifiés, « Repérer tout le projet » lancé sans paramètre (touche N, menu) demande confirmation.</summary>
     public const int RetagConfirmThreshold = 10;
 

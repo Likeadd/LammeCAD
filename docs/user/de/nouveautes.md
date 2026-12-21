@@ -2,6 +2,7 @@
 
 ## Aktuelle Entwicklungsversion (nach 0.2.1)
 
+- **Wie in einer professionellen Schaltplan-Software**: Fehlermarken auf dem Blatt während der laufenden Prüfung (rot Fehler, orange Warnung); Sprung über Querverweise Kontakt ↔ Spule und zwischen Blattverweisen, Strg+Umschalt+X (`tag.xref.goto`, eine Spule durchläuft ihre Kontakte); Projekttabelle (Kennzeichen, Drähte, Klemmen, Kabel) mit Sortieren, Filtern und Massenänderung in einem Rückgängig-Schritt (`window.data.table`).
 - **Klemmleisten**: Brücken auf mehreren Rängen (links/rechts), Steckbrücken in Brücken umwandeln (`terminal.jumper.convert`), Neunummerierung ab einer Klemme (`terminal.renumber.from`), Etagennummerierung (`terminal.levels.naming`), Drähte je Seite (`terminal.capacity`), Methoden je Stamm (`terminal.method.edit`, `terminal.method.update`), Klemmenblatt-Konfigurationen (`terminal.genconfig`), Klemme der Leiste setzen (`terminal.place`).
 - **Artikel**: Anschlussbezeichnungen je Kanal, prüfen und anwenden (`article.pins.check`, `article.pins.apply`), Einfügen nach Artikel (`article.insert`).
 - **Kennzeichnung**: Reihenfolge der Aspekte nach IEC 81346 (`tag.aspects.settings`), Baumauswahl für Funktion oder Ort (`tag.aspect.pick`), Ansicht nach Aspekt (`tag.aspect.view`).

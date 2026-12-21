@@ -48,6 +48,36 @@ public class ClipboardCodecTests
         r.Value!.Components.Should().Equal(f.Components);
     }
 
+    [Theory]
+    [InlineData("VC_SYS")]
+    [InlineData("vc_titleblock")]
+    [InlineData("calque\u0000caché")]
+    [InlineData(" espace")]
+    public void Revue_m1_a_reserved_or_invalid_layer_is_brought_back_to_the_default_layer(string layer)
+    {
+        var text = new TextItem { Id = EntityId.New(), FolioId = Folio, Position = new Point2(0, 0), Text = "t", Layer = layer };
+        var kept = new TextItem { Id = EntityId.New(), FolioId = Folio, Position = new Point2(0, 0), Text = "u", Layer = "texte" };
+        var f = new ClipboardFragment(1, ValueList.Of<FolioEntity>(text, kept), ValueList<Component>.Empty, new Point2(0, 0), 5, "p");
+        var r = ClipboardCodec.TryDecode(ClipboardCodec.Encode(f));
+        r.IsOk.Should().BeTrue(r.Error);
+        r.Value!.Items[0].Layer.Should().Be(LammeCAD.Domain.Layers.LayerTable.Default);
+        r.Value!.Items[1].Layer.Should().Be("texte");
+    }
+
+    [Theory]
+    [InlineData(1e300, 2.5)]
+    [InlineData(-1, 2.5)]
+    [InlineData(0.25, -1e300)]
+    [InlineData(0.25, 0)]
+    [InlineData(0.25, 1001)]
+    public void Revue_m2_absurd_stroke_width_or_text_height_is_refused(double width, double height)
+    {
+        var shape = new GraphicShape { Id = EntityId.New(), FolioId = Folio, Kind = ShapeKind.Line, Points = ValueList.Of(new Point2(0, 0), new Point2(1, 1)), Stroke = new Stroke(width) };
+        var text = new TextItem { Id = EntityId.New(), FolioId = Folio, Position = new Point2(0, 0), Text = "t", Height = height };
+        var f = new ClipboardFragment(1, ValueList.Of<FolioEntity>(shape, text), ValueList<Component>.Empty, new Point2(0, 0), 5, "p");
+        ClipboardCodec.TryDecode(ClipboardCodec.Encode(f)).Error.Should().Contain("épaisseur");
+    }
+
     [Fact]
     public void A2_size_limit_is_refused() =>
         ClipboardCodec.TryDecode(new byte[ClipboardCodec.MaxBytes + 1]).Error.Should().Contain("volumineux");

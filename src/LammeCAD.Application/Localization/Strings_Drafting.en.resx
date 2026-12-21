@@ -129,4 +129,5 @@
   <data name="a11y.history.list" xml:space="preserve"><value>Change history</value></data>
   <data name="a11y.issues.list" xml:space="preserve"><value>Issue list</value></data>
   <data name="a11y.library.tree" xml:space="preserve"><value>Symbol library</value></data>
+  <data name="p23.repeat.toomany" xml:space="preserve"><value>Repeat refused: it would create more than {0} elements. Reduce the number of copies or the selection.</value></data>
 </root>

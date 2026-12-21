@@ -120,6 +120,7 @@ public sealed partial class MainViewModel
     private CoherenceDigest ApplyLiveReport(VerificationReport report)
     {
         CheckPanel.Refresh();
+        ShowMarkers(IssueMarkers.From(Doc, report.Findings));
         var d = Coherence.Observe(report);
         CoherenceStatus = StatusOf(d);
         if (d.NewCount > 0)
@@ -143,9 +144,18 @@ public sealed partial class MainViewModel
         return text;
     }
 
+    /// <summary>Pastilles d'anomalies sur les folios (calque d'interaction) ; nul : aucune. Seuls les canevas sont repeints, l'image en cache est gardée.</summary>
+    private void ShowMarkers(IssueMarkers? markers)
+    {
+        if (ReferenceEquals(Options.Markers, markers)) return;
+        Options.Markers = markers;
+        foreach (var f in Folios) f.RepaintOverlay();
+    }
+
     private void ToggleLiveCheck()
     {
         Settings.LiveCheckEnabled = !Settings.LiveCheckEnabled;
+        if (!Settings.LiveCheckEnabled) ShowMarkers(null);
         SaveSettings();
         OnPropertyChanged(nameof(LiveCheckEnabled));
         Log(Text.Get(Settings.LiveCheckEnabled ? "coh.on" : "coh.off"));

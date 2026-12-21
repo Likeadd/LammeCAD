@@ -36,6 +36,37 @@ public class CrossReferenceTests
         x.Issues.Should().ContainSingle().Which.Should().Be(new TagIssue(TagIssueKind.ContactOverCapacity, coil.Id, "CO 1/0"));
     }
 
+    [Fact]
+    public void Navigation_goes_from_contact_to_coil_and_cycles_coil_contacts_and_off_page_ends()
+    {
+        var f3 = F(3); var f7 = F(7);
+        var k1 = C("K1");
+        var coil = S(f3, Coil, 5, component: k1.Id);
+        var no = S(f7, No, 2, component: k1.Id);
+        var nc = S(f3, Nc, 8, component: k1.Id);
+        var lone = S(f3, Coil, 1, tag: "K9");
+        var x = CrossReferenceEngine.Build(new List<Entity> { f3, f7, k1, coil, no, nc, lone }, Catalog);
+
+        CrossRefNavigation.Next(x, no.Id).Should().Be(coil.Id);
+        CrossRefNavigation.Next(x, nc.Id).Should().Be(coil.Id);
+        var first = CrossRefNavigation.Next(x, coil.Id);
+        first.Should().Be(x.ForSymbol(coil.Id)!.Contacts[0].Symbol);
+        var second = CrossRefNavigation.Next(x, coil.Id, first);
+        second.Should().Be(x.ForSymbol(coil.Id)!.Contacts[1].Symbol);
+        CrossRefNavigation.Next(x, coil.Id, second).Should().Be(first, "le cycle revient au premier contact");
+        CrossRefNavigation.Next(x, lone.Id).Should().BeNull("bobine sans contact");
+        CrossRefNavigation.Next(x, f3.Id).Should().BeNull();
+
+        var f4 = F(4); var f5 = F(5);
+        var o = OffPage(f3, OpOut, 5, "A");
+        var i1 = OffPage(f5, OpIn, 1, "A"); var i2 = OffPage(f4, OpIn, 2, "A");
+        var y = CrossReferenceEngine.Build(new List<Entity> { f3, f4, f5, o, i1, i2 }, Catalog);
+        CrossRefNavigation.Next(y, i1.Id).Should().Be(o.Id);
+        var d1 = CrossRefNavigation.Next(y, o.Id);
+        d1.Should().Be(i2.Id, "extrémités d'en face dans l'ordre des emplacements");
+        CrossRefNavigation.Next(y, o.Id, d1).Should().Be(i1.Id);
+    }
+
     [Theory]
     [InlineData(CrossRefFormat.SlashDot, "/6.9")]
     [InlineData(CrossRefFormat.Dash, "6-9")]

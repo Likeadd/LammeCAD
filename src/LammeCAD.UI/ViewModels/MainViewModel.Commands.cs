@@ -74,6 +74,7 @@ public sealed partial class MainViewModel
         Reg("window.folio.next", "Folio suivant", W, "F-17", "Ctrl+PageDown", _ => CycleFolio(1), p => Folios.Count > 1);
         Reg("window.folio.previous", "Folio précédent", W, "F-17", "Ctrl+PageUp", _ => CycleFolio(-1), p => Folios.Count > 1);
         Reg("window.folio.explorer", "Explorateur de folios…", W, "F-20", "Ctrl+Shift+E", _ => Ui.ShowFolioExplorer(this), _ => Doc != null);
+        Reg("window.data.table", "Tableur du projet…", W, "F-20", null, _ => Ui.ShowDataExplorer(this), _ => Doc != null);
 
         Reg("help.docs.open", "Ouvrir la documentation", H, "F-17", "F1", _ => OpenDocs());
         Reg("help.search", "Rechercher dans l'aide…", H, "F-17", null, p => Guard(() => SearchHelp(p as string)));

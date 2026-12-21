@@ -40,6 +40,7 @@ Default shortcuts; they can be modified in Settings › Shortcuts (`settings.ope
 
 | Command | Identifier | Shortcut |
 |---|---|---|
+| Go to cross-reference (contact ↔ coil, sheet link) | `tag.xref.goto` | `Ctrl+Shift+X` |
 | Place a contact of the device… | `contact.from.coil` | `Shift+C` |
 | Component properties… | `component.edit.properties` | `Alt+Enter` |
 | Tag the whole project | `tag.auto` | `N` |

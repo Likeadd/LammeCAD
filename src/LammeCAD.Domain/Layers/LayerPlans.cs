@@ -91,7 +91,8 @@ public static class LayerPlans
         var t = LayerTable.Build(all);
         if (from == null || !t.Contains(from)) return Refuse($"calque inconnu : « {from} »");
         if (Same(from, LayerTable.Default)) return Refuse("le calque « 0 » ne se renomme pas");
-        if (GeneratedContent.IsGenerated(new TextItem { Id = default, FolioId = default, Layer = from })) return Refuse("un calque de contenu généré ne se renomme pas");
+        // nom tel qu'écrit dans la table (« GEN.STRIP » saisi désigne « gen.strip »)
+        if (GeneratedContent.IsGenerated(new TextItem { Id = default, FolioId = default, Layer = t.Get(from).Name })) return Refuse("un calque de contenu généré ne se renomme pas");
         if (to == from) return Ok(new List<LayerChange>());
         if (LayerTable.CheckName(to) is { } bad) return Refuse(bad);
         if (!Same(from, to) && t.Contains(to)) return Refuse($"le calque « {to} » existe déjà (pas de fusion silencieuse)");
@@ -115,10 +116,10 @@ public static class LayerPlans
         var t = LayerTable.Build(all);
         if (name == null || !t.Contains(name)) return Refuse($"calque inconnu : « {name} »");
         if (Same(name, LayerTable.Default)) return Refuse("le calque « 0 » ne se supprime pas");
-        if (GeneratedContent.IsGenerated(new TextItem { Id = default, FolioId = default, Layer = name })) return Refuse("un calque de contenu généré ne se supprime pas");
+        if (GeneratedContent.IsGenerated(new TextItem { Id = default, FolioId = default, Layer = t.Get(name).Name })) return Refuse("un calque de contenu généré ne se supprime pas");
         if (moveTo == null || !t.Contains(moveTo)) return Refuse($"calque de réaffectation inconnu : « {moveTo} »");
         if (Same(name, moveTo)) return Refuse("le calque de réaffectation doit être différent");
-        if (LayerTable.IsReserved(moveTo)) return Refuse($"« {moveTo} » est un calque réservé (système ou contenu généré) : choisissez un autre calque de réaffectation");
+        if (LayerTable.IsReserved(moveTo) || LayerTable.IsReserved(t.Get(moveTo).Name)) return Refuse($"« {moveTo} » est un calque réservé (système ou contenu généré) : choisissez un autre calque de réaffectation");
         var target = t.Get(moveTo).Name;
         var changes = new List<LayerChange>();
         foreach (var d in all.OfType<LayerDefinition>().Where(d => Same(d.Name ?? "", name)))

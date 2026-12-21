@@ -99,6 +99,19 @@ public sealed class MigrationV3ToV4 : IMigration
     public void Apply(SqliteConnection c) { }
 }
 
+/// <summary>
+/// v4 vers v5 : <b>aucun changement de schéma SQL</b>. La v5 marque le contenu JSON des borniers V6 (ADR-0023) : membres ajoutés
+/// <c>TerminalStrip.FirstLevel</c>/<c>LevelOrder</c>, <c>TerminalLevel.ExtraBridges</c>, <c>Terminal.BridgeRanksLeft</c>/<c>BridgeRanksRight</c>/<c>MaxWiresPerSide</c>.
+/// Un lecteur v4 (v0.3.1) refuse un fichier v5 (« version plus récente ») au lieu d'ignorer ces membres puis de les effacer au réenregistrement.
+/// Un fichier v4 est lu tel quel.
+/// </summary>
+public sealed class MigrationV4ToV5 : IMigration
+{
+    public int From => 4;
+
+    public void Apply(SqliteConnection c) { }
+}
+
 /// <summary>Projet ouvert : document, journal des révisions et avertissements (révisions corrompues…).</summary>
 public sealed record ProjectFile(ProjectDocument Document, RevisionLog Revisions, IReadOnlyList<string> Warnings)
 {
@@ -109,20 +122,20 @@ public sealed record ProjectFile(ProjectDocument Document, RevisionLog Revisions
 /// <summary>Fichier projet <c>.vcad</c> (SQLite). Écriture atomique, contrôle d'intégrité, migrations ordonnées.</summary>
 /// <remarks>
 /// Versions (<c>PRAGMA user_version</c>) : 0 (sans meta), 1 (meta, folio_id), 2 (révisions nommées), 3 (contenu JSON postérieur à la v2, schéma SQL
-/// identique), 4 (membre JSON ajouté <c>LayoutView.Projection</c>, schéma SQL identique). L'écriture produit <b>toujours</b> <see cref="CurrentVersion"/> : une version « minimale selon le contenu » supposerait une liste
+/// identique), 4 (membre JSON ajouté <c>LayoutView.Projection</c>, schéma SQL identique), 5 (membres JSON des borniers V6, schéma SQL identique). L'écriture produit <b>toujours</b> <see cref="CurrentVersion"/> : une version « minimale selon le contenu » supposerait une liste
 /// exhaustive des types et membres inconnus des anciens lecteurs, et tout oubli ferait perdre des données en silence à un ancien lecteur qui
 /// réenregistre. Lecture : version inférieure = migrations sur une copie temporaire (fichier d'origine intact) ; version supérieure =
 /// <see cref="UnsupportedVersionException"/> (« version plus récente »), rien n'est lu ni écrit.
 /// </remarks>
 public static class ProjectStore
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
     /// <summary>Entités au plus dans un fichier ouvert en lecture seule (CLI).</summary>
     public const int MaxReadOnlyEntities = 2_000_000;
     public const string FormatName = "lammecad-project";
     public const int MaxEntityJsonBytes = 16 * 1024 * 1024;
 
-    public static IReadOnlyList<IMigration> DefaultMigrations { get; } = new IMigration[] { new MigrationV0ToV1(), new MigrationV1ToV2(), new MigrationV2ToV3(), new MigrationV3ToV4() };
+    public static IReadOnlyList<IMigration> DefaultMigrations { get; } = new IMigration[] { new MigrationV0ToV1(), new MigrationV1ToV2(), new MigrationV2ToV3(), new MigrationV3ToV4(), new MigrationV4ToV5() };
 
     internal static void CreateSchemaObjects(SqliteConnection c)
     {
@@ -241,17 +254,33 @@ public static class ProjectStore
         SqliteFile.AtomicWrite(path, c =>
         {
             SqliteFile.Exec(c, "CREATE TABLE entities(id TEXT PRIMARY KEY, kind TEXT NOT NULL, folio_id TEXT NULL, json TEXT NOT NULL)");
-            CreateSchemaObjects(c);
             CreateRevisionsTable(c);
+            // fichier temporaire neuf : cache de pages large (64 Mio au plus) pour les insertions en masse
+            SqliteFile.Exec(c, "PRAGMA cache_size = -65536");
             using var tx = c.BeginTransaction();
-            foreach (var e in entities)
+            // une seule requête préparée pour toutes les entités (l'analyse SQL par ligne dominait l'enregistrement des grands projets)
+            using (var insert = c.CreateCommand())
             {
-                var json = DomainJson.Serialize(e);
-                if (Encoding.UTF8.GetByteCount(json) > MaxEntityJsonBytes)
-                    throw new InvalidDataException($"entité {e.Id} : JSON supérieur à 16 Mo refusé");
-                SqliteFile.Exec(c, "INSERT INTO entities(id, kind, folio_id, json) VALUES($i,$k,$f,$j)",
-                    ("$i", e.Id.ToString()), ("$k", KindOf(json)), ("$f", (e as FolioEntity)?.FolioId.ToString()), ("$j", json));
+                insert.CommandText = "INSERT INTO entities(id, kind, folio_id, json) VALUES($i,$k,$f,$j)";
+                var pi = insert.Parameters.Add("$i", SqliteType.Text);
+                var pk = insert.Parameters.Add("$k", SqliteType.Text);
+                var pf = insert.Parameters.Add("$f", SqliteType.Text);
+                var pj = insert.Parameters.Add("$j", SqliteType.Text);
+                insert.Prepare();
+                foreach (var e in entities)
+                {
+                    var json = DomainJson.Serialize(e);
+                    if (Encoding.UTF8.GetByteCount(json) > MaxEntityJsonBytes)
+                        throw new InvalidDataException($"entité {e.Id} : JSON supérieur à 16 Mo refusé");
+                    pi.Value = e.Id.ToString();
+                    pk.Value = KindOf(json);
+                    pf.Value = (object?)(e as FolioEntity)?.FolioId.ToString() ?? DBNull.Value;
+                    pj.Value = json;
+                    insert.ExecuteNonQuery();
+                }
             }
+            // index secondaires construits une fois les lignes écrites (un seul tri) plutôt que tenus à jour à chaque insertion ; même schéma
+            CreateSchemaObjects(c);
             void Meta(string k, string v) => SqliteFile.Exec(c, "INSERT INTO meta(key,value) VALUES($k,$v)", ("$k", k), ("$v", v));
             Meta("format", FormatName);
             Meta("app_version", typeof(ProjectStore).Assembly.GetName().Version?.ToString() ?? "0");
@@ -266,8 +295,16 @@ public static class ProjectStore
         }, onTempWritten);
     }
 
-    private static string KindOf(string json)
+    /// <summary>
+    /// Discriminant « $kind » du JSON d'une entité. System.Text.Json l'écrit en première propriété : lu sans analyser le reste
+    /// (sinon, analyse complète, comme avant).
+    /// </summary>
+    internal static string KindOf(string json)
     {
+        var r = new Utf8JsonReader(Encoding.UTF8.GetBytes(json.Length > 512 ? json[..512] : json), isFinalBlock: false, state: default);
+        if (r.Read() && r.TokenType == JsonTokenType.StartObject && r.Read() && r.TokenType == JsonTokenType.PropertyName && r.ValueTextEquals("$kind")
+            && r.Read() && r.TokenType == JsonTokenType.String)
+            return r.GetString()!;
         using var d = JsonDocument.Parse(json);
         return d.RootElement.GetProperty("$kind").GetString()!;
     }
