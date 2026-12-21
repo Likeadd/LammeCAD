@@ -275,7 +275,7 @@ public sealed class CommandRegistry
     // ---------- palette de commandes (Ctrl+Maj+P) ----------
 
     /// <summary>Recherche floue : tous les mots saisis doivent apparaître dans le titre, le menu ou l'identifiant.</summary>
-    public IReadOnlyList<CommandDef> Search(string query, int max = 30, CultureInfo? culture = null)
+    public IReadOnlyList<CommandDef> Search(string query, int max = 50, CultureInfo? culture = null)
     {
         var c = culture ?? Text.Current;
         var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
