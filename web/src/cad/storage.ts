@@ -1,5 +1,9 @@
 import type { Entity, FolioState, Point, ProjectState, SymbolDef } from './types';
 import { renderScene } from './render';
+import { wireJunctions } from './editing';
+import { crossReferences, folioCount, folioName, folioView } from './folios';
+import { buildImagePdf, type PdfPage } from './pdf';
+import { FOLIO } from './types';
 
 const STORAGE_KEY = 'lammecad-atelier-v1';
 
@@ -94,11 +98,13 @@ export function sanitizeProject(raw: unknown): ProjectState {
   const obj = raw as Record<string, unknown>;
   let entities = cleanEntities(obj.entities);
   let extraFolios: FolioState[] = [];
+  let firstFolioName: string | undefined;
   if (Array.isArray(obj.folios)) {
     const folios = cleanFolios(obj.folios);
     if (folios.length === 0 && !entities) throw new Error('Le fichier ne contient pas de liste d’entités.');
     if (!entities) {
       entities = folios[0].entities;
+      firstFolioName = folios[0].name;
       extraFolios = folios.slice(1);
     } else {
       extraFolios = folios;
@@ -117,6 +123,12 @@ export function sanitizeProject(raw: unknown): ProjectState {
     entities
   };
   if (extraFolios.length > 0) result.extraFolios = extraFolios;
+  if (typeof obj.firstFolioName === 'string' && obj.firstFolioName.trim()) {
+    firstFolioName = obj.firstFolioName;
+  }
+  if (firstFolioName && firstFolioName !== 'Folio 1') {
+    result.firstFolioName = firstFolioName.slice(0, 120);
+  }
   return result;
 }
 
@@ -157,21 +169,25 @@ export async function importProjectFile(file: File): Promise<ProjectState> {
   return sanitizeProject(parsed);
 }
 
-export async function exportProjectPng(
+/** Draws one folio of the project, without grid nor selection, at `pxPerMm`. */
+function renderFolioCanvas(
   project: ProjectState,
-  symbolMap: Map<string, SymbolDef>
-): Promise<void> {
-  const width = 1680;
-  const height = 1188;
+  folioIndex: number,
+  symbolMap: Map<string, SymbolDef>,
+  pxPerMm: number
+): HTMLCanvasElement {
+  const width = Math.round(FOLIO.width * pxPerMm);
+  const height = Math.round(FOLIO.height * pxPerMm);
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Export PNG indisponible dans ce navigateur.');
+  if (!ctx) throw new Error('Export indisponible dans ce navigateur.');
+  const view = folioView(project, folioIndex);
   renderScene(ctx, {
-    project,
+    project: view,
     symbolMap,
-    camera: { x: 0, y: 0, zoom: 4 },
+    camera: { x: 0, y: 0, zoom: pxPerMm },
     width,
     height,
     selectedIds: new Set(),
@@ -180,11 +196,38 @@ export async function exportProjectPng(
     highlightPinKeys: new Set(),
     showGrid: false,
     showPins: false,
+    junctions: wireJunctions(view.entities),
+    crossRefs: crossReferences(project, symbolMap),
+    folio: { name: folioName(project, folioIndex), number: folioIndex + 1, count: folioCount(project) },
     exportMode: true
   });
+  return canvas;
+}
+
+export async function exportProjectPng(
+  project: ProjectState,
+  folioIndex: number,
+  symbolMap: Map<string, SymbolDef>
+): Promise<void> {
+  const canvas = renderFolioCanvas(project, folioIndex, symbolMap, 4);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('Impossible de générer l’image PNG.');
-  downloadBlob(`${safeFileName(project.name)}.png`, blob);
+  const suffix = folioCount(project) > 1 ? `-folio-${folioIndex + 1}` : '';
+  downloadBlob(`${safeFileName(project.name)}${suffix}.png`, blob);
+}
+
+/** All folios in one A3 landscape PDF, ready to print at 1:1 (about 150 dpi). */
+export async function exportProjectPdf(project: ProjectState, symbolMap: Map<string, SymbolDef>): Promise<void> {
+  const pages: PdfPage[] = [];
+  for (let i = 0; i < folioCount(project); i++) {
+    const canvas = renderFolioCanvas(project, i, symbolMap, 6);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    if (!blob) throw new Error('Impossible de générer le PDF.');
+    pages.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), widthPx: canvas.width, heightPx: canvas.height });
+  }
+  const mmToPt = 72 / 25.4;
+  const pdf = buildImagePdf(pages, FOLIO.width * mmToPt, FOLIO.height * mmToPt, project.name);
+  downloadBlob(`${safeFileName(project.name)}.pdf`, new Blob([pdf], { type: 'application/pdf' }));
 }
 
 export function safeFileName(name: string): string {

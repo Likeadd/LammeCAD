@@ -1,0 +1,16 @@
+{
+  "name": "LammeCAD Atelier",
+  "short_name": "LammeCAD",
+  "description": "Atelier de schémas électriques en ligne : folios, renvois, export PDF.",
+  "lang": "fr",
+  "start_url": "/#atelier",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f5f1",
+  "theme_color": "#1f2fbf",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

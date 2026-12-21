@@ -28,10 +28,9 @@ const STEPS = [
 
 const SMALL_SCREEN = '(max-width: 760px)';
 
-/** Sur téléphone, l'atelier se dessine mal au doigt : on montre une capture, l'atelier reste à un clic. */
+/** Sur téléphone, la page montre une capture : l'atelier s'ouvre en plein écran, où il a la place. */
 function StudioOrPreview() {
   const [small, setSmall] = useState(() => typeof window !== 'undefined' && window.matchMedia(SMALL_SCREEN).matches);
-  const [forced, setForced] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia(SMALL_SCREEN);
@@ -40,7 +39,7 @@ function StudioOrPreview() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  if (!small || forced) return <CadStudio />;
+  if (!small) return <CadStudio />;
   return (
     <div className="app-mobile-preview">
       <img
@@ -50,11 +49,11 @@ function StudioOrPreview() {
         decoding="async"
       />
       <div className="app-mobile-preview-card">
-        <strong>L’atelier est pensé pour l’ordinateur.</strong>
-        <p>Ouvrez cette page sur votre PC pour dessiner à la souris, ou essayez-le quand même ici.</p>
-        <button type="button" className="btn btn-dark" onClick={() => setForced(true)}>
-          Ouvrir l’atelier ici <Icon name="play" size={14} />
-        </button>
+        <strong>L’atelier s’ouvre aussi sur téléphone.</strong>
+        <p>Pincez pour zoomer, glissez à deux doigts, et consultez vos folios en mode lecture.</p>
+        <a className="btn btn-dark" href="#atelier">
+          Ouvrir l’atelier en plein écran <Icon name="play" size={14} />
+        </a>
       </div>
     </div>
   );

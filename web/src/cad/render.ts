@@ -1,4 +1,5 @@
 import type {
+  Bounds,
   Camera,
   Entity,
   PinRef,
@@ -11,7 +12,7 @@ import type {
   WireEntity
 } from './types';
 import { FOLIO, WIRE_CLASSES } from './types';
-import { worldToScreen } from './geometry';
+import { boundsIntersect, worldToScreen } from './geometry';
 import { entityBounds, getPins, symbolBounds } from './symbols';
 
 const FONT = '"Manrope Variable", Manrope, "Segoe UI", Arial, sans-serif';
@@ -35,6 +36,12 @@ export type RenderInput = {
   shapeDraft?: ShapeEntity | null;
   marquee?: { x1: number; y1: number; x2: number; y2: number } | null;
   snapPoint?: Point | null;
+  /** Junction dots where a wire branches off another (T) or three wire ends meet. */
+  junctions?: Point[];
+  /** Coil / contact cross-reference lines printed under symbols, by entity id. */
+  crossRefs?: Map<string, string[]>;
+  /** Folio shown in the title block. */
+  folio?: { name: string; number: number; count: number };
   exportMode?: boolean;
 };
 
@@ -278,7 +285,11 @@ function drawShapeEntity(ctx: CanvasRenderingContext2D, s: ShapeEntity, px: numb
   ctx.restore();
 }
 
-function drawTitleBlock(ctx: CanvasRenderingContext2D, projectName: string) {
+function drawTitleBlock(
+  ctx: CanvasRenderingContext2D,
+  projectName: string,
+  folio: { name: string; number: number; count: number }
+) {
   const x = 230;
   const y = 247;
   const w = 178;
@@ -311,7 +322,8 @@ function drawTitleBlock(ctx: CanvasRenderingContext2D, projectName: string) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.font = font(4.2, 700);
-  ctx.fillText('Folio 1', x + 4, y + 8.2);
+  const folioTitle = folio.name.length > 48 ? `${folio.name.slice(0, 45)}…` : folio.name;
+  ctx.fillText(folioTitle, x + 4, y + 8.2);
   ctx.font = font(2.15, 500);
   const name = projectName.length > 66 ? `${projectName.slice(0, 63)}…` : projectName;
   ctx.fillText(name, x + 4, y + 18.5);
@@ -323,10 +335,11 @@ function drawTitleBlock(ctx: CanvasRenderingContext2D, projectName: string) {
   ctx.textAlign = 'center';
   ctx.fillStyle = GREEN;
   ctx.font = font(9, 700);
-  ctx.fillText('1', x + 167, y + 33.5);
+  ctx.font = font(folio.number > 9 ? 7 : 9, 700);
+  ctx.fillText(String(folio.number), x + 167, y + 33.5);
   ctx.fillStyle = MUTED;
   ctx.font = font(1.6, 600);
-  ctx.fillText('FEUILLE', x + 167, y + 16.2);
+  ctx.fillText(`FEUILLE / ${folio.count}`, x + 167, y + 16.2);
   ctx.restore();
 }
 
@@ -521,6 +534,9 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
     shapeDraft,
     marquee,
     snapPoint,
+    junctions,
+    crossRefs,
+    folio,
     exportMode
   } = input;
   const zoom = camera.zoom;
@@ -552,7 +568,7 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
   ctx.fillRect(0, 0, FOLIO.width, FOLIO.height);
   if (showGrid) drawGrid(ctx, zoom);
   drawFrame(ctx);
-  drawTitleBlock(ctx, project.name);
+  drawTitleBlock(ctx, project.name, folio ?? { name: 'Folio 1', number: 1, count: 1 });
 
   if (entities.length === 0 && !exportMode) {
     ctx.save();
@@ -582,9 +598,19 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
     }
   }
 
+  // Only draw what the window shows (the PNG export draws the whole folio).
+  const view: Bounds | null = exportMode
+    ? null
+    : {
+        minX: camera.x - 8,
+        minY: camera.y - 8,
+        maxX: camera.x + width / zoom + 8,
+        maxY: camera.y + height / zoom + 8
+      };
   const sorted = [...entities].sort((a, b) => a.z - b.z);
   let hoverEntity: Entity | null = null;
   for (const e of sorted) {
+    if (view && !boundsIntersect(entityBounds(e, symbolMap), view)) continue;
     const selected = selectedIds.has(e.id);
     const hovered = hoverId === e.id;
     if (hovered) hoverEntity = e;
@@ -615,6 +641,17 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
         ctx.fillText(e.tag, b.minX - 1.6, b.minY - 1.2);
         ctx.restore();
       }
+      const refs = crossRefs?.get(e.id);
+      if (refs && refs.length > 0) {
+        const b = entityBounds(e, symbolMap);
+        ctx.save();
+        ctx.font = font(2.1, 600);
+        ctx.fillStyle = GREEN;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        refs.forEach((line, i) => ctx.fillText(line, (b.minX + b.maxX) / 2, b.maxY + 1.4 + i * 2.6));
+        ctx.restore();
+      }
     } else if (e.kind === 'wire') {
       drawWire(ctx, e, px, zoom, selected, hovered, highlightWireIds.has(e.id));
     } else if (e.kind === 'text') {
@@ -622,6 +659,18 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
     } else if (e.kind === 'shape') {
       drawShapeEntity(ctx, e, px);
     }
+  }
+
+  if (junctions && junctions.length > 0) {
+    ctx.save();
+    ctx.fillStyle = INK;
+    const r = Math.max(0.75, 2.2 * px);
+    for (const j of junctions) {
+      ctx.beginPath();
+      ctx.arc(j.x, j.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   if (hoverEntity && hoverId && !selectedIds.has(hoverId)) {

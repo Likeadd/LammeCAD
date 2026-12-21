@@ -145,7 +145,9 @@ export const Inspector = memo(function Inspector({
   onRotate,
   onMirror,
   onAutoNumber,
-  onSelectEntity
+  onSelectEntity,
+  crossLinks = [],
+  onGoTo
 }: {
   isPro: boolean;
   tab: InspectorTab;
@@ -164,6 +166,9 @@ export const Inspector = memo(function Inspector({
   onMirror: () => void;
   onAutoNumber: () => void;
   onSelectEntity: (id: string) => void;
+  /** Same tag elsewhere in the project (coil, contacts), to jump to. */
+  crossLinks?: { id: string; label: string; address: string }[];
+  onGoTo?: (id: string) => void;
 }) {
   const single = selectedEntities.length === 1 ? selectedEntities[0] : null;
   const symbolCount = project.entities.filter((e) => e.kind === 'symbol').length;
@@ -292,6 +297,18 @@ export const Inspector = memo(function Inspector({
               onRotate={onRotate}
               onMirror={onMirror}
             />
+          )}
+
+          {single?.kind === 'symbol' && crossLinks.length > 0 && (
+            <div className="crossref-list">
+              <span className="prop-kind">Renvois · {single.tag}</span>
+              {crossLinks.map((link) => (
+                <button key={link.id} type="button" className="crossref-item" onClick={() => onGoTo?.(link.id)}>
+                  <span>{link.label}</span>
+                  <strong>/{link.address}</strong>
+                </button>
+              ))}
+            </div>
           )}
 
           {single?.kind === 'wire' && (

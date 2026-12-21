@@ -10,6 +10,10 @@ import { Footer } from './sections/Footer';
 import { LegalPage, type LegalKind } from './sections/Legal';
 import { ScrollProgress } from './components/ScrollProgress';
 import { Marquee } from './components/Marquee';
+import { CadStudio } from './cad/CadStudio';
+
+/** `#atelier` opens the workshop alone, full screen (phone, installed app). */
+const isAtelierHash = () => window.location.hash.toLowerCase() === '#atelier';
 
 const HASHES: Record<string, LegalKind> = {
   '#mentions-legales': 'mentions',
@@ -22,9 +26,13 @@ function legalFromHash(): LegalKind | null {
 
 export default function App() {
   const [legal, setLegal] = useState<LegalKind | null>(() => legalFromHash());
+  const [atelier, setAtelier] = useState(() => isAtelierHash());
 
   useEffect(() => {
-    const onHash = () => setLegal(legalFromHash());
+    const onHash = () => {
+      setLegal(legalFromHash());
+      setAtelier(isAtelierHash());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -33,6 +41,14 @@ export default function App() {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
     setLegal(null);
   };
+
+  if (atelier) {
+    return (
+      <main className="atelier-full">
+        <CadStudio fullscreen />
+      </main>
+    );
+  }
 
   return (
     <>

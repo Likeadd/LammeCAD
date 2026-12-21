@@ -83,6 +83,8 @@ export type ProjectState = {
   entities: Entity[];
   /** Folios du projet autres que le folio édité (envoyés par l'application Windows, conservés tels quels). */
   extraFolios?: FolioState[];
+  /** Name of folio 1 when it is not « Folio 1 ». */
+  firstFolioName?: string;
 };
 
 export type Tool = 'select' | 'symbol' | 'wire' | 'text' | 'rect' | 'line' | 'circle' | 'pan';

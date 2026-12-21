@@ -1,3 +1,4 @@
+import { allFolios } from '../cad/folios';
 import type { ProjectState } from '../cad/types';
 import { sanitizeProject } from '../cad/storage';
 
@@ -156,13 +157,9 @@ export async function saveProject(
   project: ProjectState,
   existingId: string | null
 ): Promise<CloudProject> {
-  // Un projet venu de Windows peut contenir plusieurs folios : l'atelier web modifie le premier folio
-  // et renvoie les autres tels quels.
-  const data = project.extraFolios?.length
-    ? {
-        name: project.name,
-        folios: [{ name: 'Folio 1', entities: project.entities }, ...project.extraFolios]
-      }
+  // Plusieurs folios : même format que l'application Windows (liste `folios`, dans l'ordre).
+  const data = project.extraFolios?.length || project.firstFolioName
+    ? { name: project.name, folios: allFolios(project) }
     : { name: project.name, entities: project.entities };
   const body = { name: project.name.trim() || 'Projet sans nom', data };
   if (existingId) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type {
   Camera,
@@ -15,6 +15,7 @@ import type {
 import { FOLIO } from './types';
 import {
   boundsIntersect,
+  clamp,
   fitCamera,
   hitTest,
   moveEntity,
@@ -33,12 +34,35 @@ import { renderScene } from './render';
 import { createDemoProject, createEmptyProject } from './demo';
 import {
   exportProjectJson,
+  exportProjectPdf,
   exportProjectPng,
   importProjectFile,
   loadProject,
   saveProject
 } from './storage';
 import { useHistory } from './useHistory';
+import {
+  addFolio,
+  allFolios,
+  crossReferences,
+  findEntityFolio,
+  folioAddress,
+  folioCount,
+  folioName,
+  folioView,
+  MAX_FOLIOS,
+  mergeFolioView,
+  moveFolio,
+  removeFolio,
+  renameFolio
+} from './folios';
+import {
+  findWireAttachments,
+  followAttachedWires,
+  pasteEntities,
+  wireJunctions,
+  type WireAttachment
+} from './editing';
 import { SymbolLibrary } from './SymbolLibrary';
 import { Inspector, type InspectorTab } from './Inspector';
 import { Icon } from '../components/Icons';
@@ -53,7 +77,12 @@ type DragState =
       original: ProjectState;
       selectedIds: Set<string>;
       moved: boolean;
+      /** Unselected wires whose ends sit on a moving symbol's pins: they follow it. */
+      attachments: WireAttachment[];
+      originalWires: Map<string, WireEntity>;
     }
+  | { type: 'pinch'; startDist: number; startZoom: number; anchor: Point }
+  | { type: 'tap'; startX: number; startY: number; world: Point; shiftKey: boolean }
   | { type: 'marquee'; startWorld: Point; additive: boolean }
   | { type: 'rect'; startWorld: Point }
   | { type: 'line'; startWorld: Point }
@@ -83,6 +112,10 @@ const TOOL_ICONS: Record<
   circle: 'circle',
   pan: 'hand'
 };
+
+/** Pick and snap radius in screen pixels: a finger needs more room than a mouse. */
+const PICK_PX = { mouse: 5, touch: 14 } as const;
+const SNAP_PX = { mouse: 6, touch: 16 } as const;
 
 const TOOLS: Tool[] = ['select', 'symbol', 'wire', 'text', 'rect', 'line', 'circle', 'pan'];
 
@@ -147,7 +180,7 @@ function ProjectNameInput({ name, onCommit }: { name: string; onCommit: (name: s
   );
 }
 
-export function CadStudio() {
+export function CadStudio({ fullscreen = false }: { fullscreen?: boolean } = {}) {
   const [symbols, setSymbols] = useState<SymbolDef[]>([]);
   const [symbolMap, setSymbolMap] = useState<Map<string, SymbolDef>>(new Map());
   const [error, setError] = useState<string | null>(null);
@@ -189,28 +222,67 @@ export function CadStudio() {
       </div>
     );
   }
-  return <CadWorkspace symbols={symbols} symbolMap={symbolMap} />;
+  return <CadWorkspace symbols={symbols} symbolMap={symbolMap} fullscreen={fullscreen} />;
 }
 
 function CadWorkspace({
   symbols,
-  symbolMap
+  symbolMap,
+  fullscreen
 }: {
   symbols: SymbolDef[];
   symbolMap: Map<string, SymbolDef>;
+  fullscreen: boolean;
 }) {
   const initialProject = useMemo(() => loadProject() ?? createDemoProject(symbolMap), [symbolMap]);
   const {
-    state: project,
-    setState: setProject,
-    commit,
-    commitTransient,
+    state: stored,
+    setState: setStored,
+    commit: commitStoredRaw,
+    commitTransient: commitTransientStored,
     undo,
     redo,
     reset,
     canUndo,
     canRedo
   } = useHistory<ProjectState>(initialProject);
+
+  // The workshop edits one folio at a time: `project` is a view of the stored project whose
+  // entities are those of the active folio, and every edit is written back into that folio.
+  const [activeFolioRaw, setActiveFolio] = useState(0);
+  // Read mode (site visit, review): navigation and cross-references only, every edit is refused.
+  const [readOnly, setReadOnly] = useState(false);
+  const readOnlyRef = useRef(false);
+  readOnlyRef.current = readOnly;
+  const commitStored = useCallback(
+    (next: ProjectState) => {
+      if (!readOnlyRef.current) commitStoredRaw(next);
+    },
+    [commitStoredRaw]
+  );
+  // Phone layout: library and inspector open as sheets over the folio, one at a time.
+  const [mobilePanel, setMobilePanel] = useState<'library' | 'inspector' | null>(null);
+  const folioTotal = folioCount(stored);
+  const activeFolio = Math.min(activeFolioRaw, folioTotal - 1);
+  const project = useMemo(() => folioView(stored, activeFolio), [stored, activeFolio]);
+  const commit = useCallback(
+    (view: ProjectState) => commitStored(mergeFolioView(stored, activeFolio, view)),
+    [commitStored, stored, activeFolio]
+  );
+  const commitTransient = useCallback(
+    (originalView: ProjectState) => commitTransientStored(mergeFolioView(stored, activeFolio, originalView)),
+    [commitTransientStored, stored, activeFolio]
+  );
+  const setProject = useCallback(
+    (updater: (prev: ProjectState) => ProjectState) =>
+      setStored((prev) => mergeFolioView(prev, activeFolio, updater(folioView(prev, activeFolio)))),
+    [setStored, activeFolio]
+  );
+  // Tags stay unique over the whole project, not only the folio on screen.
+  const otherFolioEntities = useMemo(
+    () => allFolios(stored).flatMap((f, i) => (i === activeFolio ? [] : f.entities)),
+    [stored, activeFolio]
+  );
 
   const [size, setSize] = useState({ w: 900, h: 620 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 2 });
@@ -237,6 +309,11 @@ function CadWorkspace({
   const [accountOpen, setAccountOpen] = useState(false);
   const [spaceDown, setSpaceDown] = useState(false);
   const [isPro, setIsPro] = useState(false);
+  // Last pointer was a finger: bigger pick and snap radius, taps instead of clicks.
+  const [touchMode, setTouchMode] = useState(false);
+  const [renamingFolio, setRenamingFolio] = useState<number | null>(null);
+  // While symbols are dragged, the electrical analysis keeps the state from before the drag.
+  const [movingSnapshot, setMovingSnapshot] = useState<Entity[] | null>(null);
 
   // The plan always comes from the server; without an answer the workshop stays on the free plan.
   const planRequest = useRef(0);
@@ -259,8 +336,12 @@ function CadWorkspace({
   const spaceRef = useRef(false);
   const hoveringCanvasRef = useRef(false);
   const fittedRef = useRef(false);
+  const touchPointsRef = useRef(new Map<number, { x: number; y: number }>());
+  const clipboardRef = useRef<Entity[]>([]);
   const projectRef = useRef(project);
   projectRef.current = project;
+  const storedRef = useRef(stored);
+  storedRef.current = stored;
 
   const showToast = useCallback((message: string) => setToast(message), []);
   useEffect(() => {
@@ -271,11 +352,11 @@ function CadWorkspace({
 
   // Debounced autosave: dragging and typing no longer write to localStorage on every frame.
   useEffect(() => {
-    const id = window.setTimeout(() => saveProject(project), 350);
+    const id = window.setTimeout(() => saveProject(stored), 350);
     return () => window.clearTimeout(id);
-  }, [project]);
+  }, [stored]);
   useEffect(() => {
-    const flush = () => saveProject(projectRef.current);
+    const flush = () => saveProject(storedRef.current);
     window.addEventListener('pagehide', flush);
     return () => window.removeEventListener('pagehide', flush);
   }, []);
@@ -304,14 +385,23 @@ function CadWorkspace({
     }
   }, [size]);
 
+  // Potentials, checks and junctions are recomputed off the urgent path: React renders the
+  // drawing first and catches up with the analysis when it has time.
+  const analysisEntities = useDeferredValue(movingSnapshot ?? project.entities);
   const potentials = useMemo(
-    () => (isPro ? computePotentials(project.entities, symbolMap) : NO_POTENTIALS),
-    [isPro, project.entities, symbolMap]
+    () => (isPro ? computePotentials(analysisEntities, symbolMap) : NO_POTENTIALS),
+    [isPro, analysisEntities, symbolMap]
   );
   const issues = useMemo(
-    () => (isPro ? verify(project.entities, symbolMap, potentials) : []),
-    [isPro, project.entities, symbolMap, potentials]
+    () => (isPro ? verify(analysisEntities, symbolMap, potentials) : []),
+    [isPro, analysisEntities, symbolMap, potentials]
   );
+  const deferredEntities = useDeferredValue(project.entities);
+  const junctions = useMemo(() => wireJunctions(deferredEntities), [deferredEntities]);
+  const deferredStored = useDeferredValue(stored);
+  const crossRefs = useMemo(() => crossReferences(deferredStored, symbolMap), [deferredStored, symbolMap]);
+  const pickPx = touchMode ? PICK_PX.touch : PICK_PX.mouse;
+  const snapPx = touchMode ? SNAP_PX.touch : SNAP_PX.mouse;
 
   // Pins and z-order are shared by snapping, hit-testing and the inspector.
   const pins = useMemo(() => allPins(project.entities, symbolMap), [project.entities, symbolMap]);
@@ -335,15 +425,15 @@ function CadWorkspace({
 
   const wireSnapPoint = useMemo(() => {
     if (tool !== 'wire' || !cursorWorld) return null;
-    const near = nearestPin(pins, cursorWorld, 6 / camera.zoom);
+    const near = nearestPin(pins, cursorWorld, snapPx / camera.zoom);
     if (near) return { x: near.x, y: near.y };
     return snap ? snapToGrid(cursorWorld) : cursorWorld;
-  }, [tool, cursorWorld, pins, camera.zoom, snap]);
+  }, [tool, cursorWorld, pins, camera.zoom, snap, snapPx]);
 
   const symbolNearPin = useMemo(() => {
     if (tool !== 'symbol' || !cursorWorld) return null;
-    return nearestPin(pins, cursorWorld, 6 / camera.zoom);
-  }, [tool, cursorWorld, pins, camera.zoom]);
+    return nearestPin(pins, cursorWorld, snapPx / camera.zoom);
+  }, [tool, cursorWorld, pins, camera.zoom, snapPx]);
 
   const ghost = useMemo(() => {
     if (tool !== 'symbol' || !activeDef || !cursorWorld) return null;
@@ -373,39 +463,45 @@ function CadWorkspace({
     return null;
   }, [tool, wireSnapPoint, symbolNearPin]);
 
-  // Main canvas render.
+  // Main canvas render, at most once per display frame however many updates arrive.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.max(1, Math.round(size.w * dpr));
-    const ch = Math.max(1, Math.round(size.h * dpr));
-    // Resizing clears the canvas and reallocates its backing store, so only touch it on change.
-    if (canvas.width !== cw) canvas.width = cw;
-    if (canvas.height !== ch) canvas.height = ch;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    renderScene(ctx, {
-      project,
-      symbolMap,
-      camera,
-      width: size.w,
-      height: size.h,
-      selectedIds,
-      hoverId,
-      highlightWireIds,
-      highlightPinKeys,
-      showGrid,
-      showPins,
-      ghost,
-      wireDraft,
-      wirePreview,
-      rectDraft,
-      shapeDraft,
-      marquee,
-      snapPoint: snapIndicator
+    const frame = requestAnimationFrame(() => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(1, Math.round(size.w * dpr));
+      const ch = Math.max(1, Math.round(size.h * dpr));
+      // Resizing clears the canvas and reallocates its backing store, so only touch it on change.
+      if (canvas.width !== cw) canvas.width = cw;
+      if (canvas.height !== ch) canvas.height = ch;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderScene(ctx, {
+        project,
+        symbolMap,
+        camera,
+        width: size.w,
+        height: size.h,
+        selectedIds,
+        hoverId,
+        highlightWireIds,
+        highlightPinKeys,
+        showGrid,
+        showPins,
+        ghost,
+        wireDraft,
+        wirePreview,
+        rectDraft,
+        shapeDraft,
+        marquee,
+        snapPoint: snapIndicator,
+        junctions,
+        crossRefs,
+        folio: { name: folioName(stored, activeFolio), number: activeFolio + 1, count: folioTotal }
+      });
     });
+    return () => cancelAnimationFrame(frame);
   }, [
     project,
     symbolMap,
@@ -423,7 +519,12 @@ function CadWorkspace({
     rectDraft,
     shapeDraft,
     marquee,
-    snapIndicator
+    snapIndicator,
+    junctions,
+    crossRefs,
+    stored,
+    activeFolio,
+    folioTotal
   ]);
 
   // Wheel zoom needs a non-passive listener to prevent page scroll over the canvas.
@@ -453,11 +554,11 @@ function CadWorkspace({
 
   const snapForWire = useCallback(
     (world: Point) => {
-      const near = nearestPin(pins, world, 6 / camera.zoom);
+      const near = nearestPin(pins, world, snapPx / camera.zoom);
       if (near) return { x: near.x, y: near.y };
       return snap ? snapToGrid(world) : world;
     },
-    [pins, camera.zoom, snap]
+    [pins, camera.zoom, snap, snapPx]
   );
 
   const finishWire = useCallback(() => {
@@ -489,8 +590,8 @@ function CadWorkspace({
   // Automatic tagging is a Pro feature: the free plan only gets the letter, to complete by hand.
   const newTag = useCallback(
     (def: SymbolDef, entities: Entity[]) =>
-      isPro ? nextTag(def, entities) : `${(def.functionLetter || 'A').toUpperCase()}?`,
-    [isPro]
+      isPro ? nextTag(def, [...otherFolioEntities, ...entities]) : `${(def.functionLetter || 'A').toUpperCase()}?`,
+    [isPro, otherFolioEntities]
   );
 
   const deleteSelected = useCallback(() => {
@@ -501,52 +602,58 @@ function CadWorkspace({
     showToast('Sélection supprimée');
   }, [selectedIds, project, commit, showToast]);
 
+  const placeCopies = useCallback(
+    (source: Entity[], offset: Point) => {
+      const copies = pasteEntities(source, project.entities, offset, nextZ(project.entities), (sym, placed) => {
+        const def = symbolMap.get(sym.symbolKey);
+        return def ? newTag(def, placed) : sym.tag;
+      });
+      commit({ ...project, entities: [...project.entities, ...copies] });
+      setSelectedIds(new Set(copies.map((c) => c.id)));
+      return copies;
+    },
+    [project, symbolMap, newTag, commit]
+  );
+
   const duplicateSelected = useCallback(() => {
     const selected = project.entities.filter((e) => selectedIds.has(e.id));
     if (selected.length === 0) return;
-    const nextEntities = [...project.entities];
-    const copies: Entity[] = [];
-    for (const e of selected) {
-      if (e.kind === 'symbol') {
-        const def = symbolMap.get(e.symbolKey);
-        const copy: SymbolEntity = {
-          ...e,
-          id: uid(),
-          x: e.x + 10,
-          y: e.y + 10,
-          tag: def ? newTag(def, nextEntities) : e.tag,
-          z: nextZ(nextEntities)
-        };
-        nextEntities.push(copy);
-        copies.push(copy);
-      } else if (e.kind === 'wire') {
-        const copy: WireEntity = {
-          ...e,
-          id: uid(),
-          points: e.points.map((p) => ({ x: p.x + 10, y: p.y + 10 })),
-          z: nextZ(nextEntities)
-        };
-        nextEntities.push(copy);
-        copies.push(copy);
-      } else if (e.kind === 'text') {
-        const copy: TextEntity = { ...e, id: uid(), x: e.x + 10, y: e.y + 10, z: nextZ(nextEntities) };
-        nextEntities.push(copy);
-        copies.push(copy);
-      } else {
-        const copy: ShapeEntity = {
-          ...e,
-          id: uid(),
-          points: e.points.map((p) => ({ x: p.x + 10, y: p.y + 10 })),
-          z: nextZ(nextEntities)
-        };
-        nextEntities.push(copy);
-        copies.push(copy);
-      }
-    }
-    commit({ ...project, entities: nextEntities });
-    setSelectedIds(new Set(copies.map((c) => c.id)));
+    placeCopies(selected, { x: 10, y: 10 });
     showToast('Sélection dupliquée');
-  }, [selectedIds, project, symbolMap, newTag, commit, showToast]);
+  }, [selectedIds, project, placeCopies, showToast]);
+
+  const copySelected = useCallback(() => {
+    const selected = project.entities.filter((e) => selectedIds.has(e.id));
+    if (selected.length === 0) return;
+    clipboardRef.current = selected;
+    showToast(`${selected.length} objet${selected.length > 1 ? 's' : ''} copié${selected.length > 1 ? 's' : ''}`);
+  }, [selectedIds, project, showToast]);
+
+  const pasteClipboard = useCallback(() => {
+    if (clipboardRef.current.length === 0) return;
+    // Each paste lands 10 mm further, so repeated pastes do not stack on top of each other.
+    clipboardRef.current = placeCopies(clipboardRef.current, { x: 10, y: 10 });
+    setTool('select');
+    showToast('Collé');
+  }, [placeCopies, showToast]);
+
+  /** Moves the selection by (dx, dy) mm; wires attached to moved symbols follow. */
+  const nudgeSelected = useCallback(
+    (dx: number, dy: number) => {
+      if (selectedIds.size === 0) return;
+      const attachments = findWireAttachments(project.entities, selectedIds, symbolMap);
+      const originalWires = new Map<string, WireEntity>();
+      for (const e of project.entities) if (e.kind === 'wire') originalWires.set(e.id, e);
+      const deltas = new Map<string, Point>();
+      const moved = project.entities.map((e) => {
+        if (!selectedIds.has(e.id)) return e;
+        if (e.kind === 'symbol') deltas.set(e.id, { x: dx, y: dy });
+        return moveEntity(e, dx, dy, false);
+      });
+      commit({ ...project, entities: followAttachedWires(moved, originalWires, attachments, deltas) });
+    },
+    [selectedIds, project, symbolMap, commit]
+  );
 
   const rotateSelected = useCallback(() => {
     if (!project.entities.some((e) => selectedIds.has(e.id) && e.kind === 'symbol')) return;
@@ -591,9 +698,112 @@ function CadWorkspace({
     showToast('Fils numérotés par potentiel');
   }, [isPro, project, symbolMap, commit, showToast]);
 
+  // Folios: switching keeps the view, clears what belongs to the folio left behind.
+  const clearTransient = useCallback(() => {
+    setSelectedIds(new Set());
+    setWireDraft([]);
+    setRectDraft(null);
+    setShapeDraft(null);
+    setMarquee(null);
+    setHighlightNet(null);
+    setHoverId(null);
+  }, []);
+
+  const goToFolio = useCallback(
+    (index: number) => {
+      if (index < 0 || index >= folioTotal || index === activeFolio) return;
+      clearTransient();
+      setActiveFolio(index);
+    },
+    [folioTotal, activeFolio, clearTransient]
+  );
+
+  const handleAddFolio = useCallback(() => {
+    if (folioTotal >= MAX_FOLIOS) {
+      showToast(`${MAX_FOLIOS} folios au maximum dans l’atelier en ligne`);
+      return;
+    }
+    const { project: next, index } = addFolio(stored, activeFolio);
+    commitStored(next);
+    clearTransient();
+    setActiveFolio(index);
+    showToast(`${folioName(next, index)} ajouté`);
+  }, [folioTotal, stored, activeFolio, commitStored, clearTransient, showToast]);
+
+  const handleRemoveFolio = useCallback(() => {
+    if (folioTotal <= 1) return;
+    const name = folioName(stored, activeFolio);
+    commitStored(removeFolio(stored, activeFolio));
+    clearTransient();
+    setActiveFolio(Math.max(0, activeFolio - 1));
+    showToast(`${name} supprimé · Ctrl+Z pour annuler`);
+  }, [folioTotal, stored, activeFolio, commitStored, clearTransient, showToast]);
+
+  const handleMoveFolio = useCallback(
+    (direction: -1 | 1) => {
+      const to = activeFolio + direction;
+      if (to < 0 || to >= folioTotal) return;
+      commitStored(moveFolio(stored, activeFolio, to));
+      setActiveFolio(to);
+    },
+    [activeFolio, folioTotal, stored, commitStored]
+  );
+
+  const handleRenameFolio = useCallback(
+    (index: number, name: string) => {
+      const next = name.trim();
+      if (!next || next === folioName(stored, index)) return;
+      commitStored(renameFolio(stored, index, next));
+    },
+    [stored, commitStored]
+  );
+
+  /** Opens the folio of an entity, selects it and centres the view on it (cross-references). */
+  const goToEntity = useCallback(
+    (id: string) => {
+      const index = findEntityFolio(stored, id);
+      if (index < 0) return;
+      const entity = folioView(stored, index).entities.find((e) => e.id === id);
+      if (!entity) return;
+      clearTransient();
+      setActiveFolio(index);
+      setSelectedIds(new Set([id]));
+      setTool('select');
+      setInspectorTab('props');
+      const b = entityBounds(entity, symbolMap);
+      setCamera((prev) => ({
+        ...prev,
+        x: (b.minX + b.maxX) / 2 - size.w / (2 * prev.zoom),
+        y: (b.minY + b.maxY) / 2 - size.h / (2 * prev.zoom)
+      }));
+    },
+    [stored, symbolMap, size, clearTransient]
+  );
+
+
+  // Same tag elsewhere in the project, for the inspector's cross-reference list.
+  const crossLinks = useMemo(() => {
+    if (selectedEntities.length !== 1) return [];
+    const sel = selectedEntities[0];
+    if (sel.kind !== 'symbol' || !sel.tag.trim() || sel.tag.endsWith('?')) return [];
+    const links: { id: string; label: string; address: string }[] = [];
+    allFolios(stored).forEach((folio, index) => {
+      for (const e of folio.entities) {
+        if (e.kind !== 'symbol' || e.id === sel.id || e.tag !== sel.tag) continue;
+        links.push({
+          id: e.id,
+          label: symbolMap.get(e.symbolKey)?.name ?? e.symbolKey,
+          address: folioAddress(index, e.x)
+        });
+      }
+    });
+    return links;
+  }, [selectedEntities, stored, symbolMap]);
+
   const resetWorkspace = useCallback(
     (next: ProjectState) => {
       reset(next);
+      setActiveFolio(0);
       setSelectedIds(new Set());
       setTool('select');
       setWireDraft([]);
@@ -611,7 +821,7 @@ function CadWorkspace({
   const handleNew = () => {
     setTourStep(null);
     resetWorkspace(createEmptyProject());
-    showToast('Nouveau folio créé');
+    showToast('Nouveau projet créé');
   };
 
   const handleDemo = () => {
@@ -673,13 +883,23 @@ function CadWorkspace({
   };
 
   const handleExportJson = () => {
-    exportProjectJson(project);
+    exportProjectJson(stored);
     showToast('Projet JSON exporté');
+  };
+
+  const handleExportPdf = async () => {
+    try {
+      showToast('Préparation du PDF…');
+      await exportProjectPdf(stored, symbolMap);
+      showToast(`PDF exporté · ${folioTotal} folio${folioTotal > 1 ? 's' : ''} A3`);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Export PDF impossible');
+    }
   };
 
   const handleExportPng = async () => {
     try {
-      await exportProjectPng(project, symbolMap);
+      await exportProjectPng(stored, activeFolio, symbolMap);
       showToast('Folio exporté en PNG');
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Export PNG impossible');
@@ -687,6 +907,7 @@ function CadWorkspace({
   };
 
   const onPickSymbol = useCallback((def: SymbolDef) => {
+    setMobilePanel(null);
     setActiveSymbolKey(def.key);
     setTool('symbol');
     setWireDraft([]);
@@ -734,58 +955,17 @@ function CadWorkspace({
   }, []);
 
   // Pointer interaction.
-  const onPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    canvas.focus({ preventScroll: true });
-    const { sx, sy, world } = getCanvasPoint(e);
-    canvas.setPointerCapture(e.pointerId);
-
-    if (e.button === 1 || tool === 'pan' || spaceRef.current) {
-      dragRef.current = { type: 'pan', lastX: sx, lastY: sy };
-      e.preventDefault();
-      return;
-    }
-    if (e.button !== 0) return;
-    if (tool === 'wire' && e.detail >= 2) return;
-
-    if (tool === 'select') {
-      const hit = hitTest(sortedDesc, symbolMap, world, camera.zoom);
-      if (hit) {
-        let nextSel = new Set(selectedIds);
-        if (e.shiftKey) {
-          if (nextSel.has(hit.id)) nextSel.delete(hit.id);
-          else nextSel.add(hit.id);
-        } else if (!nextSel.has(hit.id)) {
-          nextSel = new Set([hit.id]);
-        }
-        setSelectedIds(nextSel);
-        setInspectorTab('props');
-        if (nextSel.has(hit.id)) {
-          dragRef.current = {
-            type: 'move',
-            startWorld: world,
-            original: project,
-            selectedIds: nextSel,
-            moved: false
-          };
-        }
-        return;
-      }
-      if (!e.shiftKey) setSelectedIds(new Set());
-      dragRef.current = { type: 'marquee', startWorld: world, additive: e.shiftKey };
-      setMarquee({ x1: world.x, y1: world.y, x2: world.x, y2: world.y });
-      return;
-    }
-
+  /** Click or tap with a placing tool: symbol, wire corner or text. */
+  const applyTap = (world: Point, shiftKey: boolean) => {
     if (tool === 'symbol' && activeDef) {
       let gx: number;
       let gy: number;
-      if (symbolNearPin && activeDef.connectionPoints && activeDef.connectionPoints.length > 0) {
+      const nearPin = nearestPin(pins, world, snapPx / camera.zoom);
+      if (nearPin && activeDef.connectionPoints && activeDef.connectionPoints.length > 0) {
         const local = activeDef.connectionPoints[0].position;
         const t = transformLocal({ x: local[0], y: local[1] }, rotation, mirror);
-        gx = symbolNearPin.x - t.x;
-        gy = symbolNearPin.y - t.y;
+        gx = nearPin.x - t.x;
+        gy = nearPin.y - t.y;
       } else {
         const p = snap ? snapToGrid(world) : world;
         gx = p.x;
@@ -814,7 +994,7 @@ function CadWorkspace({
         setWireDraft([{ x: p.x, y: p.y }]);
       } else {
         const last = wireDraft[wireDraft.length - 1];
-        const path = orthogonalPath(last, { x: p.x, y: p.y }, e.shiftKey);
+        const path = orthogonalPath(last, { x: p.x, y: p.y }, shiftKey);
         const end = path[path.length - 1];
         if (Math.hypot(end.x - last.x, end.y - last.y) > 0.01) {
           setWireDraft([...wireDraft, ...path.slice(1)]);
@@ -839,6 +1019,111 @@ function CadWorkspace({
       setTool('select');
       setInspectorTab('props');
       showToast('Texte ajouté');
+    }
+  };
+
+  /** Ends a symbol drag; an unfinished one (second finger down) puts everything back. */
+  const endMove = (drag: Extract<DragState, { type: 'move' }>, keep: boolean) => {
+    setMovingSnapshot(null);
+    if (!drag.moved) return;
+    if (keep) commitTransient(drag.original);
+    else setProject(() => drag.original);
+  };
+
+  /** Two fingers on the canvas: whatever the first finger started gives way to pinch and pan. */
+  const startPinch = () => {
+    const [a, b] = [...touchPointsRef.current.values()];
+    const drag = dragRef.current;
+    if (drag?.type === 'move') endMove(drag, false);
+    setMarquee(null);
+    setRectDraft(null);
+    setShapeDraft(null);
+    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    dragRef.current = {
+      type: 'pinch',
+      startDist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+      startZoom: camera.zoom,
+      anchor: screenToWorld(mid.x, mid.y, camera)
+    };
+  };
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    canvas.focus({ preventScroll: true });
+    const { sx, sy, world } = getCanvasPoint(e);
+    canvas.setPointerCapture(e.pointerId);
+    const isTouch = e.pointerType === 'touch';
+    setTouchMode(isTouch);
+
+    if (isTouch) {
+      touchPointsRef.current.set(e.pointerId, { x: sx, y: sy });
+      if (touchPointsRef.current.size >= 2) {
+        startPinch();
+        return;
+      }
+    }
+
+    if (readOnly && e.button === 0) {
+      // Read mode: a click selects (to read its cross-references), a drag moves the view.
+      const hit = hitTest(sortedDesc, symbolMap, world, camera.zoom, isTouch ? PICK_PX.touch : PICK_PX.mouse);
+      setSelectedIds(hit ? new Set([hit.id]) : new Set());
+      if (hit) setInspectorTab('props');
+      dragRef.current = { type: 'pan', lastX: sx, lastY: sy };
+      return;
+    }
+
+    if (e.button === 1 || tool === 'pan' || spaceRef.current) {
+      dragRef.current = { type: 'pan', lastX: sx, lastY: sy };
+      e.preventDefault();
+      return;
+    }
+    if (e.button !== 0) return;
+    if (tool === 'wire' && e.detail >= 2) return;
+
+    if (tool === 'select') {
+      const pick = isTouch ? PICK_PX.touch : PICK_PX.mouse;
+      const hit = hitTest(sortedDesc, symbolMap, world, camera.zoom, pick);
+      if (hit) {
+        let nextSel = new Set(selectedIds);
+        if (e.shiftKey) {
+          if (nextSel.has(hit.id)) nextSel.delete(hit.id);
+          else nextSel.add(hit.id);
+        } else if (!nextSel.has(hit.id)) {
+          nextSel = new Set([hit.id]);
+        }
+        setSelectedIds(nextSel);
+        setInspectorTab('props');
+        if (nextSel.has(hit.id)) {
+          const originalWires = new Map<string, WireEntity>();
+          for (const ent of project.entities) if (ent.kind === 'wire') originalWires.set(ent.id, ent);
+          dragRef.current = {
+            type: 'move',
+            startWorld: world,
+            original: project,
+            selectedIds: nextSel,
+            moved: false,
+            attachments: findWireAttachments(project.entities, nextSel, symbolMap),
+            originalWires
+          };
+          setMovingSnapshot(project.entities);
+        }
+        return;
+      }
+      if (!e.shiftKey) setSelectedIds(new Set());
+      dragRef.current = { type: 'marquee', startWorld: world, additive: e.shiftKey };
+      setMarquee({ x1: world.x, y1: world.y, x2: world.x, y2: world.y });
+      return;
+    }
+
+    if (tool === 'symbol' || tool === 'wire' || tool === 'text') {
+      if (isTouch) {
+        // A finger acts on release: a second finger (pinch) or a slide (pan) cancels the tap.
+        dragRef.current = { type: 'tap', startX: sx, startY: sy, world, shiftKey: e.shiftKey };
+        setCursorWorld(world);
+      } else {
+        applyTap(world, e.shiftKey);
+      }
       return;
     }
 
@@ -865,12 +1150,35 @@ function CadWorkspace({
 
   const onPointerMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const { sx, sy, world } = getCanvasPoint(e);
+    const drag = dragRef.current;
+
+    if (e.pointerType === 'touch' && touchPointsRef.current.has(e.pointerId)) {
+      touchPointsRef.current.set(e.pointerId, { x: sx, y: sy });
+      if (drag?.type === 'pinch') {
+        const [a, b] = [...touchPointsRef.current.values()];
+        if (!a || !b) return;
+        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+        const zoom = clamp((drag.startZoom * Math.hypot(a.x - b.x, a.y - b.y)) / drag.startDist, 0.25, 24);
+        // The world point first under the fingers stays under them: zoom and pan in one gesture.
+        setCamera({ zoom, x: drag.anchor.x - mid.x / zoom, y: drag.anchor.y - mid.y / zoom });
+        return;
+      }
+    }
+    if (drag?.type === 'pinch') return;
+
+    if (drag?.type === 'tap') {
+      // A finger that slides is panning the view, not placing.
+      if (Math.hypot(sx - drag.startX, sy - drag.startY) > 10) {
+        dragRef.current = { type: 'pan', lastX: sx, lastY: sy };
+      }
+      return;
+    }
+
     setCursorWorld(world);
     setShiftDown(e.shiftKey);
-    const drag = dragRef.current;
     if (!drag) {
-      if (tool === 'select') {
-        const hit = hitTest(sortedDesc, symbolMap, world, camera.zoom);
+      if (tool === 'select' && e.pointerType !== 'touch') {
+        const hit = hitTest(sortedDesc, symbolMap, world, camera.zoom, pickPx);
         setHoverId(hit?.id ?? null);
       } else {
         setHoverId(null);
@@ -891,9 +1199,16 @@ function CadWorkspace({
       const dx = world.x - drag.startWorld.x;
       const dy = world.y - drag.startWorld.y;
       if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) drag.moved = true;
-      const nextEntities = drag.original.entities.map((ent) =>
-        drag.selectedIds.has(ent.id) ? moveEntity(ent, dx, dy, snap) : ent
-      );
+      const deltas = new Map<string, Point>();
+      const movedEntities = drag.original.entities.map((ent) => {
+        if (!drag.selectedIds.has(ent.id)) return ent;
+        const next = moveEntity(ent, dx, dy, snap);
+        if (ent.kind === 'symbol' && next.kind === 'symbol') {
+          deltas.set(ent.id, { x: next.x - ent.x, y: next.y - ent.y });
+        }
+        return next;
+      });
+      const nextEntities = followAttachedWires(movedEntities, drag.originalWires, drag.attachments, deltas);
       setProject((prev) => ({ ...prev, entities: nextEntities }));
       return;
     }
@@ -929,12 +1244,23 @@ function CadWorkspace({
     } catch {
       // Pointer capture can already be released.
     }
+    touchPointsRef.current.delete(e.pointerId);
     const drag = dragRef.current;
+    if (drag?.type === 'pinch') {
+      // The gesture ends with the last finger; a finger left behind does nothing.
+      if (touchPointsRef.current.size === 0) dragRef.current = null;
+      return;
+    }
     dragRef.current = null;
     if (!drag) return;
 
+    if (drag.type === 'tap') {
+      applyTap(drag.world, drag.shiftKey);
+      return;
+    }
+
     if (drag.type === 'move') {
-      if (drag.moved) commitTransient(drag.original);
+      endMove(drag, true);
       return;
     }
 
@@ -1015,8 +1341,9 @@ function CadWorkspace({
   };
 
   const onPointerCancel = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    touchPointsRef.current.delete(e.pointerId);
     const drag = dragRef.current;
-    if (drag?.type === 'move' && drag.moved) commitTransient(drag.original);
+    if (drag?.type === 'move') endMove(drag, true);
     dragRef.current = null;
     setMarquee(null);
     setRectDraft(null);
@@ -1059,6 +1386,9 @@ function CadWorkspace({
         return;
       }
       const key = e.key.toLowerCase();
+      if (readOnly && key !== 'pageup' && key !== 'pagedown' && key !== 'escape' && !['+', '=', '-', '0'].includes(key)) {
+        return;
+      }
       if (key === 'escape') {
         setWireDraft([]);
         setRectDraft(null);
@@ -1090,6 +1420,16 @@ function CadWorkspace({
         duplicateSelected();
         return;
       }
+      if ((e.ctrlKey || e.metaKey) && key === 'c') {
+        e.preventDefault();
+        copySelected();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && key === 'v') {
+        e.preventDefault();
+        pasteClipboard();
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && key === 'a') {
         e.preventDefault();
         setSelectedIds(new Set(project.entities.map((x) => x.id)));
@@ -1097,6 +1437,25 @@ function CadWorkspace({
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+      const arrows: Record<string, [number, number]> = {
+        arrowleft: [-1, 0],
+        arrowright: [1, 0],
+        arrowup: [0, -1],
+        arrowdown: [0, 1]
+      };
+      if (arrows[key] && selectedIds.size > 0) {
+        e.preventDefault();
+        // One grid step, or 1 mm with Shift for fine placement.
+        const step = e.shiftKey ? 1 : FOLIO.grid;
+        nudgeSelected(arrows[key][0] * step, arrows[key][1] * step);
+        return;
+      }
+
+      if (key === 'pageup' || key === 'pagedown') {
+        e.preventDefault();
+        goToFolio(activeFolio + (key === 'pageup' ? -1 : 1));
+        return;
+      }
       if (key === 'enter') {
         if (tool === 'wire') {
           e.preventDefault();
@@ -1153,7 +1512,14 @@ function CadWorkspace({
     undo,
     redo,
     finishWire,
-    fitView
+    fitView,
+    copySelected,
+    pasteClipboard,
+    nudgeSelected,
+    selectedIds,
+    goToFolio,
+    activeFolio,
+    readOnly
   ]);
 
   const hint = useMemo(() => {
@@ -1166,14 +1532,16 @@ function CadWorkspace({
     if (tool === 'wire') {
       return wireDraft.length === 0
         ? 'Cliquez une broche ou un point pour commencer le fil'
-        : 'Cliquez pour le coude suivant · Maj = vertical d’abord · Entrée ou double-clic pour terminer';
+        : touchMode
+          ? 'Touchez pour le coude suivant · « Terminer le fil » pour finir'
+          : 'Cliquez pour le coude suivant · Maj = vertical d’abord · Entrée ou double-clic pour terminer';
     }
     if (tool === 'text') return 'Cliquez sur le folio pour poser un texte';
     if (tool === 'rect') return 'Glissez pour tracer un rectangle';
     if (tool === 'line') return 'Cliquez et glissez pour tracer une ligne';
     if (tool === 'circle') return 'Cliquez au centre et glissez pour tracer un cercle';
     return 'Glissez pour déplacer la vue';
-  }, [tool, activeDef, wireDraft.length]);
+  }, [tool, activeDef, wireDraft.length, touchMode]);
 
   const cursor =
     tool === 'pan' || spaceDown
@@ -1189,7 +1557,7 @@ function CadWorkspace({
   const zoomPercent = Math.round((camera.zoom / 3) * 100);
 
   return (
-    <div className="cad-shell">
+    <div className={`cad-shell ${fullscreen ? 'cad-shell--full' : ''} ${readOnly ? 'is-readonly' : ''}`}>
       <div className="cad-topbar">
         <div className="cad-brand">
           <span className="cad-brand-mark">
@@ -1207,15 +1575,15 @@ function CadWorkspace({
             onCommit={(name) => commit({ ...project, name })}
           />
           <span className="cad-project-meta">
-            1 · Folio 1{project.extraFolios && project.extraFolios.length > 0 ? ` · +${project.extraFolios.length} folio(s) conservé(s)` : ''}
+            {activeFolio + 1}/{folioTotal} · {folioName(stored, activeFolio)}
           </span>
         </div>
 
         <div className="cad-top-actions">
-          <button type="button" className="cad-icon-btn" onClick={undo} disabled={!canUndo} title="Annuler (Ctrl+Z)">
+          <button type="button" className="cad-icon-btn" onClick={undo} disabled={readOnly || !canUndo} title="Annuler (Ctrl+Z)">
             <Icon name="undo" size={16} />
           </button>
-          <button type="button" className="cad-icon-btn" onClick={redo} disabled={!canRedo} title="Rétablir (Ctrl+Y)">
+          <button type="button" className="cad-icon-btn" onClick={redo} disabled={readOnly || !canRedo} title="Rétablir (Ctrl+Y)">
             <Icon name="redo" size={16} />
           </button>
           <span className="cad-sep" />
@@ -1242,6 +1610,32 @@ function CadWorkspace({
           <button type="button" className="cad-text-btn primary" onClick={handleExportPng}>
             <Icon name="image" size={14} /> PNG
           </button>
+          <button type="button" className="cad-text-btn" onClick={handleExportPdf} title="Tous les folios en PDF A3">
+            <Icon name="file" size={14} /> PDF
+          </button>
+          <button
+            type="button"
+            className={`cad-text-btn ${readOnly ? 'tour-on' : ''}`}
+            onClick={() => {
+              setReadOnly((v) => !v);
+              setTool('select');
+              setWireDraft([]);
+              showToast(readOnly ? 'Modification réactivée' : 'Mode lecture : le folio ne peut plus être modifié');
+            }}
+            aria-pressed={readOnly}
+            title="Mode lecture : consulter sans risque de modifier"
+          >
+            Lecture
+          </button>
+          {fullscreen ? (
+            <a className="cad-text-btn" href="#application" title="Revenir au site">
+              <Icon name="close" size={14} /> Quitter
+            </a>
+          ) : (
+            <a className="cad-text-btn" href="#atelier" title="Ouvrir l’atelier en plein écran">
+              <Icon name="fit" size={14} /> Plein écran
+            </a>
+          )}
           <button
             type="button"
             className={`cad-text-btn ${accountOpen ? 'tour-on' : ''}`}
@@ -1271,7 +1665,7 @@ function CadWorkspace({
         </div>
       </div>
 
-      <div className="cad-body">
+      <div className={`cad-body ${mobilePanel ? `show-${mobilePanel}` : ''}`}>
         <SymbolLibrary
           symbols={symbols}
           activeKey={activeSymbolKey}
@@ -1380,6 +1774,21 @@ function CadWorkspace({
                 }
               }}
             />
+            {tool === 'wire' && wireDraft.length > 0 && (
+              <div className="cad-wire-actions">
+                <button type="button" className="btn-soft btn-small" onClick={() => setWireDraft([])}>
+                  Annuler le fil
+                </button>
+                <button
+                  type="button"
+                  className="cad-tour-next"
+                  onClick={finishWire}
+                  disabled={wireDraft.length < 2}
+                >
+                  Terminer le fil
+                </button>
+              </div>
+            )}
             <div className="cad-hint">
               <span className="cad-hint-dot" />
               {hint}
@@ -1448,10 +1857,14 @@ function CadWorkspace({
                   <li><kbd>Espace</kbd> + glisser<span>Déplacer la vue</span></li>
                   <li><kbd>R</kbd> / <kbd>M</kbd><span>Pivoter / miroir un symbole</span></li>
                   <li><kbd>Ctrl</kbd> + <kbd>D</kbd><span>Dupliquer la sélection</span></li>
+                  <li><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd><span>Copier / coller</span></li>
+                  <li><kbd>Flèches</kbd><span>Déplacer de 5 mm (Maj : 1 mm)</span></li>
+                  <li>Deux doigts<span>Zoomer et déplacer la vue (tactile)</span></li>
                   <li><kbd>Suppr</kbd><span>Supprimer la sélection</span></li>
                   <li><kbd>Ctrl</kbd> + <kbd>Z</kbd><span>Annuler</span></li>
                   <li><kbd>Échap</kbd><span>Annuler l’outil et la sélection</span></li>
                   <li><kbd>0</kbd><span>Ajuster la feuille</span></li>
+                  <li><kbd>Page préc.</kbd> / <kbd>Page suiv.</kbd><span>Folio précédent / suivant</span></li>
                 </ul>
                 <div className="cad-help-type">
                   <span><i className="dot power" /> Puissance</span>
@@ -1460,6 +1873,98 @@ function CadWorkspace({
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="cad-mobile-bar">
+            <button
+              type="button"
+              className={`cad-text-btn ${mobilePanel === 'library' ? 'tour-on' : ''}`}
+              onClick={() => setMobilePanel((p) => (p === 'library' ? null : 'library'))}
+              disabled={readOnly}
+            >
+              <Icon name="symbol" size={14} /> Symboles
+            </button>
+            <button
+              type="button"
+              className={`cad-text-btn ${mobilePanel === 'inspector' ? 'tour-on' : ''}`}
+              onClick={() => setMobilePanel((p) => (p === 'inspector' ? null : 'inspector'))}
+            >
+              <Icon name="cursor" size={14} /> Propriétés{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
+            </button>
+            <button type="button" className="cad-icon-btn" onClick={fitView} title="Ajuster à la feuille">
+              <Icon name="fit" size={16} />
+            </button>
+          </div>
+
+          <div className="cad-folios" role="tablist" aria-label="Folios du projet">
+            <div className="cad-folio-tabs">
+              {allFolios(stored).map((folio, index) =>
+                renamingFolio === index ? (
+                  <input
+                    key={`rename-${index}`}
+                    className="cad-folio-rename"
+                    defaultValue={folio.name}
+                    autoFocus
+                    maxLength={120}
+                    aria-label="Nom du folio"
+                    onBlur={(e) => {
+                      handleRenameFolio(index, e.currentTarget.value);
+                      setRenamingFolio(null);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur();
+                      if (e.key === 'Escape') setRenamingFolio(null);
+                    }}
+                  />
+                ) : (
+                  <button
+                    key={index}
+                    type="button"
+                    role="tab"
+                    aria-selected={index === activeFolio}
+                    className={`cad-folio-tab ${index === activeFolio ? 'active' : ''}`}
+                    onClick={() => goToFolio(index)}
+                    onDoubleClick={() => !readOnly && setRenamingFolio(index)}
+                    title="Double-clic pour renommer · Page préc./suiv. pour changer de folio"
+                  >
+                    <span className="cad-folio-num">{index + 1}</span>
+                    {folio.name}
+                  </button>
+                )
+              )}
+            </div>
+            <div className="cad-folio-actions">
+              <button type="button" className="cad-icon-btn" onClick={handleAddFolio} disabled={readOnly} title="Nouveau folio après celui-ci">
+                <Icon name="plus" size={15} />
+              </button>
+              <button
+                type="button"
+                className="cad-icon-btn"
+                onClick={() => handleMoveFolio(-1)}
+                disabled={readOnly || activeFolio === 0}
+                title="Avancer le folio"
+              >
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button
+                type="button"
+                className="cad-icon-btn"
+                onClick={() => handleMoveFolio(1)}
+                disabled={readOnly || activeFolio >= folioTotal - 1}
+                title="Reculer le folio"
+              >
+                <span aria-hidden="true">›</span>
+              </button>
+              <button
+                type="button"
+                className="cad-icon-btn"
+                onClick={handleRemoveFolio}
+                disabled={readOnly || folioTotal <= 1}
+                title="Supprimer ce folio (Ctrl+Z pour annuler)"
+              >
+                <Icon name="trash" size={15} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1481,12 +1986,14 @@ function CadWorkspace({
           onMirror={mirrorSelected}
           onAutoNumber={autoNumberAll}
           onSelectEntity={onSelectEntity}
+          crossLinks={crossLinks}
+          onGoTo={goToEntity}
         />
       </div>
 
       {accountOpen && (
         <AccountPanel
-          project={project}
+          project={stored}
           isPro={isPro}
           onAccount={refreshPlan}
           onClose={() => setAccountOpen(false)}

@@ -69,14 +69,18 @@ export function sortByZDesc(entities: Entity[]): Entity[] {
   return [...entities].sort((a, b) => b.z - a.z);
 }
 
-/** Topmost entity under a world point. `sorted` must be sorted by descending z. */
+/**
+ * Topmost entity under a world point. `sorted` must be sorted by descending z.
+ * `tolerancePx` is the pick radius in screen pixels (larger for a finger than a mouse).
+ */
 export function hitTest(
   sorted: Entity[],
   symbolMap: Map<string, SymbolDef>,
   p: Point,
-  zoom: number
+  zoom: number,
+  tolerancePx = 5
 ): Entity | null {
-  const tol = 5 / zoom;
+  const tol = tolerancePx / zoom;
   for (const e of sorted) {
     if (e.kind === 'symbol') {
       const def = symbolMap.get(e.symbolKey);
