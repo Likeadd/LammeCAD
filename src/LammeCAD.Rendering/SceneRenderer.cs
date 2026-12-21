@@ -74,6 +74,17 @@ public sealed class RenderOptions
     /// seulement, jamais dans le contenu en cache, l'impression ni l'export (nul : aucune pastille).
     /// </summary>
     public IssueMarkers? Markers { get; set; }
+    /// <summary>État du mode Simulation (potentiels sous tension, charges alimentées, organes actionnés) : calque d'interaction seulement, jamais persisté ni imprimé (nul : hors simulation).</summary>
+    public SimulationHighlight? Simulation { get; set; }
+}
+
+/// <summary>Surbrillance de la simulation : fils sous tension, symboles alimentés ou actionnés, fils en court-circuit.</summary>
+public sealed record SimulationHighlight(IReadOnlySet<EntityId> LiveWires, IReadOnlySet<EntityId> Powered, IReadOnlySet<EntityId> Actuated, IReadOnlySet<EntityId> ShortWires)
+{
+    public static SKColor Live { get; } = new(0xE5, 0x39, 0x35);
+    public static SKColor PoweredColor { get; } = new(0x2E, 0x9E, 0x44);
+    public static SKColor ActuatedColor { get; } = new(0xF5, 0x9E, 0x0B);
+    public static SKColor Short { get; } = new(0x9C, 0x27, 0xB0);
 }
 
 
@@ -344,6 +355,7 @@ public sealed class SceneRenderer
 
     private void DrawOverlay(SKCanvas canvas, EntityId folioId, Theme th, double px, RenderOptions options, Selection? selection, Tool? tool)
     {
+        if (!_contentOnly && options.Simulation is { } sim) DrawSimulation(canvas, folioId, sim, px);
         if (!_contentOnly && options.Trace is { } trace) DrawTrace(canvas, folioId, trace, px);
         if (selection != null)
             foreach (var id in selection.Ids)
@@ -1055,6 +1067,37 @@ public sealed class SceneRenderer
                 var p = s.Transform.Apply(cp.Position);
                 c.DrawCircle((float)p.X, (float)p.Y, (float)Math.Max(1.0, 3 * px), dot);
             }
+    }
+
+    /// <summary>Simulation : fils sous tension en rouge épais, court-circuit en violet pointillé, cadre vert autour des charges alimentées, orange autour des organes actionnés ou bobines excitées.</summary>
+    private void DrawSimulation(SKCanvas c, EntityId folioId, SimulationHighlight sim, double px)
+    {
+        void Wires(IReadOnlySet<EntityId> ids, SKColor color, bool dashed)
+        {
+            using var line = Stroke(color, Math.Max(0.6, 2.5 * px), px);
+            line.StrokeCap = SKStrokeCap.Round;
+            line.StrokeJoin = SKStrokeJoin.Round;
+            if (dashed) line.PathEffect = SKPathEffect.CreateDash(new[] { (float)(6 * px), (float)(4 * px) }, 0);
+            foreach (var id in ids)
+            {
+                if (_doc.Get<Wire>(id) is not { } w || w.FolioId != folioId || w.Points.Count < 2) continue;
+                using var path = new SKPath();
+                path.MoveTo((float)w.Points[0].X, (float)w.Points[0].Y);
+                for (int i = 1; i < w.Points.Count; i++) path.LineTo((float)w.Points[i].X, (float)w.Points[i].Y);
+                c.DrawPath(path, line);
+            }
+        }
+        void Frames(IReadOnlySet<EntityId> ids, SKColor color, double grow)
+        {
+            using var pen = Stroke(color, Math.Max(0.4, 2 * px), px);
+            foreach (var id in ids)
+                if (_doc.Get<SymbolInstance>(id) is { } s && s.FolioId == folioId && EntityGeometry.Bounds(s, _index.Catalog) is { } b)
+                    c.DrawRoundRect(new SKRect((float)(b.X - grow), (float)(b.Y - grow), (float)(b.Right + grow), (float)(b.Bottom + grow)), 1, 1, pen);
+        }
+        Wires(sim.LiveWires, SimulationHighlight.Live, false);
+        Wires(sim.ShortWires, SimulationHighlight.Short, true);
+        Frames(sim.Actuated, SimulationHighlight.ActuatedColor, 2.5);
+        Frames(sim.Powered, SimulationHighlight.PoweredColor, 1.2);
     }
 
     private void DrawSelection(SKCanvas c, FolioEntity e, Theme th, double px)

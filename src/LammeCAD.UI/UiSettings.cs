@@ -45,6 +45,7 @@ public sealed class UiSettings
     public bool SnapTextToGrid { get; set; } = true;
 
     /// <summary>Pose de symboles accrochée au milieu des colonnes et rangées du cadre (désactivé par défaut).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]   // absent tant qu'inactif : réglages existants réécrits à l'identique
     public bool SnapToFrame { get; set; }
     public bool ShowRulers { get; set; }
 

@@ -7,6 +7,29 @@
 - **Detectar designaciones duplicadas** (`check.duplicate.tags`, hecho).
 - **Exportar el informe de verificación** (`check.export`, hecho): Excel, CSV, PDF y JSON (`lammecad-check/1`). Un informe obsoleto se recalcula antes de exportar.
 
+## Verificación y conformidad
+
+`check.conformity` (`F6`) lanza las comprobaciones antes de fabricar el armario o la instalación, en los esquemas de potencia y de mando, aunque estén a medio dibujar. Los hallazgos se ordenan por gravedad en la pestaña Verificación; un doble clic lleva al defecto.
+
+- **Bobina en cortocircuito** (error): sus dos bornes en el mismo potencial. **Bobina sin retorno**: un borne conectado y el otro libre.
+- **Carga sin protección**: un motor o una carga comparte potencial con un borne de fuente, sin interruptor automático, fusible ni contactor entre ambos.
+- **Sección de hilo insuficiente**: sección del hilo (tipo de hilo, p. ej. «1,5 mm²») inferior a la sección habitual para el calibre de la protección (atributo `rating` o `calibre`, p. ej. «16A»). Tabla indicativa, a validar.
+- **Masa sin PE** (error): borne de tierra de un aparato sin conectar. **Clase de hilo incoherente**: hilo del potencial PE en otra clase, o hilo de clase PE en otro potencial con nombre.
+- También incluidos: cortocircuitos entre potenciales con nombre (fases, neutro, PE), bornes libres, contactos sin bobina o en exceso, conflictos de tensión, hilo verde-amarillo fuera de PE.
+
+Es una verificación lógica del esquema: no sustituye ni a un electricista cualificado ni la NF C 15-100 / IEC 60204-1.
+
+## Simulación del mando
+
+`sim.toggle` (`Ctrl+F6`) pasa al modo Simulación para probar el esquema antes de cablear el armario. Un clic en un pulsador lo acciona mientras se mantiene pulsado el botón del ratón; un interruptor, un selector con enclavamiento, una parada de emergencia o un sensor cambian en cada clic.
+
+- Los hilos con tensión aparecen en rojo, las cargas alimentadas (bobinas, pilotos, motores) enmarcadas en verde, los aparatos accionados y las bobinas excitadas en naranja.
+- Una bobina excitada conmuta todos los contactos con la misma referencia, en todos los folios: autoalimentación, enclavamientos y contactos de potencia la siguen.
+- Temporizadores: bobina temporizada a la conexión o a la desconexión, retardo leído del atributo `delay` (3 s por defecto), contactos temporizados 55-56 / 57-58 o 65-66 / 67-68…
+- En potencia, las protecciones se suponen armadas: un motor gira cuando su contactor está cerrado.
+- Un cortocircuito (fase unida al neutro o a otra fase sin carga) se indica y se muestra en violeta discontinuo; también un esquema que no se estabiliza (relés que oscilan).
+- `sim.reset` lo devuelve todo al reposo. La simulación no modifica el proyecto ni se guarda; cualquier cambio del esquema la detiene.
+
 ## Revisiones
 
 Una revisión es una instantánea con nombre del proyecto.

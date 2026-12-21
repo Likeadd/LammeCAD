@@ -138,6 +138,8 @@ Standardkürzel; sie lassen sich unter Einstellungen › Tastenkürzel (`setting
 | Befehl | Kennung | Kürzel |
 |---|---|---|
 | Nächsten Befund korrigieren (Assistent) | `check.fix` | `Ctrl+Alt+K` |
+| Simulation der Steuerung | `sim.toggle` | `Ctrl+F6` |
+| Prüfung und Konformität | `check.conformity` | `F6` |
 
 ## Bearbeiten
 

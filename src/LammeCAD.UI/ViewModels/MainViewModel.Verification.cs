@@ -90,6 +90,7 @@ public sealed partial class MainViewModel
     {
         const string V = VerificationCommands.Menu, R = RevisionCommands.Menu;
         Reg(VerificationCommands.Project.Id, VerificationCommands.Project.Title, V, "F-15", null, _ => Guard(() => RunCheck(null)));
+        Reg(VerificationCommands.Conformity.Id, VerificationCommands.Conformity.Title, V, "F-15", "F6", _ => Guard(() => RunConformity()));
         Reg(VerificationCommands.DuplicateTags.Id, VerificationCommands.DuplicateTags.Title, V, "F-15", null, _ => Guard(() => RunCheck(VerificationService.IsDuplicateTagRule)));
         Reg(VerificationCommands.Export.Id, VerificationCommands.Export.Title, V, "F-15", null, p => Guard(() => ExportCheck(p as string)), sep: true);
         Reg("project.repair", "Réparer le projet…", V, "F-23", null, p => Guard(() => RepairProject(p is true)), _ => !Doc.IsReadOnly);
@@ -111,6 +112,13 @@ public sealed partial class MainViewModel
         CheckPanel.Refresh();
         Log(Text.Format("mvm-verification.018", report.Count(Severity.Error), report.Count(Severity.Warning), report.Count(Severity.Info)));
         ResultsTabRequested?.Invoke(VerificationTab);
+    }
+
+    /// <summary>Contrôles avant fabrication, avec le rappel qu'il s'agit d'une vérification logique.</summary>
+    private void RunConformity()
+    {
+        RunCheck(VerificationCommands.IsConformityRule);
+        Notify(Text.Get("check.conformity.notice"));
     }
 
     private void ExportCheck(string? path)

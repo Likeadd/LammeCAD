@@ -7,6 +7,29 @@
 - **Doppelte Kennzeichen erkennen** (`check.duplicate.tags`, erledigt).
 - **Prüfbericht exportieren** (`check.export`, erledigt): Excel, CSV, PDF und JSON (`lammecad-check/1`). Ein veralteter Bericht wird vor dem Export neu berechnet.
 
+## Prüfung und Konformität
+
+`check.conformity` (`F6`) startet die Prüfungen vor dem Bau des Schaltschranks oder der Anlage, für Leistungs- und Steuerstromlaufplan, auch halb gezeichnet. Die Befunde stehen nach Schweregrad sortiert im Reiter Prüfung; ein Doppelklick springt zum Fehler.
+
+- **Kurzgeschlossene Spule** (Fehler): beide Anschlüsse auf demselben Potential. **Spule ohne Rückleitung**: ein Anschluss verdrahtet, der andere frei.
+- **Ungeschützte Last**: ein Motor oder eine Last teilt ein Potential mit einem Quellenanschluss, ohne Leistungsschalter, Sicherung oder Schütz dazwischen.
+- **Zu kleiner Drahtquerschnitt**: Querschnitt des Drahts (Drahttyp, z. B. „1,5 mm²") unter dem üblichen Querschnitt für den Nennstrom der Schutzeinrichtung (Attribut `rating` oder `calibre`, z. B. „16A"). Richtwerttabelle, zu bestätigen.
+- **Masse ohne PE** (Fehler): Erdungsanschluss eines Geräts nicht verdrahtet. **Unpassende Drahtklasse**: Draht des PE-Potentials in einer anderen Klasse oder Draht der PE-Klasse auf einem anderen benannten Potential.
+- Ebenfalls enthalten: Kurzschlüsse zwischen benannten Potentialen (Phasen, Neutralleiter, PE), freie Anschlüsse, Kontakte ohne Spule oder zu viele Kontakte, Spannungskonflikte, grün-gelber Draht außerhalb PE.
+
+Es handelt sich um eine logische Prüfung des Plans: sie ersetzt weder eine Elektrofachkraft noch NF C 15-100 / IEC 60204-1.
+
+## Simulation der Steuerung
+
+`sim.toggle` (`Ctrl+F6`) schaltet in den Simulationsmodus, um den Plan vor der Verdrahtung des Schaltschranks zu testen. Ein Klick auf einen Taster betätigt ihn, solange die Maustaste gedrückt bleibt; ein Schalter, ein rastender Wahlschalter, ein Not-Halt oder ein Sensor wechselt bei jedem Klick.
+
+- Spannungsführende Drähte sind rot, versorgte Lasten (Spulen, Leuchtmelder, Motoren) grün umrahmt, betätigte Geräte und erregte Spulen orange.
+- Eine erregte Spule schaltet alle Kontakte mit derselben Kennzeichnung auf allen Blättern: Selbsthaltung, Verriegelungen und Hauptkontakte folgen.
+- Zeitrelais: anzugs- oder abfallverzögerte Spule, Verzögerung aus dem Attribut `delay` (Standard 3 s), Zeitkontakte 55-56 / 57-58 oder 65-66 / 67-68…
+- Im Leistungsteil gelten Schutzeinrichtungen als eingeschaltet: ein Motor läuft, wenn sein Schütz geschlossen ist.
+- Ein Kurzschluss (Phase ohne Last mit Neutralleiter oder anderer Phase verbunden) wird gemeldet und violett gestrichelt angezeigt; ebenso ein Plan, der sich nicht stabilisiert (flatternde Relais).
+- `sim.reset` setzt alles in Ruhestellung zurück. Die Simulation ändert das Projekt nicht und wird nicht gespeichert; jede Änderung am Plan beendet sie.
+
 ## Revisionen
 
 Eine Revision ist ein benannter Schnappschuss des Projekts.

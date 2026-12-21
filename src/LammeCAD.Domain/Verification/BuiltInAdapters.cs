@@ -245,7 +245,7 @@ internal static class BuiltInAdapters
         ["check.invalid-setting"] = "Réglage de vérification illisible ou inconnu",
     };
 
-    public static string TitleOf(string ruleId) => Titles.GetValueOrDefault(ruleId) ?? ruleId;
+    public static string TitleOf(string ruleId) => Titles.GetValueOrDefault(ruleId) ?? SafetyRules.Titles.GetValueOrDefault(ruleId) ?? ruleId;
 
     public static RuleSpec Spec(string module, string kindName, Severity? severity = null, bool needsPotentials = false, bool needsArticles = false)
     {
@@ -327,6 +327,7 @@ internal static class BuiltInAdapters
                 ctx.Layout.Issues.Select(i => Make(ctx, Layout, i.Kind.ToString(), i.Subject, i.Detail, i.Other is { } o ? new[] { o } : null))),
         };
         groups.AddRange(IntegrityRules.Groups);
+        groups.AddRange(SafetyRules.Groups);
         return groups;
     }
 
@@ -335,6 +336,7 @@ internal static class BuiltInAdapters
     {
         Power => CalcConstants.CalcDisclaimer,
         Layout => LayoutReport.Disclaimer,
+        SafetyRules.Module => SafetyRules.Disclaimer,
         _ => null,
     };
 }

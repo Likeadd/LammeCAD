@@ -81,7 +81,8 @@ internal static class CommandGroups
         },
         ["verification"] = new[]
         {
-            G("checks", new[] { "check.project", "check.duplicate.tags", "check.live.toggle", "check.fix" }, "check.", "project.repair"),
+            G("checks", new[] { "check.project", "check.conformity", "check.duplicate.tags", "check.live.toggle", "check.fix" }, "check.", "project.repair"),
+            G("simulation", new[] { "sim.toggle" }, "sim."),
             G("plugins", Array.Empty<string>(), "env."),
         },
     };

@@ -2456,4 +2456,13 @@ Ce qui était attendu :
   <data name="cmd.symbol.favorite.7" xml:space="preserve"><value>Insérer le symbole favori n°7</value></data>
   <data name="cmd.symbol.favorite.8" xml:space="preserve"><value>Insérer le symbole favori n°8</value></data>
   <data name="cmd.symbol.favorite.9" xml:space="preserve"><value>Insérer le symbole favori n°9</value></data>
+  <data name="cmd.check.conformity" xml:space="preserve"><value>Vérification et conformité</value></data>
+  <data name="check.conformity.notice" xml:space="preserve"><value>Vérification logique du schéma : elle ne remplace ni un électricien qualifié ni la NF C 15-100 / IEC 60204-1.</value></data>
+  <data name="cmd.sim.toggle" xml:space="preserve"><value>Simulation de la commande</value></data>
+  <data name="cmd.sim.reset" xml:space="preserve"><value>Remettre la simulation au repos</value></data>
+  <data name="sim.on" xml:space="preserve"><value>Simulation : cliquez sur les boutons, interrupteurs et capteurs (Ctrl+F6 pour quitter)</value></data>
+  <data name="sim.off" xml:space="preserve"><value>Simulation arrêtée</value></data>
+  <data name="sim.short" xml:space="preserve"><value>Simulation : court-circuit {0}</value></data>
+  <data name="sim.oscillating" xml:space="preserve"><value>Simulation : le schéma ne se stabilise pas (relais qui battent)</value></data>
+  <data name="sim.state" xml:space="preserve"><value>Simulation : bobines excitées {0}</value></data>
 </root>

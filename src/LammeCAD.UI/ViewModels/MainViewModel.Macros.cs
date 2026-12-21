@@ -83,6 +83,7 @@ public sealed partial class MainViewModel
         RegisterGenerationCommands();
         RegisterExportV6Commands();
         RegisterDraftingCommands();
+        RegisterSimulationCommands();
         RegisterSmartMacroCommands();
     }
 

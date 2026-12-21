@@ -138,6 +138,8 @@ Atajos por defecto; se modifican en Ajustes › Atajos (`settings.open`) o media
 | Comando | Identificador | Atajo |
 |---|---|---|
 | Corregir la siguiente incidencia (asistente) | `check.fix` | `Ctrl+Alt+K` |
+| Simulación del mando | `sim.toggle` | `Ctrl+F6` |
+| Verificación y conformidad | `check.conformity` | `F6` |
 
 ## Edición
 

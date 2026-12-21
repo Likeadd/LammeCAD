@@ -138,6 +138,8 @@ Raccourcis par défaut ; ils se modifient dans Paramètres › Raccourcis (`sett
 | Commande | Identifiant | Raccourci |
 |---|---|---|
 | Corriger le constat suivant (assistant) | `check.fix` | `Ctrl+Alt+K` |
+| Simulation de la commande | `sim.toggle` | `Ctrl+F6` |
+| Vérification et conformité | `check.conformity` | `F6` |
 
 ## Édition
 

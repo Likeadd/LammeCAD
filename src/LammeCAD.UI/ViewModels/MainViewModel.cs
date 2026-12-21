@@ -360,6 +360,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnElectricalDocChanged(e);
         OnLayoutDocChanged(e);
         OnVerificationDocChanged();
+        StopSimulation();                          // la simulation porte sur un instantané : toute modification l'arrête
         OnLayersDocChanged(e);
         Properties.Refresh();
         Refresh();

@@ -568,6 +568,42 @@
       "origin": "builtIn"
     },
     {
+      "id": "safety.coil-open",
+      "module": "safety",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "safety.coil-shorted",
+      "module": "safety",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "safety.earth-pin-unconnected",
+      "module": "safety",
+      "severity": "error",
+      "origin": "builtIn"
+    },
+    {
+      "id": "safety.load-unprotected",
+      "module": "safety",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "safety.pe-class-mismatch",
+      "module": "safety",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
+      "id": "safety.section-below-protection",
+      "module": "safety",
+      "severity": "warning",
+      "origin": "builtIn"
+    },
+    {
       "id": "tag.contact-over-capacity",
       "module": "tag",
       "severity": "warning",

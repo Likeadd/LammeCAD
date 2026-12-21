@@ -127,9 +127,16 @@ public static class VerificationCommands
 
     public static readonly CommandDef Project = new("check.project", "Vérifier le projet", Menu, "F-15");
     public static readonly CommandDef DuplicateTags = new("check.duplicate.tags", "Détecter les repères en double", Menu, "F-15");
+    public static readonly CommandDef Conformity = new("check.conformity", "Vérification et conformité", Menu, "F-15");
+
+    /// <summary>Règles de « Vérification et conformité » : contrôles de sécurité, potentiels (courts-circuits, broches libres…) et cohérence bobines / contacts.</summary>
+    public static bool IsConformityRule(string id) =>
+        id.StartsWith("safety.", StringComparison.Ordinal) || id.StartsWith("potential.", StringComparison.Ordinal)
+        || id is "tag.orphan-contact" or "tag.contact-over-capacity" or "tag.multiple-coils" or "cable.wire-protective-color" or "terminal.protective-terminal-mismatch";
+
     public static readonly CommandDef Export = new("check.export", "Exporter le rapport de vérification…", Menu, "F-15");
     public static readonly CommandDef Settings = new("check.settings", "Réglages de vérification…", Menu, "F-15");
     public static readonly CommandDef Plugins = new("env.plugins.manage", "Gérer les extensions…", Menu, "F-21");
 
-    public static IReadOnlyList<CommandDef> All { get; } = new[] { Project, DuplicateTags, Export, Settings, Plugins };
+    public static IReadOnlyList<CommandDef> All { get; } = new[] { Project, Conformity, DuplicateTags, Export, Settings, Plugins };
 }

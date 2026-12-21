@@ -83,6 +83,19 @@ public class WireTraceRenderTests
     }
 
     [Fact]
+    public void Simulation_colours_live_wires_and_powered_symbols_in_the_overlay_only()
+    {
+        var s = Build();
+        var none = new HashSet<EntityId>();
+        var o = new RenderOptions { ShowGrid = false, Simulation = new SimulationHighlight(new HashSet<EntityId> { s.Traced.Id }, new HashSet<EntityId> { s.Sym.Id }, none, none) };
+        using var sim = Png(s, o, "sim-live");
+        Count(sim, SimulationHighlight.Live, SKRectI.Create(260, 194, 80, 12)).Should().BeGreaterThanOrEqualTo(100, "fil sous tension en rouge");
+        Count(sim, SimulationHighlight.PoweredColor, SKRectI.Create(0, 0, W, H)).Should().BeGreaterThan(0, "symbole alimenté encadré");
+        using var cache = new FolioRasterCache(s.Doc, s.R, () => s.Index.Catalog);
+        Count(cache.GetContent(s.Folio, W, H, Cam(), o), SimulationHighlight.Live, SKRectI.Create(260, 194, 80, 12)).Should().Be(0, "jamais dans le contenu en cache");
+    }
+
+    [Fact]
     public void Trace_is_never_baked_into_the_raster_cache()
     {
         var s = Build();

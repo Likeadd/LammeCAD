@@ -356,4 +356,5 @@
   <data name="bar.check.duplicate.tags" xml:space="preserve"><value>Doublons</value></data>
   <data name="bar.check.live.toggle" xml:space="preserve"><value>En continu</value></data>
   <data name="bar.check.fix" xml:space="preserve"><value>Corriger</value></data>
+  <data name="bar.group.simulation" xml:space="preserve"><value>Simulation</value></data>
 </root>

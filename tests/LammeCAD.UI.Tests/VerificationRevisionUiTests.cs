@@ -1,5 +1,6 @@
 using FluentAssertions;
 using LammeCAD.Domain.Entities;
+using LammeCAD.Application.Verification;
 using LammeCAD.Domain.Revisions;
 using LammeCAD.Domain.Verification;
 using LammeCAD.TestSupport;
@@ -35,6 +36,20 @@ public class VerificationRevisionUiTests
         vm.Registry.Find("project.revision.restore")!.Module.Should().Be("F-14");
         vm.Registry.Find("env.plugins.manage")!.Module.Should().Be("F-21");
         vm.MenuOrder.Should().Contain(Commands);
+    }
+
+    [Fact]
+    public void Conformity_check_keeps_safety_rules_and_reminds_it_is_only_a_logical_check()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig);
+        vm.Registry.ShortcutOf("check.conformity").Should().Be("F6");
+        vm.Registry.Execute("check.conformity").Should().BeTrue();
+        var ids = vm.CheckPanel.Rows.Select(r => r.RuleId).ToList();
+        ids.Should().Contain("potential.short-circuit");
+        ids.Should().OnlyContain(id => VerificationCommands.IsConformityRule(id), "repérage, bornes, câbles… restent dans la vérification complète");
+        ids.Should().NotContain("tag.duplicate-tag");
+        vm.QuickNotice.Should().Contain("NF C 15-100").And.Contain("IEC 60204-1");
     }
 
     [Fact]

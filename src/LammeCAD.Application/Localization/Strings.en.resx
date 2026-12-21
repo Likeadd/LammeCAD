@@ -2456,4 +2456,13 @@ Steps to reproduce:
   <data name="cmd.symbol.favorite.7" xml:space="preserve"><value>Insert favourite symbol #7</value></data>
   <data name="cmd.symbol.favorite.8" xml:space="preserve"><value>Insert favourite symbol #8</value></data>
   <data name="cmd.symbol.favorite.9" xml:space="preserve"><value>Insert favourite symbol #9</value></data>
+  <data name="cmd.check.conformity" xml:space="preserve"><value>Verification and compliance</value></data>
+  <data name="check.conformity.notice" xml:space="preserve"><value>Logical check of the diagram: it replaces neither a qualified electrician nor NF C 15-100 / IEC 60204-1.</value></data>
+  <data name="cmd.sim.toggle" xml:space="preserve"><value>Control simulation</value></data>
+  <data name="cmd.sim.reset" xml:space="preserve"><value>Reset the simulation</value></data>
+  <data name="sim.on" xml:space="preserve"><value>Simulation: click buttons, switches and sensors (Ctrl+F6 to leave)</value></data>
+  <data name="sim.off" xml:space="preserve"><value>Simulation stopped</value></data>
+  <data name="sim.short" xml:space="preserve"><value>Simulation: short circuit {0}</value></data>
+  <data name="sim.oscillating" xml:space="preserve"><value>Simulation: the diagram does not settle (relays chattering)</value></data>
+  <data name="sim.state" xml:space="preserve"><value>Simulation: energised coils {0}</value></data>
 </root>
