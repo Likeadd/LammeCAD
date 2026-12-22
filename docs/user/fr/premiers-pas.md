@@ -13,6 +13,12 @@ Cette page s'adresse à quelqu'un qui n'a jamais utilisé LammeCAD. À la fin, v
 
 Cochez **Ne plus afficher à l'ouverture** quand vous n'en avez plus besoin. Pour le revoir : menu **Aide**, **Mise en route**. Le réglage se trouve aussi dans **Paramètres**, section **Général**.
 
+## Affichage simple et projet d'exemple
+
+Au premier lancement, LammeCAD ne montre que les commandes utiles pour débuter. **Tout afficher**, en bas du menu, les rend toutes ; **Affichage simple**, dans le menu **Affichage**, fait le chemin inverse (`view.simple.toggle`). Même en affichage simple, `Ctrl+K` trouve toutes les commandes.
+
+Pour voir un dossier terminé, ouvrez le **Projet d'exemple** depuis l'écran d'accueil ou le menu **Fichier** (`file.sample`) : alimentation et sécurité, pompe, convoyeur, éclairage. Vous pouvez tout y modifier, rien n'est enregistré sans votre accord.
+
 ## Les mots à connaître
 
 | Mot | Ce que c'est |

@@ -28,7 +28,7 @@ public sealed partial class MainViewModel
     /// <summary>Commandes montrées pour un domaine, dans l'ordre des menus. « Schématique » commence par l'outil de sélection (menu Édition).</summary>
     public IReadOnlyList<string> DomainCommandIds(NavDomain domain)
     {
-        var ids = NavigationCatalog.CommandsOf(domain, MenuOrder.Select(id => (id, Registry.Find(id)!.Menu))).ToList();
+        var ids = NavigationCatalog.CommandsOf(domain, MenuOrder.Where(IsShown).Select(id => (id, Registry.Find(id)!.Menu))).ToList();
         if (domain.Id == "schematic" && Registry.Find("draw.select") != null) ids.Insert(0, "draw.select");
         return ids;
     }

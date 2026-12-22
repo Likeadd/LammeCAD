@@ -26,6 +26,7 @@ Es handelt sich um eine logische Prüfung des Plans: sie ersetzt weder eine Elek
 - Spannungsführende Drähte sind rot, versorgte Lasten (Spulen, Leuchtmelder, Motoren) grün umrahmt, betätigte Geräte und erregte Spulen orange.
 - Eine erregte Spule schaltet alle Kontakte mit derselben Kennzeichnung auf allen Blättern: Selbsthaltung, Verriegelungen und Hauptkontakte folgen.
 - Zeitrelais: anzugs- oder abfallverzögerte Spule, Verzögerung aus dem Attribut `delay` (Standard 3 s), Zeitkontakte 55-56 / 57-58 oder 65-66 / 67-68…
+- Ein Stromstoßschalter oder bistabiles Relais wechselt bei jedem Impuls den Zustand und behält ihn. Eine anzugs- und abfallverzögerte Spule verzögert beides.
 - Im Leistungsteil gelten Schutzeinrichtungen als eingeschaltet: ein Motor läuft, wenn sein Schütz geschlossen ist. Ein Drehstrommotor braucht alle drei Phasen. Der Kontakt 95-96 / 97-98 eines Überlastrelais löst per Klick aus. Ein Quellenumschalter gilt als in Stellung I; ein Überspannungsableiter oder Auslöser leitet nicht.
 - Ein Kurzschluss (Phase ohne Last mit Neutralleiter oder anderer Phase verbunden) wird gemeldet und violett gestrichelt angezeigt; ebenso ein Plan, der sich nicht stabilisiert (flatternde Relais).
 - `sim.reset` setzt alles in Ruhestellung zurück. Die Simulation ändert das Projekt nicht und wird nicht gespeichert; jede Änderung am Plan beendet sie.

@@ -54,6 +54,13 @@ public static class MenuBuilder
         var root = new MenuItem { Header = title, ToolTip = Text.Get("shell.menus.tip") };
         AutomationProperties.SetName(root, title);
         foreach (var menu in BuildMenuList(vm)) root.Items.Add(menu);
+        if (vm.SimpleView)   // retour visible à l'affichage complet, sans chercher dans les menus
+        {
+            var all = new MenuItem { Header = Text.Get("simple.showall"), Command = vm.Cmd["view.simple.toggle"] };
+            AutomationProperties.SetName(all, Text.Get("simple.showall"));
+            root.Items.Add(new Separator());
+            root.Items.Add(all);
+        }
         return new[] { root };
     }
 
@@ -69,7 +76,7 @@ public static class MenuBuilder
             var title = reg.MenuTitle(name);
             var top = new MenuItem { Header = title };
             AutomationProperties.SetName(top, PlainName(title));
-            var ids = vm.MenuOrder.Where(i => reg.Find(i)?.Menu == name).ToList();
+            var ids = vm.MenuOrder.Where(i => vm.IsShown(i) && reg.Find(i)?.Menu == name).ToList();
             // plusieurs sous-catégories dans ce menu : regroupées (ordre des groupes, puis ordre d'origine) sous un titre chacune
             var keyed = ids.Select(i => groupOf.TryGetValue(i, out var g) ? g : (Order: int.MaxValue, Title: "")).ToList();
             bool titled = keyed.Select(k => k.Order).Distinct().Count() > 1;
@@ -94,7 +101,9 @@ public static class MenuBuilder
                     continue;
                 }
                 if (!headed && vm.SeparatorBefore(id) && top.Items.Count > 0) top.Items.Add(new Separator());
-                top.Items.Add(MakeItem(vm, id, icons));
+                var item = MakeItem(vm, id, icons);
+                if (id == "view.simple.toggle") item.IsChecked = vm.SimpleView;   // les menus sont reconstruits à chaque bascule
+                top.Items.Add(item);
                 if (id == "file.open") top.Items.Add(MakeRecents(vm));
             }
             if (top.Items.Count > 0) result.Add(top);

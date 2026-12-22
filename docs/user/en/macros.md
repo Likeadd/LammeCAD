@@ -21,6 +21,14 @@ A macro is a reusable piece of schematic, already wired and tagged, placed in on
 | Emergency stop (Arrêt d'urgence) | NC mushroom push-button between 24V and an output cross-reference (variable `SORTIE`, default 24V-AU) |
 | Signalling light (Voyant de signalisation) | light between 24V and 0V, label in a variable |
 | 24 V power supply (Alimentation 24 V) | cross-references L1/N, 2-pole circuit breaker, switch-mode power supply, cross-references 24V/0V |
+| Reversing motor starter (Départ moteur inverseur) | motor circuit breaker, two contactors (phases L1 and L3 swapped), terminal strip, cable, motor, control of both directions with electrical interlock |
+| Star-delta motor starter (Départ moteur étoile-triangle) | line, star and delta contactors, timer relay, six-terminal motor, control |
+| Soft starter motor feeder (Départ moteur démarreur progressif) | motor circuit breaker, contactor, soft starter, terminal strip, cable, motor, control |
+| Lifting pump (Pompe de relevage) | protected motor feeder, float switch control, indicator lights |
+| Impulse relay lighting (Éclairage par télérupteur) | circuit breaker, impulse relay, push buttons in parallel, lamps |
+| Emergency stop with safety relay (Arrêt d'urgence avec relais de sécurité) | two-channel emergency stop, safety relay, reset, monitored contactors |
+
+These diagrams are indicative: have them validated by an electrician or a design office before any real use.
 
 ## Inserting a macro
 

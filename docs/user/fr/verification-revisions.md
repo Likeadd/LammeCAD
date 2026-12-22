@@ -26,6 +26,7 @@ Il s'agit d'une vérification logique du schéma : elle ne remplace ni un élect
 - Les fils sous tension sont en rouge, les charges alimentées (bobines, voyants, moteurs) encadrées de vert, les organes actionnés et les bobines excitées encadrés d'orange.
 - Une bobine excitée bascule tous les contacts de même repère, sur tous les folios : auto-maintien, verrouillages et contacts de puissance suivent.
 - Temporisations : bobine temporisée travail ou repos, délai lu dans l'attribut `delay` (3 s par défaut), contacts temporisés repérés 55-56 / 57-58 ou 65-66 / 67-68…
+- Un télérupteur ou un relais bistable change d'état à chaque impulsion et le garde. Une bobine temporisée à l'appel et à la retombée retarde les deux.
 - Côté puissance, les protections sont supposées armées : un moteur tourne quand son contacteur est fermé. Un moteur triphasé demande ses trois phases. Le contact 95-96 / 97-98 d'un relais de surcharge se déclenche d'un clic. Un commutateur de sources est supposé en position I ; un parafoudre ou un déclencheur ne laisse pas passer le courant.
 - Un court-circuit (phase reliée au neutre ou à une autre phase sans charge) est signalé et affiché en violet pointillé ; un schéma qui ne se stabilise pas (relais qui battent) aussi.
 - `sim.reset` remet tout au repos. La simulation ne modifie pas le projet et n'est pas enregistrée ; toute modification du schéma l'arrête.

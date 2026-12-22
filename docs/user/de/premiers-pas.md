@@ -13,6 +13,12 @@ Beim Start erscheint rechts vom Blatt der Bereich **Getting started** (`help.get
 
 Haken Sie **Do not show at launch** an, wenn Sie ihn nicht mehr brauchen. Zum Wiederanzeigen: Menü **Help**, **Getting started**. Die Einstellung steht auch unter **Settings**, Abschnitt **General**.
 
+## Einfache Ansicht und Beispielprojekt
+
+Beim ersten Start zeigt LammeCAD nur die Befehle, die für den Anfang nützlich sind. **Show everything**, unten im Menü, bringt alle zurück; **Simple view** im Menü **View** macht das Gegenteil (`view.simple.toggle`). Auch in der einfachen Ansicht findet `Strg+K` jeden Befehl.
+
+Um ein fertiges Projekt zu sehen, öffnen Sie **Sample project** auf dem Startbildschirm oder im Menü **File** (`file.sample`): Versorgung und Sicherheit, Pumpe, Förderband, Beleuchtung. Sie können alles ändern; nichts wird ohne Ihre Zustimmung gespeichert.
+
 ## Wichtige Begriffe
 
 | Begriff | Bedeutung |

@@ -289,7 +289,7 @@ public sealed class StartWindow : Window
 
         // actions secondaires : liens discrets sous les deux boutons
         var more = new WrapPanel { Margin = new Thickness(-8, 14, 0, 0) };
-        foreach (var (icon, key, command) in new[] { ("shell.template", "start.template", "file.new.template"), ("file.import.assistant", "start.import", "file.import.assistant") })
+        foreach (var (icon, key, command) in new[] { ("help.docs.open", "start.sample", "file.sample"), ("shell.template", "start.template", "file.new.template"), ("file.import.assistant", "start.import", "file.import.assistant") })
             if (_vm.Registry.Find(command) != null) more.Children.Add(Link(icon, key, command));
 
         var left = new StackPanel { Children = { greeting, sub, buttons, more }, VerticalAlignment = VerticalAlignment.Center };
@@ -428,7 +428,7 @@ public sealed class StartWindow : Window
         var actions = new WrapPanel { Margin = new Thickness(-8, 0, 0, 18) };
         foreach (var (icon, key, command) in new[]
         {
-            ("dock.add", "start.new", "file.new"), ("shell.template", "start.template", "file.new.template"), ("file.open", "start.open", "file.open"),
+            ("dock.add", "start.new", "file.new"), ("help.docs.open", "start.sample", "file.sample"), ("shell.template", "start.template", "file.new.template"), ("file.open", "start.open", "file.open"),
             ("file.import.assistant", "start.import", "file.import.assistant"),
         })
             if (_vm.Registry.Find(command) != null)

@@ -21,6 +21,14 @@ Una macro es un fragmento de esquema reutilizable, ya cableado y designado, que 
 | Parada de emergencia | seta NC entre 24V y una referencia de salida (variable `SORTIE`, por defecto 24V-AU) |
 | Piloto de señalización | piloto entre 24V y 0V, etiqueta como variable |
 | Alimentación 24 V | referencias L1/N, interruptor automático 2P, fuente conmutada, referencias 24V/0V |
+| Arranque con inversión de giro (Départ moteur inverseur) | guardamotor, dos contactores (fases L1 y L3 cruzadas), regleta, cable, motor, mando de ambos sentidos con enclavamiento eléctrico |
+| Arranque estrella-triángulo (Départ moteur étoile-triangle) | contactores de línea, estrella y triángulo, relé temporizado, motor de seis bornes, mando |
+| Arranque con arrancador suave (Départ moteur démarreur progressif) | guardamotor, contactor, arrancador suave, regleta, cable, motor, mando |
+| Bomba de elevación (Pompe de relevage) | salida de motor protegida, mando por flotadores, pilotos |
+| Alumbrado con telerruptor (Éclairage par télérupteur) | interruptor automático, telerruptor, pulsadores en paralelo, lámparas |
+| Parada de emergencia con relé de seguridad (Arrêt d'urgence avec relais de sécurité) | parada de emergencia de dos canales, relé de seguridad, rearme, contactores supervisados |
+
+Estos esquemas son indicativos: hágalos validar por un electricista o una oficina técnica antes de cualquier uso real.
 
 ## Insertar una macro
 

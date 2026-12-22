@@ -84,4 +84,16 @@
   <data name="help.window.pages" xml:space="preserve"><value>Pages de l'aide</value></data>
   <data name="help.window.search" xml:space="preserve"><value>Chercher dans l'aide</value></data>
   <data name="help.window.none" xml:space="preserve"><value>Aucune page ne contient « {0} ».</value></data>
+  <data name="cmd.view.simple.toggle" xml:space="preserve"><value>Affichage simple</value></data>
+  <data name="cmd.file.sample" xml:space="preserve"><value>Ouvrir le projet d'exemple</value></data>
+  <data name="set.interface.simple" xml:space="preserve"><value>Affichage simple</value></data>
+  <data name="simple.showall" xml:space="preserve"><value>Tout afficher</value></data>
+  <data name="start.sample" xml:space="preserve"><value>Projet d'exemple</value></data>
+  <data name="sample.name" xml:space="preserve"><value>Projet d'exemple</value></data>
+  <data name="sample.opened" xml:space="preserve"><value>Projet d'exemple ouvert. Valeurs indicatives, à valider par un électricien avant tout usage réel.</value></data>
+  <data name="sample.failed" xml:space="preserve"><value>Le projet d'exemple n'a pas pu être créé (symbole absent ou macro refusée) : {0}</value></data>
+  <data name="sample.folio.supply" xml:space="preserve"><value>Alimentation 24 V et sécurité</value></data>
+  <data name="sample.folio.pump" xml:space="preserve"><value>Pompe de relevage</value></data>
+  <data name="sample.folio.conveyor" xml:space="preserve"><value>Convoyeur à deux sens de marche</value></data>
+  <data name="sample.folio.lighting" xml:space="preserve"><value>Éclairage par télérupteur</value></data>
 </root>

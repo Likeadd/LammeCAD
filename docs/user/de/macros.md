@@ -21,6 +21,14 @@ Ein Makro ist ein wiederverwendbarer, bereits verdrahteter und gekennzeichneter 
 | Not-Halt | Pilzdrucktaster (Öffner) zwischen 24V und einem Ausgangs-Querverweis (Variable `SORTIE`, Standard 24V-AU) |
 | Meldeleuchte | Meldeleuchte zwischen 24V und 0V, Beschriftung als Variable |
 | Netzteil 24 V | Querverweise L1/N, 2-poliger Schutzschalter, Schaltnetzteil, Querverweise 24V/0V |
+| Wendeschaltung (Départ moteur inverseur) | Motorschutzschalter, zwei Schütze (Phasen L1 und L3 getauscht), Klemmleiste, Kabel, Motor, Steuerung beider Drehrichtungen mit elektrischer Verriegelung |
+| Stern-Dreieck-Anlauf (Départ moteur étoile-triangle) | Netz-, Stern- und Dreieckschütz, Zeitrelais, Motor mit sechs Klemmen, Steuerung |
+| Motorabzweig mit Sanftanlasser (Départ moteur démarreur progressif) | Motorschutzschalter, Schütz, Sanftanlasser, Klemmleiste, Kabel, Motor, Steuerung |
+| Hebepumpe (Pompe de relevage) | geschützter Motorabzweig, Steuerung über Schwimmerschalter, Meldeleuchten |
+| Beleuchtung mit Stromstoßschalter (Éclairage par télérupteur) | Leitungsschutzschalter, Stromstoßschalter, parallele Taster, Lampen |
+| Not-Halt mit Sicherheitsrelais (Arrêt d'urgence avec relais de sécurité) | zweikanaliger Not-Halt, Sicherheitsrelais, Rückstellung, überwachte Schütze |
+
+Diese Schaltpläne sind Richtwerte: Lassen Sie sie vor jedem realen Einsatz von einer Elektrofachkraft oder einem Planungsbüro prüfen.
 
 ## Makro einfügen
 

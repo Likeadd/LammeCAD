@@ -157,6 +157,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterKeyCommands();
         RegisterErgonomicCommands();
         RegisterGettingStartedCommands();
+        RegisterSimpleCommands();
         RegisterSettingsCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.LoadOverrides(Settings.ShortcutOverrides.Select(kv => new KeyValuePair<string, string?>(kv.Key, kv.Value)));

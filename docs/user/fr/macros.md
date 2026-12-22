@@ -21,6 +21,14 @@ Une macro est un morceau de schéma réutilisable, déjà câblé et repéré, q
 | Arrêt d'urgence | coup de poing NF entre 24V et un renvoi de sortie (variable `SORTIE`, défaut 24V-AU) |
 | Voyant de signalisation | voyant entre 24V et 0V, libellé en variable |
 | Alimentation 24 V | renvois L1/N, disjoncteur 2P, alimentation à découpage, renvois 24V/0V |
+| Départ moteur inverseur | disjoncteur moteur, deux contacteurs (phases L1 et L3 croisées), bornier, câble, moteur, commande des deux sens avec verrouillage électrique |
+| Départ moteur étoile-triangle | contacteurs de ligne, étoile et triangle, relais temporisé, moteur à six bornes, commande |
+| Départ moteur démarreur progressif | disjoncteur moteur, contacteur, démarreur progressif, bornier, câble, moteur, commande |
+| Pompe de relevage | départ moteur protégé, commande par flotteurs, voyants |
+| Éclairage par télérupteur | disjoncteur, télérupteur, boutons poussoirs en parallèle, lampes |
+| Arrêt d'urgence avec relais de sécurité | arrêt d'urgence à deux canaux, relais de sécurité, réarmement, contacteurs contrôlés |
+
+Ces schémas sont indicatifs : faites-les valider par un électricien ou un bureau d'études avant tout usage réel.
 
 ## Insérer une macro
 

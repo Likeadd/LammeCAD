@@ -196,7 +196,7 @@ public partial class TopBarPanel : UserControl
 
         var domains = new List<ToggleButton>();
         ToggleButton? active = null;
-        foreach (var domain in NavigationCatalog.Domains)
+        foreach (var domain in vm.VisibleDomains)
         {
             var title = Text.Get(domain.TitleKey);
             bool current = domain.Id == vm.ActiveDomain;

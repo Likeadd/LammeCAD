@@ -26,6 +26,7 @@ Es una verificación lógica del esquema: no sustituye ni a un electricista cual
 - Los hilos con tensión aparecen en rojo, las cargas alimentadas (bobinas, pilotos, motores) enmarcadas en verde, los aparatos accionados y las bobinas excitadas en naranja.
 - Una bobina excitada conmuta todos los contactos con la misma referencia, en todos los folios: autoalimentación, enclavamientos y contactos de potencia la siguen.
 - Temporizadores: bobina temporizada a la conexión o a la desconexión, retardo leído del atributo `delay` (3 s por defecto), contactos temporizados 55-56 / 57-58 o 65-66 / 67-68…
+- Un telerruptor o relé biestable cambia de estado con cada impulso y lo conserva. Una bobina temporizada a la conexión y a la desconexión retarda ambas.
 - En potencia, las protecciones se suponen armadas: un motor gira cuando su contactor está cerrado. Un motor trifásico necesita sus tres fases. El contacto 95-96 / 97-98 de un relé de sobrecarga se dispara con un clic. Un conmutador de fuentes se supone en posición I; un limitador de sobretensión o un disparador no deja pasar la corriente.
 - Un cortocircuito (fase unida al neutro o a otra fase sin carga) se indica y se muestra en violeta discontinuo; también un esquema que no se estabiliza (relés que oscilan).
 - `sim.reset` lo devuelve todo al reposo. La simulación no modifica el proyecto ni se guarda; cualquier cambio del esquema la detiene.

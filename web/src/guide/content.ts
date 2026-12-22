@@ -71,7 +71,7 @@ const ATELIER: Chapter[] = [
                 { x: 40, y: 45, title: 'Feuille', text: 'Votre dessin. Chaque feuille d’un dossier s’appelle un folio.' },
                 { x: 88.5, y: 27, title: 'Propriétés', text: 'Le repère et les réglages de l’objet sélectionné.' },
                 { x: 27, y: 93, title: 'Folios', text: 'Les feuilles du projet. Le bouton + en ajoute une.' },
-                { x: 90, y: 7, title: 'Fichier', text: 'Nouveau, exemple, import, export et plein écran.' },
+                { x: 90, y: 7, title: 'Fichier', text: 'Nouveau, exemple, schémas types, cartouche, listes, import et export.' },
                 { x: 97, y: 7, title: 'PDF', text: 'Tous les folios dans un seul document A3.' }
               ]
             }
@@ -104,6 +104,7 @@ const ATELIER: Chapter[] = [
             ]
           },
           'Un double-clic dans la liste pose le symbole au centre de la feuille.',
+          'Posé sur un fil, un symbole le coupe et s’y branche tout seul.',
           { tip: 'Pendant la recherche, tous les symboles sont proposés, même en affichage simple.' }
         ]
       },
@@ -112,7 +113,7 @@ const ATELIER: Chapter[] = [
         title: 'Tourner ou retourner un symbole',
         blocks: [
           'Avant de poser le symbole ou une fois qu’il est sélectionné, `R` le tourne d’un quart de tour et `M` le retourne comme dans un miroir. Les boutons **Pivoter** et **Miroir** sont aussi dans le panneau de droite.',
-          { tip: 'Orientez le symbole avant de tracer ses fils : un fil déjà posé ne suit pas toujours la rotation.' }
+          { tip: 'Les fils déjà posés suivent la rotation et contournent le symbole.' }
         ]
       },
       {
@@ -128,14 +129,22 @@ const ATELIER: Chapter[] = [
             ]
           },
           'Pour finir un fil dans le vide, appuyez sur `Entrée` ou cliquez **Terminer le fil**. `Échap` abandonne le fil en cours.',
-          'Un fil qui arrive sur un autre fil s’y raccorde, et un point noir marque la jonction. Si vous déplacez un symbole, ses fils suivent.'
+          'Un fil qui arrive sur un autre fil s’y raccorde, et un point noir marque la jonction. Si vous déplacez un symbole, ses fils suivent.',
+          'Pour décaler une partie de fil, glissez-la avec l’outil **Sélection** : le reste du fil s’adapte.'
+        ]
+      },
+      {
+        id: 'fils-multiples',
+        title: 'Tracer trois phases d’un coup',
+        blocks: [
+          'En affichage complet, l’outil **Fil** propose le choix **Conducteurs** au-dessus de la feuille. Avec trois phases, un seul tracé dessine L1, L2 et L3 côte à côte, espacés de 10 mm.'
         ]
       },
       {
         id: 'type-de-fil',
         title: 'Changer le type et le numéro d’un fil',
         blocks: [
-          'Cliquez le fil avec l’outil **Sélection**. À droite, **Classe de conducteur** indique s’il s’agit d’un fil de puissance, de commande, de neutre ou de terre, et sa couleur change. **Numéro de fil** se saisit à la main.',
+          'Cliquez le fil avec l’outil **Sélection**. À droite, **Classe de conducteur** indique s’il s’agit d’un fil de puissance, de commande, de neutre ou de terre, et sa couleur change. **Numéro de fil** se saisit à la main, comme la section et le nom du câble.',
           { tip: 'Dans le logiciel Windows, les numéros de tous les fils se posent en une commande.' }
         ]
       },
@@ -162,6 +171,7 @@ const ATELIER: Chapter[] = [
               'L’atelier écrit à côté de chacun où se trouve l’autre. « /2.5 » veut dire folio 2, colonne 5.'
             ]
           },
+          'Plus rapide : sélectionnez la bobine et ajoutez un contact depuis le panneau de droite. Il reçoit le même repère.',
           'Sélectionnez la bobine ou le contact : la liste **Renvois**, à droite, vous y emmène d’un clic.'
         ]
       },
@@ -175,6 +185,24 @@ const ATELIER: Chapter[] = [
   {
     title: 'Corriger et organiser',
     topics: [
+      {
+        id: 'schemas-types',
+        title: 'Partir d’un schéma tout fait',
+        blocks: [
+          '**Fichier**, puis **Schémas types** : départ moteur, inverseur, étoile-triangle, pompe, éclairage, arrêt d’urgence… Le schéma choisi arrive déjà câblé, et ses repères ne se mélangent pas avec les vôtres.',
+          { tip: 'Ces schémas sont indicatifs. Faites valider un schéma réel par un électricien ou un bureau d’études.' }
+        ]
+      },
+      {
+        id: 'cartouche',
+        title: 'Remplir le cartouche',
+        blocks: ['**Fichier**, puis **Cartouche** : client, affaire, auteur, date et révision. Ces informations s’écrivent en bas de chaque folio et dans le PDF.']
+      },
+      {
+        id: 'listes',
+        title: 'Voir la liste du matériel, des bornes et des fils',
+        blocks: ['**Fichier**, puis **Listes** : le matériel, les borniers, les câbles et les fils du projet, tenus à jour à partir du dessin. L’export en tableur fait partie de LammeCAD Pro.']
+      },
       {
         id: 'modifier',
         title: 'Déplacer, copier, supprimer, annuler',
@@ -340,6 +368,14 @@ const WINDOWS: Chapter[] = [
               ]
             }
           }
+        ]
+      },
+      {
+        id: 'simple-windows',
+        title: 'Affichage simple et projet d’exemple',
+        blocks: [
+          'Au tout premier lancement, seules les commandes utiles pour débuter sont montrées. **Tout afficher**, en bas du menu, les rend toutes. **Affichage simple**, dans le menu **Affichage**, fait le chemin inverse. La recherche `Ctrl` + `K` trouve toujours tout.',
+          'Pour voir un dossier terminé, cliquez **Projet d’exemple** sur l’écran d’accueil : quatre folios à explorer et à modifier sans risque.'
         ]
       },
       {

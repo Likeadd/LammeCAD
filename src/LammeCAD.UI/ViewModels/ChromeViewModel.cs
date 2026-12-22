@@ -210,7 +210,8 @@ public sealed class ChromeViewModel : ObservableObject
         }
     }
 
-    public IReadOnlyList<RailSpace> Spaces => RailCatalog.Spaces;
+    /// <summary>Espaces du rail ; l'affichage simple n'en garde que quelques-uns.</summary>
+    public IReadOnlyList<RailSpace> Spaces => _main.SimpleView ? RailCatalog.Spaces.Where(s => SimpleCommands.Spaces.Contains(s.Id)).ToList() : RailCatalog.Spaces;
 
     /// <summary>Espace ouvert (mémorisé d'une session à l'autre), nul = panneau volant fermé.</summary>
     public string? OpenSpaceId => _openSpace;

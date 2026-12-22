@@ -36,6 +36,7 @@ public partial class App : System.Windows.Application
         ScreenFit.Register();   // chaque fenêtre tient dans l'écran qui l'affiche, quelle que soit sa taille
         LammeCAD.UI.MainWindow.AdaptToScreen = true;   // petit écran : panneaux empilés regroupés en onglets
         var vm = new MainViewModel();
+        if (vm.Chrome.IsFirstRun) vm.SimpleView = true;   // tout premier lancement : menus réduits, « Tout afficher » les rend complets
         var splash = new SplashWindow();
         splash.Show();
         // .vcad (projet), .vlib (base d'articles) ou .vtb (cartouche) : associations de l'installeur, traitées par MainViewModel.Startup

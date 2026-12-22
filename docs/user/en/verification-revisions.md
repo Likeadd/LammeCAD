@@ -26,6 +26,7 @@ This is a logical check of the diagram: it replaces neither a qualified electric
 - Live wires are red, powered loads (coils, lamps, motors) are framed in green, operated devices and energised coils in orange.
 - An energised coil switches every contact with the same tag, on every folio: self-hold, interlocks and power contacts follow.
 - Timers: on-delay or off-delay coil, delay read from the `delay` attribute (3 s by default), timed contacts numbered 55-56 / 57-58 or 65-66 / 67-68…
+- An impulse or latching relay changes state at each pulse and keeps it. A coil with both on-delay and off-delay delays both.
 - On the power side, protections are assumed to be armed: a motor runs when its contactor is closed. A three-phase motor needs all three phases. The 95-96 / 97-98 contact of an overload relay trips with a click. A source changeover switch is assumed to be in position I; a surge arrester or a release does not conduct.
 - A short circuit (phase linked to neutral or another phase with no load) is reported and shown dashed in purple; so is a diagram that does not settle (chattering relays).
 - `sim.reset` puts everything back at rest. The simulation does not change the project and is not saved; any change to the diagram stops it.

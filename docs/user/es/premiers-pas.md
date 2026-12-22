@@ -13,6 +13,12 @@ Al iniciar, el panel **Getting started** (`help.gettingstarted.toggle`) aparece 
 
 Marque **Do not show at launch** cuando ya no lo necesite. Para volver a verlo: menú **Help**, **Getting started**. El ajuste está también en **Settings**, sección **General**.
 
+## Vista simple y proyecto de ejemplo
+
+En el primer inicio, LammeCAD solo muestra los comandos útiles para empezar. **Show everything**, al final del menú, los devuelve todos; **Simple view**, en el menú **View**, hace lo contrario (`view.simple.toggle`). Incluso en la vista simple, `Ctrl+K` encuentra todos los comandos.
+
+Para ver un proyecto terminado, abra **Sample project** desde la pantalla de inicio o el menú **File** (`file.sample`): alimentación y seguridad, bomba, cinta transportadora, alumbrado. Puede modificarlo todo; nada se guarda sin su acuerdo.
+
 ## Palabras que conviene conocer
 
 | Palabra | Qué es |

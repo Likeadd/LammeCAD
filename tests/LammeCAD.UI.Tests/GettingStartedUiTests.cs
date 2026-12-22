@@ -39,7 +39,7 @@ public class GettingStartedUiTests
     }
 
     /// <summary>Planche PNG jointe aux résultats du run quand <c>LAMMECAD_SHOTS</c> donne un dossier ; sans effet sinon.</summary>
-    private static void Shot(FrameworkElement root, string name)
+    internal static void Shot(FrameworkElement root, string name)
     {
         if (Environment.GetEnvironmentVariable("LAMMECAD_SHOTS") is not { Length: > 0 } dir) return;
         Directory.CreateDirectory(dir);
