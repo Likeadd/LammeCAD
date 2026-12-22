@@ -31,6 +31,8 @@ public interface IUiServices
     void ShowShortcutsEditor(MainViewModel vm);
     /// <summary>Ouvre un fichier avec l'application associée du système.</summary>
     void OpenDocument(string path);
+    /// <summary>Fenêtre d'aide (non modale) ouverte sur une page installée ; faux = fenêtre non fournie.</summary>
+    bool ShowHelp(string path) => false;
     /// <summary>Fenêtre des réglages de repérage : modifie le brouillon, vrai si validée.</summary>
     bool EditTagSettings(TagSettingsDraft draft);
     /// <summary>Grille d'attributs (composant et symbole) : modifie la grille, <paramref name="validate"/> rend une erreur (fenêtre maintenue) ou nul ; vrai si validée.</summary>
@@ -153,6 +155,7 @@ public sealed class WpfUiServices : IUiServices
 
     public void ShowShortcutsEditor(MainViewModel vm) => new ShortcutsWindow(vm) { Owner = Owner }.ShowDialog();
     public void OpenDocument(string path) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+    public bool ShowHelp(string path) { HelpWindow.ShowSingle(path, Owner, OpenDocument); return true; }
 
     public bool EditTagSettings(TagSettingsDraft draft) => new TagSettingsWindow(draft) { Owner = Owner }.ShowDialog() == true;
 

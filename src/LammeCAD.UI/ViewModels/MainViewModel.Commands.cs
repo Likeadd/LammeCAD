@@ -128,7 +128,13 @@ public sealed partial class MainViewModel
     {
         var path = Path.Combine(HelpDirectory, page);
         if (!File.Exists(path)) { Ui.Warn(string.Format(Text.Current, Text.Get("help.docs.missing"), path)); return; }
-        Ui.OpenDocument(path);
+        ShowHelpPage(path);
+    }
+
+    /// <summary>Page d'aide dans la fenêtre d'aide ; à défaut de fenêtre, par l'application associée du système.</summary>
+    private void ShowHelpPage(string path)
+    {
+        if (!Ui.ShowHelp(path)) Ui.OpenDocument(path);
     }
 
     /// <summary>Dernière recherche dans l'aide (<c>help.search</c>).</summary>
@@ -154,7 +160,7 @@ public sealed partial class MainViewModel
         var labels = hits.Select(Label).Distinct().ToList();
         string choice = labels[0];
         if (interactive && !Ui.EditForm(Text.Get("cmd.help.search"), new List<FormField> { new(Text.Get("helpsearch.open"), () => choice, v => choice = v, labels) }, () => null)) return;
-        Ui.OpenDocument(Path.Combine(dir, hits.First(h => Label(h) == choice).File));
+        ShowHelpPage(Path.Combine(dir, hits.First(h => Label(h) == choice).File));
     }
 
     /// <summary>Didacticiel : affiche l'étape courante (première non faite d'après le projet) et l'avancement.</summary>

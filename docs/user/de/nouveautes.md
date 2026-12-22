@@ -2,6 +2,7 @@
 
 ## Aktuelle Entwicklungsversion (nach 0.2.1)
 
+- **Einstieg**: Ein Bereich begleitet den ersten Schaltplan und zeigt die Bereiche des Fensters, die Automatikfunktionen und nützliche Einstellungen; er öffnet sich bei jedem Start, bis „Do not show at launch“ angehakt ist (`help.gettingstarted.toggle`). Die Hilfe (`F1`) erscheint in einem LammeCAD-Fenster, mit Suche und der Seite [Ihr erster Schaltplan](premiers-pas.md).
 - **Wie in einer professionellen Schaltplan-Software**: Fehlermarken auf dem Blatt während der laufenden Prüfung (rot Fehler, orange Warnung); Sprung über Querverweise Kontakt ↔ Spule und zwischen Blattverweisen, Strg+Umschalt+X (`tag.xref.goto`, eine Spule durchläuft ihre Kontakte); Projekttabelle (Kennzeichen, Drähte, Klemmen, Kabel) mit Sortieren, Filtern und Massenänderung in einem Rückgängig-Schritt (`window.data.table`).
 - **Klemmleisten**: Brücken auf mehreren Rängen (links/rechts), Steckbrücken in Brücken umwandeln (`terminal.jumper.convert`), Neunummerierung ab einer Klemme (`terminal.renumber.from`), Etagennummerierung (`terminal.levels.naming`), Drähte je Seite (`terminal.capacity`), Methoden je Stamm (`terminal.method.edit`, `terminal.method.update`), Klemmenblatt-Konfigurationen (`terminal.genconfig`), Klemme der Leiste setzen (`terminal.place`).
 - **Artikel**: Anschlussbezeichnungen je Kanal, prüfen und anwenden (`article.pins.check`, `article.pins.apply`), Einfügen nach Artikel (`article.insert`).

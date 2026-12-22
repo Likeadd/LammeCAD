@@ -17,8 +17,9 @@ const COLS = [
   {
     title: 'Ressources',
     links: [
-      { label: 'Guide utilisateur', href: 'https://github.com/Likeadd/LammeCAD/tree/main/docs/user/fr' },
-      { label: 'Raccourcis clavier', href: 'https://github.com/Likeadd/LammeCAD/blob/main/docs/user/fr/raccourcis.md' },
+      { label: 'Guide utilisateur', href: '#guide' },
+      { label: 'Guide du logiciel Windows', href: '#guide/windows' },
+      { label: 'Raccourcis clavier', href: '#guide/raccourcis' },
       { label: 'Limites connues', href: 'https://github.com/Likeadd/LammeCAD/blob/main/docs/user/fr/limites.md' },
       { label: 'Dépôt GitHub', href: 'https://github.com/Likeadd/LammeCAD' }
     ]

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.help.gettingstarted.toggle" xml:space="preserve"><value>Getting started</value></data>
+  <data name="set.help.gettingstarted" xml:space="preserve"><value>Show Getting started at launch</value></data>
+  <data name="gs.title" xml:space="preserve"><value>Getting started</value></data>
+  <data name="gs.close" xml:space="preserve"><value>Close Getting started</value></data>
+  <data name="gs.startup.hide" xml:space="preserve"><value>Do not show at launch</value></data>
+  <data name="gs.guide" xml:space="preserve"><value>Open the full guide</value></data>
+  <data name="gs.tab.draw" xml:space="preserve"><value>Draw</value></data>
+  <data name="gs.tab.screen" xml:space="preserve"><value>Screen</value></data>
+  <data name="gs.tab.auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="gs.tab.settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="gs.draw.intro" xml:space="preserve"><value>Follow these steps in your project. Each one is ticked by itself once done.</value></data>
+  <data name="gs.draw.progress" xml:space="preserve"><value>{0} of {1} steps</value></data>
+  <data name="gs.draw.done" xml:space="preserve"><value>Your first diagram is ready. Now see what LammeCAD does by itself.</value></data>
+  <data name="gs.step.state.done" xml:space="preserve"><value>done</value></data>
+  <data name="gs.step.state.todo" xml:space="preserve"><value>to do</value></data>
+  <data name="gs.step.folio" xml:space="preserve"><value>Open a sheet</value></data>
+  <data name="gs.step.folio.text" xml:space="preserve"><value>Each page of the project is called a sheet. The one that opens with the project is enough to start.</value></data>
+  <data name="gs.step.folio.do" xml:space="preserve"><value>Add a sheet</value></data>
+  <data name="gs.step.symbol" xml:space="preserve"><value>Place two symbols</value></data>
+  <data name="gs.step.symbol.text" xml:space="preserve"><value>Double-click a symbol in the list on the left, a push button for example, then click on the sheet. Then place an indicator lamp below it. Esc stops placing.</value></data>
+  <data name="gs.step.symbol.do" xml:space="preserve"><value>Open the symbols</value></data>
+  <data name="gs.step.wire" xml:space="preserve"><value>Connect them with a wire</value></data>
+  <data name="gs.step.wire.text" xml:space="preserve"><value>Click the bottom pin of the first symbol (the small cross), then the top pin of the second one. The wire ends by itself.</value></data>
+  <data name="gs.step.wire.do" xml:space="preserve"><value>Take the Wire tool</value></data>
+  <data name="gs.step.tag" xml:space="preserve"><value>Name the devices</value></data>
+  <data name="gs.step.tag.text" xml:space="preserve"><value>This name is called a tag: S1 for a button, H1 for a lamp, K1 for a relay. LammeCAD writes it for you, and you can change it in Properties.</value></data>
+  <data name="gs.step.tag.do" xml:space="preserve"><value>Tag the whole project</value></data>
+  <data name="gs.step.strip" xml:space="preserve"><value>Add a terminal strip</value></data>
+  <data name="gs.step.strip.text" xml:space="preserve"><value>Terminals connect the cabinet to the outside. Create a strip, X1 for example, then add its terminals with the B key.</value></data>
+  <data name="gs.step.strip.do" xml:space="preserve"><value>Create a terminal strip</value></data>
+  <data name="gs.screen.intro" xml:space="preserve"><value>Click a line: the area is framed in the window.</value></data>
+  <data name="gs.zone.search" xml:space="preserve"><value>Search</value></data>
+  <data name="gs.zone.search.text" xml:space="preserve"><value>Type what you want to do and LammeCAD finds the command. Ctrl+K.</value></data>
+  <data name="gs.zone.rail" xml:space="preserve"><value>Workspaces</value></data>
+  <data name="gs.zone.rail.text" xml:space="preserve"><value>Project, symbols, terminals, cables, PLCs, cabinet, reports, checks.</value></data>
+  <data name="gs.zone.menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="gs.zone.menu.text" xml:space="preserve"><value>Every command, sorted by subject.</value></data>
+  <data name="gs.zone.canvas" xml:space="preserve"><value>Sheet</value></data>
+  <data name="gs.zone.canvas.text" xml:space="preserve"><value>Your drawing. The wheel zooms, pressing the wheel moves the view.</value></data>
+  <data name="gs.zone.dock" xml:space="preserve"><value>Tools</value></data>
+  <data name="gs.zone.dock.text" xml:space="preserve"><value>Select, symbol, wire, cable, text, tagging. The + adds your own.</value></data>
+  <data name="gs.zone.card" xml:space="preserve"><value>Properties</value></data>
+  <data name="gs.zone.card.text" xml:space="preserve"><value>The settings of the selected object, including its tag.</value></data>
+  <data name="gs.zone.folios" xml:space="preserve"><value>Sheets and zoom</value></data>
+  <data name="gs.zone.folios.text" xml:space="preserve"><value>Move from sheet to sheet and frame the view.</value></data>
+  <data name="gs.zone.hidden" xml:space="preserve"><value>This area is not shown at the moment.</value></data>
+  <data name="gs.auto.intro" xml:space="preserve"><value>While you draw, tags, wire connections and references between coils and contacts keep themselves up to date. The rest takes one click.</value></data>
+  <data name="gs.auto.run" xml:space="preserve"><value>Run</value></data>
+  <data name="gs.auto.run.name" xml:space="preserve"><value>Run: {0}</value></data>
+  <data name="gs.auto.unavailable" xml:space="preserve"><value>“{0}” is not available yet: the project does not have what it needs.</value></data>
+  <data name="gs.auto.tag" xml:space="preserve"><value>Name every device</value></data>
+  <data name="gs.auto.tag.text" xml:space="preserve"><value>Fills in the missing tags. N key.</value></data>
+  <data name="gs.auto.wire" xml:space="preserve"><value>Number the wires</value></data>
+  <data name="gs.auto.wire.text" xml:space="preserve"><value>One number for all wires connected together. Shift+N.</value></data>
+  <data name="gs.auto.check" xml:space="preserve"><value>Look for mistakes</value></data>
+  <data name="gs.auto.check.text" xml:space="preserve"><value>Forgotten pins, motor without protection, short-circuited coil. F6.</value></data>
+  <data name="gs.auto.sim" xml:space="preserve"><value>Run the diagram</value></data>
+  <data name="gs.auto.sim.text" xml:space="preserve"><value>Click a button in the diagram: relays switch and live wires turn red. Ctrl+F6.</value></data>
+  <data name="gs.auto.layout" xml:space="preserve"><value>Prepare the cabinet</value></data>
+  <data name="gs.auto.layout.text" xml:space="preserve"><value>Places rails, ducts and devices to scale.</value></data>
+  <data name="gs.auto.dossier" xml:space="preserve"><value>Create the full project file</value></data>
+  <data name="gs.auto.dossier.text" xml:space="preserve"><value>Cover page, sheets, terminal strips and lists, ready to hand over.</value></data>
+  <data name="gs.auto.warning" xml:space="preserve"><value>Checks and calculations are indicative: a real diagram must be validated by an electrician or a design office.</value></data>
+  <data name="gs.settings.intro" xml:space="preserve"><value>The original settings suit beginners. Each change applies at once and can be set back to its original value.</value></data>
+  <data name="gs.settings.general" xml:space="preserve"><value>Language and theme</value></data>
+  <data name="gs.settings.general.text" xml:space="preserve"><value>French or English, light or dark, start screen.</value></data>
+  <data name="gs.settings.draw" xml:space="preserve"><value>Drawing and grid</value></data>
+  <data name="gs.settings.draw.text" xml:space="preserve"><value>Grid, snapping and drawing aids.</value></data>
+  <data name="gs.settings.project" xml:space="preserve"><value>Sheet format</value></data>
+  <data name="gs.settings.project.text" xml:space="preserve"><value>Size, frame and title block of new projects.</value></data>
+  <data name="gs.settings.tagging" xml:space="preserve"><value>How devices are named</value></data>
+  <data name="gs.settings.tagging.text" xml:space="preserve"><value>Tagging rule and reference format.</value></data>
+  <data name="gs.settings.files" xml:space="preserve"><value>Backups</value></data>
+  <data name="gs.settings.files.text" xml:space="preserve"><value>Automatic saving and default folder.</value></data>
+  <data name="gs.settings.open" xml:space="preserve"><value>Open</value></data>
+  <data name="gs.settings.open.name" xml:space="preserve"><value>Open settings: {0}</value></data>
+  <data name="help.window.title" xml:space="preserve"><value>LammeCAD help</value></data>
+  <data name="help.window.pages" xml:space="preserve"><value>Help pages</value></data>
+  <data name="help.window.search" xml:space="preserve"><value>Search the help</value></data>
+  <data name="help.window.none" xml:space="preserve"><value>No page contains “{0}”.</value></data>
+</root>

@@ -363,7 +363,8 @@ Les calculs sont indicatifs (« Calculs d'aide à la conception, à valider par 
 
 | Commande (nom générique) | Id registre LammeCAD | Module | Statut | Test |
 |---|---|---|---|---|
-| Ouvrir la documentation | `help.docs.open` | F-17 | partiel | ouvre `docs/user/fr/index.md` par l'application associée du système (pas de rendu HTML) ; `HelpDocsTests.Docs_open_launches_index_when_present_and_warns_when_missing` |
+| Ouvrir la documentation | `help.docs.open` | F-17 | fait | page `index.md` dans la fenêtre d'aide (recherche, liens entre pages) ; `GettingStartedUiTests.Help_window_opens_pages_follows_links_and_searches`, `HelpDocsTests.Docs_open_launches_index_when_present_and_warns_when_missing` |
+| Mise en route des débutants | `help.gettingstarted.toggle` | F-17 | fait | panneau montré à l'ouverture jusqu'à « Ne plus afficher » ; `GettingStartedUiTests.Panel_opens_at_startup_until_the_user_opts_out` |
 | Afficher les raccourcis | `help.shortcuts.show` | F-17 | fait | `HelpDocsTests.Help_commands_are_registered_and_show_the_expected_information` ; `HelpDocGeneratorTests.Shortcuts_generator_lists_only_default_shortcuts_sorted_by_menu_with_french_titles` |
 | Démarrer le didacticiel | `help.tutorial.start` | F-17 | fait | didacticiel en 5 étapes vérifiées sur le projet ; HelpAndEnvironmentUiTests.Tutorial_shows_the_first_step_not_yet_done_in_the_project |
 | Rechercher dans l'aide | `help.search` | F-17 | fait | recherche plein texte dans les pages installées, sections classées ; HelpAndEnvironmentUiTests.Help_search_lists_sections_and_opens_the_best_page_whats_new_and_issue_page_open |

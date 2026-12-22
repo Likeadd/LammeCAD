@@ -136,6 +136,7 @@ public partial class MainWindow : Window
         // une demande dépassée est ignorée : sinon deux changements rapprochés (Ctrl+PageDown répété) s'échangent sans fin folio actif et onglet actif
         vm.ActivateRequested += f => Dispatcher.BeginInvoke(() => { if (ReferenceEquals(vm.ActiveFolio, f)) Dock.ActiveContent = f; });
         vm.Chrome.PropertyChanged += OnChromeChanged;
+        vm.GettingStarted.PropertyChanged += OnGettingStartedChanged;
         DockFrame.SizeChanged += (_, _) => ClipDockFrame();
         BuildMenus();
         ApplyTheme();
@@ -486,6 +487,7 @@ public partial class MainWindow : Window
         _vm.MenusChanged -= BuildMenus;
         _vm.PresetApplied -= ShowPresetViews;
         _vm.Chrome.PropertyChanged -= OnChromeChanged;
+        _vm.GettingStarted.PropertyChanged -= OnGettingStartedChanged;
         _vm.TogglePanel = null;
         _vm.ShowPanel = null;
     }

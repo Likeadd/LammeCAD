@@ -1236,6 +1236,316 @@
   }
 }
 
+/* ---------- Guide (#guide) ---------- */
+
+.guide-page {
+  padding: 132px 0 96px;
+}
+
+.guide-head h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.guide-head > p {
+  max-width: 60ch;
+  margin: 18px 0 28px;
+  color: var(--muted);
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+
+.guide-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.guide-switch {
+  display: flex;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--paper-3);
+}
+
+.guide-switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 650;
+}
+
+.guide-switch a[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.guide-search {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.guide-search:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.guide-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.guide-body {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+  margin-top: 56px;
+}
+
+.guide-toc {
+  position: sticky;
+  top: 104px;
+  display: grid;
+  gap: 20px;
+  max-height: calc(100dvh - 128px);
+  overflow-y: auto;
+  font-size: 0.92rem;
+}
+
+.guide-toc p {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.guide-toc a {
+  display: block;
+  padding: 5px 0;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.guide-toc a:hover,
+.guide-toc a[aria-current] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.guide-content article {
+  padding: 0 0 40px;
+  margin: 0 0 40px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 112px;
+}
+
+.guide-content section:last-child article:last-child {
+  border-bottom: 0;
+}
+
+.guide-content h2 {
+  margin: 0 0 14px;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.guide-content p,
+.guide-content dl,
+.guide-steps {
+  max-width: 68ch;
+  margin: 0 0 14px;
+  line-height: 1.65;
+}
+
+.guide-steps {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide-step;
+}
+
+.guide-steps li {
+  position: relative;
+  padding-left: 42px;
+  counter-increment: guide-step;
+}
+
+.guide-steps li::before {
+  content: counter(guide-step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.guide-content .guide-tip {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--yellow);
+}
+
+.guide-content kbd {
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--white);
+  font: 600 0.84em/1.4 var(--font);
+  white-space: nowrap;
+}
+
+.guide-list > div {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 4px 24px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.guide-list dt {
+  font-weight: 650;
+}
+
+.guide-list dd,
+.guide-keys dd {
+  margin: 0;
+}
+
+.guide-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+}
+
+.guide-keys > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.guide-keys dd {
+  text-align: right;
+}
+
+.guide-figure {
+  margin: 20px 0 14px;
+}
+
+.guide-figure > div {
+  position: relative;
+}
+
+.guide-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+}
+
+.guide-figure > div span {
+  position: absolute;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 2px solid var(--white);
+  border-radius: 50%;
+  background: var(--coral);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  transform: translate(-50%, -50%);
+}
+
+.guide-figure ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 32px;
+  margin: 18px 0 0;
+  padding: 0 0 0 22px;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .guide-page {
+    padding-top: 104px;
+  }
+
+  .guide-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 36px;
+  }
+
+  .guide-toc {
+    position: static;
+    max-height: none;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .guide-toc a {
+    padding: 11px 0;
+  }
+
+  .guide-switch,
+  .guide-search {
+    flex: 1 1 100%;
+  }
+
+  .guide-switch a {
+    flex: 1;
+    justify-content: center;
+    padding: 0 10px;
+  }
+
+  .guide-list > div,
+  .guide-keys,
+  .guide-figure ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-figure > div span {
+    width: 20px;
+    height: 20px;
+    border-width: 1px;
+    font-size: 11px;
+  }
+}
+
 /* Workshop dialogs: title block, ready-made circuits, lists. */
 .cad-dialog-wide {
   width: min(880px, calc(100vw - 32px));

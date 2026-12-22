@@ -7,6 +7,7 @@ LammeCAD is a Windows electrical schematic application (electrical CAD): sheets,
 ## Contents
 
 - [Installing LammeCAD](installation.md)
+- [Your first diagram (for beginners)](premiers-pas.md)
 - [Getting started](prise-en-main.md)
 - [Drawing and display](dessin.md)
 - [Quick drawing](dessin-rapide.md)
