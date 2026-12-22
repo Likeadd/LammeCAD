@@ -1,6 +1,7 @@
 import type { Entity, FolioState, Point, ProjectInfo, ProjectState, SymbolDef } from './types';
 import { renderScene } from './render';
 import { wireJunctions } from './editing';
+import { linkAddresses } from './links';
 import { crossReferences, folioCount, folioName, folioView } from './folios';
 import { cleanArticleRef } from './references';
 import { buildImagePdf, type PdfPage } from './pdf';
@@ -239,7 +240,7 @@ function renderFolioCanvas(
     showGrid: false,
     showPins: false,
     junctions: wireJunctions(view.entities),
-    crossRefs: crossReferences(project, symbolMap),
+    crossRefs: new Map([...crossReferences(project, symbolMap), ...linkAddresses(project, symbolMap)]),
     folio: { name: folioName(project, folioIndex), number: folioIndex + 1, count: folioCount(project) },
     exportMode: true
   });

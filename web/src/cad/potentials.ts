@@ -23,12 +23,14 @@ const TOL2 = TOL * TOL;
  * an internal link. Numeric union-find keeps the computation allocation-light.
  *
  * A net keeps the number its wires already carry; the others get the next free one, skipping
- * `reserved` (numbers used on the other folios).
+ * `reserved` (numbers used on the other folios). A net on a link between folios takes the number
+ * its tag has elsewhere (`linked`): it is the same conductor.
  */
 export function computePotentials(
   entities: Entity[],
   symbolMap: Map<string, SymbolDef>,
-  reserved: Iterable<string> = []
+  reserved: Iterable<string> = [],
+  linked: Map<string, string> = new Map()
 ): PotentialResult {
   const wires: WireEntity[] = [];
   const symbols: SymbolEntity[] = [];
@@ -181,6 +183,23 @@ export function computePotentials(
     }
   }
 
+  // Links with the same tag are one potential, on this folio too.
+  const linkTag = new Map<string, string>();
+  const firstOfTag = new Map<string, number>();
+  for (const sym of symbols) {
+    const role = symbolMap.get(sym.symbolKey)?.role;
+    const tag = sym.tag.trim();
+    if ((role !== 'offPageOut' && role !== 'offPageIn') || !tag || tag.endsWith('?')) continue;
+    linkTag.set(sym.id, tag);
+    for (const p of getPins(sym, symbolMap.get(sym.symbolKey))) {
+      const idx = pinIndexByKey.get(p.key);
+      if (idx === undefined) continue;
+      const first = firstOfTag.get(tag);
+      if (first === undefined) firstOfTag.set(tag, idx);
+      else union(wireCount + first, wireCount + idx);
+    }
+  }
+
   // Group merged nodes into nets.
   type Group = { wires: string[]; pins: PinRef[]; minX: number; minY: number };
   const groups = new Map<number, Group>();
@@ -224,7 +243,14 @@ export function computePotentials(
     while (used.has(String(counter)));
     return String(counter);
   };
-  const numbers = sorted.map((g) => g.wires.map((id) => wireNumber.get(id)).find(Boolean) ?? '');
+  const linkedNumber = (g: Group) => {
+    for (const pin of g.pins) {
+      const number = linked.get(linkTag.get(pin.entityId) ?? '');
+      if (number) return number;
+    }
+    return '';
+  };
+  const numbers = sorted.map((g) => g.wires.map((id) => wireNumber.get(id)).find(Boolean) || linkedNumber(g));
   // Wired nets first, so that loose pins do not leave gaps in the wire numbers.
   sorted.forEach((g, i) => {
     if (!numbers[i] && g.wires.length > 0) numbers[i] = nextFree();
@@ -255,9 +281,10 @@ export function computePotentials(
 export function autoNumber(
   entities: Entity[],
   symbolMap: Map<string, SymbolDef>,
-  reserved: Iterable<string> = []
+  reserved: Iterable<string> = [],
+  linked: Map<string, string> = new Map()
 ): Entity[] {
-  const result = computePotentials(entities, symbolMap, reserved);
+  const result = computePotentials(entities, symbolMap, reserved, linked);
   return entities.map((e) => {
     if (e.kind !== 'wire' || e.number?.trim()) return e;
     const netIndex = result.wireNet[e.id];

@@ -1,10 +1,11 @@
-import type { PinRef, Point, ProjectState, SymbolDef, WireEntity } from './types';
+import type { ProjectState, SymbolDef, WireEntity } from './types';
 import { WIRE_CLASSES } from './types';
 import { allFolios, folioAddress } from './folios';
+import { ProjectLinks, type WireEnds } from './links';
 import { allPins, nearestPin } from './symbols';
 
 /** Lists read from the drawing itself: nothing to keep up to date by hand. */
-export type ListId = 'parts' | 'terminals' | 'cables' | 'wires';
+export type ListId = 'parts' | 'terminals' | 'cables' | 'wires' | 'links';
 export type ListTable = { columns: string[]; rows: string[][] };
 
 const compare = new Intl.Collator('fr', { numeric: true }).compare;
@@ -19,27 +20,6 @@ const byColumns = (rows: string[][]) =>
 
 /** Roles that carry no equipment: potential flags, earth marks. */
 const NOT_A_PART = new Set(['offPageIn', 'offPageOut', 'earth', 'cable', 'jumper']);
-
-type WireRow = { wire: WireEntity; folio: number; from: string; to: string };
-
-/** Every wire of the project with what its two ends sit on. */
-function wiresWithEnds(project: ProjectState, symbolMap: Map<string, SymbolDef>): WireRow[] {
-  return allFolios(project).flatMap((folio, index) => {
-    const tags = new Map(folio.entities.flatMap((e) => (e.kind === 'symbol' ? [[e.id, e.tag] as const] : [])));
-    const pins = allPins(folio.entities, symbolMap);
-    const name = (pin: PinRef | null) => {
-      if (!pin) return '';
-      const tag = tags.get(pin.entityId) || '?';
-      return pin.label ? `${tag}:${pin.label}` : tag;
-    };
-    const at = (p: Point) => name(nearestPin(pins, p, 0.8));
-    return folio.entities.flatMap((e) =>
-      e.kind === 'wire' && e.points.length >= 2
-        ? [{ wire: e, folio: index, from: at(e.points[0]), to: at(e.points[e.points.length - 1]) }]
-        : []
-    );
-  });
-}
 
 function parts(project: ProjectState, symbolMap: Map<string, SymbolDef>): ListTable {
   // A coil and its contacts share a tag: one device, one line. Untagged symbols count one each.
@@ -100,8 +80,8 @@ function terminals(project: ProjectState, symbolMap: Map<string, SymbolDef>): Li
 }
 
 function cables(project: ProjectState, symbolMap: Map<string, SymbolDef>): ListTable {
-  const byCable = new Map<string, WireRow[]>();
-  for (const row of wiresWithEnds(project, symbolMap)) {
+  const byCable = new Map<string, WireEnds[]>();
+  for (const row of new ProjectLinks(project, symbolMap).wireEnds()) {
     if (!row.wire.cable) continue;
     const list = byCable.get(row.wire.cable);
     if (list) list.push(row);
@@ -109,7 +89,7 @@ function cables(project: ProjectState, symbolMap: Map<string, SymbolDef>): ListT
   }
   const join = (values: string[]) => [...new Set(values.filter(Boolean))].sort(compare).join(', ');
   return {
-    columns: ['Câble', 'Conducteurs', 'Section', 'De', 'Vers'],
+    columns: ['Câble', 'Conducteurs', 'Section', 'Tenant', 'Aboutissant'],
     rows: byColumns(
       [...byCable].map(([tag, rows]) => [
         tag,
@@ -124,9 +104,9 @@ function cables(project: ProjectState, symbolMap: Map<string, SymbolDef>): ListT
 
 function wires(project: ProjectState, symbolMap: Map<string, SymbolDef>): ListTable {
   return {
-    columns: ['Numéro', 'De', 'Vers', 'Classe', 'Section', 'Câble', 'Folio'],
+    columns: ['Numéro', 'Tenant', 'Aboutissant', 'Classe', 'Section', 'Câble', 'Folio'],
     rows: byColumns(
-      wiresWithEnds(project, symbolMap).map(({ wire, folio, from, to }) => [
+      new ProjectLinks(project, symbolMap).wireEnds().map(({ wire, folio, from, to }) => [
         wire.number ?? '',
         from,
         to,
@@ -135,6 +115,17 @@ function wires(project: ProjectState, symbolMap: Map<string, SymbolDef>): ListTa
         wire.cable ?? '',
         folioAddress(folio, wire.points[0].x)
       ])
+    )
+  };
+}
+
+function links(project: ProjectState, symbolMap: Map<string, SymbolDef>): ListTable {
+  return {
+    columns: ['Renvoi', 'Départ', 'Tenant', 'Arrivée', 'Aboutissant', 'État'],
+    rows: byColumns(
+      new ProjectLinks(project, symbolMap)
+        .links()
+        .map((l) => [l.label, l.out, l.from, l.in, l.to, l.out && l.in ? 'Relié' : l.out ? 'Arrivée manquante' : 'Départ manquant'])
     )
   };
 }
@@ -154,7 +145,12 @@ export const LISTS: Record<
     empty: 'Sélectionnez un fil et indiquez son câble, par exemple « W1 ».',
     build: cables
   },
-  wires: { label: 'Fils', empty: 'Tracez un fil : il apparaît ici avec ses deux extrémités.', build: wires }
+  wires: { label: 'Fils', empty: 'Tracez un fil : il apparaît ici avec ses deux extrémités.', build: wires },
+  links: {
+    label: 'Liaisons',
+    empty: 'Posez un « Renvoi de potentiel (départ) » sur un folio, une « arrivée » sur un autre, et donnez-leur le même repère.',
+    build: links
+  }
 };
 
 /**

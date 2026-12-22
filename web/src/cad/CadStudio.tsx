@@ -28,6 +28,7 @@ import {
   zoomAt
 } from './geometry';
 import { allPins, entityBounds, nearestPin, nextTag } from './symbols';
+import { linkAddresses, ProjectLinks } from './links';
 import { autoNumber, computePotentials, NO_POTENTIALS, verify } from './potentials';
 import { renderScene, TITLE_BLOCK } from './render';
 import { createDemoProject, createEmptyProject, isDisposable } from './demo';
@@ -291,7 +292,7 @@ function CadWorkspace({
     [stored, activeFolio]
   );
 
-  // Potentials of different folios are different: their wire numbers must not repeat.
+  // Links aside, potentials of different folios are different: their wire numbers must not repeat.
   const otherFolioNumbers = useMemo(
     () => otherFolioEntities.flatMap((e) => (e.kind === 'wire' && e.number ? [e.number.trim()] : [])),
     [otherFolioEntities]
@@ -451,12 +452,18 @@ function CadWorkspace({
     }
   }, [size]);
 
+  // A conductor that goes on through a link keeps its number on every folio.
+  const linkedNumbers = useMemo(
+    () => (isPro ? new ProjectLinks(stored, symbolMap).linkNumbers() : new Map<string, string>()),
+    [isPro, stored, symbolMap]
+  );
+
   // Potentials, checks and junctions are recomputed off the urgent path: React renders the
   // drawing first and catches up with the analysis when it has time.
   const analysisEntities = useDeferredValue(movingSnapshot ?? project.entities);
   const potentials = useMemo(
-    () => (isPro ? computePotentials(analysisEntities, symbolMap, otherFolioNumbers) : NO_POTENTIALS),
-    [isPro, analysisEntities, symbolMap, otherFolioNumbers]
+    () => (isPro ? computePotentials(analysisEntities, symbolMap, otherFolioNumbers, linkedNumbers) : NO_POTENTIALS),
+    [isPro, analysisEntities, symbolMap, otherFolioNumbers, linkedNumbers]
   );
   const issues = useMemo(
     () => (isPro ? verify(analysisEntities, symbolMap, potentials) : []),
@@ -465,7 +472,10 @@ function CadWorkspace({
   const deferredEntities = useDeferredValue(project.entities);
   const junctions = useMemo(() => wireJunctions(deferredEntities), [deferredEntities]);
   const deferredStored = useDeferredValue(stored);
-  const crossRefs = useMemo(() => crossReferences(deferredStored, symbolMap), [deferredStored, symbolMap]);
+  const crossRefs = useMemo(
+    () => new Map([...crossReferences(deferredStored, symbolMap), ...linkAddresses(deferredStored, symbolMap)]),
+    [deferredStored, symbolMap]
+  );
   const pickPx = touchMode ? PICK_PX.touch : PICK_PX.mouse;
   const snapPx = touchMode ? SNAP_PX.touch : SNAP_PX.mouse;
 
@@ -698,12 +708,12 @@ function CadWorkspace({
       })
     );
     const withWire = [...project.entities, ...added];
-    const nextEntities = isPro ? autoNumber(withWire, symbolMap, otherFolioNumbers) : withWire;
+    const nextEntities = isPro ? autoNumber(withWire, symbolMap, otherFolioNumbers, linkedNumbers) : withWire;
     commit({ ...project, entities: nextEntities });
     setWireDraft([]);
     const what = added.length > 1 ? `${added.length} fils ajoutés` : 'Fil ajouté';
     showToast(isPro ? `${what}, numérotation par potentiel` : what);
-  }, [wireDraft, wireSet, project, symbolMap, otherFolioNumbers, isPro, commit, showToast]);
+  }, [wireDraft, wireSet, project, symbolMap, otherFolioNumbers, linkedNumbers, isPro, commit, showToast]);
 
   // Automatic tagging is a Pro feature: the free plan only gets the letter, to complete by hand.
   const newTag = useCallback(
@@ -816,14 +826,14 @@ function CadWorkspace({
       showToast('Aucun fil à numéroter');
       return;
     }
-    const numbered = autoNumber(project.entities, symbolMap, otherFolioNumbers);
+    const numbered = autoNumber(project.entities, symbolMap, otherFolioNumbers, linkedNumbers);
     if (numbered.every((e, i) => e === project.entities[i])) {
       showToast('Tous les fils ont déjà un numéro');
       return;
     }
     commit({ ...project, entities: numbered });
     showToast('Fils sans numéro numérotés par potentiel');
-  }, [isPro, project, symbolMap, otherFolioNumbers, commit, showToast]);
+  }, [isPro, project, symbolMap, otherFolioNumbers, linkedNumbers, commit, showToast]);
 
   // Folios: switching keeps the view, clears what belongs to the folio left behind.
   const clearTransient = useCallback(() => {
@@ -1144,7 +1154,7 @@ function CadWorkspace({
       const cut = opened !== project.entities;
       commit({
         ...project,
-        entities: cut && isPro ? autoNumber(placed, symbolMap, otherFolioNumbers) : placed
+        entities: cut && isPro ? autoNumber(placed, symbolMap, otherFolioNumbers, linkedNumbers) : placed
       });
       setSelectedIds(new Set([ent.id]));
       showToast(`${ent.tag} · ${activeDef.name}${cut ? ' · inséré dans le fil' : ''}`);
