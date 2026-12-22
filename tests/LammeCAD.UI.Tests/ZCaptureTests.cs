@@ -24,11 +24,11 @@ public class ZCaptureTests
     public void Shot(string name)
     {
         using var rig = new Rig();
-        var ui = new FakeUi();
-        var vm = rig.Vm(ui);
         ThemeHotSwitchTests.OnSta(() =>
         {
             using var _ = Text.Use(Text.French);
+            var ui = new FakeUi();
+            var vm = rig.Vm(ui);
             vm.PreviewAppearance(vm.Appearance with { Interface = vm.Appearance.Interface with { Mode = ThemeMode.Dark } });
             ChromeResources.Apply(vm.Tokens);
             for (int i = 0; i < 2; i++) vm.Registry.Execute("folio.add");
@@ -56,7 +56,7 @@ public class ZCaptureTests
             }
             else if (name == "folios") win = new FolioExplorerWindow(vm) { Width = 620, Height = 420 };
             else if (name == "start") { vm.Settings.RecentProjects.Clear(); win = new StartWindow(vm); typeof(StartWindow).GetMethod("Show", BindingFlags.NonPublic | BindingFlags.Instance, new[] { typeof(string) })!.Invoke(win, new object[] { "projects" }); }
-            else { var m = ThemeHotSwitchTests.Show(vm); vm.ExplorerFilter = "zzzz"; win = m; part = m.Explorer; }
+            else { var m = ThemeHotSwitchTests.Show(vm); m.ExplorerFilterBox.Text = "zzzz"; ThemeHotSwitchTests.Flush(); win = m; part = m.Explorer; }
             win.ShowInTaskbar = false; win.ShowActivated = false; win.WindowStartupLocation = WindowStartupLocation.Manual; win.Left = 0; win.Top = 0;
             if (!win.IsVisible) win.Show();
             ThemeHotSwitchTests.Flush();
