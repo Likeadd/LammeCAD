@@ -48,7 +48,6 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <panels:RailPanel x:Name="Rail" Grid.Column="0" Visibility="Collapsed" />
         <panels:FlyoutPanel x:Name="Flyout" Grid.Column="1" Margin="0,0,8,8" Visibility="Collapsed" />
@@ -125,8 +124,6 @@
         </ad:DockingManager>
         </Border>
         </Grid>
-        <!-- mise en route : pousse la zone de dessin, ne la recouvre pas -->
-        <Border x:Name="GettingStartedHost" Grid.Column="3" Margin="0,0,8,8" Visibility="Collapsed" />
         </Grid>
     </DockPanel>
     </Border>

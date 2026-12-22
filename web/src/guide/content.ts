@@ -38,7 +38,7 @@ const ATELIER: Chapter[] = [
     topics: [
       {
         id: 'premier-schema',
-        title: 'Votre premier schéma en cinq minutes',
+        title: 'Votre premier schéma en trois minutes',
         blocks: [
           'Un schéma se dessine toujours de la même façon : on pose des symboles, on les relie par des fils, puis on leur donne un nom, appelé repère. Vous allez dessiner un bouton qui allume un voyant.',
           {
