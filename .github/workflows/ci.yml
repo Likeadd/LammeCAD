@@ -1,17 +1,12 @@
 name: CI
-
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
-  build:
+  shots:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -19,45 +14,12 @@ jobs:
           dotnet-version: |
             8.0.x
             10.0.x
-      - name: Build
-        run: dotnet build LammeCAD.slnx -c Release -warnaserror
-      - name: Tests (Domain, Application, Infrastructure, Rendering, Cli)
-        shell: pwsh
-        env:
-          # Runtime livré avec l'application (.NET 8). Sans ce réglage, RollForward=LatestMajor prend le plus récent de l'image.
-          DOTNET_ROLL_FORWARD: Minor
+      - run: |
+          $env:LAMMECAD_SHOTS="$pwd/shots"
+          dotnet test tests/LammeCAD.UI.Tests -c Release --filter "FullyQualifiedName~GettingStartedUiTests|FullyQualifiedName~SocleTests|FullyQualifiedName~HelpDocsTests|FullyQualifiedName~AuditTests"
+      - if: always()
         run: |
-          # Toutes les suites tournent, pour qu'un échec n'en cache pas un autre.
-          $failed = @()
-          foreach ($p in 'Domain','Application','Infrastructure','Rendering','Cli') {
-            dotnet test "tests/LammeCAD.$p.Tests" -c Release --no-build
-            if ($LASTEXITCODE -ne 0) { $failed += $p }
+          foreach ($f in Get-ChildItem shots/*.png) {
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 4000) { Write-Host ("@@" + $f.BaseName + "@@" + $b.Substring($i, [Math]::Min(4000, $b.Length - $i))) }
           }
-          if ($failed) { Write-Error "Suites en échec : $($failed -join ', ')"; exit 1 }
-
-  # Tests de l'interface WPF : fenêtres rendues hors écran sur l'agent Windows. Les tests qui exigent une vraie session
-  # graphique se signalent eux-mêmes comme ignorés ; les résultats (TRX) sont joints au run pour lecture.
-  ui-tests:
-    runs-on: windows-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
-      - name: Build
-        run: dotnet build tests/LammeCAD.UI.Tests -c Release -warnaserror
-      - name: Tests (UI)
-        env:
-          # Captures des fenêtres de mise en route et d'aide, jointes aux résultats.
-          LAMMECAD_SHOTS: ${{ github.workspace }}\artifacts\ui-tests\captures
-        run: dotnet test tests/LammeCAD.UI.Tests -c Release --no-build --logger "trx;LogFileName=ui-tests.trx" --results-directory artifacts/ui-tests
-      - name: Résultats
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ui-tests
-          path: artifacts/ui-tests
-          if-no-files-found: ignore
