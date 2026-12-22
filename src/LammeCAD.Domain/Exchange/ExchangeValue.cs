@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using LammeCAD.Domain.Reports;
 
 namespace LammeCAD.Domain.Exchange;
 
@@ -70,8 +71,8 @@ public static partial class ExchangeValue
                 v = Strip(r);
                 break;
         }
-        if ((c.Min is { } lo && v < (decimal)lo) || (c.Max is { } hi && v > (decimal)hi))
-            return Fail<decimal>(c, "value.range", $"« {c.Header} » : {Fr(v)} hors de [{(c.Min is { } a ? Fr((decimal)a) : "-∞")} ; {(c.Max is { } b ? Fr((decimal)b) : "+∞")}]");
+        if ((c.Min is { } lo && v < StableDecimal.From(lo)) || (c.Max is { } hi && v > StableDecimal.From(hi)))
+            return Fail<decimal>(c, "value.range", $"« {c.Header} » : {Fr(v)} hors de [{(c.Min is { } a ? Fr(StableDecimal.From(a)) : "-∞")} ; {(c.Max is { } b ? Fr(StableDecimal.From(b)) : "+∞")}]");
         return new(v, false, msgs.ToValueList());
     }
 

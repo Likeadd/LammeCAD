@@ -2905,27 +2905,57 @@ img {
   }
 }
 
-/* Compte en ligne (serveur de développement) */
-.cad-account-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 64px 16px 16px;
-  background: rgba(24, 22, 21, 0.32);
-  overflow: auto;
-}
-
+/* Fenêtres modales de l'atelier : compte en ligne, confirmation */
 .cad-account {
-  width: min(440px, 100%);
-  padding: 16px;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
   border: 1px solid rgba(36, 31, 33, 0.12);
   border-radius: 14px;
   background: #ffffff;
+  color: inherit;
   box-shadow: 0 24px 60px rgba(36, 31, 33, 0.28);
   text-align: left;
+  overflow: auto;
+}
+
+.cad-account::backdrop {
+  background: rgba(24, 22, 21, 0.32);
+}
+
+.cad-account-box {
+  padding: 16px;
+}
+
+.cad-confirm p {
+  margin: 0 0 14px;
+  color: #5f5753;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.cad-confirm-actions,
+.cad-save-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Sauvegarde en échec ou en pause : reste affiché tant que le problème dure */
+.cad-save-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(180, 83, 9, 0.25);
+  background: #fef6e7;
+  color: #7c3a06;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .cad-account-head {
@@ -3903,6 +3933,10 @@ img {
   margin-left: auto;
   color: #0f766e;
   font-weight: 700;
+}
+
+.cad-status-right.warn {
+  color: #b45309;
 }
 
 .cad-loading {

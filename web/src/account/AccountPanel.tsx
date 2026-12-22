@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ProjectState } from '../cad/types';
 import { Icon } from '../components/Icons';
+import { Modal } from '../components/Modal';
 import { ProDownloads } from './ProDownloads';
 import {
   CloudError,
@@ -124,8 +125,9 @@ export function AccountPanel({
     setError(null);
     try {
       const next = await getProject(account.token, id);
-      onOpenProject(next);
+      // Close first: opening may ask for a confirmation in its own dialog.
       onClose();
+      onOpenProject(next);
     } catch (err) {
       if (err instanceof CloudError && err.status === 401) {
         storeAccount(null);
@@ -157,23 +159,19 @@ export function AccountPanel({
   };
 
   return (
-    <div className="cad-account-backdrop" role="presentation" onClick={onClose}>
-      <div
-        className="cad-account"
-        role="dialog"
-        aria-label="Compte en ligne"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Modal label="Compte en ligne" onClose={onClose}>
         <div className="cad-account-head">
           <strong>Compte en ligne</strong>
-          <button type="button" className="cad-icon-btn" onClick={onClose} title="Fermer">
+          <button type="button" className="cad-icon-btn" onClick={onClose} title="Fermer" aria-label="Fermer">
             <Icon name="close" size={15} />
           </button>
         </div>
 
-        <p className="cad-account-note">
-          Développement : les comptes et les projets sont stockés dans un fichier JSON local, sans base de données.
-        </p>
+        {import.meta.env.DEV && (
+          <p className="cad-account-note">
+            Développement : les comptes et les projets sont stockés dans un fichier JSON local, sans base de données.
+          </p>
+        )}
 
         {error && <div className="cad-account-msg error">{error}</div>}
         {notice && <div className="cad-account-msg ok">{notice}</div>}
@@ -302,7 +300,6 @@ export function AccountPanel({
             )}
           </>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 }

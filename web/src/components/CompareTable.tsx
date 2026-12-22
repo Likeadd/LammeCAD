@@ -1,8 +1,9 @@
 // Comparaison détaillée Gratuit (en ligne) / Pro (Windows), affichée dans les tarifs.
 export const COMPARE: { label: string; browser: string; desktop: string }[] = [
   { label: 'Symboles', browser: '634 symboles', desktop: '634 symboles' },
-  { label: 'Folio', browser: '1 folio A3', desktop: 'Folios illimités, formats personnalisés' },
+  { label: 'Folios', browser: 'Jusqu’à 50 folios A3', desktop: 'Folios illimités, formats personnalisés' },
   { label: 'Câblage', browser: 'Oui', desktop: 'Oui' },
+  { label: 'Renvois bobine / contacts', browser: 'Oui', desktop: 'Oui' },
   { label: 'Repérage et numérotation', browser: 'À la main', desktop: 'Automatiques' },
   { label: 'Potentiels', browser: '—', desktop: 'Calculés' },
   {
@@ -13,8 +14,8 @@ export const COMPARE: { label: string; browser: string; desktop: string }[] = [
   { label: 'Projets', browser: 'JSON, sauvegarde du navigateur', desktop: '.vcad, modèles, macros, révisions' },
   { label: 'Rapports', browser: '—', desktop: '16 modèles : PDF, Excel, CSV' },
   { label: 'Import', browser: 'JSON', desktop: 'DXF, Excel, .seexpprj' },
-  { label: 'Export', browser: 'PNG, JSON', desktop: 'PDF vectoriel, DXF, Excel, CSV' },
-  { label: 'Installation', browser: 'Aucune', desktop: 'Windows 10 / 11, .NET 8' }
+  { label: 'Export', browser: 'PDF A3, PNG, JSON', desktop: 'PDF vectoriel, DXF, Excel, CSV' },
+  { label: 'Installation', browser: 'Aucune', desktop: 'Windows 10 / 11' }
 ];
 
 export function CompareTable() {

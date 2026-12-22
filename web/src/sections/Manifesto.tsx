@@ -12,7 +12,7 @@ export function Manifesto() {
     <section className="manifesto" id="manifeste">
       <div className="container manifesto-grid">
         <Reveal className="manifesto-copy">
-          <p className="section-kicker light">LammeCAD® · Fondé en 2026</p>
+          <p className="section-kicker light">LammeCAD · Fondé en 2026</p>
           <h2>Un outil de CAO doit s’effacer derrière le schéma.</h2>
           <p>
             Pas de surcharge, pas de boîte noire : des gestes simples, un rendu net, des règles

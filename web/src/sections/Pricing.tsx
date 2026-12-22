@@ -4,6 +4,7 @@ import { Reveal } from '../components/Reveal';
 import { Words } from '../components/Words';
 import { AnimatedNumber } from '../components/AnimatedNumber';
 import { Preorder } from './Preorder';
+import { ACCOUNTS_ENABLED } from '../config';
 import { CompareTable } from '../components/CompareTable';
 
 const PLANS = [
@@ -12,12 +13,13 @@ const PLANS = [
     name: 'Découverte',
     monthly: 0,
     yearly: 0,
-    tagline: 'Pour dessiner, essayer et partager un folio.',
+    tagline: 'Pour dessiner, essayer et partager vos folios.',
     features: [
       'Dessin en ligne, sans installation',
       '634 symboles IEC, ANSI, JIC et ISO',
-      '1 folio, sauvegarde locale dans le navigateur',
-      'Export PNG et JSON',
+      'Jusqu’à 50 folios, sauvegarde locale dans le navigateur',
+      'Renvois bobine / contacts',
+      'Export PDF A3, PNG et JSON',
       'Repères et numéros de fil saisis à la main'
     ],
     cta: 'Dessiner gratuitement',
@@ -39,7 +41,9 @@ const PLANS = [
       'Repérage automatique et contrôle du schéma',
       'Rapports PDF, Excel, CSV et export DXF',
       'Import Excel, DXF et projets .seexpprj',
-      'Automatismes aussi dans l’atelier en ligne',
+      ACCOUNTS_ENABLED
+        ? 'Automatismes aussi dans l’atelier en ligne'
+        : 'Automatismes en ligne dès l’ouverture des comptes',
       'Mises à jour incluses'
     ],
     cta: 'Demander l’offre Pro',
@@ -79,7 +83,7 @@ export function Pricing() {
           <Reveal>
             <p className="section-kicker">Tarifs</p>
             <h2>
-              <Words text={'Un folio gratuit.\nPro à 29 € par mois.'} />
+              <Words text={'Le dessin est gratuit.\nPro à 29 € par mois.'} />
             </h2>
           </Reveal>
           <Reveal delay={100} className="pricing-head-side">

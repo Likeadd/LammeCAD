@@ -1,11 +1,22 @@
 // Atelier hors ligne : la page et ses fichiers restent en cache après la première visite.
-// Pages : réseau d'abord (la dernière version quand on est en ligne), cache sinon.
-// Fichiers versionnés (/assets/) et bibliothèque de symboles : cache d'abord.
-const CACHE = 'lammecad-v1';
-const PRECACHE = ['/', '/symbols.json', '/manifest.webmanifest', '/icon-192.png'];
+// Page d'accueil et bibliothèque de symboles : réseau d'abord (dernière version en ligne), cache sinon.
+// Fichiers versionnés (/assets/) : cache d'abord, leur nom change à chaque mise à jour.
+const CACHE = 'lammecad-v2';
+const PRECACHE = ['/symbols.json', '/manifest.webmanifest', '/icon-192.png'];
+
+async function precache() {
+  const cache = await caches.open(CACHE);
+  // La page et les fichiers versionnés qu'elle charge vont ensemble : l'un sans l'autre donne une page vide.
+  const page = await fetch('/', { cache: 'no-cache' });
+  if (!page.ok) throw new Error('Accueil indisponible');
+  const html = await page.clone().text();
+  const assets = [...new Set(html.match(/\/assets\/[^"'\s)]+/g) ?? [])];
+  await cache.addAll([...PRECACHE, ...assets]);
+  await cache.put('/', page);
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -17,6 +28,33 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** Réponse du réseau, gardée sous `key` si elle est valide ; copie en cache si le réseau manque. */
+async function networkFirst(event, key) {
+  try {
+    const response = await fetch(event.request);
+    if (response.ok) {
+      const copy = response.clone();
+      event.waitUntil(caches.open(CACHE).then((cache) => cache.put(key, copy)));
+    }
+    return response;
+  } catch (error) {
+    const hit = await caches.match(key);
+    if (hit) return hit;
+    throw error;
+  }
+}
+
+async function cacheFirst(event) {
+  const hit = await caches.match(event.request);
+  if (hit) return hit;
+  const response = await fetch(event.request);
+  if (response.ok) {
+    const copy = response.clone();
+    event.waitUntil(caches.open(CACHE).then((cache) => cache.put(event.request, copy)));
+  }
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -24,33 +62,12 @@ self.addEventListener('fetch', (event) => {
   // Comptes et projets en ligne : jamais en cache.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
+  // Seule l'adresse d'accueil alimente la copie de l'accueil, jamais une page d'erreur ou une image.
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put('/', copy));
-          return response;
-        })
-        .catch(() => caches.match('/'))
-    );
-    return;
-  }
-
-  const cacheFirst = url.pathname.startsWith('/assets/') || url.pathname === '/symbols.json';
-  if (cacheFirst) {
-    event.respondWith(
-      caches.match(request).then(
-        (hit) =>
-          hit ||
-          fetch(request).then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-      )
-    );
+    if (url.pathname === '/') event.respondWith(networkFirst(event, '/'));
+  } else if (url.pathname === '/symbols.json') {
+    event.respondWith(networkFirst(event, '/symbols.json'));
+  } else if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(cacheFirst(event));
   }
 });

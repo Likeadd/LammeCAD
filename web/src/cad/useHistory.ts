@@ -51,10 +51,6 @@ export function useHistory<T>(initial: T) {
     });
   }, []);
 
-  const reset = useCallback((next: T) => {
-    setHistory({ past: [], present: next, future: [] });
-  }, []);
-
   return {
     state: history.present,
     setState,
@@ -62,7 +58,6 @@ export function useHistory<T>(initial: T) {
     commitTransient,
     undo,
     redo,
-    reset,
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0
   };

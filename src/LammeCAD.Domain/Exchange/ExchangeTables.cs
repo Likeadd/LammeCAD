@@ -83,7 +83,7 @@ public static class ExchangeTables
     }
 
     private static ReportValue Txt(string? s) => ReportValue.Of(s);
-    private static ReportValue Dec(double v) => ReportValue.Of((decimal)v, FieldKind.Decimal);
+    private static ReportValue Dec(double v) => ReportValue.Of(StableDecimal.From(v), FieldKind.Decimal);
 
     private static ReportTable Make(ExchangeKind k, ReportSource source, ValueList<ReportColumnInfo> cols, List<ReportRow> rows) =>
         new(k.ToString().ToLowerInvariant(), ExchangeSchema.SheetName(k), source, cols, rows.ToValueList(), ValueList<ReportGroup>.Empty, ValueList<ReportValue?>.Empty);

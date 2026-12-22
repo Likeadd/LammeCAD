@@ -1,5 +1,6 @@
 import { Icon } from '../components/Icons';
 import { Reveal } from '../components/Reveal';
+import { ACCOUNTS_ENABLED } from '../config';
 
 const COLS = [
   {
@@ -10,7 +11,7 @@ const COLS = [
       { label: 'Cas d’usage', href: '#cas-usage' },
       { label: 'Tarifs', href: '#tarifs' },
       { label: 'Pré-inscription', href: '#preinscription' },
-      { label: 'Télécharger (espace Pro)', href: '#application' }
+      ...(ACCOUNTS_ENABLED ? [{ label: 'Télécharger (espace Pro)', href: '#application' }] : [])
     ]
   },
   {
@@ -57,7 +58,7 @@ export function Footer() {
       <div className="container footer-grid">
         <Reveal className="footer-brand">
           <a href="#top" className="brand brand-light">
-            LammeCAD<sup>®</sup>
+            LammeCAD
           </a>
           <p>
             CAO électrique pour Windows. Schémas, repérage, câblage, vérification et dossier complet.

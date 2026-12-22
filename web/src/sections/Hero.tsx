@@ -20,7 +20,7 @@ export function Hero() {
             ))}
           </h1>
           <p className="hero-sub hero-enter" style={{ '--enter': 1 } as CSSProperties}>
-            Dessinez votre folio gratuitement dans le navigateur. Avec Pro, LammeCAD calcule les potentiels,
+            Dessinez vos folios gratuitement dans le navigateur. Avec Pro, LammeCAD calcule les potentiels,
             numérote les fils, contrôle le schéma et monte le dossier complet sous Windows.
           </p>
           <div className="hero-cta hero-enter" style={{ '--enter': 2 } as CSSProperties}>
@@ -50,7 +50,7 @@ export function Hero() {
         </div>
       </div>
 
-      <a href="#produit" className="hero-cue" aria-label="Faire défiler vers la présentation">
+      <a href="#application" className="hero-cue" aria-label="Faire défiler vers la présentation">
         <span>Faire défiler pour explorer</span>
         <span aria-hidden="true">↓</span>
       </a>

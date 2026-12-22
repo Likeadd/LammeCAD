@@ -23,11 +23,17 @@ jobs:
         run: dotnet build LammeCAD.slnx -c Release -warnaserror
       - name: Tests (Domain, Application, Infrastructure, Rendering, Cli)
         shell: pwsh
+        env:
+          # Runtime livré avec l'application (.NET 8). Sans ce réglage, RollForward=LatestMajor prend le plus récent de l'image.
+          DOTNET_ROLL_FORWARD: Minor
         run: |
+          # Toutes les suites tournent, pour qu'un échec n'en cache pas un autre.
+          $failed = @()
           foreach ($p in 'Domain','Application','Infrastructure','Rendering','Cli') {
             dotnet test "tests/LammeCAD.$p.Tests" -c Release --no-build
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if ($LASTEXITCODE -ne 0) { $failed += $p }
           }
+          if ($failed) { Write-Error "Suites en échec : $($failed -join ', ')"; exit 1 }
 
   # Tests de l'interface WPF : fenêtres rendues hors écran sur l'agent Windows. Les tests qui exigent une vraie session
   # graphique se signalent eux-mêmes comme ignorés ; les résultats (TRX) sont joints au run pour lecture.

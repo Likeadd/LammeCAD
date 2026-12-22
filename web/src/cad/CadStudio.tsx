@@ -31,14 +31,16 @@ import {
 import { allPins, entityBounds, nearestPin, nextTag } from './symbols';
 import { autoNumber, computePotentials, NO_POTENTIALS, verify } from './potentials';
 import { renderScene } from './render';
-import { createDemoProject, createEmptyProject } from './demo';
+import { createDemoProject, createEmptyProject, isDisposable } from './demo';
 import {
   exportProjectJson,
   exportProjectPdf,
   exportProjectPng,
   importProjectFile,
   loadProject,
-  saveProject
+  saveProject,
+  storedElsewhere,
+  type SaveResult
 } from './storage';
 import { useHistory } from './useHistory';
 import {
@@ -66,6 +68,8 @@ import {
 import { SymbolLibrary } from './SymbolLibrary';
 import { Inspector, type InspectorTab } from './Inspector';
 import { Icon } from '../components/Icons';
+import { Modal } from '../components/Modal';
+import { ACCOUNTS_ENABLED } from '../config';
 import { AccountPanel } from '../account/AccountPanel';
 import { fetchIsPro, loadAccount, type CloudAccount } from '../account/cloud';
 
@@ -138,7 +142,7 @@ const TOUR: { title: string; body: string }[] = [
   },
   {
     title: 'Emportez le folio',
-    body: 'Exportez en PNG pour partager ou en JSON pour rouvrir le projet. La sauvegarde locale du navigateur reste automatique.'
+    body: 'Exportez en PDF ou en PNG pour partager, ou en JSON pour rouvrir le projet. La sauvegarde locale du navigateur reste automatique.'
   }
 ];
 
@@ -242,7 +246,6 @@ function CadWorkspace({
     commitTransient: commitTransientStored,
     undo,
     redo,
-    reset,
     canUndo,
     canRedo
   } = useHistory<ProjectState>(initialProject);
@@ -284,6 +287,12 @@ function CadWorkspace({
     [stored, activeFolio]
   );
 
+  // Potentials of different folios are different: their wire numbers must not repeat.
+  const otherFolioNumbers = useMemo(
+    () => otherFolioEntities.flatMap((e) => (e.kind === 'wire' && e.number ? [e.number.trim()] : [])),
+    [otherFolioEntities]
+  );
+
   const [size, setSize] = useState({ w: 900, h: 620 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 2 });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -307,6 +316,9 @@ function CadWorkspace({
   const [toast, setToast] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [saveState, setSaveState] = useState<SaveResult>('saved');
+  // Replacement of the whole project waiting for the user's confirmation.
+  const [pendingReplace, setPendingReplace] = useState<(() => void) | null>(null);
   const [spaceDown, setSpaceDown] = useState(false);
   const [isPro, setIsPro] = useState(false);
   // Last pointer was a finger: bigger pick and snap radius, taps instead of clicks.
@@ -324,7 +336,7 @@ function CadWorkspace({
       setIsPro(pro);
       if (!pro) setHighlightNet(null);
     };
-    if (!account) apply(false);
+    if (!account || !ACCOUNTS_ENABLED) apply(false);
     else fetchIsPro(account.token).then(apply, () => apply(false));
   }, []);
   useEffect(() => refreshPlan(loadAccount()), [refreshPlan]);
@@ -351,15 +363,31 @@ function CadWorkspace({
   }, [toast]);
 
   // Debounced autosave: dragging and typing no longer write to localStorage on every frame.
-  useEffect(() => {
-    const id = window.setTimeout(() => saveProject(stored), 350);
-    return () => window.clearTimeout(id);
-  }, [stored]);
-  useEffect(() => {
-    const flush = () => saveProject(storedRef.current);
-    window.addEventListener('pagehide', flush);
-    return () => window.removeEventListener('pagehide', flush);
+  // An untouched project is not written, so a tab that is only open never replaces another's work.
+  const lastSavedRef = useRef(initialProject);
+  const persist = useCallback((next: ProjectState, overwrite = false) => {
+    if (!overwrite && next === lastSavedRef.current) return;
+    const result = saveProject(next, overwrite);
+    if (result === 'saved') lastSavedRef.current = next;
+    setSaveState(result);
   }, []);
+  useEffect(() => {
+    const id = window.setTimeout(() => persist(stored), 350);
+    return () => window.clearTimeout(id);
+  }, [stored, persist]);
+  useEffect(() => {
+    const flush = () => persist(storedRef.current);
+    const onStorage = () => {
+      if (storedElsewhere()) setSaveState('conflict');
+    };
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('storage', onStorage);
+      flush();
+    };
+  }, [persist]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -389,8 +417,8 @@ function CadWorkspace({
   // drawing first and catches up with the analysis when it has time.
   const analysisEntities = useDeferredValue(movingSnapshot ?? project.entities);
   const potentials = useMemo(
-    () => (isPro ? computePotentials(analysisEntities, symbolMap) : NO_POTENTIALS),
-    [isPro, analysisEntities, symbolMap]
+    () => (isPro ? computePotentials(analysisEntities, symbolMap, otherFolioNumbers) : NO_POTENTIALS),
+    [isPro, analysisEntities, symbolMap, otherFolioNumbers]
   );
   const issues = useMemo(
     () => (isPro ? verify(analysisEntities, symbolMap, potentials) : []),
@@ -581,11 +609,11 @@ function CadWorkspace({
       z: nextZ(project.entities)
     };
     const withWire = [...project.entities, ent];
-    const nextEntities = isPro ? autoNumber(withWire, symbolMap) : withWire;
+    const nextEntities = isPro ? autoNumber(withWire, symbolMap, otherFolioNumbers) : withWire;
     commit({ ...project, entities: nextEntities });
     setWireDraft([]);
     showToast(isPro ? 'Fil ajouté et numéroté par potentiel' : 'Fil ajouté');
-  }, [wireDraft, project, symbolMap, isPro, commit, showToast]);
+  }, [wireDraft, project, symbolMap, otherFolioNumbers, isPro, commit, showToast]);
 
   // Automatic tagging is a Pro feature: the free plan only gets the letter, to complete by hand.
   const newTag = useCallback(
@@ -694,9 +722,14 @@ function CadWorkspace({
       showToast('Aucun fil à numéroter');
       return;
     }
-    commit({ ...project, entities: autoNumber(project.entities, symbolMap) });
-    showToast('Fils numérotés par potentiel');
-  }, [isPro, project, symbolMap, commit, showToast]);
+    const numbered = autoNumber(project.entities, symbolMap, otherFolioNumbers);
+    if (numbered.every((e, i) => e === project.entities[i])) {
+      showToast('Tous les fils ont déjà un numéro');
+      return;
+    }
+    commit({ ...project, entities: numbered });
+    showToast('Fils sans numéro numérotés par potentiel');
+  }, [isPro, project, symbolMap, otherFolioNumbers, commit, showToast]);
 
   // Folios: switching keeps the view, clears what belongs to the folio left behind.
   const clearTransient = useCallback(() => {
@@ -802,7 +835,8 @@ function CadWorkspace({
 
   const resetWorkspace = useCallback(
     (next: ProjectState) => {
-      reset(next);
+      // One undo step: Ctrl+Z brings the replaced project back.
+      commitStored(next);
       setActiveFolio(0);
       setSelectedIds(new Set());
       setTool('select');
@@ -815,20 +849,47 @@ function CadWorkspace({
       setInspectorTab('props');
       requestAnimationFrame(() => requestAnimationFrame(fitView));
     },
-    [reset, fitView]
+    [commitStored, fitView]
   );
 
-  const handleNew = () => {
-    setTourStep(null);
-    resetWorkspace(createEmptyProject());
-    showToast('Nouveau projet créé');
+  /** Runs `action`, which replaces the whole project, after a confirmation when work would go. */
+  const confirmReplace = (action: () => void) => {
+    if (readOnly) {
+      showToast('Mode lecture : quittez-le pour changer de projet');
+      return;
+    }
+    if (isDisposable(stored, symbolMap)) action();
+    else setPendingReplace(() => action);
   };
 
-  const handleDemo = () => {
+  const handleReloadStored = () => {
+    const next = loadProject();
+    if (!next) {
+      persist(stored, true);
+      return;
+    }
+    lastSavedRef.current = next;
+    setSaveState('saved');
     setTourStep(null);
-    resetWorkspace(createDemoProject(symbolMap));
-    showToast('Exemple chargé');
+    commitStoredRaw(next);
+    setActiveFolio(0);
+    clearTransient();
+    showToast('Version de l’autre onglet chargée');
   };
+
+  const handleNew = () =>
+    confirmReplace(() => {
+      setTourStep(null);
+      resetWorkspace(createEmptyProject());
+      showToast('Nouveau projet créé · Ctrl+Z pour annuler');
+    });
+
+  const handleDemo = () =>
+    confirmReplace(() => {
+      setTourStep(null);
+      resetWorkspace(createDemoProject(symbolMap));
+      showToast('Exemple chargé · Ctrl+Z pour annuler');
+    });
 
   // Guided tour: each step sets up the workspace so the user sees the point described.
   const applyTourStep = useCallback(
@@ -875,8 +936,11 @@ function CadWorkspace({
     if (!file) return;
     try {
       const next = await importProjectFile(file);
-      resetWorkspace(next);
-      showToast('Projet importé');
+      confirmReplace(() => {
+        setTourStep(null);
+        resetWorkspace(next);
+        showToast('Projet importé · Ctrl+Z pour annuler');
+      });
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Import impossible');
     }
@@ -1376,7 +1440,7 @@ function CadWorkspace({
       hoveringCanvasRef.current || document.activeElement === canvasRef.current;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isTyping()) return;
+      if (isTyping() || document.querySelector('dialog[open]')) return;
       if (!canvasActive()) return;
 
       if (e.code === 'Space') {
@@ -1587,21 +1651,22 @@ function CadWorkspace({
             <Icon name="redo" size={16} />
           </button>
           <span className="cad-sep" />
-          <button type="button" className="cad-text-btn" onClick={handleNew}>
+          <button type="button" className="cad-text-btn" onClick={handleNew} disabled={readOnly}>
             Nouveau
           </button>
-          <button type="button" className="cad-text-btn" onClick={handleDemo}>
+          <button type="button" className="cad-text-btn" onClick={handleDemo} disabled={readOnly}>
             Exemple
           </button>
           <button
             type="button"
             className={`cad-text-btn ${tourStep !== null ? 'tour-on' : ''}`}
-            onClick={() => applyTourStep(tourStep === null ? 0 : tourStep)}
+            onClick={() => (tourStep === null ? confirmReplace(() => applyTourStep(0)) : applyTourStep(tourStep))}
+            disabled={readOnly}
             title="Visite guidée de l’atelier"
           >
             <Icon name="play" size={13} /> Visite
           </button>
-          <button type="button" className="cad-text-btn" onClick={() => fileInputRef.current?.click()}>
+          <button type="button" className="cad-text-btn" onClick={() => fileInputRef.current?.click()} disabled={readOnly}>
             <Icon name="upload" size={14} /> Importer
           </button>
           <button type="button" className="cad-text-btn" onClick={handleExportJson}>
@@ -1618,6 +1683,7 @@ function CadWorkspace({
             className={`cad-text-btn ${readOnly ? 'tour-on' : ''}`}
             onClick={() => {
               setReadOnly((v) => !v);
+              setTourStep(null);
               setTool('select');
               setWireDraft([]);
               showToast(readOnly ? 'Modification réactivée' : 'Mode lecture : le folio ne peut plus être modifié');
@@ -1636,14 +1702,16 @@ function CadWorkspace({
               <Icon name="fit" size={14} /> Plein écran
             </a>
           )}
-          <button
-            type="button"
-            className={`cad-text-btn ${accountOpen ? 'tour-on' : ''}`}
-            onClick={() => setAccountOpen((v) => !v)}
-            title="Compte en ligne (serveur de développement)"
-          >
-            <Icon name="user" size={14} /> Compte
-          </button>
+          {ACCOUNTS_ENABLED && (
+            <button
+              type="button"
+              className={`cad-text-btn ${accountOpen ? 'tour-on' : ''}`}
+              onClick={() => setAccountOpen(true)}
+              title="Compte en ligne"
+            >
+              <Icon name="user" size={14} /> Compte
+            </button>
+          )}
           <button
             type="button"
             className={`cad-icon-btn ${helpOpen ? 'active' : ''}`}
@@ -1664,6 +1732,32 @@ function CadWorkspace({
           />
         </div>
       </div>
+
+      {saveState !== 'saved' && (
+        <div className="cad-save-alert" role="alert">
+          <span>
+            {saveState === 'conflict'
+              ? 'Le projet a été modifié dans un autre onglet. La sauvegarde est en pause ici.'
+              : 'La sauvegarde dans le navigateur a échoué (stockage plein ou bloqué). Exportez le projet pour ne rien perdre.'}
+          </span>
+          <span className="cad-save-alert-actions">
+            {saveState === 'conflict' ? (
+              <>
+                <button type="button" className="btn-soft" onClick={handleReloadStored}>
+                  Charger l’autre version
+                </button>
+                <button type="button" className="btn-soft" onClick={() => persist(stored, true)}>
+                  Garder celle-ci
+                </button>
+              </>
+            ) : (
+              <button type="button" className="btn-soft" onClick={handleExportJson}>
+                Exporter en JSON
+              </button>
+            )}
+          </span>
+        </div>
+      )}
 
       <div className={`cad-body ${mobilePanel ? `show-${mobilePanel}` : ''}`}>
         <SymbolLibrary
@@ -1816,7 +1910,7 @@ function CadWorkspace({
                     type="button"
                     className="btn-soft btn-small"
                     disabled={tourStep === 0}
-                    onClick={() => applyTourStep(tourStep - 1)}
+                    onClick={() => (tourStep === 1 ? confirmReplace(() => applyTourStep(0)) : applyTourStep(tourStep - 1))}
                   >
                     Précédent
                   </button>
@@ -1991,6 +2085,37 @@ function CadWorkspace({
         />
       </div>
 
+      {pendingReplace && (
+        <Modal label="Remplacer le projet en cours" className="cad-confirm" onClose={() => setPendingReplace(null)}>
+          <div className="cad-account-head">
+            <strong>Remplacer le projet en cours ?</strong>
+          </div>
+          <p>
+            « {stored.name} » va être remplacé dans l’atelier. « Annuler » (Ctrl+Z) le fait revenir tant que
+            cette page reste ouverte. Pour le garder ensuite, exportez-le d’abord en JSON.
+          </p>
+          <div className="cad-confirm-actions">
+            {/* First, so that the dialog opens with the harmless choice focused. */}
+            <button type="button" className="btn-soft" onClick={() => setPendingReplace(null)}>
+              Garder mon projet
+            </button>
+            <button type="button" className="btn-soft" onClick={handleExportJson}>
+              Exporter en JSON
+            </button>
+            <button
+              type="button"
+              className="btn-soft danger"
+              onClick={() => {
+                setPendingReplace(null);
+                pendingReplace();
+              }}
+            >
+              Remplacer
+            </button>
+          </div>
+        </Modal>
+      )}
+
       {accountOpen && (
         <AccountPanel
           project={stored}
@@ -1998,9 +2123,11 @@ function CadWorkspace({
           onAccount={refreshPlan}
           onClose={() => setAccountOpen(false)}
           onOpenProject={(next) => {
-            setTourStep(null);
-            resetWorkspace(next);
-            showToast('Projet ouvert depuis le serveur');
+            confirmReplace(() => {
+              setTourStep(null);
+              resetWorkspace(next);
+              showToast('Projet ouvert depuis le serveur');
+            });
           }}
         />
       )}
@@ -2017,7 +2144,13 @@ function CadWorkspace({
           {project.entities.length} objet{project.entities.length > 1 ? 's' : ''}
           {isPro && ` · ${potentials.nets.length} potentiel${potentials.nets.length > 1 ? 's' : ''}`}
         </span>
-        <span className="cad-status-right">Sauvegarde locale automatique</span>
+        <span className={`cad-status-right ${saveState === 'saved' ? '' : 'warn'}`}>
+          {saveState === 'saved'
+            ? 'Sauvegarde locale automatique'
+            : saveState === 'conflict'
+              ? 'Sauvegarde en pause'
+              : 'Projet non sauvegardé'}
+        </span>
       </div>
     </div>
   );
