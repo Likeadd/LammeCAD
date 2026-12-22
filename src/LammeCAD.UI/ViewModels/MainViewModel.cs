@@ -156,6 +156,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterRedesignCommands();
         RegisterKeyCommands();
         RegisterErgonomicCommands();
+        RegisterGettingStartedCommands();
         RegisterSettingsCommands();
         if (Settings.ShortcutOverrides.Count > 0)
             Registry.LoadOverrides(Settings.ShortcutOverrides.Select(kv => new KeyValuePair<string, string?>(kv.Key, kv.Value)));
@@ -363,6 +364,7 @@ public sealed partial class MainViewModel : ObservableObject
         StopSimulation();                          // la simulation porte sur un instantané : toute modification l'arrête
         OnLayersDocChanged(e);
         Properties.Refresh();
+        GettingStarted.Refresh();
         Refresh();
     }
 

@@ -50,6 +50,9 @@ jobs:
       - name: Build
         run: dotnet build tests/LammeCAD.UI.Tests -c Release -warnaserror
       - name: Tests (UI)
+        env:
+          # Captures des fenêtres de mise en route et d'aide, jointes aux résultats.
+          LAMMECAD_SHOTS: ${{ github.workspace }}\artifacts\ui-tests\captures
         run: dotnet test tests/LammeCAD.UI.Tests -c Release --no-build --logger "trx;LogFileName=ui-tests.trx" --results-directory artifacts/ui-tests
       - name: Résultats
         if: always()

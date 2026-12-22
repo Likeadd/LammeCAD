@@ -384,6 +384,7 @@ public sealed class SettingsViewModel : ObservableObject
             new() { Key = "interface.theme", Section = General, Kind = SettingKind.Choice, Default = "light", Get = () => m.InterfaceThemeId, Apply = v => m.ApplyInterfaceTheme(v),
                     Choices = () => MainViewModel.InterfaceThemeIds.Select(i => C(i, "appearance.mode." + i)).ToList() },
             Toggle("interface.startscreen", General, true, PrefKeys.StartScreen),
+            Toggle("help.gettingstarted", General, true, get: () => B(m.GettingStarted.ShowAtStartup), apply: v => m.GettingStarted.ShowAtStartup = v == "true"),
             Run("general.home", General, "file.home"),
             Run("general.docs", General, "help.docs.open"),
             Run("general.update", General, "help.update.check"),

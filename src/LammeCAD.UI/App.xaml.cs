@@ -44,19 +44,18 @@ public partial class App : System.Windows.Application
         MainWindow = win;
         splash.CloseWhenRendered(win);
         win.Show();
-        ShowShortcutsOnFirstProject(vm, win);
+        OpenGettingStartedOnFirstFolio(vm);
     }
 
-    /// <summary>Premier lancement : l'aide-mémoire des raccourcis s'ouvre (non modal) dès qu'un premier folio est affiché, une seule fois.</summary>
-    private static void ShowShortcutsOnFirstProject(MainViewModel vm, Window owner)
+    /// <summary>La mise en route s'ouvre dès qu'un premier folio est affiché, à chaque lancement tant que l'utilisateur ne l'a pas désactivée.</summary>
+    private void OpenGettingStartedOnFirstFolio(MainViewModel vm)
     {
         System.ComponentModel.PropertyChangedEventHandler? handler = null;
         handler = (_, a) =>
         {
             if (a.PropertyName != nameof(MainViewModel.ActiveFolio) || vm.ActiveFolio == null) return;
             vm.PropertyChanged -= handler;
-            if (!vm.TakeFirstRunShortcutSheet()) return;
-            owner.Dispatcher.BeginInvoke(() => new ShortcutSheetWindow(vm) { Owner = owner }.Show(), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Dispatcher.BeginInvoke(vm.GettingStarted.OpenAtStartup, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         };
         vm.PropertyChanged += handler;
     }

@@ -4,13 +4,12 @@ using LammeCAD.Domain.Entities;
 namespace LammeCAD.UI.ViewModels;
 
 /// <summary>
-/// Ergonomie du canevas : historique de vue (Alt+← / Alt+→), mini-carte, menu du clic droit selon l'objet visé, aide-mémoire des raccourcis au premier
-/// lancement. État de vue et préférences seulement : aucune transaction.
+/// Ergonomie du canevas : historique de vue (Alt+← / Alt+→), mini-carte, menu du clic droit selon l'objet visé. État de vue et préférences seulement : aucune transaction.
 /// </summary>
 public sealed partial class MainViewModel
 {
     /// <summary>Préférences de cette partie (hors <see cref="PrefKeys"/> : propres à l'interface, jamais exportées dans un projet).</summary>
-    public const string MiniMapPref = "view.minimap", ShortcutSheetSeenPref = "help.shortcuts.seen";
+    public const string MiniMapPref = "view.minimap";
 
     /// <summary>Marqueur, dans <see cref="ContextCommands"/>, du sous-menu des symboles récents.</summary>
     public const string RecentSymbolsMarker = "@recent.symbols";
@@ -98,12 +97,4 @@ public sealed partial class MainViewModel
             .Where(x => x.Def != null)
             .Select(x => (x.Id, string.IsNullOrWhiteSpace(x.Def!.Name) ? x.Def.Key : x.Def.Name))
             .ToList();
-
-    /// <summary>Vrai au premier lancement : l'aide-mémoire des raccourcis n'a encore jamais été montré. L'appel le marque comme vu.</summary>
-    public bool TakeFirstRunShortcutSheet()
-    {
-        if (UiPrefs.PrefBool(ShortcutSheetSeenPref, false)) return false;
-        StorePref(ShortcutSheetSeenPref, true);
-        return true;
-    }
 }

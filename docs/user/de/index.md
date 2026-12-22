@@ -7,6 +7,7 @@ LammeCAD ist eine Windows-Anwendung für Stromlaufpläne (Elektro-CAD): Blätter
 ## Inhalt
 
 - [LammeCAD installieren](installation.md)
+- [Ihr erster Schaltplan (für Einsteiger)](premiers-pas.md)
 - [Erste Schritte](prise-en-main.md)
 - [Zeichnen und Anzeige](dessin.md)
 - [Schnelles Zeichnen](dessin-rapide.md)
