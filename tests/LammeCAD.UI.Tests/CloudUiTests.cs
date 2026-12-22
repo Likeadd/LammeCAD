@@ -409,4 +409,28 @@ public class CloudUiTests
         AppSettings.Load(rig.Settings).CloudToken.Should().Be("");
         ui.Messages.Last().Should().StartWith("warn:").And.Contain("expirée");
     }
+
+    [Fact]
+    public void Workshop_file_opens_without_an_account_with_its_title_block_and_cables()
+    {
+        using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = Vm(rig, ui, new FakeCloud());
+        var path = Path.Combine(rig.Dir, "pompe.lammecad.json");
+        File.WriteAllText(path, """
+            { "name": "Pompe", "info": { "client": "ACME", "revision": "B" },
+              "entities": [ { "id": "a", "kind": "wire", "points": [{"x":10,"y":10},{"x":10,"y":40}], "cable": "W1", "section": "2,5", "z": 0 } ] }
+            """);
+
+        vm.Registry.Execute("file.open.web", path);
+
+        vm.Doc.Info!.Client.Should().Be("ACME");
+        vm.Doc.Entities.OfType<Folio>().Single().Revision.Should().Be("B");
+        vm.Doc.Entities.OfType<Cable>().Single().Tag.Should().Be("W1");
+
+        File.WriteAllText(path, "pas un projet");
+        vm.Registry.Execute("file.open.web", path);
+        vm.Doc.Info!.Name.Should().Be("Pompe", "fichier illisible : projet courant inchangé");
+        ui.Messages.Last().Should().StartWith("warn:");
+    }
 }

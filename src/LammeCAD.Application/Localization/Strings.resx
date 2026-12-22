@@ -2379,6 +2379,10 @@ Ce qui était attendu :
   <data name="cloud.push.created" xml:space="preserve"><value>Projet en ligne créé : {0} ({1} folio(s), {2} objet(s)).</value></data>
   <data name="cloud.push.updated" xml:space="preserve"><value>Projet en ligne remplacé : {0} ({1} folio(s), {2} objet(s)).</value></data>
   <data name="cloud.push.skipped" xml:space="preserve"><value>{0} objet(s) non représentable(s) en ligne ignoré(s).</value></data>
+  <data name="web.open.title" xml:space="preserve"><value>Ouvrir un projet de l’atelier en ligne</value></data>
+  <data name="web.open.filter" xml:space="preserve"><value>Projet de l’atelier en ligne (*.json)|*.json</value></data>
+  <data name="web.open.bad" xml:space="preserve"><value>Ce fichier n’est pas un projet de l’atelier en ligne (3 Mo au plus).</value></data>
+  <data name="cmd.file.open.web" xml:space="preserve"><value>Ouvrir un fichier de l’atelier en ligne…</value></data>
   <data name="cloud.pull.title" xml:space="preserve"><value>Ouvrir un projet en ligne</value></data>
   <data name="cloud.pull.field" xml:space="preserve"><value>Projet</value></data>
   <data name="cloud.pull.item" xml:space="preserve"><value>{0} — modifié le {1}</value></data>

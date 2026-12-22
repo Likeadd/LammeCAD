@@ -9,7 +9,7 @@ public static class SimpleCommands
 {
     public static IReadOnlySet<string> Ids { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
-        "file.new", "file.sample", "file.open", "file.home", "file.save", "file.save.as", "file.print", "file.export.pdf", "file.exit",
+        "file.new", "file.sample", "file.open", "file.open.web", "file.home", "file.save", "file.save.as", "file.print", "file.export.pdf", "file.exit",
         "edit.undo", "edit.redo", "edit.copy", "edit.paste", "edit.delete", "edit.rotate", "edit.mirror",
         "view.simple.toggle", "view.zoom.fit", "view.grid.toggle", "view.theme.toggle",
         "tools.search", "settings.open",

@@ -36,6 +36,7 @@ public sealed partial class MainViewModel
         Reg("cloud.signin", "Compte en ligne : se connecter…", F, "F-01", null, _ => CloudSignIn(), null, sep: true);
         Reg("cloud.signout", "Compte en ligne : se déconnecter", F, "F-01", null, _ => CloudSignOut(), _ => CloudSignedIn);
         Reg("cloud.push", "Envoyer le projet en ligne…", F, "F-01", null, p => CloudPush(p as string), _ => CloudSignedIn && HasFolio(null));
+        Reg("file.open.web", "Ouvrir un fichier de l'atelier en ligne…", F, "F-01", null, p => OpenWebFile(p as string));
         Reg("cloud.pull", "Ouvrir un projet en ligne…", F, "F-01", null, p => CloudPull(p as string), _ => CloudSignedIn);
         Reg("cloud.delete", "Supprimer un projet en ligne…", F, "F-01", null, _ => CloudDelete(), _ => CloudSignedIn);
     }
@@ -150,7 +151,7 @@ public sealed partial class MainViewModel
             .Select(f => new WebFolio(f.Name, Doc.EntitiesOf(f.Id).OfType<FolioEntity>().ToList()))
             .ToList();
         if (folios.Count == 0 || folios.All(f => f.Entities.Count == 0)) { Ui.Warn(Text.Get("cloud.push.empty")); return; }
-        var encoded = WebProjectCodec.EncodeProject(name, folios);
+        var encoded = WebProjectCodec.EncodeProject(name, folios, Doc.Entities.ToList());
         try
         {
             var client = CloudFor(CloudServerUrl);
@@ -190,25 +191,38 @@ public sealed partial class MainViewModel
             }
             var json = client.GetProjectAsync(token, chosen.Id).GetAwaiter().GetResult();
             var decoded = WebProjectCodec.DecodeProject(json);
-            var fresh = new ProjectDocument();
-            var entities = new List<Entity> { new ProjectInfo { Id = EntityId.New(), Name = decoded.Name } };
-            int number = 1, count = 0;
-            foreach (var folio in decoded.Folios)
-            {
-                entities.Add(new Folio { Id = folio.FolioId, Name = folio.Name, Number = number++ });
-                entities.AddRange(folio.Entities);
-                count += folio.Entities.Count;
-            }
-            fresh.Load(entities);
-            if (!ConfirmDiscard()) return;
-            _autosave.Discard(_path);
-            SetDocument(fresh, null, null, true);
-            Log(Text.Format("cloud.pull.done", chosen.Name, decoded.Folios.Count, count));
-            if (decoded.Skipped > 0) Log(Text.Format("cloud.pull.skipped", decoded.Skipped));
+            OpenWebProject(decoded, chosen.Name);
         }
         catch (CloudException ex) { CloudFailed(ex); }
         catch (InvalidDataException) { Ui.Warn(Text.Get("cloud.err.data")); }
         catch (ArgumentException) { Ui.Warn(Text.Get("cloud.err.data")); }
+    }
+
+    /// <summary>Remplace le document par un projet de l'atelier (nouveau fichier, à enregistrer en .vcad).</summary>
+    private void OpenWebProject(WebProjectDocument decoded, string name)
+    {
+        var fresh = new ProjectDocument();
+        fresh.Load(decoded.ToEntities());
+        if (!ConfirmDiscard()) return;
+        _autosave.Discard(_path);
+        SetDocument(fresh, null, null, true);
+        Log(Text.Format("cloud.pull.done", name, decoded.Folios.Count, decoded.Folios.Sum(f => f.Entities.Count)));
+        if (decoded.Skipped > 0) Log(Text.Format("cloud.pull.skipped", decoded.Skipped));
+    }
+
+    /// <summary>Ouvre un fichier <c>.lammecad.json</c> téléchargé depuis l'atelier en ligne (sans compte ni connexion).</summary>
+    private void OpenWebFile(string? given)
+    {
+        var path = given ?? Ui.PickOpenFile(Text.Get("web.open.filter"), Text.Get("web.open.title"));
+        if (string.IsNullOrEmpty(path)) return;
+        try
+        {
+            if (new FileInfo(path).Length > WebProjectCodec.MaxJsonBytes) { Ui.Warn(Text.Get("web.open.bad")); return; }
+            var decoded = WebProjectCodec.DecodeProject(File.ReadAllText(path));
+            OpenWebProject(decoded, decoded.Name);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Ui.Warn(ex.Message); }
+        catch (Exception ex) when (ex is InvalidDataException or ArgumentException) { Ui.Warn(Text.Get("web.open.bad")); }
     }
 
     // ---------- suppression d'un projet en ligne ----------

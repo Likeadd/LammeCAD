@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 
@@ -18,13 +20,43 @@ public sealed record WebFolio(string Name, IReadOnlyList<FolioEntity> Entities);
 public sealed record WebFolioDecoded(EntityId FolioId, string Name, IReadOnlyList<FolioEntity> Entities);
 
 /// <summary>Projet web complet décodé (un ou plusieurs folios) et objets ignorés.</summary>
-public sealed record WebProjectDocument(string Name, IReadOnlyList<WebFolioDecoded> Folios, int Skipped);
+public sealed record WebProjectDocument(string Name, IReadOnlyList<WebFolioDecoded> Folios, int Skipped)
+{
+    /// <summary>Cartouche saisi dans l'atelier.</summary>
+    public WebProjectInfo Info { get; init; } = WebProjectInfo.Empty;
+
+    /// <summary>Câbles nommés sur les fils et leurs âmes, une par fil.</summary>
+    public IReadOnlyList<Entity> Cables { get; init; } = Array.Empty<Entity>();
+
+    /// <summary>Toutes les entités d'un projet neuf : fiche du projet, folios numérotés à partir de 1, dessin, câbles.</summary>
+    public IReadOnlyList<Entity> ToEntities()
+    {
+        var settings = ValueMap.Empty;
+        if (Info.Author.Length > 0) settings = settings.With("titleblock.drawnBy", Info.Author);
+        if (Info.Date.Length > 0) settings = settings.With("titleblock.date", Info.Date);
+        var list = new List<Entity> { new ProjectInfo { Id = EntityId.New(), Name = Name, Client = Info.Client, Job = Info.Affair, Settings = settings } };
+        int number = 1;
+        foreach (var folio in Folios)
+        {
+            list.Add(new Folio { Id = folio.FolioId, Name = folio.Name, Number = number++, Revision = Info.Revision });
+            list.AddRange(folio.Entities);
+        }
+        list.AddRange(Cables);
+        return list;
+    }
+}
+
+/// <summary>Cartouche d'un projet web : client, n° d'affaire, auteur, date et indice de révision, tels que saisis (vides si absents).</summary>
+public sealed record WebProjectInfo(string Client, string Affair, string Author, string Date, string Revision)
+{
+    public static readonly WebProjectInfo Empty = new("", "", "", "", "");
+}
 
 /// <summary>
 /// Échange de projets entre l'atelier en ligne (<c>web/</c>) et l'application Windows. Format des deux côtés :
-/// <c>{ "name": "...", "entities": [ ... ] }</c> (même forme que le JSON exporté par l'atelier).
+/// <c>{ "name": "...", "entities": [ ... ] }</c> (même forme que le JSON exporté par l'atelier, avec <c>info</c>, <c>firstFolioName</c> et <c>extraFolios</c>).
 /// Seuls les objets de dessin d'un folio sont échangés : symboles, fils, textes et formes (rectangle, ligne, cercle).
-/// Les objets logiques (borniers, câbles, automates, variantes…) ne sont pas représentés : ils sont ignorés et comptés.
+/// Le cartouche, le câble et la section de chaque fil suivent aussi ; les autres objets logiques (borniers, automates, variantes…) sont ignorés et comptés.
 /// Entrée non fiable : bornes de taille, de nombre et de coordonnées, aucun throw hors <see cref="InvalidDataException"/>.
 /// </summary>
 public static class WebProjectCodec
@@ -34,6 +66,8 @@ public static class WebProjectCodec
     public const int MaxTagLength = 40;
     public const int MaxEntities = 10000;
     public const int MaxFolios = 50;
+    /// <summary>Longueur d'un champ du cartouche, comme dans l'atelier.</summary>
+    public const int MaxInfoLength = 60;
     public const int MaxPoints = 2000;
     public const int MaxTextLength = 1000;
     public const int MaxJsonBytes = 3 * 1024 * 1024;
@@ -84,7 +118,7 @@ public static class WebProjectCodec
         return new WebProjectEncoded(Encoding.UTF8.GetString(stream.ToArray()), exported, skipped);
     }
 
-    private static bool WriteEntity(Utf8JsonWriter w, FolioEntity entity)
+    private static bool WriteEntity(Utf8JsonWriter w, FolioEntity entity, IReadOnlyDictionary<EntityId, WireCable>? cables = null)
     {
         int z = Math.Clamp(entity.ZOrder, -MaxZ, MaxZ);
         switch (entity)
@@ -108,6 +142,10 @@ public static class WebProjectCodec
                 WritePoints(w, "points", wire.Points);
                 if (!string.IsNullOrEmpty(wire.Number)) w.WriteString("number", wire.Number.Length > MaxTagLength ? wire.Number[..MaxTagLength] : wire.Number);
                 w.WriteString("wireClass", ClassToWeb(wire.Class));
+                var cable = cables != null && cables.TryGetValue(wire.Id, out var found) ? found : default;
+                if (!string.IsNullOrWhiteSpace(cable.Tag)) w.WriteString("cable", Cut(cable.Tag.Trim(), MaxTagLength));
+                if ((cable.Section > 0 ? cable.Section : CableCheck.WireSection(wire.WireType)) is { } section)
+                    w.WriteString("section", section.ToString("0.###", CultureInfo.InvariantCulture));
                 w.WriteNumber("z", z);
                 w.WriteEndObject();
                 return true;
@@ -174,12 +212,45 @@ public static class WebProjectCodec
 
     private static bool Finite(IReadOnlyList<Point2> points) => points.All(Finite);
 
+    private static string Cut(string s, int max) => s.Length > max ? s[..max] : s;
+
+    /// <summary>Câble et section d'un fil, lus sur l'âme qui le porte.</summary>
+    private readonly record struct WireCable(string Tag, double Section);
+
+    private static Dictionary<EntityId, WireCable> CablesByWire(IEnumerable<Entity> entities)
+    {
+        var cables = new Dictionary<EntityId, Cable>();
+        var cores = new List<CableCore>();
+        foreach (var e in entities)
+        {
+            if (e is Cable c) cables[c.Id] = c;
+            else if (e is CableCore k && k.Wire != null) cores.Add(k);
+        }
+        var map = new Dictionary<EntityId, WireCable>();
+        foreach (var k in cores.OrderBy(k => k.Index).ThenBy(k => k.Id.Value))
+            if (cables.TryGetValue(k.CableId, out var c)) map.TryAdd(k.Wire!.Value, new WireCable(c.Tag, CableCheck.EffectiveSection(c, k)));
+        return map;
+    }
+
+    private static void WriteInfo(Utf8JsonWriter w, ProjectInfo? info, string revision)
+    {
+        if (info == null) return;
+        string S(string key) => info.Settings.TryGetValue(key, out var v) ? v : "";
+        var fields = new[] { ("client", info.Client), ("affair", info.Job), ("author", S("titleblock.drawnBy")), ("date", S("titleblock.date")), ("revision", revision) }
+            .Where(f => !string.IsNullOrWhiteSpace(f.Item2)).ToList();
+        if (fields.Count == 0) return;
+        w.WriteStartObject("info");
+        foreach (var (key, value) in fields) w.WriteString(key, Cut(value.Trim(), MaxInfoLength));
+        w.WriteEndObject();
+    }
+
     /// <summary>
     /// Encode un projet complet (tous ses folios) : <c>{ "name": "...", "folios": [ { "name": "...", "entities": [ ... ] } ] }</c>.
-    /// Les compteurs couvrent l'ensemble des folios.
+    /// Les compteurs couvrent l'ensemble des folios. <paramref name="project"/> : entités du projet, d'où viennent le cartouche et les câbles des fils.
     /// </summary>
-    public static WebProjectEncoded EncodeProject(string? name, IEnumerable<WebFolio> folios)
+    public static WebProjectEncoded EncodeProject(string? name, IEnumerable<WebFolio> folios, IReadOnlyCollection<Entity>? project = null)
     {
+        var cables = project == null ? null : CablesByWire(project);
         var cleanName = CleanName(name, "Projet");
         using var stream = new MemoryStream();
         int exported = 0, skipped = 0;
@@ -187,6 +258,9 @@ public static class WebProjectCodec
         {
             w.WriteStartObject();
             w.WriteString("name", cleanName);
+            if (project != null)
+                WriteInfo(w, project.OfType<ProjectInfo>().FirstOrDefault(),
+                    project.OfType<Folio>().OrderBy(f => f.Number).ThenBy(f => f.Id.Value).Select(f => f.Revision).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "");
             w.WriteStartArray("folios");
             foreach (var folio in folios.Take(MaxFolios))
             {
@@ -195,7 +269,7 @@ public static class WebProjectCodec
                 w.WriteStartArray("entities");
                 foreach (var entity in folio.Entities.OrderBy(e => e.ZOrder).ThenBy(e => e.Id.Value))
                 {
-                    if (WriteEntity(w, entity)) exported++;
+                    if (WriteEntity(w, entity, cables)) exported++;
                     else skipped++;
                 }
                 w.WriteEndArray();
@@ -208,8 +282,8 @@ public static class WebProjectCodec
     }
 
     /// <summary>
-    /// Décode un projet complet : forme actuelle <c>{ name, folios }</c> ou forme simple <c>{ name, entities }</c>
-    /// (un seul folio « Folio 1 »). Chaque folio reçoit un identifiant neuf.
+    /// Décode un projet complet : forme actuelle <c>{ name, folios }</c> ou forme de l'atelier <c>{ name, entities }</c>
+    /// (premier folio nommé par <c>firstFolioName</c>, suivants dans <c>extraFolios</c>). Chaque folio reçoit un identifiant neuf.
     /// </summary>
     /// <exception cref="InvalidDataException">Texte absent, trop grand, JSON invalide, folios ou entités absents ou trop nombreux.</exception>
     public static WebProjectDocument DecodeProject(string? json)
@@ -225,47 +299,49 @@ public static class WebProjectCodec
             if (root.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Projet en ligne illisible : objet attendu.");
             var name = root.TryGetProperty("name", out var nameEl) && nameEl.ValueKind == JsonValueKind.String ? nameEl.GetString() : null;
             var folios = new List<WebFolioDecoded>();
+            var tagged = new List<(string Tag, Wire Wire)>();
             int skipped = 0, total = 0;
-            if (root.TryGetProperty("folios", out var foliosEl))
+
+            void AddFolio(string? folioName, JsonElement arr)
             {
-                if (foliosEl.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Projet en ligne illisible : liste de folios invalide.");
-                if (foliosEl.GetArrayLength() > MaxFolios) throw new InvalidDataException("Projet en ligne trop volumineux : trop de folios.");
-                int index = 0;
-                foreach (var f in foliosEl.EnumerateArray())
-                {
-                    index++;
-                    if (f.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Projet en ligne illisible : folio invalide.");
-                    var fname = f.TryGetProperty("name", out var fn) && fn.ValueKind == JsonValueKind.String ? fn.GetString() : null;
-                    if (!f.TryGetProperty("entities", out var arr) || arr.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Projet en ligne illisible : liste d'objets absente.");
-                    if (arr.GetArrayLength() > MaxEntities - total) throw new InvalidDataException("Projet en ligne trop volumineux : trop d'objets.");
-                    total += arr.GetArrayLength();
-                    var folioId = EntityId.New();
-                    var list = new List<FolioEntity>();
-                    foreach (var el in arr.EnumerateArray())
-                    {
-                        var entity = DecodeEntity(el, folioId);
-                        if (entity != null) list.Add(entity);
-                        else skipped++;
-                    }
-                    folios.Add(new WebFolioDecoded(folioId, CleanName(fname, "Folio " + index), list));
-                }
-                if (folios.Count == 0) throw new InvalidDataException("Projet en ligne illisible : aucun folio.");
-            }
-            else if (root.TryGetProperty("entities", out var arrSingle) && arrSingle.ValueKind == JsonValueKind.Array)
-            {
-                if (arrSingle.GetArrayLength() > MaxEntities) throw new InvalidDataException("Projet en ligne trop volumineux : trop d'objets.");
+                if (folios.Count >= MaxFolios) throw new InvalidDataException("Projet en ligne trop volumineux : trop de folios.");
+                if (arr.GetArrayLength() > MaxEntities - total) throw new InvalidDataException("Projet en ligne trop volumineux : trop d'objets.");
+                total += arr.GetArrayLength();
                 var folioId = EntityId.New();
                 var list = new List<FolioEntity>();
-                foreach (var el in arrSingle.EnumerateArray())
+                foreach (var el in arr.EnumerateArray())
                 {
                     var entity = DecodeEntity(el, folioId);
-                    if (entity != null) list.Add(entity);
-                    else skipped++;
+                    if (entity == null) { skipped++; continue; }
+                    list.Add(entity);
+                    if (entity is Wire wire && ReadString(el, "cable", MaxTagLength)?.Trim() is { Length: > 0 } tag) tagged.Add((tag, wire));
                 }
-                folios.Add(new WebFolioDecoded(folioId, "Folio 1", list));
+                folios.Add(new WebFolioDecoded(folioId, CleanName(folioName, "Folio " + (folios.Count + 1)), list));
+            }
+
+            void AddFolios(JsonElement array)
+            {
+                if (array.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Projet en ligne illisible : liste de folios invalide.");
+                foreach (var f in array.EnumerateArray())
+                {
+                    if (f.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Projet en ligne illisible : folio invalide.");
+                    if (!f.TryGetProperty("entities", out var arr) || arr.ValueKind != JsonValueKind.Array) throw new InvalidDataException("Projet en ligne illisible : liste d'objets absente.");
+                    AddFolio(ReadString(f, "name", MaxNameLength), arr);
+                }
+            }
+
+            if (root.TryGetProperty("folios", out var foliosEl))
+            {
+                AddFolios(foliosEl);
+                if (folios.Count == 0) throw new InvalidDataException("Projet en ligne illisible : aucun folio.");
+            }
+            else if (root.TryGetProperty("entities", out var first) && first.ValueKind == JsonValueKind.Array)
+            {
+                AddFolio(ReadString(root, "firstFolioName", MaxNameLength), first);
+                if (root.TryGetProperty("extraFolios", out var extra)) AddFolios(extra);
             }
             else throw new InvalidDataException("Projet en ligne illisible : liste d'objets absente.");
-            return new WebProjectDocument(CleanName(name, "Projet en ligne"), folios, skipped);
+            return new WebProjectDocument(CleanName(name, "Projet en ligne"), folios, skipped) { Info = ReadInfo(root), Cables = BuildCables(tagged) };
         }
     }
 
@@ -298,6 +374,57 @@ public static class WebProjectCodec
             }
             return new WebProjectDecoded(CleanName(name, "Projet en ligne"), list, skipped);
         }
+    }
+
+    private static WebProjectInfo ReadInfo(JsonElement root)
+    {
+        if (!root.TryGetProperty("info", out var info) || info.ValueKind != JsonValueKind.Object) return WebProjectInfo.Empty;
+        string S(string key) => new string((ReadString(info, key, MaxInfoLength) ?? "").Where(c => !char.IsControl(c)).ToArray()).Trim();
+        return new WebProjectInfo(S("client"), S("affair"), S("author"), S("date"), S("revision"));
+    }
+
+    /// <summary>
+    /// Un câble par repère, une âme par fil qui le porte. Les fils PE prennent l'âme vert-jaune ; la section du câble est celle du plus grand nombre de fils
+    /// (la plus petite à égalité), une âme de section différente garde la sienne. Sans aucune section saisie : 0, à renseigner.
+    /// </summary>
+    private static List<Entity> BuildCables(IEnumerable<(string Tag, Wire Wire)> tagged)
+    {
+        var list = new List<Entity>();
+        foreach (var group in tagged.GroupBy(t => t.Tag, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+        {
+            var wires = group.Select(t => t.Wire).ToList();
+            var sections = wires.Select(w => CableCheck.WireSection(w.WireType) ?? 0).ToList();
+            var main = sections.Where(v => v > 0).GroupBy(v => v).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Select(g => g.Key).FirstOrDefault();
+            bool protective = wires.Any(w => w.Class == "pe");
+            var cable = new Cable { Id = EntityId.New(), Tag = group.Key, CoreCount = wires.Count, CrossSection = main, HasProtectiveCore = protective };
+            list.Add(cable);
+            var colors = CoreColors.DefaultSequence(wires.Count, protective);
+            // Couleurs restantes : le vert-jaune va d'abord à un fil PE, les autres suivent l'ordre des fils.
+            var free = new LinkedList<string>(colors.Where(c => !CoreColors.IsProtective(c)));
+            int greenYellow = colors.Count - free.Count;
+            for (int i = 0; i < wires.Count; i++)
+            {
+                string color;
+                if (wires[i].Class == "pe" && greenYellow > 0) { color = CoreColors.Protective; greenYellow--; }
+                else if (free.First is { } next) { color = next.Value; free.RemoveFirst(); }
+                else color = "";
+                list.Add(new CableCore
+                {
+                    Id = EntityId.New(), CableId = cable.Id, Index = i + 1, Color = color, Wire = wires[i].Id,
+                    CrossSection = sections[i] > 0 && sections[i] != main ? sections[i] : 0
+                });
+            }
+        }
+        return list;
+    }
+
+    /// <summary>« 2,5 », « 2.5 mm² » → « 2.5 mm² », forme lue par les contrôles de section ; nul si illisible ou hors bornes.</summary>
+    private static string? SectionToWireType(string? section)
+    {
+        var text = (section ?? "").Replace("mm²", "", StringComparison.OrdinalIgnoreCase).Replace("mm2", "", StringComparison.OrdinalIgnoreCase).Trim().Replace(',', '.');
+        return double.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v) && v is > 0 and <= 1000
+            ? v.ToString("0.###", CultureInfo.InvariantCulture) + " mm²"
+            : null;
     }
 
     private static FolioEntity? DecodeEntity(JsonElement el, EntityId folioId)
@@ -335,6 +462,7 @@ public static class WebProjectCodec
                     Points = new ValueList<Point2>(points),
                     Number = ReadString(el, "number", MaxTagLength),
                     Class = ClassToWindows(ReadString(el, "wireClass", 32)),
+                    WireType = SectionToWireType(ReadString(el, "section", MaxTagLength)),
                     ZOrder = z
                 };
             }

@@ -2379,6 +2379,10 @@ Steps to reproduce:
   <data name="cloud.push.created" xml:space="preserve"><value>Online project created: {0} ({1} folio(s), {2} object(s)).</value></data>
   <data name="cloud.push.updated" xml:space="preserve"><value>Online project replaced: {0} ({1} folio(s), {2} object(s)).</value></data>
   <data name="cloud.push.skipped" xml:space="preserve"><value>{0} object(s) not representable online were skipped.</value></data>
+  <data name="web.open.title" xml:space="preserve"><value>Open an online workshop project</value></data>
+  <data name="web.open.filter" xml:space="preserve"><value>Online workshop project (*.json)|*.json</value></data>
+  <data name="web.open.bad" xml:space="preserve"><value>This file is not an online workshop project (3 MB at most).</value></data>
+  <data name="cmd.file.open.web" xml:space="preserve"><value>Open an online workshop file…</value></data>
   <data name="cloud.pull.title" xml:space="preserve"><value>Open an online project</value></data>
   <data name="cloud.pull.field" xml:space="preserve"><value>Project</value></data>
   <data name="cloud.pull.item" xml:space="preserve"><value>{0} — modified {1}</value></data>

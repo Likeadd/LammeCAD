@@ -188,6 +188,15 @@ function validProjectBody(body) {
     if (!Array.isArray(data.entities) || data.entities.length > 10000) return { error: 'invalid_data' };
     clean = { name: dataName, entities: data.entities };
   }
+  // Title block: short texts only, like cleanInfo() in the atelier.
+  if (data.info && typeof data.info === 'object' && !Array.isArray(data.info)) {
+    const info = {};
+    for (const field of ['client', 'affair', 'author', 'date', 'revision']) {
+      const value = data.info[field];
+      if (typeof value === 'string' && value.trim()) info[field] = value.trim().slice(0, 60);
+    }
+    if (Object.keys(info).length > 0) clean.info = info;
+  }
   return { name, data: clean };
 }
 

@@ -231,4 +231,69 @@ public class WebProjectCodecTests
         decoded.Name.Should().HaveLength(WebProjectCodec.MaxNameLength);
         decoded.Entities.OfType<SymbolInstance>().Single().ZOrder.Should().Be(WebProjectCodec.MaxZ);
     }
+
+    /// <summary>Fichier tel que l'atelier l'exporte : premier folio à la racine, suivants dans extraFolios, cartouche, câbles et sections.</summary>
+    private const string AtelierFile = """
+        {
+          "name": "Pompe", "firstFolioName": "Puissance",
+          "info": { "client": "ACME", "affair": "A-2042", "author": "M. D.", "date": "22/12/2026", "revision": "B", "inconnu": "x" },
+          "entities": [
+            { "id": "a", "kind": "wire", "points": [{"x":10,"y":10},{"x":10,"y":40}], "wireClass": "power", "cable": "W1", "section": "2,5", "z": 0 },
+            { "id": "b", "kind": "wire", "points": [{"x":20,"y":10},{"x":20,"y":40}], "wireClass": "pe", "cable": "W1", "section": "4", "z": 1 },
+            { "id": "c", "kind": "wire", "points": [{"x":30,"y":10},{"x":30,"y":40}], "section": "gros", "z": 2 }
+          ],
+          "extraFolios": [ { "name": "Commande", "entities": [
+            { "id": "d", "kind": "wire", "points": [{"x":10,"y":10},{"x":10,"y":40}], "wireClass": "power", "cable": "W1", "section": "2.5 mm²", "z": 0 } ] } ]
+        }
+        """;
+
+    [Fact]
+    public void Atelier_file_brings_title_block_folios_cables_and_sections()
+    {
+        var entities = WebProjectCodec.DecodeProject(AtelierFile).ToEntities();
+
+        var info = entities.OfType<ProjectInfo>().Single();
+        (info.Name, info.Client, info.Job).Should().Be(("Pompe", "ACME", "A-2042"));
+        info.Settings["titleblock.drawnBy"].Should().Be("M. D.");
+        info.Settings["titleblock.date"].Should().Be("22/12/2026");
+        entities.OfType<Folio>().Select(f => (f.Number, f.Name, f.Revision)).Should().Equal((1, "Puissance", "B"), (2, "Commande", "B"));
+
+        var wires = entities.OfType<Wire>().ToList();
+        wires.Select(w => w.WireType).Should().Equal("2.5 mm²", "4 mm²", null, "2.5 mm²");
+        var cable = entities.OfType<Cable>().Single();
+        (cable.Tag, cable.CoreCount, cable.CrossSection, cable.HasProtectiveCore).Should().Be(("W1", 3, 2.5, true));
+        var cores = entities.OfType<CableCore>().ToList();
+        cores.Select(k => k.Wire).Should().Equal(wires[0].Id, wires[1].Id, wires[3].Id);
+        cores.Select(k => k.CrossSection).Should().Equal(0, 4, 0);
+        cores.Select(k => k.Color).Should().Equal("BU", "GNYE", "BN");
+    }
+
+    [Fact]
+    public void Title_block_cables_and_sections_survive_the_round_trip()
+    {
+        var first = WebProjectCodec.DecodeProject(AtelierFile);
+        var entities = first.ToEntities();
+        var folios = first.Folios.Select(f => new WebFolio(f.Name, f.Entities)).ToList();
+
+        var second = WebProjectCodec.DecodeProject(WebProjectCodec.EncodeProject(first.Name, folios, entities).Json);
+
+        second.Info.Should().Be(first.Info);
+        second.Folios.Select(f => f.Name).Should().Equal("Puissance", "Commande");
+        second.Folios.SelectMany(f => f.Entities).OfType<Wire>().Select(w => w.WireType).Should().Equal("2.5 mm²", "4 mm²", null, "2.5 mm²");
+        second.Cables.OfType<CableCore>().Select(k => k.Color).Should().Equal("BU", "GNYE", "BN");
+    }
+
+    [Theory]
+    [InlineData("""{ "name": "P", "entities": [], "info": "x" }""")]
+    [InlineData("""{ "name": "P", "entities": [], "info": { "client": 12, "date": null } }""")]
+    public void Malformed_title_block_is_left_empty(string json) =>
+        WebProjectCodec.DecodeProject(json).Info.Should().Be(WebProjectInfo.Empty);
+
+    [Fact]
+    public void Extra_folios_count_toward_the_limits()
+    {
+        var many = string.Join(",", Enumerable.Repeat("""{ "name": "F", "entities": [] }""", WebProjectCodec.MaxFolios));
+        var act = () => WebProjectCodec.DecodeProject($$"""{ "name": "P", "entities": [], "extraFolios": [{{many}}] }""");
+        act.Should().Throw<InvalidDataException>();
+    }
 }
