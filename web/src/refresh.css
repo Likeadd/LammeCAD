@@ -847,3 +847,11 @@
 .inspector-tabs {
   grid-template-columns: repeat(3, auto);
 }
+
+/* Bibliothèque : le nom complet, sur deux lignes au plus */
+.lib-name {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
