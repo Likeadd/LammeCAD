@@ -131,6 +131,7 @@ function ProLock({ title, points }: { title: string; points: string[] }) {
 
 export const Inspector = memo(function Inspector({
   isPro,
+  simple,
   tab,
   onTab,
   project,
@@ -152,6 +153,8 @@ export const Inspector = memo(function Inspector({
   onClose
 }: {
   isPro: boolean;
+  /** Simple display: properties of the selection only. */
+  simple: boolean;
   tab: InspectorTab;
   onTab: (tab: InspectorTab) => void;
   project: ProjectState;
@@ -185,44 +188,46 @@ export const Inspector = memo(function Inspector({
   };
 
   return (
-    <aside className="cad-panel cad-inspector" aria-label="Inspecteur">
+    <aside className="cad-panel cad-inspector" data-guide="inspector" aria-label="Inspecteur">
       <button type="button" className="cad-panel-close" onClick={onClose}>
         <Icon name="close" size={16} /> Fermer
       </button>
-      <div className="inspector-tabs" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'props'}
-          className={tab === 'props' ? 'active' : ''}
-          onClick={() => onTab('props')}
-        >
-          Propriétés
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'nets'}
-          className={tab === 'nets' ? 'active' : ''}
-          onClick={() => onTab('nets')}
-        >
-          Potentiels {isPro ? <span>{netCount}</span> : <span className="pro-badge">Pro</span>}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'check'}
-          className={tab === 'check' ? 'active' : ''}
-          onClick={() => onTab('check')}
-        >
-          Contrôle{' '}
-          {isPro ? (
-            <span className={issues.length ? 'warn' : ''}>{issues.length}</span>
-          ) : (
-            <span className="pro-badge">Pro</span>
-          )}
-        </button>
-      </div>
+      {!simple && (
+        <div className="inspector-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'props'}
+            className={tab === 'props' ? 'active' : ''}
+            onClick={() => onTab('props')}
+          >
+            Propriétés
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'nets'}
+            className={tab === 'nets' ? 'active' : ''}
+            onClick={() => onTab('nets')}
+          >
+            Potentiels {isPro ? <span>{netCount}</span> : <span className="pro-badge">Pro</span>}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'check'}
+            className={tab === 'check' ? 'active' : ''}
+            onClick={() => onTab('check')}
+          >
+            Contrôle{' '}
+            {isPro ? (
+              <span className={issues.length ? 'warn' : ''}>{issues.length}</span>
+            ) : (
+              <span className="pro-badge">Pro</span>
+            )}
+          </button>
+        </div>
+      )}
 
       {tab === 'props' && (
         <div className="inspector-body">
@@ -235,36 +240,40 @@ export const Inspector = memo(function Inspector({
                 <h3>Aucune sélection</h3>
                 <p>Cliquez un symbole, un fil ou un texte sur le folio pour modifier ses propriétés.</p>
               </div>
-              <div className="stat-grid">
-                <div>
-                  <strong>{project.entities.length}</strong>
-                  <span>objets</span>
-                </div>
-                <div>
-                  <strong>{symbolCount}</strong>
-                  <span>symboles</span>
-                </div>
-                <div>
-                  <strong>{wireCount}</strong>
-                  <span>fils</span>
-                </div>
-                {isPro && (
-                  <div>
-                    <strong>{netCount}</strong>
-                    <span>potentiels</span>
+              {!simple && (
+                <>
+                  <div className="stat-grid">
+                    <div>
+                      <strong>{project.entities.length}</strong>
+                      <span>objets</span>
+                    </div>
+                    <div>
+                      <strong>{symbolCount}</strong>
+                      <span>symboles</span>
+                    </div>
+                    <div>
+                      <strong>{wireCount}</strong>
+                      <span>fils</span>
+                    </div>
+                    {isPro && (
+                      <div>
+                        <strong>{netCount}</strong>
+                        <span>potentiels</span>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-              <div className="inspector-tip">
-                <Icon name="symbol" size={16} />
-                <p>
-                  Choisissez un symbole à gauche, posez-le sur le folio, puis tracez les fils d’une broche à
-                  l’autre.{!isPro && ' Complétez ensuite les repères et les numéros de fil à la main.'}
-                </p>
-              </div>
-              <button type="button" className="btn-soft btn-block" onClick={onAutoNumber}>
-                Numéroter les fils par potentiel {!isPro && <span className="pro-badge">Pro</span>}
-              </button>
+                  <div className="inspector-tip">
+                    <Icon name="symbol" size={16} />
+                    <p>
+                      Choisissez un symbole à gauche, posez-le sur le folio, puis tracez les fils d’une broche à
+                      l’autre.{!isPro && ' Complétez ensuite les repères et les numéros de fil à la main.'}
+                    </p>
+                  </div>
+                  <button type="button" className="btn-soft btn-block" onClick={onAutoNumber}>
+                    Numéroter les fils par potentiel {!isPro && <span className="pro-badge">Pro</span>}
+                  </button>
+                </>
+              )}
             </>
           )}
 

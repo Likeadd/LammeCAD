@@ -65,6 +65,14 @@ import {
   wireJunctions,
   type WireAttachment
 } from './editing';
+import {
+  LESSON_BUTTON,
+  lessonStep,
+  setSimpleDisplay,
+  simpleDisplay,
+  welcomeWanted
+} from './firstSteps';
+import { Onboarding, type OnboardingMode } from './Onboarding';
 import { SymbolLibrary } from './SymbolLibrary';
 import { Inspector, type InspectorTab } from './Inspector';
 import { Icon } from '../components/Icons';
@@ -123,44 +131,8 @@ const SNAP_PX = { mouse: 6, touch: 16 } as const;
 
 const TOOLS: Tool[] = ['select', 'symbol', 'wire', 'text', 'rect', 'line', 'circle', 'pan'];
 
-const TOUR: { title: string; body: string }[] = [
-  {
-    title: 'Un folio complet, déjà câblé',
-    body: 'L’atelier charge un exemple 24 V : alimentation, boutons, bobine K1, voyant et alarme. Tous les objets restent modifiables.'
-  },
-  {
-    title: 'Sélectionnez et inspectez',
-    body: 'La bobine K1 est sélectionnée. L’inspecteur affiche son repère, sa rotation, son miroir et l’état de ses broches.'
-  },
-  {
-    title: 'Les potentiels se calculent',
-    body: 'Ouvrez l’onglet Potentiels : chaque fil rejoint son potentiel. Cliquez un potentiel pour le mettre en évidence sur le folio.'
-  },
-  {
-    title: 'Le contrôle suit le dessin',
-    body: 'L’onglet Contrôle vérifie le folio : broche non connectée, repère en double, fil sans segment. Sur cet exemple, tout est cohérent ; sur le vôtre, chaque anomalie est cliquable.'
-  },
-  {
-    title: 'Emportez le folio',
-    body: 'Exportez en PDF ou en PNG pour partager, ou en JSON pour rouvrir le projet. La sauvegarde locale du navigateur reste automatique.'
-  }
-];
-
-/** Tour steps that differ when the plan does not include the electrical engine. */
-const TOUR_FREE: Record<number, { title: string; body: string }> = {
-  1: {
-    title: 'Sélectionnez et modifiez',
-    body: 'La bobine K1 est sélectionnée. L’inspecteur affiche son repère, sa position, sa rotation et son miroir.'
-  },
-  2: {
-    title: 'Avec Pro, les potentiels se calculent',
-    body: 'Chaque fil rejoint son potentiel et reçoit son numéro automatiquement. Dans la version gratuite, vous numérotez les fils à la main.'
-  },
-  3: {
-    title: 'Avec Pro, le contrôle suit le dessin',
-    body: 'Broche non connectée, repère en double, fil sans segment : Pro signale chaque anomalie et vous y emmène en un clic.'
-  }
-};
+/** Tools of the simple display: enough for a whole control circuit. */
+const SIMPLE_TOOLS: Tool[] = ['select', 'symbol', 'wire', 'text'];
 
 /** Project name field: edits stay local until blur or Enter, so undo history stays clean. */
 function ProjectNameInput({ name, onCommit }: { name: string; onCommit: (name: string) => void }) {
@@ -332,7 +304,9 @@ function CadWorkspace({
   const [wireDraft, setWireDraft] = useState<Point[]>([]);
   const [rectDraft, setRectDraft] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [shapeDraft, setShapeDraft] = useState<ShapeEntity | null>(null);
-  const [tourStep, setTourStep] = useState<number | null>(null);
+  const [guideMode, setGuideMode] = useState<OnboardingMode>(() => (welcomeWanted() ? 'welcome' : null));
+  const [exported, setExported] = useState(false);
+  const [simple, setSimple] = useState(simpleDisplay);
   const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('props');
   const [highlightNet, setHighlightNet] = useState<number | null>(null);
@@ -384,6 +358,7 @@ function CadWorkspace({
     };
   }, [moreOpen]);
 
+  const shellRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -633,12 +608,12 @@ function CadWorkspace({
     [pins, camera.zoom, snap, snapPx]
   );
 
-  const finishWire = useCallback(() => {
-    if (wireDraft.length < 2) {
+  const finishWire = useCallback((path: Point[] = wireDraft) => {
+    if (path.length < 2) {
       setWireDraft([]);
       return;
     }
-    const points = wireDraft.filter(
+    const points = path.filter(
       (p, i, arr) => i === 0 || Math.hypot(p.x - arr[i - 1].x, p.y - arr[i - 1].y) > 0.01
     );
     if (points.length < 2) {
@@ -917,7 +892,7 @@ function CadWorkspace({
     }
     lastSavedRef.current = next;
     setSaveState('saved');
-    setTourStep(null);
+    setGuideMode(null);
     commitStoredRaw(next);
     setActiveFolio(0);
     clearTransient();
@@ -926,7 +901,7 @@ function CadWorkspace({
 
   const handleNew = () =>
     confirmReplace(() => {
-      setTourStep(null);
+      setGuideMode(null);
       const next = createEmptyProject();
       resetWorkspace(next);
       showToast('Nouveau projet créé', next);
@@ -934,59 +909,46 @@ function CadWorkspace({
 
   const handleDemo = () =>
     confirmReplace(() => {
-      setTourStep(null);
+      setGuideMode(null);
       const next = createDemoProject(symbolMap);
       resetWorkspace(next);
       showToast('Exemple chargé', next);
     });
 
-  // Guided tour: each step sets up the workspace so the user sees the point described.
-  const applyTourStep = useCallback(
-    (step: number) => {
-      setTourStep(step);
-      setWireDraft([]);
-      setRectDraft(null);
-      setShapeDraft(null);
-      setMarquee(null);
-      setHighlightNet(null);
-      setSelectedIds(new Set());
-      setTool('select');
-      setInspectorTab('props');
-      if (step === 0) {
-        resetWorkspace(createDemoProject(symbolMap));
-        setInspectorTab(isPro ? 'nets' : 'props');
-      } else if (step === 1) {
-        const coil =
-          projectRef.current.entities.find(
-            (e) => e.kind === 'symbol' && e.tag === 'K1' && e.symbolKey.includes('coil')
-          ) ??
-          projectRef.current.entities.find((e) => e.kind === 'symbol' && e.tag === 'K1');
-        if (coil) setSelectedIds(new Set([coil.id]));
-        setInspectorTab('props');
-      } else if (step === 2) {
-        let best = -1;
-        let maxPins = -1;
-        potentials.nets.forEach((net, index) => {
-          if (net.pins.length > maxPins) {
-            maxPins = net.pins.length;
-            best = index;
-          }
-        });
-        if (best >= 0) setHighlightNet(best);
-        setInspectorTab('nets');
-      } else if (step === 3) {
-        setInspectorTab('check');
-      }
-    },
-    [resetWorkspace, symbolMap, potentials, isPro]
+  const step = useMemo(
+    () => lessonStep(project.entities, symbolMap, tool === 'symbol' && activeSymbolKey !== null, exported),
+    [project.entities, symbolMap, tool, activeSymbolKey, exported]
   );
+  // Naming needs a selected symbol: on a small screen, a tap would often catch the wire instead.
+  useEffect(() => {
+    if (guideMode !== 'lesson' || step !== 'tag') return;
+    const symbols = projectRef.current.entities.filter((e) => e.kind === 'symbol');
+    const button = symbols.find((e) => e.symbolKey === LESSON_BUTTON) ?? symbols[0];
+    setTool('select');
+    if (button) setSelectedIds(new Set([button.id]));
+    setInspectorTab('props');
+  }, [guideMode, step]);
+
+  const startLesson = () =>
+    confirmReplace(() => {
+      resetWorkspace(createEmptyProject('Mon premier schéma'));
+      setMobilePanel(null);
+      setExported(false);
+      setGuideMode('lesson');
+    });
+
+  const toggleSimple = () => {
+    setSimple(!simple);
+    setSimpleDisplay(!simple);
+    if (!simple) setInspectorTab('props');
+  };
 
   const handleImport = async (file: File | undefined) => {
     if (!file) return;
     try {
       const next = await importProjectFile(file);
       confirmReplace(() => {
-        setTourStep(null);
+        setGuideMode(null);
         resetWorkspace(next);
         showToast('Projet importé', next);
       });
@@ -1005,6 +967,7 @@ function CadWorkspace({
     setPdfProgress({ done: 0, total: folioTotal });
     try {
       await exportProjectPdf(stored, symbolMap, (done, total) => setPdfProgress({ done, total }));
+      setExported(true);
       showToast(`PDF exporté · ${folioTotal} folio${folioTotal > 1 ? 's' : ''} A3`);
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Export PDF impossible');
@@ -1120,7 +1083,10 @@ function CadWorkspace({
         const path = orthogonalPath(last, { x: p.x, y: p.y }, shiftKey);
         const end = path[path.length - 1];
         if (Math.hypot(end.x - last.x, end.y - last.y) > 0.01) {
-          setWireDraft([...wireDraft, ...path.slice(1)]);
+          const next = [...wireDraft, ...path.slice(1)];
+          // Reaching a pin ends the wire, as in the Windows application.
+          if (nearestPin(pins, end, 0.05)) finishWire(next);
+          else setWireDraft(next);
         }
       }
       return;
@@ -1656,8 +1622,8 @@ function CadWorkspace({
       return wireDraft.length === 0
         ? 'Cliquez une broche ou un point pour commencer le fil'
         : touchMode
-          ? 'Touchez pour le coude suivant · « Terminer le fil » pour finir'
-          : 'Cliquez pour le coude suivant · Maj = vertical d’abord · Entrée ou double-clic pour terminer';
+          ? 'Touchez une broche pour terminer, ailleurs pour un coude'
+          : 'Cliquez une broche pour terminer, ailleurs pour un coude · Entrée termine dans le vide';
     }
     if (tool === 'text') return 'Cliquez sur le folio pour poser un texte';
     if (tool === 'rect') return 'Glissez pour tracer un rectangle';
@@ -1675,10 +1641,8 @@ function CadWorkspace({
           ? 'text'
           : 'crosshair';
 
-  const tour = (step: number) => (isPro ? undefined : TOUR_FREE[step]) ?? TOUR[step];
-
   const canUndoToast = !readOnly && !!toast?.undoOf && toast.undoOf === stored;
-  const emptyFolio = project.entities.length === 0 && tool === 'select' && tourStep === null;
+  const emptyFolio = project.entities.length === 0 && tool === 'select' && guideMode === null;
   const emptyProject = emptyFolio && otherFolioEntities.length === 0;
 
   const viewToggles = [
@@ -1693,6 +1657,7 @@ function CadWorkspace({
       type="button"
       className={`cad-text-btn cad-pdf ${className}`}
       onClick={handleExportPdf}
+      data-guide="pdf"
       aria-busy={pdfProgress !== null}
       title="Tous les folios en PDF A3"
     >
@@ -1705,7 +1670,10 @@ function CadWorkspace({
   const zoomPercent = Math.round((camera.zoom / 3) * 100);
 
   return (
-    <div className={`cad-shell ${fullscreen ? 'cad-shell--full' : ''} ${readOnly ? 'is-readonly' : ''}`}>
+    <div
+      ref={shellRef}
+      className={`cad-shell ${fullscreen ? 'cad-shell--full' : ''} ${readOnly ? 'is-readonly' : ''} ${simple ? 'is-simple' : ''}`}
+    >
       <div className="cad-topbar">
         <div className="cad-brand">
           <span className="cad-brand-mark">
@@ -1734,6 +1702,14 @@ function CadWorkspace({
           <button type="button" className="cad-icon-btn" onClick={redo} disabled={readOnly || !canRedo} title="Rétablir (Ctrl+Y)">
             <Icon name="redo" size={16} />
           </button>
+          <button
+            type="button"
+            className={`cad-text-btn ${guideMode !== null ? 'tour-on' : ''}`}
+            onClick={() => setGuideMode(guideMode === null ? 'welcome' : null)}
+            title="Mise en route : apprendre, visiter l’écran, guide"
+          >
+            <Icon name="help" size={15} /> <span className="cad-guide-label">Mise en route</span>
+          </button>
           {pdfButton('cad-phone-only')}
           <button
             type="button"
@@ -1741,8 +1717,12 @@ function CadWorkspace({
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
             aria-controls="cad-plus"
+            data-guide="file"
           >
-            Plus
+            <span className="cad-more-phone">Plus</span>
+            <span className="cad-more-desktop">
+              Fichier <Icon name="chevronDown" size={13} />
+            </span>
           </button>
           <div
             id="cad-plus"
@@ -1758,23 +1738,14 @@ function CadWorkspace({
             <button type="button" className="cad-text-btn" onClick={handleDemo} disabled={readOnly}>
               Exemple
             </button>
-            <button
-              type="button"
-              className={`cad-text-btn ${tourStep !== null ? 'tour-on' : ''}`}
-              onClick={() => (tourStep === null ? confirmReplace(() => applyTourStep(0)) : applyTourStep(tourStep))}
-              disabled={readOnly}
-              title="Visite guidée de l’atelier"
-            >
-              <Icon name="play" size={13} /> Visite
-            </button>
             <button type="button" className="cad-text-btn" onClick={() => fileInputRef.current?.click()} disabled={readOnly}>
               <Icon name="upload" size={14} /> Importer
             </button>
             <button type="button" className="cad-text-btn" onClick={handleExportJson}>
-              <Icon name="download" size={14} /> JSON
+              <Icon name="download" size={14} /> {simple ? 'Exporter le projet' : 'JSON'}
             </button>
             <button type="button" className="cad-text-btn primary" onClick={handleExportPng}>
-              <Icon name="image" size={14} /> PNG
+              <Icon name="image" size={14} /> {simple ? 'Image PNG' : 'PNG'}
             </button>
             {pdfButton('cad-desktop-only')}
             <button
@@ -1782,7 +1753,7 @@ function CadWorkspace({
               className={`cad-text-btn ${readOnly ? 'tour-on' : ''}`}
               onClick={() => {
                 setReadOnly((v) => !v);
-                setTourStep(null);
+                setGuideMode(null);
                 setTool('select');
                 setWireDraft([]);
                 showToast(readOnly ? 'Modification réactivée' : 'Mode lecture : le folio ne peut plus être modifié');
@@ -1791,6 +1762,9 @@ function CadWorkspace({
               title="Mode lecture : consulter sans risque de modifier"
             >
               Lecture
+            </button>
+            <button type="button" className="cad-text-btn" onClick={toggleSimple} aria-pressed={!simple}>
+              {simple ? 'Tout afficher' : 'Affichage simple'}
             </button>
             {fullscreen ? (
               <a className="cad-text-btn" href="#application" title="Revenir au site">
@@ -1880,19 +1854,22 @@ function CadWorkspace({
           onPlaceCenter={onPlaceCenter}
           onClose={closePanel}
           searchRef={librarySearchRef}
+          simple={simple}
         />
 
         <div className="cad-stage">
           <div className="cad-toolbar">
-            <div className="cad-tools">
-              {TOOLS.map((t) => (
+            <div className="cad-tools" data-guide="tools">
+              {(simple ? SIMPLE_TOOLS : TOOLS).map((t) => (
                 <button
                   key={t}
                   type="button"
+                  data-guide={`tool:${t}`}
                   className={`cad-tool ${tool === t ? 'active' : ''}`}
                   onClick={() => {
                     if (t === 'symbol' && !activeDef) {
-                      showToast('Choisissez d’abord un symbole dans la bibliothèque');
+                      openLibrary();
+                      showToast('Choisissez un symbole dans la bibliothèque');
                       return;
                     }
                     setTool(t);
@@ -1947,7 +1924,7 @@ function CadWorkspace({
             </div>
           </div>
 
-          <div className="cad-canvas-wrap" ref={wrapRef}>
+          <div className="cad-canvas-wrap" ref={wrapRef} data-guide="canvas">
             <canvas
               ref={canvasRef}
               className="cad-canvas"
@@ -1978,7 +1955,7 @@ function CadWorkspace({
                 <button
                   type="button"
                   className="cad-tour-next"
-                  onClick={finishWire}
+                  onClick={() => finishWire()}
                   disabled={wireDraft.length < 2}
                 >
                   Terminer le fil
@@ -2026,54 +2003,19 @@ function CadWorkspace({
                 </div>
               )}
             </div>
-            {tourStep !== null && (
-              <div className="cad-tour" role="dialog" aria-label="Visite guidée">
-                <div className="cad-tour-head">
-                  <span className="cad-tour-count">
-                    Visite · {tourStep + 1}/{TOUR.length}
-                  </span>
-                  <button
-                    type="button"
-                    className="cad-icon-btn"
-                    onClick={() => setTourStep(null)}
-                    title="Quitter la visite"
-                  >
-                    <Icon name="close" size={15} />
-                  </button>
-                </div>
-                <strong>{tour(tourStep).title}</strong>
-                <p>{tour(tourStep).body}</p>
-                <div className="cad-tour-actions">
-                  <button
-                    type="button"
-                    className="btn-soft btn-small"
-                    disabled={tourStep === 0}
-                    onClick={() => (tourStep === 1 ? confirmReplace(() => applyTourStep(0)) : applyTourStep(tourStep - 1))}
-                  >
-                    Précédent
-                  </button>
-                  {tourStep < TOUR.length - 1 ? (
-                    <button
-                      type="button"
-                      className="cad-tour-next"
-                      onClick={() => applyTourStep(tourStep + 1)}
-                    >
-                      Suivant <span aria-hidden="true">→</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="cad-tour-next"
-                      onClick={() => {
-                        setTourStep(null);
-                        showToast('Visite terminée — à vous de dessiner');
-                      }}
-                    >
-                      Terminer
-                    </button>
-                  )}
-                </div>
-              </div>
+            {guideMode !== null && (
+              <Onboarding
+                shell={shellRef}
+                mode={guideMode}
+                onMode={setGuideMode}
+                step={step}
+                touch={touchMode || size.w < 560}
+                hasProject={!isDisposable(stored, symbolMap)}
+                readOnly={readOnly}
+                onStartLesson={startLesson}
+                onEmpty={handleNew}
+                onExample={handleDemo}
+              />
             )}
             {helpOpen && (
               <div className="cad-help" role="dialog" aria-label="Aide et raccourcis">
@@ -2083,7 +2025,9 @@ function CadWorkspace({
                     <Icon name="close" size={15} />
                   </button>
                 </div>
-                <p>Les raccourcis s’activent quand la souris est sur le folio.</p>
+                <p>
+                  Les raccourcis s’activent quand la souris est sur le folio. Pour le reste, <a href="#guide">ouvrez le guide</a>.
+                </p>
                 <ul>
                   <li><kbd>Molette</kbd><span>Zoom autour du curseur</span></li>
                   <li><kbd>Espace</kbd> + glisser<span>Déplacer la vue</span></li>
@@ -2107,7 +2051,7 @@ function CadWorkspace({
             )}
           </div>
 
-          <div className="cad-folios" role="tablist" aria-label="Folios du projet">
+          <div className="cad-folios" data-guide="folios" role="tablist" aria-label="Folios du projet">
             <div className="cad-folio-tabs">
               {allFolios(stored).map((folio, index) =>
                 renamingFolio === index ? (
@@ -2181,6 +2125,7 @@ function CadWorkspace({
 
         <Inspector
           isPro={isPro}
+          simple={simple && !isPro}
           tab={inspectorTab}
           onTab={setInspectorTab}
           project={project}
@@ -2207,6 +2152,7 @@ function CadWorkspace({
         <button
           type="button"
           className={`cad-text-btn ${mobilePanel === 'library' ? 'tour-on' : ''}`}
+          data-guide="library-open"
           onClick={() => setMobilePanel((p) => (p === 'library' ? null : 'library'))}
           disabled={readOnly}
         >
@@ -2215,6 +2161,7 @@ function CadWorkspace({
         <button
           type="button"
           className={`cad-text-btn ${mobilePanel === 'inspector' ? 'tour-on' : ''}`}
+          data-guide="inspector-open"
           onClick={() => setMobilePanel((p) => (p === 'inspector' ? null : 'inspector'))}
         >
           <Icon name="cursor" size={14} /> Propriétés{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
@@ -2263,7 +2210,7 @@ function CadWorkspace({
           onClose={() => setAccountOpen(false)}
           onOpenProject={(next) => {
             confirmReplace(() => {
-              setTourStep(null);
+              setGuideMode(null);
               resetWorkspace(next);
               showToast('Projet ouvert depuis le serveur');
             });
@@ -2272,17 +2219,28 @@ function CadWorkspace({
       )}
 
       <div className="cad-status">
-        <span>
-          X {cursorWorld ? Math.round(cursorWorld.x) : '—'} · Y {cursorWorld ? Math.round(cursorWorld.y) : '—'} mm
-        </span>
-        <span>Zoom {zoomPercent} %</span>
-        <span>Grille {FOLIO.grid} mm {showGrid ? 'affichée' : 'masquée'}</span>
-        <span>Accrochage {snap ? 'actif' : 'inactif'}</span>
-        <span>Outil : {TOOL_LABELS[tool]}</span>
-        <span>
-          {project.entities.length} objet{project.entities.length > 1 ? 's' : ''}
-          {isPro && ` · ${potentials.nets.length} potentiel${potentials.nets.length > 1 ? 's' : ''}`}
-        </span>
+        {simple ? (
+          <span>
+            Affichage simple{' '}
+            <button type="button" className="cad-status-link" onClick={toggleSimple}>
+              Tout afficher
+            </button>
+          </span>
+        ) : (
+          <>
+            <span>
+              X {cursorWorld ? Math.round(cursorWorld.x) : '—'} · Y {cursorWorld ? Math.round(cursorWorld.y) : '—'} mm
+            </span>
+            <span>Zoom {zoomPercent} %</span>
+            <span>Grille {FOLIO.grid} mm {showGrid ? 'affichée' : 'masquée'}</span>
+            <span>Accrochage {snap ? 'actif' : 'inactif'}</span>
+            <span>Outil : {TOOL_LABELS[tool]}</span>
+            <span>
+              {project.entities.length} objet{project.entities.length > 1 ? 's' : ''}
+              {isPro && ` · ${potentials.nets.length} potentiel${potentials.nets.length > 1 ? 's' : ''}`}
+            </span>
+          </>
+        )}
         <span className={`cad-status-right ${saveState === 'saved' ? '' : 'warn'}`}>
           {saveState === 'saved'
             ? 'Sauvegarde locale automatique'
