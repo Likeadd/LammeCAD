@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
 import { FeatureSections } from './sections/FeatureSections';
@@ -12,7 +12,8 @@ import { Marquee } from './components/Marquee';
 import { CadStudio } from './cad/CadStudio';
 
 /** `#atelier` opens the workshop alone, full screen (phone, installed app). */
-const isAtelierHash = () => window.location.hash.toLowerCase() === '#atelier';
+const currentHash = () => (typeof window === 'undefined' ? '' : window.location.hash.toLowerCase());
+const isAtelierHash = () => currentHash() === '#atelier';
 
 const HASHES: Record<string, LegalKind> = {
   '#mentions-legales': 'mentions',
@@ -20,7 +21,7 @@ const HASHES: Record<string, LegalKind> = {
 };
 
 function legalFromHash(): LegalKind | null {
-  return HASHES[window.location.hash.toLowerCase()] ?? null;
+  return HASHES[currentHash()] ?? null;
 }
 
 export default function App() {
@@ -35,6 +36,19 @@ export default function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  // Sections do not exist while a legal page or the full-screen workshop is shown, so the browser
+  // cannot follow a link to them: once the home page is back, go to the requested section.
+  const home = !legal && !atelier;
+  const firstRender = useRef(true);
+  useEffect(() => {
+    const first = firstRender.current;
+    firstRender.current = false;
+    if (!home) return;
+    const target = document.getElementById(currentHash().slice(1));
+    if (target) target.scrollIntoView({ behavior: 'instant' });
+    else if (!first) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [home]);
 
   const closeLegal = () => {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -51,7 +65,8 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      {/* Remounted with the sections it observes. */}
+      <Header key={legal ?? 'home'} />
       {legal ? (
         <main>
           <LegalPage kind={legal} onClose={closeLegal} />

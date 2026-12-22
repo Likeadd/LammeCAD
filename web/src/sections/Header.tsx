@@ -51,7 +51,7 @@ export function Header() {
     <header className="site-header">
       <div className="container header-inner">
         <a href="#top" className="brand" aria-label="LammeCAD, retour en haut">
-          LammeCAD<sup>®</sup>
+          LammeCAD
         </a>
         <nav
           id="nav-principale"

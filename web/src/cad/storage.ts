@@ -132,17 +132,39 @@ export function sanitizeProject(raw: unknown): ProjectState {
   return result;
 }
 
-export function saveProject(project: ProjectState): void {
+/** `conflict`: another tab saved since this one last read or wrote; nothing was written. */
+export type SaveResult = 'saved' | 'failed' | 'conflict';
+
+/** Stored text this tab last read or wrote; anything else in storage comes from another tab. */
+let knownRaw: string | null = null;
+
+/** True when another tab has replaced the project this tab knows. */
+export function storedElsewhere(): boolean {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw !== null && raw !== knownRaw;
+  } catch {
+    return false;
+  }
+}
+
+export function saveProject(project: ProjectState, overwrite = false): SaveResult {
+  try {
+    if (!overwrite && storedElsewhere()) return 'conflict';
+    const raw = JSON.stringify(project);
+    localStorage.setItem(STORAGE_KEY, raw);
+    knownRaw = raw;
+    return 'saved';
   } catch {
     // Local storage can be unavailable or full. The atelier still works in memory.
+    return 'failed';
   }
 }
 
 export function loadProject(): ProjectState | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+    knownRaw = raw;
     if (!raw) return null;
     return sanitizeProject(JSON.parse(raw));
   } catch {

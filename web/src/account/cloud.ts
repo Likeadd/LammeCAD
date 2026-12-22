@@ -30,7 +30,7 @@ const MESSAGES: Record<string, string> = {
   invalid_data: 'Le serveur a refusé le projet (format ou taille).',
   too_many_projects: 'Limite de projets du compte atteinte.',
   too_large: 'Projet trop volumineux (3 Mo maximum).',
-  server_error: 'Erreur du serveur de développement.',
+  server_error: 'Erreur du serveur. Réessayez plus tard.',
   pro_required: 'Le téléchargement est réservé aux comptes Pro.',
   downloads_unconfigured: 'Téléchargements pas encore configurés sur le serveur.',
   no_release: 'Aucune version publiée pour l’instant.'
@@ -60,6 +60,10 @@ export function storeAccount(account: CloudAccount | null): void {
   }
 }
 
+const UNREACHABLE = import.meta.env.DEV
+  ? 'Serveur de développement injoignable. Lancez « npm run server » dans web/.'
+  : 'Les comptes en ligne sont indisponibles pour le moment. Réessayez plus tard.';
+
 async function request<T>(
   path: string,
   options: { method?: string; body?: unknown; token?: string } = {}
@@ -75,7 +79,7 @@ async function request<T>(
       body: options.body === undefined ? undefined : JSON.stringify(options.body)
     });
   } catch {
-    throw new CloudError('Serveur de développement injoignable. Lancez « npm run server » dans web/.');
+    throw new CloudError(UNREACHABLE);
   }
   if (response.status === 204) return undefined as T;
   let payload: unknown = null;
@@ -91,7 +95,7 @@ async function request<T>(
         : '';
     const message =
       response.status === 404 && !code
-        ? 'Serveur de développement injoignable ou route inconnue.'
+        ? UNREACHABLE
         : (MESSAGES[code] ?? 'Le serveur a refusé la demande.');
     throw new CloudError(message, response.status);
   }

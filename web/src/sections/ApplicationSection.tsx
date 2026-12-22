@@ -3,6 +3,7 @@ import { CadStudio } from '../cad/CadStudio';
 import { Reveal } from '../components/Reveal';
 import { Icon } from '../components/Icons';
 import { Words } from '../components/Words';
+import { ACCOUNTS_ENABLED } from '../config';
 
 const STEPS = [
   {
@@ -18,7 +19,7 @@ const STEPS = [
   {
     number: '03',
     title: 'Emportez le folio',
-    body: 'Exportez le folio en PNG pour le partager ou en JSON pour le rouvrir. La sauvegarde locale reste automatique.'
+    body: 'Exportez vos folios en PDF ou en PNG pour les partager, ou en JSON pour les rouvrir. La sauvegarde locale reste automatique.'
   }
 ];
 
@@ -30,7 +31,7 @@ const SMALL_SCREEN = '(max-width: 760px)';
 
 /** Sur téléphone, la page montre une capture : l'atelier s'ouvre en plein écran, où il a la place. */
 function StudioOrPreview() {
-  const [small, setSmall] = useState(() => typeof window !== 'undefined' && window.matchMedia(SMALL_SCREEN).matches);
+  const [small, setSmall] = useState(() => typeof window === 'undefined' || window.matchMedia(SMALL_SCREEN).matches);
 
   useEffect(() => {
     const mq = window.matchMedia(SMALL_SCREEN);
@@ -73,7 +74,7 @@ export function ApplicationSection() {
             <p>
               Ouvrez un projet, posez des symboles, tracez des fils et annotez votre folio,
               gratuitement. Rien à installer : le projet et l’historique restent dans votre navigateur, et
-              vous pouvez exporter le folio en PNG ou en JSON à tout moment.
+              vous pouvez exporter vos folios en PDF, en PNG ou en JSON à tout moment.
             </p>
             <a href="#tarifs" className="text-link light">
               Voir l’offre Pro <span aria-hidden="true">→</span>
@@ -104,8 +105,10 @@ export function ApplicationSection() {
         <Reveal>
           <p className="app-note">
             <strong>Version gratuite.</strong> Le fichier projet .vcad complet, les rapports, les
-            calculs et l’implantation d’armoire sont dans l’application Windows, incluse dans Pro. Un
-            compte Pro débloque aussi les potentiels, le repérage et le contrôle en ligne.{' '}
+            calculs et l’implantation d’armoire sont dans l’application Windows, incluse dans Pro.{' '}
+            {ACCOUNTS_ENABLED
+              ? 'Un compte Pro débloque aussi les potentiels, le repérage et le contrôle en ligne.'
+              : 'Les potentiels, le repérage et le contrôle arriveront en ligne avec les comptes Pro.'}{' '}
             <a className="text-link light" href="#tarifs">
               Voir l’offre Pro <span aria-hidden="true">→</span>
             </a>

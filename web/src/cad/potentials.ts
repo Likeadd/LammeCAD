@@ -21,10 +21,14 @@ const TOL2 = TOL * TOL;
  * Potentials are computed, never stored. Wires and pins are graph nodes; two nodes are merged
  * when a pin touches a wire, two wires cross at a point, two pins touch, or a symbol declares
  * an internal link. Numeric union-find keeps the computation allocation-light.
+ *
+ * A net keeps the number its wires already carry; the others get the next free one, skipping
+ * `reserved` (numbers used on the other folios).
  */
 export function computePotentials(
   entities: Entity[],
-  symbolMap: Map<string, SymbolDef>
+  symbolMap: Map<string, SymbolDef>,
+  reserved: Iterable<string> = []
 ): PotentialResult {
   const wires: WireEntity[] = [];
   const symbols: SymbolEntity[] = [];
@@ -211,13 +215,32 @@ export function computePotentials(
   const pinNet: Record<string, number> = {};
   const unconnected: PinRef[] = [];
 
+  // Existing numbers, first wire drawn first.
+  const wireNumber = new Map(wires.map((w) => [w.id, w.number?.trim() ?? '']));
+  const used = new Set([...reserved, ...wireNumber.values()]);
+  let counter = 0;
+  const nextFree = () => {
+    do counter++;
+    while (used.has(String(counter)));
+    return String(counter);
+  };
+  const numbers = sorted.map((g) => g.wires.map((id) => wireNumber.get(id)).find(Boolean) ?? '');
+  // Wired nets first, so that loose pins do not leave gaps in the wire numbers.
+  sorted.forEach((g, i) => {
+    if (!numbers[i] && g.wires.length > 0) numbers[i] = nextFree();
+  });
+  sorted.forEach((_, i) => {
+    if (!numbers[i]) numbers[i] = nextFree();
+  });
+
   sorted.forEach((g, index) => {
+    const number = numbers[index];
     const net: Net = {
       index,
       wires: g.wires,
       pins: g.pins,
-      number: String(index + 1),
-      label: `N${index + 1}`
+      number,
+      label: /^\d/.test(number) ? `N${number}` : number
     };
     nets.push(net);
     for (const w of net.wires) wireNet[w] = index;
@@ -228,14 +251,17 @@ export function computePotentials(
   return { nets, wireNet, pinNet, unconnected };
 }
 
-export function autoNumber(entities: Entity[], symbolMap: Map<string, SymbolDef>): Entity[] {
-  const result = computePotentials(entities, symbolMap);
+/** Numbers the wires that have no number yet; numbers already there, typed or computed, never change. */
+export function autoNumber(
+  entities: Entity[],
+  symbolMap: Map<string, SymbolDef>,
+  reserved: Iterable<string> = []
+): Entity[] {
+  const result = computePotentials(entities, symbolMap, reserved);
   return entities.map((e) => {
-    if (e.kind !== 'wire') return e;
+    if (e.kind !== 'wire' || e.number?.trim()) return e;
     const netIndex = result.wireNet[e.id];
-    if (netIndex === undefined) return e.number === undefined ? e : { ...e, number: undefined };
-    const number = result.nets[netIndex].number;
-    return e.number === number ? e : { ...e, number };
+    return netIndex === undefined ? e : { ...e, number: result.nets[netIndex].number };
   });
 }
 
@@ -276,6 +302,27 @@ export function verify(
         entityId: list[1].id
       });
     }
+  }
+
+  // Numbers are kept as they are, so joining, splitting or copying wires can leave them inconsistent.
+  const netOfNumber = new Map<string, number>();
+  const reported = new Set<string>();
+  for (const e of entities) {
+    const number = e.kind === 'wire' ? e.number?.trim() : '';
+    const index = potentials.wireNet[e.id];
+    if (!number || index === undefined) continue;
+    const net = potentials.nets[index];
+    const report = (key: string, message: string) => {
+      if (reported.has(key)) return;
+      reported.add(key);
+      issues.push({ id: `number:${key}`, kind: 'wire', message, entityId: e.id });
+    };
+    if (net && net.number !== number) {
+      report(`net:${index}`, `Deux numéros sur le même potentiel : ${net.number} et ${number}`);
+    }
+    const other = netOfNumber.get(number);
+    if (other === undefined) netOfNumber.set(number, index);
+    else if (other !== index) report(`dup:${number}`, `Numéro ${number} porté par deux potentiels`);
   }
 
   for (const e of entities) {

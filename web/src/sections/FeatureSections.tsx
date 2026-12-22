@@ -32,9 +32,9 @@ const FEATURES: Feature[] = [
     body:
       'Folios multifilaires et unifilaires, cartouches personnalisables, renvois croisés, calques et historique d’annulation : ce que vous annulez revient exactement à l’identique.',
     points: [
-      'Un folio A3 dans la version gratuite',
+      'Jusqu’à 50 folios A3 dans la version gratuite',
       'Folios illimités, cartouches et révisions avec Pro',
-      'Renvois bobine / contacts et calques avec Pro'
+      'Renvois bobine / contacts pour tous, calques avec Pro'
     ],
     image: '/screenshots/atelier-demo.png',
     alt: 'Atelier en ligne LammeCAD : bibliothèque de symboles, folio A3 câblé et panneau de propriétés.',

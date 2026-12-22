@@ -1,5 +1,6 @@
 import type { Entity, Point, ProjectState, SymbolDef, SymbolEntity, TextEntity, WireEntity } from './types';
 import { uid } from './geometry';
+import { allFolios } from './folios';
 import { autoNumber } from './potentials';
 
 export function createEmptyProject(name = 'Nouveau projet'): ProjectState {
@@ -94,4 +95,12 @@ export function createDemoProject(symbolMap: Map<string, SymbolDef>): ProjectSta
     name: 'Démo — Démarrage direct 24 V',
     entities: autoNumber(entities, symbolMap)
   };
+}
+
+/** True when replacing the project loses no work: every folio is empty, or it is the untouched example. */
+export function isDisposable(project: ProjectState, symbolMap: Map<string, SymbolDef>): boolean {
+  if (allFolios(project).every((f) => f.entities.length === 0)) return true;
+  // Ids are drawn at random each time the example is built.
+  const content = (p: ProjectState) => JSON.stringify([p.name, allFolios(p)], (key, value) => (key === 'id' ? undefined : value));
+  return content(project) === content(createDemoProject(symbolMap));
 }
