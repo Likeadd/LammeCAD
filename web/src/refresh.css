@@ -855,3 +855,383 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
+
+/* ---------- Atelier : affichage simple et mise en route ---------- */
+
+.cad-more-desktop,
+.cad-status-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cad-more-phone {
+  display: none;
+}
+
+.cad-status-link {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 761px) {
+  /* Le menu « Plus » du téléphone sert de menu « Fichier » */
+  .is-simple .cad-topbar {
+    position: relative;
+    z-index: 12;
+    flex-wrap: nowrap;
+  }
+
+  .is-simple .cad-project {
+    order: 0;
+    max-width: 420px;
+    margin-right: auto;
+  }
+
+  .is-simple .cad-top-actions {
+    flex-wrap: nowrap;
+  }
+
+  .is-simple .cad-top-actions > .cad-phone-only {
+    display: inline-flex;
+  }
+
+  .is-simple .cad-top-actions > .cad-pdf {
+    order: 1;
+    padding: 7px 14px;
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .is-simple .cad-more {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 14px;
+    display: none;
+    width: 230px;
+    padding: 8px;
+    border: 1px solid rgba(36, 31, 33, 0.12);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow:
+      0 1px 2px rgba(36, 31, 33, 0.1),
+      0 12px 32px rgba(36, 31, 33, 0.18);
+  }
+
+  .is-simple .cad-more.is-open {
+    display: grid;
+  }
+
+  .is-simple .cad-more .cad-text-btn,
+  .is-simple .cad-more .cad-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    height: auto;
+    padding: 6px 10px;
+    background: none;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .is-simple .cad-more .cad-text-btn:hover,
+  .is-simple .cad-more .cad-icon-btn:hover {
+    background: #f0ede8;
+  }
+
+  .is-simple .cad-more .cad-icon-btn .cad-phone-only {
+    display: inline;
+  }
+
+  .is-simple .cad-more .cad-sep,
+  .is-simple .cad-more .cad-desktop-only,
+  .is-simple .cad-more .cad-text-btn.cad-phone-only,
+  .is-simple .cad-view-toggles {
+    display: none;
+  }
+
+  .is-simple .cad-tool {
+    padding-inline: 14px;
+  }
+}
+
+.onb-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 16px;
+  background: rgba(247, 245, 241, 0.82);
+}
+
+.onb-welcome {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 28px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(36, 31, 33, 0.1),
+    0 18px 48px rgba(36, 31, 33, 0.16);
+}
+
+.onb-welcome h2 {
+  margin: 0 36px 6px 0;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.onb-welcome > p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5d5350;
+}
+
+.onb-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+.onb-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.onb-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 13px 14px;
+  border: 1px solid rgba(36, 31, 33, 0.16);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.onb-choice:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+
+.onb-choice strong {
+  font-size: 14px;
+}
+
+.onb-choice span {
+  color: #5d5350;
+}
+
+.onb-choice:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: #faf9f7;
+}
+
+.onb-choice:disabled {
+  opacity: 0.45;
+}
+
+.onb-choice.is-main {
+  grid-column: 1 / -1;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.onb-choice.is-main span {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.onb-choice.is-main:hover:not(:disabled) {
+  background: var(--forest);
+}
+
+.onb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.onb-foot a {
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.onb-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #4b4442;
+  cursor: pointer;
+}
+
+.onb-stop input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.onb-card {
+  position: absolute;
+  top: 14px;
+  z-index: 14;
+  width: min(300px, calc(100% - 28px));
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(36, 31, 33, 0.12),
+    0 14px 36px rgba(36, 31, 33, 0.2);
+}
+
+.onb-card.is-right {
+  right: 14px;
+}
+
+.onb-card.is-left {
+  left: 14px;
+}
+
+.onb-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6f6763;
+}
+
+.onb-progress {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 12px;
+}
+
+.onb-progress i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: #e4ded3;
+}
+
+.onb-progress i.is-done {
+  background: var(--ink);
+}
+
+.onb-card strong {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.onb-card p {
+  margin: 4px 0 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #4b4442;
+}
+
+.onb-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.onb-actions a.btn-soft {
+  text-decoration: none;
+}
+
+.onb-wait {
+  font-size: 12px;
+  color: #6f6763;
+}
+
+.onb-card .onb-stop {
+  margin-top: 12px;
+}
+
+/* Cadre posé autour de la zone dont parle la carte : il ne capte aucun clic */
+.onb-spot {
+  position: absolute;
+  z-index: 13;
+  border-radius: 10px;
+  outline: 3px solid var(--coral);
+  outline-offset: -1px;
+  pointer-events: none;
+}
+
+.onb-spot.is-dim {
+  box-shadow: 0 0 0 4000px rgba(36, 31, 33, 0.38);
+}
+
+@media (max-width: 760px) {
+  .cad-more-phone {
+    display: inline;
+  }
+
+  .cad-more-desktop,
+  .cad-guide-label {
+    display: none;
+  }
+
+  .onb-veil {
+    align-items: start;
+    padding: 8px;
+  }
+
+  .onb-welcome {
+    padding: 18px;
+  }
+
+  .onb-welcome h2 {
+    font-size: 21px;
+  }
+
+  .onb-choices {
+    grid-template-columns: 1fr;
+  }
+
+  .onb-stop,
+  .onb-foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .onb-card {
+    top: 8px;
+    padding: 10px 12px 12px;
+  }
+
+  .onb-card.is-right {
+    right: 8px;
+  }
+
+  .onb-card.is-left {
+    left: 8px;
+  }
+}
