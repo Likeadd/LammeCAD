@@ -11,8 +11,11 @@ public enum SwitchKind { NormallyOpen, NormallyClosed, Always }
 /// <summary>Élément de coupure entre deux broches d'un symbole ; <see cref="Timed"/> : contact temporisé (chiffres 5 à 8).</summary>
 public sealed record SwitchPath(string PinA, string PinB, SwitchKind Kind, bool Timed);
 
-/// <summary>Type d'organe d'un équipement simulé : commandé par sa bobine, ou actionné à la main (bouton, interrupteur, capteur).</summary>
-public enum TimerMode { None, OnDelay, OffDelay }
+/// <summary>
+/// Comportement de la bobine d'un équipement : ses contacts la suivent, avec retard à l'appel (<see cref="OnDelay"/>), à la chute (<see cref="OffDelay"/>)
+/// ou aux deux, ou basculent à chaque nouvelle excitation (<see cref="Toggle"/> : télérupteur, relais bistable à une bobine).
+/// </summary>
+public enum TimerMode { None, OnDelay, OffDelay, OnOffDelay, Toggle }
 
 /// <summary>Court-circuit relevé : noms de potentiels de source réunis sans charge.</summary>
 public sealed record SimShort(ValueList<string> Names, ValueList<EntityId> Wires);
@@ -34,7 +37,8 @@ public sealed record SimulationState(
 /// équipotentiels ; entre potentiels, seuls les éléments de coupure des symboles relient (contacts NO/NF selon l'état de l'équipement,
 /// protections supposées armées, liens internes). Une charge (bobine, voyant, moteur, charge) est alimentée si une de ses bornes rejoint
 /// une source (L, L1…, +24 V…) et une autre un retour (N, 0 V…) ou une autre phase. Une bobine excitée bascule tous les contacts de son
-/// équipement (même repère, tous folios) ; les temporisations travail/repos agissent sur les contacts temporisés (chiffres 5 à 8).
+/// équipement (même repère, tous folios) ; les temporisations travail/repos agissent sur les contacts temporisés (chiffres 5 à 8) ; un relais
+/// à impulsion ou bistable garde l'état de ses contacts quand sa bobine retombe.
 /// Fonction pure : aucune écriture dans le document.
 /// </summary>
 public sealed class ControlSimulator
@@ -98,8 +102,7 @@ public sealed class ControlSimulator
             int Node(string pin) => _nodeOfPin.TryGetValue(new NodeRef(s.Id, pin), out var i) ? i : -1;
             if (def.Role == SymbolRole.Coil)
             {
-                var mode = s.SymbolKey.Contains("delay_off", StringComparison.OrdinalIgnoreCase) ? TimerMode.OffDelay
-                    : s.SymbolKey.Contains("delay", StringComparison.OrdinalIgnoreCase) || s.SymbolKey.Contains("timer", StringComparison.OrdinalIgnoreCase) ? TimerMode.OnDelay : TimerMode.None;
+                var mode = ModeOf(s.SymbolKey);
                 double delay = s.Attributes.TryGetValue("delay", out var dv) && double.TryParse(dv.Trim().TrimEnd('s', 'S').Replace(',', '.'),
                     System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var d) && d >= 0 ? d : DefaultDelay;
                 coils[device] = (mode, delay);
@@ -120,6 +123,13 @@ public sealed class ControlSimulator
         DeviceOf = deviceOf;
         ManualDevices = bySymbolDevice.Where(kv => !coils.ContainsKey(kv.Key) && _edges.Any(e => e.Device == kv.Key && e.Kind != SwitchKind.Always))
             .ToDictionary(kv => kv.Key, kv => (IReadOnlyList<EntityId>)kv.Value, StringComparer.Ordinal);
+    }
+
+    private static TimerMode ModeOf(string key)
+    {
+        bool Has(string part) => key.Contains(part, StringComparison.OrdinalIgnoreCase);
+        return Has("impulse") || Has("latching") ? TimerMode.Toggle : Has("delay_both") ? TimerMode.OnOffDelay : Has("delay_off") ? TimerMode.OffDelay
+            : Has("delay") || Has("timer") ? TimerMode.OnDelay : TimerMode.None;
     }
 
     /// <summary>Nom de potentiel d'une source (L, L1…, +24 V…), par opposition à un retour (N, 0 V…).</summary>
@@ -199,7 +209,8 @@ public sealed class ControlSimulator
 
     /// <summary>
     /// État stable pour les équipements manuels actionnés <paramref name="manual"/> ; <paramref name="timedSwitched"/> : équipements temporisés
-    /// dont les contacts temporisés sont basculés (l'orchestration gère l'horloge). Les contacts instantanés suivent la bobine.
+    /// dont les contacts temporisés sont basculés, et relais bistables dont tous les contacts le sont (l'orchestration gère l'horloge et les
+    /// impulsions). Les autres contacts suivent la bobine.
     /// <paramref name="start"/> : bobines excitées à l'état précédent (mémoire de l'auto-maintien) ; nul = repos.
     /// Mise à jour synchrone : toutes les bobines changent ensemble à chaque itération.
     /// </summary>
@@ -229,6 +240,8 @@ public sealed class ControlSimulator
         livePins.Sort();
         var actuated = new HashSet<string>(manual, StringComparer.Ordinal);
         actuated.UnionWith(energized);
+        foreach (var (device, _) in CoilDevices.Where(kv => kv.Value.Mode == TimerMode.Toggle))
+            if (timedSwitched.Contains(device)) actuated.Add(device); else actuated.Remove(device);
         return new SimulationState(energized, actuated, r.Powered, liveWires, livePins, r.Shorts, oscillating, iterations);
     }
 
@@ -237,7 +250,7 @@ public sealed class ControlSimulator
     private bool Closed(Edge e, IReadOnlySet<string> manual, IReadOnlySet<string> energized, IReadOnlySet<string> timedSwitched)
     {
         if (e.Kind == SwitchKind.Always) return true;
-        bool actuated = e.Timed && CoilDevices.TryGetValue(e.Device, out var t) && t.Mode != TimerMode.None
+        bool actuated = CoilDevices.TryGetValue(e.Device, out var t) && (t.Mode == TimerMode.Toggle || (e.Timed && t.Mode != TimerMode.None))
             ? timedSwitched.Contains(e.Device)
             : manual.Contains(e.Device) || energized.Contains(e.Device);
         return e.Kind == SwitchKind.NormallyOpen ? actuated : !actuated;

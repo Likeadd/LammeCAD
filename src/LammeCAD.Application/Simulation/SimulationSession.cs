@@ -15,7 +15,7 @@ public sealed class SimulationSession
 {
     private readonly ControlSimulator _sim;
     private readonly HashSet<string> _manual = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _timed = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _timed = new(StringComparer.Ordinal);   // contacts temporisés basculés, et relais bistables basculés
     private readonly Dictionary<string, double> _since = new(StringComparer.Ordinal);   // instant du dernier changement d'excitation d'un relais temporisé
     private readonly HashSet<string> _momentary;
 
@@ -95,13 +95,13 @@ public sealed class SimulationSession
     }
 
     /// <summary>Une temporisation est en cours (l'interface fait avancer l'horloge tant que c'est le cas).</summary>
-    public bool TimerPending => _sim.CoilDevices.Any(kv => kv.Value.Mode != TimerMode.None && Pending(kv.Key, kv.Value.Mode, kv.Value.Delay));
+    public bool TimerPending => _sim.CoilDevices.Any(kv => kv.Value.Mode is not (TimerMode.None or TimerMode.Toggle) && Pending(kv.Key, kv.Value.Mode, kv.Value.Delay));
 
     private bool Pending(string device, TimerMode mode, double delay)
     {
         bool on = State.EnergizedDevices.Contains(device);
         bool switched = _timed.Contains(device);
-        return mode == TimerMode.OnDelay ? on && !switched : !on && switched;
+        return mode == TimerMode.OnDelay ? on && !switched : mode == TimerMode.OffDelay ? !on && switched : on != switched;
     }
 
     private void Update()
@@ -109,40 +109,45 @@ public sealed class SimulationSession
         for (int guard = 0; guard < 8; guard++)
         {
             State = Recompute();
-            TrackExcitation();
-            if (!ApplyTimers()) break;
+            bool toggled = TrackExcitation();
+            if (!ApplyTimers() && !toggled) break;
         }
         Changed?.Invoke();
     }
 
     private SimulationState Recompute() => _sim.Solve(_manual, _timed, State?.EnergizedDevices);
 
-    private void TrackExcitation()
+    /// <summary>Note les changements d'excitation ; vrai si un relais bistable a basculé (nouvelle excitation).</summary>
+    private bool TrackExcitation()
     {
+        bool toggled = false;
         foreach (var (device, t) in _sim.CoilDevices)
         {
             if (t.Mode == TimerMode.None) continue;
             bool on = State.EnergizedDevices.Contains(device);
             bool wasOn = _since.ContainsKey(device + "|on");
             if (on && !wasOn) { _since[device + "|on"] = Time; _since.Remove(device + "|off"); }
+            if (on && !wasOn && t.Mode == TimerMode.Toggle)
+            {
+                if (!_timed.Remove(device)) _timed.Add(device);
+                toggled = true;
+            }
             if (!on && wasOn) { _since.Remove(device + "|on"); _since[device + "|off"] = Time; }
         }
+        return toggled;
     }
 
-    /// <summary>Temporisation travail : contacts temporisés basculés après le délai d'excitation continue ; repos : basculés dès l'excitation, rendus après le délai.</summary>
+    /// <summary>Temporisation travail : contacts temporisés basculés après le délai d'excitation continue ; repos : basculés dès l'excitation, rendus après le délai ; travail et repos : les deux délais. Un relais bistable n'est pas concerné.</summary>
     private bool ApplyTimers()
     {
         bool changed = false;
         foreach (var (device, t) in _sim.CoilDevices)
         {
             bool on = State.EnergizedDevices.Contains(device);
-            bool want = t.Mode switch
-            {
-                TimerMode.OnDelay => on && _since.TryGetValue(device + "|on", out var s) && Time - s >= t.Delay - 1e-9,
-                TimerMode.OffDelay => on || (_since.TryGetValue(device + "|off", out var o) && Time - o < t.Delay - 1e-9 && _timed.Contains(device)),
-                _ => false,
-            };
-            if (t.Mode == TimerMode.None) continue;
+            if (t.Mode is TimerMode.None or TimerMode.Toggle) continue;
+            bool Elapsed(string edge) => _since.TryGetValue(device + edge, out var s) && Time - s >= t.Delay - 1e-9;
+            bool switched = _timed.Contains(device);
+            bool want = on ? t.Mode == TimerMode.OffDelay || switched || Elapsed("|on") : t.Mode != TimerMode.OnDelay && switched && !Elapsed("|off");
             if (want && _timed.Add(device)) changed = true;
             if (!want && _timed.Remove(device)) changed = true;
         }

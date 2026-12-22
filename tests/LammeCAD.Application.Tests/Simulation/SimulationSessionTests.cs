@@ -30,6 +30,9 @@ public class SimulationSessionTests
         Two("no_timed", SymbolRole.ContactNo, "17", "18"),
         Two("iec.relay.coil_aux", SymbolRole.Coil, "A1", "A2"),
         Two("iec.relay.coil_delay_on", SymbolRole.Coil, "A1", "A2"),
+        Two("iec.relay.coil_delay_both", SymbolRole.Coil, "A1", "A2"),
+        Two("iec.relay.coil_impulse", SymbolRole.Coil, "A1", "A2"),
+        Two("iec.relay.coil_latching", SymbolRole.Coil, "A1", "A2"),
         Two("lamp", SymbolRole.Indicator, "X1", "X2"),
     });
 
@@ -58,6 +61,60 @@ public class SimulationSessionTests
 
     private static SimulationSession Session(List<FolioEntity> es) =>
         new(es, Catalog, new PotentialEngine(Catalog).Compute(es));
+
+    [Theory]
+    [InlineData("iec.relay.coil_impulse")]
+    [InlineData("iec.relay.coil_latching")]
+    public void Impulse_relay_keeps_its_contacts_after_the_pulse_and_flips_at_the_next_one(string coil)
+    {
+        var s1 = S(F1, "iec.ctrl.pb_no", "S1", 0, 0);
+        var e1 = S(F1, "lamp", "E1", 0, 0);
+        var es = new List<FolioEntity> { Rail(F1, "L", 0), Rail(F1, "N", 100) };
+        es.AddRange(Branch(F1, 0, s1, S(F1, coil, "K1", 0, 0)));
+        es.AddRange(Branch(F1, 40, S(F1, "no", "K1", 0, 0), e1));
+        var sim = Session(es);
+        void Pulse() { sim.Press(s1.Id); sim.Release(s1.Id); }
+
+        sim.State.PoweredSymbols.Should().NotContain(e1.Id);
+        Pulse();
+        sim.State.EnergizedDevices.Should().BeEmpty("la bobine est retombée");
+        sim.State.PoweredSymbols.Should().Contain(e1.Id, "les contacts gardent leur état");
+        sim.State.ActuatedDevices.Should().Contain("K1");
+        sim.TimerPending.Should().BeFalse();
+        sim.Advance(60);
+        sim.State.PoweredSymbols.Should().Contain(e1.Id);
+        Pulse();
+        sim.State.PoweredSymbols.Should().NotContain(e1.Id);
+        sim.Press(s1.Id);
+        sim.State.PoweredSymbols.Should().Contain(e1.Id, "bascule dès l'appui");
+        sim.Reset();
+        sim.State.PoweredSymbols.Should().NotContain(e1.Id);
+    }
+
+    [Fact]
+    public void Relay_delayed_both_ways_waits_on_pull_in_and_on_drop_out()
+    {
+        var s1 = S(F1, "iec.ctrl.switch_1p", "S1", 0, 0);
+        var h1 = S(F1, "lamp", "H1", 0, 0);
+        var es = new List<FolioEntity> { Rail(F1, "L", 0), Rail(F1, "N", 100) };
+        es.AddRange(Branch(F1, 0, s1, S(F1, "iec.relay.coil_delay_both", "KT1", 0, 0, ValueMap.Empty.With("delay", "2"))));
+        es.AddRange(Branch(F1, 40, S(F1, "no_timed", "KT1", 0, 0), h1));
+        var sim = Session(es);
+        bool Lit() => sim.State.PoweredSymbols.Contains(h1.Id);
+
+        sim.Press(s1.Id);
+        sim.Advance(1);
+        Lit().Should().BeFalse();
+        sim.TimerPending.Should().BeTrue();
+        sim.Advance(1);
+        Lit().Should().BeTrue();
+        sim.Press(s1.Id);
+        sim.Advance(1);
+        Lit().Should().BeTrue();
+        sim.Advance(1);
+        Lit().Should().BeFalse();
+        sim.TimerPending.Should().BeFalse();
+    }
 
     [Fact]
     public void Push_button_starts_self_hold_on_release_and_stop_button_drops_it_contacts_on_another_folio_follow()
