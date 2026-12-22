@@ -78,7 +78,7 @@ internal static class NumericColumns
 
     internal static bool IsNumeric(DataGridColumn column) => (bool)column.GetValue(NumericProperty);
 
-    private static void Set(DataGrid grid, DataGridTextColumn column, bool numeric)
+    internal static void Set(DataGrid grid, DataGridTextColumn column, bool numeric)
     {
         if (IsNumeric(column) == numeric) return;
         column.SetValue(NumericProperty, numeric);

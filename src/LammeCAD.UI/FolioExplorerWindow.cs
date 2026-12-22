@@ -66,7 +66,7 @@ public sealed class FolioExplorerWindow : Window
             Binding = new Binding(nameof(FolioExplorerRow.Name)) { Mode = BindingMode.TwoWay, UpdateSourceTrigger = UpdateSourceTrigger.LostFocus },
         });
         _grid.Columns.Add(new DataGridTextColumn { Header = Text.Get("folioexplorer.col.elements"), Binding = new Binding(nameof(FolioExplorerRow.Elements)), IsReadOnly = true, Width = new DataGridLength(90) });
-        NumericColumns.Track(_grid);
+        _grid.Loaded += (_, _) => NumericColumns.Set(_grid, (DataGridTextColumn)_grid.Columns[2], true);   // le repère, lui, reste à gauche même s'il est chiffré
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.MouseDoubleClick += (_, e) =>
         {
