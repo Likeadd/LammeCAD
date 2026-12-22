@@ -180,13 +180,23 @@ public class ProjectAdaptersTests
     }
 
     [Fact]
-    public void Dwg_and_sep_are_not_imported()
+    public void Damaged_dwg_and_sep_are_not_imported()
     {
         using var e = new Env();
-        e.Preview(e.Write("a.dwg", DxfKit.Bytes(Dxf()))).IsOk.Should().BeFalse();
-        e.Svc.Probed!.Status.Should().Be(ProbeStatus.Refused);
+        e.Preview(e.Write("a.dwg", "AC1032"u8.ToArray())).IsOk.Should().BeFalse();
+        e.Svc.Probed!.Status.Should().Be(ProbeStatus.Supported);
         e.Preview(e.Write("a.sep", DxfKit.Bytes(Dxf()))).IsOk.Should().BeFalse();
         e.Svc.Probed!.Status.Should().Be(ProbeStatus.Unknown);
+    }
+
+    [Fact]
+    public void Dwg_is_imported_like_the_dxf_it_contains()
+    {
+        using var e = new Env();
+        var p = e.Preview(e.Write("a.dwg", DwgConverter.FromDxf(DxfKit.Bytes(Dxf()))));
+        p.IsOk.Should().BeTrue();
+        p.Value!.Report.Format.Should().Be("DWG");
+        p.Value.Report.Items.Count(i => i.Kind == "shape" && i.Outcome == ItemOutcome.Imported).Should().Be(2);
     }
 
     [Fact]

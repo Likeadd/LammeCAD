@@ -51,7 +51,7 @@ public class DxfExportTests
     };
 
     /// <summary>Folio A3 de test : symbole en miroir, 2 fils numérotés, renvoi, jonction, rectangle rouge, trait tireté, arc de 90° à sweep négatif, texte multi-ligne.</summary>
-    private static FolioDrawing G5()
+    internal static FolioDrawing G5()
     {
         var f = new Folio { Id = new EntityId(new Guid("00000000-0000-0000-0000-0000000000f1")), Name = "G5", Number = 1, Title = "Doré G5" };
         EntityId Id(int n) => new(new Guid(n, 0, 0, new byte[8]));

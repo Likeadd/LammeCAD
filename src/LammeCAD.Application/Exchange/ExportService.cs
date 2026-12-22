@@ -99,8 +99,8 @@ public sealed class ExportService
         return new ExportReport([path], [], plan.Warnings);
     }
 
-    /// <summary>Un fichier DXF par folio dans <paramref name="folder"/> ; chaque fichier est atomique, un échec est rapporté sans effacer les précédents.</summary>
-    public ExportReport ExportDxf(string folder, FolioSelection selection, DxfOptions options, bool overwrite = false)
+    /// <summary>Un fichier DXF (ou DWG avec <paramref name="dwg"/>) par folio dans <paramref name="folder"/> ; chaque fichier est atomique, un échec est rapporté sans effacer les précédents.</summary>
+    public ExportReport ExportDxf(string folder, FolioSelection selection, DxfOptions options, bool overwrite = false, bool dwg = false)
     {
         ArgumentException.ThrowIfNullOrEmpty(folder);
         var (folios, warnings, error) = selection.Check(VariantProjection.Current(_doc).Folios);
@@ -113,7 +113,7 @@ public sealed class ExportService
         var notes = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var f in folios)
         {
-            var name = ExportFileNames.ForFolio(f, ".dxf", taken);
+            var name = ExportFileNames.ForFolio(f, dwg ? ".dwg" : ".dxf", taken);
             var full = Path.GetFullPath(Path.Combine(root, name));
             try
             {

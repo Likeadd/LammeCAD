@@ -416,7 +416,7 @@ public class CloudUiTests
         using var rig = new Rig();
         var ui = new FakeUi();
         var vm = Vm(rig, ui, new FakeCloud());
-        var path = Path.Combine(rig.Dir, "pompe.lammecad.json");
+        var path = Path.Combine(rig.Root, "pompe.lammecad.json");
         File.WriteAllText(path, """
             { "name": "Pompe", "info": { "client": "ACME", "revision": "B" },
               "entities": [ { "id": "a", "kind": "wire", "points": [{"x":10,"y":10},{"x":10,"y":40}], "cable": "W1", "section": "2,5", "z": 0 } ] }

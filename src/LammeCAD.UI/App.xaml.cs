@@ -8,6 +8,9 @@ public partial class App : System.Windows.Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Processus de conversion d'un .dwg lancé par l'application elle-même : ni fenêtre, ni réglages.
+        if (Infrastructure.Import.DwgConverter.RunChild(e.Args) is { } code) Environment.Exit(code);
+        Infrastructure.Import.DwgConverter.HostExecutable = Environment.ProcessPath;
         base.OnStartup(e);
         Text.Current = Text.ForLanguage(UiSettings.Load().EffectiveLanguage());
         // Langue des composants tiers (menus des panneaux AvalonDock, menus contextuels WPF) : celle de l'interface, pas celle de Windows.

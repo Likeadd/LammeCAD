@@ -383,6 +383,7 @@ public static class DxfExport
 }
 
 /// <summary>Écriture atomique d'un DXF en Windows-1252 (port <see cref="IDxfWriter"/>).</summary>
+/// <summary>Écrit un folio en DXF R12, ou en DWG quand le chemin finit par <c>.dwg</c> (même dessin, converti par <see cref="Import.DwgConverter"/>).</summary>
 public sealed class DxfFileWriter : IDxfWriter
 {
     private readonly IAtomicFileWriter _writer = new AtomicFileWriter();
@@ -392,6 +393,7 @@ public sealed class DxfFileWriter : IDxfWriter
         var text = new StringWriter(CultureInfo.InvariantCulture);
         var report = DxfExport.Write(drawing, text, options);   // structure complète en mémoire : une valeur non finie échoue avant tout fichier
         var bytes = Encoding.GetEncoding(1252, EncoderFallback.ReplacementFallback, DecoderFallback.ReplacementFallback).GetBytes(text.ToString());
+        if (Path.GetExtension(path).Equals(".dwg", StringComparison.OrdinalIgnoreCase)) bytes = Import.DwgConverter.FromDxf(bytes);
         _writer.Write(path, s => s.Write(bytes), overwrite);
         return report;
     }

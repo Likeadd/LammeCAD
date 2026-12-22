@@ -226,7 +226,7 @@ public sealed class SettingsWindow : Window
         ["catalog.import.etim"] = "file.import.assistant", ["catalog.versions"] = "shell.clock", ["cable.check"] = "check.project", ["plc.new"] = "plc.module.add",
         ["plc.io.wizard"] = "plc.address.auto", ["plc.io.check"] = "check.project", ["window.layout"] = "rail.layout", ["layout.thermal.settings"] = "layout.check",
         ["layout.ductfill.settings"] = "layout.duct.add", ["power.boards"] = "rail.layout", ["power.network.settings"] = "draw.wire", ["file.page.setup"] = "file.print",
-        ["file.export.dxf"] = "file.export.pdf", ["file.export.data"] = "file.export.xml",
+        ["file.export.dxf"] = "file.export.pdf", ["file.export.dwg"] = "file.export.pdf", ["file.export.data"] = "file.export.xml",
     };
 
     internal static string IconOf(string sectionId) => SectionIcons.TryGetValue(sectionId, out var icon) ? icon : "shell.settings";

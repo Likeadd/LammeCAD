@@ -13,7 +13,7 @@ namespace LammeCAD.UI.ViewModels;
 /// </summary>
 public sealed record DxfImportArgs(string Path, DxfImportOptions? Options = null);
 
-/// <summary>Import d'un dessin DXF ASCII (spec P15 L5-c, menu « Fichier », F-14) : géométrie seulement, jamais d'objet électrique (I20).</summary>
+/// <summary>Import d'un dessin DXF ASCII ou DWG (spec P15 L5-c, menu « Fichier », F-14) : géométrie seulement, jamais d'objet électrique (I20).</summary>
 public sealed partial class MainViewModel
 {
     /// <summary>Service d'import DXF sur le document courant (sans état : recréé à la demande).</summary>
@@ -21,7 +21,7 @@ public sealed partial class MainViewModel
 
     private void RegisterDxfImportCommands()
     {
-        Reg("file.import.dxf", "Importer un dessin DXF…", "Fichier", "F-14", null, p => RunDxfImport(p as DxfImportArgs));
+        Reg("file.import.dxf", "Importer un dessin DXF ou DWG…", "Fichier", "F-14", null, p => RunDxfImport(p as DxfImportArgs));
     }
 
     private void RunDxfImport(DxfImportArgs? args)

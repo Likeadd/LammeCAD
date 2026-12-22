@@ -501,6 +501,7 @@ public sealed class SettingsViewModel : ObservableObject
             Run("outputs.pagesetup", Outputs, "file.page.setup"),
             Run("outputs.pdf", Outputs, "file.export.pdf"),
             Run("outputs.dxf", Outputs, "file.export.dxf"),
+            Run("outputs.dwg", Outputs, "file.export.dwg"),
             Run("outputs.data", Outputs, "file.export.data"),
             Run("outputs.dossier", Outputs, "report.dossier.generate"),
         };

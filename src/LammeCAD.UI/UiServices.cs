@@ -7,7 +7,7 @@ using LammeCAD.UI.ViewModels;
 namespace LammeCAD.UI;
 
 /// <summary>Nature d'un export ouvert par la fenêtre d'export.</summary>
-public enum ExportMode { Lists, Pdf, Dxf }
+public enum ExportMode { Lists, Pdf, Dxf, Dwg }
 
 /// <summary>
 /// Tout ce que le modèle de vue demande à l'écran (boîtes de dialogue, sélecteurs de fichiers, intégration Windows).

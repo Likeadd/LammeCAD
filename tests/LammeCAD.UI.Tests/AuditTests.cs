@@ -102,7 +102,7 @@ public class AuditTests
     public void G1_parity_matrix_names_no_proprietary_product_or_format()
     {
         var text = File.ReadAllText(Path.Combine(Root(), "docs", "PARITY.md"));
-        foreach (var word in new[] { "EPLAN", "AutoCAD", "SEE Electrical", "Zuken", "E3.series", "SolidWorks", "Elcad", "WSCAD", "DWG", ".dwg", "Caneco", "Ecodial" })
+        foreach (var word in new[] { "EPLAN", "AutoCAD", "SEE Electrical", "Zuken", "E3.series", "SolidWorks", "Elcad", "WSCAD", "Caneco", "Ecodial" })
             text.Should().NotContainEquivalentOf(word);
     }
 

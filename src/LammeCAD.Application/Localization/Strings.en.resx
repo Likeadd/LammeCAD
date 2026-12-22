@@ -45,6 +45,7 @@
   <data name="cmd.file.exit" xml:space="preserve"><value>Exit</value></data>
   <data name="cmd.file.export.data" xml:space="preserve"><value>Export data (lists)…</value></data>
   <data name="cmd.file.export.dxf" xml:space="preserve"><value>Export to DXF (one file per sheet)…</value></data>
+  <data name="cmd.file.export.dwg" xml:space="preserve"><value>Export to DWG (one file per sheet)…</value></data>
   <data name="cmd.file.export.pdf" xml:space="preserve"><value>Export to PDF…</value></data>
   <data name="cmd.file.import.data" xml:space="preserve"><value>Import data (lists)…</value></data>
   <data name="cmd.file.new" xml:space="preserve"><value>New project</value></data>
@@ -530,10 +531,10 @@ PDF generation: QuestPDF, Community license under conditions, to be checked befo
   <data name="mvm-output.005" xml:space="preserve"><value>Layout drawing: {0}</value></data>
   <data name="mvm-output.006" xml:space="preserve"><value>Export the layout drawing</value></data>
   <data name="mvm-output.007" xml:space="preserve"><value>No enclosure chosen.</value></data>
-  <data name="mvm-output.008" xml:space="preserve"><value>{0} DXF file(s) rejected: see the Results panel.</value></data>
+  <data name="mvm-output.008" xml:space="preserve"><value>{0} {1} file(s) rejected: see the Results panel.</value></data>
   <data name="mvm-output.009" xml:space="preserve"><value>DXF export: {0}</value></data>
   <data name="mvm-output.010" xml:space="preserve"><value>DXF export rejected: {0} — {1}</value></data>
-  <data name="mvm-output.011" xml:space="preserve"><value>DXF export: {0} file(s) in {1}, {2} rejected.</value></data>
+  <data name="mvm-output.011" xml:space="preserve"><value>{3} export: {0} file(s) in {1}, {2} rejected.</value></data>
   <data name="mvm-output.012" xml:space="preserve"><value>PDF export: {0}</value></data>
   <data name="mvm-output.013" xml:space="preserve"><value>Sheet selection: {0}</value></data>
   <data name="mvm-output.014" xml:space="preserve"><value>List export: {0}</value></data>
@@ -1929,13 +1930,13 @@ Remove them?</value></data>
   <data name="p15.l5b.rollback.prompt" xml:space="preserve"><value>Number of the version to restore:</value></data>
   <data name="p15.l5b.versions.count" xml:space="preserve"><value>{0} catalogue version(s) kept.</value></data>
   <data name="p15.l5b.versions.none" xml:space="preserve"><value>No version recorded: the first catalogue write will create one.</value></data>
-  <data name="cmd.file.import.dxf" xml:space="preserve"><value>Import DXF drawing…</value></data>
-  <data name="p15.l5c.filter" xml:space="preserve"><value>DXF ASCII drawing (*.dxf)|*.dxf</value></data>
-  <data name="p15.l5c.pick" xml:space="preserve"><value>Import a DXF drawing</value></data>
+  <data name="cmd.file.import.dxf" xml:space="preserve"><value>Import DXF or DWG drawing…</value></data>
+  <data name="p15.l5c.filter" xml:space="preserve"><value>DXF and DWG drawings (*.dxf;*.dwg)|*.dxf;*.dwg</value></data>
+  <data name="p15.l5c.pick" xml:space="preserve"><value>Import a DXF or DWG drawing</value></data>
   <data name="p15.l5c.log" xml:space="preserve"><value>DXF import “{0}”: {1} shape(s), {2} text(s), {3} layer(s) created.</value></data>
   <data name="p15.l5c.log.ignored" xml:space="preserve"><value>Ignored items ({0}): {1}</value></data>
   <data name="p15.l5c.log.warning" xml:space="preserve"><value>DXF import warning: {0}</value></data>
-  <data name="p15.l5c.w.title" xml:space="preserve"><value>Import a DXF drawing</value></data>
+  <data name="p15.l5c.w.title" xml:space="preserve"><value>Import a DXF or DWG drawing</value></data>
   <data name="p15.l5c.w.file" xml:space="preserve"><value>File</value></data>
   <data name="p15.l5c.w.browse" xml:space="preserve"><value>Browse…</value></data>
   <data name="p15.l5c.w.folio" xml:space="preserve"><value>Target sheet</value></data>

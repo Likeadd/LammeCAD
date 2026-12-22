@@ -10,7 +10,7 @@ using LammeCAD.Domain.Exchange.Neutral;
 namespace LammeCAD.Infrastructure.Import.Adapters;
 
 /// <summary>
-/// Dessin DXF ASCII par <see cref="DxfImportService"/> (géométrie seulement, I20) ; <c>.dwg</c> refusé par le nom. Éléments du rapport : formes, textes et calques
+/// Dessin DXF ASCII ou DWG par <see cref="DxfImportService"/> (géométrie seulement, I20). Éléments du rapport : formes, textes et calques
 /// produits (blocs développés), blocs décomposés, avertissements de conversion, occurrences ignorées. La connectivité électrique est toujours perdue.
 /// </summary>
 public sealed class DxfDwgAdapter : IProjectAdapter
@@ -26,7 +26,7 @@ public sealed class DxfDwgAdapter : IProjectAdapter
     public ProbeResult Probe(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() switch
     {
         ".dxf" => new ProbeResult(ProbeStatus.Supported, "DXF ASCII", null, "exchange.probe.dxf", default),
-        ".dwg" => new ProbeResult(ProbeStatus.Refused, "DWG", null, "exchange.probe.dwg", ValueList.Of("dxf")),
+        ".dwg" => new ProbeResult(ProbeStatus.Supported, "DWG", null, "exchange.probe.dwg", default),
         _ => ProbeResult.Unknown,
     };
 
@@ -35,6 +35,7 @@ public sealed class DxfDwgAdapter : IProjectAdapter
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);
         if (Probe(source.FileName).Status != ProbeStatus.Supported) return Fail("format refusé : enregistrer le dessin en DXF ASCII");
+        var format = Probe(source.FileName).Format;
         try
         {
             cancel.ThrowIfCancellationRequested();
@@ -45,10 +46,10 @@ public sealed class DxfDwgAdapter : IProjectAdapter
             var p = svc.Preview(source.Path, dxf);
             cancel.ThrowIfCancellationRequested();
             if (p.Plan.IsRefused)
-                return Result<AdapterPreview, ConversionReport>.Fail(ConversionReport.Of(Id, "DXF ASCII", p.Model.Version,
+                return Result<AdapterPreview, ConversionReport>.Fail(ConversionReport.Of(Id, format, p.Model.Version,
                     p.Plan.Refusals.Select(r => new ConversionItem(ItemOutcome.Error, "file", source.FileName, r))));
             if (p.Plan.Added.Count == 0) return Fail("aucune entité à importer");
-            var report = ConversionReport.Of(Id, "DXF ASCII", p.Model.Version, Items(p),
+            var report = ConversionReport.Of(Id, format, p.Model.Version, Items(p),
                 new[] { new LostRelation("connectivité électrique", source.FileName, "un dessin DXF ne porte aucune connexion : fils, broches et potentiels ne sont pas reconstitués") });
             return Result<AdapterPreview, ConversionReport>.Ok(AdapterPreview.ForDocument(report, options.Target, options.Document, () => svc.Apply(p)));
         }
@@ -57,7 +58,7 @@ public sealed class DxfDwgAdapter : IProjectAdapter
             return Fail(ex.Message);
         }
 
-        Result<AdapterPreview, ConversionReport> Fail(string m) => Result<AdapterPreview, ConversionReport>.Fail(ConversionReport.Refused(Id, "DXF ASCII", "", source.FileName, m));
+        Result<AdapterPreview, ConversionReport> Fail(string m) => Result<AdapterPreview, ConversionReport>.Fail(ConversionReport.Refused(Id, Probe(source.FileName).Format, "", source.FileName, m));
     }
 
     private static IEnumerable<ConversionItem> Items(DxfImportPreview p)

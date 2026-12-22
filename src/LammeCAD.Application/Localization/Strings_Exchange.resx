@@ -12,7 +12,7 @@
   <data name="exchange.probe.seexpprj" xml:space="preserve"><value>Projet SEE Electrical Expert : folios, repères, fils, bornes, câbles, automate et révisions sont repris dans un nouveau projet, redessinés avec les symboles de LammeCAD. Les symboles et cartouches de SEE ne sont pas copiés. Correspondances à valider par vous.</value></data>
   <data name="exchange.probe.stream" xml:space="preserve"><value>Nom de flux de données alternatif refusé.</value></data>
   <data name="exchange.probe.dxf" xml:space="preserve"><value>Dessin DXF : géométrie seulement, aucune connexion électrique n'est reconstituée.</value></data>
-  <data name="exchange.probe.dwg" xml:space="preserve"><value>Format DWG refusé : enregistrez le dessin en DXF ASCII puis importez-le.</value></data>
+  <data name="exchange.probe.dwg" xml:space="preserve"><value>Dessin DWG : formes, textes et calques importés ; aucune connexion électrique n’est reconstituée.</value></data>
   <data name="exchange.probe.table" xml:space="preserve"><value>Tableur : listes d'équipements, de bornes ou de câbles.</value></data>
   <data name="exchange.probe.vcad" xml:space="preserve"><value>Projet LammeCAD : ouvert comme nouveau projet, les révisions ne sont pas reprises.</value></data>
   <data name="exchange.probe.xml" xml:space="preserve"><value>XML d'échange LammeCAD : crée un nouveau projet.</value></data>
@@ -41,10 +41,10 @@
 
 {2}</value></data>
   <data name="exchange.w.title" xml:space="preserve"><value>Assistant d'import</value></data>
-  <data name="exchange.w.hint" xml:space="preserve"><value>Choisissez un fichier .dxf, .xlsx, .csv, .vcad, .xml ou .seexpprj. La source n'est jamais modifiée.</value></data>
+  <data name="exchange.w.hint" xml:space="preserve"><value>Choisissez un fichier .dxf, .dwg, .xlsx, .csv, .vcad, .xml ou .seexpprj. La source n'est jamais modifiée.</value></data>
   <data name="exchange.w.file" xml:space="preserve"><value>Fichier</value></data>
   <data name="exchange.w.browse" xml:space="preserve"><value>Parcourir…</value></data>
-  <data name="exchange.w.filter" xml:space="preserve"><value>Fichiers importables|*.dxf;*.xlsx;*.csv;*.vcad;*.xml;*.seexpprj|Tous les fichiers|*.*</value></data>
+  <data name="exchange.w.filter" xml:space="preserve"><value>Fichiers importables|*.dxf;*.dwg;*.xlsx;*.csv;*.vcad;*.xml;*.seexpprj|Tous les fichiers|*.*</value></data>
   <data name="exchange.w.target" xml:space="preserve"><value>Destination</value></data>
   <data name="exchange.w.kind" xml:space="preserve"><value>Nature de liste</value></data>
   <data name="exchange.w.profile" xml:space="preserve"><value>Profil de colonnes</value></data>

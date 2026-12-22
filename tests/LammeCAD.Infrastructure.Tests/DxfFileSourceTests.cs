@@ -54,8 +54,6 @@ public sealed class DxfFileSourceTests : IDisposable
     {
         var binary = Write("b.dxf", Bytes("AutoCAD Binary DXF\r\n\u001a\0").Concat(new byte[100]).ToArray());
         new DxfFileSource().Invoking(s => s.Read(binary)).Should().Throw<ImportException>().WithMessage("*DXF ASCII*");
-        var proprietary = Write("p.dwg", Bytes("AC1032").Concat(new byte[500]).ToArray());
-        new DxfFileSource().Invoking(s => s.Read(proprietary)).Should().Throw<ImportException>().Which.Message.Should().Be(DxfReader.ProprietaryBinaryMessage);
     }
 
     [Fact]

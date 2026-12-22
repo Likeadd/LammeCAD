@@ -186,6 +186,7 @@
   <data name="set.cabinet.network" xml:space="preserve"><value>Données de réseau pour les calculs…</value></data>
   <data name="set.outputs.pagesetup" xml:space="preserve"><value>Mise en page…</value></data>
   <data name="set.outputs.pdf" xml:space="preserve"><value>Exporter en PDF…</value></data>
+  <data name="set.outputs.dwg" xml:space="preserve"><value>Exporter en DWG…</value></data>
   <data name="set.outputs.dxf" xml:space="preserve"><value>Exporter en DXF…</value></data>
   <data name="set.outputs.data" xml:space="preserve"><value>Exporter les données (listes)…</value></data>
   <data name="set.outputs.dossier" xml:space="preserve"><value>Générer le dossier…</value></data>
@@ -275,6 +276,8 @@
   <data name="export.format" xml:space="preserve"><value>Format</value></data>
   <data name="export.format.pdf" xml:space="preserve"><value>PDF</value></data>
   <data name="export.format.dxf" xml:space="preserve"><value>DXF</value></data>
+  <data name="export.title.dwg" xml:space="preserve"><value>Exporter en DWG</value></data>
+  <data name="export.format.dwg" xml:space="preserve"><value>DWG</value></data>
   <data name="export.format.lists" xml:space="preserve"><value>Listes</value></data>
   <data name="export.lists" xml:space="preserve"><value>Listes à exporter</value></data>
   <data name="export.fileformat" xml:space="preserve"><value>Format de fichier</value></data>

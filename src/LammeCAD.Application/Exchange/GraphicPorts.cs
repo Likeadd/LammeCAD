@@ -3,7 +3,7 @@ using LammeCAD.Domain.Printing;
 
 namespace LammeCAD.Application.Exchange;
 
-/// <summary>Écriture d'un folio en DXF R12 (Infrastructure). Fichier existant non remplacé sans <c>overwrite</c>.</summary>
+/// <summary>Écriture d'un folio en DXF R12, ou en DWG selon l'extension du chemin (Infrastructure). Fichier existant non remplacé sans <c>overwrite</c>.</summary>
 public interface IDxfWriter
 {
     DxfReport WriteFile(FolioDrawing drawing, string path, DxfOptions options, bool overwrite);

@@ -8,6 +8,7 @@
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
     <PackageReference Include="System.IO.Packaging" />
     <PackageReference Include="Dapper" />
+    <PackageReference Include="ACadSharp" />
     <PackageReference Include="ClosedXML" />
     <PackageReference Include="QuestPDF" />
   </ItemGroup>

@@ -29,8 +29,8 @@ public class DxfImportUiTests
         var d = rig.Vm().Registry.Find("file.import.dxf");
         d.Should().NotBeNull();
         (d!.Menu, d.Module, d.DefaultShortcut).Should().Be(("Fichier", "F-14", (string?)null));
-        Text.Get("cmd.file.import.dxf", Text.English).Should().Be("Import DXF drawing…");
-        Text.Get("cmd.file.import.dxf", Text.French).Should().Be("Importer un dessin DXF…");
+        Text.Get("cmd.file.import.dxf", Text.English).Should().Be("Import DXF or DWG drawing…");
+        Text.Get("cmd.file.import.dxf", Text.French).Should().Be("Importer un dessin DXF ou DWG…");
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class DxfImportUiTests
         vm.Registry.Execute("file.import.dxf", new DxfImportArgs(Path.Combine(rig.Root, "absent.dxf"), opts));
         ui.Messages.Should().HaveCount(5).And.OnlyContain(m => m.StartsWith("warn: ", StringComparison.Ordinal));
         ui.Messages[0].Should().Contain("DXF ASCII");
-        ui.Messages[1].Should().Contain("licence");
+        ui.Messages[1].Should().Contain("DWG");
         ui.Messages[2].Should().Contain("ligne");
         vm.Doc.Count.Should().Be(count);
         vm.Doc.UndoHistory.Should().BeEmpty();

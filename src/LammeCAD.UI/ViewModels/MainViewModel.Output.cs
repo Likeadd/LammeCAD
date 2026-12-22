@@ -14,6 +14,7 @@ namespace LammeCAD.UI.ViewModels;
 /// <summary>Paramètres des commandes de sortie (les tests et l'automatisation passent ces valeurs ; sans paramètre, la fenêtre correspondante s'ouvre).</summary>
 public sealed record ExportListsArgs(string Path, IReadOnlyCollection<ExchangeKind> Kinds, ListFormat Format, bool Overwrite = true);
 public sealed record ExportPdfArgs(string Path, string Selection = "tous", bool UsePrintLayout = false, bool Overwrite = true, bool Bookmarks = true, bool Links = true, bool PdfA = false, bool Attachments = true);
+/// <summary>Paramètres de <c>file.export.dxf</c> et <c>file.export.dwg</c>.</summary>
 public sealed record ExportDxfArgs(string Folder, string Selection = "tous", bool Monochrome = false, bool Overwrite = false);
 public sealed record LayoutDxfArgs(string Path, EntityId? Enclosure = null, LayoutFace Face = LayoutFace.MountingPlate, bool Overwrite = true);
 
@@ -42,6 +43,7 @@ public sealed partial class MainViewModel
         Reg("file.export.data", "Exporter les données (listes)…", F, "F-14", null, p => RunExchange(() => ExportData(p as ExportListsArgs)));
         Reg("file.export.pdf", "Exporter en PDF…", F, "F-14", null, p => RunExchange(() => ExportPdf(p as ExportPdfArgs)), _ => Doc.Folios.Any());
         Reg("file.export.dxf", "Exporter en DXF (un fichier par folio)…", F, "F-14", null, p => RunExchange(() => ExportDxf(p as ExportDxfArgs)), _ => Doc.Folios.Any());
+        Reg("file.export.dwg", "Exporter en DWG (un fichier par folio)…", F, "F-14", null, p => RunExchange(() => ExportDxf(p as ExportDxfArgs, dwg: true)), _ => Doc.Folios.Any());
         Reg("file.page.setup", "Mise en page…", F, "F-14", null, _ => RunExchange(() => Ui.ShowPageSetupWindow(this, false)), sep: true);
         Reg("file.print.preview", "Aperçu avant impression…", F, "F-14", null, _ => RunExchange(() => Ui.ShowPrintPreviewWindow(this)), _ => Doc.Folios.Any());
         Reg("file.print", "Imprimer…", F, "F-14", null, _ => RunExchange(PrintNow), _ => Doc.Folios.Any());
@@ -84,18 +86,19 @@ public sealed partial class MainViewModel
         Log(Text.Format("mvm-output.012", a.Path));
     }
 
-    private void ExportDxf(ExportDxfArgs? a)
+    private void ExportDxf(ExportDxfArgs? a, bool dwg = false)
     {
         if (a == null)
         {
-            Ui.ShowExportWindow(this, ExportMode.Dxf);
+            Ui.ShowExportWindow(this, dwg ? ExportMode.Dwg : ExportMode.Dxf);
             return;
         }
-        var r = ExportSvc.ExportDxf(a.Folder, ParseSelection(a.Selection), new DxfOptions(a.Monochrome), a.Overwrite);
-        Log(Text.Format("mvm-output.011", r.Files.Count, a.Folder, r.Refused.Count));
+        var r = ExportSvc.ExportDxf(a.Folder, ParseSelection(a.Selection), new DxfOptions(a.Monochrome), a.Overwrite, dwg);
+        var format = dwg ? "DWG" : "DXF";
+        Log(Text.Format("mvm-output.011", r.Files.Count, a.Folder, r.Refused.Count, format));
         foreach (var x in r.Refused) Log(Text.Format("mvm-output.010", x.File, x.Reason));
         foreach (var n in r.Notes) Log(Text.Format("mvm-output.009", n));
-        if (r.Refused.Count > 0) Ui.Warn(Text.Format("mvm-output.008", r.Refused.Count));
+        if (r.Refused.Count > 0) Ui.Warn(Text.Format("mvm-output.008", r.Refused.Count, format));
     }
 
     private void ExportLayoutDxf(LayoutDxfArgs a)

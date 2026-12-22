@@ -128,8 +128,8 @@ public sealed class ExportWindow : Window
     private FrameworkElement SettingsColumn()
     {
         var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 18), Children = { StartWindow.Logo(28), _title } };
-        var tiles = new UniformGrid { Columns = 3, Margin = new Thickness(-4, 0, -4, 14) };
-        foreach (var (m, icon, key) in new[] { (ExportMode.Pdf, "file.export.pdf", "export.format.pdf"), (ExportMode.Dxf, "view.layers.panel", "export.format.dxf"), (ExportMode.Lists, "cable.list.report", "export.format.lists") })
+        var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(-4, 0, -4, 14) };
+        foreach (var (m, icon, key) in new[] { (ExportMode.Pdf, "file.export.pdf", "export.format.pdf"), (ExportMode.Dxf, "view.layers.panel", "export.format.dxf"), (ExportMode.Dwg, "view.layers.panel", "export.format.dwg"), (ExportMode.Lists, "cable.list.report", "export.format.lists") })
             tiles.Children.Add(FormatTile(m, icon, Text.Get(key)));
         var formatLabel = new TextBlock { Text = Text.Get("export.format"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) };
 
@@ -165,7 +165,7 @@ public sealed class ExportWindow : Window
     internal void SetMode(ExportMode mode)
     {
         Mode = mode;
-        Title = mode switch { ExportMode.Lists => Text.Get("outputwindows.037"), ExportMode.Pdf => Text.Get("outputwindows.035"), _ => Text.Get("outputwindows.046") };
+        Title = mode switch { ExportMode.Lists => Text.Get("outputwindows.037"), ExportMode.Pdf => Text.Get("outputwindows.035"), ExportMode.Dwg => Text.Get("export.title.dwg"), _ => Text.Get("outputwindows.046") };
         _title.Text = Title;
         System.Windows.Automation.AutomationProperties.SetName(this, Title);
         foreach (var (_, frame, m) in _tiles) frame.SetResourceReference(Border.BorderBrushProperty, m == mode ? "Volt.Accent" : "Volt.Border");
@@ -237,7 +237,7 @@ public sealed class ExportWindow : Window
                 default:
                     var dlg = new OpenFolderDialog { Title = Text.Get("outputwindows.034") };
                     if (dlg.ShowDialog(this) != true) return;
-                    _vm.Registry.Execute("file.export.dxf", new ExportDxfArgs(dlg.FolderName, Selection.Text, Mono.IsChecked == true, Overwrite.IsChecked == true));
+                    _vm.Registry.Execute(Mode == ExportMode.Dwg ? "file.export.dwg" : "file.export.dxf", new ExportDxfArgs(dlg.FolderName, Selection.Text, Mono.IsChecked == true, Overwrite.IsChecked == true));
                     break;
             }
             if (IsVisible) DialogResult = true;
