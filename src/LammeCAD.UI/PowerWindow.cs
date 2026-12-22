@@ -37,7 +37,7 @@ public sealed class PowerWindow : Window
         var status = new TextBlock { Margin = new Thickness(6, 2, 6, 2) };
         status.SetBinding(TextBlock.TextProperty, new Binding(nameof(PowerPanelViewModel.Status)));
 
-        var boards = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Boards, MinHeight = 90, SelectionMode = DataGridSelectionMode.Single };
+        var boards = NumericColumns.Track(new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Boards, MinHeight = 90, SelectionMode = DataGridSelectionMode.Single });
         foreach (var (h, path) in new[]
         {
             (Text.Get("powerwindow.014"), nameof(BoardBalanceRow.Tag)), (Text.Get("powerwindow.013"), nameof(BoardBalanceRow.Installed)), ("Pu", nameof(BoardBalanceRow.Used)), (Text.Get("powerwindow.012"), nameof(BoardBalanceRow.Demand)),
@@ -48,7 +48,7 @@ public sealed class PowerWindow : Window
         GridKit.Named(boards, Text.Get("power.boards"));
         boards.SelectionChanged += (_, _) => p.SelectedBoard = (boards.SelectedItem as BoardBalanceRow)?.Board;
 
-        var circuits = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Circuits, SelectionMode = DataGridSelectionMode.Single };
+        var circuits = NumericColumns.Track(new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Circuits, SelectionMode = DataGridSelectionMode.Single });
         for (int i = 0; i < p.Columns.Count; i++)
             circuits.Columns.Add(new DataGridTextColumn { Header = p.Columns[i], Binding = new Binding($"Cells[{i}]") });
         GridKit.Named(circuits, Text.Get("power.circuits"));

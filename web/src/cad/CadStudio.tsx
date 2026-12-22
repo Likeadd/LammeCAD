@@ -220,9 +220,31 @@ export function CadStudio({ fullscreen = false }: { fullscreen?: boolean } = {})
   }
   if (symbols.length === 0) {
     return (
-      <div className="cad-loading">
-        <span className="cad-spinner" />
-        <span>Chargement de la bibliothèque de symboles…</span>
+      <div className={`cad-shell cad-skeleton ${fullscreen ? 'cad-shell--full' : ''}`} role="status">
+        <span className="sr-only">Chargement de la bibliothèque de symboles…</span>
+        <div className="cad-topbar">
+          <i />
+        </div>
+        <div className="cad-body">
+          <div className="cad-panel cad-library">
+            {Array.from({ length: 9 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
+          <div className="cad-stage">
+            <div className="cad-toolbar">
+              <i />
+            </div>
+            <div className="cad-canvas-wrap">
+              <i />
+            </div>
+          </div>
+          <div className="cad-panel cad-inspector">
+            {Array.from({ length: 4 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -293,7 +315,8 @@ function CadWorkspace({
     [otherFolioEntities]
   );
 
-  const [size, setSize] = useState({ w: 900, h: 620 });
+  // Zero until measured: the first fit must use the real size, not a guess.
+  const [size, setSize] = useState({ w: 0, h: 0 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 2 });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [hoverId, setHoverId] = useState<string | null>(null);
@@ -313,7 +336,10 @@ function CadWorkspace({
   const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('props');
   const [highlightNet, setHighlightNet] = useState<number | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  // `undoOf`: project produced by the action. « Annuler » is offered only while nothing else changed.
+  const [toast, setToast] = useState<{ message: string; undoOf?: ProjectState } | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState<{ done: number; total: number } | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [saveState, setSaveState] = useState<SaveResult>('saved');
@@ -341,9 +367,27 @@ function CadWorkspace({
   }, []);
   useEffect(() => refreshPlan(loadAccount()), [refreshPlan]);
 
+  // Phone menu « Plus »: a tap elsewhere or Escape closes it.
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as HTMLElement).closest('.cad-top-actions')) setMoreOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [moreOpen]);
+
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const librarySearchRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const spaceRef = useRef(false);
   const hoveringCanvasRef = useRef(false);
@@ -355,10 +399,10 @@ function CadWorkspace({
   const storedRef = useRef(stored);
   storedRef.current = stored;
 
-  const showToast = useCallback((message: string) => setToast(message), []);
+  const showToast = useCallback((message: string, undoOf?: ProjectState) => setToast({ message, undoOf }), []);
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2600);
+    const t = setTimeout(() => setToast(null), toast.undoOf ? 6000 : 2600);
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -624,11 +668,13 @@ function CadWorkspace({
 
   const deleteSelected = useCallback(() => {
     if (selectedIds.size === 0) return;
-    commit({ ...project, entities: project.entities.filter((e) => !selectedIds.has(e.id)) });
+    const view = { ...project, entities: project.entities.filter((e) => !selectedIds.has(e.id)) };
+    const next = mergeFolioView(stored, activeFolio, view);
+    commitStored(next);
     setSelectedIds(new Set());
     setHighlightNet(null);
-    showToast('Sélection supprimée');
-  }, [selectedIds, project, commit, showToast]);
+    showToast('Sélection supprimée', next);
+  }, [selectedIds, project, stored, activeFolio, commitStored, showToast]);
 
   const placeCopies = useCallback(
     (source: Entity[], offset: Point) => {
@@ -766,10 +812,11 @@ function CadWorkspace({
   const handleRemoveFolio = useCallback(() => {
     if (folioTotal <= 1) return;
     const name = folioName(stored, activeFolio);
-    commitStored(removeFolio(stored, activeFolio));
+    const next = removeFolio(stored, activeFolio);
+    commitStored(next);
     clearTransient();
     setActiveFolio(Math.max(0, activeFolio - 1));
-    showToast(`${name} supprimé · Ctrl+Z pour annuler`);
+    showToast(`${name} supprimé`, next);
   }, [folioTotal, stored, activeFolio, commitStored, clearTransient, showToast]);
 
   const handleMoveFolio = useCallback(
@@ -880,15 +927,17 @@ function CadWorkspace({
   const handleNew = () =>
     confirmReplace(() => {
       setTourStep(null);
-      resetWorkspace(createEmptyProject());
-      showToast('Nouveau projet créé · Ctrl+Z pour annuler');
+      const next = createEmptyProject();
+      resetWorkspace(next);
+      showToast('Nouveau projet créé', next);
     });
 
   const handleDemo = () =>
     confirmReplace(() => {
       setTourStep(null);
-      resetWorkspace(createDemoProject(symbolMap));
-      showToast('Exemple chargé · Ctrl+Z pour annuler');
+      const next = createDemoProject(symbolMap);
+      resetWorkspace(next);
+      showToast('Exemple chargé', next);
     });
 
   // Guided tour: each step sets up the workspace so the user sees the point described.
@@ -939,7 +988,7 @@ function CadWorkspace({
       confirmReplace(() => {
         setTourStep(null);
         resetWorkspace(next);
-        showToast('Projet importé · Ctrl+Z pour annuler');
+        showToast('Projet importé', next);
       });
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Import impossible');
@@ -952,12 +1001,15 @@ function CadWorkspace({
   };
 
   const handleExportPdf = async () => {
+    if (pdfProgress) return;
+    setPdfProgress({ done: 0, total: folioTotal });
     try {
-      showToast('Préparation du PDF…');
-      await exportProjectPdf(stored, symbolMap);
+      await exportProjectPdf(stored, symbolMap, (done, total) => setPdfProgress({ done, total }));
       showToast(`PDF exporté · ${folioTotal} folio${folioTotal > 1 ? 's' : ''} A3`);
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Export PDF impossible');
+    } finally {
+      setPdfProgress(null);
     }
   };
 
@@ -968,6 +1020,13 @@ function CadWorkspace({
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'Export PNG impossible');
     }
+  };
+
+  const closePanel = useCallback(() => setMobilePanel(null), []);
+  const openLibrary = () => {
+    setMobilePanel('library');
+    // On a phone the sheet is enough: focusing the field would raise the keyboard over it.
+    if (!touchMode) librarySearchRef.current?.focus();
   };
 
   const onPickSymbol = useCallback((def: SymbolDef) => {
@@ -1618,6 +1677,31 @@ function CadWorkspace({
 
   const tour = (step: number) => (isPro ? undefined : TOUR_FREE[step]) ?? TOUR[step];
 
+  const canUndoToast = !readOnly && !!toast?.undoOf && toast.undoOf === stored;
+  const emptyFolio = project.entities.length === 0 && tool === 'select' && tourStep === null;
+  const emptyProject = emptyFolio && otherFolioEntities.length === 0;
+
+  const viewToggles = [
+    { label: 'Grille', title: 'Afficher la grille', on: showGrid, toggle: () => setShowGrid((v) => !v), icon: <Icon name="grid" size={16} /> },
+    { label: 'Accrochage', title: 'Accrochage grille et broches', on: snap, toggle: () => setSnap((v) => !v), icon: <Icon name="magnet" size={16} /> },
+    { label: 'Broches', title: 'Afficher les broches', on: showPins, toggle: () => setShowPins((v) => !v), icon: <span className="pin-dot-btn" /> }
+  ];
+
+  /** The button is its own progress bar: a long project shows which folio is being drawn. */
+  const pdfButton = (className: string) => (
+    <button
+      type="button"
+      className={`cad-text-btn cad-pdf ${className}`}
+      onClick={handleExportPdf}
+      aria-busy={pdfProgress !== null}
+      title="Tous les folios en PDF A3"
+    >
+      <i style={{ transform: `scaleX(${pdfProgress ? pdfProgress.done / pdfProgress.total : 0})` }} />
+      <Icon name="file" size={14} />
+      <span>{pdfProgress ? `${pdfProgress.done}/${pdfProgress.total}` : 'PDF'}</span>
+    </button>
+  );
+
   const zoomPercent = Math.round((camera.zoom / 3) * 100);
 
   return (
@@ -1650,76 +1734,105 @@ function CadWorkspace({
           <button type="button" className="cad-icon-btn" onClick={redo} disabled={readOnly || !canRedo} title="Rétablir (Ctrl+Y)">
             <Icon name="redo" size={16} />
           </button>
-          <span className="cad-sep" />
-          <button type="button" className="cad-text-btn" onClick={handleNew} disabled={readOnly}>
-            Nouveau
-          </button>
-          <button type="button" className="cad-text-btn" onClick={handleDemo} disabled={readOnly}>
-            Exemple
-          </button>
+          {pdfButton('cad-phone-only')}
           <button
             type="button"
-            className={`cad-text-btn ${tourStep !== null ? 'tour-on' : ''}`}
-            onClick={() => (tourStep === null ? confirmReplace(() => applyTourStep(0)) : applyTourStep(tourStep))}
-            disabled={readOnly}
-            title="Visite guidée de l’atelier"
+            className={`cad-text-btn cad-phone-only ${moreOpen ? 'tour-on' : ''}`}
+            onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+            aria-controls="cad-plus"
           >
-            <Icon name="play" size={13} /> Visite
+            Plus
           </button>
-          <button type="button" className="cad-text-btn" onClick={() => fileInputRef.current?.click()} disabled={readOnly}>
-            <Icon name="upload" size={14} /> Importer
-          </button>
-          <button type="button" className="cad-text-btn" onClick={handleExportJson}>
-            <Icon name="download" size={14} /> JSON
-          </button>
-          <button type="button" className="cad-text-btn primary" onClick={handleExportPng}>
-            <Icon name="image" size={14} /> PNG
-          </button>
-          <button type="button" className="cad-text-btn" onClick={handleExportPdf} title="Tous les folios en PDF A3">
-            <Icon name="file" size={14} /> PDF
-          </button>
-          <button
-            type="button"
-            className={`cad-text-btn ${readOnly ? 'tour-on' : ''}`}
-            onClick={() => {
-              setReadOnly((v) => !v);
-              setTourStep(null);
-              setTool('select');
-              setWireDraft([]);
-              showToast(readOnly ? 'Modification réactivée' : 'Mode lecture : le folio ne peut plus être modifié');
+          <div
+            id="cad-plus"
+            className={`cad-more ${moreOpen ? 'is-open' : ''}`}
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest('button:not([data-keep]), a')) setMoreOpen(false);
             }}
-            aria-pressed={readOnly}
-            title="Mode lecture : consulter sans risque de modifier"
           >
-            Lecture
-          </button>
-          {fullscreen ? (
-            <a className="cad-text-btn" href="#application" title="Revenir au site">
-              <Icon name="close" size={14} /> Quitter
-            </a>
-          ) : (
-            <a className="cad-text-btn" href="#atelier" title="Ouvrir l’atelier en plein écran">
-              <Icon name="fit" size={14} /> Plein écran
-            </a>
-          )}
-          {ACCOUNTS_ENABLED && (
+            <span className="cad-sep" />
+            <button type="button" className="cad-text-btn" onClick={handleNew} disabled={readOnly}>
+              Nouveau
+            </button>
+            <button type="button" className="cad-text-btn" onClick={handleDemo} disabled={readOnly}>
+              Exemple
+            </button>
             <button
               type="button"
-              className={`cad-text-btn ${accountOpen ? 'tour-on' : ''}`}
-              onClick={() => setAccountOpen(true)}
-              title="Compte en ligne"
+              className={`cad-text-btn ${tourStep !== null ? 'tour-on' : ''}`}
+              onClick={() => (tourStep === null ? confirmReplace(() => applyTourStep(0)) : applyTourStep(tourStep))}
+              disabled={readOnly}
+              title="Visite guidée de l’atelier"
             >
-              <Icon name="user" size={14} /> Compte
+              <Icon name="play" size={13} /> Visite
             </button>
-          )}
-          <button
-            type="button"
-            className={`cad-icon-btn ${helpOpen ? 'active' : ''}`}
-            onClick={() => setHelpOpen((v) => !v)}
-            title="Aide et raccourcis"
-          >
-            <Icon name="help" size={16} />
-          </button>
+            <button type="button" className="cad-text-btn" onClick={() => fileInputRef.current?.click()} disabled={readOnly}>
+              <Icon name="upload" size={14} /> Importer
+            </button>
+            <button type="button" className="cad-text-btn" onClick={handleExportJson}>
+              <Icon name="download" size={14} /> JSON
+            </button>
+            <button type="button" className="cad-text-btn primary" onClick={handleExportPng}>
+              <Icon name="image" size={14} /> PNG
+            </button>
+            {pdfButton('cad-desktop-only')}
+            <button
+              type="button"
+              className={`cad-text-btn ${readOnly ? 'tour-on' : ''}`}
+              onClick={() => {
+                setReadOnly((v) => !v);
+                setTourStep(null);
+                setTool('select');
+                setWireDraft([]);
+                showToast(readOnly ? 'Modification réactivée' : 'Mode lecture : le folio ne peut plus être modifié');
+              }}
+              aria-pressed={readOnly}
+              title="Mode lecture : consulter sans risque de modifier"
+            >
+              Lecture
+            </button>
+            {fullscreen ? (
+              <a className="cad-text-btn" href="#application" title="Revenir au site">
+                <Icon name="close" size={14} /> Quitter
+              </a>
+            ) : (
+              <a className="cad-text-btn" href="#atelier" title="Ouvrir l’atelier en plein écran">
+                <Icon name="fit" size={14} /> Plein écran
+              </a>
+            )}
+            {ACCOUNTS_ENABLED && (
+              <button
+                type="button"
+                className={`cad-text-btn ${accountOpen ? 'tour-on' : ''}`}
+                onClick={() => setAccountOpen(true)}
+                title="Compte en ligne"
+              >
+                <Icon name="user" size={14} /> Compte
+              </button>
+            )}
+            <button
+              type="button"
+              className={`cad-icon-btn ${helpOpen ? 'active' : ''}`}
+              onClick={() => setHelpOpen((v) => !v)}
+              title="Aide et raccourcis"
+            >
+              <Icon name="help" size={16} />
+              <span className="cad-phone-only">Aide et raccourcis</span>
+            </button>
+            {viewToggles.map((v) => (
+              <button
+                key={v.label}
+                type="button"
+                data-keep
+                className={`cad-text-btn cad-phone-only ${v.on ? 'is-on' : ''}`}
+                onClick={v.toggle}
+                aria-pressed={v.on}
+              >
+                {v.icon} {v.label}
+              </button>
+            ))}
+          </div>
           <input
             ref={fileInputRef}
             type="file"
@@ -1765,6 +1878,8 @@ function CadWorkspace({
           activeKey={activeSymbolKey}
           onPick={onPickSymbol}
           onPlaceCenter={onPlaceCenter}
+          onClose={closePanel}
+          searchRef={librarySearchRef}
         />
 
         <div className="cad-stage">
@@ -1814,34 +1929,21 @@ function CadWorkspace({
               <button type="button" className="cad-icon-btn" onClick={fitView} title="Ajuster à la feuille (0)">
                 <Icon name="fit" size={16} />
               </button>
-              <span className="cad-sep" />
-              <button
-                type="button"
-                className={`cad-icon-btn ${showGrid ? 'active' : ''}`}
-                onClick={() => setShowGrid((v) => !v)}
-                title="Afficher la grille"
-                aria-pressed={showGrid}
-              >
-                <Icon name="grid" size={16} />
-              </button>
-              <button
-                type="button"
-                className={`cad-icon-btn ${snap ? 'active' : ''}`}
-                onClick={() => setSnap((v) => !v)}
-                title="Accrochage grille et broches"
-                aria-pressed={snap}
-              >
-                <Icon name="magnet" size={16} />
-              </button>
-              <button
-                type="button"
-                className={`cad-icon-btn ${showPins ? 'active' : ''}`}
-                onClick={() => setShowPins((v) => !v)}
-                title="Afficher les broches"
-                aria-pressed={showPins}
-              >
-                <span className="pin-dot-btn" />
-              </button>
+              <span className="cad-view-toggles">
+                <span className="cad-sep" />
+                {viewToggles.map((v) => (
+                  <button
+                    key={v.label}
+                    type="button"
+                    className={`cad-icon-btn ${v.on ? 'active' : ''}`}
+                    onClick={v.toggle}
+                    title={v.title}
+                    aria-pressed={v.on}
+                  >
+                    {v.icon}
+                  </button>
+                ))}
+              </span>
             </div>
           </div>
 
@@ -1887,7 +1989,43 @@ function CadWorkspace({
               <span className="cad-hint-dot" />
               {hint}
             </div>
-            {toast && <div className="cad-toast">{toast}</div>}
+            {emptyFolio && (
+              <div className="cad-empty">
+                <strong>Folio vide</strong>
+                <p>Choisissez un symbole dans la bibliothèque ou tracez un fil.</p>
+                {!readOnly && (
+                  <div>
+                    <button type="button" className="btn-soft is-main" onClick={openLibrary}>
+                      Poser un symbole
+                    </button>
+                    {emptyProject && (
+                      <button type="button" className="btn-soft" onClick={handleDemo}>
+                        Charger l’exemple 24 V
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            <div role="status">
+              {toast && (
+                <div className="cad-toast" key={toast.message}>
+                  {toast.message}
+                  {canUndoToast && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        undo();
+                        setSelectedIds(new Set());
+                        showToast('Action annulée');
+                      }}
+                    >
+                      Annuler
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
             {tourStep !== null && (
               <div className="cad-tour" role="dialog" aria-label="Visite guidée">
                 <div className="cad-tour-head">
@@ -1967,27 +2105,6 @@ function CadWorkspace({
                 </div>
               </div>
             )}
-          </div>
-
-          <div className="cad-mobile-bar">
-            <button
-              type="button"
-              className={`cad-text-btn ${mobilePanel === 'library' ? 'tour-on' : ''}`}
-              onClick={() => setMobilePanel((p) => (p === 'library' ? null : 'library'))}
-              disabled={readOnly}
-            >
-              <Icon name="symbol" size={14} /> Symboles
-            </button>
-            <button
-              type="button"
-              className={`cad-text-btn ${mobilePanel === 'inspector' ? 'tour-on' : ''}`}
-              onClick={() => setMobilePanel((p) => (p === 'inspector' ? null : 'inspector'))}
-            >
-              <Icon name="cursor" size={14} /> Propriétés{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
-            </button>
-            <button type="button" className="cad-icon-btn" onClick={fitView} title="Ajuster à la feuille">
-              <Icon name="fit" size={16} />
-            </button>
           </div>
 
           <div className="cad-folios" role="tablist" aria-label="Folios du projet">
@@ -2082,7 +2199,29 @@ function CadWorkspace({
           onSelectEntity={onSelectEntity}
           crossLinks={crossLinks}
           onGoTo={goToEntity}
+          onClose={closePanel}
         />
+      </div>
+
+      <div className="cad-mobile-bar">
+        <button
+          type="button"
+          className={`cad-text-btn ${mobilePanel === 'library' ? 'tour-on' : ''}`}
+          onClick={() => setMobilePanel((p) => (p === 'library' ? null : 'library'))}
+          disabled={readOnly}
+        >
+          <Icon name="symbol" size={14} /> Symboles
+        </button>
+        <button
+          type="button"
+          className={`cad-text-btn ${mobilePanel === 'inspector' ? 'tour-on' : ''}`}
+          onClick={() => setMobilePanel((p) => (p === 'inspector' ? null : 'inspector'))}
+        >
+          <Icon name="cursor" size={14} /> Propriétés{selectedIds.size > 0 ? ` (${selectedIds.size})` : ''}
+        </button>
+        <button type="button" className="cad-icon-btn" onClick={fitView} title="Ajuster à la feuille">
+          <Icon name="fit" size={16} />
+        </button>
       </div>
 
       {pendingReplace && (

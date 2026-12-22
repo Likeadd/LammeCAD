@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo, useState } from 'react';
+import type { RefObject } from 'react';
 import type { SymbolDef } from './types';
 import { symbolSearchText } from './symbols';
 import { SymbolGlyph } from '../components/SymbolGlyph';
@@ -15,12 +16,17 @@ export const SymbolLibrary = memo(function SymbolLibrary({
   symbols,
   activeKey,
   onPick,
-  onPlaceCenter
+  onPlaceCenter,
+  onClose,
+  searchRef
 }: {
   symbols: SymbolDef[];
   activeKey: string | null;
   onPick: (def: SymbolDef) => void;
   onPlaceCenter: (def: SymbolDef) => void;
+  /** Phone only: the library is a sheet over the folio. */
+  onClose: () => void;
+  searchRef: RefObject<HTMLInputElement | null>;
 }) {
   const [standard, setStandard] = useState<string>('iec');
   const [category, setCategory] = useState<string>('all');
@@ -68,11 +74,15 @@ export const SymbolLibrary = memo(function SymbolLibrary({
           <h3>Symboles normalisés</h3>
         </div>
         <span className="cad-count">{symbols.length}</span>
+        <button type="button" className="cad-panel-close" onClick={onClose}>
+          <Icon name="close" size={16} /> Fermer
+        </button>
       </div>
 
       <div className="lib-search">
         <Icon name="search" size={15} />
         <input
+          ref={searchRef}
           type="search"
           placeholder="Rechercher un symbole…"
           value={query}
@@ -113,7 +123,20 @@ export const SymbolLibrary = memo(function SymbolLibrary({
 
       <div className="lib-list">
         {filtered.length === 0 && (
-          <p className="lib-empty">Aucun symbole ne correspond à cette recherche.</p>
+          <div className="lib-empty">
+            <p>Aucun symbole ne correspond à cette recherche.</p>
+            <button
+              type="button"
+              className="btn-soft"
+              onClick={() => {
+                setQuery('');
+                setCategory('all');
+                searchRef.current?.focus();
+              }}
+            >
+              Effacer la recherche
+            </button>
+          </div>
         )}
         {filtered.slice(0, visible).map((def) => (
           <button

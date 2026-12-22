@@ -291,7 +291,7 @@ public sealed class PageSetupWindow : Window
         }
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Text = string.Join("\n", warnings) };
         error.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorText");
-        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
+        var ok = new Button { Content = Text.Get("dialog.verb.apply"), IsDefault = true, MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
         ok.Click += (_, _) =>
         {
             var nums = new Dictionary<string, double>();

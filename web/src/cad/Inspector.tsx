@@ -147,7 +147,8 @@ export const Inspector = memo(function Inspector({
   onAutoNumber,
   onSelectEntity,
   crossLinks = [],
-  onGoTo
+  onGoTo,
+  onClose
 }: {
   isPro: boolean;
   tab: InspectorTab;
@@ -169,6 +170,8 @@ export const Inspector = memo(function Inspector({
   /** Same tag elsewhere in the project (coil, contacts), to jump to. */
   crossLinks?: { id: string; label: string; address: string }[];
   onGoTo?: (id: string) => void;
+  /** Phone only: the inspector is a sheet over the folio. */
+  onClose: () => void;
 }) {
   const single = selectedEntities.length === 1 ? selectedEntities[0] : null;
   const symbolCount = project.entities.filter((e) => e.kind === 'symbol').length;
@@ -182,6 +185,9 @@ export const Inspector = memo(function Inspector({
 
   return (
     <aside className="cad-panel cad-inspector" aria-label="Inspecteur">
+      <button type="button" className="cad-panel-close" onClick={onClose}>
+        <Icon name="close" size={16} /> Fermer
+      </button>
       <div className="inspector-tabs" role="tablist">
         <button
           type="button"

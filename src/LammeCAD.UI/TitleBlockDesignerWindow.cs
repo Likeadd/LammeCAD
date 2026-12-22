@@ -186,7 +186,7 @@ public sealed class TitleBlockDesignerWindow : Window
     private readonly TitleBlockDesigner _d;
     private readonly TitleBlockDesignerCanvas _canvas;
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 6, 0) };
-    private readonly TextBlock _errors = new() { TextWrapping = TextWrapping.Wrap, Foreground = System.Windows.Media.Brushes.Firebrick, Margin = new Thickness(0, 6, 0, 0) };
+    private readonly TextBlock _errors = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
     private readonly TextBlock _value = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 4), FontStyle = FontStyles.Italic };
     private readonly StackPanel _cellPanel = new(), _fillPanel = new();
     private readonly StackPanel _textOnly = new(), _imageOnly = new();
@@ -205,6 +205,7 @@ public sealed class TitleBlockDesignerWindow : Window
     internal TitleBlockDesignerWindow(MainViewModel main, TitleBlockDesigner d)
     {
         _main = main; _d = d;
+        _errors.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorInk");
         Title = Text.Get("tbd.title");
         Width = 1200; Height = 760;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;

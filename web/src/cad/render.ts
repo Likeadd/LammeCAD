@@ -570,18 +570,6 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
   drawFrame(ctx);
   drawTitleBlock(ctx, project.name, folio ?? { name: 'Folio 1', number: 1, count: 1 });
 
-  if (entities.length === 0 && !exportMode) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(100,116,139,0.65)';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = font(4.2, 700);
-    ctx.fillText('Folio vide', 210, 136);
-    ctx.font = font(2.6, 500);
-    ctx.fillText('Choisissez un symbole dans la bibliothèque ou tracez un fil.', 210, 146);
-    ctx.restore();
-  }
-
   // Net highlight under the entities
   if (highlightWireIds.size > 0) {
     for (const e of entities) {

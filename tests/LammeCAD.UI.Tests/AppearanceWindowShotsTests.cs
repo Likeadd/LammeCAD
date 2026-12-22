@@ -91,7 +91,7 @@ public class AppearanceWindowShotsTests
             var tabs = Descendants(s.Win).OfType<TabControl>().Single();
             tabs.Items.Cast<TabItem>().Select(t => (string)t.Header).Should().Equal(Text.Get("appearance.tab.interface"), Text.Get("appearance.tab.folio"), Text.Get("appearance.tab.themes"));
             s.Win.Title.Should().Be(Text.Get("appearance.title"));
-            Descendants(s.Win).OfType<Button>().Select(b => b.Content).OfType<string>().Should().Contain(new[] { "OK", Text.Get("dialogs.009"), Text.Get("appearance.reset.button") });
+            Descendants(s.Win).OfType<Button>().Select(b => b.Content).OfType<string>().Should().Contain(new[] { Text.Get("dialog.verb.apply"), Text.Get("dialogs.009"), Text.Get("appearance.reset.button") });
             Descendants(s.Win).Any(d => d.GetType().Name == "FolioSampleCanvas").Should().BeTrue("folio d'aperçu Skia");
             Descendants(s.Win).OfType<Button>().Count(b => b.Content is Shape).Should().Be(8, "huit pastilles d'accent");
             return 0;

@@ -410,3 +410,440 @@
   transform: none;
   transition: none;
 }
+
+/* ---------- Audit design et UX (22 déc. 2026) ---------- */
+
+/* Un bouton principal évident ; l'offre Pro reste un lien */
+.btn-hero {
+  min-height: 72px;
+  gap: 12px;
+  padding: 0 36px;
+  font-size: 20px;
+}
+
+.hero-cta {
+  align-items: center;
+  gap: 16px 28px;
+}
+
+.hero-cta .text-link {
+  padding-top: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Casse de phrase dans l'en-tête et le hero */
+.nav-pills a,
+.pill,
+.hero .eyebrow,
+.hero-meta,
+.hero-cue {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.nav-pills a,
+.pill {
+  font-size: 14px;
+}
+
+.hero .eyebrow {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.hero-meta {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Tarifs : l'avant de la pastille part d'abord, l'arrière rattrape */
+.billing-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+
+.billing-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: 999px;
+  background: var(--ink);
+  transition:
+    left 0.2s cubic-bezier(0.3, 0.9, 0.3, 1),
+    right 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.billing-toggle.is-yearly::before {
+  right: 4px;
+  left: 50%;
+  transition-duration: 0.42s, 0.2s;
+}
+
+.billing-toggle button {
+  position: relative;
+  justify-content: center;
+  min-height: 44px;
+  transition: color 0.2s;
+}
+
+.billing-toggle button.active {
+  background: none;
+}
+
+/* Atelier : message avec « Annuler » */
+.cad-toast:has(button) {
+  padding: 0 6px 0 16px;
+}
+
+.cad-toast button {
+  min-height: 44px;
+  margin-left: 4px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--yellow);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cad-toast button:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: -4px;
+  border-radius: 999px;
+}
+
+/* Atelier : états vides */
+.cad-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cad-empty strong {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.cad-empty p {
+  margin: 4px 0 16px;
+  font-size: 14px;
+  color: #5d5350;
+}
+
+.cad-empty div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.cad-empty .btn-soft {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.cad-empty .is-main {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.cad-empty .is-main:hover {
+  background: var(--forest);
+}
+
+.lib-empty p {
+  margin: 0 0 10px;
+}
+
+/* Atelier : le bouton PDF montre l'avancement */
+.cad-pdf {
+  position: relative;
+  min-width: 62px;
+  overflow: hidden;
+}
+
+.cad-pdf i {
+  position: absolute;
+  inset: 0;
+  background: var(--yellow);
+  transform-origin: 0 50%;
+}
+
+.cad-pdf[aria-busy='true'] i {
+  transition: transform 0.16s linear;
+}
+
+.cad-pdf svg,
+.cad-pdf span {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Atelier : silhouette pendant le chargement */
+.cad-skeleton i {
+  display: block;
+  height: 34px;
+  margin: 14px 14px 0;
+  border-radius: 8px;
+  background: #ebe7df;
+  animation: skeletonPulse 1.2s ease-in-out infinite alternate;
+}
+
+.cad-skeleton .cad-topbar i,
+.cad-skeleton .cad-toolbar i {
+  width: 45%;
+  height: 30px;
+  margin: 0;
+}
+
+.cad-skeleton .cad-canvas-wrap {
+  display: grid;
+  place-items: center;
+}
+
+.cad-skeleton .cad-canvas-wrap i {
+  width: 86%;
+  height: auto;
+  margin: 0;
+  aspect-ratio: 420 / 297;
+  border-radius: 0;
+  background: #ffffff;
+}
+
+@keyframes skeletonPulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* Atelier : ce qui n'existe que sur téléphone, ou que sur ordinateur */
+.cad-more,
+.cad-view-toggles {
+  display: contents;
+}
+
+.cad-phone-only,
+.cad-panel-close {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .cad-shell .cad-more .cad-desktop-only,
+  .cad-view-toggles,
+  .cad-more .cad-sep {
+    display: none;
+  }
+
+  .cad-text-btn.cad-phone-only {
+    display: inline-flex;
+  }
+
+  .cad-more .cad-icon-btn .cad-phone-only {
+    display: inline;
+  }
+
+  .cad-panel-close {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .cad-panel-head {
+    align-items: center;
+    padding: 6px 0 6px 14px;
+  }
+
+  .cad-panel-head .cad-count {
+    margin-left: auto;
+  }
+
+  .cad-panel-head .cad-panel-close {
+    align-self: center;
+  }
+
+  /* Cibles de 44 px */
+  .cad-shell .cad-icon-btn,
+  .cad-shell .cad-tool,
+  .cad-mobile-bar .cad-icon-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .cad-shell .cad-tool span {
+    display: none;
+  }
+
+  .cad-tools,
+  .cad-view-tools {
+    gap: 2px;
+  }
+
+  .cad-toolbar {
+    gap: 4px;
+    padding: 4px 8px;
+  }
+
+  .cad-shell .cad-text-btn,
+  .cad-shell .btn-soft,
+  .cad-shell .toggle-btn,
+  .cad-shell .cad-tour-next,
+  .cad-shell .lib-tabs button,
+  .cad-shell .lib-category,
+  .cad-shell .lib-search,
+  .cad-shell .lib-more,
+  .cad-shell .inspector-tabs button,
+  .cad-shell .prop-field input,
+  .cad-shell .prop-field select,
+  .cad-shell .pin-list button,
+  .cad-shell .cad-folio-tab,
+  .cad-project {
+    min-height: 44px;
+  }
+
+  .cad-shell .cad-text-btn {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+
+  .cad-project input,
+  .lib-search input {
+    align-self: stretch;
+    min-height: 42px;
+  }
+
+  .cad-project,
+  .lib-search {
+    padding-block: 0;
+  }
+
+  /* Le folio est petit : le titre et les boutons suffisent */
+  .cad-empty p {
+    display: none;
+  }
+
+  .cad-empty div {
+    margin-top: 10px;
+  }
+
+  /* 16 px : iOS ne zoome pas sur le champ */
+  .cad-shell input,
+  .cad-shell select,
+  .cad-shell textarea {
+    font-size: 16px;
+  }
+
+  .cad-topbar {
+    position: relative;
+    z-index: 12;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .cad-shell--full .cad-top-actions {
+    order: 0;
+    flex-basis: auto;
+    margin-left: auto;
+    overflow: visible;
+  }
+
+  .cad-brand-text {
+    display: none;
+  }
+
+  .cad-more {
+    position: absolute;
+    top: 56px;
+    right: 8px;
+    left: 8px;
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid rgba(36, 31, 33, 0.12);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow:
+      0 1px 2px rgba(36, 31, 33, 0.1),
+      0 12px 32px rgba(36, 31, 33, 0.18);
+  }
+
+  .cad-more.is-open {
+    display: grid;
+  }
+
+  .cad-more .cad-text-btn,
+  .cad-shell .cad-more .cad-icon-btn {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    width: auto;
+    padding-inline: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .cad-more .cad-text-btn.primary {
+    background: none;
+    color: #4b4442;
+  }
+
+  .cad-more .is-on {
+    background: #e8efff;
+    color: #1f2fbf;
+  }
+
+  .cad-skeleton .cad-canvas-wrap i {
+    width: 92%;
+  }
+}
+
+/* Site au doigt : 44 px */
+@media (pointer: coarse), (max-width: 760px) {
+  .header-cta,
+  .brand,
+  .text-link {
+    min-height: 44px;
+  }
+
+  .brand {
+    align-items: center;
+  }
+
+  .footer-col a {
+    display: inline-flex;
+    min-width: 44px;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .btn-hero {
+    font-size: 19px;
+  }
+}
+
+.inspector-tabs {
+  grid-template-columns: repeat(3, auto);
+}

@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 import { Icon } from '../components/Icons';
 
 const TITLE = ['Vos', 'schémas', 'électriques,', 'repérés', 'et', 'contrôlés.'];
-const MARKED = new Set(['repérés', 'contrôlés.']);
 
 export function Hero() {
   return (
@@ -10,11 +9,11 @@ export function Hero() {
       <div className="container hero-grid">
         <div className="hero-copy">
           <p className="eyebrow hero-enter" style={{ '--enter': 0 } as CSSProperties}>
-            CAO électrique · Windows et navigateur
+            CAO électrique, Windows et navigateur
           </p>
           <h1 aria-label={TITLE.join(' ')}>
             {TITLE.map((word, i) => (
-              <span className={`hero-word ${MARKED.has(word) ? 'is-marked' : ''}`} key={word} aria-hidden="true" style={{ '--i': i } as CSSProperties}>
+              <span className="hero-word" key={word} aria-hidden="true" style={{ '--i': i } as CSSProperties}>
                 <span>{word}</span>
               </span>
             ))}
@@ -24,10 +23,10 @@ export function Hero() {
             numérote les fils, contrôle le schéma et monte le dossier complet sous Windows.
           </p>
           <div className="hero-cta hero-enter" style={{ '--enter': 2 } as CSSProperties}>
-            <a href="#application" className="btn btn-dark">
-              Dessiner gratuitement <Icon name="play" size={15} />
+            <a href="#application" className="btn btn-dark btn-hero">
+              Dessiner gratuitement <Icon name="play" size={20} />
             </a>
-            <a href="#tarifs" className="btn btn-ghost">
+            <a href="#tarifs" className="text-link">
               Voir l’offre Pro
             </a>
           </div>

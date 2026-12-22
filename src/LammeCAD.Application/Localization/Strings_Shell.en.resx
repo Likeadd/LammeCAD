@@ -42,4 +42,7 @@
   <data name="shell.status.snap.off" xml:space="preserve"><value>Snap: off</value></data>
   <data name="shell.status.snap.on" xml:space="preserve"><value>Snap: on</value></data>
   <data name="shell.status.zoom" xml:space="preserve"><value>Zoom {0}</value></data>
+  <data name="dialog.verb.apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="dialog.verb.create" xml:space="preserve"><value>Create</value></data>
+  <data name="dialog.verb.signin" xml:space="preserve"><value>Sign in</value></data>
 </root>

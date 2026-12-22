@@ -1203,7 +1203,7 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="p12.find.case" xml:space="preserve"><value>Match case</value></data>
   <data name="p12.find.word" xml:space="preserve"><value>Whole word</value></data>
   <data name="p12.find.regex" xml:space="preserve"><value>Regular expression</value></data>
-  <data name="p12.find.empty" xml:space="preserve"><value>Empty pattern.</value></data>
+  <data name="p12.find.empty" xml:space="preserve"><value>Empty pattern. Enter the text to find.</value></data>
   <data name="p12.find.count" xml:space="preserve"><value>{0} match(es) found.</value></data>
   <data name="p12.find.preview" xml:space="preserve"><value>{0} replacement(s), {1} refused. Apply?</value></data>
   <data name="p12.find.locked" xml:space="preserve"><value>(locked)</value></data>

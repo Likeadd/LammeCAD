@@ -239,13 +239,19 @@ export async function exportProjectPng(
 }
 
 /** All folios in one A3 landscape PDF, ready to print at 1:1 (about 150 dpi). */
-export async function exportProjectPdf(project: ProjectState, symbolMap: Map<string, SymbolDef>): Promise<void> {
+export async function exportProjectPdf(
+  project: ProjectState,
+  symbolMap: Map<string, SymbolDef>,
+  onProgress?: (done: number, total: number) => void
+): Promise<void> {
   const pages: PdfPage[] = [];
-  for (let i = 0; i < folioCount(project); i++) {
+  const total = folioCount(project);
+  for (let i = 0; i < total; i++) {
     const canvas = renderFolioCanvas(project, i, symbolMap, 6);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
     if (!blob) throw new Error('Impossible de générer le PDF.');
     pages.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), widthPx: canvas.width, heightPx: canvas.height });
+    onProgress?.(i + 1, total);
   }
   const mmToPt = 72 / 25.4;
   const pdf = buildImagePdf(pages, FOLIO.width * mmToPt, FOLIO.height * mmToPt, project.name);

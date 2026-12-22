@@ -91,7 +91,7 @@ export function Pricing() {
               Dessinez gratuitement en ligne. Passez à Pro pour l’application Windows et les automatismes.
               Choisissez le rythme qui vous convient.
             </p>
-            <div className="billing-toggle" role="group" aria-label="Période de facturation">
+            <div className={`billing-toggle ${yearly ? 'is-yearly' : ''}`} role="group" aria-label="Période de facturation">
               <button
                 type="button"
                 className={!yearly ? 'active' : ''}

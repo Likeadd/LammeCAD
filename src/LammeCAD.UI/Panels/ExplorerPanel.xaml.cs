@@ -154,6 +154,12 @@ public partial class ExplorerPanel : UserControl
 
     // ---------- développement ----------
 
+    private void ClearSearch_Click(object sender, RoutedEventArgs e)
+    {
+        ExplorerFilterBox.Clear();
+        ExplorerFilterBox.Focus();
+    }
+
     private void ExpandAll_Click(object sender, RoutedEventArgs e)
     {
         if (Vm is { } vm) vm.ProjectExplorer.ExpandAll(vm.ProjectExplorer.Branches[Math.Max(0, ExplorerTabs.SelectedIndex)]);

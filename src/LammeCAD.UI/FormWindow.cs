@@ -2,12 +2,11 @@ using LammeCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Media;
 using LammeCAD.UI.ViewModels;
 
 namespace LammeCAD.UI;
 
-/// <summary>Formulaire générique (champs texte ou listes) : à « OK », recopie les champs puis valide ; l'erreur éventuelle reste affichée.</summary>
+/// <summary>Formulaire générique (champs texte ou listes) : à la validation, recopie les champs puis valide ; l'erreur éventuelle reste affichée.</summary>
 public sealed class FormWindow : Window
 {
     private readonly IReadOnlyList<FormField> _fields;
@@ -16,11 +15,12 @@ public sealed class FormWindow : Window
 
     /// <summary>Champs de saisie dans l'ordre des champs du formulaire (= ordre de tabulation).</summary>
     internal IReadOnlyList<Control> Editors => _editors;
-    private readonly TextBlock _error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+    private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
 
     public FormWindow(string title, IReadOnlyList<FormField> fields, Func<string?> validate)
     {
         _fields = fields; _validate = validate;
+        _error.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorInk");
         Title = title;
         Width = 560; SizeToContent = SizeToContent.Height; MaxHeight = 760;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -47,8 +47,9 @@ public sealed class FormWindow : Window
             grid.Children.Add(editor);
             _editors.Add(editor);
         }
-        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 6, 0) };
-        AutomationProperties.SetName(ok, "OK");
+        var verb = DialogVerb.For(title);
+        var ok = new Button { Content = verb, Padding = new Thickness(12, 2, 12, 2), IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 6, 0) };
+        AutomationProperties.SetName(ok, verb);
         ok.TabIndex = fields.Count;
         ok.Click += (_, _) => Accept();
         var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 80, TabIndex = fields.Count + 1 };

@@ -241,7 +241,7 @@ public sealed class StartWindow : Window
         _cards.Margin = new Thickness(-8, 0, -8, 0);
         var paths = _vm.Settings.RecentProjects.ToList();
         foreach (var path in paths) _cards.Children.Add(ProjectCard(path));
-        column.Children.Add(paths.Count == 0 ? Visuals.Muted(Text.Get("start.recent.none"), wrap: true) : _cards);
+        column.Children.Add(paths.Count == 0 ? NoRecent() : _cards);
         FilterCards();
         return new ScrollViewer { Content = column, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
     }
@@ -458,9 +458,7 @@ public sealed class StartWindow : Window
         var paths = _vm.Settings.RecentProjects.ToList();
         if (paths.Count == 0)
         {
-            var empty = Visuals.Muted(Text.Get("start.recent.none"));
-            empty.Margin = new Thickness(0, 12, 0, 12);
-            list.Children.Add(empty);
+            list.Children.Add(NoRecent());
         }
         foreach (var path in paths)
         {
@@ -469,6 +467,17 @@ public sealed class StartWindow : Window
         }
         if (paths.Count > 0) list.Children.Add(Line());
         return list;
+    }
+
+    /// <summary>Aucun projet récent : le message, et de quoi en commencer un.</summary>
+    private FrameworkElement NoRecent()
+    {
+        var text = Visuals.Muted(Text.Get("start.recent.none"), wrap: true);
+        text.Margin = new Thickness(0, 12, 0, 10);
+        var create = Link("dock.add", "start.new", "file.new");
+        create.Style = (Style)Resources["Modern.Outline"];
+        create.HorizontalAlignment = HorizontalAlignment.Left;
+        return new StackPanel { Children = { text, create } };
     }
 
     private static Border Line()

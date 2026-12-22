@@ -72,7 +72,7 @@ public sealed class LayoutWindow : Window
         left.Children.Add(toPlaceTitle);
         left.Children.Add(toPlace);
 
-        var grid = new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Rows, SelectionMode = DataGridSelectionMode.Single };
+        var grid = NumericColumns.Track(new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = p.Rows, SelectionMode = DataGridSelectionMode.Single });
         for (int i = 0; i < p.Columns.Count; i++)
             grid.Columns.Add(new DataGridTextColumn { Header = p.Columns[i], Binding = new Binding($"Cells[{i}]") });
 

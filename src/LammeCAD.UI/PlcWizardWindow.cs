@@ -14,7 +14,7 @@ public sealed class PlcWizardWindow : Window
     private readonly PlcIoWizard _w;
     private readonly ContentControl _body = new();
     private readonly TextBlock _title = new() { FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 8) };
-    private readonly TextBlock _error = new() { Foreground = Brushes.Firebrick, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+    private readonly TextBlock _error = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
     private readonly Button _back = new() { Content = Text.Get("plcwizardwindow.019"), MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
     private readonly Button _next = new() { Content = Text.Get("plcwizardwindow.018"), MinWidth = 90, Margin = new Thickness(0, 0, 6, 0), IsDefault = true };
     private readonly Button _apply = new() { Content = Text.Get("importwindow.038"), MinWidth = 90, Margin = new Thickness(0, 0, 6, 0) };
@@ -25,6 +25,7 @@ public sealed class PlcWizardWindow : Window
     public PlcWizardWindow(PlcIoWizard wizard)
     {
         _w = wizard;
+        _error.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorInk");
         Title = Text.Get("plcwizardwindow.017");
         Width = 520; Height = 420;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;

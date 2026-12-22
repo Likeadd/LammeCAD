@@ -82,4 +82,5 @@
   <data name="data.col.length" xml:space="preserve"><value>Longueur (m)</value></data>
   <data name="cmd.tag.xref.goto" xml:space="preserve"><value>Aller au renvoi (contact ↔ bobine, renvoi de folio)</value></data>
   <data name="xref.goto.none" xml:space="preserve"><value>Aucun renvoi depuis ce symbole (contact sans bobine, bobine sans contact ou renvoi sans extrémité en face).</value></data>
+  <data name="explorer.search.clear" xml:space="preserve"><value>Effacer la recherche</value></data>
 </root>

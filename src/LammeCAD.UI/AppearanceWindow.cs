@@ -136,8 +136,8 @@ public sealed class AppearanceWindow : Window
         _messageBar.SetResourceReference(Border.BackgroundProperty, "Volt.ErrorBg");
 
         var reset = Button(Text.Get("appearance.reset.button"), () => _vm.Reset());
-        _ok.Content = "OK"; _ok.IsDefault = true; _ok.MinWidth = 80; _ok.Margin = new Thickness(0, 0, 6, 0);
-        Named(_ok, "OK");
+        _ok.Content = Text.Get("dialog.verb.apply"); _ok.IsDefault = true; _ok.MinWidth = 80; _ok.Margin = new Thickness(0, 0, 6, 0);
+        Named(_ok, Text.Get("dialog.verb.apply"));
         _ok.Click += (_, _) => { if (_vm.Ok()) Accept(); };
         // pas d'IsCancel seul : il ne ferme pas une fenêtre ouverte par Show ; Annuler et Échap passent par Dismiss (modale ou non)
         var cancel = new Button { Content = Text.Get("dialogs.009"), MinWidth = 80 };

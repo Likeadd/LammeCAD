@@ -61,6 +61,7 @@ public sealed class DataExplorerWindow : Window
         _table.SelectedIndex = 0;
         _table.SelectionChanged += (_, _) => Rebuild(keepSelection: false);
         _filter.TextChanged += (_, _) => ApplyFilter();
+        NumericColumns.Track(_grid);
         _grid.SelectionChanged += (_, _) => UpdateStatus();
         _grid.MouseDoubleClick += (_, e) => { if (e.OriginalSource is DependencyObject d && FindParent<DataGridRow>(d) != null) ShowOnFolio(); };
         _grid.PreviewKeyDown += (_, e) => { if (e.Key == Key.Enter) { ShowOnFolio(); e.Handled = true; } };

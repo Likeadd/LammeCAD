@@ -82,4 +82,5 @@
   <data name="data.col.length" xml:space="preserve"><value>Length (m)</value></data>
   <data name="cmd.tag.xref.goto" xml:space="preserve"><value>Go to cross-reference (contact ↔ coil, sheet link)</value></data>
   <data name="xref.goto.none" xml:space="preserve"><value>No cross-reference from this symbol (contact without coil, coil without contact, or sheet link without opposite end).</value></data>
+  <data name="explorer.search.clear" xml:space="preserve"><value>Clear search</value></data>
 </root>

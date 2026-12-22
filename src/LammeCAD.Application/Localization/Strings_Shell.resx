@@ -42,4 +42,7 @@
   <data name="shell.status.snap.off" xml:space="preserve"><value>Accrochage : inactif</value></data>
   <data name="shell.status.snap.on" xml:space="preserve"><value>Accrochage : actif</value></data>
   <data name="shell.status.zoom" xml:space="preserve"><value>Zoom {0}</value></data>
+  <data name="dialog.verb.apply" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="dialog.verb.create" xml:space="preserve"><value>Créer</value></data>
+  <data name="dialog.verb.signin" xml:space="preserve"><value>Se connecter</value></data>
 </root>

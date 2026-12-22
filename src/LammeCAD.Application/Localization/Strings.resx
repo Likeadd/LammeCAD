@@ -1203,7 +1203,7 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="p12.find.case" xml:space="preserve"><value>Respecter la casse</value></data>
   <data name="p12.find.word" xml:space="preserve"><value>Mot entier</value></data>
   <data name="p12.find.regex" xml:space="preserve"><value>Expression régulière</value></data>
-  <data name="p12.find.empty" xml:space="preserve"><value>Motif vide.</value></data>
+  <data name="p12.find.empty" xml:space="preserve"><value>Motif vide. Saisissez le texte à rechercher.</value></data>
   <data name="p12.find.count" xml:space="preserve"><value>{0} occurrence(s) trouvée(s).</value></data>
   <data name="p12.find.preview" xml:space="preserve"><value>{0} remplacement(s), {1} refusé(s). Appliquer ?</value></data>
   <data name="p12.find.locked" xml:space="preserve"><value>(verrouillé)</value></data>

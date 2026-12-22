@@ -28,10 +28,10 @@ public sealed class AttributesWindow : Window
         Section(panel, Text.Get("p12.l2.attr.symbol"), grid.SymbolRows);
         panel.Children.Add(new TextBlock { Text = Text.Get("p12.l2.attr.hint"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
         panel.Children.Add(_error);
-        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 6, 0) };
+        var ok = new Button { Content = Text.Get("dialog.verb.apply"), IsDefault = true, MinWidth = 80, Margin = new Thickness(0, 0, 6, 0) };
         ok.Click += (_, _) => Accept();
         var cancel = new Button { Content = Text.Get("dialogs.009"), IsCancel = true, MinWidth = 80 };
-        AutomationProperties.SetName(ok, "OK");
+        AutomationProperties.SetName(ok, Text.Get("dialog.verb.apply"));
         AutomationProperties.SetName(cancel, Text.Get("dialogs.009"));
         panel.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0), Children = { ok, cancel } });
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = panel };

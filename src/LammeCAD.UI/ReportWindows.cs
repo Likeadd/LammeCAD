@@ -23,7 +23,7 @@ internal sealed class BulkFieldLabel : IValueConverter
 /// <summary>Fabrique de grilles en lecture seule pour les fenêtres P6 (colonnes liées aux listes de textes des ViewModels).</summary>
 internal static class GridKit
 {
-    public static DataGrid Grid(System.Collections.IEnumerable? items = null) => new() { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = items, SelectionMode = DataGridSelectionMode.Extended };
+    public static DataGrid Grid(System.Collections.IEnumerable? items = null) => NumericColumns.Track(new DataGrid { AutoGenerateColumns = false, IsReadOnly = true, ItemsSource = items, SelectionMode = DataGridSelectionMode.Extended });
 
     /// <summary>Colonnes dynamiques : une par en-tête, liée à <c>Cells[i]</c>.</summary>
     public static void Cells(DataGrid g, IReadOnlyList<string> headers)
@@ -129,7 +129,8 @@ public sealed class ReportsWindow : Window
         tools.Children.Add(GridKit.Btn(Text.Get("dialogs.014"), () => { }, vm.Cmd["report.export"]));
         tools.Children.Add(GridKit.Btn(Text.Get("reportwindows.047"), () => { }, vm.Cmd["report.insert"]));
 
-        var warning = new TextBlock { Text = p.Warning, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 2, 6, 2), Foreground = Brushes.Firebrick };
+        var warning = new TextBlock { Text = p.Warning, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 2, 6, 2) };
+        warning.SetResourceReference(TextBlock.ForegroundProperty, "Volt.ErrorInk");
 
         var rows = GridKit.Named(GridKit.Grid(p.Rows), Text.Get("reportwindows.034"));
         GridKit.StyleRows(rows);

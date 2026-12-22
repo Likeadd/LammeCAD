@@ -322,11 +322,6 @@
   animation-delay: calc(var(--i, 0) * 65ms + 120ms);
 }
 
-.hero-word.is-marked > span {
-  background: linear-gradient(transparent 64%, var(--yellow) 64%);
-  padding: 0 0.04em;
-}
-
 @keyframes wordUp {
   to {
     transform: translateY(0);

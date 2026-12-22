@@ -151,12 +151,15 @@ public sealed class ExplorerBranch : ObservableObject
     /// <summary>Message affiché quand la vue ne montre rien.</summary>
     public string EmptyText => Text.Get(_noMatch ? "explorer.nomatch" : "explorer.empty");
     public bool IsEmpty => Roots.Count == 0;
+    /// <summary>Vide à cause de la recherche, et non parce que le projet n'a rien à montrer.</summary>
+    public bool NoMatch => _noMatch && IsEmpty;
 
     internal void Shown(bool filtering)
     {
         _noMatch = filtering && All.Count > 0;
         OnPropertyChanged(nameof(EmptyText));
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(NoMatch));
     }
 }
 

@@ -128,6 +128,14 @@
                 <Setter Property="VerticalAlignment" Value="Top" />
                 <Setter Property="IsHitTestVisible" Value="False" />
             </Style>
+            <!-- Vue vide : le message et, après une recherche sans résultat, de quoi l'effacer. -->
+            <DataTemplate x:Key="EmptyView">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding EmptyText}" />
+                    <Button Margin="8,4" Padding="10,3" HorizontalAlignment="Left" Click="ClearSearch_Click" Content="{local:T explorer.search.clear}"
+                            Visibility="{Binding NoMatch, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
 
@@ -177,7 +185,7 @@
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Project.Header}" />
                     <Grid>
                         <TreeView x:Name="ProjectTree" AutomationProperties.Name="{local:T a11y.project.tree}" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Project.Roots}" />
-                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Project.EmptyText}" Visibility="{Binding ProjectExplorer.Project.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                        <ContentControl Content="{Binding ProjectExplorer.Project}" ContentTemplate="{StaticResource EmptyView}" Focusable="False" Visibility="{Binding ProjectExplorer.Project.IsEmpty, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top" />
                     </Grid>
                 </DockPanel>
             </TabItem>
@@ -187,7 +195,7 @@
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Folios.Header}" />
                     <Grid>
                         <ListBox x:Name="FolioList" AutomationProperties.Name="{local:T explorer.view.folios}" Style="{StaticResource ExplorerList}" ItemsSource="{Binding ProjectExplorer.Folios.Roots}" SelectedItem="{Binding ProjectExplorer.SelectedFolioNode, Mode=TwoWay}" />
-                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Folios.EmptyText}" Visibility="{Binding ProjectExplorer.Folios.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                        <ContentControl Content="{Binding ProjectExplorer.Folios}" ContentTemplate="{StaticResource EmptyView}" Focusable="False" Visibility="{Binding ProjectExplorer.Folios.IsEmpty, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top" />
                     </Grid>
                 </DockPanel>
             </TabItem>
@@ -197,7 +205,7 @@
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Components.Header}" />
                     <Grid>
                         <TreeView x:Name="ComponentTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Components.Roots}" ToolTip="{local:T mainwindowui.004}" />
-                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Components.EmptyText}" Visibility="{Binding ProjectExplorer.Components.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                        <ContentControl Content="{Binding ProjectExplorer.Components}" ContentTemplate="{StaticResource EmptyView}" Focusable="False" Visibility="{Binding ProjectExplorer.Components.IsEmpty, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top" />
                     </Grid>
                 </DockPanel>
             </TabItem>
@@ -207,7 +215,7 @@
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Terminals.Header}" />
                     <Grid>
                         <TreeView x:Name="StripTree" AutomationProperties.Name="{local:T explorer.view.terminals}" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Terminals.Roots}" ToolTip="{local:T mainwindowui.006}" />
-                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Terminals.EmptyText}" Visibility="{Binding ProjectExplorer.Terminals.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                        <ContentControl Content="{Binding ProjectExplorer.Terminals}" ContentTemplate="{StaticResource EmptyView}" Focusable="False" Visibility="{Binding ProjectExplorer.Terminals.IsEmpty, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top" />
                     </Grid>
                 </DockPanel>
             </TabItem>
@@ -217,7 +225,7 @@
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Cables.Header}" />
                     <Grid>
                         <TreeView x:Name="CableTree" AutomationProperties.Name="{local:T explorer.view.cables}" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Cables.Roots}" ToolTip="{local:T mainwindowui.007}" />
-                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Cables.EmptyText}" Visibility="{Binding ProjectExplorer.Cables.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                        <ContentControl Content="{Binding ProjectExplorer.Cables}" ContentTemplate="{StaticResource EmptyView}" Focusable="False" Visibility="{Binding ProjectExplorer.Cables.IsEmpty, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top" />
                     </Grid>
                 </DockPanel>
             </TabItem>
@@ -227,7 +235,7 @@
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Plcs.Header}" />
                     <Grid>
                         <TreeView x:Name="PlcTree" AutomationProperties.Name="{local:T explorer.view.plcs}" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Plcs.Roots}" ToolTip="{local:T mainwindowui.006}" />
-                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Plcs.EmptyText}" Visibility="{Binding ProjectExplorer.Plcs.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                        <ContentControl Content="{Binding ProjectExplorer.Plcs}" ContentTemplate="{StaticResource EmptyView}" Focusable="False" Visibility="{Binding ProjectExplorer.Plcs.IsEmpty, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top" />
                     </Grid>
                 </DockPanel>
             </TabItem>
@@ -237,7 +245,7 @@
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource ViewTitle}" Text="{Binding ProjectExplorer.Layers.Header}" />
                     <Grid>
                         <TreeView x:Name="LayerTree" Style="{StaticResource ExplorerTree}" ItemsSource="{Binding ProjectExplorer.Layers.Roots}" />
-                        <TextBlock Style="{StaticResource EmptyHint}" Text="{Binding ProjectExplorer.Layers.EmptyText}" Visibility="{Binding ProjectExplorer.Layers.IsEmpty, Converter={StaticResource BoolToVis}}" />
+                        <ContentControl Content="{Binding ProjectExplorer.Layers}" ContentTemplate="{StaticResource EmptyView}" Focusable="False" Visibility="{Binding ProjectExplorer.Layers.IsEmpty, Converter={StaticResource BoolToVis}}" VerticalAlignment="Top" />
                     </Grid>
                 </DockPanel>
             </TabItem>
