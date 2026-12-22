@@ -35,6 +35,23 @@ jobs:
           }
           if ($failed) { Write-Error "Suites en échec : $($failed -join ', ')"; exit 1 }
 
+  # Site et atelier en ligne : tests, types et construction.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
   # Tests de l'interface WPF : fenêtres rendues hors écran sur l'agent Windows. Les tests qui exigent une vraie session
   # graphique se signalent eux-mêmes comme ignorés ; les résultats (TRX) sont joints au run pour lecture.
   ui-tests:

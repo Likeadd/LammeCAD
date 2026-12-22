@@ -62,11 +62,12 @@ public class MacroServiceTests
     private static Macro Direct => StarterMacros.Find(StarterMacros.DirectStarter)!;
 
     [Fact]
-    public void Starter_macros_are_six_valid_files_using_only_existing_iec_symbols()
+    public void Starter_macros_are_valid_files_using_only_existing_iec_symbols()
     {
         var t = new MacroEnv();
         StarterMacros.All.Select(m => m.Header.Name).Should().Equal(StarterMacros.DirectStarter, StarterMacros.DriveStarter, StarterMacros.StartStop,
-            StarterMacros.EmergencyStop, StarterMacros.PilotLight, StarterMacros.Supply24V);
+            StarterMacros.EmergencyStop, StarterMacros.PilotLight, StarterMacros.Supply24V, StarterMacros.ReversingStarter, StarterMacros.StarDeltaStarter,
+            StarterMacros.SoftStarter, StarterMacros.PumpStation, StarterMacros.ImpulseLighting, StarterMacros.SafetyRelay);
         StarterMacros.SymbolKeys.Where(k => t.Catalog.Find(k) == null).Should().BeEmpty();
         foreach (var m in StarterMacros.All)
         {
@@ -86,6 +87,12 @@ public class MacroServiceTests
     [InlineData(StarterMacros.EmergencyStop)]
     [InlineData(StarterMacros.PilotLight)]
     [InlineData(StarterMacros.Supply24V)]
+    [InlineData(StarterMacros.ReversingStarter)]
+    [InlineData(StarterMacros.StarDeltaStarter)]
+    [InlineData(StarterMacros.SoftStarter)]
+    [InlineData(StarterMacros.PumpStation)]
+    [InlineData(StarterMacros.ImpulseLighting)]
+    [InlineData(StarterMacros.SafetyRelay)]
     public void Each_starter_macro_inserts_fully_wired_in_one_undo_step(string name)
     {
         var t = new MacroEnv();

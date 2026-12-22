@@ -27,6 +27,7 @@ function fromFolios(project: ProjectState, folios: FolioState[]): ProjectState {
   const next: ProjectState = { name: project.name, entities: first.entities };
   if (first.name !== 'Folio 1') next.firstFolioName = first.name;
   if (rest.length > 0) next.extraFolios = rest;
+  if (project.info) next.info = project.info;
   return next;
 }
 

@@ -1,4 +1,4 @@
-import type { Entity, FolioState, Point, ProjectState, SymbolDef } from './types';
+import type { Entity, FolioState, Point, ProjectInfo, ProjectState, SymbolDef } from './types';
 import { renderScene } from './render';
 import { wireJunctions } from './editing';
 import { crossReferences, folioCount, folioName, folioView } from './folios';
@@ -46,6 +46,8 @@ function cleanEntity(raw: unknown): Entity | null {
       points: cleanPoints(e.points),
       number: typeof e.number === 'string' ? e.number.slice(0, 40) : undefined,
       wireClass: typeof e.wireClass === 'string' ? e.wireClass : 'control',
+      ...(typeof e.cable === 'string' && e.cable.trim() ? { cable: e.cable.trim().slice(0, 40) } : {}),
+      ...(typeof e.section === 'string' && e.section.trim() ? { section: e.section.trim().slice(0, 20) } : {}),
       z
     };
   }
@@ -96,6 +98,19 @@ function cleanFolios(raw: unknown): FolioState[] {
   return list;
 }
 
+export const INFO_FIELDS = ['client', 'affair', 'author', 'date', 'revision'] as const;
+
+/** Title block fields: known ones only, trimmed; nothing when all are empty. */
+export function cleanInfo(raw: unknown): ProjectInfo | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const info: ProjectInfo = {};
+  for (const field of INFO_FIELDS) {
+    const value = (raw as Record<string, unknown>)[field];
+    if (typeof value === 'string' && value.trim()) info[field] = value.trim().slice(0, 60);
+  }
+  return Object.keys(info).length > 0 ? info : undefined;
+}
+
 export function sanitizeProject(raw: unknown): ProjectState {
   if (!raw || typeof raw !== 'object') throw new Error('Fichier projet illisible.');
   const obj = raw as Record<string, unknown>;
@@ -132,6 +147,8 @@ export function sanitizeProject(raw: unknown): ProjectState {
   if (firstFolioName && firstFolioName !== 'Folio 1') {
     result.firstFolioName = firstFolioName.slice(0, 120);
   }
+  const info = cleanInfo(obj.info);
+  if (info) result.info = info;
   return result;
 }
 
@@ -271,7 +288,7 @@ export function safeFileName(name: string): string {
   return base || 'lammecad-folio';
 }
 
-function downloadBlob(filename: string, blob: Blob) {
+export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

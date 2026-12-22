@@ -56,6 +56,10 @@ export type WireEntity = {
   points: Point[];
   number?: string;
   wireClass?: string;
+  /** Cable the conductor belongs to, e.g. W1. */
+  cable?: string;
+  /** Cross-section in mm², as typed. */
+  section?: string;
   z: number;
 };
 
@@ -82,6 +86,15 @@ export type Entity = SymbolEntity | WireEntity | TextEntity | ShapeEntity;
 
 export type FolioState = { name: string; entities: Entity[] };
 
+/** Title block fields shared by every folio. */
+export type ProjectInfo = {
+  client?: string;
+  affair?: string;
+  author?: string;
+  date?: string;
+  revision?: string;
+};
+
 export type ProjectState = {
   name: string;
   entities: Entity[];
@@ -89,6 +102,7 @@ export type ProjectState = {
   extraFolios?: FolioState[];
   /** Name of folio 1 when it is not « Folio 1 ». */
   firstFolioName?: string;
+  info?: ProjectInfo;
 };
 
 export type Tool = 'select' | 'symbol' | 'wire' | 'text' | 'rect' | 'line' | 'circle' | 'pan';

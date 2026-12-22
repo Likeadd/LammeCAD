@@ -882,34 +882,34 @@
 
 @media (min-width: 761px) {
   /* Le menu « Plus » du téléphone sert de menu « Fichier » */
-  .is-simple .cad-topbar {
+  .cad-shell .cad-topbar {
     position: relative;
     z-index: 12;
     flex-wrap: nowrap;
   }
 
-  .is-simple .cad-project {
+  .cad-shell .cad-project {
     order: 0;
     max-width: 420px;
     margin-right: auto;
   }
 
-  .is-simple .cad-top-actions {
+  .cad-shell .cad-top-actions {
     flex-wrap: nowrap;
   }
 
-  .is-simple .cad-top-actions > .cad-phone-only {
+  .cad-shell .cad-top-actions > .cad-phone-only {
     display: inline-flex;
   }
 
-  .is-simple .cad-top-actions > .cad-pdf {
+  .cad-shell .cad-top-actions > .cad-pdf {
     order: 1;
     padding: 7px 14px;
     background: var(--ink);
     color: #ffffff;
   }
 
-  .is-simple .cad-more {
+  .cad-shell .cad-more {
     position: absolute;
     top: calc(100% + 6px);
     right: 14px;
@@ -924,12 +924,12 @@
       0 12px 32px rgba(36, 31, 33, 0.18);
   }
 
-  .is-simple .cad-more.is-open {
+  .cad-shell .cad-more.is-open {
     display: grid;
   }
 
-  .is-simple .cad-more .cad-text-btn,
-  .is-simple .cad-more .cad-icon-btn {
+  .cad-shell .cad-more .cad-text-btn,
+  .cad-shell .cad-more .cad-icon-btn {
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -944,18 +944,18 @@
     font-weight: 600;
   }
 
-  .is-simple .cad-more .cad-text-btn:hover,
-  .is-simple .cad-more .cad-icon-btn:hover {
+  .cad-shell .cad-more .cad-text-btn:hover,
+  .cad-shell .cad-more .cad-icon-btn:hover {
     background: #f0ede8;
   }
 
-  .is-simple .cad-more .cad-icon-btn .cad-phone-only {
+  .cad-shell .cad-more .cad-icon-btn .cad-phone-only {
     display: inline;
   }
 
-  .is-simple .cad-more .cad-sep,
-  .is-simple .cad-more .cad-desktop-only,
-  .is-simple .cad-more .cad-text-btn.cad-phone-only,
+  .cad-shell .cad-more .cad-sep,
+  .cad-shell .cad-more .cad-desktop-only,
+  .cad-shell .cad-more .cad-text-btn.cad-phone-only,
   .is-simple .cad-view-toggles {
     display: none;
   }
@@ -1234,4 +1234,137 @@
   .onb-card.is-left {
     left: 8px;
   }
+}
+
+/* Workshop dialogs: title block, ready-made circuits, lists. */
+.cad-dialog-wide {
+  width: min(880px, calc(100vw - 32px));
+  max-width: none;
+}
+
+.cad-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cad-dialog-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.cad-dialog-form {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.cad-blocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cad-blocks button {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid rgba(36, 31, 33, 0.14);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cad-blocks button:hover,
+.cad-blocks button:focus-visible {
+  border-color: #2563eb;
+}
+
+.cad-blocks strong {
+  font-size: 14px;
+}
+
+.cad-blocks small,
+.cad-list-empty {
+  color: #6b7280;
+}
+
+.cad-list-scroll {
+  max-height: 55vh;
+  margin: 10px 0;
+  overflow: auto;
+}
+
+.cad-list {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.cad-list th,
+.cad-list td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(36, 31, 33, 0.1);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cad-list th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+}
+
+.cad-wire-set {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(36, 31, 33, 0.18);
+  font-size: 13px;
+}
+
+.cad-wire-set select {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgba(36, 31, 33, 0.16);
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.cad-coil-link {
+  display: grid;
+  gap: 6px;
+}
+
+.cad-coil-link .action-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.cad-dialog-wide .inspector-tabs {
+  grid-template-columns: repeat(4, auto);
+}
+
+.cad-inspector .btn-block + .btn-block {
+  margin-top: 8px;
 }

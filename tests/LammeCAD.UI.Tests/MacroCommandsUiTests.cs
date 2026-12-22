@@ -65,11 +65,11 @@ public class MacroCommandsUiTests
     }
 
     [Fact]
-    public void Panel_lists_the_six_starters_searches_without_accents_and_keeps_favourites_first()
+    public void Panel_lists_the_starters_searches_without_accents_and_keeps_favourites_first()
     {
         using var rig = new Rig();
         var vm = Vm(rig);
-        vm.Macros.Items.Should().HaveCount(6).And.OnlyContain(i => i.IsStarter);
+        vm.Macros.Items.Should().HaveCount(StarterMacros.All.Count).And.OnlyContain(i => i.IsStarter);
         vm.Macros.SearchText = "arret";
         vm.Macros.Items.Select(i => i.Name).Should().Contain(StarterMacros.EmergencyStop).And.Contain(StarterMacros.StartStop);
         vm.Macros.SearchText = "";

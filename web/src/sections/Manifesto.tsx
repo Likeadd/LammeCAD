@@ -1,7 +1,7 @@
 import { Reveal } from '../components/Reveal';
 
 const STATS = [
-  { value: '634', label: 'symboles normalisés' },
+  { value: '646', label: 'symboles normalisés' },
   { value: '4', label: 'normes : IEC, ANSI, JIC, ISO' },
   { value: '16', label: 'modèles de rapports' },
   { value: '100 %', label: 'local, sans cloud obligatoire' }

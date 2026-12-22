@@ -31,7 +31,7 @@ export function Hero() {
             </a>
           </div>
           <p className="hero-meta hero-enter" style={{ '--enter': 3 } as CSSProperties}>
-            <span>634 symboles</span>
+            <span>646 symboles</span>
             <span>IEC · ANSI · JIC · ISO</span>
             <span>Gratuit en ligne</span>
           </p>

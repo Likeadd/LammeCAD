@@ -109,7 +109,7 @@ public class MacroRenderTests
     {
         var catalog = RealSymbols.FullIec();
         const int w = 192, h = 144;
-        using var sheet = new SKBitmap(w * 3, h * 2);
+        using var sheet = new SKBitmap(w * 3, h * ((StarterMacros.All.Count + 2) / 3));
         using (var canvas = new SKCanvas(sheet))
         {
             canvas.Clear(SKColors.White);

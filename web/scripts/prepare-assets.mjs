@@ -15,7 +15,7 @@ function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...walk(full));
-    else if (entry.name.endsWith('.json') && entry.name !== '_reference.json') out.push(full);
+    else if (entry.name.endsWith('.json')) out.push(full);
   }
   return out;
 }

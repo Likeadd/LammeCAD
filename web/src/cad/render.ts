@@ -4,6 +4,7 @@ import type {
   Entity,
   PinRef,
   Point,
+  ProjectInfo,
   ProjectState,
   ShapeEntity,
   SymbolDef,
@@ -13,7 +14,7 @@ import type {
 } from './types';
 import { FOLIO, WIRE_CLASSES } from './types';
 import { boundsIntersect, worldToScreen } from './geometry';
-import { entityBounds, getPins, symbolBounds } from './symbols';
+import { entityBounds, getPins } from './symbols';
 
 const FONT = '"Manrope Variable", Manrope, "Segoe UI", Arial, sans-serif';
 
@@ -32,6 +33,8 @@ export type RenderInput = {
   ghost?: { def: SymbolDef; x: number; y: number; rotation: number; mirror: boolean } | null;
   wireDraft?: Point[];
   wirePreview?: Point[] | null;
+  /** Other conductors of a set, drawn beside the wire being traced. */
+  wireCompanions?: Point[][];
   rectDraft?: { x1: number; y1: number; x2: number; y2: number } | null;
   shapeDraft?: ShapeEntity | null;
   marquee?: { x1: number; y1: number; x2: number; y2: number } | null;
@@ -285,15 +288,16 @@ function drawShapeEntity(ctx: CanvasRenderingContext2D, s: ShapeEntity, px: numb
   ctx.restore();
 }
 
+/** Title block area on the folio, in mm. */
+export const TITLE_BLOCK = { x: 230, y: 247, w: 178, h: 38 } as const;
+
 function drawTitleBlock(
   ctx: CanvasRenderingContext2D,
   projectName: string,
-  folio: { name: string; number: number; count: number }
+  folio: { name: string; number: number; count: number },
+  info: ProjectInfo | undefined
 ) {
-  const x = 230;
-  const y = 247;
-  const w = 178;
-  const h = 38;
+  const { x, y, w, h } = TITLE_BLOCK;
   ctx.save();
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(x, y, w, h);
@@ -325,12 +329,44 @@ function drawTitleBlock(
   const folioTitle = folio.name.length > 48 ? `${folio.name.slice(0, 45)}…` : folio.name;
   ctx.fillText(folioTitle, x + 4, y + 8.2);
   ctx.font = font(2.15, 500);
-  const name = projectName.length > 66 ? `${projectName.slice(0, 63)}…` : projectName;
-  ctx.fillText(name, x + 4, y + 18.5);
-  ctx.fillStyle = MUTED;
-  ctx.font = font(1.85, 500);
-  ctx.fillText('LammeCAD · Application en ligne', x + 4, y + 28.3);
-  ctx.fillText('A3 · 420 × 297 mm · Échelle 1:1', x + 4, y + 33.7);
+  const fit = (text: string, max: number) => {
+    if (ctx.measureText(text).width <= max) return text;
+    let cut = text;
+    while (cut && ctx.measureText(`${cut}…`).width > max) cut = cut.slice(0, -1);
+    return `${cut}…`;
+  };
+  ctx.fillText(fit(projectName, info?.client ? 88 : 148), x + 4, y + 18.5);
+  if (info) {
+    const cell = (label: string, value: string | undefined, cx: number, top: number, width: number) => {
+      ctx.fillStyle = MUTED;
+      ctx.font = font(1.6, 600);
+      ctx.fillText(label, cx + 2, top + 3);
+      ctx.fillStyle = INK;
+      ctx.font = font(2.3, 600);
+      ctx.fillText(fit(value ?? '', width - 4), cx + 2, top + 7.6);
+    };
+    if (info.client) cell('CLIENT', info.client, x + 96, y + 12.2, 60);
+    ctx.beginPath();
+    for (const cx of [44, 92, 128]) {
+      ctx.moveTo(x + cx, y + 23);
+      ctx.lineTo(x + cx, y + 33);
+    }
+    ctx.moveTo(x, y + 33);
+    ctx.lineTo(x + 156, y + 33);
+    ctx.stroke();
+    cell('N° D’AFFAIRE', info.affair, x + 2, y + 23.6, 42);
+    cell('DESSINÉ PAR', info.author, x + 44, y + 23.6, 48);
+    cell('DATE', info.date, x + 92, y + 23.6, 36);
+    cell('RÉVISION', info.revision, x + 128, y + 23.6, 28);
+    ctx.fillStyle = MUTED;
+    ctx.font = font(1.6, 500);
+    ctx.fillText('LammeCAD · A3 · 420 × 297 mm · Échelle 1:1', x + 4, y + 36.2);
+  } else {
+    ctx.fillStyle = MUTED;
+    ctx.font = font(1.85, 500);
+    ctx.fillText('LammeCAD · Application en ligne', x + 4, y + 28.3);
+    ctx.fillText('A3 · 420 × 297 mm · Échelle 1:1', x + 4, y + 33.7);
+  }
 
   ctx.textAlign = 'center';
   ctx.fillStyle = GREEN;
@@ -530,6 +566,7 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
     ghost,
     wireDraft,
     wirePreview,
+    wireCompanions,
     rectDraft,
     shapeDraft,
     marquee,
@@ -568,7 +605,7 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
   ctx.fillRect(0, 0, FOLIO.width, FOLIO.height);
   if (showGrid) drawGrid(ctx, zoom);
   drawFrame(ctx);
-  drawTitleBlock(ctx, project.name, folio ?? { name: 'Folio 1', number: 1, count: 1 });
+  drawTitleBlock(ctx, project.name, folio ?? { name: 'Folio 1', number: 1, count: 1 }, project.info);
 
   // Net highlight under the entities
   if (highlightWireIds.size > 0) {
@@ -635,9 +672,10 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
         ctx.save();
         ctx.font = font(2.1, 600);
         ctx.fillStyle = GREEN;
-        ctx.textAlign = 'center';
+        // Beside the bottom pin: under the symbol, the wire would run through the text.
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        refs.forEach((line, i) => ctx.fillText(line, (b.minX + b.maxX) / 2, b.maxY + 1.4 + i * 2.6));
+        refs.forEach((line, i) => ctx.fillText(line, b.maxX + 1.6, b.maxY - 4.6 + i * 2.6));
         ctx.restore();
       }
     } else if (e.kind === 'wire') {
@@ -671,7 +709,18 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
 
   // Ghost symbol
   if (ghost) {
-    const b = symbolBounds(ghost.def);
+    const body = {
+      id: '',
+      kind: 'symbol' as const,
+      symbolKey: ghost.def.key,
+      x: ghost.x,
+      y: ghost.y,
+      rotation: ghost.rotation,
+      mirror: ghost.mirror,
+      tag: '',
+      z: 0
+    };
+    const b = entityBounds(body, symbolMap);
     ctx.save();
     ctx.globalAlpha = 0.6;
     drawSymbolBody(
@@ -690,8 +739,8 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
     ctx.lineWidth = Math.max(0.3, 1.1 * px);
     ctx.setLineDash([2, 1.6]);
     ctx.strokeRect(
-      ghost.x + b.minX - 1.5,
-      ghost.y + b.minY - 1.5,
+      b.minX - 1.5,
+      b.minY - 1.5,
       b.maxX - b.minX + 3,
       b.maxY - b.minY + 3
     );
@@ -725,6 +774,19 @@ export function renderScene(ctx: CanvasRenderingContext2D, input: RenderInput) {
       ctx.strokeStyle = 'rgba(31,47,191,0.65)';
       ctx.lineWidth = Math.max(0.5, 1.3 * px);
       ctx.setLineDash([2.6, 1.8]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (wireCompanions && wireCompanions.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(31,47,191,0.45)';
+    ctx.lineWidth = Math.max(0.5, 1.3 * px);
+    ctx.setLineDash([2.6, 1.8]);
+    for (const path of wireCompanions) {
+      ctx.beginPath();
+      path.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.stroke();
     }
     ctx.restore();

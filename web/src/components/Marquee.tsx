@@ -1,6 +1,6 @@
 const ITEMS = [
   'IEC 60617',
-  '634 symboles',
+  '646 symboles',
   'Potentiels calculés',
   'ANSI / NEMA',
   'Folios A3',

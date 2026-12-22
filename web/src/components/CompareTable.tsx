@@ -1,6 +1,6 @@
 // Comparaison détaillée Gratuit (en ligne) / Pro (Windows), affichée dans les tarifs.
 export const COMPARE: { label: string; browser: string; desktop: string }[] = [
-  { label: 'Symboles', browser: '634 symboles', desktop: '634 symboles' },
+  { label: 'Symboles', browser: '646 symboles', desktop: '646 symboles' },
   { label: 'Folios', browser: 'Jusqu’à 50 folios A3', desktop: 'Folios illimités, formats personnalisés' },
   { label: 'Câblage', browser: 'Oui', desktop: 'Oui' },
   { label: 'Renvois bobine / contacts', browser: 'Oui', desktop: 'Oui' },
@@ -11,6 +11,8 @@ export const COMPARE: { label: string; browser: string; desktop: string }[] = [
     browser: '—',
     desktop: 'Règles complètes : câbles, tensions, implantation'
   },
+  { label: 'Schémas types', browser: '12 circuits câblés', desktop: '12 circuits, plus vos macros' },
+  { label: 'Listes', browser: 'Nomenclature, borniers, câbles et fils à l’écran', desktop: 'Éditables et exportables' },
   { label: 'Projets', browser: 'JSON, sauvegarde du navigateur', desktop: '.vcad, modèles, macros, révisions' },
   { label: 'Rapports', browser: '—', desktop: '16 modèles : PDF, Excel, CSV' },
   { label: 'Import', browser: 'JSON', desktop: 'DXF, Excel, .seexpprj' },

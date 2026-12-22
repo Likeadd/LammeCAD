@@ -1,5 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type {
   Camera,
   Entity,
@@ -24,13 +24,12 @@ import {
   screenToWorld,
   snapToGrid,
   sortByZDesc,
-  transformLocal,
   uid,
   zoomAt
 } from './geometry';
 import { allPins, entityBounds, nearestPin, nextTag } from './symbols';
 import { autoNumber, computePotentials, NO_POTENTIALS, verify } from './potentials';
-import { renderScene } from './render';
+import { renderScene, TITLE_BLOCK } from './render';
 import { createDemoProject, createEmptyProject, isDisposable } from './demo';
 import {
   exportProjectJson,
@@ -59,12 +58,21 @@ import {
   renameFolio
 } from './folios';
 import {
+  cutWires,
   findWireAttachments,
   followAttachedWires,
+  followPins,
+  parallelPath,
   pasteEntities,
+  placeSymbol,
+  slideWireSegment,
+  WIRE_SETS,
   wireJunctions,
+  wireSegmentAt,
   type WireAttachment
 } from './editing';
+import { insertBlock, type Block } from './blocks';
+import { BlocksDialog, ListsDialog, TitleBlockDialog } from './Dialogs';
 import {
   LESSON_BUTTON,
   lessonStep,
@@ -92,6 +100,8 @@ type DragState =
       /** Unselected wires whose ends sit on a moving symbol's pins: they follow it. */
       attachments: WireAttachment[];
       originalWires: Map<string, WireEntity>;
+      /** A wire dragged alone: the segment under the pointer slides, the ends stay connected. */
+      slide: { wireId: string; segment: number } | null;
     }
   | { type: 'pinch'; startDist: number; startZoom: number; anchor: Point }
   | { type: 'tap'; startX: number; startY: number; world: Point; shiftKey: boolean }
@@ -294,6 +304,13 @@ function CadWorkspace({
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool>('select');
   const [activeSymbolKey, setActiveSymbolKey] = useState<string | null>(null);
+  // Tag imposed on the contacts placed from their coil; it lasts as long as the symbol tool.
+  const [linkTag, setLinkTag] = useState<string | null>(null);
+  useEffect(() => {
+    if (tool !== 'symbol') setLinkTag(null);
+  }, [tool]);
+  const [chosenSet, setWireSet] = useState<(typeof WIRE_SETS)[number]>(WIRE_SETS[0]);
+  const [dialog, setDialog] = useState<'title' | 'blocks' | 'lists' | null>(null);
   const [rotation, setRotation] = useState(0);
   const [mirror, setMirror] = useState(false);
   const [showGrid, setShowGrid] = useState(true);
@@ -307,6 +324,8 @@ function CadWorkspace({
   const [guideMode, setGuideMode] = useState<OnboardingMode>(() => (welcomeWanted() ? 'welcome' : null));
   const [exported, setExported] = useState(false);
   const [simple, setSimple] = useState(simpleDisplay);
+  // The choice of conductors is hidden in the simple display: one wire at a time there.
+  const wireSet = simple ? WIRE_SETS[0] : chosenSet;
   const [marquee, setMarquee] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('props');
   const [highlightNet, setHighlightNet] = useState<number | null>(null);
@@ -484,31 +503,40 @@ function CadWorkspace({
 
   const ghost = useMemo(() => {
     if (tool !== 'symbol' || !activeDef || !cursorWorld) return null;
-    if (symbolNearPin && activeDef.connectionPoints && activeDef.connectionPoints.length > 0) {
-      const local = activeDef.connectionPoints[0].position;
-      const t = transformLocal({ x: local[0], y: local[1] }, rotation, mirror);
-      return {
-        def: activeDef,
-        x: symbolNearPin.x - t.x,
-        y: symbolNearPin.y - t.y,
-        rotation,
-        mirror
-      };
-    }
-    const p = snap ? snapToGrid(cursorWorld) : cursorWorld;
-    return { def: activeDef, x: p.x, y: p.y, rotation, mirror };
-  }, [tool, activeDef, cursorWorld, symbolNearPin, snap, rotation, mirror]);
+    const place = placeSymbol(
+      activeDef,
+      cursorWorld,
+      rotation,
+      mirror,
+      project.entities,
+      pins,
+      snap,
+      snapPx / camera.zoom
+    );
+    return { def: activeDef, ...place };
+  }, [tool, activeDef, cursorWorld, project.entities, pins, camera.zoom, snapPx, snap, rotation, mirror]);
 
   const wirePreview = useMemo(() => {
     if (tool !== 'wire' || wireDraft.length === 0 || !wireSnapPoint) return null;
     return orthogonalPath(wireDraft[wireDraft.length - 1], wireSnapPoint, shiftDown);
   }, [tool, wireDraft, wireSnapPoint, shiftDown]);
 
+  const wireCompanions = useMemo(() => {
+    if (tool !== 'wire' || wireSet.classes.length < 2 || wireDraft.length === 0) return [];
+    const path = [...wireDraft, ...(wirePreview?.slice(1) ?? [])];
+    if (path.length < 2) return [];
+    return wireSet.classes.slice(1).map((_, i) => parallelPath(path, (i + 1) * 10));
+  }, [tool, wireSet, wireDraft, wirePreview]);
+
   const snapIndicator = useMemo(() => {
     if (tool === 'wire') return wireSnapPoint;
     if (tool === 'symbol' && symbolNearPin) return { x: symbolNearPin.x, y: symbolNearPin.y };
     return null;
   }, [tool, wireSnapPoint, symbolNearPin]);
+
+  // While the view is dragged, one picture larger than the window slides under it: nothing is
+  // drawn again until its edge comes into sight.
+  const panCacheRef = useRef<{ canvas: HTMLCanvasElement; key: unknown[]; camera: Camera } | null>(null);
 
   // Main canvas render, at most once per display frame however many updates arrive.
   useEffect(() => {
@@ -523,30 +551,68 @@ function CadWorkspace({
       if (canvas.height !== ch) canvas.height = ch;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      renderScene(ctx, {
-        project,
-        symbolMap,
-        camera,
-        width: size.w,
-        height: size.h,
-        selectedIds,
-        hoverId,
-        highlightWireIds,
-        highlightPinKeys,
-        showGrid,
-        showPins,
-        ghost,
-        wireDraft,
-        wirePreview,
-        rectDraft,
-        shapeDraft,
-        marquee,
-        snapPoint: snapIndicator,
-        junctions,
-        crossRefs,
-        folio: { name: folioName(stored, activeFolio), number: activeFolio + 1, count: folioTotal }
-      });
+      const draw = (target: CanvasRenderingContext2D, view: Camera, width: number, height: number) => {
+        target.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderScene(target, {
+          project,
+          symbolMap,
+          camera: view,
+          width,
+          height,
+          selectedIds,
+          hoverId,
+          highlightWireIds,
+          highlightPinKeys,
+          showGrid,
+          showPins,
+          ghost,
+          wireDraft,
+          wirePreview,
+          wireCompanions,
+          rectDraft,
+          shapeDraft,
+          marquee,
+          snapPoint: snapIndicator,
+          junctions,
+          crossRefs,
+          folio: { name: folioName(stored, activeFolio), number: activeFolio + 1, count: folioTotal }
+        });
+      };
+      if (dragRef.current?.type !== 'pan') {
+        panCacheRef.current = null;
+        draw(ctx, camera, size.w, size.h);
+        return;
+      }
+      const mx = Math.round(size.w / 3);
+      const my = Math.round(size.h / 3);
+      // Everything the picture depends on, except where the view is.
+      const key = [project, camera.zoom, size, dpr, selectedIds, hoverId, highlightWireIds, highlightPinKeys, showGrid, showPins, ghost, wireDraft, wirePreview, junctions, crossRefs, stored, activeFolio];
+      let cache = panCacheRef.current;
+      const shift = (c: Camera) => ({ x: (camera.x - c.x) * camera.zoom, y: (camera.y - c.y) * camera.zoom });
+      const usable =
+        cache !== null &&
+        cache.key.every((v, i) => v === key[i]) &&
+        Math.abs(shift(cache.camera).x) <= mx &&
+        Math.abs(shift(cache.camera).y) <= my;
+      if (!cache || !usable) {
+        const picture = cache?.canvas ?? document.createElement('canvas');
+        const pw = Math.round((size.w + 2 * mx) * dpr);
+        const ph = Math.round((size.h + 2 * my) * dpr);
+        if (picture.width !== pw) picture.width = pw;
+        if (picture.height !== ph) picture.height = ph;
+        const pictureCtx = picture.getContext('2d');
+        if (!pictureCtx) {
+          draw(ctx, camera, size.w, size.h);
+          return;
+        }
+        const view = { zoom: camera.zoom, x: camera.x - mx / camera.zoom, y: camera.y - my / camera.zoom };
+        draw(pictureCtx, view, size.w + 2 * mx, size.h + 2 * my);
+        cache = { canvas: picture, key, camera };
+        panCacheRef.current = cache;
+      }
+      const s = shift(cache.camera);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(cache.canvas, -Math.round((mx + s.x) * dpr), -Math.round((my + s.y) * dpr));
     });
     return () => cancelAnimationFrame(frame);
   }, [
@@ -563,6 +629,7 @@ function CadWorkspace({
     ghost,
     wireDraft,
     wirePreview,
+    wireCompanions,
     rectDraft,
     shapeDraft,
     marquee,
@@ -620,19 +687,23 @@ function CadWorkspace({
       setWireDraft([]);
       return;
     }
-    const ent: WireEntity = {
-      id: uid(),
-      kind: 'wire',
-      points,
-      wireClass: 'control',
-      z: nextZ(project.entities)
-    };
-    const withWire = [...project.entities, ent];
+    const z = nextZ(project.entities);
+    const added = wireSet.classes.map(
+      (wireClass, i): WireEntity => ({
+        id: uid(),
+        kind: 'wire',
+        points: i === 0 ? points : parallelPath(points, i * 10),
+        wireClass,
+        z: z + i
+      })
+    );
+    const withWire = [...project.entities, ...added];
     const nextEntities = isPro ? autoNumber(withWire, symbolMap, otherFolioNumbers) : withWire;
     commit({ ...project, entities: nextEntities });
     setWireDraft([]);
-    showToast(isPro ? 'Fil ajouté et numéroté par potentiel' : 'Fil ajouté');
-  }, [wireDraft, project, symbolMap, otherFolioNumbers, isPro, commit, showToast]);
+    const what = added.length > 1 ? `${added.length} fils ajoutés` : 'Fil ajouté';
+    showToast(isPro ? `${what}, numérotation par potentiel` : what);
+  }, [wireDraft, wireSet, project, symbolMap, otherFolioNumbers, isPro, commit, showToast]);
 
   // Automatic tagging is a Pro feature: the free plan only gets the letter, to complete by hand.
   const newTag = useCallback(
@@ -711,27 +782,29 @@ function CadWorkspace({
         ? { ...e, rotation: (((e.rotation || 0) + 90) % 360 + 360) % 360 }
         : e
     );
-    commit({ ...project, entities: next });
-  }, [selectedIds, project, commit]);
+    commit({ ...project, entities: followPins(project.entities, next, selectedIds, symbolMap) });
+  }, [selectedIds, project, symbolMap, commit]);
 
   const mirrorSelected = useCallback(() => {
     if (!project.entities.some((e) => selectedIds.has(e.id) && e.kind === 'symbol')) return;
     const next = project.entities.map((e) =>
       selectedIds.has(e.id) && e.kind === 'symbol' ? { ...e, mirror: !e.mirror } : e
     );
-    commit({ ...project, entities: next });
-  }, [selectedIds, project, commit]);
+    commit({ ...project, entities: followPins(project.entities, next, selectedIds, symbolMap) });
+  }, [selectedIds, project, symbolMap, commit]);
 
   const updateSelected = useCallback(
     (patch: Record<string, unknown>) => {
       if (!selectedEntity) return;
       const updated = { ...selectedEntity, ...patch } as Entity;
+      const next = project.entities.map((e) => (e.id === selectedEntity.id ? updated : e));
+      // Position, rotation and mirror typed in the inspector: the wires stay on the pins.
       commit({
         ...project,
-        entities: project.entities.map((e) => (e.id === selectedEntity.id ? updated : e))
+        entities: followPins(project.entities, next, new Set([selectedEntity.id]), symbolMap)
       });
     },
-    [selectedEntity, project, commit]
+    [selectedEntity, project, symbolMap, commit]
   );
 
   const autoNumberAll = useCallback(() => {
@@ -992,8 +1065,9 @@ function CadWorkspace({
     if (!touchMode) librarySearchRef.current?.focus();
   };
 
-  const onPickSymbol = useCallback((def: SymbolDef) => {
+  const onPickSymbol = useCallback((def: SymbolDef, tag: string | null = null) => {
     setMobilePanel(null);
+    setLinkTag(tag);
     setActiveSymbolKey(def.key);
     setTool('symbol');
     setWireDraft([]);
@@ -1044,33 +1118,36 @@ function CadWorkspace({
   /** Click or tap with a placing tool: symbol, wire corner or text. */
   const applyTap = (world: Point, shiftKey: boolean) => {
     if (tool === 'symbol' && activeDef) {
-      let gx: number;
-      let gy: number;
-      const nearPin = nearestPin(pins, world, snapPx / camera.zoom);
-      if (nearPin && activeDef.connectionPoints && activeDef.connectionPoints.length > 0) {
-        const local = activeDef.connectionPoints[0].position;
-        const t = transformLocal({ x: local[0], y: local[1] }, rotation, mirror);
-        gx = nearPin.x - t.x;
-        gy = nearPin.y - t.y;
-      } else {
-        const p = snap ? snapToGrid(world) : world;
-        gx = p.x;
-        gy = p.y;
-      }
+      const place = placeSymbol(
+        activeDef,
+        world,
+        rotation,
+        mirror,
+        project.entities,
+        pins,
+        snap,
+        snapPx / camera.zoom
+      );
       const ent: SymbolEntity = {
         id: uid(),
         kind: 'symbol',
         symbolKey: activeDef.key,
-        x: gx,
-        y: gy,
-        rotation,
-        mirror,
-        tag: newTag(activeDef, project.entities),
+        x: place.x,
+        y: place.y,
+        rotation: place.rotation,
+        mirror: place.mirror,
+        tag: linkTag ?? newTag(activeDef, project.entities),
         z: nextZ(project.entities)
       };
-      commit({ ...project, entities: [...project.entities, ent] });
+      const opened = cutWires(project.entities, ent, activeDef);
+      const placed = [...opened, ent];
+      const cut = opened !== project.entities;
+      commit({
+        ...project,
+        entities: cut && isPro ? autoNumber(placed, symbolMap, otherFolioNumbers) : placed
+      });
       setSelectedIds(new Set([ent.id]));
-      showToast(`${ent.tag} · ${activeDef.name}`);
+      showToast(`${ent.tag} · ${activeDef.name}${cut ? ' · inséré dans le fil' : ''}`);
       return;
     }
 
@@ -1193,7 +1270,11 @@ function CadWorkspace({
             selectedIds: nextSel,
             moved: false,
             attachments: findWireAttachments(project.entities, nextSel, symbolMap),
-            originalWires
+            originalWires,
+            slide:
+              hit.kind === 'wire' && nextSel.size === 1
+                ? { wireId: hit.id, segment: wireSegmentAt(hit.points, world) }
+                : null
           };
           setMovingSnapshot(project.entities);
         }
@@ -1288,6 +1369,25 @@ function CadWorkspace({
       const dx = world.x - drag.startWorld.x;
       const dy = world.y - drag.startWorld.y;
       if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) drag.moved = true;
+      if (drag.slide) {
+        const wire = drag.originalWires.get(drag.slide.wireId);
+        const from = wire?.points[drag.slide.segment];
+        if (from) {
+          const moved = { x: from.x + dx, y: from.y + dy };
+          const to = snap ? snapToGrid(moved) : moved;
+          const slid = slideWireSegment(
+            drag.original.entities,
+            drag.slide.wireId,
+            drag.slide.segment,
+            drag.moved ? { x: to.x - from.x, y: to.y - from.y } : { x: 0, y: 0 },
+            allPins(drag.original.entities, symbolMap)
+          );
+          if (slid) {
+            setProject((prev) => ({ ...prev, entities: slid }));
+            return;
+          }
+        }
+      }
       const deltas = new Map<string, Point>();
       const movedEntities = drag.original.entities.map((ent) => {
         if (!drag.selectedIds.has(ent.id)) return ent;
@@ -1444,9 +1544,59 @@ function CadWorkspace({
     }
   };
 
-  const onDoubleClick = () => {
+  const onDoubleClick = (e: ReactMouseEvent<HTMLCanvasElement>) => {
     if (tool === 'wire') finishWire();
+    if (tool !== 'select' || readOnly) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const p = screenToWorld(e.clientX - rect.left, e.clientY - rect.top, camera);
+    const { x, y, w, h } = TITLE_BLOCK;
+    if (p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h) setDialog('title');
   };
+
+  const onPickBlock = (block: Block) => {
+    setDialog(null);
+    const tags = [...otherFolioEntities, ...project.entities].flatMap((e) => (e.kind === 'symbol' ? [e.tag] : []));
+    const cables = otherFolioEntities.flatMap((e) => (e.kind === 'wire' && e.cable ? [e.cable] : []));
+    const added = insertBlock(block, project.entities, [...tags, ...cables], symbolMap);
+    if (!added) {
+      showToast('Pas assez de place sur ce folio : ajoutez un folio, puis réessayez');
+      return;
+    }
+    commit({ ...project, entities: [...project.entities, ...added] });
+    setTool('select');
+    setSelectedIds(new Set(added.map((e) => e.id)));
+    setInspectorTab('props');
+    fitView();
+    showToast(`« ${block.name} » ajouté · glissez pour le déplacer`);
+  };
+
+  const saveTitleBlock = (name: string, folio: string, info: ProjectState['info']) => {
+    const { info: _previous, ...rest } = stored;
+    commitStored(renameFolio({ ...rest, name, ...(info ? { info } : {}) }, activeFolio, folio));
+    showToast('Cartouche mis à jour');
+  };
+
+  const coilTags = useMemo(
+    () =>
+      [
+        ...new Set(
+          [...otherFolioEntities, ...project.entities].flatMap((e) =>
+            e.kind === 'symbol' && e.tag && !e.tag.includes('?') && symbolMap.get(e.symbolKey)?.role === 'coil'
+              ? [e.tag]
+              : []
+          )
+        )
+      ].sort((a, b) => a.localeCompare(b, 'fr', { numeric: true })),
+    [otherFolioEntities, project.entities, symbolMap]
+  );
+
+  const onPlaceContact = useCallback(
+    (symbolKey: string, tag: string) => {
+      const def = symbolMap.get(symbolKey);
+      if (def) onPickSymbol(def, tag);
+    },
+    [symbolMap, onPickSymbol]
+  );
 
   // Keyboard shortcuts only apply while the pointer is over the canvas or the canvas has focus.
   useEffect(() => {
@@ -1738,14 +1888,23 @@ function CadWorkspace({
             <button type="button" className="cad-text-btn" onClick={handleDemo} disabled={readOnly}>
               Exemple
             </button>
+            <button type="button" className="cad-text-btn" onClick={() => setDialog('blocks')} disabled={readOnly}>
+              Schémas types
+            </button>
+            <button type="button" className="cad-text-btn" onClick={() => setDialog('title')} disabled={readOnly}>
+              Cartouche
+            </button>
+            <button type="button" className="cad-text-btn" onClick={() => setDialog('lists')}>
+              Listes
+            </button>
             <button type="button" className="cad-text-btn" onClick={() => fileInputRef.current?.click()} disabled={readOnly}>
               <Icon name="upload" size={14} /> Importer
             </button>
             <button type="button" className="cad-text-btn" onClick={handleExportJson}>
-              <Icon name="download" size={14} /> {simple ? 'Exporter le projet' : 'JSON'}
+              <Icon name="download" size={14} /> Exporter le projet
             </button>
             <button type="button" className="cad-text-btn primary" onClick={handleExportPng}>
-              <Icon name="image" size={14} /> {simple ? 'Image PNG' : 'PNG'}
+              <Icon name="image" size={14} /> Image PNG
             </button>
             {pdfButton('cad-desktop-only')}
             <button
@@ -1947,6 +2106,22 @@ function CadWorkspace({
                 }
               }}
             />
+            {tool === 'wire' && !simple && (
+              <label className="cad-wire-set">
+                Conducteurs
+                <select
+                  value={wireSet.id}
+                  onChange={(e) => setWireSet(WIRE_SETS.find((s) => s.id === e.target.value) ?? WIRE_SETS[0])}
+                  title="Conducteurs tracés ensemble, espacés de 10 mm"
+                >
+                  {WIRE_SETS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {tool === 'wire' && wireDraft.length > 0 && (
               <div className="cad-wire-actions">
                 <button type="button" className="btn-soft btn-small" onClick={() => setWireDraft([])}>
@@ -1974,6 +2149,9 @@ function CadWorkspace({
                   <div>
                     <button type="button" className="btn-soft is-main" onClick={openLibrary}>
                       Poser un symbole
+                    </button>
+                    <button type="button" className="btn-soft" onClick={() => setDialog('blocks')}>
+                      Partir d’un schéma type
                     </button>
                     {emptyProject && (
                       <button type="button" className="btn-soft" onClick={handleDemo}>
@@ -2035,6 +2213,9 @@ function CadWorkspace({
                   <li><kbd>Ctrl</kbd> + <kbd>D</kbd><span>Dupliquer la sélection</span></li>
                   <li><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd><span>Copier / coller</span></li>
                   <li><kbd>Flèches</kbd><span>Déplacer de 5 mm (Maj : 1 mm)</span></li>
+                  <li>Glisser un fil<span>Déplacer un segment, les extrémités restent raccordées</span></li>
+                  <li>Poser sur un fil<span>Le symbole s’insère et coupe le fil</span></li>
+                  <li>Double-clic sur le cartouche<span>Le remplir</span></li>
                   <li>Deux doigts<span>Zoomer et déplacer la vue (tactile)</span></li>
                   <li><kbd>Suppr</kbd><span>Supprimer la sélection</span></li>
                   <li><kbd>Ctrl</kbd> + <kbd>Z</kbd><span>Annuler</span></li>
@@ -2136,6 +2317,9 @@ function CadWorkspace({
           highlightNet={highlightNet}
           onHighlightNet={onHighlightNet}
           onUpdate={updateSelected}
+          coilTags={coilTags}
+          onPlaceContact={onPlaceContact}
+          onEditTitleBlock={() => setDialog('title')}
           onDelete={deleteSelected}
           onDuplicate={duplicateSelected}
           onRotate={rotateSelected}
@@ -2200,6 +2384,19 @@ function CadWorkspace({
             </button>
           </div>
         </Modal>
+      )}
+
+      {dialog === 'title' && (
+        <TitleBlockDialog
+          project={stored}
+          folioName={folioName(stored, activeFolio)}
+          onSave={saveTitleBlock}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === 'blocks' && <BlocksDialog onPick={onPickBlock} onClose={() => setDialog(null)} />}
+      {dialog === 'lists' && (
+        <ListsDialog project={stored} symbolMap={symbolMap} isPro={isPro} onClose={() => setDialog(null)} />
       )}
 
       {accountOpen && (

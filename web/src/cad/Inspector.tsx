@@ -142,6 +142,9 @@ export const Inspector = memo(function Inspector({
   highlightNet,
   onHighlightNet,
   onUpdate,
+  coilTags,
+  onPlaceContact,
+  onEditTitleBlock,
   onDelete,
   onDuplicate,
   onRotate,
@@ -165,6 +168,11 @@ export const Inspector = memo(function Inspector({
   highlightNet: number | null;
   onHighlightNet: (index: number | null) => void;
   onUpdate: (patch: Record<string, unknown>) => void;
+  /** Tags of the coils of the project, to attach a contact to. */
+  coilTags: string[];
+  /** Starts placing a contact that carries the tag of its coil. */
+  onPlaceContact: (symbolKey: string, tag: string) => void;
+  onEditTitleBlock: () => void;
   onDelete: () => void;
   onDuplicate: () => void;
   onRotate: () => void;
@@ -272,6 +280,9 @@ export const Inspector = memo(function Inspector({
                   <button type="button" className="btn-soft btn-block" onClick={onAutoNumber}>
                     Numéroter les fils par potentiel {!isPro && <span className="pro-badge">Pro</span>}
                   </button>
+                  <button type="button" className="btn-soft btn-block" onClick={onEditTitleBlock}>
+                    Remplir le cartouche
+                  </button>
                 </>
               )}
             </>
@@ -312,6 +323,16 @@ export const Inspector = memo(function Inspector({
               onDelete={onDelete}
               onRotate={onRotate}
               onMirror={onMirror}
+            />
+          )}
+
+          {single?.kind === 'symbol' && (
+            <CoilLink
+              entity={single}
+              def={symbolMap.get(single.symbolKey)}
+              coilTags={coilTags}
+              onUpdate={onUpdate}
+              onPlaceContact={onPlaceContact}
             />
           )}
 
@@ -592,6 +613,65 @@ function SymbolProps({
   );
 }
 
+const CONTACTS = [
+  { key: 'iec.relay.contact_no', label: 'NO' },
+  { key: 'iec.relay.contact_nc', label: 'NF' },
+  { key: 'iec.relay.contact_power_3p', label: 'Puissance' }
+];
+
+/** Coil and contacts of one device: places contacts from the coil, attaches a contact to a coil. */
+function CoilLink({
+  entity,
+  def,
+  coilTags,
+  onUpdate,
+  onPlaceContact
+}: {
+  entity: SymbolEntity;
+  def: SymbolDef | undefined;
+  coilTags: string[];
+  onUpdate: (patch: Record<string, unknown>) => void;
+  onPlaceContact: (symbolKey: string, tag: string) => void;
+}) {
+  if (def?.role === 'coil') {
+    const named = entity.tag !== '' && !entity.tag.includes('?');
+    return (
+      <div className="cad-coil-link">
+        <span className="prop-section-label">Poser un contact de {named ? entity.tag : 'cette bobine'}</span>
+        {named ? (
+          <div className="action-grid">
+            {CONTACTS.map((c) => (
+              <button key={c.key} type="button" className="btn-soft" onClick={() => onPlaceContact(c.key, entity.tag)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="cad-panel-note">Donnez d’abord un repère à la bobine, par exemple K1.</p>
+        )}
+      </div>
+    );
+  }
+  const isContact = def?.functionLetter === 'K' && /contact/i.test(def.role ?? '');
+  if (!isContact || coilTags.length === 0) return null;
+  return (
+    <label className="prop-field">
+      <span>Bobine qui le commande</span>
+      <select
+        value={coilTags.includes(entity.tag) ? entity.tag : ''}
+        onChange={(e) => e.target.value && onUpdate({ tag: e.target.value })}
+      >
+        <option value="">Choisir…</option>
+        {coilTags.map((tag) => (
+          <option key={tag} value={tag}>
+            {tag}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function WireProps({
   isPro,
   entity,
@@ -640,6 +720,21 @@ function WireProps({
           ))}
         </select>
       </label>
+      <div className="prop-row">
+        <TextField
+          label="Section (mm²)"
+          value={entity.section ?? ''}
+          placeholder="Ex. 1,5"
+          onCommit={(v) => onUpdate({ section: v.trim().slice(0, 20) || undefined })}
+        />
+        <TextField
+          label="Câble"
+          value={entity.cable ?? ''}
+          placeholder="Ex. W1"
+          onCommit={(v) => onUpdate({ cable: v.trim().slice(0, 40) || undefined })}
+          mono
+        />
+      </div>
       {isPro && <div className="prop-net">
         <span className="prop-section-label">Potentiel calculé</span>
         {net ? (

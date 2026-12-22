@@ -20,7 +20,7 @@ const QUESTIONS = [
   },
   {
     q: 'Que contient la version gratuite ?',
-    a: 'Gratuitement, le dessin de projets jusqu’à 50 folios A3 : 634 symboles, fils orthogonaux accrochés aux broches, classes de conducteurs, texte et formes, rotation, miroir, duplication, annuler/rétablir, renvois bobine et contacts, import et export JSON, export PDF et PNG, et sauvegarde locale. Les repères et les numéros de fil se saisissent à la main. L’offre Pro ajoute le calcul des potentiels, la numérotation, le repérage automatique et le contrôle.'
+    a: 'Gratuitement, le dessin de projets jusqu’à 50 folios A3 : 646 symboles, fils orthogonaux accrochés aux broches, classes de conducteurs, texte et formes, rotation, miroir, duplication, annuler/rétablir, renvois bobine et contacts, 12 schémas types, cartouche, nomenclature et listes à l’écran, import et export JSON, export PDF et PNG, et sauvegarde locale. Les repères et les numéros de fil se saisissent à la main. L’offre Pro ajoute le calcul des potentiels, la numérotation, le repérage automatique et le contrôle.'
   },
   {
     q: 'Combien de postes sont inclus dans l’offre Studio ?',

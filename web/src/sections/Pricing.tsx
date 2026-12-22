@@ -16,9 +16,10 @@ const PLANS = [
     tagline: 'Pour dessiner, essayer et partager vos folios.',
     features: [
       'Dessin en ligne, sans installation',
-      '634 symboles IEC, ANSI, JIC et ISO',
+      '646 symboles IEC, ANSI, JIC et ISO',
       'Jusqu’à 50 folios, sauvegarde locale dans le navigateur',
       'Renvois bobine / contacts',
+      '12 schémas types, cartouche et listes à l’écran',
       'Export PDF A3, PNG et JSON',
       'Repères et numéros de fil saisis à la main'
     ],

@@ -49,11 +49,11 @@ const FEATURES: Feature[] = [
     id: 'symboles',
     number: '02',
     label: 'Bibliothèque',
-    title: '634 symboles, dessinés à partir des normes publiques.',
+    title: '646 symboles, dessinés à partir des normes publiques.',
     body:
       'IEC, ANSI, JIC et ISO : chaque symbole est vectoriel, lisible à tout zoom et décrit par ses broches. Recherchez par famille, posez au clic, faites pivoter ou reflétez sans perdre les connexions.',
     points: [
-      '634 symboles vectoriels, avec leurs broches',
+      '646 symboles vectoriels, avec leurs broches',
       'Recherche par norme, famille et mot-clé',
       'Broches, renvois et étiquettes gérés par le moteur'
     ],
