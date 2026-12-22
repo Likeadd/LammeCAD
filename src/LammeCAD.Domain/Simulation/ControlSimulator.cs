@@ -49,7 +49,13 @@ public sealed class ControlSimulator
     private static readonly Regex ReturnRx = new(@"^(N|0\s*V|M|L-|-|0)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private sealed record Edge(int A, int B, SwitchKind Kind, bool Timed, string Device, EntityId Symbol);
-    private sealed record LoadItem(EntityId Symbol, string Device, SymbolRole Role, int[] Nodes);
+    private sealed record LoadItem(EntityId Symbol, string Device, SymbolRole Role, int[] Nodes, int[][] Windings);
+
+    /// <summary>Bornes d'enroulement triphasé reconnues sur un moteur.</summary>
+    private static readonly string[][] ThreePhasePins =
+    {
+        new[] { "U", "V", "W" }, new[] { "U1", "V1", "W1" }, new[] { "T1", "T2", "T3" }, new[] { "1U", "1V", "1W" }, new[] { "2U", "2V", "2W" },
+    };
 
     private readonly List<Edge> _edges = new();
     private readonly List<LoadItem> _loads = new();
@@ -75,7 +81,7 @@ public sealed class ControlSimulator
         {
             _potentials.Add(p);
             var names = p.Names.Concat(p.Number is { Length: > 0 } n ? new[] { n } : Array.Empty<string>()).Select(x => x.Trim()).ToList();
-            _supply.Add(names.FirstOrDefault(x => SupplyRx.IsMatch(x) && !ReturnRx.IsMatch(x)));
+            _supply.Add(names.FirstOrDefault(IsSupplyName));
             _return.Add(names.FirstOrDefault(x => ReturnRx.IsMatch(x)));
             int idx = _potentials.Count - 1;
             foreach (var m in p.Members.Where(m => !m.IsWire)) _nodeOfPin[m] = idx;
@@ -99,7 +105,9 @@ public sealed class ControlSimulator
                 coils[device] = (mode, delay);
             }
             if (def.Role is SymbolRole.Coil or SymbolRole.Indicator or SymbolRole.Load or SymbolRole.Motor)
-                _loads.Add(new LoadItem(s.Id, device, def.Role, def.ConnectionPoints.Select(c => Node(c.Id)).ToArray()));
+                _loads.Add(new LoadItem(s.Id, device, def.Role, def.ConnectionPoints.Select(c => Node(c.Id)).ToArray(),
+                    def.Role != SymbolRole.Motor ? Array.Empty<int[]>()
+                        : ThreePhasePins.Where(t => t.All(id => def.ConnectionPoints.Any(c => c.Id == id))).Select(t => t.Select(Node).ToArray()).ToArray()));
             foreach (var path in Paths(def))
             {
                 int a = Node(path.PinA), b = Node(path.PinB);
@@ -114,10 +122,34 @@ public sealed class ControlSimulator
             .ToDictionary(kv => kv.Key, kv => (IReadOnlyList<EntityId>)kv.Value, StringComparer.Ordinal);
     }
 
+    /// <summary>Nom de potentiel d'une source (L, L1…, +24 V…), par opposition à un retour (N, 0 V…).</summary>
+    public static bool IsSupplyName(string name) => SupplyRx.IsMatch(name.Trim()) && !ReturnRx.IsMatch(name.Trim());
+
+    /// <summary>
+    /// Appareil branché en dérivation (parafoudre, déclencheur, contrôleur d'isolement, sectionneur de terre) : ne laisse pas passer le circuit.
+    /// </summary>
+    private static bool IsShunt(string key) =>
+        new[] { "surge", "release", "insulation_monitor", "earth_switch" }.Any(k => key.Contains(k, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Pôles (entrée, sortie) d'un appareil de puissance : L1-T1, L2-T2… et N-NT quand les bornes portent ces noms (quel que soit l'ordre de
+    /// déclaration), sinon bornes consécutives 1-2, 3-4, 5-6. Bornes de terre exclues. Commutateur de sources I / II / O : position I.
+    /// </summary>
+    internal static IReadOnlyList<(string In, string Out)> Poles(SymbolDefinition def)
+    {
+        if (def.Role == SymbolRole.Protection && IsShunt(def.Key)) return Array.Empty<(string, string)>();
+        var ids = def.ConnectionPoints.Where(c => c.Type != PinType.Earth).Select(c => c.Id).ToList();
+        if (ids.Contains("I") && ids.Contains("II") && ids.Contains("O")) return new[] { ("I", "O") };
+        var named = ids.Where(id => id == "N" || (id.Length == 2 && id[0] == 'L' && char.IsDigit(id[1])))
+            .Select(id => (In: id, Out: id == "N" ? "NT" : "T" + id[1])).Where(p => ids.Contains(p.Out)).ToList();
+        if (named.Count > 0) return named;
+        return Enumerable.Range(0, ids.Count / 2).Select(i => (ids[2 * i], ids[2 * i + 1])).ToList();
+    }
+
     /// <summary>
     /// Éléments de coupure d'un symbole. Repérage IEC à deux chiffres (dizaine = rang, unité = fonction) : 1-2 NF, 3-4 NO, 1-4 NO d'un inverseur,
-    /// 5-6 NF temporisé, 7-8 NO temporisé, 5-8 NO temporisé d'un inverseur. Contacts de puissance : pôles 1-2, 3-4, 5-6 (NO). Protection : pôles
-    /// consécutifs toujours fermés (protection armée). Sinon, contact à deux broches selon son rôle. Liens internes : toujours fermés.
+    /// 5-6 NF temporisé, 7-8 NO temporisé, 5-8 NO temporisé d'un inverseur. Contacts de puissance : pôles (<see cref="Poles"/>) NO. Protection :
+    /// pôles toujours fermés (protection armée) ; contacts auxiliaires d'un relais de surcharge : 95-96 NF, 97-98 NO. Sinon, contact à deux broches selon son rôle. Liens internes : toujours fermés.
     /// </summary>
     public static IReadOnlyList<SwitchPath> Paths(SymbolDefinition def)
     {
@@ -128,10 +160,12 @@ public sealed class ControlSimulator
         switch (def.Role)
         {
             case SymbolRole.PowerContact:
-                for (int i = 0; i + 1 < pins.Count; i += 2) list.Add(new SwitchPath(pins[i].Id, pins[i + 1].Id, SwitchKind.NormallyOpen, false));
+                list.AddRange(Poles(def).Select(p => new SwitchPath(p.In, p.Out, SwitchKind.NormallyOpen, false)));
                 return list;
+            case SymbolRole.Protection when pins.Count > 0 && pins.All(p => p.Label is "95" or "96" or "97" or "98"):
+                break;
             case SymbolRole.Protection:
-                for (int i = 0; i + 1 < pins.Count; i += 2) list.Add(new SwitchPath(pins[i].Id, pins[i + 1].Id, SwitchKind.Always, false));
+                list.AddRange(Poles(def).Select(p => new SwitchPath(p.In, p.Out, SwitchKind.Always, false)));
                 return list;
             case SymbolRole.ContactNo or SymbolRole.ContactNc or SymbolRole.ContactCo or SymbolRole.Generic or SymbolRole.Sensor:
                 break;
@@ -151,8 +185,9 @@ public sealed class ControlSimulator
                 Add('1', '2', SwitchKind.NormallyClosed, false);
                 Add('3', '4', SwitchKind.NormallyOpen, false);
                 if (Pin('3') == null) Add('1', '4', SwitchKind.NormallyOpen, false);
-                Add('5', '6', SwitchKind.NormallyClosed, true);
-                Add('7', '8', SwitchKind.NormallyOpen, true);
+                bool timed = g.Key != '9';   // 95-96 / 97-98 : contacts d'un relais de surcharge, non temporisés
+                Add('5', '6', SwitchKind.NormallyClosed, timed);
+                Add('7', '8', SwitchKind.NormallyOpen, timed);
                 if (Pin('7') == null) Add('5', '8', SwitchKind.NormallyOpen, true);
             }
             if (list.Any(p => p.Kind != SwitchKind.Always)) return list;
@@ -244,6 +279,9 @@ public sealed class ControlSimulator
             var phases = groups.Where(supplies.ContainsKey).SelectMany(g => supplies[g]).Distinct().ToList();
             bool hasReturn = groups.Any(returns.ContainsKey);
             bool on = phases.Count >= 2 || (phases.Count >= 1 && hasReturn);
+            // moteur triphasé : trois phases différentes sur un même enroulement (deux phases ne le font pas tourner)
+            if (on && l.Windings.Length > 0)
+                on = l.Windings.Any(w => w.All(x => x >= 0) && w.Select(Find).SelectMany(g => supplies.TryGetValue(g, out var s) ? s : Enumerable.Empty<string>()).Distinct().Count() >= 3);
             if (!on) continue;
             powered.Add(l.Symbol);
             if (l.Role == SymbolRole.Coil) next.Add(l.Device);

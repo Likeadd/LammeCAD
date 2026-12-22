@@ -2,6 +2,7 @@ using System.Globalization;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Potentials;
+using LammeCAD.Domain.Simulation;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Wiring;
 
@@ -74,6 +75,12 @@ internal static class SafetyRules
         bool Connected(SymbolInstance s, string pin) => pot.OfPin(s.Id, pin) is { } p && p.Members.Any(m => m.Entity != s.Id);
         string Name(SymbolInstance s) => s.Tag.Trim().Length > 0 ? s.Tag.Trim() : ctx.Describe(s.Id);
 
+        // sorties de protection : un potentiel nommé alimenté par l'une d'elles est déjà protégé
+        var protectedOutputs = new HashSet<NodeRef>();
+        foreach (var s in symbols)
+            if (defs.TryGetValue(s.Id, out var d) && d.Role == SymbolRole.Protection)
+                foreach (var pole in ControlSimulator.Poles(d)) protectedOutputs.Add(new NodeRef(s.Id, pole.Out));
+
         foreach (var s in symbols)
         {
             if (!defs.TryGetValue(s.Id, out var def)) continue;
@@ -94,17 +101,22 @@ internal static class SafetyRules
                 }
                 case SymbolRole.Load or SymbolRole.Motor when On(LoadUnprotected):
                 {
-                    // la charge partage un potentiel avec une borne de source : rien (protection, contacteur, interrupteur) entre les deux
+                    // la charge partage un potentiel avec une borne de source, ou un potentiel nommé comme une source (renvoi L1, +24 V…) sans
+                    // sortie de protection : rien (protection, contacteur, interrupteur) entre les deux
                     var sources = new SortedSet<string>(StringComparer.Ordinal);
                     var related = new List<EntityId>();
                     foreach (var p in pins)
                         if (pot.OfPin(s.Id, p) is { } potential)
+                        {
+                            if (!potential.Members.Any(protectedOutputs.Contains))
+                                foreach (var name in potential.Names.Append(potential.Number ?? "").Where(ControlSimulator.IsSupplyName)) sources.Add(name.Trim());
                             foreach (var m in potential.Members.Where(m => !m.IsWire && m.Entity != s.Id))
                                 if (defs.TryGetValue(m.Entity, out var od) && od.Role == SymbolRole.Source && ctx.Report.All.GetValueOrDefault(m.Entity) is SymbolInstance src)
                                 {
                                     sources.Add(Name(src));
                                     related.Add(src.Id);
                                 }
+                        }
                     if (sources.Count > 0) yield return Make(LoadUnprotected, s.Id, Name(s) + " ← " + string.Join(", ", sources), related);
                     break;
                 }

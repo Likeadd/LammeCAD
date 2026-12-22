@@ -11,6 +11,9 @@
     <PackageVersion Include="SkiaSharp.Views.WPF" Version="2.88.9" />
     <!-- Infrastructure -->
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="8.0.10" />
+    <!-- Dépendances transitives relevées à cause d'avis de sécurité (GHSA-2m69-gcr7-jv3q ; GHSA-f32c-w444-8ppv, GHSA-qj66-m88j-hmgj) -->
+    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+    <PackageVersion Include="System.IO.Packaging" Version="8.0.1" />
     <PackageVersion Include="Dapper" Version="2.1.35" />
     <PackageVersion Include="netDxf" Version="2023.11.10" />
     <PackageVersion Include="ClosedXML" Version="0.104.1" />

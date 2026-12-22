@@ -2366,7 +2366,7 @@ Steps to reproduce:
   <data name="cloud.field.server" xml:space="preserve"><value>Server address (development)</value></data>
   <data name="cloud.field.email" xml:space="preserve"><value>Email address</value></data>
   <data name="cloud.field.password" xml:space="preserve"><value>Password (at least 8 characters)</value></data>
-  <data name="cloud.bad.server" xml:space="preserve"><value>Invalid server address (http:// or https:// expected).</value></data>
+  <data name="cloud.bad.server" xml:space="preserve"><value>Invalid server address: https:// expected (http:// is accepted only for a server on this computer).</value></data>
   <data name="cloud.bad.email" xml:space="preserve"><value>Invalid email address.</value></data>
   <data name="cloud.bad.password" xml:space="preserve"><value>The password must contain at least 8 characters.</value></data>
   <data name="cloud.bad.name" xml:space="preserve"><value>Invalid project name (1 to 200 characters).</value></data>

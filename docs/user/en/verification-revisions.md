@@ -12,7 +12,7 @@
 `check.conformity` (`F6`) runs the checks before building the cabinet or the installation, on the power and control diagrams, even half drawn. Findings are sorted by severity in the Verification tab; a double click goes to the fault.
 
 - **Shorted coil** (error): both terminals on the same potential. **Coil without return**: one terminal wired, the other free.
-- **Unprotected load**: a motor or load shares a potential with a source terminal, with no breaker, fuse or contactor in between.
+- **Unprotected load**: a motor or load shares a potential with a source terminal, with no breaker, fuse or contactor in between. A cross-reference or wire named like a source (L1, +24 V…) also counts, unless a drawn protection feeds that potential.
 - **Wire section too small**: wire section (wire type, e.g. "1.5 mm²") below the usual section for the protection rating (`rating` or `calibre` attribute, e.g. "16A"). Indicative table, to be validated.
 - **Earth terminal without PE** (error): an equipment earth terminal is not wired. **Wire class mismatch**: a wire of the PE potential in another class, or a PE-class wire on another named potential.
 - Also included: short circuits between named potentials (phases, neutral, PE), free pins, contacts without coil or in excess, voltage conflicts, green-yellow wire outside PE.
@@ -26,7 +26,7 @@ This is a logical check of the diagram: it replaces neither a qualified electric
 - Live wires are red, powered loads (coils, lamps, motors) are framed in green, operated devices and energised coils in orange.
 - An energised coil switches every contact with the same tag, on every folio: self-hold, interlocks and power contacts follow.
 - Timers: on-delay or off-delay coil, delay read from the `delay` attribute (3 s by default), timed contacts numbered 55-56 / 57-58 or 65-66 / 67-68…
-- On the power side, protections are assumed to be armed: a motor runs when its contactor is closed.
+- On the power side, protections are assumed to be armed: a motor runs when its contactor is closed. A three-phase motor needs all three phases. The 95-96 / 97-98 contact of an overload relay trips with a click. A source changeover switch is assumed to be in position I; a surge arrester or a release does not conduct.
 - A short circuit (phase linked to neutral or another phase with no load) is reported and shown dashed in purple; so is a diagram that does not settle (chattering relays).
 - `sim.reset` puts everything back at rest. The simulation does not change the project and is not saved; any change to the diagram stops it.
 

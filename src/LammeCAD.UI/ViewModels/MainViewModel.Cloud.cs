@@ -8,7 +8,7 @@ namespace LammeCAD.UI.ViewModels;
 
 /// <summary>
 /// Compte en ligne (serveur de développement, sans base de données) : connexion, envoi du folio actif et ouverture d'un projet
-/// partagé avec l'atelier web. Le jeton et l'adresse du serveur sont enregistrés dans les réglages utilisateur (développement uniquement).
+/// partagé avec l'atelier web. L'adresse du serveur est enregistrée dans les réglages utilisateur, le jeton aussi mais chiffré (<see cref="SessionSecret"/>).
 /// </summary>
 public sealed partial class MainViewModel
 {
@@ -19,7 +19,7 @@ public sealed partial class MainViewModel
     public CloudClient? CloudOverride { get; set; }
 
     public string CloudServerUrl => string.IsNullOrWhiteSpace(Settings.CloudUrl) ? CloudClient.DefaultUrl : Settings.CloudUrl.Trim();
-    public bool CloudSignedIn => !string.IsNullOrEmpty(Settings.CloudToken);
+    public bool CloudSignedIn => SessionSecret.Unprotect(Settings.CloudToken).Length > 0;
     public string CloudEmail => Settings.CloudEmail;
 
     private CloudClient CloudFor(string url) =>
@@ -28,6 +28,11 @@ public sealed partial class MainViewModel
     private void RegisterCloudCommands()
     {
         const string F = "Fichier";
+        if (SessionSecret.IsPlain(Settings.CloudToken))   // réglages d'une version antérieure : jeton en clair
+        {
+            Settings.CloudToken = SessionSecret.Protect(Settings.CloudToken);
+            SaveSettings();
+        }
         Reg("cloud.signin", "Compte en ligne : se connecter…", F, "F-01", null, _ => CloudSignIn(), null, sep: true);
         Reg("cloud.signout", "Compte en ligne : se déconnecter", F, "F-01", null, _ => CloudSignOut(), _ => CloudSignedIn);
         Reg("cloud.push", "Envoyer le projet en ligne…", F, "F-01", null, p => CloudPush(p as string), _ => CloudSignedIn && HasFolio(null));
@@ -83,7 +88,7 @@ public sealed partial class MainViewModel
         string? Check()
         {
             var cleanUrl = url.Trim();
-            if (cleanUrl.Length == 0 || !Uri.TryCreate(cleanUrl, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            if (cleanUrl.Length == 0 || !CloudClient.IsAllowedServer(cleanUrl))
                 return Text.Get("cloud.bad.server");
             var mail = email.Trim();
             if (mail.Length > 200 || mail.IndexOf('@') < 1 || mail.IndexOf('.') < 0) return Text.Get("cloud.bad.email");
@@ -100,7 +105,7 @@ public sealed partial class MainViewModel
                 ? client.RegisterAsync(email.Trim(), password).GetAwaiter().GetResult()
                 : client.LoginAsync(email.Trim(), password).GetAwaiter().GetResult();
             Settings.CloudUrl = cleanUrlText;
-            Settings.CloudToken = session.Token;
+            Settings.CloudToken = SessionSecret.Protect(session.Token);
             Settings.CloudEmail = session.Email;
             _cloud = CloudOverride == null ? client : null;
             _cloudCachedUrl = cleanUrlText;
@@ -114,7 +119,7 @@ public sealed partial class MainViewModel
 
     private void CloudSignOut()
     {
-        var token = Settings.CloudToken;
+        var token = SessionSecret.Unprotect(Settings.CloudToken);
         var client = CloudOverride ?? _cloud;
         _cloud = null;
         _cloudCachedUrl = "";
@@ -149,7 +154,7 @@ public sealed partial class MainViewModel
         try
         {
             var client = CloudFor(CloudServerUrl);
-            var token = Settings.CloudToken;
+            var token = SessionSecret.Unprotect(Settings.CloudToken);
             var list = client.ListProjectsAsync(token).GetAwaiter().GetResult();
             var existing = list.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.Ordinal));
             var saved = client.SaveProjectAsync(token, existing?.Id, name, encoded.Json).GetAwaiter().GetResult();
@@ -165,7 +170,7 @@ public sealed partial class MainViewModel
     private void CloudPull(string? given)
     {
         var client = CloudFor(CloudServerUrl);
-        var token = Settings.CloudToken;
+        var token = SessionSecret.Unprotect(Settings.CloudToken);
         try
         {
             var list = client.ListProjectsAsync(token).GetAwaiter().GetResult();
@@ -211,7 +216,7 @@ public sealed partial class MainViewModel
     private void CloudDelete()
     {
         var client = CloudFor(CloudServerUrl);
-        var token = Settings.CloudToken;
+        var token = SessionSecret.Unprotect(Settings.CloudToken);
         try
         {
             var list = client.ListProjectsAsync(token).GetAwaiter().GetResult();

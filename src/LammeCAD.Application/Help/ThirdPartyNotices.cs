@@ -37,7 +37,7 @@ public static class ThirdPartyNotices
         new("Binaires Windows du runtime sous licence Microsoft : coreclr.dll, Microsoft.DiaSymReader.Native.amd64.dll, PresentationNative_cor3.dll, vcruntime140_cor3.dll, wpfgfx_cor3.dll",
             DotNetRuntimeVersion, "Microsoft .NET Library License", "Copyright (c) Microsoft Corporation. All rights reserved.", null, "repo:dotnet-library-license.txt"),
         new("D3DCompiler_47_cor3.dll (WPF)", DotNetRuntimeVersion, "Windows SDK License : https://learn.microsoft.com/legal/windows-sdk/license", "Copyright (c) Microsoft Corporation. All rights reserved.", null),
-        new("SQLite (e_sqlite3.dll)", "3.41.2 (SQLitePCLRaw {0})", "Domaine public (aucune licence requise) : https://www.sqlite.org/copyright.html", "Aucun : code placé dans le domaine public par ses auteurs", "SQLitePCLRaw.lib.e_sqlite3"),
+        new("SQLite (e_sqlite3.dll)", "3.54.0 (SQLitePCLRaw {0})", "Domaine public (aucune licence requise) : https://www.sqlite.org/copyright.html", "Aucun : code placé dans le domaine public par ses auteurs", "SQLitePCLRaw.lib.e_sqlite3"),
         new("Skia et ses dépendances (libSkiaSharp.dll)", "compilé pour SkiaSharp {0}", "BSD-3-Clause (Skia) ; autres licences dans le texte joint", "Copyright (c) 2011 Google Inc. All rights reserved.",
             "SkiaSharp.NativeAssets.Win32", "pkg:SkiaSharp.NativeAssets.Win32/THIRD-PARTY-NOTICES.txt"),
         new("Skia et ses dépendances (QuestPdfSkia.dll)", "compilé pour QuestPDF {0}", "BSD-3-Clause (Skia) ; autres licences dans les textes joints", "Copyright (c) 2011 Google Inc. All rights reserved.",
