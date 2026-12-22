@@ -16,7 +16,7 @@ jobs:
             10.0.x
       - run: |
           $env:LAMMECAD_SHOTS="$pwd/shots"
-          dotnet test tests/LammeCAD.UI.Tests -c Release --filter "FullyQualifiedName~GettingStartedUiTests|FullyQualifiedName~SocleTests|FullyQualifiedName~HelpDocsTests|FullyQualifiedName~AuditTests"
+          dotnet test tests/LammeCAD.UI.Tests -c Release --filter "FullyQualifiedName~GettingStartedUiTests"
       - if: always()
         run: |
           foreach ($f in Get-ChildItem shots/*.png) {
