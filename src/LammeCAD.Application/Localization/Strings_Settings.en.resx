@@ -77,6 +77,11 @@
   <data name="set.draw.grid.show" xml:space="preserve"><value>Show grid</value></data>
   <data name="set.draw.grid.snap" xml:space="preserve"><value>Snap to grid</value></data>
   <data name="set.draw.snap.objects" xml:space="preserve"><value>Object snap (endpoints, midpoints, pins)</value></data>
+  <data name="set.draw.gpu" xml:space="preserve"><value>Draw with the graphics card (trial)</value></data>
+  <data name="set.draw.gpu.hint" xml:space="preserve"><value>Speeds up panning and zooming on large screens. Turns itself off if the graphics card is not suitable.</value></data>
+  <data name="gpu.failed" xml:space="preserve"><value>Graphics card not used: {0} The usual drawing goes on.</value></data>
+  <data name="gpu.none" xml:space="preserve"><value>no hardware acceleration on this machine (remote desktop, virtual machine).</value></data>
+  <data name="gpu.unavailable" xml:space="preserve"><value>OpenGL 3.3 or sharing with Windows is not available ({0}).</value></data>
   <data name="set.draw.rulers" xml:space="preserve"><value>Rulers</value></data>
   <data name="set.draw.grid.step" xml:space="preserve"><value>Grid step for new projects (mm)</value></data>
   <data name="set.draw.grid.step.hint" xml:space="preserve"><value>Applied to the folios of projects created afterwards; between 0.5 and 50 mm.</value></data>

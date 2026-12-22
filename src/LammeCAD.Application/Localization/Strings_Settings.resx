@@ -77,6 +77,11 @@
   <data name="set.draw.grid.show" xml:space="preserve"><value>Afficher la grille</value></data>
   <data name="set.draw.grid.snap" xml:space="preserve"><value>Accrochage à la grille</value></data>
   <data name="set.draw.snap.objects" xml:space="preserve"><value>Accrochage aux objets (extrémités, milieux, broches)</value></data>
+  <data name="set.draw.gpu" xml:space="preserve"><value>Affichage par la carte graphique (essai)</value></data>
+  <data name="set.draw.gpu.hint" xml:space="preserve"><value>Accélère le déplacement et le zoom sur les grands écrans. Se coupe tout seul si la carte graphique ne convient pas.</value></data>
+  <data name="gpu.failed" xml:space="preserve"><value>Carte graphique non utilisée : {0} Le dessin habituel continue.</value></data>
+  <data name="gpu.none" xml:space="preserve"><value>aucune accélération matérielle sur ce poste (bureau à distance, machine virtuelle).</value></data>
+  <data name="gpu.unavailable" xml:space="preserve"><value>OpenGL 3.3 ou le partage avec Windows n’est pas disponible ({0}).</value></data>
   <data name="set.draw.rulers" xml:space="preserve"><value>Règles graduées</value></data>
   <data name="set.draw.grid.step" xml:space="preserve"><value>Pas de grille des nouveaux projets (mm)</value></data>
   <data name="set.draw.grid.step.hint" xml:space="preserve"><value>Appliqué aux folios des projets créés ensuite ; entre 0,5 et 50 mm.</value></data>

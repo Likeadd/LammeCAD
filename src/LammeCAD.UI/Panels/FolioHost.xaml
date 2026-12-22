@@ -30,7 +30,7 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Grid>
+    <Grid x:Name="Layers">
         <local:FolioCanvas x:Name="Canvas" />
         <panels:ContextToolbar x:Name="Toolbar" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="28,28,8,0" />
         <panels:PropertyCard x:Name="Card" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0" />

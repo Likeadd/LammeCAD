@@ -28,5 +28,5 @@
 
 ## Darstellung
 
-- Die Darstellung erfolgt per Software (Skia). GPU-Rendering ist nicht verfügbar.
+- Die Darstellung wird vom Prozessor berechnet (Skia). Die Grafikkarte kann zur Probe übernehmen: Einstellungen › Zeichnen, «Draw with the graphics card». Die Einstellung schaltet sich auf einem Remotedesktop, einer virtuellen Maschine oder bei ungeeigneter Karte selbst ab.
 - Das Design (hell, dunkel, hoher Kontrast) gilt für die Zeichenfläche und die Menüs.

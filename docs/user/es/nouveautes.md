@@ -1,7 +1,10 @@
 # Novedades
 
-## Versión en desarrollo (después de 0.2.1)
+## 0.4.0
 
+- **Archivos DWG**: importación de un dibujo (`file.import.dxf`) y exportación de las hojas (`file.export.dwg`), sin otro programa.
+- **Taller en línea**: su archivo se abre directamente (`file.open.web`), con el cajetín, los cables y las secciones de los hilos; no hace falta cuenta.
+- **Tarjeta gráfica**: dibujo acelerado en prueba, que se activa en Ajustes › Dibujo.
 - **Primeros pasos**: un panel acompaña el primer esquema y muestra las zonas de la pantalla, los automatismos y los ajustes útiles; se abre en cada inicio hasta marcar «Do not show at launch» (`help.gettingstarted.toggle`). La ayuda (`F1`) se muestra en una ventana de LammeCAD, con búsqueda y la página [Su primer esquema](premiers-pas.md).
 - **Un comienzo más sencillo**: la **vista simple** (Simple view) reduce los menús, la barra y el carril a lo esencial; está activa en el primer inicio y **Show everything** devuelve todos los comandos (`view.simple.toggle`). **Proyecto de ejemplo** de cuatro folios para explorar sin riesgo (`file.sample`).
 - **Esquemas tipo**: seis macros iniciales más (inversión de giro, estrella-triángulo, arrancador suave, bomba de elevación, telerruptor, relé de seguridad). La simulación admite telerruptores, relés biestables y doble temporización.

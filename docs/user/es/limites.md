@@ -19,7 +19,7 @@
 - Las ventanas WPF (cuadros, asistente de E/S, informes, implantación) se han probado por lógica, pero no se han verificado en pantalla.
 - Temas: no se han verificado el renderizado del marco WPF ni el lector de pantalla (Narrador).
 - La impresión no se ha verificado en una impresora real.
-- El renderizado es por software; el renderizado por GPU no está disponible.
+- El dibujo lo calcula el procesador (Skia). La tarjeta gráfica puede tomar el relevo, en prueba: Ajustes › Dibujo, «Draw with the graphics card». El ajuste se desactiva solo en un escritorio remoto, una máquina virtual o con una tarjeta inadecuada.
 
 ## Idiomas
 

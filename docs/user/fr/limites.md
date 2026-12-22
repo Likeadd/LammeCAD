@@ -19,7 +19,7 @@
 - Les fenêtres WPF (tableaux, assistant d'E/S, rapports, implantation) ont été testées par logique, mais non vérifiées à l'écran.
 - Thèmes : le rendu du chrome WPF et le lecteur d'écran (Narrateur) n'ont pas été vérifiés.
 - L'impression n'a pas été vérifiée sur une imprimante réelle.
-- Le rendu est logiciel ; le rendu GPU n'est pas disponible.
+- Le dessin est calculé par le processeur (Skia). La carte graphique peut prendre le relais, en essai : Paramètres › Dessin › Affichage par la carte graphique. Le réglage se coupe tout seul sur un bureau à distance, une machine virtuelle ou une carte inadaptée.
 
 ## Langues
 

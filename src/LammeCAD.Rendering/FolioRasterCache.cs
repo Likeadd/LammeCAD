@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using SkiaSharp;
 using LammeCAD.Application;
 using LammeCAD.Application.Documents;
@@ -39,11 +38,11 @@ public sealed class FolioRasterCache : IDisposable
 {
     private sealed class Entry : IDisposable
     {
-        public required SKBitmap Bitmap;
+        public required CachePixels Pixels;
         public required Key Key;
         public float TransX, TransY;
         public double OriginX, OriginY;
-        public void Dispose() => Bitmap.Dispose();
+        public void Dispose() => Pixels.Dispose();
     }
 
     private readonly record struct Key(int Revision, double Zoom, Theme Theme, int Width, int Height, Fingerprint Options, Ref Catalog);
@@ -64,14 +63,16 @@ public sealed class FolioRasterCache : IDisposable
     private readonly ProjectDocument _doc;
     private readonly SceneRenderer _renderer;
     private readonly Func<object> _catalog;
+    private readonly ISurfaceProvider? _surfaces;
     private readonly Dictionary<EntityId, Entry> _entries = new();
 
     /// <param name="doc">Document dont la révision invalide les images.</param>
     /// <param name="renderer">Moteur de rendu partagé avec l'export (aucun chemin de dessin propre au cache).</param>
     /// <param name="catalog">Catalogue de symboles courant (en pratique <c>() => index.Catalog</c>) : un changement de référence invalide les images.</param>
-    public FolioRasterCache(ProjectDocument doc, SceneRenderer renderer, Func<object> catalog)
+    /// <param name="surfaces">Images tenues par la carte graphique ; nul : en mémoire.</param>
+    public FolioRasterCache(ProjectDocument doc, SceneRenderer renderer, Func<object> catalog, ISurfaceProvider? surfaces = null)
     {
-        _doc = doc; _renderer = renderer; _catalog = catalog;
+        _doc = doc; _renderer = renderer; _catalog = catalog; _surfaces = surfaces;
     }
 
     /// <summary>Nombre d'images détenues (au plus une par folio).</summary>
@@ -101,7 +102,22 @@ public sealed class FolioRasterCache : IDisposable
     /// Image du contenu du folio pour la caméra donnée (mise à jour si nécessaire). L'image appartient au cache : valide jusqu'au prochain
     /// appel pour ce folio, <see cref="Release"/>, <see cref="Invalidate"/> ou <see cref="Dispose"/>.
     /// </summary>
-    public SKBitmap GetContent(EntityId folioId, int widthPx, int heightPx, Camera cam, RenderOptions? options = null)
+    public SKBitmap GetContent(EntityId folioId, int widthPx, int heightPx, Camera cam, RenderOptions? options = null) =>
+        Update(folioId, widthPx, heightPx, cam, options) is BitmapPixels p ? p.Bitmap : throw new InvalidOperationException("images tenues par la carte graphique : DrawContent");
+
+    /// <summary>Dessine le contenu du folio pour la caméra donnée, image mise à jour si nécessaire (en mémoire ou sur la carte graphique).</summary>
+    public void DrawContent(SKCanvas canvas, EntityId folioId, int widthPx, int heightPx, Camera cam, RenderOptions? options = null) =>
+        Update(folioId, widthPx, heightPx, cam, options).DrawTo(canvas);
+
+    /// <summary>Dessine l'image détenue telle quelle, sans mise à jour (aperçu de zoom, voir <see cref="PreviewTransform"/>). Faux si le folio n'en a pas.</summary>
+    public bool DrawCached(SKCanvas canvas, EntityId folioId)
+    {
+        if (!_entries.TryGetValue(folioId, out var e)) return false;
+        e.Pixels.DrawTo(canvas);
+        return true;
+    }
+
+    private CachePixels Update(EntityId folioId, int widthPx, int heightPx, Camera cam, RenderOptions? options)
     {
         if (widthPx <= 0 || heightPx <= 0) throw new ArgumentOutOfRangeException(nameof(widthPx), "taille de vue nulle");
         options ??= new RenderOptions();
@@ -109,13 +125,13 @@ public sealed class FolioRasterCache : IDisposable
         var mat = cam.Matrix;
         _entries.TryGetValue(folioId, out var e);
         var plan = e == null ? new RasterPlan(RasterUpdate.Full, 0, 0) : Decide(e.Key == key, e.TransX, e.TransY, mat.TransX, mat.TransY, widthPx, heightPx);
-        if (e != null && (e.Bitmap.Width != widthPx || e.Bitmap.Height != heightPx))
+        if (e != null && (e.Pixels.Width != widthPx || e.Pixels.Height != heightPx))
         {
             e.Dispose(); _entries.Remove(folioId); e = null;
         }
         if (e == null)
         {
-            e = new Entry { Bitmap = new SKBitmap(widthPx, heightPx), Key = key };
+            e = new Entry { Pixels = _surfaces == null ? new BitmapPixels(widthPx, heightPx) : new SurfacePixels(_surfaces, widthPx, heightPx), Key = key };
             _entries[folioId] = e;
         }
         try
@@ -123,11 +139,11 @@ public sealed class FolioRasterCache : IDisposable
             switch (plan.Kind)
             {
                 case RasterUpdate.Full:
-                    using (var c = new SKCanvas(e.Bitmap)) _renderer.RenderContent(c, widthPx, heightPx, folioId, cam, options);
+                    e.Pixels.Paint(c => _renderer.RenderContent(c, widthPx, heightPx, folioId, cam, options));
                     break;
                 case RasterUpdate.Shifted:
-                    Shift(e.Bitmap, plan.Dx, plan.Dy);
-                    using (var c = new SKCanvas(e.Bitmap)) _renderer.RenderRegions(c, widthPx, heightPx, folioId, cam, options, Uncovered(plan, widthPx, heightPx));
+                    e.Pixels.Shift(plan.Dx, plan.Dy);
+                    e.Pixels.Paint(c => _renderer.RenderRegions(c, widthPx, heightPx, folioId, cam, options, Uncovered(plan, widthPx, heightPx)));
                     break;
             }
         }
@@ -138,15 +154,14 @@ public sealed class FolioRasterCache : IDisposable
         }
         e.Key = key; e.TransX = mat.TransX; e.TransY = mat.TransY; e.OriginX = cam.Origin.X; e.OriginY = cam.Origin.Y;
         LastUpdate = plan.Kind; LastPlan = plan;
-        return e.Bitmap;
+        return e.Pixels;
     }
 
     /// <summary>Contenu (depuis le cache) puis calque d'interaction : équivalent (aux bornes A1 près) à <see cref="SceneRenderer.Render"/>.</summary>
     public void Render(SKCanvas canvas, int widthPx, int heightPx, EntityId folioId, Camera cam, RenderOptions? options = null, Selection? selection = null, Tool? tool = null)
     {
         options ??= new RenderOptions();
-        var bmp = GetContent(folioId, widthPx, heightPx, cam, options);
-        canvas.DrawBitmap(bmp, 0, 0);
+        DrawContent(canvas, folioId, widthPx, heightPx, cam, options);
         _renderer.RenderOverlay(canvas, folioId, cam, options, selection, tool);
     }
 
@@ -210,22 +225,4 @@ public sealed class FolioRasterCache : IDisposable
         else if (plan.Dy < 0) list.Add(SKRectI.Create(x0, h + plan.Dy, x1 - x0, -plan.Dy));
         return list;
     }
-
-    /// <summary>Décale le contenu en place : nouveau(x, y) = ancien(x − dx, y − dy) ; recouvrements gérés par <see cref="Span{T}.CopyTo"/>.</summary>
-    private static void Shift(SKBitmap bmp, int dx, int dy)
-    {
-        int w = bmp.Width, h = bmp.Height, bpp = bmp.BytesPerPixel, stride = bmp.RowBytes;
-        var ro = bmp.GetPixelSpan();
-        var px = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(ro), ro.Length);
-        int x0 = Math.Max(0, dx), x1 = Math.Min(w, w + dx), len = (x1 - x0) * bpp;
-        if (len <= 0) return;
-        int y0 = Math.Max(0, dy), y1 = Math.Min(h, h + dy);
-        if (dy > 0)
-            for (int y = y1 - 1; y >= y0; y--) Row(px, y, dy, x0, dx, len, stride, bpp);
-        else
-            for (int y = y0; y < y1; y++) Row(px, y, dy, x0, dx, len, stride, bpp);
-    }
-
-    private static void Row(Span<byte> px, int y, int dy, int x0, int dx, int len, int stride, int bpp) =>
-        px.Slice(((y - dy) * stride) + ((x0 - dx) * bpp), len).CopyTo(px.Slice((y * stride) + (x0 * bpp), len));
 }

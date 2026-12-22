@@ -216,6 +216,42 @@ public class FolioRasterCacheTests(ITestOutputHelper output)
         cache.Count.Should().Be(1);
     }
 
+    private sealed class MemorySurfaces : ISurfaceProvider
+    {
+        public int Alive, Created;
+        public SKSurface CreateSurface(int widthPx, int heightPx) { Alive++; Created++; return SKSurface.Create(new SKImageInfo(widthPx, heightPx)); }
+        public void ReleaseSurface(SKSurface surface) { Alive--; surface.Dispose(); }
+    }
+
+    [Theory]
+    [MemberData(nameof(Scenes))]
+    public void Surface_cache_draws_the_same_pixels_as_the_bitmap_cache_and_releases_every_surface(string scene)
+    {
+        var s = Build(scene);
+        var surfaces = new MemorySurfaces();
+        using var memory = s.NewCache();
+        var gpu = new FolioRasterCache(s.Doc, s.Renderer, () => s.Index.Catalog, surfaces);
+        using var shown = new SKBitmap(W, H);
+        using var canvas = new SKCanvas(shown);
+        foreach (var (dx, dy) in new[] { (0, 0), (37, -12), (-120, 45), (0, 200), (-5, 0) })
+        {
+            s.Cam.PanByPixels(dx, dy);
+            var expected = memory.GetContent(s.Folio, W, H, s.Cam, s.Options);
+            gpu.DrawContent(canvas, s.Folio, W, H, s.Cam, s.Options);
+            gpu.LastPlan.Should().Be(memory.LastPlan);
+            DifferentPixels(shown, expected).Should().Be(0, $"{scene}, déplacement ({dx}, {dy})");
+        }
+        surfaces.Created.Should().Be(2, "une image affichée et une de rechange, réutilisées");
+        gpu.Invoking(g => g.GetContent(s.Folio, W, H, s.Cam, s.Options)).Should().Throw<InvalidOperationException>();
+
+        canvas.Clear();
+        gpu.DrawCached(canvas, s.Folio).Should().BeTrue();
+        DifferentPixels(shown, memory.GetContent(s.Folio, W, H, s.Cam, s.Options)).Should().Be(0);
+        gpu.Dispose();
+        surfaces.Alive.Should().Be(0);
+        gpu.DrawCached(canvas, s.Folio).Should().BeFalse();
+    }
+
     [Fact]
     public void Overlay_on_cached_content_matches_the_direct_render_with_selection()
     {

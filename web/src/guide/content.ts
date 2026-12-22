@@ -201,7 +201,10 @@ const ATELIER: Chapter[] = [
       {
         id: 'listes',
         title: 'Voir la liste du matériel, des bornes et des fils',
-        blocks: ['**Fichier**, puis **Listes** : le matériel, les borniers, les câbles et les fils du projet, tenus à jour à partir du dessin. L’export en tableur fait partie de LammeCAD Pro.']
+        blocks: [
+          '**Fichier**, puis **Listes** : le matériel, les borniers, les câbles, les fils et les liaisons entre folios, tenus à jour à partir du dessin. L’export en tableur fait partie de LammeCAD Pro.',
+          'Pour chaque fil, le **tenant** est l’appareil d’où il part et l’**aboutissant** celui où il arrive. Une adresse entre parenthèses, comme `(2.5)`, indique un appareil dessiné sur un autre folio : folio 2, colonne 5.'
+        ]
       },
       {
         id: 'modifier',
@@ -232,6 +235,21 @@ const ATELIER: Chapter[] = [
         blocks: [
           'Les folios sont en bas. Le bouton **+** en ajoute un après celui qui est ouvert, un double-clic sur l’onglet le renomme, les deux flèches le déplacent et la corbeille le supprime. Un projet contient jusqu’à 50 folios.',
           { tip: 'Une habitude pratique : un folio pour la puissance (moteurs, disjoncteurs) et un autre pour la commande (boutons, relais, voyants).' }
+        ]
+      },
+      {
+        id: 'liaisons',
+        title: 'Continuer un fil sur un autre folio',
+        blocks: [
+          'Quand un fil doit continuer sur une autre feuille, posez un **renvoi** à chaque bout.',
+          {
+            steps: [
+              'Sur le premier folio, cherchez « renvoi » dans les symboles et posez **Renvoi de potentiel (départ)** au bout du fil.',
+              'Sur l’autre folio, posez **Renvoi de potentiel (arrivée)** et reliez-le au reste du circuit.',
+              'Donnez le même repère aux deux, par exemple `24V`.'
+            ]
+          },
+          'Chaque renvoi affiche alors l’adresse de l’autre, comme `/2.5`. **Fichier**, puis **Listes**, onglet **Liaisons** les montre toutes et signale celles à qui il manque un bout.'
         ]
       }
     ]
@@ -376,6 +394,28 @@ const WINDOWS: Chapter[] = [
         blocks: [
           'Au tout premier lancement, seules les commandes utiles pour débuter sont montrées. **Tout afficher**, en bas du menu, les rend toutes. **Affichage simple**, dans le menu **Affichage**, fait le chemin inverse. La recherche `Ctrl` + `K` trouve toujours tout.',
           'Pour voir un dossier terminé, cliquez **Projet d’exemple** sur l’écran d’accueil : quatre folios à explorer et à modifier sans risque.'
+        ]
+      },
+      {
+        id: 'ouvrir-atelier',
+        title: 'Continuer un projet de l’atelier en ligne',
+        blocks: [
+          {
+            steps: [
+              'Dans l’atelier en ligne : **Fichier**, puis **Exporter le projet**.',
+              'Dans le logiciel : menu **Fichier**, puis **Ouvrir un fichier de l’atelier en ligne…**.',
+              'Enregistrez le nouveau projet avec `Ctrl` + `S`.'
+            ]
+          },
+          'Les folios, le cartouche, les câbles et les sections des fils sont repris. Vérifiez les couleurs des conducteurs : l’atelier ne les connaît pas.'
+        ]
+      },
+      {
+        id: 'dwg',
+        title: 'Importer ou exporter un dessin DWG ou DXF',
+        blocks: [
+          'Pour afficher un plan reçu d’un autre logiciel : **Importer un dessin DXF ou DWG…**. Pour envoyer vos folios : **Exporter en DWG**. La recherche `Ctrl` + `K` trouve les deux.',
+          { tip: 'Un fichier DWG ne contient que des traits et des textes : les liaisons électriques restent dans votre projet .vcad.' }
         ]
       },
       {

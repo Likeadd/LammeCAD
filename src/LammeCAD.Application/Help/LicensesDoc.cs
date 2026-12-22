@@ -25,6 +25,8 @@ public sealed record ShippedPackage(string Id, string Version);
 /// <summary>Génère <c>docs/user/fr/licences.md</c> depuis <c>Directory.Packages.props</c>, les paquets réellement livrés (<c>project.assets.json</c>) et une table de licences connues ; paquet ou version majeure inconnus : échec explicite.</summary>
 public static class LicensesDoc
 {
+    private const string OpenTkCopyright = "Copyright (c) 2006-2020 Stefanos Apostolopoulos for the Open Toolkit library.";
+
     // À revérifier à chaque mise à jour de paquet (la table n'est pas un avis juridique).
     public static readonly IReadOnlyDictionary<string, KnownLicense> Known = new Dictionary<string, KnownLicense>(StringComparer.OrdinalIgnoreCase)
     {
@@ -35,6 +37,19 @@ public static class LicensesDoc
         ["SkiaSharp.NativeAssets.Win32"] = new("MIT", "nuspec du paquet 2.88.9 (license expression)", false, 2) { Copyright = "Copyright (c) 2015-2016 Xamarin, Inc. ; Copyright (c) 2017-2018 Microsoft Corporation.", Files = new[] { "LICENSE.txt", "THIRD-PARTY-NOTICES.txt" } },
         ["SkiaSharp.Views.Desktop.Common"] = new("MIT", "nuspec du paquet 2.88.9 (license expression)", false, 2) { Copyright = "Copyright (c) 2015-2016 Xamarin, Inc. ; Copyright (c) 2017-2018 Microsoft Corporation.", Files = new[] { "LICENSE.txt" } },
         ["SkiaSharp.Views.WPF"] = new("MIT", "nuspec du paquet 2.88.9 (license expression)", false, 2) { Copyright = "Copyright (c) 2015-2016 Xamarin, Inc. ; Copyright (c) 2017-2018 Microsoft Corporation.", Files = new[] { "LICENSE.txt" } },
+        ["OpenTK.GLWpfControl"] = new("MIT", "nuspec du paquet 4.3.6 (license expression)", false, 4) { Copyright = "Copyright (c) 2022 Team OpenTK.", Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Audio.OpenAL"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Compute"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Core"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Graphics"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Input"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Mathematics"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Windowing.Common"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Windowing.Desktop"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.Windowing.GraphicsLibraryFramework"] = new("MIT", "nuspec du paquet 4.9.4 (license expression)", false, 4) { Copyright = OpenTkCopyright, Files = new[] { "repo:MIT.txt" } },
+        ["OpenTK.redist.glfw"] = new("Zlib", "fichier COPYING.md du paquet 3.4.0.44", false, 3) { Copyright = "Copyright (c) 2002-2006 Marcus Geelnard ; Copyright (c) 2006-2019 Camilla Löwy", Files = new[] { "COPYING.md" } },
+        ["System.Runtime.CompilerServices.Unsafe"] = new("MIT", "nuspec du paquet 6.0.0 (license expression)", false, 6) { Copyright = "© Microsoft Corporation. All rights reserved.", Files = new[] { "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT" } },
         ["Microsoft.Data.Sqlite"] = new("MIT", "nuspec du paquet 8.0.10 (license expression)", false, 8) { Copyright = "Copyright (c) .NET Foundation and Contributors. All rights reserved.", Files = new[] { "repo:MIT.txt" } },
         ["Microsoft.Data.Sqlite.Core"] = new("MIT", "nuspec du paquet 8.0.10 (license expression)", false, 8) { Copyright = "Copyright (c) .NET Foundation and Contributors. All rights reserved.", Files = new[] { "repo:MIT.txt" } },
         ["Microsoft.Win32.SystemEvents"] = new("MIT", "nuspec du paquet 4.7.0 (license expression)", false, 4) { Copyright = "© Microsoft Corporation. All rights reserved.", Files = new[] { "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT" } },

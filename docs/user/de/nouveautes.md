@@ -1,7 +1,10 @@
 # Neuigkeiten
 
-## Aktuelle Entwicklungsversion (nach 0.2.1)
+## 0.4.0
 
+- **DWG-Dateien**: Zeichnung importieren (`file.import.dxf`) und Blätter exportieren (`file.export.dwg`), ohne weitere Software.
+- **Online-Werkstatt**: ihre Datei lässt sich direkt öffnen (`file.open.web`), mit Schriftfeld, Kabeln und Leiterquerschnitten; kein Konto nötig.
+- **Grafikkarte**: beschleunigte Darstellung zur Probe, einzuschalten unter Einstellungen › Zeichnen.
 - **Einstieg**: Ein Bereich begleitet den ersten Schaltplan und zeigt die Bereiche des Fensters, die Automatikfunktionen und nützliche Einstellungen; er öffnet sich bei jedem Start, bis „Do not show at launch“ angehakt ist (`help.gettingstarted.toggle`). Die Hilfe (`F1`) erscheint in einem LammeCAD-Fenster, mit Suche und der Seite [Ihr erster Schaltplan](premiers-pas.md).
 - **Einfacher Einstieg**: Die **einfache Ansicht** (Simple view) reduziert Menüs, Leiste und Seitenleiste auf das Wesentliche; sie ist beim allerersten Start aktiv, **Show everything** bringt alle Befehle zurück (`view.simple.toggle`). **Beispielprojekt** mit vier Blättern zum gefahrlosen Erkunden (`file.sample`).
 - **Typische Schaltpläne**: sechs weitere Start-Makros (Wendeschaltung, Stern-Dreieck, Sanftanlasser, Hebepumpe, Stromstoßschalter, Sicherheitsrelais). Die Simulation beherrscht Stromstoßschalter, bistabile Relais und doppelte Verzögerung.

@@ -8,7 +8,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>LammeCAD</Product>
-    <Version>0.3.1</Version>
+    <Version>0.4.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\LammeCAD.Domain\LammeCAD.Domain.csproj" />
@@ -20,6 +20,7 @@
     <PackageReference Include="Dirkster.AvalonDock" />
     <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" />
     <PackageReference Include="SkiaSharp.Views.WPF" />
+    <PackageReference Include="OpenTK.GLWpfControl" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="System.IO" />

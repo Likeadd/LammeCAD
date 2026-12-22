@@ -9,6 +9,8 @@
     <PackageVersion Include="Dirkster.AvalonDock.Themes.VS2013" Version="4.72.1" />
     <PackageVersion Include="SkiaSharp" Version="2.88.9" />
     <PackageVersion Include="SkiaSharp.Views.WPF" Version="2.88.9" />
+    <!-- Affichage par la carte graphique (MIT), demandé par l'utilisateur le 2026-12-22, ADR-0024 -->
+    <PackageVersion Include="OpenTK.GLWpfControl" Version="4.3.6" />
     <!-- Infrastructure -->
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="8.0.10" />
     <!-- Dépendances transitives relevées à cause d'avis de sécurité (GHSA-2m69-gcr7-jv3q ; GHSA-f32c-w444-8ppv, GHSA-qj66-m88j-hmgj) -->

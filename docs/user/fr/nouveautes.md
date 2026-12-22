@@ -1,7 +1,10 @@
 # Nouveautés
 
-## Version en cours (après 0.2.1)
+## 0.4.0
 
+- **Fichiers DWG** : import d'un dessin (`file.import.dxf`) et export des folios (`file.export.dwg`), sans autre logiciel.
+- **Atelier en ligne** : son fichier s'ouvre directement (`file.open.web`), avec le cartouche, les câbles et les sections des fils ; aucun compte n'est nécessaire.
+- **Carte graphique** : dessin accéléré en essai, à activer dans Paramètres › Dessin.
 - **Mise en route** : un panneau accompagne le premier schéma, montre les zones de l'écran, les automatismes et les réglages utiles ; il s'ouvre à chaque lancement jusqu'à « Ne plus afficher à l'ouverture » (`help.gettingstarted.toggle`). L'aide (`F1`) s'affiche dans une fenêtre de LammeCAD, avec recherche et une page [Votre premier schéma](premiers-pas.md).
 - **Débuter plus simplement** : l'**affichage simple** réduit les menus, la barre et le rail à l'essentiel ; il est actif au tout premier lancement et **Tout afficher** rend toutes les commandes (`view.simple.toggle`). **Projet d'exemple** en quatre folios, à explorer sans risque (`file.sample`).
 - **Schémas types** : six macros de départ de plus (inverseur, étoile-triangle, démarreur progressif, pompe de relevage, télérupteur, relais de sécurité). La simulation gère les télérupteurs, les relais bistables et la double temporisation.

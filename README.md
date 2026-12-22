@@ -27,7 +27,7 @@ Tout est recréé à partir des normes publiques (IEC 60617 / NF EN 60617, ANSI/
 | **Vérification** | Règles d'intégrité (broches non connectées, repères en double, tensions incompatibles…) |
 | **Dossier** | Impression PDF, signataires par folio, documents joints, révisions |
 | **Traduction** | Glossaire CSV (fr, en, de, es) et choix de la langue de sortie |
-| **Échanges** | Import DXF, Excel et projets SEE Electrical Expert (`.seexpprj`), export de tableaux et de PDF |
+| **Échanges** | Import et export DXF et DWG, import Excel et projets SEE Electrical Expert (`.seexpprj`), export de tableaux et de PDF |
 | **Macros** | Bibliothèque de macros, occurrences mises à jour en un clic |
 
 L'interface existe en français et en anglais. La documentation utilisateur existe en français, anglais, allemand et espagnol.

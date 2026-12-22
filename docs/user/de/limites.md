@@ -19,7 +19,7 @@
 - Die WPF-Fenster (Verteiler, E/A-Assistent, Berichte, Aufbau) wurden logisch getestet, aber nicht am Bildschirm geprüft.
 - Designs: Die Darstellung des WPF-Rahmens und der Screenreader (Sprachausgabe) wurden nicht geprüft.
 - Der Druck wurde nicht auf einem realen Drucker geprüft.
-- Die Darstellung erfolgt per Software; GPU-Rendering ist nicht verfügbar.
+- Die Darstellung wird vom Prozessor berechnet (Skia). Die Grafikkarte kann zur Probe übernehmen: Einstellungen › Zeichnen, «Draw with the graphics card». Die Einstellung schaltet sich auf einem Remotedesktop, einer virtuellen Maschine oder bei ungeeigneter Karte selbst ab.
 
 ## Sprachen
 

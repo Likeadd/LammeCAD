@@ -28,5 +28,5 @@
 
 ## Rendering
 
-- Rendering is software-based (Skia). GPU rendering is not available.
+- Drawing is computed by the processor (Skia). The graphics card can take over, on trial: Settings › Drawing › Draw with the graphics card. The setting turns itself off on a remote desktop, a virtual machine or an unsuitable card.
 - The theme (light, dark, high contrast) applies to the canvas and menus.

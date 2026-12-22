@@ -405,6 +405,7 @@ public sealed class SettingsViewModel : ObservableObject
             Toggle("draw.snap.text", Draw, true, get: () => B(m.Snapper.TextGridEnabled), apply: v => m.SetTextSnap(v == "true")),
             Toggle("draw.snap.objects", Draw, true, get: () => B(m.ObjectSnapEnabled), apply: v => m.SetObjectSnapPref(v == "true")),
             Toggle("draw.rulers", Draw, false, get: () => B(m.Options.ShowRulers), apply: v => m.SetShowRulers(v == "true")),
+            Toggle("draw.gpu", Draw, false, get: () => B(m.GpuCanvas), apply: v => m.GpuCanvas = v == "true"),
             Toggle("draw.ortho", Draw, false, get: () => B(m.OrthoMode), apply: v => m.OrthoMode = v == "true"),
 
             // ----- Fils et potentiels -----

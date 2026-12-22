@@ -10,6 +10,7 @@ Les textes complets des licences sont dans le fichier `THIRD-PARTY-NOTICES.txt`,
 
 | Paquet | Version | Licence | Source |
 |---|---|---|---|
+| ACadSharp | 3.8.67 | MIT | nuspec du paquet 3.8.67 (license expression) |
 | ClosedXML | 0.104.1 | MIT | nuspec du paquet 0.104.1 (license expression) |
 | ClosedXML.Parser | 1.2.0 | MIT | nuspec du paquet 1.2.0 (license expression) |
 | CommunityToolkit.Mvvm | 8.3.2 | MIT | nuspec du paquet 8.3.2 (license expression) |
@@ -21,6 +22,17 @@ Les textes complets des licences sont dans le fichier `THIRD-PARTY-NOTICES.txt`,
 | ExcelNumberFormat | 1.1.0 | MIT | nuspec du paquet 1.1.0 (license expression) |
 | Microsoft.Data.Sqlite.Core | 8.0.10 | MIT | nuspec du paquet 8.0.10 (license expression) |
 | Microsoft.Win32.SystemEvents | 4.7.0 | MIT | nuspec du paquet 4.7.0 (license expression) |
+| OpenTK.Audio.OpenAL | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
+| OpenTK.Compute | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
+| OpenTK.Core | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
+| OpenTK.GLWpfControl | 4.3.6 | MIT | nuspec du paquet 4.3.6 (license expression) |
+| OpenTK.Graphics | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
+| OpenTK.Input | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
+| OpenTK.Mathematics | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
+| OpenTK.redist.glfw | 3.4.0.44 | Zlib | fichier COPYING.md du paquet 3.4.0.44 |
+| OpenTK.Windowing.Common | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
+| OpenTK.Windowing.Desktop | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
+| OpenTK.Windowing.GraphicsLibraryFramework | 4.9.4 | MIT | nuspec du paquet 4.9.4 (license expression) |
 | QuestPDF | 2024.10.3 | QuestPDF Community (MIT) sous conditions ; licence payante au-delà de 1 M USD de chiffre d'affaires annuel | PackageLicense.md du paquet 2024.10.3 |
 | RBush | 3.2.0 | MIT | nuspec du paquet 3.2.0 (license expression) |
 | SixLabors.Fonts | 1.0.0 | Apache-2.0 | nuspec du paquet 1.0.0 (license expression) ; les versions 2.x ont une autre licence |
@@ -34,6 +46,7 @@ Les textes complets des licences sont dans le fichier `THIRD-PARTY-NOTICES.txt`,
 | SQLitePCLRaw.provider.e_sqlite3 | 2.1.14 | Apache-2.0 | nuspec du paquet 2.1.14 (license expression) |
 | System.Drawing.Common | 4.7.3 | MIT | nuspec du paquet 4.7.3 (license expression) |
 | System.IO.Packaging | 8.0.1 | MIT | nuspec du paquet 8.0.1 (license expression) |
+| System.Runtime.CompilerServices.Unsafe | 6.0.0 | MIT | nuspec du paquet 6.0.0 (license expression) |
 
 ## Composants natifs, polices et runtime livrés
 

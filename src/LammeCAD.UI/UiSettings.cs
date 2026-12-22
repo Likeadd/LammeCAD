@@ -48,6 +48,8 @@ public sealed class UiSettings
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]   // absent tant qu'inactif : réglages existants réécrits à l'identique
     public bool SnapToFrame { get; set; }
     public bool ShowRulers { get; set; }
+    /// <summary>Folio dessiné par la carte graphique (ADR-0024) ; désactivé par défaut.</summary>
+    public bool GpuCanvas { get; set; }
 
     /// <summary>Nom du dernier espace de travail chargé ou enregistré (spec 15 § 6) ; nul = disposition par défaut. Jamais dans le document.</summary>
     public string? Workspace { get; set; }

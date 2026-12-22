@@ -19,7 +19,7 @@
 - The WPF windows (tables, I/O wizard, reports, panel layout) have been tested by logic, but not checked on screen.
 - Themes: the rendering of the WPF chrome and the screen reader (Narrator) have not been verified.
 - Printing has not been verified on a real printer.
-- Rendering is software-based; GPU rendering is not available.
+- Drawing is computed by the processor (Skia). The graphics card can take over, on trial: Settings › Drawing › Draw with the graphics card. The setting turns itself off on a remote desktop, a virtual machine or an unsuitable card.
 
 ## Languages
 

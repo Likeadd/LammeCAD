@@ -28,5 +28,5 @@
 
 ## Renderizado
 
-- El renderizado es por software (Skia). El renderizado por GPU no está disponible.
+- El dibujo lo calcula el procesador (Skia). La tarjeta gráfica puede tomar el relevo, en prueba: Ajustes › Dibujo, «Draw with the graphics card». El ajuste se desactiva solo en un escritorio remoto, una máquina virtual o con una tarjeta inadecuada.
 - El tema (claro, oscuro, alto contraste) se aplica al lienzo y a los menús.

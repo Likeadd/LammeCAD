@@ -28,5 +28,5 @@
 
 ## Rendu
 
-- Le rendu est logiciel (Skia). Le rendu GPU n'est pas disponible.
+- Le dessin est calculé par le processeur (Skia). La carte graphique peut prendre le relais, en essai : Paramètres › Dessin › Affichage par la carte graphique. Le réglage se coupe tout seul sur un bureau à distance, une machine virtuelle ou une carte inadaptée.
 - Le thème (clair, sombre, contraste élevé) s'applique au canevas et aux menus.

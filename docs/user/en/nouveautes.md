@@ -1,7 +1,10 @@
 # What's new
 
-## Current development version (after 0.2.1)
+## 0.4.0
 
+- **DWG files**: import a drawing (`file.import.dxf`) and export the sheets (`file.export.dwg`), with no other software.
+- **Online workshop**: its file opens directly (`file.open.web`), with the title block, the cables and the wire cross-sections; no account is needed.
+- **Graphics card**: accelerated drawing on trial, to be turned on in Settings › Drawing.
 - **Getting started**: a panel guides the first diagram and shows the areas of the screen, the automations and the useful settings; it opens at each launch until “Do not show at launch” is ticked (`help.gettingstarted.toggle`). The help (`F1`) opens in a LammeCAD window, with a search and a page [Your first diagram](premiers-pas.md).
 - **An easier start**: the **simple view** reduces the menus, the bar and the rail to the essentials; it is on at the very first launch and **Show everything** brings back every command (`view.simple.toggle`). **Sample project** with four sheets, to explore safely (`file.sample`).
 - **Typical diagrams**: six more starter macros (reversing, star-delta, soft starter, lifting pump, impulse relay, safety relay). The simulation handles impulse relays, latching relays and double delays.

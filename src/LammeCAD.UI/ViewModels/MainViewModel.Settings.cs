@@ -222,6 +222,19 @@ public sealed partial class MainViewModel
         if (id != InterfaceThemeId) SetInterfaceTheme(id);
     }
 
+    /// <summary>Folio dessiné par la carte graphique (ADR-0024). Coupé par la vue elle-même si le poste ne s'y prête pas.</summary>
+    public bool GpuCanvas
+    {
+        get => UiPrefs.GpuCanvas;
+        set
+        {
+            if (UiPrefs.GpuCanvas == value) return;
+            UiPrefs.GpuCanvas = value;
+            SaveUiPrefs();
+            OnPropertyChanged();
+        }
+    }
+
     internal void SetShowRulers(bool on)
     {
         Options.ShowRulers = UiPrefs.ShowRulers = on;

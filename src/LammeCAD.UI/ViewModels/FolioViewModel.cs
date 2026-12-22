@@ -15,7 +15,6 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
 {
     private readonly MainViewModel _owner;
     private readonly SceneRenderer _renderer;
-    private SKBitmap? _content;                 // dernière image du cache (appartient au cache, valide tant que PreviewTransform est non nul)
     private bool _zoomPreview;
     private double _panRestX, _panRestY;
     // zoom animé : facteur restant (logarithme), point d'ancrage écran, repos avant le rendu net
@@ -47,7 +46,7 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         Selection.Attach(owner.Doc);
         Context = new ToolContext(owner.Doc, Selection, owner.Index, owner.Snapper, folio.Id) { PromptText = owner.PromptText, Tagging = owner.Tagging, Layout = owner.LayoutCmds };
         _renderer = new SceneRenderer(owner.Doc, owner.Index);
-        RasterCache = new FolioRasterCache(owner.Doc, _renderer, () => owner.Index.Catalog);
+        RasterCache = NewCache(null);
         Camera.Changed += OnCamera;
         Selection.Changed += OnRedraw;
         Context.Invalidated += Repaint;
@@ -76,7 +75,16 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     public double ViewHeight { get; private set; }
 
     /// <summary>Cache raster du contenu de ce folio (ADR-0015) : une image au plus, libérée par <see cref="Dispose"/> (fermeture de l'onglet).</summary>
-    public FolioRasterCache RasterCache { get; }
+    public FolioRasterCache RasterCache { get; private set; }
+
+    private FolioRasterCache NewCache(ISurfaceProvider? surfaces) => new(_owner.Doc, _renderer, () => _owner.Index.Catalog, surfaces);
+
+    /// <summary>Tient l'image du folio sur la carte graphique (<paramref name="surfaces"/>), ou de nouveau en mémoire (nul). L'ancienne image est libérée.</summary>
+    internal void UseSurfaces(ISurfaceProvider? surfaces)
+    {
+        RasterCache.Dispose();
+        RasterCache = NewCache(surfaces);
+    }
 
     /// <summary>Vrai pendant un zoom molette : l'image en cache est affichée mise à l'échelle jusqu'à <see cref="EndZoomPreview"/>.</summary>
     public bool IsZoomPreview => _zoomPreview;
@@ -112,7 +120,6 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
         _zoomRest?.Stop();
         Tool.Cancel();
         DropHeldTool();
-        _content = null;
         RasterCache.Dispose();
     }
 
@@ -536,19 +543,18 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     {
         LastFrameWasPreview = false;
         if (w <= 0 || h <= 0) { _renderer.Render(canvas, w, h, FolioId, Camera, opt, Selection, Tool); return; }   // vue vide : pas de règles
-        if (_zoomPreview && _content != null && RasterCache.PreviewTransform(FolioId, w, h, Camera, opt) is { } m)
+        if (_zoomPreview && RasterCache.PreviewTransform(FolioId, w, h, Camera, opt) is { } m)
         {
             canvas.Clear(opt.Theme.Background);
             canvas.Save();
             canvas.Concat(ref m);
-            canvas.DrawBitmap(_content, 0, 0);
+            RasterCache.DrawCached(canvas, FolioId);
             canvas.Restore();
             LastFrameWasPreview = true;
         }
         else
         {
-            _content = RasterCache.GetContent(FolioId, w, h, Camera, opt);
-            canvas.DrawBitmap(_content, 0, 0);
+            RasterCache.DrawContent(canvas, FolioId, w, h, Camera, opt);
         }
         _renderer.RenderOverlay(canvas, FolioId, Camera, opt, Selection, Tool);
         _renderer.RenderRulers(canvas, w, h, FolioId, Camera, opt);
@@ -564,7 +570,6 @@ public sealed class FolioViewModel : ObservableObject, IDisposable
     /// </summary>
     public void RaiseRedraw()
     {
-        _content = null;
         RasterCache.Release(FolioId);
         Repaint();
     }

@@ -3,6 +3,7 @@ using System.Windows.Automation;
 using LammeCAD.Application.Localization;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using SkiaSharp.Views.Desktop;
 using LammeCAD.Application.Commands;
 using SkiaSharp.Views.WPF;
@@ -98,13 +99,35 @@ public sealed class FolioCanvas : SKElement
         if (_vm.DropSymbol(_vm.Camera.ViewToWorld(p.X * _scale, p.Y * _scale), Keyboard.Modifiers)) Focus();
     }
 
+    /// <summary>Couche placée sous le canevas et dessinée par la carte graphique ; nulle : le canevas se dessine lui-même (ADR-0024).</summary>
+    internal GpuCanvasLayer? GpuLayer
+    {
+        get => _gpu;
+        set { _gpu = value; InvalidateVisual(); }
+    }
+    private GpuCanvasLayer? _gpu;
+
+    protected override void OnRender(DrawingContext drawingContext)
+    {
+        if (_gpu == null) { base.OnRender(drawingContext); return; }
+        // Le canevas reste transparent, mais reçoit toujours la souris ; le dessin est sous lui.
+        drawingContext.DrawRectangle(Brushes.Transparent, null, new System.Windows.Rect(RenderSize));
+        _gpu.Refresh();
+    }
+
     protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)
     {
         base.OnPaintSurface(e);
-        if (_vm == null) { e.Surface.Canvas.Clear(SkiaSharp.SKColors.Gray); return; }
-        _scale = ActualWidth > 0 ? e.Info.Width / ActualWidth : 1;
+        PaintTo(e.Surface.Canvas, e.Info.Width, e.Info.Height);
+    }
+
+    /// <summary>Dessin du folio, commun au rendu en mémoire et à la carte graphique (tailles en pixels de l'écran).</summary>
+    internal void PaintTo(SkiaSharp.SKCanvas canvas, int widthPx, int heightPx)
+    {
+        if (_vm == null) { canvas.Clear(SkiaSharp.SKColors.Gray); return; }
+        _scale = ActualWidth > 0 ? widthPx / ActualWidth : 1;
         _vm.DeviceScale = _scale;
-        _vm.Render(e.Surface.Canvas, e.Info.Width, e.Info.Height, _vm.Owner.CanvasTheme(_vm.Owner.Options.Theme));
+        _vm.Render(canvas, widthPx, heightPx, _vm.Owner.CanvasTheme(_vm.Owner.Options.Theme));
     }
 
     private (double X, double Y) Px(MouseEventArgs e)

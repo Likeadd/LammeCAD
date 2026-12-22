@@ -70,6 +70,7 @@ public partial class FolioHost : UserControl
         if (ReferenceEquals(_folio, folio)) return;
         if (_folio != null)
         {
+            StopGpu();
             _folio.Redraw -= OnRedraw;
             _folio.ToolChanged -= OnToolChanged;
             _folio.Selection.Changed -= OnSelectionChanged;
@@ -88,6 +89,41 @@ public partial class FolioHost : UserControl
         SyncRightInset();
         SyncTopInset();
         UpdateFloating();
+        UpdateGpu();
+    }
+
+    // ---------- carte graphique (ADR-0024) ----------
+
+    /// <summary>Pose ou retire la couche dessinée par la carte graphique selon le réglage. Tout refus ramène au dessin habituel, avec un message.</summary>
+    private void UpdateGpu()
+    {
+        if (_folio == null) return;
+        if (!_folio.Owner.GpuCanvas) { StopGpu(); return; }
+        if (Canvas.GpuLayer != null) return;
+        var layer = GpuCanvasLayer.TryCreate(Canvas.PaintTo, OnGpuFailed, out var reason);
+        if (layer == null) { OnGpuFailed(reason); return; }
+        Layers.Children.Insert(0, layer);
+        _folio.UseSurfaces(layer);
+        Canvas.GpuLayer = layer;
+    }
+
+    private void StopGpu()
+    {
+        if (Canvas.GpuLayer is not { } layer) return;
+        Canvas.GpuLayer = null;
+        _folio?.UseSurfaces(null);
+        Layers.Children.Remove(layer);
+        layer.Dispose();
+    }
+
+    /// <summary>Carte absente ou en panne : le réglage est coupé (toutes les vues reviennent au dessin habituel) et le motif va au journal.</summary>
+    private void OnGpuFailed(string reason)
+    {
+        var owner = _folio?.Owner;
+        StopGpu();
+        if (owner == null) return;
+        owner.GpuCanvas = false;
+        owner.Log(Text.Format("gpu.failed", reason));
     }
 
     /// <summary>Barre contextuelle visible : le cadrage de la feuille commence sous elle.</summary>
@@ -108,6 +144,7 @@ public partial class FolioHost : UserControl
     private void OnOwnerChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.MiniMapVisible)) Queue(force: true);
+        else if (e.PropertyName == nameof(MainViewModel.GpuCanvas)) UpdateGpu();
     }
 
     /// <summary>Mini-carte au-dessus de la rangée du bas, à gauche du panneau Propriétés ancré.</summary>
