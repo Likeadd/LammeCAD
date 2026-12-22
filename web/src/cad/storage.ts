@@ -2,6 +2,7 @@ import type { Entity, FolioState, Point, ProjectState, SymbolDef } from './types
 import { renderScene } from './render';
 import { wireJunctions } from './editing';
 import { crossReferences, folioCount, folioName, folioView } from './folios';
+import { cleanArticleRef } from './references';
 import { buildImagePdf, type PdfPage } from './pdf';
 import { FOLIO } from './types';
 
@@ -24,6 +25,7 @@ function cleanEntity(raw: unknown): Entity | null {
 
   if (e.kind === 'symbol') {
     if (typeof e.symbolKey !== 'string') return null;
+    const article = cleanArticleRef(e.article);
     return {
       id: e.id,
       kind: 'symbol',
@@ -33,6 +35,7 @@ function cleanEntity(raw: unknown): Entity | null {
       rotation: Number.isFinite(e.rotation) ? Number(e.rotation) : 0,
       mirror: Boolean(e.mirror),
       tag: typeof e.tag === 'string' ? e.tag.slice(0, 40) : '',
+      ...(article ? { article } : {}),
       z
     };
   }

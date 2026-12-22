@@ -34,6 +34,9 @@ export type SymbolDef = {
   internalLinks?: InternalLink[];
 };
 
+/** Article assigned to a symbol; copied into the project so it reads without the user's base. */
+export type ArticleRef = { reference: string; manufacturer: string; designation: string };
+
 export type SymbolEntity = {
   id: string;
   kind: 'symbol';
@@ -43,6 +46,7 @@ export type SymbolEntity = {
   rotation: number;
   mirror: boolean;
   tag: string;
+  article?: ArticleRef;
   z: number;
 };
 

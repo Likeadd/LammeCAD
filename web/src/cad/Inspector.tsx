@@ -11,6 +11,7 @@ import type {
 } from './types';
 import { WIRE_CLASSES } from './types';
 import { getPins } from './symbols';
+import { ReferenceField } from './ReferenceField';
 import { Icon } from '../components/Icons';
 
 export type InspectorTab = 'props' | 'nets' | 'check';
@@ -536,6 +537,7 @@ function SymbolProps({
           </button>
         </label>
       </div>
+      <ReferenceField key={entity.id} value={entity.article} onChange={(article) => onUpdate({ article })} />
       <div className="pin-section">
         <p className="prop-section-label">Broches · {pins.length}</p>
         <ul className="pin-list">
