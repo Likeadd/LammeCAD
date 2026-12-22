@@ -14,7 +14,7 @@ public static class ExchangeFields
 {
     public const string Yes = "oui", No = "non";
 
-    public static string Num(double v, FieldKind kind = FieldKind.Decimal) => ReportValue.Of((decimal)v, kind).Text;
+    public static string Num(double v, FieldKind kind = FieldKind.Decimal) => ReportValue.Of(StableDecimal.From(v), kind).Text;
     public static string Num(decimal v, FieldKind kind = FieldKind.Decimal) => ReportValue.Of(v, kind).Text;
     public static string YesNo(bool b) => b ? Yes : No;
 

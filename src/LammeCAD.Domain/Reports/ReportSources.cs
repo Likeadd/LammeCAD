@@ -40,7 +40,7 @@ internal sealed class ReportRecord
 internal static class ReportSources
 {
     /// <summary>Décimal arrondi ; valeur non finie ou hors ±1e12 → 0 (jamais d'exception de conversion).</summary>
-    public static decimal Dec(double v, int digits) => double.IsFinite(v) && Math.Abs(v) <= 1e12 ? Math.Round((decimal)v, digits) : 0m;
+    public static decimal Dec(double v, int digits) => double.IsFinite(v) && Math.Abs(v) <= 1e12 ? Math.Round(StableDecimal.From(v), digits) : 0m;
 
     private static string YesNo(bool b) => b ? "oui" : "non";
 

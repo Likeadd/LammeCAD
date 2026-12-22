@@ -34,7 +34,7 @@ public class LayoutReviewFixesTests
         var ctx = LayoutScenario.Ctx(es);
         var cell = LayoutTable.Build(ctx, LayoutChecker.Check(ctx)).Rows.Single().Quantity;
         var bom = BomBuilder.Build(es, SymbolCatalog(), ArticleCatalog()).Lines.Single(l => l.Key == CatalogText.Key(Rail)).Quantity;
-        bom.Should().Be((decimal)expected);
+        bom.Should().Be(StableDecimal.From(expected));
         cell.Should().Be(Cell(bom), "une seule règle de métrage (BomBuilder.MetreQuantity)");
     }
 

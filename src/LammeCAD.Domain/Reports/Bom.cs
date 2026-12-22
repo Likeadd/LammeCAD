@@ -80,7 +80,7 @@ public static class BomBuilder
     /// pour les câbles depuis P6) ; longueur non finie, ≤ 0 ou &gt; <see cref="MaxCableLength"/> → 0. La quantité d'une entrée = n × ce métrage.
     /// </summary>
     public static decimal MetreQuantity(double metres) =>
-        double.IsFinite(metres) && metres > 0 && metres <= MaxCableLength ? Math.Round((decimal)metres, 3) : 0m;
+        double.IsFinite(metres) && metres > 0 && metres <= MaxCableLength ? Math.Round(StableDecimal.From(metres), 3) : 0m;
 
     /// <summary>Occurrences, triées par (Id de source, clé, accessoire, référence) : ordre indépendant de l'entrée.</summary>
     internal static List<BomOccurrence> Occurrences(ReportContext ctx)
