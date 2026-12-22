@@ -8,6 +8,8 @@ import { Pricing } from './sections/Pricing';
 import { Faq } from './sections/Faq';
 import { Footer } from './sections/Footer';
 import { LegalPage, type LegalKind } from './sections/Legal';
+import { GuidePage } from './guide/GuidePage';
+import { guideFromHash } from './guide/content';
 import { Marquee } from './components/Marquee';
 import { CadStudio } from './cad/CadStudio';
 
@@ -27,19 +29,21 @@ function legalFromHash(): LegalKind | null {
 export default function App() {
   const [legal, setLegal] = useState<LegalKind | null>(() => legalFromHash());
   const [atelier, setAtelier] = useState(() => isAtelierHash());
+  const [guide, setGuide] = useState(() => guideFromHash(currentHash()));
 
   useEffect(() => {
     const onHash = () => {
       setLegal(legalFromHash());
       setAtelier(isAtelierHash());
+      setGuide(guideFromHash(currentHash()));
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // Sections do not exist while a legal page or the full-screen workshop is shown, so the browser
+  // Sections do not exist while the guide, a legal page or the full-screen workshop is shown, so the browser
   // cannot follow a link to them: once the home page is back, go to the requested section.
-  const home = !legal && !atelier;
+  const home = !legal && !atelier && !guide;
   const firstRender = useRef(true);
   useEffect(() => {
     const first = firstRender.current;
@@ -66,8 +70,12 @@ export default function App() {
   return (
     <>
       {/* Remounted with the sections it observes. */}
-      <Header key={legal ?? 'home'} />
-      {legal ? (
+      <Header key={legal ?? (guide ? 'guide' : 'home')} page={guide ? 'guide' : undefined} />
+      {guide ? (
+        <main>
+          <GuidePage platform={guide.platform} topic={guide.topic} />
+        </main>
+      ) : legal ? (
         <main>
           <LegalPage kind={legal} onClose={closeLegal} />
         </main>

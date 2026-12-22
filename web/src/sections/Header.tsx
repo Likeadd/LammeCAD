@@ -5,7 +5,8 @@ const LINKS = [
   { href: '#application', label: 'Atelier' },
   { href: '#fonctions', label: 'Fonctions' },
   { href: '#cas-usage', label: 'Cas d’usage' },
-  { href: '#tarifs', label: 'Tarifs' }
+  { href: '#tarifs', label: 'Tarifs' },
+  { href: '#guide', label: 'Guide' }
 ];
 
 /** Section visible au milieu de l'écran, pour surligner le lien du menu. */
@@ -31,10 +32,12 @@ function useActiveSection(ids: string[]) {
 
 const IDS = LINKS.map((l) => l.href.slice(1));
 
-export function Header() {
+/** `page`: link of the page shown in place of the home sections. */
+export function Header({ page }: { page?: string }) {
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const active = useActiveSection(IDS);
+  const section = useActiveSection(IDS);
+  const active = page ?? section;
 
   useEffect(() => {
     if (!open) return;
