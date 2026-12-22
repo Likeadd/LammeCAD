@@ -165,7 +165,7 @@ public class MacroCommandsUiTests
                 ThemeHotSwitchTests.Flush();
                 win.Flyout.MacroPanelInstance.Should().NotBeNull();
                 win.Flyout.TileButtons.Should().HaveCount(2);
-                win.Flyout.MacroPanelInstance!.MacroList.Items.Count.Should().Be(6);
+                win.Flyout.MacroPanelInstance!.MacroList.Items.Count.Should().Be(StarterMacros.All.Count);
                 win.Rail.SpaceButtons.Should().HaveCount(RailCatalog.Spaces.Count);
             }
             finally { win.Close(); }
