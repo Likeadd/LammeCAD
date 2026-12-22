@@ -134,6 +134,7 @@ public class GettingStartedUiTests
                 win.FrameZone(zone).Should().BeTrue(zone);
                 win.IsZoneFramed.Should().BeTrue(zone);
             }
+            win.FrameZone(null).Should().BeTrue();   // le premier onglet est déjà choisi : il ne retirerait pas le cadre
             for (int tab = 0; tab < panel.Tabs.Items.Count; tab++)
             {
                 panel.Tabs.SelectedIndex = tab;
