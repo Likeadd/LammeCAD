@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using LammeCAD.UI.Panels;
@@ -12,6 +13,7 @@ public partial class MainWindow
 {
     private GettingStartedPanel? _gettingStarted;
     private ZoneAdorner? _zone;
+    private Border? _gettingStartedHost;
 
     internal GettingStartedPanel? GettingStartedContent => _gettingStarted;
     internal bool IsZoneFramed => _zone != null;
@@ -21,13 +23,24 @@ public partial class MainWindow
         if (e.PropertyName != nameof(GettingStartedViewModel.IsOpen)) return;
         bool open = _vm.GettingStarted.IsOpen;
         if (open == (_gettingStarted != null)) return;
-        if (open) GettingStartedHost.Child = _gettingStarted = new GettingStartedPanel(_vm.GettingStarted) { ShowZone = FrameZone };
+        if (open) GettingStartedHost().Child = _gettingStarted = new GettingStartedPanel(_vm.GettingStarted) { ShowZone = FrameZone };
         else
         {
             _gettingStarted!.Release();
-            GettingStartedHost.Child = _gettingStarted = null;
+            GettingStartedHost().Child = _gettingStarted = null;
         }
-        GettingStartedHost.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        GettingStartedHost().Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Colonne à droite de la zone de dessin, ajoutée à la première ouverture : le panneau pousse le canevas, il ne le recouvre pas.</summary>
+    private Border GettingStartedHost()
+    {
+        if (_gettingStartedHost != null) return _gettingStartedHost;
+        Body.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _gettingStartedHost = new Border { Margin = new Thickness(0, 0, 8, 8) };
+        Grid.SetColumn(_gettingStartedHost, Body.ColumnDefinitions.Count - 1);
+        Body.Children.Add(_gettingStartedHost);
+        return _gettingStartedHost;
     }
 
     /// <summary>Entoure une zone (nulle : retire le cadre) ; faux si elle n'est pas affichée dans l'habillage ou les réglages actuels.</summary>

@@ -117,10 +117,11 @@ public class GettingStartedUiTests
         using var rig = new Rig();
         var vm = rig.Vm(new FakeUi());
         vm.UseCatalog(ElectricalScene.Catalog());
-        vm.Registry.Execute("view.interface.set", "epure");
         var win = ThemeHotSwitchTests.Show(vm, 1366, 768);
         try
         {
+            vm.Registry.Execute("view.interface.set", "epure");   // la disposition est appliquée par la fenêtre
+            ThemeHotSwitchTests.Flush();
             double before = win.DockFrame.ActualWidth;
             vm.GettingStarted.IsOpen = true;
             ThemeHotSwitchTests.Flush();
