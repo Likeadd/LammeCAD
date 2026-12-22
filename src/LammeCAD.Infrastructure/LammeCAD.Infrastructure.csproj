@@ -5,6 +5,8 @@
     <ProjectReference Include="..\LammeCAD.Domain\LammeCAD.Domain.csproj" />
     <ProjectReference Include="..\LammeCAD.Application\LammeCAD.Application.csproj" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+    <PackageReference Include="System.IO.Packaging" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="ClosedXML" />
     <PackageReference Include="QuestPDF" />

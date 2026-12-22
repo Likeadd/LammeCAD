@@ -169,4 +169,49 @@ public class ControlSimulatorTests
         ControlSimulator.Paths(Catalog.Find("no_timed")!).Should().ContainSingle().Which.Should().Be(new SwitchPath("17", "18", SwitchKind.NormallyOpen, true));
         ControlSimulator.Paths(Catalog.Find("breaker")!).Should().ContainSingle().Which.Kind.Should().Be(SwitchKind.Always);
     }
+
+    private static SymbolDefinition Def(string key, SymbolRole role, params string[] pins) => new()
+    {
+        Key = key, Role = role,
+        Primitives = ValueList.Of(new SymbolPrimitive { Kind = PrimitiveKind.Rect, Points = ValueList.Of(new Point2(-2, -2), new Point2(2, 2)) }),
+        ConnectionPoints = pins.Select((p, i) => new ConnectionPoint { Id = p, Label = p, Position = new Point2(i * 10, 0), Type = p == "PE" ? PinType.Earth : PinType.Any }).ToValueList(),
+    };
+
+    private static string PathsOf(SymbolDefinition d) => string.Join(" ", ControlSimulator.Paths(d).Select(p => $"{p.PinA}-{p.PinB}:{p.Kind}"));
+
+    [Fact]
+    public void Poles_follow_terminal_names_and_shunt_devices_do_not_conduct()
+    {
+        PathsOf(Def("ansi.breaker", SymbolRole.Protection, "L1", "L2", "L3", "T1", "T2", "T3")).Should().Be("L1-T1:Always L2-T2:Always L3-T3:Always");
+        PathsOf(Def("ansi.breaker4", SymbolRole.Protection, "L1", "L2", "L3", "N", "T1", "T2", "T3", "NT")).Should().EndWith("N-NT:Always");
+        PathsOf(Def("starter", SymbolRole.PowerContact, "L1", "L2", "L3", "T1", "T2", "T3", "A1", "A2")).Should().Be("L1-T1:NormallyOpen L2-T2:NormallyOpen L3-T3:NormallyOpen");
+        PathsOf(Def("iec.breaker", SymbolRole.Protection, "1", "2", "3", "4", "5", "6")).Should().Be("1-2:Always 3-4:Always 5-6:Always");
+        PathsOf(Def("surge_arrester3p", SymbolRole.Protection, "L1", "L2", "L3", "PE")).Should().BeEmpty();
+        PathsOf(Def("shunt_release", SymbolRole.Protection, "C1", "C2")).Should().BeEmpty();
+        PathsOf(Def("changeover", SymbolRole.Protection, "I", "II", "O")).Should().Be("I-O:Always", "les deux sources ne sont jamais réunies");
+        ControlSimulator.Paths(Def("overload", SymbolRole.Protection, "95", "96", "97", "98")).Should().Equal(
+            new SwitchPath("95", "96", SwitchKind.NormallyClosed, false), new SwitchPath("97", "98", SwitchKind.NormallyOpen, false));
+    }
+
+    [Theory]
+    [InlineData(3, true)]
+    [InlineData(2, false)]
+    public void Three_phase_motor_behind_an_ansi_breaker_needs_its_three_phases(int phases, bool runs)
+    {
+        var catalog = new InMemorySymbolCatalog(new[]
+        {
+            Def("ansi.breaker", SymbolRole.Protection, "L1", "L2", "L3", "T1", "T2", "T3"),
+            Def("motor3", SymbolRole.Motor, "U", "V", "W"),
+        });
+        var motor = S("motor3", "M1", 30, 50);
+        var es = new List<FolioEntity> { S("ansi.breaker", "Q1", 0, 0), motor };
+        for (int i = 0; i < 3; i++)
+        {
+            if (i < phases) es.Add(new Wire { Id = EntityId.New(), FolioId = Folio, Points = ValueList.Of(new Point2(i * 10, -20), new Point2(i * 10, 0)), Number = "L" + (i + 1), NumberLocked = true });
+            es.Add(W((30 + i * 10, 0), (30 + i * 10, 50)));
+        }
+        var st = new ControlSimulator(es, catalog, new PotentialEngine(catalog).Compute(es)).Solve(Set());
+        st.Shorts.Should().BeEmpty("les pôles du disjoncteur ne relient pas les phases entre elles");
+        st.PoweredSymbols.Contains(motor.Id).Should().Be(runs);
+    }
 }

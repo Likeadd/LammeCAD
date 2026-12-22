@@ -151,4 +151,18 @@ public class CloudClientTests
 
         stub.Requests.Should().BeEmpty();
     }
+
+    [Theory]
+    [InlineData("https://comptes.example.com", true)]
+    [InlineData("http://127.0.0.1:8787", true)]
+    [InlineData("http://localhost:8787", true)]
+    [InlineData("http://comptes.example.com", false)]
+    [InlineData("http://192.168.1.10:8787", false)]
+    [InlineData("ftp://127.0.0.1", false)]
+    public void Clear_text_http_is_refused_outside_this_computer(string url, bool allowed)
+    {
+        CloudClient.IsAllowedServer(url).Should().Be(allowed);
+        var create = () => new CloudClient(url);
+        if (allowed) create.Should().NotThrow(); else create.Should().Throw<ArgumentException>();
+    }
 }

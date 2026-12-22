@@ -2366,7 +2366,7 @@ Ce qui était attendu :
   <data name="cloud.field.server" xml:space="preserve"><value>Adresse du serveur (développement)</value></data>
   <data name="cloud.field.email" xml:space="preserve"><value>Adresse e-mail</value></data>
   <data name="cloud.field.password" xml:space="preserve"><value>Mot de passe (8 caractères minimum)</value></data>
-  <data name="cloud.bad.server" xml:space="preserve"><value>Adresse du serveur invalide (http:// ou https:// attendu).</value></data>
+  <data name="cloud.bad.server" xml:space="preserve"><value>Adresse du serveur invalide : https:// attendu (http:// accepté seulement pour un serveur sur ce poste).</value></data>
   <data name="cloud.bad.email" xml:space="preserve"><value>Adresse e-mail invalide.</value></data>
   <data name="cloud.bad.password" xml:space="preserve"><value>Le mot de passe doit contenir au moins 8 caractères.</value></data>
   <data name="cloud.bad.name" xml:space="preserve"><value>Nom de projet invalide (1 à 200 caractères).</value></data>

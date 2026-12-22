@@ -105,7 +105,7 @@ public class CloudUiTests
     private static MainViewModel Vm(Rig rig, FakeUi ui, FakeCloud cloud)
     {
         var vm = rig.Vm(ui);
-        vm.CloudOverride = new CloudClient("http://dev.local", cloud);
+        vm.CloudOverride = new CloudClient("https://dev.local", cloud);
         return vm;
     }
 
@@ -155,7 +155,11 @@ public class CloudUiTests
 
         vm.CloudSignedIn.Should().BeTrue();
         vm.CloudEmail.Should().Be("dev@example.com");
-        AppSettings.Load(rig.Settings).CloudToken.Should().Be("tok-1");
+        var stored = AppSettings.Load(rig.Settings).CloudToken;
+        stored.Should().StartWith("dpapi:").And.NotContain("tok-1", "le jeton n'est jamais écrit en clair");
+        SessionSecret.Unprotect(stored).Should().Be("tok-1");
+        SessionSecret.Unprotect("ancien-jeton").Should().Be("ancien-jeton", "jeton en clair d'une version antérieure");
+        SessionSecret.Unprotect("dpapi:AAAA").Should().Be("", "réglages copiés d'un autre poste");
         AppSettings.Load(rig.Settings).CloudEmail.Should().Be("dev@example.com");
         vm.Results.Should().Contain(r => r.Contains("dev@example.com"));
         vm.Registry.CanExecute("cloud.pull").Should().BeTrue();

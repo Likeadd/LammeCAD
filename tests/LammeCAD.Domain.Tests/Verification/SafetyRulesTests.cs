@@ -114,4 +114,19 @@ public class SafetyRulesTests
     [InlineData("abc", null)]
     [InlineData("0", null)]
     public void Rating_text(string text, double? expected) => SafetyRules.ParseRating(text).Should().Be(expected);
+
+    [Fact]
+    public void A_load_on_a_potential_named_like_a_source_is_unprotected_unless_a_protection_feeds_it()
+    {
+        Wire Named(string number, params (double X, double Y)[] pts) => W(null, "power", pts) with { Number = number, NumberLocked = true };
+        var m1 = S("motor", 0, 30, "M1");
+        var pe = new FolioEntity[] { S("earth", 5, 50), W(null, "pe", (5, 30), (5, 50)) };
+
+        var direct = Safety([m1, Named("L1", (0, 0), (0, 25)), .. pe]);
+        direct.Should().ContainSingle().Which.Should().Match<Finding>(f => f.RuleId == "safety.load-unprotected" && f.Detail == "M1 ← L1");
+
+        Safety([m1, Named("N", (0, 0), (0, 25)), .. pe]).Should().BeEmpty("retour, pas une source");
+        // Q1 entre l'arrivée et un départ lui aussi nommé L1
+        Safety([S("breaker", 0, 15, "Q1"), m1, Named("L1", (0, 0), (0, 10)), Named("L1", (0, 20), (0, 25)), .. pe]).Should().BeEmpty("départ alimenté par une protection");
+    }
 }

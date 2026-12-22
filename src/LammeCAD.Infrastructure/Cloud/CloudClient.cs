@@ -41,10 +41,13 @@ public sealed class CloudClient(string baseUrl, HttpMessageHandler? handler = nu
     private static string NormalizeRoot(string url)
     {
         var text = string.IsNullOrWhiteSpace(url) ? DefaultUrl : url.Trim();
-        if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            throw new ArgumentException("Adresse du serveur invalide (http:// ou https:// attendu).");
-        return uri.ToString().TrimEnd('/');
+        if (!IsAllowedServer(text)) throw new ArgumentException("Adresse du serveur invalide (https:// attendu ; http:// accepté seulement sur ce poste).");
+        return new Uri(text, UriKind.Absolute).ToString().TrimEnd('/');
     }
+
+    /// <summary>HTTPS partout ; HTTP en clair seulement vers ce poste (le mot de passe et le jeton ne circulent jamais en clair sur le réseau).</summary>
+    public static bool IsAllowedServer(string url) =>
+        Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback));
 
     /// <summary>Ouvre une session : <c>register</c> crée le compte, sinon connexion.</summary>
     public Task<CloudSession> RegisterAsync(string email, string password, CancellationToken ct = default) =>

@@ -12,7 +12,7 @@
 `check.conformity` (`F6`) lance les contrôles avant fabrication de l'armoire ou de l'installation, sur le schéma de puissance et de commande, même à moitié dessiné. Les constats sont classés par gravité dans l'onglet Vérification ; un double clic va au défaut.
 
 - **Bobine court-circuitée** (erreur) : ses deux bornes sont sur le même potentiel. **Bobine sans retour** : une borne raccordée, l'autre libre.
-- **Charge sans protection** : un moteur ou une charge partage un potentiel avec une borne de source, sans disjoncteur, fusible ni contacteur entre les deux.
+- **Charge sans protection** : un moteur ou une charge partage un potentiel avec une borne de source, sans disjoncteur, fusible ni contacteur entre les deux. Un renvoi ou un fil nommé comme une source (L1, +24 V…) compte aussi, sauf si une protection dessinée alimente ce potentiel.
 - **Section de fil faible** : section du fil (type de fil, ex. « 1,5 mm² ») inférieure à la section usuelle pour le calibre de la protection (attribut `rating` ou `calibre`, ex. « 16A »). Table indicative, à faire valider.
 - **Masse sans PE** (erreur) : borne de terre d'un appareil non raccordée. **Classe de fil incohérente** : fil du potentiel PE dans une autre classe, ou fil de classe PE sur un autre potentiel nommé.
 - Aussi repris : courts-circuits entre potentiels nommés (phases, neutre, PE), broches libres, contacts sans bobine ou en surnombre, conflits de tension, fil vert-jaune hors PE.
@@ -26,7 +26,7 @@ Il s'agit d'une vérification logique du schéma : elle ne remplace ni un élect
 - Les fils sous tension sont en rouge, les charges alimentées (bobines, voyants, moteurs) encadrées de vert, les organes actionnés et les bobines excitées encadrés d'orange.
 - Une bobine excitée bascule tous les contacts de même repère, sur tous les folios : auto-maintien, verrouillages et contacts de puissance suivent.
 - Temporisations : bobine temporisée travail ou repos, délai lu dans l'attribut `delay` (3 s par défaut), contacts temporisés repérés 55-56 / 57-58 ou 65-66 / 67-68…
-- Côté puissance, les protections sont supposées armées : un moteur tourne quand son contacteur est fermé.
+- Côté puissance, les protections sont supposées armées : un moteur tourne quand son contacteur est fermé. Un moteur triphasé demande ses trois phases. Le contact 95-96 / 97-98 d'un relais de surcharge se déclenche d'un clic. Un commutateur de sources est supposé en position I ; un parafoudre ou un déclencheur ne laisse pas passer le courant.
 - Un court-circuit (phase reliée au neutre ou à une autre phase sans charge) est signalé et affiché en violet pointillé ; un schéma qui ne se stabilise pas (relais qui battent) aussi.
 - `sim.reset` remet tout au repos. La simulation ne modifie pas le projet et n'est pas enregistrée ; toute modification du schéma l'arrête.
 

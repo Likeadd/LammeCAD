@@ -28,12 +28,12 @@ Los textos completos de las licencias están en el archivo `THIRD-PARTY-NOTICES.
 | SkiaSharp.NativeAssets.Win32 | 2.88.9 | MIT | nuspec del paquete 2.88.9 (license expression) |
 | SkiaSharp.Views.Desktop.Common | 2.88.9 | MIT | nuspec del paquete 2.88.9 (license expression) |
 | SkiaSharp.Views.WPF | 2.88.9 | MIT | nuspec del paquete 2.88.9 (license expression) |
-| SQLitePCLRaw.bundle_e_sqlite3 | 2.1.6 | Apache-2.0 | nuspec del paquete 2.1.6 (license expression) |
-| SQLitePCLRaw.core | 2.1.6 | Apache-2.0 | nuspec del paquete 2.1.6 (license expression) |
-| SQLitePCLRaw.lib.e_sqlite3 | 2.1.6 | Apache-2.0 | nuspec del paquete 2.1.6 (license expression) |
-| SQLitePCLRaw.provider.e_sqlite3 | 2.1.6 | Apache-2.0 | nuspec del paquete 2.1.6 (license expression) |
+| SQLitePCLRaw.bundle_e_sqlite3 | 2.1.14 | Apache-2.0 | nuspec del paquete 2.1.14 (license expression) |
+| SQLitePCLRaw.core | 2.1.14 | Apache-2.0 | nuspec del paquete 2.1.14 (license expression) |
+| SQLitePCLRaw.lib.e_sqlite3 | 2.1.14 | Apache-2.0 | nuspec del paquete 2.1.14 (license expression) |
+| SQLitePCLRaw.provider.e_sqlite3 | 2.1.14 | Apache-2.0 | nuspec del paquete 2.1.14 (license expression) |
 | System.Drawing.Common | 4.7.3 | MIT | nuspec del paquete 4.7.3 (license expression) |
-| System.IO.Packaging | 8.0.0 | MIT | nuspec del paquete 8.0.0 (license expression) |
+| System.IO.Packaging | 8.0.1 | MIT | nuspec del paquete 8.0.1 (license expression) |
 
 ## Componentes nativos, fuentes y runtime incluidos
 
@@ -43,7 +43,7 @@ Los textos completos de las licencias están en el archivo `THIRD-PARTY-NOTICES.
 | Windows Desktop Runtime / WPF (win-x64) | 8.0.33 | MIT |
 | Binarios de Windows del runtime con licencia de Microsoft: coreclr.dll, Microsoft.DiaSymReader.Native.amd64.dll, PresentationNative_cor3.dll, vcruntime140_cor3.dll, wpfgfx_cor3.dll | 8.0.33 | Microsoft .NET Library License |
 | D3DCompiler_47_cor3.dll (WPF) | 8.0.33 | Windows SDK License: https://learn.microsoft.com/legal/windows-sdk/license |
-| SQLite (e_sqlite3.dll) | 3.41.2 (SQLitePCLRaw 2.1.6) | Dominio público (no requiere licencia): https://www.sqlite.org/copyright.html |
+| SQLite (e_sqlite3.dll) | 3.54.0 (SQLitePCLRaw 2.1.14) | Dominio público (no requiere licencia): https://www.sqlite.org/copyright.html |
 | Skia y sus dependencias (libSkiaSharp.dll) | compilado para SkiaSharp 2.88.9 | BSD-3-Clause (Skia); otras licencias en el texto adjunto |
 | Skia y sus dependencias (QuestPdfSkia.dll) | compilado para QuestPDF 2024.10.3 | BSD-3-Clause (Skia); otras licencias en los textos adjuntos |
 | Fuente Lato | proporcionada por QuestPDF 2024.10.3 | SIL OFL 1.1 |
