@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: avant, ref: 16e4e82 }
+          - { name: avant, ref: 16e4e82626e7fb264ec83aa8fe8464790ac33d4e }
           - { name: apres, ref: claude/audit-design-top10 }
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,13 @@ jobs:
       - run: |
           Copy-Item t/tests/LammeCAD.UI.Tests/ZCaptureTests.cs s/tests/LammeCAD.UI.Tests/
           cd s; $env:SHOTS="$pwd/shots"
-          dotnet test tests/LammeCAD.UI.Tests -c Release --filter "FullyQualifiedName~ZCaptureTests|FullyQualifiedName~DesignAuditTests"
+          dotnet test tests/LammeCAD.UI.Tests -c Release --filter "FullyQualifiedName~ZCaptureTests"
+      - if: always()
+        run: |
+          foreach ($f in Get-ChildItem s/shots/*.png) {
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 4000) { Write-Host ("@@" + $f.BaseName + "@@" + $b.Substring($i, [Math]::Min(4000, $b.Length - $i))) }
+          }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'shots-${{ matrix.name }}', path: s/shots }

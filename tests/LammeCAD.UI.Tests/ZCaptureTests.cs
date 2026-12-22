@@ -24,11 +24,11 @@ public class ZCaptureTests
     public void Shot(string name)
     {
         using var rig = new Rig();
+        var ui = new FakeUi();
+        var vm = rig.Vm(ui);
         ThemeHotSwitchTests.OnSta(() =>
         {
             using var _ = Text.Use(Text.French);
-            var ui = new FakeUi();
-            var vm = rig.Vm(ui);
             vm.PreviewAppearance(vm.Appearance with { Interface = vm.Appearance.Interface with { Mode = ThemeMode.Dark } });
             ChromeResources.Apply(vm.Tokens);
             for (int i = 0; i < 2; i++) vm.Registry.Execute("folio.add");
