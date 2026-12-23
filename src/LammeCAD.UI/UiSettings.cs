@@ -49,6 +49,7 @@ public sealed class UiSettings
     public bool SnapToFrame { get; set; }
     public bool ShowRulers { get; set; }
     /// <summary>Folio dessiné par la carte graphique (ADR-0024) ; désactivé par défaut.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool GpuCanvas { get; set; }
 
     /// <summary>Nom du dernier espace de travail chargé ou enregistré (spec 15 § 6) ; nul = disposition par défaut. Jamais dans le document.</summary>

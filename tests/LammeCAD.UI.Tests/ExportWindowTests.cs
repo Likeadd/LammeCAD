@@ -18,7 +18,7 @@ public class ExportWindowTests
             var window = new ExportWindow(vm, ExportMode.Pdf);
             window.Mode.Should().Be(ExportMode.Pdf);
             window.Title.Should().Be(Text.Get("outputwindows.035"));
-            window.FormatTiles.Should().HaveCount(3);
+            window.FormatTiles.Should().HaveCount(4);
             window.HasPreview.Should().BeTrue("aperçu du premier folio");
             window.Bookmarks.Parent.Should().NotBeNull();
             window.Mono.Parent.Should().BeNull("option DXF absente en PDF");
