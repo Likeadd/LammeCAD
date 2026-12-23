@@ -2,7 +2,7 @@
 
 ## Prochaine version
 
-- **Automatismes guidés par la référence** : départ-moteur assisté (`auto.motor.feeder`), schéma complet depuis la liste des récepteurs (`auto.installation`), propositions corrigées en un clic (`auto.proposals`), contacts restants d'un appareil (`auto.device.complete`), données des références reportées sur le schéma (`auto.reference.sync`). Voir [Automatismes de dessin](automatismes.md).
+- **Automatismes guidés par la référence** : départ-moteur assisté (`auto.motor.feeder`), schéma complet depuis la liste des moteurs, de l'éclairage, des prises et du chauffage (`auto.installation`), propositions corrigées en un clic (`auto.proposals`), contacts restants d'un appareil (`auto.device.complete`), données des références reportées sur le schéma (`auto.reference.sync`). Voir [Automatismes de dessin](automatismes.md).
 
 ## 0.4.0
 

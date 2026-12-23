@@ -39,18 +39,42 @@ public static class AutomationTexts
         return refs.Count == 0 ? Text.Get("auto.none") : string.Join(", ", refs);
     }
 
+    public static string Equipment(CircuitDesign d)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        var refs = new[] { d.Residual, d.Protection }.OfType<ReferenceProfile>().Select(p => p.Article.Reference).ToList();
+        return refs.Count == 0 ? Text.Get("auto.none") : string.Join(", ", refs);
+    }
+
+    private static string Name(ReferenceProfile? p) => p == null ? Text.Get("auto.none")
+        : (p.Article.Manufacturer + " " + p.Article.Reference).Trim() + (p.Article.Designation.Trim() is { Length: > 0 } x ? " (" + x + ")" : "");
+
+    /// <summary>Résumé d'un circuit terminal dimensionné : une donnée par ligne, puis les remarques.</summary>
+    public static string Describe(CircuitDesign d)
+    {
+        ArgumentNullException.ThrowIfNull(d);
+        var lines = new List<string> { Text.Format("auto.circuit.current", ReferenceProfiles.Format(d.Current)) };
+        if (d.Residual != null) lines.Add(Text.Format("auto.circuit.rccb", Name(d.Residual)));
+        lines.Add(Text.Format(d.Residual != null ? "auto.circuit.breaker" : "auto.circuit.rcbo", Name(d.Protection)));
+        if (d.Section is { } s) lines.Add(Text.Format("auto.design.section", ReferenceProfiles.Format(s)));
+        lines.AddRange(d.Notes.Select(n => Text.Get("auto.circuit.note." + n.ToString().ToLowerInvariant())));
+        lines.Add("");
+        lines.Add(Text.Get("auto.circuit.source"));
+        lines.Add(Text.Get("auto.validate"));
+        return string.Join(Environment.NewLine, lines);
+    }
+
     /// <summary>Résumé d'un départ dimensionné : une donnée par ligne, puis les remarques.</summary>
     public static string Describe(MotorFeederDesign d)
     {
         ArgumentNullException.ThrowIfNull(d);
-        static string Name(ReferenceProfile? p) => p == null ? Text.Get("auto.none")
-            : (p.Article.Manufacturer + " " + p.Article.Reference).Trim() + (p.Article.Designation.Trim() is { Length: > 0 } x ? " (" + x + ")" : "");
         var lines = new List<string>();
         if (d.Current is { } a) lines.Add(Text.Format("auto.design.current", ReferenceProfiles.Format(a)));
         if (d.Current != null)
         {
             lines.Add(Text.Format("auto.design.breaker", Name(d.Breaker)));
-            lines.Add(d.Request.Start == MotorStart.Drive ? Text.Format("auto.design.drive", Name(d.Drive)) : Text.Format("auto.design.contactor", Name(d.Contactor)));
+            lines.Add(Text.Format("auto.design.contactor", Name(d.Contactor)));
+            if (d.Request.Start == MotorStart.Drive) lines.Add(Text.Format("auto.design.drive", Name(d.Drive)));
         }
         if (d.Section is { } s) lines.Add(Text.Format("auto.design.section", ReferenceProfiles.Format(s)));
         lines.AddRange(d.Notes.Select(Note));

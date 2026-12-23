@@ -2,7 +2,7 @@
 
 ## Next version
 
-- **Automation driven by the reference**: assisted motor feeder (`auto.motor.feeder`), complete schematic from the list of loads (`auto.installation`), suggestions corrected in one click (`auto.proposals`), remaining contacts of a device (`auto.device.complete`), reference data copied to the schematic (`auto.reference.sync`). See [Drawing automation](automatismes.md).
+- **Automation driven by the reference**: assisted motor feeder (`auto.motor.feeder`), complete schematic from the list of motors, lighting, sockets and heating (`auto.installation`), suggestions corrected in one click (`auto.proposals`), remaining contacts of a device (`auto.device.complete`), reference data copied to the schematic (`auto.reference.sync`). See [Drawing automation](automatismes.md).
 
 ## 0.4.0
 

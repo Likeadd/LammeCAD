@@ -167,7 +167,7 @@ public sealed class InstallationWindow : Window
             e.Margin = new Thickness(0, 0, 14, 6);
             options.Children.Add(e);
         }
-        var head = Columns(new[] { "auto.f.name", "auto.f.power", "auto.f.start", "auto.f.current", "auto.inst.col.current", "auto.inst.col.equipment", "auto.inst.col.section" }
+        var head = Columns(new[] { "auto.inst.col.name", "auto.f.power", "auto.inst.col.type", "auto.f.current", "auto.inst.col.current", "auto.inst.col.equipment", "auto.inst.col.section" }
             .Select(k => (FrameworkElement)Visuals.Muted(Text.Get(k), wrap: true)).ToList(), new FrameworkElement());
         head.Margin = new Thickness(13, 0, 19, 4);
         var top = new StackPanel { Children = { AutomationKitUi.Header("auto.installation", Title, Text.Get("auto.inst.subtitle")), options, head } };
@@ -239,10 +239,10 @@ public sealed class InstallationWindow : Window
         {
             var start = new ComboBox { ItemsSource = _vm.Starts, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
             start.SetBinding(System.Windows.Controls.Primitives.Selector.SelectedIndexProperty, new Binding(nameof(ReceiverRow.StartIndex)));
-            AutomationProperties.SetName(start, Text.Get("auto.f.start"));
+            AutomationProperties.SetName(start, Text.Get("auto.inst.col.type"));
             var row = Columns(new FrameworkElement[]
             {
-                Field(nameof(ReceiverRow.Name), Text.Get("auto.f.name")), Field(nameof(ReceiverRow.Power), Text.Get("auto.f.power")), start,
+                Field(nameof(ReceiverRow.Name), Text.Get("auto.inst.col.name")), Field(nameof(ReceiverRow.Power), Text.Get("auto.f.power")), start,
                 Field(nameof(ReceiverRow.Amps), Text.Get("auto.f.current")), Computed(nameof(ReceiverRow.Current)), Computed(nameof(ReceiverRow.Equipment)), Computed(nameof(ReceiverRow.Section)),
             }, AutomationKitUi.Make(this, _vm.Main, Text.Get("auto.inst.remove"), () => _vm.Remove(r), "Modern.Flat"));
             row.DataContext = r;

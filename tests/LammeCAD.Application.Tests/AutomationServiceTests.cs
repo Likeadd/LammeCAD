@@ -202,12 +202,12 @@ public class AutomationServiceTests
     public void The_emergency_stop_cuts_every_control_circuit()
     {
         var e = new Env();
-        e.Planner.Generate(e.Planner.Plan(new InstallationRequest(new[] { new Receiver("A", 1.5), new Receiver("B", 4, MotorStart.Reversing) }))).Applied.Should().BeTrue();
+        e.Planner.Generate(e.Planner.Plan(new InstallationRequest(new[] { new Receiver("A", 1.5), new Receiver("B", 4, MotorStart.Reversing), new Receiver("C", 3, MotorStart.Drive) }))).Applied.Should().BeTrue();
         var pots = e.M.Potentials();
         foreach (var d in DeviceModel.Build(e.M.Doc.Entities.ToList(), e.M.Catalog).Devices.Where(d => d.Coils.Count > 0))
             d.Tag.Should().StartWith("KM");
         var stops = e.M.Doc.All<SymbolInstance>().Where(s => s.SymbolKey == "iec.ctrl.pb_nc").ToList();
-        stops.Should().HaveCount(2);
+        stops.Should().HaveCount(3, "le variateur est coupé par son contacteur de ligne");
         stops.Should().OnlyContain(s => e.M.Catalog.Find(s.SymbolKey)!.ConnectionPoints.Any(c => pots.OfPin(s.Id, c.Id)!.Names.Contains(InstallationPlanner.ProtectedSupply)));
         e.M.Doc.All<SymbolInstance>().Count(s => s.Attributes.TryGetValue(PotentialEngine.LabelAttribute, out var l) && l == InstallationPlanner.ControlSupply)
             .Should().Be(2, "sortie de l'alimentation et entrée de l'arrêt d'urgence seulement");
@@ -222,6 +222,50 @@ public class AutomationServiceTests
         var planner = new InstallationPlanner(env.Doc, gen, auto);
         planner.Generate(planner.Plan(new InstallationRequest(new[] { new Receiver("Pompe", 4) }))).Applied.Should().BeTrue();
         env.Doc.All<Component>().Should().OnlyContain(c => c.ArticleRef == null);
+    }
+
+    [Theory]
+    [InlineData("", 1)]
+    [InlineData("FICTIF B", 2)]
+    public void Lighting_sockets_and_heating_become_protected_circuits(string manufacturer, int devices)
+    {
+        var env = new MacroEnv();
+        var articles = new InMemoryArticleCatalog(AutomationKit.CircuitArticles());
+        var auto = new AutomationService(env.Doc, env.Catalog, () => articles);
+        var planner = new InstallationPlanner(env.Doc, new FolioGenerationService(env.Doc, env.Catalog, env.Svc, n => Result<Macro, string>.Ok(StarterMacros.Find(n)!)), auto);
+        var (loads, errors) = InstallationPlanner.ParseReceivers("Bureaux;0,8;éclairage\nPostes;3;prises\nAccueil;2;chauffage\nAtelier;9;prise triphasée");
+        errors.Should().BeEmpty();
+        loads.Select(l => l.Circuit).Should().Equal(CircuitUse.Lighting, CircuitUse.Sockets, CircuitUse.Heating, CircuitUse.ThreePhaseSocket);
+        var before = env.Snapshot();
+        var r = planner.Generate(planner.Plan(new InstallationRequest(loads, Manufacturer: manufacturer)));
+        r.Applied.Should().BeTrue(r.Describe());
+        env.Doc.All<SymbolInstance>().Should().NotContain(s => s.SymbolKey == "iec.ctrl.estop", "aucun moteur : ni 24 V ni arrêt d'urgence");
+
+        var protections = env.Doc.All<Component>().Where(c => c.ArticleRef != null).ToList();
+        protections.Should().HaveCount(4 * devices).And.OnlyContain(c => c.Tag.StartsWith("Q", StringComparison.Ordinal) && c.Attributes.ContainsKey(ReferenceData.Rating));
+        env.Doc.All<Cable>().Should().HaveCount(4).And.OnlyContain(c => c.HasProtectiveCore);
+        env.Doc.All<Cable>().Select(c => c.CrossSection).Min().Should().Be(1.5);
+        env.Potentials().Issues.Where(i => i.Kind == IssueKind.UnconnectedPin).Should().BeEmpty();
+        var labels = env.Doc.All<SymbolInstance>().Select(s => s.Attributes.TryGetValue(PotentialEngine.LabelAttribute, out var l) ? l : "").ToList();
+        foreach (var phase in new[] { "L1", "L2", "L3" }) labels.Count(l => l == phase).Should().Be(2, "un circuit par phase et la prise triphasée");
+
+        env.Doc.Undo();
+        env.Snapshot().Should().Equal(before);
+    }
+
+    [Fact]
+    public void Every_circuit_schematic_is_valid_and_fully_wired()
+    {
+        StarterMacros.Circuits.Select(m => m.Header.Name).Should().OnlyHaveUniqueItems().And.HaveCount(8);
+        foreach (var m in StarterMacros.Circuits)
+        {
+            var env = new MacroEnv();
+            MacroRules.ValidateHeader(m.Header).Should().BeNull(m.Header.Name);
+            m.Fragment.Items.OfType<SymbolInstance>().Should().OnlyContain(s => env.Catalog.Find(s.SymbolKey) != null);
+            m.Fragment.Items.OfType<Wire>().Should().OnlyContain(w => Wire.IsOrthogonal(w.Points));
+            env.Svc.Insert(m, env.Folio, new Vector2(100, 80), 0, false).Ok.Should().BeTrue(m.Header.Name);
+            env.Potentials().Issues.Where(i => i.Kind == IssueKind.UnconnectedPin).Should().BeEmpty(m.Header.Name);
+        }
     }
 
     [Fact]
@@ -252,6 +296,8 @@ public class AutomationServiceTests
             using var _ = Text.Use(culture);
             foreach (var k in Enum.GetValues<AdviceKind>()) AutomationTexts.Describe(new Advice(k, EntityId.New(), "-Q1", new[] { "1", "2", "3", "4", "5" })).Should().StartWith("-Q1");
             foreach (var n in Enum.GetValues<FeederNote>()) AutomationTexts.Note(n).Should().NotStartWith("auto.");
+            foreach (var n in Enum.GetValues<CircuitNote>()) Text.Get("auto.circuit.note." + n.ToString().ToLowerInvariant()).Should().NotStartWith("auto.");
+            foreach (var u in Enum.GetValues<CircuitUse>()) InstallationPlanner.ParseUse(InstallationPlanner.UseLabel(u)).Should().Be(u);
             foreach (var s in Enum.GetValues<MotorStart>()) InstallationPlanner.ParseStart(InstallationPlanner.StartLabel(s)).Should().Be(s);
         }
     }

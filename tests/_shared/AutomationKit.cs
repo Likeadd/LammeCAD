@@ -21,6 +21,23 @@ public static class AutomationKit
 
     public static Article Drive(string kw, string man = "FICTIF A") => A($"{man[^1]}-VF-{kw}", "Variateur", man, ("Puissance moteur", kw + " kW"), ("Tension", "380/500V tri"));
 
+    /// <summary>Disjoncteur différentiel, ou interrupteur différentiel si <paramref name="curve"/> est nul.</summary>
+    public static Article Residual(int amps, string poles, string? curve = "C", string type = "A", int milliamps = 30, string man = "FICTIF A") =>
+        A($"{man[^1]}-{(curve == null ? "ID" : "DD")}-{amps}-{poles}-{curve}{type}{milliamps}", curve == null ? "Interrupteur différentiel" : "Disjoncteur différentiel", man,
+            new[] { ("Pôles", poles), ("Calibre", amps + " A"), ("Sensibilité", milliamps + " mA"), ("Type", type) }.Concat(curve == null ? Array.Empty<(string, string)>() : new[] { ("Courbe", curve) }).ToArray());
+
+    public static Article Modular(int amps, string poles, string curve = "C", string man = "FICTIF B") =>
+        A($"{man[^1]}-DJ-{amps}-{poles}-{curve}", "Disjoncteur modulaire", man, ("Pôles", poles), ("Calibre", amps + " A"), ("Courbe", curve));
+
+    /// <summary>Protections de circuits : la marque A en disjoncteurs différentiels, la marque B en interrupteurs différentiels et disjoncteurs.</summary>
+    public static IEnumerable<Article> CircuitArticles() => new[]
+    {
+        Residual(10, "1P+N"), Residual(10, "1P+N", "B"), Residual(10, "1P+N", type: "AC"), Residual(10, "1P+N", milliamps: 300), Residual(16, "1P+N"), Residual(20, "1P+N"), Residual(32, "1P+N"),
+        Residual(16, "3P+N"), Residual(32, "3P+N"),
+        Modular(10, "1P+N"), Modular(16, "1P+N"), Modular(16, "1P+N", "D"), Modular(20, "1P+N"), Modular(16, "4P"),
+        Residual(25, "2P", null, man: "FICTIF B"), Residual(40, "2P", null, man: "FICTIF B"), Residual(40, "4P", null, man: "FICTIF B"),
+    };
+
     public static InMemoryArticleCatalog Catalog() => new(new[]
     {
         Breaker("1..1,6"), Breaker("1,6..2,5"), Breaker("2,5..4"), Breaker("4..6,3"), Breaker("6..10"), Breaker("9..14"), Breaker("13..18"), Breaker("2,5..4", "FICTIF B"),

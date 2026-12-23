@@ -24,7 +24,7 @@
   <data name="auto.start.drive" xml:space="preserve"><value>Variateur</value></data>
   <data name="auto.recv.noname" xml:space="preserve"><value>nom du récepteur manquant</value></data>
   <data name="auto.recv.nopower" xml:space="preserve"><value>« {0} » : puissance illisible (exemple : 1,5)</value></data>
-  <data name="auto.recv.badstart" xml:space="preserve"><value>démarrage inconnu « {0} » pour « {1} »</value></data>
+  <data name="auto.recv.badstart" xml:space="preserve"><value>démarrage ou usage inconnu « {0} » pour « {1} »</value></data>
   <data name="auto.recv.badcurrent" xml:space="preserve"><value>courant illisible « {0} » pour « {1} »</value></data>
   <data name="auto.recv.toomany" xml:space="preserve"><value>{0} récepteurs : {1} au plus en une fois</value></data>
   <data name="auto.note.currentunknown" xml:space="preserve"><value>Courant inconnu pour cette puissance : indiquez le courant de la plaque.</value></data>
@@ -34,7 +34,7 @@
   <data name="auto.note.nodrive" xml:space="preserve"><value>Aucun variateur de votre base ne convient à cette puissance.</value></data>
   <data name="auto.note.sectionunknown" xml:space="preserve"><value>Section du câble non calculée.</value></data>
   <data name="auto.note.stardeltacurrents" xml:space="preserve"><value>Étoile-triangle : contacteurs choisis pour le courant divisé par √3.</value></data>
-  <data name="auto.note.drivenotice" xml:space="preserve"><value>Variateur : l'arrêt d'urgence dessiné ne le coupe pas. Raccordez son entrée de sécurité ou un contacteur de ligne, et vérifiez la protection amont dans la notice.</value></data>
+  <data name="auto.note.drivenotice" xml:space="preserve"><value>Variateur : l'arrêt d'urgence coupe son contacteur de ligne. Ordre de marche, réglages, entrée de sécurité et protection amont à compléter d'après la notice du fabricant.</value></data>
   <data name="auto.validate" xml:space="preserve"><value>Aide au choix, à valider par un électricien ou un bureau d'études avant usage réel. Coordination, pouvoir de coupure et chute de tension non vérifiés.</value></data>
   <data name="auto.current.source" xml:space="preserve"><value>Courants indicatifs d'après IEC 60947-4-1 annexe G (4 pôles, 50 Hz). La plaque du moteur prime.</value></data>
   <data name="auto.f.name" xml:space="preserve"><value>Nom du moteur</value></data>
@@ -90,7 +90,7 @@
   <data name="auto.proposals.count" xml:space="preserve"><value>{0} proposition(s), dont {1} applicable(s) en un clic.</value></data>
   <data name="auto.proposals.all" xml:space="preserve"><value>Tout appliquer ({0})</value></data>
   <data name="auto.inst.title" xml:space="preserve"><value>Schéma depuis la liste des récepteurs</value></data>
-  <data name="auto.inst.subtitle" xml:space="preserve"><value>Listez vos moteurs : LammeCAD choisit le matériel dans votre base d'articles, calcule les câbles et dessine un folio par départ.</value></data>
+  <data name="auto.inst.subtitle" xml:space="preserve"><value>Listez vos moteurs, votre éclairage, vos prises et votre chauffage : LammeCAD choisit le matériel dans votre base d'articles, calcule les câbles et dessine les folios.</value></data>
   <data name="auto.inst.add" xml:space="preserve"><value>Ajouter un récepteur</value></data>
   <data name="auto.inst.remove" xml:space="preserve"><value>Retirer</value></data>
   <data name="auto.inst.import" xml:space="preserve"><value>Lire un tableau…</value></data>
@@ -101,4 +101,22 @@
   <data name="auto.inst.col.equipment" xml:space="preserve"><value>Matériel choisi</value></data>
   <data name="auto.inst.col.section" xml:space="preserve"><value>Câble</value></data>
   <data name="auto.inst.imported" xml:space="preserve"><value>{0} récepteur(s) lu(s), {1} ligne(s) refusée(s).</value></data>
+  <data name="auto.inst.col.name" xml:space="preserve"><value>Nom</value></data>
+  <data name="auto.inst.col.type" xml:space="preserve"><value>Démarrage ou usage</value></data>
+  <data name="auto.use.lighting" xml:space="preserve"><value>Éclairage</value></data>
+  <data name="auto.use.sockets" xml:space="preserve"><value>Prises de courant</value></data>
+  <data name="auto.use.heating" xml:space="preserve"><value>Chauffage</value></data>
+  <data name="auto.use.threephasesocket" xml:space="preserve"><value>Prise triphasée</value></data>
+  <data name="auto.folio.circuits" xml:space="preserve"><value>Circuits terminaux</value></data>
+  <data name="auto.folio.circuits.title" xml:space="preserve"><value>Circuits terminaux</value></data>
+  <data name="auto.circuit.current" xml:space="preserve"><value>Courant du circuit : {0} A</value></data>
+  <data name="auto.circuit.rcbo" xml:space="preserve"><value>Disjoncteur différentiel 30 mA : {0}</value></data>
+  <data name="auto.circuit.rccb" xml:space="preserve"><value>Interrupteur différentiel 30 mA : {0}</value></data>
+  <data name="auto.circuit.breaker" xml:space="preserve"><value>Disjoncteur : {0}</value></data>
+  <data name="auto.circuit.note.nocatalog" xml:space="preserve"><value>Aucune protection différentielle dans votre base d'articles : le circuit est dessiné sans référence.</value></data>
+  <data name="auto.circuit.note.noprotection" xml:space="preserve"><value>Aucune protection 30 mA de votre base ne convient à ce circuit.</value></data>
+  <data name="auto.circuit.note.overload" xml:space="preserve"><value>Trop de puissance pour un seul circuit : partagez-la en plusieurs lignes.</value></data>
+  <data name="auto.circuit.note.sectionunknown" xml:space="preserve"><value>Section du câble non calculée.</value></data>
+  <data name="auto.circuit.note.powerfactor" xml:space="preserve"><value>Courant calculé pour cos φ = 1 ; saisissez le courant réel s'il est connu.</value></data>
+  <data name="auto.circuit.source" xml:space="preserve"><value>Calibres et sections usuels de la NF C 15-100. Chute de tension, pouvoir de coupure et nombre de points par circuit non vérifiés.</value></data>
 </root>

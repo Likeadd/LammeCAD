@@ -14,9 +14,13 @@ Si conoce la corriente de la placa del motor, introdúzcala: sustituye al valor 
 
 ## Todo el esquema desde una lista
 
-Menú **Insertar**, `auto.installation`. Añada sus motores uno a uno, o lea una tabla Excel o CSV cuyas columnas sean, en orden: nombre, potencia, arranque, corriente. El material se elige mientras escribe. Se crea una hoja por salida, con la alimentación de 24 V y la parada de emergencia si las deja marcadas. Un solo deshacer lo retira todo.
+Menú **Insertar**, `auto.installation`. Añada sus receptores uno a uno, o lea una tabla Excel o CSV cuyas columnas sean, en orden: nombre, potencia, arranque o uso, corriente. El material se elige mientras escribe. Se crea una hoja por motor, con la alimentación de 24 V y la parada de emergencia si las deja marcadas. Un solo deshacer lo retira todo.
 
-La parada de emergencia dibujada corta la alimentación de los mandos. No sustituye un estudio de seguridad de la máquina. La alimentación de los variadores no se corta con esta parada.
+La parada de emergencia dibujada corta la alimentación de los mandos. No sustituye un estudio de seguridad de la máquina. Un variador se corta con su contactor de línea; su orden de marcha, sus ajustes y su entrada de seguridad deben completarse según su manual.
+
+### Alumbrado, tomas y calefacción
+
+La columna del arranque acepta también alumbrado, tomas de corriente, calefacción y toma trifásica. LammeCAD elige entonces una protección de 30 mA: un disyuntor diferencial o, si no lo hay, un interruptor diferencial seguido de un disyuntor. Los circuitos se dibujan uno al lado del otro, con bornes, cable y conductor de protección, y se reparten entre las tres fases. Una potencia excesiva para un solo circuito se señala: repártala en varias líneas.
 
 ## Las propuestas
 
@@ -40,6 +44,7 @@ Para terminar un contactor o un relé, seleccione su bobina y luego `auto.device
 ## Límites
 
 - Las corrientes proceden de una tabla indicativa (IEC 60947-4-1 anexo G, 4 polos, 50 Hz): la placa del motor prevalece.
+- Los calibres y secciones de los circuitos de alumbrado, tomas y calefacción son los valores usuales de la norma francesa NF C 15-100, con cos φ = 1. No se comprueba el número de puntos por circuito.
 - No se comprueban la coordinación, el poder de corte, la caída de tensión ni la longitud del cable.
 - El mando de las salidas dibujadas es de 24 V continua.
 - Un dato ausente de la ficha de un artículo queda ausente: nunca se adivina.

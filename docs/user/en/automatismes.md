@@ -14,9 +14,13 @@ If you know the current on the motor nameplate, enter it: it replaces the indica
 
 ## The whole schematic from a list
 
-**Insert** menu, **Schematic from the list of loads…** (`auto.installation`). Add your motors one by one, or read an Excel or CSV table whose columns are, in order: name, power, starting method, current. The equipment is chosen as you type. **Draw the schematic** creates one sheet per feeder, with the 24 V supply and the emergency stop if you keep them ticked. A single undo removes everything.
+**Insert** menu, **Schematic from the list of loads…** (`auto.installation`). Add your loads one by one, or read an Excel or CSV table whose columns are, in order: name, power, starting method or use, current. The equipment is chosen as you type. **Draw the schematic** creates one sheet per motor, with the 24 V supply and the emergency stop if you keep them ticked. A single undo removes everything.
 
-The emergency stop drawn cuts the supply of the control circuits. It does not replace a safety study of the machine. The supply of the variable speed drives is not cut by this stop.
+The emergency stop drawn cuts the supply of the control circuits. It does not replace a safety study of the machine. A variable speed drive is cut by its line contactor; its run command, settings and safety input remain to be completed from its manual.
+
+### Lighting, sockets and heating
+
+The **Starting method or use** column also accepts lighting, sockets, heating and three-phase socket. LammeCAD then chooses a 30 mA protection: a residual current breaker, otherwise a residual current switch followed by a circuit breaker. The circuits are drawn side by side, with terminals, cable and protective conductor, and spread over the three phases. Too much power for one circuit is reported: split it into several lines.
 
 ## Suggestions
 
@@ -40,6 +44,7 @@ To finish a contactor or a relay, select its coil, then **Place the remaining co
 ## Limits
 
 - The currents come from an indicative table (IEC 60947-4-1 annex G, 4 poles, 50 Hz): the motor nameplate takes precedence.
+- The ratings and cross-sections of lighting, socket and heating circuits are the usual values of the French standard NF C 15-100, for cos φ = 1. The number of points per circuit is not checked.
 - Coordination, breaking capacity, voltage drop and cable length are not checked.
 - The control circuits of the feeders drawn use 24 V DC.
 - Data missing from an article sheet stays missing: it is never guessed.

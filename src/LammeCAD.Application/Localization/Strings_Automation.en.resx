@@ -24,7 +24,7 @@
   <data name="auto.start.drive" xml:space="preserve"><value>Variable speed drive</value></data>
   <data name="auto.recv.noname" xml:space="preserve"><value>load name missing</value></data>
   <data name="auto.recv.nopower" xml:space="preserve"><value>"{0}": unreadable power (example: 1.5)</value></data>
-  <data name="auto.recv.badstart" xml:space="preserve"><value>unknown starting method "{0}" for "{1}"</value></data>
+  <data name="auto.recv.badstart" xml:space="preserve"><value>unknown starting method or use "{0}" for "{1}"</value></data>
   <data name="auto.recv.badcurrent" xml:space="preserve"><value>unreadable current "{0}" for "{1}"</value></data>
   <data name="auto.recv.toomany" xml:space="preserve"><value>{0} loads: {1} at most at once</value></data>
   <data name="auto.note.currentunknown" xml:space="preserve"><value>Unknown current for this power: enter the nameplate current.</value></data>
@@ -34,7 +34,7 @@
   <data name="auto.note.nodrive" xml:space="preserve"><value>No drive in your base fits this power.</value></data>
   <data name="auto.note.sectionunknown" xml:space="preserve"><value>Cable cross-section not calculated.</value></data>
   <data name="auto.note.stardeltacurrents" xml:space="preserve"><value>Star-delta: contactors chosen for the current divided by √3.</value></data>
-  <data name="auto.note.drivenotice" xml:space="preserve"><value>Drive: the emergency stop drawn does not cut it off. Wire its safety input or a line contactor, and check the upstream protection in the manual.</value></data>
+  <data name="auto.note.drivenotice" xml:space="preserve"><value>Drive: the emergency stop cuts its line contactor. Complete the run command, settings, safety input and upstream protection from the manufacturer's manual.</value></data>
   <data name="auto.validate" xml:space="preserve"><value>Selection aid, to be validated by an electrician or design office before real use. Coordination, breaking capacity and voltage drop are not checked.</value></data>
   <data name="auto.current.source" xml:space="preserve"><value>Indicative currents from IEC 60947-4-1 annex G (4 poles, 50 Hz). The motor nameplate takes precedence.</value></data>
   <data name="auto.f.name" xml:space="preserve"><value>Motor name</value></data>
@@ -90,7 +90,7 @@
   <data name="auto.proposals.count" xml:space="preserve"><value>{0} suggestion(s), {1} of which can be applied in one click.</value></data>
   <data name="auto.proposals.all" xml:space="preserve"><value>Apply all ({0})</value></data>
   <data name="auto.inst.title" xml:space="preserve"><value>Schematic from the list of loads</value></data>
-  <data name="auto.inst.subtitle" xml:space="preserve"><value>List your motors: LammeCAD chooses the equipment from your article base, sizes the cables and draws one folio per feeder.</value></data>
+  <data name="auto.inst.subtitle" xml:space="preserve"><value>List your motors, lighting, sockets and heating: LammeCAD chooses the equipment from your article base, sizes the cables and draws the folios.</value></data>
   <data name="auto.inst.add" xml:space="preserve"><value>Add a load</value></data>
   <data name="auto.inst.remove" xml:space="preserve"><value>Remove</value></data>
   <data name="auto.inst.import" xml:space="preserve"><value>Read a table…</value></data>
@@ -101,4 +101,22 @@
   <data name="auto.inst.col.equipment" xml:space="preserve"><value>Chosen equipment</value></data>
   <data name="auto.inst.col.section" xml:space="preserve"><value>Cable</value></data>
   <data name="auto.inst.imported" xml:space="preserve"><value>{0} load(s) read, {1} line(s) rejected.</value></data>
+  <data name="auto.inst.col.name" xml:space="preserve"><value>Name</value></data>
+  <data name="auto.inst.col.type" xml:space="preserve"><value>Starting method or use</value></data>
+  <data name="auto.use.lighting" xml:space="preserve"><value>Lighting</value></data>
+  <data name="auto.use.sockets" xml:space="preserve"><value>Sockets</value></data>
+  <data name="auto.use.heating" xml:space="preserve"><value>Heating</value></data>
+  <data name="auto.use.threephasesocket" xml:space="preserve"><value>Three-phase socket</value></data>
+  <data name="auto.folio.circuits" xml:space="preserve"><value>Final circuits</value></data>
+  <data name="auto.folio.circuits.title" xml:space="preserve"><value>Final circuits</value></data>
+  <data name="auto.circuit.current" xml:space="preserve"><value>Circuit current: {0} A</value></data>
+  <data name="auto.circuit.rcbo" xml:space="preserve"><value>30 mA residual current breaker: {0}</value></data>
+  <data name="auto.circuit.rccb" xml:space="preserve"><value>30 mA residual current switch: {0}</value></data>
+  <data name="auto.circuit.breaker" xml:space="preserve"><value>Circuit breaker: {0}</value></data>
+  <data name="auto.circuit.note.nocatalog" xml:space="preserve"><value>No residual current protection in your article base: the circuit is drawn without references.</value></data>
+  <data name="auto.circuit.note.noprotection" xml:space="preserve"><value>No 30 mA protection in your base fits this circuit.</value></data>
+  <data name="auto.circuit.note.overload" xml:space="preserve"><value>Too much power for one circuit: split it into several lines.</value></data>
+  <data name="auto.circuit.note.sectionunknown" xml:space="preserve"><value>Cable cross-section not calculated.</value></data>
+  <data name="auto.circuit.note.powerfactor" xml:space="preserve"><value>Current calculated for cos φ = 1; enter the actual current if you know it.</value></data>
+  <data name="auto.circuit.source" xml:space="preserve"><value>Usual ratings and cross-sections of NF C 15-100. Voltage drop, breaking capacity and number of points per circuit not checked.</value></data>
 </root>

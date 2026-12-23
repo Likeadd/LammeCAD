@@ -34,6 +34,11 @@ public sealed record ReferenceProfile(Article Article, string Category)
     /// <summary>Contacts du matériel ; nul si la fiche ne donne pas aussi bien les pôles que les contacts auxiliaires.</summary>
     public ContactCapacity? Contacts { get; init; }
     public double? MotorPower { get; init; }
+    /// <summary>Sensibilité différentielle (mA) et type (« A », « AC », « B+ »).</summary>
+    public double? Sensitivity { get; init; }
+    public string? ResidualType { get; init; }
+    /// <summary>Courbe de déclenchement d'un disjoncteur (« B », « C », « D »…).</summary>
+    public string? Curve { get; init; }
 }
 
 /// <summary>Lecture d'une fiche article : caractéristiques, sinon canaux déclarés.</summary>
@@ -51,7 +56,7 @@ public static partial class ReferenceProfiles
             // courant AC-3 seulement : le calibre AC-1 d'un contacteur ne vaut pas pour un moteur
             "contactor" => BreakerSelector.ParseAmps(C("Courant AC-3", "Ie AC-3")),
             "breaker" => BreakerSelector.Read(a)?.Rating ?? BreakerSelector.ParseAmps(C("Calibre", "In")),
-            "rcbo" or "fuse" => BreakerSelector.ParseAmps(C("Calibre", "In")),
+            "rcbo" or "rccb" or "fuse" => BreakerSelector.ParseAmps(C("Calibre", "In")),
             _ => null,
         };
         var poles = BreakerSelector.NormalizePoles(C("Pôles"));
@@ -61,6 +66,9 @@ public static partial class ReferenceProfiles
             Coil = ParseCoil(C("Tension bobine")),
             Contacts = CapacityOf(a, cat, poles, C("Contacts auxiliaires"), C("Contacts")),
             MotorPower = ParsePower(C("Puissance moteur", "Puissance AC-3 400 V", "Puissance moteur 400 V")),
+            Sensitivity = cat is "rcbo" or "rccb" ? ParseSensitivity(C("Sensibilité")) : null,
+            ResidualType = cat is "rcbo" or "rccb" ? C("Type")?.ToUpperInvariant() : null,
+            Curve = cat is "rcbo" or "breaker" ? BreakerSelector.NormalizeCurve(C("Courbe")) : null,
         };
     }
 
@@ -142,6 +150,13 @@ public static partial class ReferenceProfiles
         return v is > 0 and <= 1000 ? v : null;
     }
 
+    /// <summary>« 30 mA », « 0,03 A » → mA.</summary>
+    public static double? ParseSensitivity(string? text)
+    {
+        var m = SensitivityRx().Match(text?.Trim() ?? "");
+        return m.Success && Number(m.Groups[1].Value) is { } v && v > 0 ? m.Groups[2].Value.Equals("A", StringComparison.OrdinalIgnoreCase) ? v * 1000 : v : null;
+    }
+
     private static double? Number(string s) =>
         double.TryParse(s.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var v) ? v : null;
 
@@ -184,6 +199,8 @@ public static partial class ReferenceProfiles
     private static partial Regex RangeRx();
     [GeneratedRegex(@"^(\d+(?:[.,]\d+)?)(?:\s*(?:\.{2,3}|…|-)\s*(\d+(?:[.,]\d+)?))?\s*V\s*(AC/DC|UC|AC|DC|CA|CC)?(?:\s*50(?:/60)?\s*HZ)?$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex CoilRx();
+    [GeneratedRegex(@"^(\d+(?:[.,]\d+)?)\s*(mA|A)$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex SensitivityRx();
     [GeneratedRegex(@"^(\d+(?:[.,]\d+)?)\s*(kW|W)?$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex PowerRx();
 }

@@ -111,6 +111,26 @@ public class AutomationUiTests
     }
 
     [Fact]
+    public void A_load_can_be_a_lighting_circuit()
+    {
+        using var rig = new Rig();
+        var vm = Vm(rig, new FakeUi());
+        foreach (var x in AutomationKit.CircuitArticles()) vm.ArticleCatalog!.Upsert(x);
+        var w = new InstallationViewModel(vm);
+        w.Manufacturers.Should().Contain("FICTIF B");
+        w.Rows[0].StartIndex = w.Starts.ToList().IndexOf(InstallationPlanner.UseLabel(CircuitUse.Lighting));
+        w.Rows[0].Circuit.Should().Be(CircuitUse.Lighting);
+        w.Rows[0].Power = "0,8";
+        w.Rows[0].Equipment.Should().Be("A-DD-10-1P+N-CA30");
+        w.Rows[0].Section.Should().Be("1,5 mm²");
+        w.Rows[0].StartIndex = 0;
+        w.Rows[0].Circuit.Should().BeNull();
+        w.Rows[0].StartIndex = w.Starts.Count - 1;
+        w.Generate().Should().BeTrue();
+        vm.Doc.All<SymbolInstance>().Should().Contain(s => s.SymbolKey == "iec.prot.rcbo4p");
+    }
+
+    [Fact]
     public void Proposals_follow_the_schematic_and_are_applied_at_once()
     {
         using var rig = new Rig();

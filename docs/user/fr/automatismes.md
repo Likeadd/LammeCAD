@@ -14,9 +14,13 @@ Si vous connaissez le courant inscrit sur la plaque du moteur, saisissez-le : il
 
 ## Tout le schéma depuis une liste
 
-Menu **Insertion**, **Schéma depuis la liste des récepteurs…** (`auto.installation`). Ajoutez vos moteurs un par un, ou lisez un tableau Excel ou CSV dont les colonnes sont, dans l'ordre : nom, puissance, démarrage, courant. Le matériel se choisit pendant la saisie. **Dessiner le schéma** crée un folio par départ, avec l'alimentation 24 V et l'arrêt d'urgence si vous les gardez cochés. Une seule annulation retire tout.
+Menu **Insertion**, **Schéma depuis la liste des récepteurs…** (`auto.installation`). Ajoutez vos récepteurs un par un, ou lisez un tableau Excel ou CSV dont les colonnes sont, dans l'ordre : nom, puissance, démarrage ou usage, courant. Le matériel se choisit pendant la saisie. **Dessiner le schéma** crée un folio par moteur, avec l'alimentation 24 V et l'arrêt d'urgence si vous les gardez cochés. Une seule annulation retire tout.
 
-L'arrêt d'urgence dessiné coupe l'alimentation des commandes. Il ne remplace pas une étude de sécurité de la machine. L'alimentation des variateurs n'est pas coupée par cet arrêt.
+L'arrêt d'urgence dessiné coupe l'alimentation des commandes. Il ne remplace pas une étude de sécurité de la machine. Un variateur est coupé par son contacteur de ligne ; son ordre de marche, ses réglages et son entrée de sécurité restent à compléter d'après sa notice.
+
+### Éclairage, prises et chauffage
+
+La colonne **Démarrage ou usage** accepte aussi éclairage, prises de courant, chauffage et prise triphasée. LammeCAD choisit alors une protection de 30 mA : un disjoncteur différentiel, sinon un interrupteur différentiel suivi d'un disjoncteur. Les circuits sont dessinés côte à côte, avec bornes, câble et conducteur de protection, et répartis sur les trois phases. Une puissance trop forte pour un seul circuit est signalée : partagez-la en plusieurs lignes.
 
 ## Les propositions
 
@@ -40,6 +44,7 @@ Pour finir un contacteur ou un relais, sélectionnez sa bobine puis **Poser les 
 ## Limites
 
 - Les courants viennent d'un tableau indicatif (IEC 60947-4-1 annexe G, 4 pôles, 50 Hz) : la plaque du moteur prime.
+- Les calibres et sections des circuits d'éclairage, de prises et de chauffage sont les valeurs usuelles de la NF C 15-100, pour cos φ = 1. Le nombre de points par circuit n'est pas vérifié.
 - La coordination, le pouvoir de coupure, la chute de tension et la longueur du câble ne sont pas vérifiés.
 - La commande des départs dessinés est en 24 V continu.
 - Une donnée absente de la fiche d'un article reste absente : elle n'est jamais devinée.

@@ -55,12 +55,21 @@ public sealed class EquipmentSelector
     {
         ArgumentNullException.ThrowIfNull(articles);
         var all = articles.Where(a => !a.Obsolete).AsParallel().AsOrdered()
-            .Where(a => EquipmentCategories.Of(a) is "motorbreaker" or "contactor" or "drive").Select(ReferenceProfiles.Read).ToList();
+            .Where(a => EquipmentCategories.Of(a) is "motorbreaker" or "contactor" or "drive" or "breaker" or "rcbo" or "rccb").Select(ReferenceProfiles.Read).ToList();
         _breakers = all.Where(p => p.Category == "motorbreaker" && p.Range != null && p.Poles is null or "3P").ToList();
         _contactors = all.Where(p => p.Category == "contactor" && p.Poles == "3P" && (p.Rating != null || p.MotorPower != null)).ToList();
         _drives = all.Where(p => p.Category == "drive" && p.MotorPower != null).ToList();
+        Circuits = new CircuitSelector(all);
     }
 
+    /// <summary>Protections des circuits terminaux du même catalogue.</summary>
+    public CircuitSelector Circuits { get; }
+
+    /// <summary>Fabricants du matériel de départ-moteur et de circuits terminaux, triés.</summary>
+    public IReadOnlyList<string> AllManufacturers => Manufacturers.Concat(Circuits.Manufacturers).Select(m => m.Trim())
+        .Where(m => m.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>Vrai sans matériel de départ-moteur.</summary>
     public bool IsEmpty => _breakers.Count + _contactors.Count + _drives.Count == 0;
 
     /// <summary>Fabricants du matériel de départ-moteur, triés.</summary>
@@ -105,9 +114,9 @@ public sealed class EquipmentSelector
         ArgumentNullException.ThrowIfNull(r);
         if (r.Manufacturer.Trim().Length > 0) return DesignWith(r);
         var single = Manufacturers.Select(m => (Name: CatalogText.Fold(m), Design: DesignWith(r with { Manufacturer = m })))
-            .Where(x => x.Design.Breaker is { } b && (x.Design.Contactor ?? x.Design.Drive) is { } c
-                && CatalogText.Fold(b.Article.Manufacturer) == x.Name && CatalogText.Fold(c.Article.Manufacturer) == x.Name)
-            .OrderBy(x => x.Design.Breaker!.Range!.Max).ThenBy(x => x.Design.Contactor is { } c ? Capacity(c) : x.Design.Drive!.MotorPower!.Value).Select(x => x.Design).FirstOrDefault();
+            .Where(x => x.Design.Breaker is { } b && x.Design.Contactor is { } c && (r.Start != MotorStart.Drive || x.Design.Drive != null)
+                && new[] { b, c, x.Design.Drive }.All(p => p == null || CatalogText.Fold(p.Article.Manufacturer) == x.Name))
+            .OrderBy(x => x.Design.Breaker!.Range!.Max).ThenBy(x => Capacity(x.Design.Contactor!)).Select(x => x.Design).FirstOrDefault();
         return (single ?? DesignWith(r)) with { Request = r };
     }
 
@@ -119,20 +128,18 @@ public sealed class EquipmentSelector
         if (IsEmpty) notes.Add(FeederNote.NoCatalog);
         var breaker = Breaker(amps, r.Manufacturer);
         if (breaker == null && !IsEmpty) notes.Add(FeederNote.NoBreaker);
-        ReferenceProfile? contactor = null, drive = null;
+        ReferenceProfile? drive = null;
         if (r.Start == MotorStart.Drive)
         {
             drive = Drive(r.Power, r.Voltage, r.Manufacturer);
             if (drive == null && !IsEmpty) notes.Add(FeederNote.NoDrive);
             notes.Add(FeederNote.DriveNotice);
         }
-        else
-        {
-            // étoile-triangle : contacteurs de ligne et de triangle parcourus par In / √3 (celui d'étoile, In / 3, reprend le même calibre)
-            contactor = Contactor(r.Start == MotorStart.StarDelta ? amps / Math.Sqrt(3) : amps, r.CoilVoltage, r.CoilKind, r.Manufacturer);
-            if (contactor == null && !IsEmpty) notes.Add(FeederNote.NoContactor);
-            if (r.Start == MotorStart.StarDelta) notes.Add(FeederNote.StarDeltaCurrents);
-        }
+        // variateur : contacteur de ligne, pour que l'arrêt d'urgence coupe sa puissance
+        // étoile-triangle : contacteurs de ligne et de triangle parcourus par In / √3 (celui d'étoile, In / 3, reprend le même calibre)
+        var contactor = Contactor(r.Start == MotorStart.StarDelta ? amps / Math.Sqrt(3) : amps, r.CoilVoltage, r.CoilKind, r.Manufacturer);
+        if (contactor == null && !IsEmpty) notes.Add(FeederNote.NoContactor);
+        if (r.Start == MotorStart.StarDelta) notes.Add(FeederNote.StarDeltaCurrents);
         var section = Section(amps, breaker?.Range?.Max);
         if (section == null) notes.Add(FeederNote.SectionUnknown);
         return new MotorFeederDesign(r, amps, breaker, contactor, drive, section, notes);

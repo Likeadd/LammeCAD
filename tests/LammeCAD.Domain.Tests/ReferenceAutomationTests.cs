@@ -121,7 +121,7 @@ public class ReferenceAutomationTests
         yd.Notes.Should().Contain(FeederNote.StarDeltaCurrents);
         var vf = Selector.Design(new MotorFeederRequest(3, MotorStart.Drive));
         vf.Drive!.Article.Reference.Should().Be("A-VF-4");
-        vf.Contactor.Should().BeNull();
+        vf.Contactor!.Article.Reference.Should().Be("A-CT-9-24Vcc", "contacteur de ligne coupé par l'arrêt d'urgence");
     }
 
     [Fact]
@@ -189,5 +189,53 @@ public class ReferenceAutomationTests
         EquipmentCategories.Of(block).Should().Be("auxcontact");
         var catalog = new InMemoryArticleCatalog(new[] { AutomationKit.Contactor(9), block });
         ReferenceData.Of(ArticleRefText.Parse("A-CT-9-24Vcc; 2*BLOC").Entries, catalog)!.Contacts.Should().Be(new ContactCapacity(3, 5, 1, 0));
+    }
+
+    // ---------- circuits terminaux ----------
+
+    private static CircuitSelector CircuitsOf(params Article[] articles) => new EquipmentSelector(articles).Circuits;
+    private static CircuitSelector Circuits => CircuitsOf(AutomationKit.CircuitArticles().ToArray());
+
+    [Theory]
+    [InlineData(CircuitUse.Lighting, 0.8, "A-DD-10-1P+N-CA30", 1.5)]
+    [InlineData(CircuitUse.Sockets, 1, "A-DD-16-1P+N-CA30", 2.5)]
+    [InlineData(CircuitUse.Sockets, 4, "A-DD-20-1P+N-CA30", 2.5)]
+    [InlineData(CircuitUse.ThreePhaseSocket, 9, "A-DD-16-3P+N-CA30", 2.5)]
+    public void A_circuit_gets_the_smallest_30_mA_protection_and_its_usual_section(CircuitUse use, double kw, string reference, double section)
+    {
+        var d = Circuits.Design(new CircuitRequest(use, kw));
+        d.Protection!.Article.Reference.Should().Be(reference);
+        d.Residual.Should().BeNull();
+        d.Section.Should().Be(section);
+    }
+
+    [Fact]
+    public void A_brand_without_combined_breaker_gets_a_residual_switch_and_a_breaker()
+    {
+        var d = Circuits.Design(new CircuitRequest(CircuitUse.Sockets, 3, Manufacturer: "fictif b"));
+        d.Protection!.Article.Reference.Should().Be("B-DJ-16-1P+N-C", "jamais la courbe D");
+        d.Residual!.Article.Reference.Should().Be("B-ID-25-2P-A30");
+        Circuits.Design(new CircuitRequest(CircuitUse.Heating, 6, Manufacturer: "FICTIF B")).Protection!.Article.Manufacturer.Should().Be("FICTIF A", "aucun 32 A dans la marque préférée");
+    }
+
+    [Fact]
+    public void An_overloaded_or_unprotected_circuit_is_never_given_a_reference()
+    {
+        var over = Circuits.Design(new CircuitRequest(CircuitUse.Lighting, 5));
+        (over.Protection, over.Section).Should().Be((null, null));
+        over.Notes.Should().Contain(CircuitNote.Overload);
+        CircuitsOf(AutomationKit.Modular(16, "1P+N")).Design(new CircuitRequest(CircuitUse.Sockets, 1)).Notes.Should().Contain(CircuitNote.NoCatalog);
+        var weak = CircuitsOf(AutomationKit.Residual(16, "1P+N", milliamps: 300), AutomationKit.Residual(63, "1P+N")).Design(new CircuitRequest(CircuitUse.Sockets, 1));
+        weak.Protection.Should().BeNull("300 mA ne protège pas les personnes, 63 A dépasse le circuit");
+        weak.Notes.Should().Contain(CircuitNote.NoProtection);
+        weak.Section.Should().Be(2.5);
+    }
+
+    [Fact]
+    public void Single_phase_circuits_are_spread_over_the_three_phases()
+    {
+        CircuitDesign D(CircuitUse use, double kw) => Circuits.Design(new CircuitRequest(use, kw));
+        CircuitSelector.Balance(new[] { D(CircuitUse.Lighting, 0.5), D(CircuitUse.Sockets, 3), D(CircuitUse.ThreePhaseSocket, 9), D(CircuitUse.Heating, 2), D(CircuitUse.Heating, 1) })
+            .Should().Equal(3, 1, 0, 2, 3);
     }
 }

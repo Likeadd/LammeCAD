@@ -14,9 +14,13 @@ Kennen Sie den Strom auf dem Typenschild, geben Sie ihn ein: Er ersetzt den Rich
 
 ## Der ganze Schaltplan aus einer Liste
 
-Menü **Einfügen**, `auto.installation`. Fügen Sie Ihre Motoren einzeln hinzu oder lesen Sie eine Excel- oder CSV-Tabelle mit den Spalten Name, Leistung, Anlaufart, Strom (in dieser Reihenfolge). Die Geräte werden während der Eingabe gewählt. Es entsteht ein Blatt je Abgang, dazu die 24-V-Versorgung und der Not-Halt, sofern angehakt. Ein einziges Rückgängig entfernt alles.
+Menü **Einfügen**, `auto.installation`. Fügen Sie Ihre Verbraucher einzeln hinzu oder lesen Sie eine Excel- oder CSV-Tabelle mit den Spalten Name, Leistung, Anlaufart oder Verwendung, Strom (in dieser Reihenfolge). Die Geräte werden während der Eingabe gewählt. Es entsteht ein Blatt je Motor, dazu die 24-V-Versorgung und der Not-Halt, sofern angehakt. Ein einziges Rückgängig entfernt alles.
 
-Der gezeichnete Not-Halt trennt die Versorgung der Steuerstromkreise. Er ersetzt keine Sicherheitsbetrachtung der Maschine. Die Versorgung der Frequenzumrichter wird dadurch nicht getrennt.
+Der gezeichnete Not-Halt trennt die Versorgung der Steuerstromkreise. Er ersetzt keine Sicherheitsbetrachtung der Maschine. Ein Frequenzumrichter wird über sein Netzschütz getrennt; Startbefehl, Einstellungen und Sicherheitseingang sind nach seiner Anleitung zu ergänzen.
+
+### Beleuchtung, Steckdosen und Heizung
+
+Die Spalte für die Anlaufart nimmt auch Beleuchtung, Steckdosen, Heizung und Drehstromsteckdose an. LammeCAD wählt dann einen 30-mA-Schutz: einen FI/LS-Schalter, sonst einen Fehlerstromschutzschalter mit nachgeschaltetem Leitungsschutzschalter. Die Stromkreise werden nebeneinander gezeichnet, mit Klemmen, Kabel und Schutzleiter, und auf die drei Außenleiter verteilt. Zu viel Leistung für einen Stromkreis wird gemeldet: Teilen Sie sie auf mehrere Zeilen auf.
 
 ## Vorschläge
 
@@ -40,6 +44,7 @@ Um ein Schütz oder Relais fertigzustellen, wählen Sie seine Spule und dann `au
 ## Grenzen
 
 - Die Ströme stammen aus einer Richtwerttabelle (IEC 60947-4-1 Anhang G, 4-polig, 50 Hz): Das Typenschild hat Vorrang.
+- Bemessungsströme und Querschnitte der Beleuchtungs-, Steckdosen- und Heizstromkreise sind übliche Werte der französischen Norm NF C 15-100 bei cos φ = 1. Die Zahl der Anschlussstellen je Stromkreis wird nicht geprüft.
 - Koordination, Ausschaltvermögen, Spannungsfall und Kabellänge werden nicht geprüft.
 - Die Steuerstromkreise der gezeichneten Abgänge arbeiten mit 24 V DC.
 - Fehlende Artikeldaten bleiben leer: Sie werden nie geraten.

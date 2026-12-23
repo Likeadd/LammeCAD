@@ -2,7 +2,7 @@
 
 ## Nächste Version
 
-- **Automatik anhand der Artikelnummer**: Motorabgang mit Assistent (`auto.motor.feeder`), vollständiger Schaltplan aus der Verbraucherliste (`auto.installation`), Vorschläge mit Korrektur per Klick (`auto.proposals`), restliche Kontakte eines Geräts (`auto.device.complete`), Artikeldaten im Schaltplan (`auto.reference.sync`). Siehe [Zeichenautomatik](automatismes.md).
+- **Automatik anhand der Artikelnummer**: Motorabgang mit Assistent (`auto.motor.feeder`), vollständiger Schaltplan aus der Liste von Motoren, Beleuchtung, Steckdosen und Heizung (`auto.installation`), Vorschläge mit Korrektur per Klick (`auto.proposals`), restliche Kontakte eines Geräts (`auto.device.complete`), Artikeldaten im Schaltplan (`auto.reference.sync`). Siehe [Zeichenautomatik](automatismes.md).
 
 ## 0.4.0
 

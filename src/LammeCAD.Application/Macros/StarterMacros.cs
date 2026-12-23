@@ -14,7 +14,7 @@ namespace LammeCAD.Application.Macros;
 /// <c>DEMO-…</c> fictifs de la base de démonstration. // À VALIDER par un électricien/BE avant usage réel
 /// Lecture seule ; repères « ? » attribués à l'insertion selon les règles du projet ; point d'insertion = coin haut-gauche.
 /// </summary>
-public static class StarterMacros
+public static partial class StarterMacros
 {
     public const string Source = "LammeCAD — schémas de principe usuels, valeurs indicatives (À VALIDER)";
 
@@ -28,7 +28,8 @@ public static class StarterMacros
     /// <summary>Les macros de départ, dans l'ordre d'affichage.</summary>
     public static IReadOnlyList<Macro> All => Built.Value;
 
-    public static Macro? Find(string? name) => All.FirstOrDefault(m => string.Equals(m.Header.Name, name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Macro de départ ou schéma de circuit terminal (<see cref="Circuits"/>).</summary>
+    public static Macro? Find(string? name) => All.Concat(Circuits).FirstOrDefault(m => string.Equals(m.Header.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Clés de symboles utilisées (contrôle de présence dans la bibliothèque).</summary>
     public static IEnumerable<string> SymbolKeys => All.SelectMany(m => m.Fragment.Items.OfType<SymbolInstance>().Select(s => s.SymbolKey)).Distinct(StringComparer.Ordinal);
@@ -62,7 +63,7 @@ public static class StarterMacros
             Var("ART_Q", "Article du disjoncteur moteur", "DEMO-DM-4A"), Var("ART_KM", "Article du contacteur", "DEMO-CT-3P-09-24DC"));
     }
 
-    // ----- départ moteur variateur : Q, variateur, X1, câble, M 3~ -----
+    // ----- départ moteur variateur : Q, KM de ligne, variateur, X1, câble, M 3~, commande marche/arrêt -----
     private static Macro Drive()
     {
         var k = new Sketch();
@@ -71,14 +72,17 @@ public static class StarterMacros
         var q = k.Comp("-Q?", "{{ART_Q}}");
         k.Sym("iec.prot.breaker_motor3p", 10, 30, q);
         k.Wires3(40, 50);
-        var vf = k.Comp("-T?", "{{ART_VF}}");
-        k.Sym("iec.mach.vfd", 10, 65, vf);
-        k.Wires3(80, 90);
-        k.MotorOutput(100, 125, 140);
+        var km = k.Comp("-KM?", "{{ART_KM}}");
+        k.Sym("iec.contact.power3p", 10, 60, km);
+        k.Wires3(70, 80);
+        k.Sym("iec.mach.vfd", 10, 95, k.Comp("-T?", "{{ART_VF}}"));
+        k.Wires3(110, 120);
+        k.MotorOutput(130, 155, 170);
+        k.StartStopCircuit(65, km);
         return k.Build(DriveStarter, "Départs moteurs",
-            "Départ par variateur de fréquence : disjoncteur moteur, variateur, bornier, câble 4G, moteur M 3~ (commande du variateur non dessinée)." + Note,
+            "Départ par variateur de fréquence : disjoncteur moteur, contacteur de ligne, variateur, bornier, câble 4G, moteur M 3~ et commande marche/arrêt du contacteur (ordre de marche, réglages et entrée de sécurité du variateur non dessinés)." + Note,
             Var("DEPART", "Libellé du départ", "Moteur variateur"), Var("PUISSANCE", "Puissance (kW)", "1,5"), Var("SECTION", "Section du câble (mm²)", "2,5"),
-            Var("ART_Q", "Article du disjoncteur moteur", "DEMO-DM-4A"), Var("ART_VF", "Article du variateur", "DEMO-VF-T400-1.5"));
+            Var("ART_Q", "Article du disjoncteur moteur", "DEMO-DM-4A"), Var("ART_KM", "Article du contacteur", "DEMO-CT-3P-09-24DC"), Var("ART_VF", "Article du variateur", "DEMO-VF-T400-1.5"));
     }
 
     // ----- commande marche/arrêt avec auto-maintien seule -----
@@ -371,7 +375,7 @@ public static class StarterMacros
     private static MacroVariable Var(string name, string label, string value) => new(name, label, value);
 
     /// <summary>Esquisse d'une macro : entités du fragment et objets logiques, folio fictif (remplacé à l'insertion).</summary>
-    private sealed class Sketch
+    private sealed partial class Sketch
     {
         private static readonly EntityId Folio = new(new Guid("6d1a3c52-7a1f-4f0e-9c39-0b8e6c2a2020"));
         private readonly List<FolioEntity> _items = new();
