@@ -136,18 +136,31 @@ public sealed class AutomationService
                 && d.Members.Any(m => m.Symbol.SymbolKey.Contains("breaker_motor", StringComparison.Ordinal)))
                 tx.Update(bare with { ArticleRef = breaker.Article.Reference });
             if (design == null || !d.Members.Any(m => m.Role == SymbolRole.Motor) || _doc.Get(ReferenceData.HolderOf(d).Id) is not { } holder) continue;
-            var a = ReferenceData.AttributesOf(holder).With(DesignAdvisor.PowerKeys[0], ReferenceProfiles.Format(design.Request.Power) + " kW");
-            if (design.Request.NameplateCurrent is { } amps) a = a.With(DesignAdvisor.CurrentKeys[0], ReferenceProfiles.Format(amps) + " A");
-            tx.Update(holder is Component mc ? mc with { Attributes = a } : ((SymbolInstance)holder) with { Attributes = a });
+            // hors 400 V, le courant calculé est écrit : les propositions, qui lisent le tableau à 400 V, le retrouvent
+            WriteMotor(tx, holder, design.Request.Power, design.Request.NameplateCurrent ?? (design.Request.Voltage == 400 ? null : design.Current));
         }
         // bornes de la macro : même règle pour leur référence de démonstration
         foreach (var t in _doc.All<Terminal>().Where(t => t.ArticleRef is { Length: > 0 } r && IsUnknownDemo(r, catalog) && t.Levels.Any(l => l.Symbol is { } s && set.Contains(s.Symbol))).ToList())
             tx.Update(t with { ArticleRef = null });
-        if (design != null)
-        {
-            SyncReferences(devices.Select(d => d.Anchor.Symbol.Id).ToHashSet());
-        }
+        if (design != null) SyncReferences(devices.Select(d => d.Anchor.Symbol.Id).ToHashSet());
         tx.Commit();
+    }
+
+    /// <summary>Puissance (kW) et courant de plaque (A, facultatif) d'un moteur dessiné ; faux si le symbole n'existe plus.</summary>
+    public bool SetMotor(EntityId symbol, double kilowatts, double? amps)
+    {
+        if (DeviceModel.Build(_doc.Entities.ToList(), _symbols).DeviceOf(symbol) is not { } device) return false;
+        using var tx = _doc.Begin(Text.Get("auto.tx.apply"));
+        WriteMotor(tx, ReferenceData.HolderOf(device), kilowatts, amps);
+        tx.Commit();
+        return true;
+    }
+
+    private static void WriteMotor(Transaction tx, Entity holder, double kilowatts, double? amps)
+    {
+        var a = ReferenceData.AttributesOf(holder).With(DesignAdvisor.PowerKeys[0], ReferenceProfiles.Format(kilowatts) + " kW");
+        if (amps is { } i) a = a.With(DesignAdvisor.CurrentKeys[0], ReferenceProfiles.Format(i) + " A");
+        tx.Update(holder is Component c ? c with { Attributes = a } : ((SymbolInstance)holder) with { Attributes = a });
     }
 
     private static bool IsUnknownDemo(string reference, IArticleCatalog? catalog) =>

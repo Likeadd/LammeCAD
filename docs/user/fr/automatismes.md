@@ -1,0 +1,45 @@
+# Automatismes de dessin
+
+LammeCAD lit les références de votre base d'articles et s'en sert pour dessiner, dimensionner et contrôler. Les choix proposés sont une **aide** : ils sont à valider par un électricien ou un bureau d'études avant tout usage réel.
+
+## Un départ-moteur en trois saisies
+
+Menu **Insertion**, **Départ-moteur assisté…** (`auto.motor.feeder`) :
+
+1. Donnez le nom du moteur, sa puissance et son démarrage : direct, deux sens, étoile-triangle, démarreur progressif ou variateur.
+2. LammeCAD montre le courant, le disjoncteur moteur, le contacteur ou le variateur, et la section du câble.
+3. Validez, puis cliquez sur le folio : la puissance et la commande sont dessinées avec leurs références.
+
+Si vous connaissez le courant inscrit sur la plaque du moteur, saisissez-le : il remplace la valeur indicative du tableau. Sans fabricant préféré, LammeCAD préfère un départ complet d'une seule marque.
+
+## Tout le schéma depuis une liste
+
+Menu **Insertion**, **Schéma depuis la liste des récepteurs…** (`auto.installation`). Ajoutez vos moteurs un par un, ou lisez un tableau Excel ou CSV dont les colonnes sont, dans l'ordre : nom, puissance, démarrage, courant. Le matériel se choisit pendant la saisie. **Dessiner le schéma** crée un folio par départ, avec l'alimentation 24 V et l'arrêt d'urgence si vous les gardez cochés. Une seule annulation retire tout.
+
+L'arrêt d'urgence dessiné coupe l'alimentation des commandes. Il ne remplace pas une étude de sécurité de la machine. L'alimentation des variateurs n'est pas coupée par cet arrêt.
+
+## Les propositions
+
+Menu **Vérification**, **Propositions sur le schéma…** (`auto.proposals`). La fenêtre reste ouverte pendant que vous dessinez et signale :
+
+- un disjoncteur moteur dont la plage ne contient pas le courant du moteur ;
+- un contacteur trop petit, ou une bobine alimentée sous une autre tension que la sienne ;
+- un câble plus petit que la section calculée ;
+- un appareil sans référence, une bobine sans contact, un moteur sans puissance.
+
+**Voir** montre l'appareil sur son folio. Le bouton de droite corrige, ou ouvre la fenêtre qui permet de le faire. **Tout appliquer** corrige en une seule étape d'annulation.
+
+## Ce que chaque référence apporte
+
+Dès que vous choisissez une référence, son calibre, sa plage de réglage, sa tension de bobine et ses contacts sont reportés sur l'appareil. Une valeur que vous avez saisie vous-même n'est jamais remplacée. Pour un projet plus ancien : menu **Composants**, **Reporter les données des références** (`auto.reference.sync`).
+
+Pour finir un contacteur ou un relais, sélectionnez sa bobine puis **Poser les contacts restants de l'appareil** (`auto.device.complete`) : chaque clic pose le contact suivant, et l'outil s'arrête quand la référence n'en a plus.
+
+**Insérer par article** (`article.insert`) fonctionne aussi avec une référence importée sans dessin : le symbole vient de sa catégorie et de ses pôles.
+
+## Limites
+
+- Les courants viennent d'un tableau indicatif (IEC 60947-4-1 annexe G, 4 pôles, 50 Hz) : la plaque du moteur prime.
+- La coordination, le pouvoir de coupure, la chute de tension et la longueur du câble ne sont pas vérifiés.
+- La commande des départs dessinés est en 24 V continu.
+- Une donnée absente de la fiche d'un article reste absente : elle n'est jamais devinée.

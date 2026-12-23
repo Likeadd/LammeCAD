@@ -3,6 +3,7 @@ using LammeCAD.Application.Localization;
 using LammeCAD.Application.Macros;
 using LammeCAD.Application.Tools;
 using LammeCAD.Domain;
+using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Macros;
 using LammeCAD.Infrastructure.Macros;
 
@@ -212,7 +213,8 @@ public sealed partial class MainViewModel
         return r.IsOk ? CreateMacroTool(f, r.Value!, null) : null;   // échec silencieux : le survol d'un glisser le redemande à chaque entrée (M7)
     }
 
-    private PasteTool CreateMacroTool(FolioViewModel f, Macro macro, IReadOnlyDictionary<string, string>? values)
+    /// <summary>Outil de pose ; <c>finish</c> complète la pose dans la même étape d'annulation (assistant départ-moteur).</summary>
+    private PasteTool CreateMacroTool(FolioViewModel f, Macro macro, IReadOnlyDictionary<string, string>? values, Action<PasteResult>? finish = null)
     {
         // fantôme avec les variables remplacées (M4) ; la pose réelle repasse par MacroService.Insert
         var shown = MacroRules.ApplyVariables(macro, values) is { IsOk: true } a ? a.Value! : macro;
@@ -227,7 +229,17 @@ public sealed partial class MainViewModel
         }
         var folio = f.FolioId;
         // pose depuis l'interface : l'occurrence est liée à la macro (mise à jour possible, P24)
-        return new PasteTool(f.Context, fragment, (offset, quarter, mirror) => MacroSvc.Insert(macro, folio, offset, quarter, mirror, values, AutoNumberWires, link: true), ReportPaste) { Hint = hint };
+        PasteResult Commit(Vector2 offset, int quarter, bool mirror)
+        {
+            if (finish == null) return MacroSvc.Insert(macro, folio, offset, quarter, mirror, values, AutoNumberWires, link: true);
+            using var tx = Doc.Begin(MacroService.InsertionName(macro));
+            var r = MacroSvc.Insert(macro, folio, offset, quarter, mirror, values, AutoNumberWires, allowNested: true, link: true);
+            if (!r.Ok) return r;
+            finish(r);
+            tx.Commit();
+            return r;
+        }
+        return new PasteTool(f.Context, fragment, Commit, ReportPaste) { Hint = hint };
     }
 
     /// <summary>Macro modifiable (macro du projet ou bibliothèque utilisateur) ou nul après refus (aucune choisie, macro de départ, introuvable).</summary>

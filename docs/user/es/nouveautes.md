@@ -1,5 +1,9 @@
 # Novedades
 
+## Próxima versión
+
+- **Automatismos guiados por la referencia**: salida de motor asistida (`auto.motor.feeder`), esquema completo desde la lista de receptores (`auto.installation`), propuestas corregidas con un clic (`auto.proposals`), contactos restantes de un aparato (`auto.device.complete`), datos de las referencias copiados en el esquema (`auto.reference.sync`). Véase [Automatismos de dibujo](automatismes.md).
+
 ## 0.4.0
 
 - **Archivos DWG**: importación de un dibujo (`file.import.dxf`) y exportación de las hojas (`file.export.dwg`), sin otro programa.

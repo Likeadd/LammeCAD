@@ -11,6 +11,7 @@ LammeCAD es una aplicación de Windows para esquemas eléctricos (CAD eléctrico
 - [Primeros pasos](prise-en-main.md)
 - [Dibujo y visualización](dessin.md)
 - [Dibujo rápido](dessin-rapide.md)
+- [Automatismos de dibujo (salidas de motor, propuestas)](automatismes.md)
 - [Símbolos](symboles.md)
 - [Macros (esquemas tipo)](macros.md)
 - [Cableado y potenciales](cablage-potentiels.md)

@@ -1,0 +1,45 @@
+# Drawing automation
+
+LammeCAD reads the references of your article base and uses them to draw, size and check. The choices it offers are an **aid**: they must be validated by an electrician or a design office before any real use.
+
+## A motor feeder in three entries
+
+**Insert** menu, **Assisted motor feeder…** (`auto.motor.feeder`):
+
+1. Enter the motor name, its power and its starting method: direct, reversing, star-delta, soft starter or variable speed drive.
+2. LammeCAD shows the current, the motor circuit breaker, the contactor or the drive, and the cable cross-section.
+3. Confirm, then click on the sheet: the power and control circuits are drawn with their references.
+
+If you know the current on the motor nameplate, enter it: it replaces the indicative value of the table. With no preferred manufacturer, LammeCAD prefers a complete feeder of a single brand.
+
+## The whole schematic from a list
+
+**Insert** menu, **Schematic from the list of loads…** (`auto.installation`). Add your motors one by one, or read an Excel or CSV table whose columns are, in order: name, power, starting method, current. The equipment is chosen as you type. **Draw the schematic** creates one sheet per feeder, with the 24 V supply and the emergency stop if you keep them ticked. A single undo removes everything.
+
+The emergency stop drawn cuts the supply of the control circuits. It does not replace a safety study of the machine. The supply of the variable speed drives is not cut by this stop.
+
+## Suggestions
+
+**Check** menu, **Suggestions for the schematic…** (`auto.proposals`). The window stays open while you draw and reports:
+
+- a motor circuit breaker whose range does not include the motor current;
+- a contactor that is too small, or a coil supplied at a voltage other than its own;
+- a cable smaller than the calculated cross-section;
+- a device without a reference, a coil without a contact, a motor without a power.
+
+**Show** displays the device on its sheet. The button on the right corrects, or opens the window that lets you do it. **Apply all** corrects in a single undo step.
+
+## What each reference brings
+
+As soon as you choose a reference, its rating, setting range, coil voltage and contacts are copied to the device. A value you typed yourself is never replaced. For an older project: **Components** menu, **Copy the reference data to the schematic** (`auto.reference.sync`).
+
+To finish a contactor or a relay, select its coil, then **Place the remaining contacts of the device** (`auto.device.complete`): each click places the next contact, and the tool stops when the reference has none left.
+
+**Insert by article** (`article.insert`) also works with a reference imported without a drawing: the symbol comes from its category and its poles.
+
+## Limits
+
+- The currents come from an indicative table (IEC 60947-4-1 annex G, 4 poles, 50 Hz): the motor nameplate takes precedence.
+- Coordination, breaking capacity, voltage drop and cable length are not checked.
+- The control circuits of the feeders drawn use 24 V DC.
+- Data missing from an article sheet stays missing: it is never guessed.

@@ -146,6 +146,7 @@ public sealed partial class MainViewModel : ObservableObject
         RegisterSymbolEditorCommands();
         RegisterSymbolBaseCommands();
         RegisterVariantCommands();
+        RegisterAutomationCommands();
         RegisterLinkCommands();
         RegisterLayerCommands();
         RegisterDxfImportCommands();

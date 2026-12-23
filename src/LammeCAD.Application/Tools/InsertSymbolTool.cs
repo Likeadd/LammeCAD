@@ -25,6 +25,9 @@ public sealed class InsertSymbolTool : Tool
     {
         _key = symbolKey; _contactOf = contactOf; _onPlaced = onPlaced;
     }
+    /// <summary>Appelé une fois la pose unique validée (enchaîner la pose suivante).</summary>
+    public Action? Done { get; init; }
+
     public override string Id => "insert.symbol";
     public override string Name => "Insérer symbole";
 
@@ -143,7 +146,7 @@ public sealed class InsertSymbolTool : Tool
         }
         tx.Commit();
         C.Invalidate();
-        if (_contactOf != null || _onPlaced != null) { _hasPos = false; Completed = true; }   // contact choisi d'après la capacité de la bobine : une seule pose, jamais au-delà
+        if (_contactOf != null || _onPlaced != null) { _hasPos = false; Completed = true; Done?.Invoke(); }   // contact choisi d'après la capacité de la bobine : une seule pose, jamais au-delà
     }
 
     public override void KeyDown(ToolKey key)

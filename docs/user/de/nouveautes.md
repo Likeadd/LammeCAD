@@ -1,5 +1,9 @@
 # Neuigkeiten
 
+## Nächste Version
+
+- **Automatik anhand der Artikelnummer**: Motorabgang mit Assistent (`auto.motor.feeder`), vollständiger Schaltplan aus der Verbraucherliste (`auto.installation`), Vorschläge mit Korrektur per Klick (`auto.proposals`), restliche Kontakte eines Geräts (`auto.device.complete`), Artikeldaten im Schaltplan (`auto.reference.sync`). Siehe [Zeichenautomatik](automatismes.md).
+
 ## 0.4.0
 
 - **DWG-Dateien**: Zeichnung importieren (`file.import.dxf`) und Blätter exportieren (`file.export.dwg`), ohne weitere Software.

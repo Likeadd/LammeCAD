@@ -1,5 +1,9 @@
 # What's new
 
+## Next version
+
+- **Automation driven by the reference**: assisted motor feeder (`auto.motor.feeder`), complete schematic from the list of loads (`auto.installation`), suggestions corrected in one click (`auto.proposals`), remaining contacts of a device (`auto.device.complete`), reference data copied to the schematic (`auto.reference.sync`). See [Drawing automation](automatismes.md).
+
 ## 0.4.0
 
 - **DWG files**: import a drawing (`file.import.dxf`) and export the sheets (`file.export.dwg`), with no other software.

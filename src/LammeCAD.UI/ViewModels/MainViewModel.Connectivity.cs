@@ -44,6 +44,7 @@ public sealed partial class MainViewModel
         {
             Tagging.AutoTagInserted(id);
             ArticleSvc.BindPlaced(id, refText);
+            Automation.SyncReferences(new[] { id });
         }));
         Log(Text.Format("v6.art.click", article.Reference, key));
     }

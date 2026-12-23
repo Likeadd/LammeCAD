@@ -360,6 +360,7 @@ public sealed partial class MainViewModel
     private void ArticleCatalogChanged()
     {
         _equipment = null;
+        _equipmentSelector = null;
         NavSvc.NotifyCatalogChanged();
         LayoutSvc?.InvalidateCatalog();
         OnPropertyChanged(nameof(ArticleCatalog));
@@ -584,7 +585,13 @@ public sealed partial class MainViewModel
         foreach (var w in plan.Warnings) Log(Text.Get("mvm-reports.009") + w);
         foreach (var r in plan.Rejected) Log(Text.Format("mvm-reports.008", SubjectName(r.Entity), ReportTexts.Reason(r.Reason), r.Detail).TrimEnd());
         if (plan.IsEmpty) { Ui.Warn(Text.Get("mvm-reports.007") + (plan.Rejected.Count > 0 ? Text.Get("mvm-reports.006") : Text.Get("mvm-reports.005"))); return; }
-        int n = NavSvc.Apply(plan, Text.Get("mvm-reports.004"));
+        int n;
+        using (var tx = Doc.Begin(Text.Get("mvm-reports.004")))
+        {
+            n = NavSvc.Apply(plan, Text.Get("mvm-reports.004"));
+            Automation.SyncReferences(plan.Changes.Select(c => c.Entity).ToHashSet());
+            tx.Commit();
+        }
         Log(Text.Format("mvm-reports.003", reference, n));
     }
 

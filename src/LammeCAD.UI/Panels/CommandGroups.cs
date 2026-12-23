@@ -38,6 +38,7 @@ internal static class CommandGroups
         {
             G("draw", new[] { "draw.select", "symbol.insert", "draw.wire", "draw.line", "draw.rect", "draw.text" }, "draw."),
             G("folios", new[] { "folio.add" }, "folio.", "titleblock.", "cover.", "endlist."),
+            G("automation", new[] { "auto.motor.feeder", "auto.installation" }, "auto."),
             G("macros", new[] { "macro.insert", "macro.create" }, "macro.", "block.", "project.recipe."),
             G("symbols", new[] { "symbol.editor.new", "symbol.bases" }, "symbol."),
             G("power", new[] { "power.boards" }, "power.", "sld."),
@@ -46,6 +47,7 @@ internal static class CommandGroups
         {
             G("tags", new[] { "tag.auto", "tag.auto.selection" }, "tag."),
             G("components", new[] { "component.edit.properties", "component.replace", "contact.from.coil" }, "component.", "symbol.", "contact.", "variant."),
+            G("automation", new[] { "auto.device.complete" }, "auto."),
             G("catalog", new[] { "window.catalog", "catalog.check" }, "catalog.", "library.", "article."),
         },
         ["terminals"] = new[]
@@ -82,6 +84,7 @@ internal static class CommandGroups
         ["verification"] = new[]
         {
             G("checks", new[] { "check.project", "check.conformity", "check.duplicate.tags", "check.live.toggle", "check.fix" }, "check.", "project.repair"),
+            G("automation", new[] { "auto.proposals" }, "auto."),
             G("simulation", new[] { "sim.toggle" }, "sim."),
             G("plugins", Array.Empty<string>(), "env."),
         },

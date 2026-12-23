@@ -15,6 +15,7 @@ public static class SimpleCommands
         "tools.search", "settings.open",
         "help.gettingstarted.toggle", "help.docs.open", "help.shortcuts.show", "help.about",
         "draw.select", "symbol.insert", "draw.wire", "draw.wire.multi", "draw.text", "folio.add", "folio.add.power", "folio.add.control", "macro.insert",
+        "auto.motor.feeder", "auto.installation", "auto.proposals",
         "component.edit.properties", "contact.from.coil", "tag.auto",
         "terminal.strip.new", "terminal.add",
         "wire.number.auto",

@@ -64,7 +64,13 @@ public sealed partial class MainViewModel
         {
             try
             {
-                var warnings = ComponentProps.Apply(symbols, changes);
+                IReadOnlyList<string> warnings;
+                using (var tx = Doc.Begin(Text.Get("p12.tx.component.properties")))
+                {
+                    warnings = ComponentProps.Apply(symbols, changes);
+                    if (changes.Article != null) Automation.SyncReferences(symbols);
+                    tx.Commit();
+                }
                 Log(Text.Get("p12.l2.props.done"));
                 foreach (var w in warnings) Log(w);
                 return null;
