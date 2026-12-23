@@ -30,8 +30,15 @@ jobs:
           # Toutes les suites tournent, pour qu'un échec n'en cache pas un autre.
           $failed = @()
           foreach ($p in 'Domain','Application','Infrastructure','Rendering','Cli') {
-            dotnet test "tests/LammeCAD.$p.Tests" -c Release --no-build
+            dotnet test "tests/LammeCAD.$p.Tests" -c Release --no-build --filter "Category!=Perf"
             if ($LASTEXITCODE -ne 0) { $failed += $p }
+          }
+          # Mesures (durée, mémoire) dans un processus neuf : les autres tests chargent le tas et faussent le pic relevé.
+          # Génération 0 fixée à 32 Mio : par défaut elle suit le cache du processeur, et le pic relevé (déchets compris) changerait d'une machine à l'autre.
+          $env:DOTNET_GCgen0size = '0x2000000'
+          foreach ($p in 'Application','Infrastructure') {
+            dotnet test "tests/LammeCAD.$p.Tests" -c Release --no-build --filter "Category=Perf"
+            if ($LASTEXITCODE -ne 0) { $failed += "$p (mesures)" }
           }
           if ($failed) { Write-Error "Suites en échec : $($failed -join ', ')"; exit 1 }
 
