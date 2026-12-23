@@ -1,8 +1,10 @@
 # Nouveautés
 
-## Prochaine version
+## 0.5.0
 
 - **Automatismes guidés par la référence** : départ-moteur assisté (`auto.motor.feeder`), schéma complet depuis la liste des moteurs, de l'éclairage, des prises et du chauffage (`auto.installation`), propositions corrigées en un clic (`auto.proposals`), contacts restants d'un appareil (`auto.device.complete`), données des références reportées sur le schéma (`auto.reference.sync`). Voir [Automatismes de dessin](automatismes.md).
+- **Démarrage** : application publiée précompilée et paquet allégé des langues inutilisées.
+- **Schémas types** : le départ par variateur a son contacteur de ligne et sa commande marche/arrêt ; les libellés des départs inverseur et étoile-triangle ne se chevauchent plus.
 
 ## 0.4.0
 

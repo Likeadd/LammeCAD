@@ -1,8 +1,10 @@
 # What's new
 
-## Next version
+## 0.5.0
 
 - **Automation driven by the reference**: assisted motor feeder (`auto.motor.feeder`), complete schematic from the list of motors, lighting, sockets and heating (`auto.installation`), suggestions corrected in one click (`auto.proposals`), remaining contacts of a device (`auto.device.complete`), reference data copied to the schematic (`auto.reference.sync`). See [Drawing automation](automatismes.md).
+- **Startup**: the application is published precompiled and without unused languages.
+- **Typical diagrams**: the variable speed drive feeder has its line contactor and start/stop control; the labels of the reversing and star-delta feeders no longer overlap.
 
 ## 0.4.0
 

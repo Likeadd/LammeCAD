@@ -1,8 +1,10 @@
 # Novedades
 
-## Próxima versión
+## 0.5.0
 
 - **Automatismos guiados por la referencia**: salida de motor asistida (`auto.motor.feeder`), esquema completo desde la lista de motores, alumbrado, tomas y calefacción (`auto.installation`), propuestas corregidas con un clic (`auto.proposals`), contactos restantes de un aparato (`auto.device.complete`), datos de las referencias copiados en el esquema (`auto.reference.sync`). Véase [Automatismos de dibujo](automatismes.md).
+- **Inicio**: la aplicación se publica precompilada y sin idiomas no utilizados.
+- **Esquemas tipo**: la salida con variador tiene su contactor de línea y su mando marcha/paro; los textos de las salidas inversora y estrella-triángulo ya no se superponen.
 
 ## 0.4.0
 

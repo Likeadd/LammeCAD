@@ -1,8 +1,10 @@
 # Neuigkeiten
 
-## Nächste Version
+## 0.5.0
 
 - **Automatik anhand der Artikelnummer**: Motorabgang mit Assistent (`auto.motor.feeder`), vollständiger Schaltplan aus der Liste von Motoren, Beleuchtung, Steckdosen und Heizung (`auto.installation`), Vorschläge mit Korrektur per Klick (`auto.proposals`), restliche Kontakte eines Geräts (`auto.device.complete`), Artikeldaten im Schaltplan (`auto.reference.sync`). Siehe [Zeichenautomatik](automatismes.md).
+- **Start**: Die Anwendung wird vorkompiliert und ohne ungenutzte Sprachen ausgeliefert.
+- **Musterschaltpläne**: Der Abgang mit Frequenzumrichter hat sein Netzschütz und seine Start/Stopp-Steuerung; die Beschriftungen von Wende- und Stern-Dreieck-Abgang überlappen nicht mehr.
 
 ## 0.4.0
 
