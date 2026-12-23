@@ -35,7 +35,7 @@ public class AutomationUiTests
         return vm;
     }
 
-    private static Component Comp(MainViewModel vm, string letters) => vm.Doc.All<Component>().First(c => c.Tag.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9') == letters);
+    private static Component Comp(MainViewModel vm, string letters) => vm.Doc.All<Component>().First(c => c.Tag.TrimStart('-').TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9') == letters);
 
     private static void PlaceFeeder(MainViewModel vm, double kw)
     {
@@ -182,7 +182,7 @@ public class AutomationUiTests
         for (int i = 0; i < 6; i++) f.PointerDown(new Point2(150 + 30 * i, 100), ModifierKeys.None);
         vm.Doc.All<SymbolInstance>().Select(s => s.SymbolKey).Should().HaveCount(4, "bobine, puissance 3P, un NO et un NC : jamais un contact de trop")
             .And.Contain("iec.contact.power3p");
-        vm.Doc.All<SymbolInstance>().Select(s => s.ComponentId).Distinct().Should().ContainSingle();
+        vm.Doc.All<SymbolInstance>().Select(s => s.Tag).Distinct().Should().ContainSingle("contacts rattachés à la bobine par son repère");
     }
 
     [Fact]
