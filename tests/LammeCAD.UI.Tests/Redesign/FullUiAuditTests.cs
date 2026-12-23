@@ -67,7 +67,7 @@ public class FullUiAuditTests
             "folio-explorer" => new FolioExplorerWindow(vm),
             "data-explorer" => new DataExplorerWindow(vm),
             "palette" => new PaletteWindow(vm.Registry),
-            "message" => Private<MessageWindow>(new object[] { "Enregistrer les modifications du projet avant de fermer ?", "LammeCAD", MessageButtons.YesNoCancel, MessageKind.Question }),
+            "message" => new MessageWindow("Enregistrer les modifications du projet avant de fermer ?", "LammeCAD", MessageButtons.YesNoCancel, MessageKind.Question, null),
             "prompt" => Private<PromptWindow>(new object[] { "Renommer le folio", "Nom du folio :", "Folio 1" }),
             "import-assistant" => new ImportAssistantWindow(vm),
             "catalog-versions" => new CatalogVersionsWindow(vm),
