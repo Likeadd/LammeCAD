@@ -2,6 +2,7 @@ using LammeCAD.Domain.Entities;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Reports;
 using LammeCAD.Domain.Articles;
+using LammeCAD.Domain.Automation;
 using LammeCAD.Domain.Symbols;
 
 namespace LammeCAD.Application.Articles;
@@ -74,7 +75,7 @@ public sealed class ArticleService
     {
         ArgumentNullException.ThrowIfNull(a);
         var ch = a.Channels.FirstOrDefault(c => c.Master && c.SymbolKey.Trim().Length > 0) ?? a.Channels.FirstOrDefault(c => c.SymbolKey.Trim().Length > 0);
-        return ch?.SymbolKey.Trim() ?? a.SymbolKeys.FirstOrDefault(k => k.Trim().Length > 0)?.Trim();
+        return ch?.SymbolKey.Trim() ?? a.SymbolKeys.FirstOrDefault(k => k.Trim().Length > 0)?.Trim() ?? ReferenceProfiles.SymbolFor(a);
     }
 
     /// <summary>Articles du catalogue qui ont un symbole maître connu de la bibliothèque, triés par référence (au plus <paramref name="limit"/>).</summary>

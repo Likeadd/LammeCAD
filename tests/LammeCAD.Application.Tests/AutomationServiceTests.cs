@@ -1,0 +1,258 @@
+using FluentAssertions;
+using LammeCAD.Application.Articles;
+using LammeCAD.Application.Automation;
+using LammeCAD.Application.Generation;
+using LammeCAD.Application.Localization;
+using LammeCAD.Application.Macros;
+using LammeCAD.Domain;
+using LammeCAD.Domain.Articles;
+using LammeCAD.Domain.Automation;
+using LammeCAD.Domain.CrossRef;
+using LammeCAD.Domain.Entities;
+using LammeCAD.Domain.Geometry;
+using LammeCAD.Domain.Macros;
+using LammeCAD.Domain.Potentials;
+using LammeCAD.Domain.Symbols;
+using LammeCAD.Domain.Tagging;
+using LammeCAD.TestSupport;
+using Xunit;
+
+namespace LammeCAD.Application.Tests;
+
+/// <summary>Automatismes guidés par la référence : report, propositions, départ-moteur terminé, installation complète.</summary>
+public class AutomationServiceTests
+{
+    private sealed class Env
+    {
+        public MacroEnv M { get; } = new();
+        public InMemoryArticleCatalog Articles { get; } = AutomationKit.Catalog();
+        public AutomationService Auto { get; }
+        public InstallationPlanner Planner { get; }
+
+        public Env()
+        {
+            Auto = new AutomationService(M.Doc, M.Catalog, () => Articles);
+            var gen = new FolioGenerationService(M.Doc, M.Catalog, M.Svc, n => StarterMacros.Find(n) is { } m ? Result<Macro, string>.Ok(m) : Result<Macro, string>.Fail("?"));
+            Planner = new InstallationPlanner(M.Doc, gen, Auto);
+        }
+
+        /// <summary>Départ posé puis terminé comme par l'assistant.</summary>
+        public MotorFeederDesign Feeder(double kw, MotorStart start = MotorStart.Direct, double x = 100)
+        {
+            var design = Auto.Selector.Design(new MotorFeederRequest(kw, start));
+            using var tx = M.Doc.Begin("départ");
+            var r = M.Svc.Insert(StarterMacros.Find(InstallationPlanner.MacroOf(start))!, M.Folio, new Vector2(x, 80), 0, false, InstallationPlanner.Values(design, "Pompe"), allowNested: true);
+            r.Ok.Should().BeTrue(r.Message);
+            Auto.FinishFeeder(r.Pasted, design);
+            tx.Commit();
+            return design;
+        }
+
+        public Component Comp(string prefix) => M.Doc.All<Component>().Single(c => c.Tag.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9') == prefix);
+        public Device DeviceOf(Component c) => DeviceModel.Build(M.Doc.Entities.ToList(), M.Catalog).Devices.Single(d => d.Id == c.Id);
+        public void Update(Entity e) { using var tx = M.Doc.Begin("x"); tx.Update(e); tx.Commit(); }
+        public List<Advice> Of(AdviceKind k) => Auto.Proposals().Where(a => a.Kind == k).ToList();
+    }
+
+    [Fact]
+    public void A_finished_feeder_carries_its_references_and_their_data_in_one_undo_step()
+    {
+        var e = new Env();
+        var before = e.M.Snapshot();
+        e.Feeder(4);
+        var q = e.Comp("Q");
+        var km = e.Comp("KM");
+        q.ArticleRef.Should().Be("A-DM-6-10");
+        q.Attributes[ReferenceData.Rating].Should().Be("10");
+        km.ArticleRef.Should().Be("A-CT-9-24Vcc");
+        km.Attributes[ReferenceData.Contacts].Should().Be("3P+1NO+1NC");
+        e.Comp("M").Attributes["power"].Should().Be("4 kW");
+        e.M.Doc.All<Component>().Should().NotContain(c => c.ArticleRef != null && c.ArticleRef.StartsWith("DEMO-", StringComparison.Ordinal), "article fictif absent de la base : jamais laissé sur un vrai départ");
+        e.M.Doc.Undo();
+        e.M.Snapshot().Should().Equal(before);
+    }
+
+    [Fact]
+    public void The_reference_limits_the_contacts_that_can_still_be_placed()
+    {
+        var e = new Env();
+        e.Feeder(4);
+        var coil = e.DeviceOf(e.Comp("KM")).Coils[0].Symbol.Id;
+        var free = new ContactFromCoilServiceProbe(e.M).Free(coil);
+        free.Should().BeEquivalentTo(new Dictionary<ContactKind, int> { [ContactKind.NormallyClosed] = 1 }, "le contact d'auto-maintien et les pôles sont déjà dessinés");
+    }
+
+    private sealed class ContactFromCoilServiceProbe(MacroEnv env)
+    {
+        public Dictionary<ContactKind, int> Free(EntityId coil) =>
+            new LammeCAD.Application.Tagging.ContactFromCoilService(env.Doc, env.Catalog).Available(coil).Where(c => c.Free is > 0).ToDictionary(c => c.Kind, c => c.Free!.Value);
+    }
+
+    [Fact]
+    public void A_sound_feeder_gives_no_correction()
+    {
+        var e = new Env();
+        e.Feeder(4);
+        e.Auto.Proposals().Select(a => a.Kind).Distinct().Should().BeSubsetOf(new[] { AdviceKind.ReferenceMissing });
+    }
+
+    [Fact]
+    public void A_bigger_motor_proposes_the_breaker_the_contactor_and_the_cable_then_applies_them()
+    {
+        var e = new Env();
+        e.Feeder(1.5);
+        var m = e.Comp("M");
+        e.Update(m with { Attributes = m.Attributes.With("power", "7,5 kW") });
+        var all = e.Auto.Proposals();
+        all.Single(a => a.Kind == AdviceKind.BreakerRange).Reference.Should().Be("A-DM-13-18");
+        all.Single(a => a.Kind == AdviceKind.ContactorRating).Reference.Should().Be("A-CT-18-24Vcc");
+        all.Should().Contain(a => a.Kind == AdviceKind.CableSection);
+        AutomationTexts.Describe(all.Single(a => a.Kind == AdviceKind.BreakerRange)).Should().Contain("15,5");
+
+        int steps = e.M.Doc.UndoHistory.Count;
+        e.Auto.Apply(all).Should().Be(all.Count(a => a.IsAutomatic));
+        e.M.Doc.UndoHistory.Count.Should().Be(steps + 1);
+        e.Comp("Q").ArticleRef.Should().Be("A-DM-13-18");
+        e.Comp("Q").Attributes[ReferenceData.Rating].Should().Be("18", "les données suivent la référence");
+        e.M.Doc.All<Cable>().Single().CrossSection.Should().BeGreaterThan(1.5);
+        e.Auto.Proposals().Should().NotContain(a => a.IsAutomatic, "une proposition appliquée ne revient pas");
+    }
+
+    [Fact]
+    public void Replacing_a_reference_keeps_its_accessories()
+    {
+        var e = new Env();
+        e.Feeder(1.5);
+        var q = e.Comp("Q");
+        e.Update(q with { ArticleRef = q.ArticleRef + "; 2*ACCESSOIRE" });
+        var m = e.Comp("M");
+        e.Update(m with { Attributes = m.Attributes.With("power", "4 kW") });
+        e.Auto.Apply(e.Of(AdviceKind.BreakerRange)).Should().Be(1);
+        e.Comp("Q").ArticleRef.Should().Be("A-DM-6-10; 2*ACCESSOIRE");
+    }
+
+    [Fact]
+    public void A_coil_of_the_wrong_voltage_is_reported()
+    {
+        var e = new Env();
+        e.Feeder(4);
+        e.Update(e.Comp("KM") with { ArticleRef = "A-CT-9-230Vca" });
+        e.Of(AdviceKind.CoilVoltage).Should().ContainSingle().Which.Args.Should().Equal("A-CT-9-230Vca", "230 V AC", "24 V");
+    }
+
+    [Fact]
+    public void Two_feeders_on_the_same_mains_are_not_mixed_up()
+    {
+        var e = new Env();
+        e.Feeder(4);
+        e.Feeder(0.75, x: 220);
+        e.Auto.Proposals().Should().NotContain(a => a.Kind == AdviceKind.BreakerRange || a.Kind == AdviceKind.ContactorRating);
+    }
+
+    [Fact]
+    public void Synchronising_keeps_typed_values_and_unknown_references()
+    {
+        var e = new Env();
+        e.Feeder(4);
+        var km = e.Comp("KM");
+        e.Update(km with { ArticleRef = "A-CT-18-24Vcc", Attributes = km.Attributes.With(ReferenceData.Contacts, "3P+4NO") });
+        e.Auto.SyncReferences(new[] { km.Id }).Should().Be(1);
+        e.Comp("KM").Attributes[ReferenceData.Rating].Should().Be("18");
+        e.Comp("KM").Attributes[ReferenceData.Contacts].Should().Be("3P+4NO");
+        e.Auto.SyncReferences().Should().Be(0);
+        e.Update(e.Comp("KM") with { ArticleRef = "INCONNUE" });
+        e.Auto.SyncReferences().Should().Be(0);
+    }
+
+    [Fact]
+    public void An_article_without_a_drawing_is_insertable()
+    {
+        var e = new Env();
+        var svc = new ArticleService(e.M.Doc, e.M.Catalog, () => e.Articles);
+        svc.InsertableArticles().Select(a => a.Reference).Should().Contain(new[] { "A-DM-6-10", "A-CT-9-24Vcc", "A-VF-4" });
+    }
+
+    // ---------- installation ----------
+
+    [Fact]
+    public void A_list_of_loads_becomes_a_sized_schematic_in_one_undo_step()
+    {
+        var e = new Env();
+        var before = e.M.Snapshot();
+        var (loads, errors) = InstallationPlanner.ParseReceivers("Pompe ; 4\nConvoyeur;1,5;deux sens\nVentilateur;3;variateur\nBroyeur;7,5;étoile-triangle\nExtracteur;5,5;progressif");
+        errors.Should().BeEmpty();
+        var plan = e.Planner.Plan(new InstallationRequest(loads));
+        int steps = e.M.Doc.UndoHistory.Count;
+        var r = e.Planner.Generate(plan);
+        r.Applied.Should().BeTrue(r.Describe());
+        r.Folios.Should().Equal("Alimentation", "Pompe", "Convoyeur", "Ventilateur", "Broyeur", "Extracteur");
+        e.M.Doc.UndoHistory.Count.Should().Be(steps + 1);
+
+        var comps = e.M.Doc.All<Component>().ToList();
+        comps.Count(c => c.Tag.StartsWith("Q", StringComparison.Ordinal) && c.ArticleRef?.StartsWith("A-DM-", StringComparison.Ordinal) == true).Should().Be(5, "un disjoncteur moteur par départ, étoile-triangle compris");
+        comps.Select(c => c.Tag).Should().OnlyHaveUniqueItems();
+        comps.Where(c => c.Attributes.ContainsKey("power")).Select(c => c.Attributes["power"]).Should().BeEquivalentTo("4 kW", "1,5 kW", "3 kW", "7,5 kW", "5,5 kW");
+        e.Auto.Proposals().Should().NotContain(a => a.IsAutomatic);
+
+        e.M.Doc.Undo();
+        e.M.Snapshot().Should().Equal(before);
+    }
+
+    [Fact]
+    public void The_emergency_stop_cuts_every_control_circuit()
+    {
+        var e = new Env();
+        e.Planner.Generate(e.Planner.Plan(new InstallationRequest(new[] { new Receiver("A", 1.5), new Receiver("B", 4, MotorStart.Reversing) }))).Applied.Should().BeTrue();
+        var pots = e.M.Potentials();
+        foreach (var d in DeviceModel.Build(e.M.Doc.Entities.ToList(), e.M.Catalog).Devices.Where(d => d.Coils.Count > 0))
+            d.Tag.Should().StartWith("KM");
+        var stops = e.M.Doc.All<SymbolInstance>().Where(s => s.SymbolKey == "iec.ctrl.pb_nc").ToList();
+        stops.Should().HaveCount(2);
+        stops.Should().OnlyContain(s => e.M.Catalog.Find(s.SymbolKey)!.ConnectionPoints.Any(c => pots.OfPin(s.Id, c.Id)!.Names.Contains(InstallationPlanner.ProtectedSupply)));
+        e.M.Doc.All<SymbolInstance>().Count(s => s.Attributes.TryGetValue(PotentialEngine.LabelAttribute, out var l) && l == InstallationPlanner.ControlSupply)
+            .Should().Be(2, "sortie de l'alimentation et entrée de l'arrêt d'urgence seulement");
+    }
+
+    [Fact]
+    public void Without_a_catalog_the_schematic_is_drawn_without_false_references()
+    {
+        var env = new MacroEnv();
+        var auto = new AutomationService(env.Doc, env.Catalog, () => null);
+        var gen = new FolioGenerationService(env.Doc, env.Catalog, env.Svc, n => Result<Macro, string>.Ok(StarterMacros.Find(n)!));
+        var planner = new InstallationPlanner(env.Doc, gen, auto);
+        planner.Generate(planner.Plan(new InstallationRequest(new[] { new Receiver("Pompe", 4) }))).Applied.Should().BeTrue();
+        env.Doc.All<Component>().Should().OnlyContain(c => c.ArticleRef == null);
+    }
+
+    [Fact]
+    public void A_refused_feeder_leaves_nothing_behind()
+    {
+        var env = new MacroEnv();
+        var auto = new AutomationService(env.Doc, env.Catalog, () => null);
+        var gen = new FolioGenerationService(env.Doc, env.Catalog, env.Svc, n => n == StarterMacros.DirectStarter ? Result<Macro, string>.Fail("absente") : Result<Macro, string>.Ok(StarterMacros.Find(n)!));
+        var planner = new InstallationPlanner(env.Doc, gen, auto);
+        var before = env.Snapshot();
+        planner.Generate(planner.Plan(new InstallationRequest(new[] { new Receiver("Pompe", 4) }))).Applied.Should().BeFalse();
+        env.Snapshot().Should().Equal(before);
+    }
+
+    [Fact]
+    public void Unreadable_loads_are_listed_with_their_line()
+    {
+        var (ok, errors) = InstallationPlanner.ParseReceivers("Pompe;4;direct;9,2\n;3\nX;beaucoup\nY;2;à la main\nZ;2;;zéro\n\n");
+        ok.Should().Equal(new Receiver("Pompe", 4, MotorStart.Direct, 9.2));
+        errors.Select(e => e.Line).Should().Equal(2, 3, 4, 5);
+    }
+
+    [Fact]
+    public void Every_advice_note_and_start_has_a_text()
+    {
+        foreach (var culture in new[] { Text.French, Text.English })
+        {
+            using var _ = Text.Use(culture);
+            foreach (var k in Enum.GetValues<AdviceKind>()) AutomationTexts.Describe(new Advice(k, EntityId.New(), "-Q1", new[] { "1", "2", "3", "4", "5" })).Should().StartWith("-Q1");
+            foreach (var n in Enum.GetValues<FeederNote>()) AutomationTexts.Note(n).Should().NotStartWith("auto.");
+            foreach (var s in Enum.GetValues<MotorStart>()) InstallationPlanner.ParseStart(InstallationPlanner.StartLabel(s)).Should().Be(s);
+        }
+    }
+}

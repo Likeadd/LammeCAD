@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.auto.motor.feeder" xml:space="preserve"><value>Assisted motor feeder…</value></data>
+  <data name="cmd.auto.installation" xml:space="preserve"><value>Schematic from the list of loads…</value></data>
+  <data name="cmd.auto.proposals" xml:space="preserve"><value>Suggestions for the schematic…</value></data>
+  <data name="cmd.auto.reference.sync" xml:space="preserve"><value>Copy the reference data to the schematic</value></data>
+  <data name="cmd.auto.device.complete" xml:space="preserve"><value>Place the remaining contacts of the device</value></data>
+  <data name="bar.group.automation" xml:space="preserve"><value>Automation</value></data>
+  <data name="auto.tx.sync" xml:space="preserve"><value>Copy the reference data</value></data>
+  <data name="auto.tx.apply" xml:space="preserve"><value>Apply the suggestions</value></data>
+  <data name="auto.tx.feeder" xml:space="preserve"><value>Finish the motor feeder</value></data>
+  <data name="auto.tx.installation" xml:space="preserve"><value>Schematic from the list of loads</value></data>
+  <data name="auto.folio.supply" xml:space="preserve"><value>Supply</value></data>
+  <data name="auto.folio.supply.title" xml:space="preserve"><value>24 V supply and emergency stop</value></data>
+  <data name="auto.folio.feeder.title" xml:space="preserve"><value>{0} - {1} kW</value></data>
+  <data name="auto.start.direct" xml:space="preserve"><value>Direct</value></data>
+  <data name="auto.start.reversing" xml:space="preserve"><value>Reversing</value></data>
+  <data name="auto.start.stardelta" xml:space="preserve"><value>Star-delta</value></data>
+  <data name="auto.start.soft" xml:space="preserve"><value>Soft starter</value></data>
+  <data name="auto.start.drive" xml:space="preserve"><value>Variable speed drive</value></data>
+  <data name="auto.recv.noname" xml:space="preserve"><value>load name missing</value></data>
+  <data name="auto.recv.nopower" xml:space="preserve"><value>"{0}": unreadable power (example: 1.5)</value></data>
+  <data name="auto.recv.badstart" xml:space="preserve"><value>unknown starting method "{0}" for "{1}"</value></data>
+  <data name="auto.recv.badcurrent" xml:space="preserve"><value>unreadable current "{0}" for "{1}"</value></data>
+  <data name="auto.recv.toomany" xml:space="preserve"><value>{0} loads: {1} at most at once</value></data>
+  <data name="auto.note.currentunknown" xml:space="preserve"><value>Unknown current for this power: enter the nameplate current.</value></data>
+  <data name="auto.note.nocatalog" xml:space="preserve"><value>No motor feeder equipment in your article base: the schematic is drawn without references.</value></data>
+  <data name="auto.note.nobreaker" xml:space="preserve"><value>No motor circuit breaker in your base covers this current.</value></data>
+  <data name="auto.note.nocontactor" xml:space="preserve"><value>No contactor in your base fits (AC-3 current and 24 V coil).</value></data>
+  <data name="auto.note.nodrive" xml:space="preserve"><value>No drive in your base fits this power.</value></data>
+  <data name="auto.note.sectionunknown" xml:space="preserve"><value>Cable cross-section not calculated.</value></data>
+  <data name="auto.note.stardeltacurrents" xml:space="preserve"><value>Star-delta: contactors chosen for the current divided by √3.</value></data>
+  <data name="auto.note.drivenotice" xml:space="preserve"><value>Drive: check the upstream protection in the manufacturer's manual.</value></data>
+  <data name="auto.validate" xml:space="preserve"><value>Selection aid, to be validated by an electrician or design office before real use. Coordination, breaking capacity and voltage drop are not checked.</value></data>
+  <data name="auto.current.source" xml:space="preserve"><value>Indicative currents from IEC 60947-4-1 annex G (4 poles, 50 Hz). The motor nameplate takes precedence.</value></data>
+  <data name="auto.f.name" xml:space="preserve"><value>Motor name</value></data>
+  <data name="auto.f.power" xml:space="preserve"><value>Power (kW)</value></data>
+  <data name="auto.f.start" xml:space="preserve"><value>Starting method</value></data>
+  <data name="auto.f.current" xml:space="preserve"><value>Nameplate current (A), optional</value></data>
+  <data name="auto.f.manufacturer" xml:space="preserve"><value>Preferred manufacturer</value></data>
+  <data name="auto.f.voltage" xml:space="preserve"><value>Mains voltage (V)</value></data>
+  <data name="auto.any" xml:space="preserve"><value>Any</value></data>
+  <data name="auto.default.name" xml:space="preserve"><value>Motor</value></data>
+  <data name="auto.default.receiver" xml:space="preserve"><value>Motor {0}</value></data>
+  <data name="auto.err.power" xml:space="preserve"><value>Unreadable power (example: 1.5).</value></data>
+  <data name="auto.err.current" xml:space="preserve"><value>Unreadable current (example: 3.6).</value></data>
+  <data name="auto.err.voltage" xml:space="preserve"><value>Unreadable voltage (example: 400).</value></data>
+  <data name="auto.err.name" xml:space="preserve"><value>Give each load a name.</value></data>
+  <data name="auto.err.empty" xml:space="preserve"><value>Add at least one load.</value></data>
+  <data name="auto.err.failed" xml:space="preserve"><value>The schematic was not drawn: {0}</value></data>
+  <data name="auto.feeder.confirm" xml:space="preserve"><value>Place this motor feeder?</value></data>
+  <data name="auto.design.current" xml:space="preserve"><value>Motor current: {0} A</value></data>
+  <data name="auto.design.breaker" xml:space="preserve"><value>Motor circuit breaker: {0}</value></data>
+  <data name="auto.design.contactor" xml:space="preserve"><value>Contactor: {0}</value></data>
+  <data name="auto.design.drive" xml:space="preserve"><value>Drive: {0}</value></data>
+  <data name="auto.design.section" xml:space="preserve"><value>Cable: {0} mm²</value></data>
+  <data name="auto.none" xml:space="preserve"><value>to be chosen</value></data>
+  <data name="auto.log.synced" xml:space="preserve"><value>Reference data copied to {0} device(s).</value></data>
+  <data name="auto.log.applied" xml:space="preserve"><value>{0} suggestion(s) applied.</value></data>
+  <data name="auto.log.generated" xml:space="preserve"><value>Schematic drawn: {0} folio(s), {1} feeder(s).</value></data>
+  <data name="auto.complete.nocapacity" xml:space="preserve"><value>The contacts of this device are not known: choose a reference whose data lists them, or fill in the "contacts" attribute.</value></data>
+  <data name="auto.complete.done" xml:space="preserve"><value>All contacts of {0} are placed.</value></data>
+  <data name="auto.complete.hint" xml:space="preserve"><value>{0}: click to place {1} ({2} left). Esc to stop.</value></data>
+  <data name="auto.advice.coilvoltage" xml:space="preserve"><value>{0}: the coil of {1} is rated {2}, but the schematic supplies it with {3}.</value></data>
+  <data name="auto.advice.breakerrange" xml:space="preserve"><value>{0}: the range of {1} ({2}) does not include the current of motor {4} ({3} A).</value></data>
+  <data name="auto.advice.contactorrating" xml:space="preserve"><value>{0}: {1} carries {2} A in AC-3, motor {4} needs {3} A.</value></data>
+  <data name="auto.advice.cablesection" xml:space="preserve"><value>{0}: {1} mm² cable to {3}, {2} mm² calculated for {4} A.</value></data>
+  <data name="auto.advice.motorreference" xml:space="preserve"><value>{0}: {1} fits motor {3} ({2} A).</value></data>
+  <data name="auto.advice.motorpower" xml:space="preserve"><value>{0}: enter the motor power to choose its equipment and cable.</value></data>
+  <data name="auto.advice.powercontacts" xml:space="preserve"><value>{0}: power contacts of the contactor not drawn.</value></data>
+  <data name="auto.advice.nocontact" xml:space="preserve"><value>{0}: coil with no contact drawn.</value></data>
+  <data name="auto.advice.referencedata" xml:space="preserve"><value>{0}: data of {1} to copy to the schematic ({2}).</value></data>
+  <data name="auto.advice.referencemissing" xml:space="preserve"><value>{0}: no reference chosen.</value></data>
+  <data name="auto.advice.notag" xml:space="preserve"><value>Device without a tag</value></data>
+  <data name="auto.act.replace" xml:space="preserve"><value>Replace with {0}</value></data>
+  <data name="auto.act.use" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="auto.act.section" xml:space="preserve"><value>Change to {0} mm²</value></data>
+  <data name="auto.act.sync" xml:space="preserve"><value>Copy</value></data>
+  <data name="auto.act.contacts" xml:space="preserve"><value>Place the contacts</value></data>
+  <data name="auto.act.choose" xml:space="preserve"><value>Choose…</value></data>
+  <data name="auto.act.properties" xml:space="preserve"><value>Fill in…</value></data>
+  <data name="auto.show" xml:space="preserve"><value>Show</value></data>
+  <data name="auto.proposals.title" xml:space="preserve"><value>Suggestions for the schematic</value></data>
+  <data name="auto.proposals.subtitle" xml:space="preserve"><value>LammeCAD reads your motors, coils and references, then suggests what is missing or unsuitable. Nothing changes without your consent.</value></data>
+  <data name="auto.proposals.none" xml:space="preserve"><value>Nothing to suggest: the schematic is complete for the points checked.</value></data>
+  <data name="auto.proposals.count" xml:space="preserve"><value>{0} suggestion(s), {1} of which can be applied in one click.</value></data>
+  <data name="auto.proposals.all" xml:space="preserve"><value>Apply all ({0})</value></data>
+  <data name="auto.inst.title" xml:space="preserve"><value>Schematic from the list of loads</value></data>
+  <data name="auto.inst.subtitle" xml:space="preserve"><value>List your motors: LammeCAD chooses the equipment from your article base, sizes the cables and draws one folio per feeder.</value></data>
+  <data name="auto.inst.add" xml:space="preserve"><value>Add a load</value></data>
+  <data name="auto.inst.remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="auto.inst.import" xml:space="preserve"><value>Read a table…</value></data>
+  <data name="auto.inst.generate" xml:space="preserve"><value>Draw the schematic</value></data>
+  <data name="auto.inst.supply" xml:space="preserve"><value>Draw the 24 V supply</value></data>
+  <data name="auto.inst.estop" xml:space="preserve"><value>Add an emergency stop that cuts the control circuits</value></data>
+  <data name="auto.inst.col.current" xml:space="preserve"><value>Current</value></data>
+  <data name="auto.inst.col.equipment" xml:space="preserve"><value>Chosen equipment</value></data>
+  <data name="auto.inst.col.section" xml:space="preserve"><value>Cable</value></data>
+  <data name="auto.inst.imported" xml:space="preserve"><value>{0} load(s) read, {1} line(s) rejected.</value></data>
+</root>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="cmd.auto.motor.feeder" xml:space="preserve"><value>Départ-moteur assisté…</value></data>
+  <data name="cmd.auto.installation" xml:space="preserve"><value>Schéma depuis la liste des récepteurs…</value></data>
+  <data name="cmd.auto.proposals" xml:space="preserve"><value>Propositions sur le schéma…</value></data>
+  <data name="cmd.auto.reference.sync" xml:space="preserve"><value>Reporter les données des références</value></data>
+  <data name="cmd.auto.device.complete" xml:space="preserve"><value>Poser les contacts restants de l'appareil</value></data>
+  <data name="bar.group.automation" xml:space="preserve"><value>Automatismes</value></data>
+  <data name="auto.tx.sync" xml:space="preserve"><value>Reporter les données des références</value></data>
+  <data name="auto.tx.apply" xml:space="preserve"><value>Appliquer les propositions</value></data>
+  <data name="auto.tx.feeder" xml:space="preserve"><value>Terminer le départ-moteur</value></data>
+  <data name="auto.tx.installation" xml:space="preserve"><value>Schéma depuis la liste des récepteurs</value></data>
+  <data name="auto.folio.supply" xml:space="preserve"><value>Alimentation</value></data>
+  <data name="auto.folio.supply.title" xml:space="preserve"><value>Alimentation 24 V et arrêt d'urgence</value></data>
+  <data name="auto.folio.feeder.title" xml:space="preserve"><value>{0} - {1} kW</value></data>
+  <data name="auto.start.direct" xml:space="preserve"><value>Direct</value></data>
+  <data name="auto.start.reversing" xml:space="preserve"><value>Deux sens</value></data>
+  <data name="auto.start.stardelta" xml:space="preserve"><value>Étoile-triangle</value></data>
+  <data name="auto.start.soft" xml:space="preserve"><value>Démarreur progressif</value></data>
+  <data name="auto.start.drive" xml:space="preserve"><value>Variateur</value></data>
+  <data name="auto.recv.noname" xml:space="preserve"><value>nom du récepteur manquant</value></data>
+  <data name="auto.recv.nopower" xml:space="preserve"><value>« {0} » : puissance illisible (exemple : 1,5)</value></data>
+  <data name="auto.recv.badstart" xml:space="preserve"><value>démarrage inconnu « {0} » pour « {1} »</value></data>
+  <data name="auto.recv.badcurrent" xml:space="preserve"><value>courant illisible « {0} » pour « {1} »</value></data>
+  <data name="auto.recv.toomany" xml:space="preserve"><value>{0} récepteurs : {1} au plus en une fois</value></data>
+  <data name="auto.note.currentunknown" xml:space="preserve"><value>Courant inconnu pour cette puissance : indiquez le courant de la plaque.</value></data>
+  <data name="auto.note.nocatalog" xml:space="preserve"><value>Aucun matériel de départ-moteur dans votre base d'articles : le schéma est dessiné sans référence.</value></data>
+  <data name="auto.note.nobreaker" xml:space="preserve"><value>Aucun disjoncteur moteur de votre base ne couvre ce courant.</value></data>
+  <data name="auto.note.nocontactor" xml:space="preserve"><value>Aucun contacteur de votre base ne convient (courant AC-3 et bobine 24 V).</value></data>
+  <data name="auto.note.nodrive" xml:space="preserve"><value>Aucun variateur de votre base ne convient à cette puissance.</value></data>
+  <data name="auto.note.sectionunknown" xml:space="preserve"><value>Section du câble non calculée.</value></data>
+  <data name="auto.note.stardeltacurrents" xml:space="preserve"><value>Étoile-triangle : contacteurs choisis pour le courant divisé par √3.</value></data>
+  <data name="auto.note.drivenotice" xml:space="preserve"><value>Variateur : vérifiez la protection amont dans la notice du fabricant.</value></data>
+  <data name="auto.validate" xml:space="preserve"><value>Aide au choix, à valider par un électricien ou un bureau d'études avant usage réel. Coordination, pouvoir de coupure et chute de tension non vérifiés.</value></data>
+  <data name="auto.current.source" xml:space="preserve"><value>Courants indicatifs d'après IEC 60947-4-1 annexe G (4 pôles, 50 Hz). La plaque du moteur prime.</value></data>
+  <data name="auto.f.name" xml:space="preserve"><value>Nom du moteur</value></data>
+  <data name="auto.f.power" xml:space="preserve"><value>Puissance (kW)</value></data>
+  <data name="auto.f.start" xml:space="preserve"><value>Démarrage</value></data>
+  <data name="auto.f.current" xml:space="preserve"><value>Courant de la plaque (A), facultatif</value></data>
+  <data name="auto.f.manufacturer" xml:space="preserve"><value>Fabricant préféré</value></data>
+  <data name="auto.f.voltage" xml:space="preserve"><value>Tension du réseau (V)</value></data>
+  <data name="auto.any" xml:space="preserve"><value>Tous</value></data>
+  <data name="auto.default.name" xml:space="preserve"><value>Moteur</value></data>
+  <data name="auto.default.receiver" xml:space="preserve"><value>Moteur {0}</value></data>
+  <data name="auto.err.power" xml:space="preserve"><value>Puissance illisible (exemple : 1,5).</value></data>
+  <data name="auto.err.current" xml:space="preserve"><value>Courant illisible (exemple : 3,6).</value></data>
+  <data name="auto.err.voltage" xml:space="preserve"><value>Tension illisible (exemple : 400).</value></data>
+  <data name="auto.err.name" xml:space="preserve"><value>Donnez un nom à chaque récepteur.</value></data>
+  <data name="auto.err.empty" xml:space="preserve"><value>Ajoutez au moins un récepteur.</value></data>
+  <data name="auto.err.failed" xml:space="preserve"><value>Le schéma n'a pas été dessiné : {0}</value></data>
+  <data name="auto.feeder.confirm" xml:space="preserve"><value>Poser ce départ-moteur ?</value></data>
+  <data name="auto.design.current" xml:space="preserve"><value>Courant du moteur : {0} A</value></data>
+  <data name="auto.design.breaker" xml:space="preserve"><value>Disjoncteur moteur : {0}</value></data>
+  <data name="auto.design.contactor" xml:space="preserve"><value>Contacteur : {0}</value></data>
+  <data name="auto.design.drive" xml:space="preserve"><value>Variateur : {0}</value></data>
+  <data name="auto.design.section" xml:space="preserve"><value>Câble : {0} mm²</value></data>
+  <data name="auto.none" xml:space="preserve"><value>à choisir</value></data>
+  <data name="auto.log.synced" xml:space="preserve"><value>Données des références reportées sur {0} équipement(s).</value></data>
+  <data name="auto.log.applied" xml:space="preserve"><value>{0} proposition(s) appliquée(s).</value></data>
+  <data name="auto.log.generated" xml:space="preserve"><value>Schéma dessiné : {0} folio(s), {1} départ(s).</value></data>
+  <data name="auto.complete.nocapacity" xml:space="preserve"><value>Les contacts de cet appareil ne sont pas connus : choisissez une référence dont la fiche les indique, ou remplissez l'attribut « contacts ».</value></data>
+  <data name="auto.complete.done" xml:space="preserve"><value>Tous les contacts de {0} sont posés.</value></data>
+  <data name="auto.complete.hint" xml:space="preserve"><value>{0} : cliquez pour poser {1} (encore {2}). Échap pour arrêter.</value></data>
+  <data name="auto.advice.coilvoltage" xml:space="preserve"><value>{0} : la bobine de {1} est prévue pour {2}, mais le schéma l'alimente en {3}.</value></data>
+  <data name="auto.advice.breakerrange" xml:space="preserve"><value>{0} : la plage de {1} ({2}) ne contient pas le courant du moteur {4} ({3} A).</value></data>
+  <data name="auto.advice.contactorrating" xml:space="preserve"><value>{0} : {1} supporte {2} A en AC-3, le moteur {4} demande {3} A.</value></data>
+  <data name="auto.advice.cablesection" xml:space="preserve"><value>{0} : câble de {1} mm² vers {3}, {2} mm² calculés pour {4} A.</value></data>
+  <data name="auto.advice.motorreference" xml:space="preserve"><value>{0} : {1} convient au moteur {3} ({2} A).</value></data>
+  <data name="auto.advice.motorpower" xml:space="preserve"><value>{0} : indiquez la puissance du moteur pour choisir son matériel et son câble.</value></data>
+  <data name="auto.advice.powercontacts" xml:space="preserve"><value>{0} : contacts de puissance du contacteur non dessinés.</value></data>
+  <data name="auto.advice.nocontact" xml:space="preserve"><value>{0} : bobine sans aucun contact dessiné.</value></data>
+  <data name="auto.advice.referencedata" xml:space="preserve"><value>{0} : données de {1} à reporter sur le schéma ({2}).</value></data>
+  <data name="auto.advice.referencemissing" xml:space="preserve"><value>{0} : aucune référence choisie.</value></data>
+  <data name="auto.advice.notag" xml:space="preserve"><value>Appareil sans repère</value></data>
+  <data name="auto.act.replace" xml:space="preserve"><value>Remplacer par {0}</value></data>
+  <data name="auto.act.use" xml:space="preserve"><value>Utiliser {0}</value></data>
+  <data name="auto.act.section" xml:space="preserve"><value>Passer à {0} mm²</value></data>
+  <data name="auto.act.sync" xml:space="preserve"><value>Reporter</value></data>
+  <data name="auto.act.contacts" xml:space="preserve"><value>Poser les contacts</value></data>
+  <data name="auto.act.choose" xml:space="preserve"><value>Choisir…</value></data>
+  <data name="auto.act.properties" xml:space="preserve"><value>Renseigner…</value></data>
+  <data name="auto.show" xml:space="preserve"><value>Voir</value></data>
+  <data name="auto.proposals.title" xml:space="preserve"><value>Propositions sur le schéma</value></data>
+  <data name="auto.proposals.subtitle" xml:space="preserve"><value>LammeCAD relit vos moteurs, vos bobines et vos références, puis propose ce qui manque ou ne convient pas. Rien ne change sans votre accord.</value></data>
+  <data name="auto.proposals.none" xml:space="preserve"><value>Rien à proposer : le schéma est complet pour les points contrôlés.</value></data>
+  <data name="auto.proposals.count" xml:space="preserve"><value>{0} proposition(s), dont {1} applicable(s) en un clic.</value></data>
+  <data name="auto.proposals.all" xml:space="preserve"><value>Tout appliquer ({0})</value></data>
+  <data name="auto.inst.title" xml:space="preserve"><value>Schéma depuis la liste des récepteurs</value></data>
+  <data name="auto.inst.subtitle" xml:space="preserve"><value>Listez vos moteurs : LammeCAD choisit le matériel dans votre base d'articles, calcule les câbles et dessine un folio par départ.</value></data>
+  <data name="auto.inst.add" xml:space="preserve"><value>Ajouter un récepteur</value></data>
+  <data name="auto.inst.remove" xml:space="preserve"><value>Retirer</value></data>
+  <data name="auto.inst.import" xml:space="preserve"><value>Lire un tableau…</value></data>
+  <data name="auto.inst.generate" xml:space="preserve"><value>Dessiner le schéma</value></data>
+  <data name="auto.inst.supply" xml:space="preserve"><value>Dessiner l'alimentation 24 V</value></data>
+  <data name="auto.inst.estop" xml:space="preserve"><value>Ajouter un arrêt d'urgence qui coupe les commandes</value></data>
+  <data name="auto.inst.col.current" xml:space="preserve"><value>Courant</value></data>
+  <data name="auto.inst.col.equipment" xml:space="preserve"><value>Matériel choisi</value></data>
+  <data name="auto.inst.col.section" xml:space="preserve"><value>Câble</value></data>
+  <data name="auto.inst.imported" xml:space="preserve"><value>{0} récepteur(s) lu(s), {1} ligne(s) refusée(s).</value></data>
+</root>

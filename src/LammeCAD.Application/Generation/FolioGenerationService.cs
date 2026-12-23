@@ -33,7 +33,11 @@ public sealed record GenerationPlan(IReadOnlyList<GenerationRow> Rows, IReadOnly
 }
 
 /// <summary>Issue d'une ligne : folio créé, repères attribués, nombre d'objets dessinés ; <see cref="Error"/> non nul = refusée.</summary>
-public sealed record GenerationRowResult(int Line, string Macro, string Folio, IReadOnlyList<string> Tags, int Items, string? Error);
+public sealed record GenerationRowResult(int Line, string Macro, string Folio, IReadOnlyList<string> Tags, int Items, string? Error)
+{
+    /// <summary>Entités dessinées par la ligne (composants exclus).</summary>
+    public IReadOnlyList<EntityId> Pasted { get; init; } = Array.Empty<EntityId>();
+}
 
 /// <summary>Résultat d'une exécution (<see cref="FolioGenerationService.Preview"/> : rien n'est conservé ; <see cref="FolioGenerationService.Apply"/> : une étape d'annulation).</summary>
 public sealed record GenerationResult(bool Applied, IReadOnlyList<string> Folios, IReadOnlyList<GenerationRowResult> Rows, IReadOnlyList<GenerationMessage> Messages)
@@ -261,7 +265,10 @@ public sealed class FolioGenerationService
     /// </summary>
     public GenerationResult ApplyRecipe(ProjectRecipe recipe, IEnumerable<string> options, bool autoNumberWires = false) => RunRecipe(recipe, options, autoNumberWires, commit: true);
 
-    private GenerationResult RunRecipe(ProjectRecipe recipe, IEnumerable<string> options, bool autoNumberWires, bool commit)
+    /// <summary>Comme <see cref="ApplyRecipe"/>, dans la transaction déjà ouverte par l'appelant.</summary>
+    internal GenerationResult ApplyRecipeNested(ProjectRecipe recipe, bool autoNumberWires) => RunRecipe(recipe, Array.Empty<string>(), autoNumberWires, commit: true, nested: true);
+
+    private GenerationResult RunRecipe(ProjectRecipe recipe, IEnumerable<string> options, bool autoNumberWires, bool commit, bool nested = false)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         var results = new List<GenerationRowResult>();
@@ -270,7 +277,7 @@ public sealed class FolioGenerationService
         var unknown = chosen.Where(o => !recipe.Options().Contains(o, StringComparer.OrdinalIgnoreCase)).ToList();
         if (unknown.Count > 0) messages.Add(new GenerationMessage(0, Text.Format("v6.gen.unknownoptions", string.Join(", ", unknown))));
         var plan = recipe.Filter(chosen);
-        if (_doc.InTransaction || plan.Folios.Count == 0) return new GenerationResult(false, Array.Empty<string>(), results, messages);
+        if ((_doc.InTransaction && !nested) || plan.Folios.Count == 0) return new GenerationResult(false, Array.Empty<string>(), results, messages);
 
         var template = ProjectDefaults.NewFolio(_doc.Info, EntityId.New(), "", 1);
         double grid = template.GridSpacing > 0 ? template.GridSpacing : 5;
@@ -319,7 +326,9 @@ public sealed class FolioGenerationService
                     if (macro.Fragment.Items.Count == 0 || macro.IsMultiFolio) { results.Add(Fail(rm.Name, Text.Get("v6.gen.err.macro"))); continue; }
                     var box = Rect2.Empty;
                     foreach (var e in applied.Value!.Fragment.Items) box = box.Union(EntityGeometry.Bounds(e, _catalog));
-                    if (box.IsEmpty || box.Width > right - left || box.Height > bottom - top)
+                    // macro haute : elle remonte dans la marge intérieure plutôt que d'être refusée pour quelques millimètres
+                    bool tall = box.Height > bottom - top;
+                    if (box.IsEmpty || box.Width > right - left || box.Height > bottom - top + TopPadding - Padding)
                     {
                         results.Add(Fail(rm.Name, Text.Format("gen.err.toolarge", Math.Round(box.Width), Math.Round(box.Height), Math.Round(right - left), Math.Round(bottom - top))));
                         continue;
@@ -332,13 +341,13 @@ public sealed class FolioGenerationService
                         cursor = left;
                         dx = Math.Ceiling((cursor - box.X) / grid) * grid;
                     }
-                    double dy = Math.Ceiling((top - box.Y) / grid) * grid;
+                    double dy = tall ? Math.Floor((top - TopPadding + Padding - box.Y) / grid) * grid : Math.Ceiling((top - box.Y) / grid) * grid;
                     var offset = new Vector2(dx, dy);
                     var outcome = _macros.InsertCore(macro, folio.Id, offset, 0, false, values, autoNumberWires, allowNested: true, new MacroInsertOptions { Link = true });
                     if (!outcome.Result.Ok) { results.Add(Fail(rm.Name, outcome.Result.Message)); continue; }
                     cursor = box.X + dx + box.Width + Gap;
                     hasRows = true;
-                    results.Add(new GenerationRowResult(rm.Line, rm.Name, folio.Name, outcome.Result.Renamed.Select(x => x.New).Where(t => t.Length > 0).ToList(), outcome.Result.Pasted.Count, null));
+                    results.Add(new GenerationRowResult(rm.Line, rm.Name, folio.Name, outcome.Result.Renamed.Select(x => x.New).Where(t => t.Length > 0).ToList(), outcome.Result.Pasted.Count, null) { Pasted = outcome.Result.Pasted });
                     foreach (var fill in rm.Fills)
                     {
                         var label = rm.Name + " › " + fill.Point;

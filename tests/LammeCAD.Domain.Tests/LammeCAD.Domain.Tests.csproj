@@ -12,5 +12,5 @@
   </ItemGroup>
   <ItemGroup><Content Include="../LammeCAD.Cli.Tests/references/*.json" Link="references/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup><Compile Include="../_shared/LayoutKit.cs" Link="LayoutKit.cs" /><Compile Include="../_shared/FictiveEquipment.cs" Link="FictiveEquipment.cs" /><Compile Include="../_shared/DxfKit.cs" Link="DxfKit.cs" /><Compile Include="../_shared/VerificationFixtures.cs" Link="VerificationFixtures.cs" /><Compile Include="../_shared/RevisionFixtures.cs" Link="RevisionFixtures.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="../_shared/ImageKit.cs" Link="ImageKit.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../_shared/ImageKit.cs" Link="ImageKit.cs" /><Compile Include="../_shared/AutomationKit.cs" Link="AutomationKit.cs" /></ItemGroup>
 </Project>
