@@ -2,7 +2,6 @@ using FluentAssertions;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Revisions;
 using LammeCAD.Application.Verification;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Revisions;
 using LammeCAD.Domain.Verification;

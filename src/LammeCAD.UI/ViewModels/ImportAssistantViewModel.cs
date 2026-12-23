@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using LammeCAD.Application.Exchange.Adapters;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Exchange;
 using LammeCAD.Domain.Exchange.Dxf;
 using LammeCAD.Domain.Exchange.Neutral;

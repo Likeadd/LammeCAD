@@ -1,6 +1,5 @@
 using SkiaSharp;
 using LammeCAD.Application.Exchange;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;

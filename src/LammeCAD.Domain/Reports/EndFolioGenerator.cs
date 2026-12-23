@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using LammeCAD.Domain.Cables;
-using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Dossier;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Potentials;

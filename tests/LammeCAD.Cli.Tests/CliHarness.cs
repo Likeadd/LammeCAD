@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using FluentAssertions;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Revisions;
-using LammeCAD.Cli;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Infrastructure.Persistence;

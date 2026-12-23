@@ -53,7 +53,6 @@ Los textos completos de las licencias están en el archivo `THIRD-PARTY-NOTICES.
 | Paquete | Versión | Licencia | Fuente |
 |---|---|---|---|
 | Microsoft.Data.Sqlite | 8.0.10 | MIT | nuspec del paquete 8.0.10 (license expression) |
-| netDxf | 2023.11.10 | MIT | nuspec del paquete 2023.11.10 (license expression) |
 
 ## Componentes de prueba (no incluidos)
 

@@ -1,5 +1,4 @@
 using L10n = LammeCAD.Application.Localization.Text;
-using LammeCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;

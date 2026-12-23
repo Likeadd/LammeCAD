@@ -26,9 +26,6 @@ public sealed class ChangeSet
 
     /// <summary>Changements inversés, dans l'ordre inverse (pour l'annulation).</summary>
     public ChangeSet Inverse() => new(Name, Changes.Reverse().Select(c => c.Inverse()).ToList(), Id);
-
-    /// <summary>Identifiants des entités ajoutées, modifiées ou supprimées.</summary>
-    public IEnumerable<EntityId> TouchedIds => Changes.Select(c => c.Id);
 }
 
 public enum ChangeKind { Commit, Undo, Redo, Load }

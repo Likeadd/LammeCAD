@@ -1,6 +1,5 @@
 using FluentAssertions;
 using SkiaSharp;
-using LammeCAD.Application;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Layout;
 using LammeCAD.Application.Scene;

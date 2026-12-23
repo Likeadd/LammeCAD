@@ -1,6 +1,5 @@
 using LammeCAD.Domain.Projects;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Wiring;
 

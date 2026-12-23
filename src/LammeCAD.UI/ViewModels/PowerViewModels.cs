@@ -1,11 +1,8 @@
 using L10n = LammeCAD.Application.Localization.Text;
-using LammeCAD.Application.Localization;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LammeCAD.Application.Power;
-using LammeCAD.Domain;
-using LammeCAD.Domain.Calc;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Power;
 using ProtectionKind = LammeCAD.Domain.Entities.ProtectionKind;

@@ -6,8 +6,6 @@ using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Reports;
 using LammeCAD.Application.Terminals;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Plc;
-using LammeCAD.Domain.Terminals;
 using LammeCAD.TestSupport;
 using Xunit;
 

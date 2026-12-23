@@ -1056,7 +1056,6 @@ No extension code (DLL, script, executable) is loaded: such files are ignored an
   <data name="x.filter.DxfLayoutFilter" xml:space="preserve"><value>DXF R12 drawing (*.dxf)|*.dxf</value></data>
   <data name="x.filter.FileFilter" xml:space="preserve"><value>LammeCAD project (*.vcad)|*.vcad</value></data>
   <data name="x.filter.LayoutExportFilter" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|PDF document (*.pdf)|*.pdf|Layout PNG image (*.png)|*.png</value></data>
-  <data name="x.filter.PdfFilter" xml:space="preserve"><value>PDF document (*.pdf)|*.pdf</value></data>
   <data name="x.filter.PowerExportFilter" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx|PDF document (*.pdf)|*.pdf</value></data>
   <data name="x.filter.ReportExportFilter" xml:space="preserve"><value>Excel workbook (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|PDF document (*.pdf)|*.pdf</value></data>
   <data name="x.filter.ReportJsonFilter" xml:space="preserve"><value>Report definition (*.json)|*.json</value></data>

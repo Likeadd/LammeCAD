@@ -1,7 +1,6 @@
 using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Potentials;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Potentials;
 using LammeCAD.Domain.Symbols;

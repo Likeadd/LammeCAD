@@ -1,6 +1,5 @@
 using System.Globalization;
 using LammeCAD.Application.Articles;
-using LammeCAD.Application.Exchange;
 using LammeCAD.Application.Localization;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;

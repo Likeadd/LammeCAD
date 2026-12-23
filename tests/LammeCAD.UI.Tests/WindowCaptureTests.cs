@@ -1,4 +1,3 @@
-using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
@@ -7,7 +6,6 @@ using FluentAssertions;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Appearance;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.UI.ViewModels;
 using Xunit;

@@ -196,30 +196,20 @@
   <data name="set.outputs.data" xml:space="preserve"><value>Exporter les données (listes)…</value></data>
   <data name="set.outputs.dossier" xml:space="preserve"><value>Générer le dossier…</value></data>
   <data name="start.title" xml:space="preserve"><value>Accueil — LammeCAD</value></data>
-  <data name="start.tagline" xml:space="preserve"><value>CAO électrique : schémas, borniers, armoires et dossiers</value></data>
-  <data name="start.begin" xml:space="preserve"><value>Commencer</value></data>
   <data name="start.new" xml:space="preserve"><value>Nouveau projet</value></data>
-  <data name="start.new.hint" xml:space="preserve"><value>Projet vierge avec vos réglages de folio</value></data>
   <data name="start.template" xml:space="preserve"><value>Nouveau depuis un modèle</value></data>
-  <data name="start.template.hint" xml:space="preserve"><value>Partir d’une structure prête à remplir</value></data>
   <data name="start.open" xml:space="preserve"><value>Ouvrir un projet</value></data>
-  <data name="start.open.hint" xml:space="preserve"><value>Reprendre un fichier .vcad existant</value></data>
   <data name="start.readonly" xml:space="preserve"><value>Ouvrir en lecture seule</value></data>
-  <data name="start.readonly.hint" xml:space="preserve"><value>Consulter sans rien modifier</value></data>
   <data name="start.import" xml:space="preserve"><value>Importer des données</value></data>
-  <data name="start.import.hint" xml:space="preserve"><value>Assistant d’import de listes et de projets</value></data>
   <data name="start.recent" xml:space="preserve"><value>Projets récents</value></data>
   <data name="start.recent.none" xml:space="preserve"><value>Aucun projet récent pour le moment.</value></data>
   <data name="start.recent.missing" xml:space="preserve"><value>Fichier introuvable</value></data>
   <data name="start.recovery" xml:space="preserve"><value>Copies de récupération</value></data>
-  <data name="start.settings" xml:space="preserve"><value>Paramètres</value></data>
   <data name="start.shortcuts" xml:space="preserve"><value>Raccourcis clavier</value></data>
   <data name="start.show" xml:space="preserve"><value>Afficher au démarrage</value></data>
   <data name="start.close" xml:space="preserve"><value>Continuer sans projet</value></data>
   <data name="start.quit" xml:space="preserve"><value>Quitter LammeCAD</value></data>
   <data name="start.required.save" xml:space="preserve"><value>Enregistrez le projet sur votre ordinateur pour commencer à travailler.</value></data>
-  <data name="start.version" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="start.intro" xml:space="preserve"><value>Créez un projet ou reprenez votre travail.</value></data>
   <data name="start.docs" xml:space="preserve"><value>Documentation</value></data>
   <data name="set.search.placeholder" xml:space="preserve"><value>Rechercher un réglage…</value></data>
   <data name="set.group.settings" xml:space="preserve"><value>Réglages</value></data>

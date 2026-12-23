@@ -5,7 +5,6 @@ using LammeCAD.Domain;
 using LammeCAD.Domain.Blocks;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
-using LammeCAD.UI;
 using LammeCAD.UI.ViewModels;
 using Xunit;
 

@@ -1,10 +1,8 @@
 using FluentAssertions;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Tools;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
-using LammeCAD.Domain.Terminals;
 using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;

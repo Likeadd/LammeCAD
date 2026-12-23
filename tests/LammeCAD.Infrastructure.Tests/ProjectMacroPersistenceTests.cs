@@ -1,11 +1,9 @@
 using FluentAssertions;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Macros;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Macros;
 using LammeCAD.Infrastructure.Persistence;
-using LammeCAD.TestSupport;
 using Xunit;
 
 namespace LammeCAD.Infrastructure.Tests;

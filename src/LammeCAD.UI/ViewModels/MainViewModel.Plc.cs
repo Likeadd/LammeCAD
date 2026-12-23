@@ -1,8 +1,6 @@
 using System.Globalization;
-using LammeCAD.Application;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Plc;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;
 using LammeCAD.Infrastructure.Export;

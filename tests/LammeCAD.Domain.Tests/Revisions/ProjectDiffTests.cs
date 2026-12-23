@@ -5,7 +5,6 @@ using FsCheck.Xunit;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Revisions;
-using LammeCAD.Domain.Verification;
 using LammeCAD.TestSupport;
 using Xunit;
 

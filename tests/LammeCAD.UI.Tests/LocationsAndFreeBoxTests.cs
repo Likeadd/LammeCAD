@@ -1,7 +1,5 @@
 using FluentAssertions;
-using LammeCAD.Application.Dossier;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.UI.ViewModels;

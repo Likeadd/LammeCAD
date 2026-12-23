@@ -7,8 +7,6 @@ using LammeCAD.Application.Tools;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
-using LammeCAD.Domain.Potentials;
-using LammeCAD.Domain.Symbols;
 using Xunit;
 
 namespace LammeCAD.Application.Tests;

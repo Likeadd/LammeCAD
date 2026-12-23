@@ -18,7 +18,6 @@ namespace LammeCAD.Domain.Tests.Calc;
 public class CalcGoldenTests
 {
     private const double Rel = 1e-3;
-    private const double Rho1Cu = 1.25 * 0.01851; // 0,0231375 Ω·mm²/m
 
     private static void Near(double actual, double expected) => actual.Should().BeApproximately(expected, Math.Abs(expected) * Rel);
 

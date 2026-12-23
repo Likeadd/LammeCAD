@@ -1,5 +1,4 @@
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Reports;

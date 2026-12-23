@@ -287,7 +287,7 @@ public sealed class SceneRenderer
         double px = options.DeviceScale / cam.Zoom;      // 1 pixel logique en mm
         var view = cam.VisibleWorld(widthPx, heightPx);
 
-        DrawPaper(canvas, folio, th, px);
+        DrawPaper(canvas, folio, th);
         if (options.ShowGrid) DrawGrid(canvas, folio, th, cam, view, options);
         DrawFrame(canvas, folio, th, px);
 
@@ -362,7 +362,7 @@ public sealed class SceneRenderer
                 if (_doc.Get(id) is FolioEntity e && e.FolioId == folioId) DrawSelection(canvas, e, th, px);
                 else if (_index.IsLayoutSource(folioId, id)) DrawLayoutSelection(canvas, folioId, id, th, px);
 
-        if (tool != null) DrawTool(canvas, tool, th, px, options);
+        if (tool != null) DrawTool(canvas, tool, th, px);
         if (!_contentOnly && options.Markers is { } markers) DrawMarkers(canvas, folioId, markers, px * options.DeviceScale);
     }
 
@@ -421,7 +421,7 @@ public sealed class SceneRenderer
         canvas.Save();
         canvas.Translate((float)((widthPx / 2.0) - (scale * (bb.X + (bb.Width / 2)))), (float)((heightPx / 2.0) - (scale * (bb.Y + (bb.Height / 2)))));
         canvas.Scale((float)scale, (float)scale);
-        DrawSymbolBody(canvas, def, theme.Ink, theme, 1 / scale, null, true, false);
+        DrawSymbolBody(canvas, def, theme.Ink, 1 / scale, true, false);
         canvas.Restore();
         ReleaseFrameResources();
     }
@@ -434,7 +434,7 @@ public sealed class SceneRenderer
     {
         ArgumentNullException.ThrowIfNull(canvas);
         ArgumentNullException.ThrowIfNull(def);
-        DrawSymbolBody(canvas, def, ink, theme, px, null, labels, false);
+        DrawSymbolBody(canvas, def, ink, px, labels, false);
         ReleaseFrameResources();
     }
 
@@ -458,7 +458,7 @@ public sealed class SceneRenderer
         return p;
     }
 
-    private void DrawPaper(SKCanvas c, Folio f, Theme th, double px)
+    private void DrawPaper(SKCanvas c, Folio f, Theme th)
     {
         using var shadow = Fill(new SKColor(0, 0, 0, 40));
         c.DrawRect(SKRect.Create(1.5f, 1.5f, (float)f.Width, (float)f.Height), shadow);
@@ -751,10 +751,10 @@ public sealed class SceneRenderer
         else
         {
             var shown = PinLabelOverrides.Apply(def, i);      // libellés de broches propres à l'instance : tracé direct, hors cache d'images
-            if (!ReferenceEquals(shown, def)) DrawSymbolBody(c, shown, ink, th, px, tint, labels, i.Mirror);
+            if (!ReferenceEquals(shown, def)) DrawSymbolBody(c, shown, ink, px, labels, i.Mirror);
             else
             {
-            var pic = GetPicture(def, i, ink, th, px, tint, labels);
+            var pic = GetPicture(def, i, ink, px, labels);
             if (pic.Size * cam.Zoom < 0.5f)                  // sous 0,5 px : un simple point
             {
                 c.DrawPoint(0, 0, Pen(ink, 0.35, px));
@@ -876,7 +876,7 @@ public sealed class SceneRenderer
         return new SKMatrix(cs * mx, -sn, (float)i.Position.X, sn * mx, cs, (float)i.Position.Y, 0, 0, 1);
     }
 
-    private SymPic GetPicture(SymbolDefinition def, SymbolInstance i, SKColor ink, Theme th, double px, SKColor? tint, bool labels)
+    private SymPic GetPicture(SymbolDefinition def, SymbolInstance i, SKColor ink, double px, bool labels)
     {
         var key = (i.SymbolKey, ink, i.Mirror, labels, Sizes().PinLabel);
         if (_pics.TryGetValue(key, out var e) && ReferenceEquals(e.Def, def)) return e;
@@ -884,13 +884,13 @@ public sealed class SceneRenderer
         var bb = def.Bounds();
         var rec = new SKPictureRecorder();
         var rc = rec.BeginRecording(SKRect.Create((float)bb.X - 30, (float)bb.Y - 30, (float)bb.Width + 60, (float)bb.Height + 60));
-        DrawSymbolBody(rc, def, ink, th, px, tint, labels, i.Mirror);
+        DrawSymbolBody(rc, def, ink, px, labels, i.Mirror);
         var entry = new SymPic(def, rec.EndRecording(), (float)Math.Max(bb.Width, bb.Height));
         rec.Dispose();
         return _pics[key] = entry;
     }
 
-    private void DrawSymbolBody(SKCanvas c, SymbolDefinition def, SKColor ink, Theme th, double px, SKColor? tint, bool labels, bool mirror)
+    private void DrawSymbolBody(SKCanvas c, SymbolDefinition def, SKColor ink, double px, bool labels, bool mirror)
     {
         var p = InkPen(ink, DrawPlacement.SymbolWidth, px);
         var f = Brush(ink);
@@ -1113,7 +1113,7 @@ public sealed class SceneRenderer
         c.DrawRect(r, line);
     }
 
-    private void DrawTool(SKCanvas c, Tool tool, Theme th, double px, RenderOptions o)
+    private void DrawTool(SKCanvas c, Tool tool, Theme th, double px)
     {
         foreach (var s in tool.Preview)
         {

@@ -1,12 +1,8 @@
-using System.Globalization;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Potentials;
 using LammeCAD.Domain.Terminals;
 
 namespace LammeCAD.Domain.Cables;
-
-/// <summary>Choix des âmes : première âme libre par indice, ou âme désignée.</summary>
-public enum CoreChoice { FreeInIndexOrder, Explicit }
 
 /// <summary>Changement d'une âme : <see cref="NewWire"/> nul = âme libérée. <see cref="Color"/> : couleur de l'âme (jamais modifiée).</summary>
 public sealed record CoreAssignment(EntityId Core, EntityId? OldWire, EntityId? NewWire, string Color);

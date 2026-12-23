@@ -2,7 +2,6 @@ using FluentAssertions;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.TestSupport;
-using LammeCAD.UI.ViewModels;
 using Xunit;
 
 namespace LammeCAD.UI.Tests;

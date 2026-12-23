@@ -190,8 +190,6 @@ public static class ImportPlanner
     internal static EntityId Derived(Guid seed, string kind, string naturalKey) =>
         DerivedId.Of(new EntityId(seed), kind + ":" + CatalogText.Fold(naturalKey));
 
-    internal static string FileMessage(string code) => code;
-
     internal static ImportPlan Finish(ExchangeKind kind, ImportOptions o, List<ImportRow> rows, List<ImportMessage> msgs, IEnumerable<Entity> added,
         IEnumerable<EntityChange> updated, IEnumerable<Entity> removed, IEnumerable<Article> upserts, IEnumerable<Article?> before, int blank)
     {

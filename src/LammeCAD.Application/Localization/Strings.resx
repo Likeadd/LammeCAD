@@ -1056,7 +1056,6 @@ Aucun code d'extension (DLL, script, exécutable) n'est chargé : ces fichiers s
   <data name="x.filter.DxfLayoutFilter" xml:space="preserve"><value>Dessin DXF R12 (*.dxf)|*.dxf</value></data>
   <data name="x.filter.FileFilter" xml:space="preserve"><value>Projet LammeCAD (*.vcad)|*.vcad</value></data>
   <data name="x.filter.LayoutExportFilter" xml:space="preserve"><value>Classeur Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Document PDF (*.pdf)|*.pdf|Image PNG du plan (*.png)|*.png</value></data>
-  <data name="x.filter.PdfFilter" xml:space="preserve"><value>Document PDF (*.pdf)|*.pdf</value></data>
   <data name="x.filter.PowerExportFilter" xml:space="preserve"><value>Classeur Excel (*.xlsx)|*.xlsx|Document PDF (*.pdf)|*.pdf</value></data>
   <data name="x.filter.ReportExportFilter" xml:space="preserve"><value>Classeur Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv|Document PDF (*.pdf)|*.pdf</value></data>
   <data name="x.filter.ReportJsonFilter" xml:space="preserve"><value>Définition de rapport (*.json)|*.json</value></data>

@@ -1,6 +1,5 @@
 using LammeCAD.Application.Commands;
 using LammeCAD.Application.Plc;
-using LammeCAD.UI;
 using LammeCAD.UI.ViewModels;
 
 namespace LammeCAD.UI.Tests;

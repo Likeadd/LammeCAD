@@ -3,7 +3,6 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Application.Dossier;
 using LammeCAD.Application.Projects;
 using LammeCAD.Application.SymbolEditing;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Projects;
 using LammeCAD.Domain.Symbols;

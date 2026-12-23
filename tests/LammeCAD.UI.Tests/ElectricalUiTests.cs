@@ -1,9 +1,7 @@
 using FluentAssertions;
 using LammeCAD.Application.Cables;
 using LammeCAD.Application.Plc;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Plc;
 using LammeCAD.Domain.Terminals;
 using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;

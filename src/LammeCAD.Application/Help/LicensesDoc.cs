@@ -60,7 +60,6 @@ public static class LicensesDoc
         ["SQLitePCLRaw.lib.e_sqlite3"] = new("Apache-2.0", "nuspec du paquet 2.1.14 (license expression)", false, 2) { Copyright = "Copyright 2014-2024 SourceGear, LLC", Files = new[] { "repo:Apache-2.0.txt" } },
         ["SQLitePCLRaw.provider.e_sqlite3"] = new("Apache-2.0", "nuspec du paquet 2.1.14 (license expression)", false, 2) { Copyright = "Copyright 2014-2024 SourceGear, LLC", Files = new[] { "repo:Apache-2.0.txt" } },
         ["Dapper"] = new("Apache-2.0", "nuspec du paquet 2.1.35 (license expression)", false, 2) { Copyright = "2019 Stack Exchange, Inc.", Files = new[] { "repo:Apache-2.0.txt" } },
-        ["netDxf"] = new("MIT", "nuspec du paquet 2023.11.10 (license expression)", false, 2023),
         ["ACadSharp"] = new("MIT", "nuspec du paquet 3.8.67 (license expression)", false, 3) { Copyright = "Copyright (c) 2026 Albert Domenech", Files = new[] { "repo:MIT.txt" } },
         ["ClosedXML"] = new("MIT", "nuspec du paquet 0.104.1 (license expression)", false, 0) { Copyright = "Copyright (c) 2016 ClosedXML", Files = new[] { "repo:MIT.txt" } },
         ["ClosedXML.Parser"] = new("MIT", "nuspec du paquet 1.2.0 (license expression)", false, 1) { Copyright = "Copyright (c) 2023, Jan Havlíček", Files = new[] { "repo:MIT.txt" } },

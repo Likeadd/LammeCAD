@@ -1,7 +1,6 @@
 using LammeCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using LammeCAD.Application.Plc;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;

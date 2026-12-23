@@ -4,10 +4,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using AvalonDock.Layout;
 using FluentAssertions;
 using LammeCAD.Application.Appearance;
-using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;
 

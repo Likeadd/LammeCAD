@@ -1,5 +1,4 @@
 using LammeCAD.Application.Documents;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;
 using LammeCAD.Domain.Symbols;

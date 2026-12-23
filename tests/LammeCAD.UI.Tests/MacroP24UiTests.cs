@@ -3,7 +3,6 @@ using System.Windows.Input;
 using FluentAssertions;
 using LammeCAD.Application.Dossier;
 using LammeCAD.Application.Localization;
-using LammeCAD.Application.Macros;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;

@@ -1,5 +1,4 @@
 using LammeCAD.Domain.Articles;
-using LammeCAD.Domain.Navigation;
 
 namespace LammeCAD.Domain.Exchange;
 

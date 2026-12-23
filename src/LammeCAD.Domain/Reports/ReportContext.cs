@@ -1,4 +1,3 @@
-using System.Globalization;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Entities;
@@ -101,10 +100,6 @@ internal sealed class ReportContext
         }
         return null;
     }
-
-    /// <summary>Premier article connu des entrées d'un texte de référence (pour les colonnes fabricant/fournisseur/famille).</summary>
-    public Article? FirstArticle(string? refText) =>
-        ArticleRefText.Parse(refText).Entries.Select(e => Articles.Find(e.Reference)).FirstOrDefault(a => a != null);
 
     /// <summary>Localisation d'un objet logique (origine/destination de câble) ; vide si inconnue.</summary>
     public string LocationOf(EntityId? id) => id is { } x ? All.GetValueOrDefault(x) switch

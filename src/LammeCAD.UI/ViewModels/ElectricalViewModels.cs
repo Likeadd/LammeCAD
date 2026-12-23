@@ -1,12 +1,9 @@
 using LammeCAD.Application.Localization;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using LammeCAD.Application.Documents;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Terminals;
-using LammeCAD.Domain.Plc;
 
 namespace LammeCAD.UI.ViewModels;
 

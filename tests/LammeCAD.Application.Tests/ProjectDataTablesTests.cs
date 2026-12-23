@@ -1,6 +1,5 @@
 using FluentAssertions;
 using LammeCAD.Application.DataExplorer;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using Xunit;

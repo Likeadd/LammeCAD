@@ -8,7 +8,6 @@ using LammeCAD.Application.Tools;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Navigation;
-using LammeCAD.Domain.Potentials;
 using LammeCAD.Rendering;
 
 namespace LammeCAD.UI.ViewModels;

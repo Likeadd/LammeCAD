@@ -1,12 +1,10 @@
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Revisions;
-using LammeCAD.Application.Tools;
 using LammeCAD.Application.Verification;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Revisions;
 using LammeCAD.Domain.Verification;
 using LammeCAD.Infrastructure.Export;
-using LammeCAD.Infrastructure.Persistence;
 
 namespace LammeCAD.UI.ViewModels;
 

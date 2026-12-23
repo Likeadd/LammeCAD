@@ -1,6 +1,5 @@
 using FluentAssertions;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Infrastructure.Articles;

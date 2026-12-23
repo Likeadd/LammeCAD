@@ -1,12 +1,8 @@
-using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using LammeCAD.Application.Localization;
 using LammeCAD.Application.Macros;
-using LammeCAD.Application.SymbolEditing;
 using LammeCAD.Domain.Blocks;
 using LammeCAD.Domain.Clipboard;
-using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Macros;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Infrastructure.Blocks;

@@ -70,13 +70,6 @@ public sealed record PowerReport
     public ValueList<CircuitPower> Circuits { get => _circuits; init { _circuits = value; _circuitIndex = null; } }
     public ValueList<PowerIssue> Issues { get; init; }
 
-    public void Deconstruct(out ValueList<BoardPower> Boards, out ValueList<CircuitPower> Circuits, out ValueList<PowerIssue> Issues)
-    {
-        Boards = this.Boards;
-        Circuits = this.Circuits;
-        Issues = this.Issues;
-    }
-
     public BoardPower? Board(EntityId id) => (_boardIndex ??= Index(_boards, b => b.Board)).GetValueOrDefault(id);
     public CircuitPower? Circuit(EntityId id) => (_circuitIndex ??= Index(_circuits, c => c.Circuit)).GetValueOrDefault(id);
 

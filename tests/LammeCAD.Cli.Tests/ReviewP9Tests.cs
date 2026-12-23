@@ -1,7 +1,4 @@
 using FluentAssertions;
-using LammeCAD.Cli;
-using LammeCAD.Domain.Verification;
-using LammeCAD.Infrastructure.Plugins;
 using Xunit;
 
 namespace LammeCAD.Cli.Tests;

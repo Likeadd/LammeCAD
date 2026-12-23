@@ -1,7 +1,6 @@
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Reports;
-using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Exchange;
 using LammeCAD.Domain.Exchange.Dxf;
 

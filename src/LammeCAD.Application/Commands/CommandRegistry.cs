@@ -142,9 +142,11 @@ public sealed class CommandRegistry
         return string.Join('+', mods.Append(name));
     }
 
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
+
     /// <summary>Export JSON des surcharges (profil de raccourcis partageable).</summary>
     public string ExportShortcutProfile() =>
-        JsonSerializer.Serialize(_overrides.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value), new JsonSerializerOptions { WriteIndented = true });
+        JsonSerializer.Serialize(_overrides.OrderBy(kv => kv.Key, StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value), Indented);
 
     /// <summary>Taille maximale d'un profil de raccourcis lu (au-delà : refus).</summary>
     public const int MaxProfileChars = 256 * 1024;

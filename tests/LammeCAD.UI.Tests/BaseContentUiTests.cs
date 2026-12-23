@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using FluentAssertions;
 using LammeCAD.Application.Macros;
 using LammeCAD.Application.SymbolEditing;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;

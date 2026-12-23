@@ -53,7 +53,6 @@ Die vollständigen Lizenztexte stehen in der mit der Anwendung installierten Dat
 | Paket | Version | Lizenz | Quelle |
 |---|---|---|---|
 | Microsoft.Data.Sqlite | 8.0.10 | MIT | nuspec des Pakets 8.0.10 (license expression) |
-| netDxf | 2023.11.10 | MIT | nuspec des Pakets 2023.11.10 (license expression) |
 
 ## Testkomponenten (nicht ausgeliefert)
 

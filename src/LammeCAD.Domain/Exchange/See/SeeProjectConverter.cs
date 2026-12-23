@@ -343,11 +343,11 @@ public static partial class SeeProjectConverter
                     if (pins.Count > 1) Add(ItemOutcome.Converted, "symbol", id, $"{Name(s)} : dessin simplifié, raccordements exacts ; remplaçable par un symbole de la bibliothèque");
                 }
             }
-            Place(id, s, sheet, origin, shape, tag, component, attributes);
+            Place(id, sheet, origin, shape, tag, component, attributes);
             _placementOf[s.Id] = id;
         }
 
-        private void Place(string id, SeeSymbol s, SeeSheet sheet, Point2 origin, ShapeMatch shape, string tag, string? component, ValueMap attributes)
+        private void Place(string id, SeeSheet sheet, Point2 origin, ShapeMatch shape, string tag, string? component, ValueMap attributes)
         {
             if (shape.Definition.Key.StartsWith(SeeSymbolShapes.KeyPrefix, StringComparison.Ordinal)) _catalog.Drawn.TryAdd(shape.Definition.Key, shape.Definition);
             var at = new Point2(origin.X + shape.Offset.X, origin.Y + shape.Offset.Y);
@@ -396,7 +396,7 @@ public static partial class SeeProjectConverter
                     var shift = new Point2(Math.Round(x / 5) * 5, Math.Round(y / 5) * 5);
                     var shape = SeeSymbolShapes.Draw(SymbolRole.Generic, "", "Équipement (partie)", Moved(part), mine.Select(p => p with { At = Minus(p.At, shift) }).ToList(), Moved(box));
                     var attributes = count == 0 ? ValueMap.Empty : ValueMap.Empty.With(DrawPlacement.HideTagKey, "1");
-                    Place(count == 0 ? id : $"{id}-{N(count + 1)}", s, sheet, new Point2(origin.X + shift.X, origin.Y + shift.Y), shape, tag, component, attributes);
+                    Place(count == 0 ? id : $"{id}-{N(count + 1)}", sheet, new Point2(origin.X + shift.X, origin.Y + shift.Y), shape, tag, component, attributes);
                     count++;
 
                     Rect2 Moved(Rect2 r) => new(r.X - shift.X, r.Y - shift.Y, r.Width, r.Height);

@@ -1,12 +1,7 @@
 using LammeCAD.Application.Localization;
-using System.Collections.ObjectModel;
 using System.Globalization;
-using CommunityToolkit.Mvvm.ComponentModel;
 using LammeCAD.Application.Documents;
-using LammeCAD.Domain;
-using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Tagging;
 using LammeCAD.Domain.Terminals;
 

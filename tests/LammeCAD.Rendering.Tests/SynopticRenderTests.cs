@@ -3,7 +3,6 @@ using SkiaSharp;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Power;
 using LammeCAD.Application.Scene;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;

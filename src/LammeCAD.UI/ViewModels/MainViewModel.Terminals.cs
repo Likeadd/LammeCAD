@@ -1,7 +1,5 @@
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Reports;
 using LammeCAD.Domain.Terminals;
 using LammeCAD.Infrastructure.Export;
 

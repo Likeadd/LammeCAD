@@ -1,7 +1,6 @@
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Navigation;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LammeCAD.Domain.Symbols;

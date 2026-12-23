@@ -1,7 +1,6 @@
 using System.Globalization;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Printing;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Infrastructure.Exchange;

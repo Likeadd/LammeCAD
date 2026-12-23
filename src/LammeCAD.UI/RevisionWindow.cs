@@ -2,7 +2,6 @@ using LammeCAD.Application.Localization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Input;
 using LammeCAD.UI.ViewModels;
 
 namespace LammeCAD.UI;

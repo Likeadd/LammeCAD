@@ -1,5 +1,4 @@
 using LammeCAD.Domain.Drawing;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Layers;
 using LammeCAD.Domain.Geometry;

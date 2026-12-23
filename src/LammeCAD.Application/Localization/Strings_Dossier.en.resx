@@ -63,7 +63,6 @@ Continue?</value></data>
   <data name="dossier.log.duplicated" xml:space="preserve"><value>Sheet {0} duplicated: sheet {1}.</value></data>
   <data name="dossier.log.moved" xml:space="preserve"><value>Sheet moved.</value></data>
   <data name="dossier.log.edge" xml:space="preserve"><value>Cannot move: the sheet is already at the end of the list.</value></data>
-  <data name="dossier.log.renumbered" xml:space="preserve"><value>Sheets renumbered: {0} changed.</value></data>
   <data name="dossier.log.section" xml:space="preserve"><value>Section "{1}" applied to {0} sheet(s).</value></data>
   <data name="dossier.log.section.auto" xml:space="preserve"><value>Automatic section restored for {0} sheet(s).</value></data>
   <data name="dossier.log.number" xml:space="preserve"><value>Sheet number updated.</value></data>
@@ -129,16 +128,9 @@ Continue?</value></data>
   <data name="location.source.Device" xml:space="preserve"><value>set on the device</value></data>
   <data name="location.source.None" xml:space="preserve"><value>not set</value></data>
   <data name="cmd.component.breaker.choose" xml:space="preserve"><value>Choose a circuit breaker (manufacturer, poles, rating, curve)…</value></data>
-  <data name="breaker.title" xml:space="preserve"><value>Choose a circuit breaker</value></data>
-  <data name="breaker.manufacturer" xml:space="preserve"><value>Manufacturer</value></data>
-  <data name="breaker.poles" xml:space="preserve"><value>Poles</value></data>
-  <data name="breaker.rating" xml:space="preserve"><value>Rating (A)</value></data>
-  <data name="breaker.curve" xml:space="preserve"><value>Curve</value></data>
-  <data name="breaker.reference" xml:space="preserve"><value>Reference</value></data>
   <data name="breaker.any" xml:space="preserve"><value>(all)</value></data>
   <data name="breaker.spec" xml:space="preserve"><value>{0} {1} A curve {2}, manufacturer: {3}</value></data>
   <data name="breaker.none" xml:space="preserve"><value>No circuit breaker in the article database matches ({0}). Extend the database (Import a catalog) or assign the reference manually.</value></data>
-  <data name="breaker.pick" xml:space="preserve"><value>{0} circuit breakers match ({1})</value></data>
   <data name="breaker.err.nocatalog" xml:space="preserve"><value>No article database is open.</value></data>
   <data name="breaker.err.poles" xml:space="preserve"><value>Poles: 1P, 1P+N, 2P, 3P, 3P+N or 4P.</value></data>
   <data name="breaker.err.rating" xml:space="preserve"><value>Rating: number of amperes (e.g. 16).</value></data>

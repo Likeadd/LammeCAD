@@ -1,6 +1,5 @@
 using FluentAssertions;
 using LammeCAD.Domain.Drawing;
-using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;
 

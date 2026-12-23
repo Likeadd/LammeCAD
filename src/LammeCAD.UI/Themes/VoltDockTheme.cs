@@ -35,7 +35,7 @@ public sealed class VoltDockTheme : Theme
     /// </summary>
     public static IEnumerable<KeyValuePair<object, object>> Brushes(InterfaceTokens t)
     {
-        var s = t.Surface; var alt = t.SurfaceAlt; var bg = t.Bg; var text = t.Text; var muted = t.TextMuted; var border = t.Border;
+        var s = t.Surface; var alt = t.SurfaceAlt; var bg = t.Bg; var text = t.Text; var border = t.Border;
         var ac = t.Accent; var onAc = t.OnAccent; var hf = t.HoverFill; var ht = t.HoverText; var hl = t.Highlight; var hlt = t.HighlightText;
         var disabled = t.Disabled; var pressed = t.Pressed;
         var transparent = new SolidColorBrush(Colors.Transparent);

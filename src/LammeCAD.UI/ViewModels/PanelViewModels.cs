@@ -1,5 +1,4 @@
 using LammeCAD.Application.Units;
-using LammeCAD.Application.Localization;
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;

@@ -1,7 +1,6 @@
 using FluentAssertions;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Dossier;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Dossier;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Tagging;

@@ -1,15 +1,12 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using AvalonDock.Layout;
 using FluentAssertions;
 using SkiaSharp;
-using LammeCAD.Application.Appearance;
 using LammeCAD.Application.Commands;
 using LammeCAD.Application.Tools;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Rendering;

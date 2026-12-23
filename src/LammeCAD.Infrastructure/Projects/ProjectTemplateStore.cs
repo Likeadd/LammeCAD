@@ -32,8 +32,6 @@ public sealed partial class ProjectTemplateStore
     /// <summary>Fichiers omis par le dernier <see cref="List"/> (chemin et raison) : journal pour l'appelant.</summary>
     public IReadOnlyList<string> Warnings { get; private set; } = Array.Empty<string>();
 
-    public string FolderPath => _dir;
-
     [GeneratedRegex("^[a-z0-9-]{1,48}$")]
     private static partial Regex IdPattern();
 

@@ -25,7 +25,6 @@
   <data name="p23.macro.exists" xml:space="preserve"><value>Une macro du projet nommée « {0} » existe déjà.</value></data>
   <data name="p23.macro.saved" xml:space="preserve"><value>Macro « {0} » enregistrée dans le projet ({1} éléments). Les occurrences déjà posées restent inchangées jusqu'à « Mettre à jour les occurrences de la macro ».</value></data>
   <data name="p23.macro.already" xml:space="preserve"><value>La macro « {0} » est déjà dans le projet.</value></data>
-  <data name="p23.macro.project.readonly" xml:space="preserve"><value>La macro « {0} » est embarquée dans le projet : la supprimer puis la recréer pour la modifier.</value></data>
   <data name="p23.panel.project" xml:space="preserve"><value>Projet</value></data>
   <data name="p23.tx.macro.save" xml:space="preserve"><value>Enregistrer la macro « {0} » dans le projet</value></data>
   <data name="p23.tx.macro.delete" xml:space="preserve"><value>Retirer la macro « {0} » du projet</value></data>
@@ -93,14 +92,12 @@
   <data name="p24.create.page" xml:space="preserve"><value>Folio {0} : {1}</value></data>
   <data name="p24.create.folios.field" xml:space="preserve"><value>Folios (numéros, ex. 3-5 ou 2,4)</value></data>
   <data name="p24.create.folios.invalid" xml:space="preserve"><value>Folios invalides ou introuvables : saisir des numéros de folio existants (ex. 3-5 ou 2,4).</value></data>
-  <data name="p24.create.folios.nothing" xml:space="preserve"><value>Aucun des folios choisis n'a de contenu copiable (le contenu généré est exclu).</value></data>
   <data name="p24.create.folios.done" xml:space="preserve"><value>Macro « {0} » créée depuis {1} folio(s) ({2} éléments).</value></data>
   <data name="p24.insert.folios" xml:space="preserve"><value>{0} folio(s) créé(s) à la suite du folio de pose ; renvois et repères recalculés.</value></data>
   <data name="p24.tx.update" xml:space="preserve"><value>Mettre à jour les occurrences de la macro « {0} »</value></data>
   <data name="p24.update.where" xml:space="preserve"><value>folio {0} – {1}</value></data>
   <data name="p24.update.where.unknown" xml:space="preserve"><value>folio inconnu</value></data>
   <data name="p24.update.reason.folio" xml:space="preserve"><value>un folio de l'occurrence a été supprimé</value></data>
-  <data name="p24.update.reason.links" xml:space="preserve"><value>des voies d'E/S, bornes ou âmes extérieures sont liées à son contenu</value></data>
   <data name="p26.update.reason.nomatch" xml:space="preserve"><value>{0} liaison(s) extérieure(s) (voies d'E/S, bornes, âmes) sans correspondance dans la nouvelle version de la macro</value></data>
   <data name="p26.update.relinked" xml:space="preserve"><value>{0} liaison(s) extérieure(s) (voies d'E/S, bornes, âmes) reportée(s) sur la nouvelle version</value></data>
   <data name="p24.update.reason.empty" xml:space="preserve"><value>son contenu a été supprimé</value></data>

@@ -1,5 +1,4 @@
 using System.Windows.Threading;
-using LammeCAD.Application.Exchange;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Verification;
 using LammeCAD.Domain.Articles;

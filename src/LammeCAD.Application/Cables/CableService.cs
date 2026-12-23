@@ -5,7 +5,6 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Reports;
 using LammeCAD.Application.Terminals;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Symbols;
@@ -90,14 +89,6 @@ public sealed class CableService
         return plan.Count;
     }
 
-    public void SetEnds(EntityId cable, EntityId? from, EntityId? to)
-    {
-        var c = _doc.Get<Cable>(cable) ?? throw new InvalidOperationException("câble introuvable");
-        using var tx = _doc.Begin("Extrémités du câble");
-        tx.Update(c with { From = from, To = to });
-        tx.Commit();
-    }
-
     /// <summary>Affecte les fils aux âmes dans l'ordre des indices (nombre d'affectations = min des deux listes) ; retourne ce nombre.</summary>
     public int AssignWires(EntityId cable, IReadOnlyList<EntityId> wires)
     {
@@ -122,16 +113,6 @@ public sealed class CableService
         tx.Commit();
     }
 
-    /// <summary>Raccorde les extrémités d'une âme à des broches (bornes ou composants).</summary>
-    public void SetCoreEnds(EntityId core, SymbolLink? from, SymbolLink? to)
-    {
-        var k = _doc.Get<CableCore>(core) ?? throw new InvalidOperationException("âme introuvable");
-        using var tx = _doc.Begin("Extrémités de l'âme");
-        tx.Update(k with { From = from, To = to });
-        tx.Commit();
-    }
-
-    /// <summary>Contrôle des câbles à la demande (potentiels calculés sur le même instantané).</summary>
     /// <summary>
     /// Raccorde un câble sur une plage de bornes d'un bornier (« W2 de la borne 13 à la 16 ») en UNE transaction : une âme par borne dans l'ordre du
     /// bornier, l'âme vert-jaune sur la borne de protection, extrémité « origine » (<paramref name="atOrigin"/>) ou « destination » ; l'extrémité du câble

@@ -1,7 +1,5 @@
 using FluentAssertions;
-using LammeCAD.Application.Commands;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;
 using LammeCAD.TestSupport;

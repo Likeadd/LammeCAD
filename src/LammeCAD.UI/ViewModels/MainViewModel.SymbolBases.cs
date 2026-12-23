@@ -1,6 +1,5 @@
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.SymbolEditing;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Infrastructure.Libraries;

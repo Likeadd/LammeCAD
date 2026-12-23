@@ -3,7 +3,6 @@ using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Layout;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Tagging;
-using LammeCAD.Domain.Terminals;
 
 namespace LammeCAD.Domain.Reports;
 

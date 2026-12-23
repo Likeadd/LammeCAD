@@ -3,7 +3,6 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Plugins;
 using LammeCAD.Domain.Potentials;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Verification;

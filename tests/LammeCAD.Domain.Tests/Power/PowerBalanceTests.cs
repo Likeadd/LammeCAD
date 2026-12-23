@@ -340,7 +340,6 @@ public class PowerBalanceTests
         empty.Board(td.Id).Should().BeNull();
         r.Should().Be(PowerBalance.Compute(es), "l'index ne participe pas à l'égalité");
         r.GetHashCode().Should().Be(PowerBalance.Compute(es).GetHashCode());
-        var (boards, circuits, issues) = r;
-        new PowerReport(boards, circuits, issues).Should().Be(r);
+        new PowerReport(r.Boards, r.Circuits, r.Issues).Should().Be(r);
     }
 }

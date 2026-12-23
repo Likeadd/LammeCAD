@@ -1,6 +1,5 @@
 using FluentAssertions;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Exchange.Dxf;
 using LammeCAD.Domain.Geometry;

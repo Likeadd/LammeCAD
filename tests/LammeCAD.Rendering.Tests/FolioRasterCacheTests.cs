@@ -8,7 +8,6 @@ using LammeCAD.Application.Scene;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
-using LammeCAD.Domain.Layout;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.TestSupport;
 using Xunit;

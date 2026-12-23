@@ -36,11 +36,6 @@
   <data name="explorer.modified.suffix" xml:space="preserve"><value>, modifié</value></data>
   <data name="explorer.key.rename" xml:space="preserve"><value>F2</value></data>
   <data name="explorer.key.delete" xml:space="preserve"><value>Suppr</value></data>
-  <data name="explorer.tx.move" xml:space="preserve"><value>Déplacer le folio</value></data>
-  <data name="explorer.move.readonly" xml:space="preserve"><value>Déplacement refusé : le projet est en lecture seule.</value></data>
-  <data name="explorer.move.transaction" xml:space="preserve"><value>Déplacement refusé : une autre modification est en cours.</value></data>
-  <data name="explorer.move.unknown" xml:space="preserve"><value>Déplacement refusé : le folio n'existe plus.</value></data>
-  <data name="explorer.move.index" xml:space="preserve"><value>Déplacement refusé : position hors du projet.</value></data>
   <data name="history.col.state" xml:space="preserve"><value>État</value></data>
   <data name="history.unsaved" xml:space="preserve"><value>Non enregistré</value></data>
   <data name="history.saved" xml:space="preserve"><value>Incluse à l'enregistrement</value></data>

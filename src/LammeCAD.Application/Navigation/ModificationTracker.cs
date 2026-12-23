@@ -1,5 +1,4 @@
 using LammeCAD.Application.Documents;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 
 namespace LammeCAD.Application.Navigation;

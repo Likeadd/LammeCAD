@@ -6,7 +6,6 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain.Articles;
 using LammeCAD.UI.ViewModels;
 
 namespace LammeCAD.UI;

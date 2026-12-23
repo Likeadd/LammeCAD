@@ -1,4 +1,3 @@
-using System.IO;
 using System.Windows.Input;
 using FluentAssertions;
 using LammeCAD.Application.Localization;

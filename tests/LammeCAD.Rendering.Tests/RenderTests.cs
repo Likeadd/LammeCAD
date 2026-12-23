@@ -9,7 +9,6 @@ using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;
-using LammeCAD.Rendering;
 using Xunit;
 
 namespace LammeCAD.Rendering.Tests;
@@ -202,8 +201,6 @@ public class RenderTests
     {
         Id = EntityId.New(), FolioId = e.Folio, Kind = k, Points = new ValueList<Point2>(pts), Radius = radius, Stroke = new Stroke(1, color),
     };
-
-    private static readonly Rect2 Blank = new(60, 60, 4, 4);
 
     private Env Populated()
     {

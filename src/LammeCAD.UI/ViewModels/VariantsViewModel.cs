@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Variants;
-using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Reports;
 using LammeCAD.Infrastructure.Export;
 

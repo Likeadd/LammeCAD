@@ -67,8 +67,8 @@ public class HelpDocGeneratorTests
         fonts2.Should().Throw<InvalidOperationException>().WithMessage("*SixLabors.Fonts*2.0.0*");
         var noText = () => ThirdPartyNotices.Generate(Shipped(), _ => "");
         noText.Should().Throw<InvalidOperationException>().WithMessage("*texte de licence vide*");
-        var incomplete = () => ThirdPartyNotices.Generate([new ShippedPackage("netDxf", "2023.11.10")], ReadLicense);
-        incomplete.Should().Throw<InvalidOperationException>().WithMessage("*mentions incomplètes*netDxf*");
+        var incomplete = () => ThirdPartyNotices.Generate([new ShippedPackage("xunit", "2.9.2")], ReadLicense);
+        incomplete.Should().Throw<InvalidOperationException>().WithMessage("*mentions incomplètes*xunit*");
     }
 
     [Fact]

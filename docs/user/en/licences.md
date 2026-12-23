@@ -53,7 +53,6 @@ The full licence texts are in the `THIRD-PARTY-NOTICES.txt` file installed with 
 | Package | Version | Licence | Source |
 |---|---|---|---|
 | Microsoft.Data.Sqlite | 8.0.10 | MIT | nuspec of package 8.0.10 (license expression) |
-| netDxf | 2023.11.10 | MIT | nuspec of package 2023.11.10 (license expression) |
 
 ## Test components (not shipped)
 

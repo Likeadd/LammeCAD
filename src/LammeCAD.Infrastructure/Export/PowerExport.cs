@@ -3,7 +3,6 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using LammeCAD.Application.Power;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Calc;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Power;

@@ -1,5 +1,4 @@
 using LammeCAD.Application.Localization;
-using LammeCAD.Application.Exchange;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Exchange;
 using LammeCAD.Domain.Terminals;

@@ -21,8 +21,6 @@ public static class ExitCodes
 /// </summary>
 public static class CliApp
 {
-    private static readonly HashSet<string> None = new(StringComparer.Ordinal);
-
     private static readonly Dictionary<string, CommandSpec> Specs = new(StringComparer.Ordinal)
     {
         ["check"] = new("check", new HashSet<string> { "--format", "--fail-on", "--rules", "--symbols", "--catalog", "--plugins", "--variant" }, new HashSet<string> { "--help" }),

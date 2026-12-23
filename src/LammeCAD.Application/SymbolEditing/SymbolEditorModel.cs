@@ -50,7 +50,6 @@ public sealed class SymbolEditorModel
     public IReadOnlyList<SymbolItemRef> Selection => _selection;
     public bool CanUndo => _undo.Count > 0;
     public bool CanRedo => _redo.Count > 0;
-    public bool HasClipboard => _clipboard != null;
     public bool IsDirty => _symbol != _saved;
 
     /// <summary>Symbole, sélection ou historique modifié.</summary>

@@ -6,7 +6,6 @@ using LammeCAD.Application.Terminals;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Potentials;
 using LammeCAD.Domain.Reports;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Terminals;

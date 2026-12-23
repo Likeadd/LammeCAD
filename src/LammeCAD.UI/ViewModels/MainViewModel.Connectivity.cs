@@ -2,7 +2,6 @@ using LammeCAD.Application.Articles;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Tools;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Articles;
 
 namespace LammeCAD.UI.ViewModels;
 

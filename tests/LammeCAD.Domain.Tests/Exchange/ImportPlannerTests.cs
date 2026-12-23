@@ -11,9 +11,6 @@ namespace LammeCAD.Domain.Tests.Exchange;
 
 public class ImportPlannerTests
 {
-    private static (ImportSeverity, string)[] Sev(ImportPlan p, int line) =>
-        p.Messages.Where(m => m.Line == line).Select(m => (m.Severity, m.Code)).ToArray();
-
     private static (int Line, string Column, ImportSeverity Sev, string Code)[] All(ImportPlan p) =>
         p.Messages.Select(m => (m.Line, m.Column, m.Severity, m.Code)).ToArray();
 

@@ -336,7 +336,7 @@ public sealed class TitleBlockDesigner
         if (_drag is not { } d) return;
         var before = d.Before;
         double rawDx = at.X - d.Origin.X, rawDy = at.Y - d.Origin.Y;
-        TitleBlockTemplate next = before;
+        TitleBlockTemplate next;
         if (d.Ref.Kind == DesignKind.Line)
         {
             var l = before.Lines[d.Ref.Index];

@@ -6,7 +6,6 @@ using System.Windows.Media;
 using FluentAssertions;
 using SkiaSharp;
 using LammeCAD.Application.Localization;
-using LammeCAD.Rendering;
 using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;
@@ -40,20 +39,6 @@ public class ThemeTests
         Ratio(t.Wire, t.Paper).Should().BeGreaterOrEqualTo(3, "fils");
         Ratio(t.Pin, t.Paper).Should().BeGreaterOrEqualTo(3, "broches");
         Ratio(t.Grid, t.Paper).Should().BeGreaterOrEqualTo(3, "grille");
-    }
-
-    internal static readonly object PackLock = new();
-
-    /// <summary>
-    /// Le chargement pack://application passe par WebRequest, dont le préfixe « pack:// » n'est enregistré que par la création d'un objet Application
-    /// (absent dans l'hôte de test). Cause de l'instabilité d'origine : la garde testait aussi UriParser.IsKnownScheme("pack"), que d'autres tests
-    /// parallèles rendent vrai (initialisation statique de PackUriHelper) sans enregistrer le préfixe WebRequest : l'Application n'était alors pas créée
-    /// et le chargement échouait (« The URI prefix is not recognized »). La garde ne porte plus que sur Application.Current, sous verrou.
-    /// </summary>
-    private static void EnsurePackScheme()
-    {
-        lock (PackLock)
-            if (System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
     }
 
     private static T OnSta<T>(Func<T> f)

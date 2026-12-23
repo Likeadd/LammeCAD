@@ -7,8 +7,6 @@ using LammeCAD.Application.Exchange;
 using LammeCAD.Application.Reports;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Exchange;
-using LammeCAD.Domain.Reports;
-using LammeCAD.Infrastructure.Import;
 using LammeCAD.UI.ViewModels;
 
 namespace LammeCAD.UI;

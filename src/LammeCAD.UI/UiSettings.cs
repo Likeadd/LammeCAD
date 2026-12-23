@@ -115,8 +115,6 @@ public sealed class UiSettings
     public string PrefText(string key, string fallback) =>
         Prefs != null && Prefs.TryGetValue(key, out var v) && v.ValueKind == JsonValueKind.String && v.GetString() is { Length: <= 260 } s && !s.Any(char.IsControl) ? s : fallback;
 
-    public bool HasPref(string key) => Prefs != null && Prefs.ContainsKey(key);
-
     public void SetPref(string key, JsonElement value)
     {
         Prefs ??= new Dictionary<string, JsonElement>(StringComparer.Ordinal);

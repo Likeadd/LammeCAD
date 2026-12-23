@@ -1,10 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using FluentAssertions;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;

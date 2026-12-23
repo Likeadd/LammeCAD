@@ -17,8 +17,7 @@ internal static class StaHost
         using var ready = new ManualResetEventSlim();
         var thread = new Thread(() =>
         {
-            lock (ThemeTests.PackLock)
-                if (System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            if (System.Windows.Application.Current == null) _ = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             dispatcher = Dispatcher.CurrentDispatcher;
             ready.Set();
             Dispatcher.Run();

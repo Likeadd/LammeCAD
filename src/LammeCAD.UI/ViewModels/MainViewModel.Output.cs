@@ -21,7 +21,6 @@ public sealed record LayoutDxfArgs(string Path, EntityId? Enclosure = null, Layo
 /// <summary>Import de listes, exports (listes, PDF, DXF) et impression (F-14, ADR-0012) : services, commandes et enchaînements utilisés par les fenêtres.</summary>
 public sealed partial class MainViewModel
 {
-    private static string PdfFilter => Text.Get("x.filter.PdfFilter");
     private static string DxfLayoutFilter => Text.Get("x.filter.DxfLayoutFilter");
 
     public ImportService ImportSvc { get; private set; } = null!;

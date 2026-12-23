@@ -1,5 +1,7 @@
 # Avancement LammeCAD
 
+Tri du 2026-12-23 : les rapports de revue (`docs/reviews/`), l'audit `docs/audit-ui-2026.md`, l'essai MSIX et l'ancien script Inno (`packaging/`) cités plus bas ne sont plus dans le dépôt ; ils restent lisibles dans l'historique git (`git show 92a2ac7:<chemin>`). L'installateur livré est `build/installer/LammeCAD.iss`.
+
 Dernière vérification indépendante (P11 L8, 2026-11-19) : `dotnet build LammeCAD.slnx -warnaserror` = 0 avertissement ; tests Domain 1064, Application 389, Infrastructure 232, Cli 50, Rendering 61, UI 152 = **1 948 verts** (voir `docs/reviews/review-p11.md` pour les tests instables) ; 581 symboles et 342 articles fictifs valides ; aucun TODO.
 
 | Phase | État |

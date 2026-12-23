@@ -2,7 +2,6 @@ using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Potentials;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Tagging;
 using LammeCAD.Domain.Terminals;
 
 namespace LammeCAD.Domain.Verification;

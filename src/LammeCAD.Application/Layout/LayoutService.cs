@@ -1,4 +1,3 @@
-using LammeCAD.Application.Variants;
 using LammeCAD.Application.Documents;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;

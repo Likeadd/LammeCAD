@@ -2,7 +2,6 @@ using AvalonDock.Layout;
 using System.Text.RegularExpressions;
 using System.Windows;
 using FluentAssertions;
-using LammeCAD.UI.Panels;
 using Xunit;
 
 namespace LammeCAD.UI.Tests.Redesign;

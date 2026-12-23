@@ -8,7 +8,6 @@ using System.Windows.Media.Imaging;
 using FluentAssertions;
 using LammeCAD.Application.Appearance;
 using LammeCAD.Application.Navigation;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Infrastructure.Libraries;
@@ -51,12 +50,6 @@ public class EpureFloatingTests
     private static void Run(MainViewModel vm, string id, object? p = null)
     {
         vm.Registry.Execute(id, p).Should().BeTrue("commande " + id);
-        ThemeHotSwitchTests.Flush();
-    }
-
-    private static void Invoke(Button button)
-    {
-        ((IInvokeProvider)new ButtonAutomationPeer(button).GetPattern(PatternInterface.Invoke)).Invoke();
         ThemeHotSwitchTests.Flush();
     }
 

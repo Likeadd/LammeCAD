@@ -81,11 +81,11 @@ public static class FolioDrawingBuilder
             foreach (var j in pr.JunctionsOf(folio.Id))
                 items.Add(new DrawCircle(DrawPlacement.LayerJunction, DrawPlacement.WireColor, 0, DashStyle.Solid, j, DrawPlacement.JunctionRadius, true));
 
-        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TranslatedFields(TitleBlocks.Fields(info, folio, inputs.FolioCount), folio, tr), folio.Width, folio.Height, TitleBlocks.Logo(entities.OfType<ImageAsset>(), info), entities.OfType<ImageAsset>().ToList(), DrawingThemes.Of(info)));
+        items.AddRange(TitleBlocks.Draw(inputs.TitleBlock, TranslatedFields(TitleBlocks.Fields(info, folio, inputs.FolioCount), tr), folio.Width, folio.Height, TitleBlocks.Logo(entities.OfType<ImageAsset>(), info), entities.OfType<ImageAsset>().ToList(), DrawingThemes.Of(info)));
         return new FolioDrawing(folio.Id, folio.Width, folio.Height, items.ToValueList());
     }
 
-    private static ValueMap TranslatedFields(ValueMap m, Folio folio, Func<string, string> tr)
+    private static ValueMap TranslatedFields(ValueMap m, Func<string, string> tr)
     {
         foreach (var k in new[] { "folio.title", "project.description" })
             if (m.TryGetValue(k, out var v)) m = m.With(k, tr(v));

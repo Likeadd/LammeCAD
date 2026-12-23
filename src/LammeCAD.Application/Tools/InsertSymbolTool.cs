@@ -1,5 +1,4 @@
 using LammeCAD.Application.Tagging;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;

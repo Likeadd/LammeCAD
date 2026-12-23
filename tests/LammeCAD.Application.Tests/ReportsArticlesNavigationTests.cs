@@ -3,7 +3,6 @@ using LammeCAD.Application.Articles;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Navigation;
 using LammeCAD.Application.Reports;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Reports;

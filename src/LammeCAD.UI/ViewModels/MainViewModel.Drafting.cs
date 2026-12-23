@@ -5,7 +5,6 @@ using LammeCAD.Application.Localization;
 using LammeCAD.Application.Macros;
 using LammeCAD.Application.Tagging;
 using LammeCAD.Application.Tools;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 

@@ -4,7 +4,6 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Reports;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.TestSupport;

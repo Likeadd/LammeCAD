@@ -4,7 +4,6 @@ using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Power;
 using LammeCAD.Application.Reports;
 using LammeCAD.Application.Verification;
-using LammeCAD.Domain;
 using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Potentials;

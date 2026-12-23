@@ -1,7 +1,6 @@
 using System.Text.Json;
 using FluentAssertions;
 using LammeCAD.Domain.Calc;
-using LammeCAD.Domain.Reports;
 using LammeCAD.Domain.Verification;
 using LammeCAD.TestSupport;
 using Xunit;

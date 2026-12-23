@@ -4,7 +4,6 @@ using LammeCAD.Application.Printing;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.TestSupport;
 using Xunit;

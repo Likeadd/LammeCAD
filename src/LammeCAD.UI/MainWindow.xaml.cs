@@ -1,12 +1,10 @@
 using LammeCAD.Application.Appearance;
-using LammeCAD.Application.Localization;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 using AvalonDock.Layout;
@@ -39,8 +37,6 @@ public partial class MainWindow : Window
     /// une fois le gabarit appliqué (aucun gabarit de remplacement, le thème reste maître du reste). Sous le canevas en habillage classique, discrets en haut
     /// en habillage épuré (spec 19).
     /// </summary>
-    internal static void TabsToBottom(FrameworkElement pane) => SetTabs(pane, true);
-
     internal static void SetTabs(FrameworkElement pane, bool bottom, bool hidden = false)
     {
         var wanted = hidden ? "tabs-custom" : bottom ? "tabs-bottom" : "tabs-top";

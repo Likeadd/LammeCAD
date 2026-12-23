@@ -4,7 +4,6 @@ using FsCheck.Xunit;
 using LammeCAD.Application.Layers;
 using LammeCAD.Application.Reports;
 using LammeCAD.Application.Tools;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Layers;

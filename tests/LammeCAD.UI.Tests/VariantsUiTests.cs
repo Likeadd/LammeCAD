@@ -1,7 +1,6 @@
 using System.Windows.Controls;
 using FluentAssertions;
 using LammeCAD.Application.Variants;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;

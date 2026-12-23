@@ -3,7 +3,6 @@ using FsCheck;
 using Random = System.Random;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Layout;
 using Xunit;
 using static LammeCAD.TestSupport.LayoutKit;

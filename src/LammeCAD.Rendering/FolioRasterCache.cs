@@ -3,7 +3,6 @@ using LammeCAD.Application;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Tools;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Layout;
 
 namespace LammeCAD.Rendering;
 

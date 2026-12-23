@@ -1,7 +1,5 @@
 using FluentAssertions;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain.Articles;
-using LammeCAD.Infrastructure.Articles;
 using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;

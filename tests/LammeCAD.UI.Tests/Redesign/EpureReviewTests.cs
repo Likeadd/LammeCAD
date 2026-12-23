@@ -1,7 +1,5 @@
 using System.Reflection;
 using System.Windows;
-using System.Windows.Automation.Peers;
-using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -10,7 +8,6 @@ using System.Windows.Media.Effects;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FluentAssertions;
 using LammeCAD.Application.Appearance;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.TestSupport;

@@ -6,7 +6,6 @@ using LammeCAD.Application.Localization;
 using LammeCAD.Application.Tagging;
 using LammeCAD.Application.Tools;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Geometry;
 using Xunit;
 using static LammeCAD.Application.Tests.TestEnv;
 

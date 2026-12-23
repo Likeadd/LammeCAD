@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using LammeCAD.Domain.Revisions;
 using LammeCAD.Domain.Verification;
 using LammeCAD.Infrastructure.Reports;
 
@@ -57,47 +56,6 @@ public static class VerificationExport
             case "xlsx": ReportExport.WriteExcel(Table(report, ctx), path); break;
             case "pdf": ReportExport.WritePdf(Table(report, ctx), path); break;
             case "json": ExportFormats.WriteText(path, VerificationJson.Write(report, (json ?? new VerificationJsonOptions()) with { Context = ctx }) + "\n"); break;
-            default: throw new ArgumentException($"format d'export inconnu : {format}", nameof(format));
-        }
-    }
-}
-
-/// <summary>Export de la comparaison de deux états (liste des différences) : tableur, CSV, PDF, JSON <c>lammecad-diff/1</c>.</summary>
-public static class DiffExport
-{
-    public static readonly string[] Headers = { "Différence", "Type", "Désignation", "Folio", "Propriétés modifiées", "Généré" };
-
-    public static ExportTable Table(ProjectDiffReport report, EntityDescriber? before = null, EntityDescriber? after = null)
-    {
-        ArgumentNullException.ThrowIfNull(report);
-        var rows = report.Entries.Select(e =>
-        {
-            var state = e.Kind == DiffKind.Removed ? before : after;
-            var designation = state != null && state.Contains(e.Id) ? state.Describe(e.Id) : e.Id.ToString();
-            var folio = state?.FolioNumber(e.Id);
-            return new ExportRow(new[]
-            {
-                new ExportCell(Label(e.Kind)), new ExportCell(e.EntityType), new ExportCell(designation),
-                folio is { } n ? new ExportCell(n.ToString(CultureInfo.InvariantCulture), n) : ExportCell.Blank,
-                new ExportCell(string.Join(", ", e.ChangedProperties)), new ExportCell(e.Generated ? "oui" : "non"),
-            }, ExportRowKind.Data, e.Kind == DiffKind.Removed, e.Kind == DiffKind.Modified);
-        }).ToList();
-        var banner = $"{report.Count(DiffKind.Added)} ajoutée(s), {report.Count(DiffKind.Removed)} supprimée(s), {report.Count(DiffKind.Modified)} modifiée(s).";
-        return new ExportTable("Comparaison de révisions", Headers, rows, "", new[] { banner });
-    }
-
-    public static string Label(DiffKind k) => k switch { DiffKind.Added => "Ajoutée", DiffKind.Removed => "Supprimée", _ => "Modifiée" };
-
-    public static void Write(ProjectDiffReport report, DiffSide from, DiffSide to, string path, string format, DiffJsonOptions? options = null)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-        var o = options ?? new DiffJsonOptions();
-        switch (format)
-        {
-            case "csv": ReportExport.WriteCsv(Table(report, o.BeforeState, o.AfterState), path); break;
-            case "xlsx": ReportExport.WriteExcel(Table(report, o.BeforeState, o.AfterState), path); break;
-            case "pdf": ReportExport.WritePdf(Table(report, o.BeforeState, o.AfterState), path); break;
-            case "json": ExportFormats.WriteText(path, DiffJson.Write(report, from, to, o) + "\n"); break;
             default: throw new ArgumentException($"format d'export inconnu : {format}", nameof(format));
         }
     }

@@ -1,12 +1,10 @@
 using LammeCAD.Domain.Projects;
 using LammeCAD.Application.Localization;
 using System.Collections.ObjectModel;
-using LammeCAD.Application;
 using LammeCAD.Application.Cables;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Plc;
 using LammeCAD.Application.Terminals;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;

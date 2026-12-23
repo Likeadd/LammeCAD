@@ -3,7 +3,6 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Application.Verification;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Verification;
 using LammeCAD.TestSupport;
 using Xunit;
 

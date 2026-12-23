@@ -5,7 +5,6 @@ using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Plc;
 using LammeCAD.Domain.Potentials;
-using LammeCAD.Domain.Tagging;
 using LammeCAD.Domain.Terminals;
 
 namespace LammeCAD.Domain.Reports;

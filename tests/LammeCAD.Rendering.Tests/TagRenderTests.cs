@@ -7,7 +7,6 @@ using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;
-using LammeCAD.Rendering;
 using LammeCAD.TestSupport;
 using Xunit;
 

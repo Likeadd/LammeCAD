@@ -67,9 +67,6 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsSimulating));
     }
 
-    /// <summary>Fait avancer l'horloge simulée (tests, et minuterie de l'interface).</summary>
-    internal void AdvanceSimulation(double seconds) => _simulation?.Advance(seconds);
-
     private void OnSimulationChanged()
     {
         if (_simulation is not { } s) return;

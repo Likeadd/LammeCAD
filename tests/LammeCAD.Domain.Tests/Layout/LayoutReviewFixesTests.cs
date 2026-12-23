@@ -6,9 +6,7 @@ using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Layout;
 using LammeCAD.Domain.Reports;
-using LammeCAD.Domain.Tests.Terminals;
 using Xunit;
-using Xunit.Abstractions;
 using static LammeCAD.TestSupport.LayoutKit;
 using Random = System.Random;
 

@@ -3,7 +3,6 @@ using System.Text.Json;
 using LammeCAD.Application.Commands;
 using LammeCAD.Application.Help;
 using LammeCAD.Application.Documents;
-using LammeCAD.Rendering;
 using LammeCAD.Application.Tools;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Infrastructure.Locking;

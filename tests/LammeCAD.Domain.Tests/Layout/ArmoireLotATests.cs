@@ -1,6 +1,5 @@
 using FluentAssertions;
 using LammeCAD.Domain.Articles;
-using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Layout;

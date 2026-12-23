@@ -1,4 +1,3 @@
-using System.Globalization;
 using LammeCAD.Application.Clipboard;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;

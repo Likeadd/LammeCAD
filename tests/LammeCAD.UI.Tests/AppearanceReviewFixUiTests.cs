@@ -2,7 +2,6 @@ using FluentAssertions;
 using SkiaSharp;
 using LammeCAD.Application.Appearance;
 using LammeCAD.Rendering;
-using LammeCAD.UI.ViewModels;
 using Xunit;
 
 namespace LammeCAD.UI.Tests;

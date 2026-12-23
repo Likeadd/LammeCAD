@@ -1,6 +1,5 @@
 using System.Windows.Input;
 using FluentAssertions;
-using LammeCAD.Application.Tools;
 using LammeCAD.Domain;
 using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Entities;

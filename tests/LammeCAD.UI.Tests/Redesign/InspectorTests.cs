@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using FluentAssertions;
-using LammeCAD.Application.Commands;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
 using LammeCAD.Domain;

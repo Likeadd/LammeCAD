@@ -1,4 +1,3 @@
-using LammeCAD.Domain.Entities;
 
 namespace LammeCAD.Domain.Verification;
 

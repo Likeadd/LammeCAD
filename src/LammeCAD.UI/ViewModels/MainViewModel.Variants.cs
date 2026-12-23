@@ -1,8 +1,6 @@
-using System.IO;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Revisions;
 using LammeCAD.Application.Variants;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Reports;

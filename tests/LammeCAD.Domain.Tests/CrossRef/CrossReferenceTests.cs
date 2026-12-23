@@ -2,7 +2,6 @@ using FluentAssertions;
 using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
-using LammeCAD.Domain.Potentials;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Tagging;
 using Xunit;

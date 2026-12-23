@@ -3,7 +3,6 @@ using LammeCAD.Application.Printing;
 using LammeCAD.Application.Reports;
 using LammeCAD.Application.Variants;
 using LammeCAD.Application.Verification;
-using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Printing;

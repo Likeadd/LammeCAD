@@ -1,7 +1,6 @@
 using FluentAssertions;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Variants;
-using LammeCAD.Domain.Entities;
 using LammeCAD.Infrastructure.Persistence;
 using LammeCAD.TestSupport;
 using Xunit;

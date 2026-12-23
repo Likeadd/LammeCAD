@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using AvalonDock.Layout;
 using FluentAssertions;
-using LammeCAD.UI.ViewModels;
 using Xunit;
 
 namespace LammeCAD.UI.Tests;

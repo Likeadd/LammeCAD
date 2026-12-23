@@ -1,5 +1,4 @@
 using System.Globalization;
-using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
 
 namespace LammeCAD.Domain.Layout;

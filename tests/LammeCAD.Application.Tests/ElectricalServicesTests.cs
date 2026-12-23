@@ -5,7 +5,6 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Application.Plc;
 using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Terminals;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;

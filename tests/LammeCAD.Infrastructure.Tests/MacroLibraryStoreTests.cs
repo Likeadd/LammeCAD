@@ -3,7 +3,6 @@ using LammeCAD.Application.Clipboard;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Macros;
 using LammeCAD.Application.Tagging;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Macros;

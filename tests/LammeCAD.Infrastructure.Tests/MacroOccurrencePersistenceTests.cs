@@ -4,7 +4,6 @@ using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Infrastructure.Persistence;
-using LammeCAD.TestSupport;
 using Xunit;
 
 namespace LammeCAD.Infrastructure.Tests;

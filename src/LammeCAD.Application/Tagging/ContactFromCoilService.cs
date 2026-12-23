@@ -1,10 +1,8 @@
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.CrossRef;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Symbols;
-using LammeCAD.Domain.Tagging;
 
 namespace LammeCAD.Application.Tagging;
 

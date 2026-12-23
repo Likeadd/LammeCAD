@@ -119,7 +119,7 @@ public static class PlcCardFolios
 
     private static string Reference(IoModule m) => m.ArticleRef?.Trim() ?? "";
 
-    private static string Range(PlcDevice plc, IEnumerable<IoPoint> pts)
+    private static string Range(IEnumerable<IoPoint> pts)
     {
         var parts = pts.Where(p => p.Address.Length > 0).GroupBy(p => p.Type).OrderBy(g => g.Key)
             .Select(g => g.Count() == 1 ? g.First().Address : $"{g.First().Address} … {g.Last().Address}");
@@ -174,7 +174,7 @@ public static class PlcCardFolios
             b.Text(f, s, "ref", X(0.17) + 1, y, Clip(Reference(m), 30));
             b.Text(f, s, "des", X(0.36) + 1, y, Clip(m.Designation.Trim(), 48));
             b.Text(f, s, "ch", X(0.66) + 1, y, PlcChannelSpec.Format(Blocks(m, points(m))));
-            b.Text(f, s, "addr", X(0.78) + 1, y, Clip(Range(plc, points(m)), 40));
+            b.Text(f, s, "addr", X(0.78) + 1, y, Clip(Range(points(m)), 40));
         }
         if (modules.Count > maxRows) b.Text(f, "t", "more", x0 + 1, ty + 7 + (maxRows * 5.5), $"… {modules.Count - maxRows} carte(s) de plus : voir les folios de cartes", 2.5);
     }

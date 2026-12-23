@@ -10,5 +10,12 @@
     <RollForward>LatestMajor</RollForward>
     <Deterministic>true</Deterministic>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Traductions des composants tiers : seulement les langues de l'interface et de l'aide. -->
+    <SatelliteResourceLanguages>fr;en;de;es</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <!-- Publication pour une plateforme donnée : code précompilé, démarrage plus rapide. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
   </PropertyGroup>
 </Project>

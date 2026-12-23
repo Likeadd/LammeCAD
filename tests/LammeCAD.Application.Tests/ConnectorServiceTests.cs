@@ -5,7 +5,6 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Application.Potentials;
 using LammeCAD.Application.Reports;
 using LammeCAD.Application.Terminals;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Terminals;
 using LammeCAD.TestSupport;

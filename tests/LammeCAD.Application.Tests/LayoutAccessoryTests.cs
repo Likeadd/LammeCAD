@@ -22,8 +22,6 @@ public class LayoutAccessoryTests
         return (env, enc, dev);
     }
 
-    private static LayoutItem HandleOf(LayoutEnv env) => env.Doc.All<LayoutItem>().Single(LayoutAccessories.IsHandle);
-
     private static IEnumerable<LayoutIssue> HandleIssues(LayoutEnv env) =>
         LayoutChecker.Check(env.Service.Context).Issues.Where(i => i.Kind == LayoutIssueKind.HandleMisaligned);
 

@@ -23,7 +23,6 @@
   <data name="chrome.rail.name" xml:space="preserve"><value>Espaces de travail</value></data>
   <data name="chrome.flyout.name" xml:space="preserve"><value>Panneau de l'espace de travail</value></data>
   <data name="chrome.flyout.close" xml:space="preserve"><value>Fermer le panneau</value></data>
-  <data name="chrome.flyout.tiles" xml:space="preserve"><value>Outils de l'espace</value></data>
   <data name="chrome.menu.main" xml:space="preserve"><value>Menu principal</value></data>
   <data name="chrome.project.rename" xml:space="preserve"><value>Renommer le folio actif</value></data>
   <data name="chrome.project.none" xml:space="preserve"><value>Aucun folio</value></data>

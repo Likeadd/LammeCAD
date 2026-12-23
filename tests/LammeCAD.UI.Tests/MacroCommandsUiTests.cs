@@ -6,13 +6,11 @@ using LammeCAD.Application.Localization;
 using LammeCAD.Application.Macros;
 using LammeCAD.Application.Navigation;
 using LammeCAD.Application.Tools;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Tagging;
 using LammeCAD.TestSupport;
-using LammeCAD.UI;
 using LammeCAD.UI.ViewModels;
 using Xunit;
 

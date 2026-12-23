@@ -6,7 +6,6 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using FluentAssertions;
 using LammeCAD.Application.Appearance;
-using LammeCAD.Application.Localization;
 using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;

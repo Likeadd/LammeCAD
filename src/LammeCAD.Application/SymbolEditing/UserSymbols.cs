@@ -1,6 +1,5 @@
 using System.Text;
 using LammeCAD.Application.Commands;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Symbols;
 
 namespace LammeCAD.Application.SymbolEditing;

@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO.Compression;
-using System.Security;
 using System.Text;
 using ClosedXML.Excel;
 using FluentAssertions;

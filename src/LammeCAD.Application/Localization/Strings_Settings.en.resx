@@ -196,30 +196,20 @@
   <data name="set.outputs.data" xml:space="preserve"><value>Export data (lists)…</value></data>
   <data name="set.outputs.dossier" xml:space="preserve"><value>Generate the document set…</value></data>
   <data name="start.title" xml:space="preserve"><value>Welcome — LammeCAD</value></data>
-  <data name="start.tagline" xml:space="preserve"><value>Electrical CAD: schematics, terminals, cabinets and documents</value></data>
-  <data name="start.begin" xml:space="preserve"><value>Get started</value></data>
   <data name="start.new" xml:space="preserve"><value>New project</value></data>
-  <data name="start.new.hint" xml:space="preserve"><value>Blank project with your sheet settings</value></data>
   <data name="start.template" xml:space="preserve"><value>New from template</value></data>
-  <data name="start.template.hint" xml:space="preserve"><value>Start from a ready-made structure</value></data>
   <data name="start.open" xml:space="preserve"><value>Open a project</value></data>
-  <data name="start.open.hint" xml:space="preserve"><value>Resume an existing .vcad file</value></data>
   <data name="start.readonly" xml:space="preserve"><value>Open read-only</value></data>
-  <data name="start.readonly.hint" xml:space="preserve"><value>View without changing anything</value></data>
   <data name="start.import" xml:space="preserve"><value>Import data</value></data>
-  <data name="start.import.hint" xml:space="preserve"><value>Wizard to import lists and projects</value></data>
   <data name="start.recent" xml:space="preserve"><value>Recent projects</value></data>
   <data name="start.recent.none" xml:space="preserve"><value>No recent project yet.</value></data>
   <data name="start.recent.missing" xml:space="preserve"><value>File not found</value></data>
   <data name="start.recovery" xml:space="preserve"><value>Recovery copies</value></data>
-  <data name="start.settings" xml:space="preserve"><value>Settings</value></data>
   <data name="start.shortcuts" xml:space="preserve"><value>Keyboard shortcuts</value></data>
   <data name="start.show" xml:space="preserve"><value>Show at launch</value></data>
   <data name="start.close" xml:space="preserve"><value>Continue without a project</value></data>
   <data name="start.quit" xml:space="preserve"><value>Quit LammeCAD</value></data>
   <data name="start.required.save" xml:space="preserve"><value>Save the project on your computer to start working.</value></data>
-  <data name="start.version" xml:space="preserve"><value>Version {0}</value></data>
-  <data name="start.intro" xml:space="preserve"><value>Create a project or pick up where you left off.</value></data>
   <data name="start.docs" xml:space="preserve"><value>Documentation</value></data>
   <data name="set.search.placeholder" xml:space="preserve"><value>Search settings…</value></data>
   <data name="set.group.settings" xml:space="preserve"><value>Settings</value></data>

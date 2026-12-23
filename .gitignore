@@ -2,8 +2,6 @@ bin/
 obj/
 .vs/
 *.user
-tools/SymbolCheck/bin/
-tools/SymbolCheck/obj/
 TestResults/
 *.vcad.tmp-*
 artifacts/

@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Media;
 using LammeCAD.Application.Localization;
 using LammeCAD.UI.ViewModels;
 

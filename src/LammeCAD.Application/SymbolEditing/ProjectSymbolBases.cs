@@ -1,4 +1,3 @@
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Symbols;
 

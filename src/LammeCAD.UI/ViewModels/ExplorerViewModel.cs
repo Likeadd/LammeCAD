@@ -7,10 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Navigation;
-using LammeCAD.Application.Projects;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Layers;
 
 namespace LammeCAD.UI.ViewModels;
 

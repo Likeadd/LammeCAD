@@ -8,7 +8,6 @@ using SkiaSharp.Views.Desktop;
 using SkiaSharp.Views.WPF;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Printing;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;

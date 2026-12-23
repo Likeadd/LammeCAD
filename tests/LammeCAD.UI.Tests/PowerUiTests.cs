@@ -2,7 +2,6 @@ using ClosedXML.Excel;
 using FluentAssertions;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Power;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Calc;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Power;

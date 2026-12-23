@@ -5,7 +5,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using FluentAssertions;
-using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;
 using Xunit;
 

@@ -4,7 +4,6 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Revisions;
-using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Revisions;
 using LammeCAD.Infrastructure.Persistence;
 using LammeCAD.Infrastructure.Plugins;

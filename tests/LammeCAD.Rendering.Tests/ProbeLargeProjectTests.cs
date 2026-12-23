@@ -7,7 +7,6 @@ using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Projects;
 using LammeCAD.Infrastructure.Persistence;
-using LammeCAD.Rendering;
 using LammeCAD.TestSupport;
 using SkiaSharp;
 using Xunit;

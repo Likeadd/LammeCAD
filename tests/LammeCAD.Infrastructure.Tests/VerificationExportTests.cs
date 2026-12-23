@@ -1,7 +1,6 @@
 using ClosedXML.Excel;
 using FluentAssertions;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Revisions;
 using LammeCAD.Domain.Verification;
 using LammeCAD.Infrastructure.Export;
 using LammeCAD.TestSupport;
@@ -73,23 +72,5 @@ public class VerificationExportTests
         using var wb = new XLWorkbook(t.File("v.xlsx"));
         wb.Worksheet(1).CellsUsed().Where(x => x.DataType == XLDataType.Text).Should().NotContain(x => x.GetString().StartsWith('='));
         wb.Worksheet(1).CellsUsed().Should().NotContain(x => x.HasFormula);
-    }
-
-    [Fact]
-    public void Diff_export_lists_the_G3_differences_in_all_formats()
-    {
-        using var t = new TempDir();
-        var diff = ProjectDiff.Compare(RevisionFixtures.R1(), RevisionFixtures.Current());
-        var a = new EntityDescriber(RevisionFixtures.R1());
-        var b = new EntityDescriber(RevisionFixtures.Current());
-        var opts = new DiffJsonOptions(false, a, b);
-        var from = new DiffSide("file", "a"); var to = new DiffSide("file", "b");
-        DiffExport.Write(diff, from, to, t.File("d.csv"), "csv", opts);
-        File.ReadAllText(t.File("d.csv")).Should().Contain("Ajoutée").And.Contain("Supprimée").And.Contain("Modifiée").And.Contain("Tag");
-        DiffExport.Write(diff, from, to, t.File("d.xlsx"), "xlsx", opts);
-        DiffExport.Write(diff, from, to, t.File("d.pdf"), "pdf", opts);
-        DiffExport.Write(diff, from, to, t.File("d.json"), "json", opts);
-        File.ReadAllText(t.File("d.json")).Should().Contain("lammecad-diff/1");
-        new XLWorkbook(t.File("d.xlsx")).Worksheet(1).LastRowUsed()!.RowNumber().Should().Be(4);
     }
 }

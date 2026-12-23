@@ -54,8 +54,6 @@ public sealed class MessageWindow : Window
         "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='TextBox'>" +
         "<ScrollViewer x:Name='PART_ContentHost' Focusable='False' HorizontalScrollBarVisibility='Hidden' VerticalScrollBarVisibility='Hidden' /></ControlTemplate>");
 
-    private MessageWindow(string text, string title, MessageButtons buttons, MessageKind kind) : this(text, title, buttons, kind, null) { }
-
     internal MessageWindow(string text, string title, MessageButtons buttons, MessageKind kind, (string Label, Action Run)? link)
     {
         Title = title;

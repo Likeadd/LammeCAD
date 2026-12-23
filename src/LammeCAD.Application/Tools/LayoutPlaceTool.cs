@@ -1,4 +1,3 @@
-using LammeCAD.Application.Layout;
 using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
@@ -33,7 +32,6 @@ public sealed class LayoutPlaceTool : Tool
     private bool _hasPos;
     private Point2 _raw;
     private LayoutView? _view;
-    private Enclosure? _enclosure;
     private Point2 _pos;
     private double _w, _h;
     private EntityId? _rail;
@@ -42,7 +40,6 @@ public sealed class LayoutPlaceTool : Tool
 
     public override string Id => "layout.place";
     public override string Name => "Placer en armoire";
-    public LayoutPlaceRequest Request => _req;
 
     /// <summary>Vue survolée (nul hors de toute face).</summary>
     public LayoutView? View => _view;
@@ -120,7 +117,6 @@ public sealed class LayoutPlaceTool : Tool
     {
         _rail = null;
         _view = null;
-        _enclosure = null;
         CurrentSnap = null;
         foreach (var v in C.Doc.EntitiesOf(C.FolioId).OfType<LayoutView>().OrderBy(v => v.Id.Value))
         {
@@ -129,7 +125,7 @@ public sealed class LayoutPlaceTool : Tool
             var a = LayoutProjector.ToPaper(v, new Point2(0, 0));
             var b = LayoutProjector.ToPaper(v, new Point2(fw, fh));
             if (!Rect2.FromPoints(a, b).Contains(_raw)) continue;
-            _view = v; _enclosure = enc;
+            _view = v;
             break;
         }
         if (_view == null) return;

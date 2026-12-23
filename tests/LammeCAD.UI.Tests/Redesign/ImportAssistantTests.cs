@@ -1,6 +1,5 @@
 using System.Text;
 using System.Windows;
-using System.Windows.Controls;
 using FluentAssertions;
 using LammeCAD.Application.Appearance;
 using LammeCAD.Application.Exchange.Adapters;

@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using LammeCAD.Application.Documents;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Entities;

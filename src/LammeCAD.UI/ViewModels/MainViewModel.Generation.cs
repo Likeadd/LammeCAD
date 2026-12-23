@@ -1,4 +1,3 @@
-using System.IO;
 using LammeCAD.Application.Generation;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Macros;

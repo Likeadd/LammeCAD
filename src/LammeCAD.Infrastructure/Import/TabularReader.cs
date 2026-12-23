@@ -142,8 +142,6 @@ public static class TabularReader
 
     // ---------------------------------------------------------------- CSV
 
-    public static TabularData ReadCsv(Stream stream) => ToData(ReadCsvTable(stream, "", new TabularReadOptions()));
-
     public static TabularTable ReadCsvTable(Stream stream, string fileName, TabularReadOptions options)
     {
         var bytes = ReadBounded(stream);

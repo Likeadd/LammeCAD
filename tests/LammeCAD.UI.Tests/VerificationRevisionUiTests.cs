@@ -1,7 +1,6 @@
 using FluentAssertions;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Application.Verification;
-using LammeCAD.Domain.Revisions;
 using LammeCAD.Domain.Verification;
 using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;

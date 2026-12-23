@@ -8,7 +8,6 @@ using LammeCAD.Domain.Exchange;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Infrastructure.Articles;
 using LammeCAD.Infrastructure.Exchange;
-using LammeCAD.Infrastructure.Import;
 using LammeCAD.Infrastructure.Persistence;
 using LammeCAD.TestSupport;
 using Xunit;

@@ -7,7 +7,6 @@ using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Tagging;
-using LammeCAD.Rendering;
 
 namespace LammeCAD.UI.ViewModels;
 

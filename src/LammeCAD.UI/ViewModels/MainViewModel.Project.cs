@@ -1,4 +1,3 @@
-using System.Globalization;
 using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Projects;

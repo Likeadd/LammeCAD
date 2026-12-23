@@ -2,7 +2,6 @@ using LammeCAD.Application.Editing;
 using LammeCAD.Application.Localization;
 using LammeCAD.Domain.Drawing;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Geometry;
 
 namespace LammeCAD.Application.Tools;
 

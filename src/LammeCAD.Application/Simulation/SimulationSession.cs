@@ -95,9 +95,9 @@ public sealed class SimulationSession
     }
 
     /// <summary>Une temporisation est en cours (l'interface fait avancer l'horloge tant que c'est le cas).</summary>
-    public bool TimerPending => _sim.CoilDevices.Any(kv => kv.Value.Mode is not (TimerMode.None or TimerMode.Toggle) && Pending(kv.Key, kv.Value.Mode, kv.Value.Delay));
+    public bool TimerPending => _sim.CoilDevices.Any(kv => kv.Value.Mode is not (TimerMode.None or TimerMode.Toggle) && Pending(kv.Key, kv.Value.Mode));
 
-    private bool Pending(string device, TimerMode mode, double delay)
+    private bool Pending(string device, TimerMode mode)
     {
         bool on = State.EnergizedDevices.Contains(device);
         bool switched = _timed.Contains(device);

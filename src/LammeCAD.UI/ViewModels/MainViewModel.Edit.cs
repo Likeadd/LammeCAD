@@ -7,7 +7,6 @@ using LammeCAD.Application.Tools;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Navigation;
 using LammeCAD.Domain.Reports;
-using LammeCAD.Domain.Symbols;
 
 namespace LammeCAD.UI.ViewModels;
 

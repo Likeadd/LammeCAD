@@ -1,7 +1,6 @@
 using FluentAssertions;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Symbols;
 using Xunit;
 using static LammeCAD.Domain.Tests.Reports.P6Kit;
 

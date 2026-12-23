@@ -36,11 +36,6 @@
   <data name="explorer.modified.suffix" xml:space="preserve"><value>, modified</value></data>
   <data name="explorer.key.rename" xml:space="preserve"><value>F2</value></data>
   <data name="explorer.key.delete" xml:space="preserve"><value>Del</value></data>
-  <data name="explorer.tx.move" xml:space="preserve"><value>Move sheet</value></data>
-  <data name="explorer.move.readonly" xml:space="preserve"><value>Move refused: the project is read-only.</value></data>
-  <data name="explorer.move.transaction" xml:space="preserve"><value>Move refused: another change is in progress.</value></data>
-  <data name="explorer.move.unknown" xml:space="preserve"><value>Move refused: the sheet no longer exists.</value></data>
-  <data name="explorer.move.index" xml:space="preserve"><value>Move refused: position out of range.</value></data>
   <data name="history.col.state" xml:space="preserve"><value>State</value></data>
   <data name="history.unsaved" xml:space="preserve"><value>Unsaved</value></data>
   <data name="history.saved" xml:space="preserve"><value>In last save</value></data>

@@ -3,7 +3,6 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Infrastructure.Locking;
 using LammeCAD.Infrastructure.Persistence;
-using LammeCAD.UI.ViewModels;
 using Xunit;
 
 namespace LammeCAD.UI.Tests;

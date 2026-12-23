@@ -1,16 +1,9 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using LammeCAD.Application.Documents;
 using LammeCAD.Application.Localization;
-using LammeCAD.Application.Scene;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Blocks;
-using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Geometry;
-using LammeCAD.Domain.Reports;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Infrastructure.Blocks;
 using LammeCAD.Infrastructure.Libraries;

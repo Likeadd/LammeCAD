@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using LammeCAD.Application.Localization;
 using LammeCAD.Domain;

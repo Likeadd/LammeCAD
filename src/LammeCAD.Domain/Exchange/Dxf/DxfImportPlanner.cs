@@ -532,7 +532,6 @@ public static class DxfImportPlanner
                         foreach (var at in ins.Attributes) AddText(ctx, Resolve(at, parent), at.FlipX ? Aff.Mul(m, Aff.MirrorX) : m, at);
                         if (!model.Blocks.TryGetValue(ins.Block, out var block)) { AddIgnored(ctx, "INSERT", 1); break; }
                         long cols = Math.Max(1, ins.Columns), rows = Math.Max(1, ins.Rows);
-                        long cells = cols * rows;
                         for (int j = 0; j < rows; j++)
                             for (int i = 0; i < cols; i++)
                             {

@@ -1,7 +1,6 @@
 using FluentAssertions;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
-using LammeCAD.Domain.Plc;
 using LammeCAD.Domain.Potentials;
 using LammeCAD.Domain.Symbols;
 using LammeCAD.Domain.Verification;

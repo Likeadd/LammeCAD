@@ -1,5 +1,4 @@
 using FluentAssertions;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Dossier;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Potentials;

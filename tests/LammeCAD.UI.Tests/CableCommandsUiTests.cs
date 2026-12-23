@@ -2,7 +2,6 @@ using FluentAssertions;
 using LammeCAD.Application.Cables;
 using LammeCAD.Application.Commands;
 using LammeCAD.Application.Localization;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Entities;
 using LammeCAD.TestSupport;
 using LammeCAD.UI.ViewModels;

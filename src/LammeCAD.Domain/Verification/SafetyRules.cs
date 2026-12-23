@@ -59,8 +59,6 @@ internal static class SafetyRules
     public static string Disclaimer =>
         "Vérification logique du schéma : elle ne remplace ni la vérification par un électricien qualifié ni l'application de la NF C 15-100 ou de l'IEC 60204-1.";
 
-    private sealed record PinOf(SymbolInstance Symbol, SymbolDefinition Def, ConnectionPoint Point);
-
     private static IEnumerable<Finding> Run(VerificationContext ctx, ISet<string> active)
     {
         var pot = ctx.Potentials!;

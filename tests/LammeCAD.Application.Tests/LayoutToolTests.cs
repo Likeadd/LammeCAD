@@ -1,8 +1,6 @@
 using FluentAssertions;
-using LammeCAD.Application.Layout;
 using LammeCAD.Application.Scene;
 using LammeCAD.Application.Tools;
-using LammeCAD.Domain;
 using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;

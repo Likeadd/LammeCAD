@@ -1,10 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Media;
 using LammeCAD.Application.Localization;
 using LammeCAD.Application.Plc;
-using LammeCAD.Domain.Entities;
 
 namespace LammeCAD.UI;
 

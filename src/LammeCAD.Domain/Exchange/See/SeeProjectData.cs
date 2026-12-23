@@ -1,4 +1,3 @@
-using LammeCAD.Domain.Geometry;
 
 namespace LammeCAD.Domain.Exchange.See;
 

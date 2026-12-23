@@ -3,7 +3,6 @@ using LammeCAD.Application.Documents;
 using LammeCAD.Application.Layout;
 using LammeCAD.Application.Tools;
 using LammeCAD.Domain;
-using LammeCAD.Domain.Articles;
 using LammeCAD.Domain.Cables;
 using LammeCAD.Domain.Entities;
 using LammeCAD.Domain.Geometry;
