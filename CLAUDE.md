@@ -18,7 +18,7 @@ dotnet run --project src/LammeCAD.Cli -- check <fichier.vcad>      # check, expo
 dotnet run --project tools/SymbolCheck -- assets/symbols           # après toute modification de symboles
 ```
 - Après un changement **voulu** de rendu ou d'export : relancer les tests concernés avec `LAMMECAD_UPDATE_REFERENCES=1`, puis relire le diff des références. `LAMMECAD_REGEN_DOCS=1` régénère `docs/user/fr/raccourcis.md` et `licences.md`, générés et comparés par les tests.
-- La CI (`.github/workflows/ci.yml`) exécute `LammeCAD.UI.Tests` dans un job séparé (`ui-tests`, résultats TRX joints) ; les tests qui exigent une vraie session graphique restent à lancer en local.
+- La CI (`.github/workflows/ci.yml`) exécute `LammeCAD.UI.Tests` dans un job séparé (`ui-tests`, résultats TRX joints ; écran réglé en 1920 × 1080, mesures `Category=Perf` dans un processus à part) ; les tests qui exigent une vraie session graphique restent à lancer en local.
 - Version publiée : `<Version>` de `LammeCAD.UI.csproj` ; un tag `v*` déclenche la release (`build/publish.ps1`, `build/installer.ps1`).
 
 SDK installé : .NET 10 ; les projets ciblent `net8.0` (`RollForward=LatestMajor`, runtime 8.0.11 présent).

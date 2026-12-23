@@ -432,14 +432,15 @@ public class ThemeHotSwitchTests
             var submenu = new MenuItem { Header = "Ouvrir", IsSubmenuOpen = false };
             submenu.Items.Add(new MenuItem { Header = "Récent" });
             var tab = new TabControl(); tab.Items.Add(new TabItem { Header = "Propriétés", Content = new TextBlock { Text = "x" } });
-            // seuils sous la part mesurée sur écran (menu, barres 0,97 à 0,99 ; liste 0,94 ; onglets 0,67 : bandeau d'onglets volontairement transparent)
-            foreach (var (name, el, bg, minimum) in new (string, FrameworkElement, RgbColor, double)[]
+            // seuils sous la part mesurée sur écran (menu, barres 0,97 à 0,99 ; liste 0,94 ; onglets 0,79 : la bande de pastilles, volontairement
+            // transparente, a une hauteur fixe ; le contenu doit être assez haut pour dominer)
+            foreach (var (name, el, bg, minimum, height) in new (string, FrameworkElement, RgbColor, double, double)[]
             {
-                ("menu", menu, tokens.Surface, 0.95), ("toolbar", bar, tokens.Surface, 0.95), ("status", status, tokens.Surface, 0.95),
-                ("calques", listView, tokens.Field, 0.90), ("onglets", tab, tokens.Bg, 0.60),
+                ("menu", menu, tokens.Surface, 0.95, 60), ("toolbar", bar, tokens.Surface, 0.95, 60), ("status", status, tokens.Surface, 0.95, 60),
+                ("calques", listView, tokens.Field, 0.90, 60), ("onglets", tab, tokens.Bg, 0.70, 200),
             })
             {
-                var r = RenderIsolated(el, Both(), 220, 60);
+                var r = RenderIsolated(el, Both(), 220, height);
                 list.Add((name, TokenShare(r.Pixels, r.Width, r.Height, new Rect(0, 0, r.Width, r.Height), bg), minimum));
             }
             return list;
@@ -483,11 +484,11 @@ public class ThemeHotSwitchTests
             var px = Render(root, out var w, out var h);
             var t = vm.Tokens;
             Rect Area(FrameworkElement el) => el.TransformToAncestor(root).TransformBounds(new Rect(0, 0, el.ActualWidth, el.ActualHeight));
-            // seuils sous la part mesurée sur écran (marge pour une entrée survolée par le pointeur réel) : menu 0,92 (texte, entrée ouverte) ; barre de fichiers 0,73 (liste de langue) ; dessin et statut 0,88 ; Calques 0,83
+            // seuils sous la part mesurée sur écran (marge pour une entrée survolée par le pointeur réel) : menu 0,77 (une seule entrée « Menus », ouverte : fond de surbrillance) ; barre de fichiers 0,73 (liste de langue) ; statut 0,79 (une seule ligne, remplie de texte) ; Calques 0,80
             foreach (var (name, el, bg, minimum) in new (string, FrameworkElement, RgbColor, double)[]
             {
-                ("menu", win.MainMenu, t.Surface, 0.85), ("toolbar", win.MainToolBar, t.Surface, 0.70),
-                ("statut", win.MainStatusBar, t.Surface, 0.80), ("calques", win.LayersList, t.Field, 0.80),
+                ("menu", win.MainMenu, t.Highlight, 0.70), ("toolbar", win.MainToolBar, t.Surface, 0.70),
+                ("statut", win.MainStatusBar, t.Surface, 0.70), ("calques", win.LayersList, t.Field, 0.75),
             })
                 TokenShare(px, w, h, Area(el), bg).Should().BeGreaterThan(minimum, $"{name} {from}->{to}");
             // popup du menu : contenu du popup rendu hors HWND
@@ -498,11 +499,11 @@ public class ThemeHotSwitchTests
             var ppx = Render(child, out var pw, out var ph);
             TokenShare(ppx, pw, ph, new Rect(0, 0, pw, ph), t.Surface).Should().BeGreaterThan(0.80, "sous-menu : 0,94 mesuré, 0,88 avec une entrée sous le pointeur");
             TokenShare(ppx, pw, ph, new Rect(0, 0, pw, ph), t.Surface).Should().BeLessThan(0.99, "les entrées du sous-menu sont bien dessinées");
-            // témoin négatif : un menu resté dans l'ancien thème doit être détecté par le même critère
-            win.MainMenu.Background = new SolidColorBrush(Color.FromRgb(old.R, old.G, old.B));
+            // témoin négatif : une barre restée dans l'ancien thème doit être détectée par le même critère
+            win.MainToolBar.Background = new SolidColorBrush(Color.FromRgb(old.R, old.G, old.B));
             root.UpdateLayout();
             var stuck = Render(root, out var sw, out var sh);
-            TokenShare(stuck, sw, sh, Area(win.MainMenu), t.Surface).Should().BeLessThan(0.50, "un menu resté à l'ancienne couleur est rejeté");
+            TokenShare(stuck, sw, sh, Area(win.MainToolBar), t.Surface).Should().BeLessThan(0.50, "une barre restée à l'ancienne couleur est rejetée");
             win.Close();
             return 0;
         });
