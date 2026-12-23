@@ -34,7 +34,7 @@
   <data name="auto.note.nodrive" xml:space="preserve"><value>Aucun variateur de votre base ne convient à cette puissance.</value></data>
   <data name="auto.note.sectionunknown" xml:space="preserve"><value>Section du câble non calculée.</value></data>
   <data name="auto.note.stardeltacurrents" xml:space="preserve"><value>Étoile-triangle : contacteurs choisis pour le courant divisé par √3.</value></data>
-  <data name="auto.note.drivenotice" xml:space="preserve"><value>Variateur : vérifiez la protection amont dans la notice du fabricant.</value></data>
+  <data name="auto.note.drivenotice" xml:space="preserve"><value>Variateur : l'arrêt d'urgence dessiné ne le coupe pas. Raccordez son entrée de sécurité ou un contacteur de ligne, et vérifiez la protection amont dans la notice.</value></data>
   <data name="auto.validate" xml:space="preserve"><value>Aide au choix, à valider par un électricien ou un bureau d'études avant usage réel. Coordination, pouvoir de coupure et chute de tension non vérifiés.</value></data>
   <data name="auto.current.source" xml:space="preserve"><value>Courants indicatifs d'après IEC 60947-4-1 annexe G (4 pôles, 50 Hz). La plaque du moteur prime.</value></data>
   <data name="auto.f.name" xml:space="preserve"><value>Nom du moteur</value></data>

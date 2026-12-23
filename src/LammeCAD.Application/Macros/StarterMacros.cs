@@ -186,8 +186,8 @@ public static class StarterMacros
             k.Wire((at, 100), (at, 110));
             k.Sym("iec.coil.contactor", at, 120, own);
             k.Text(at + 9, 121, label, 2.5);
-            k.Wire((at, 130), (at, 145));
-            k.Flag("iec.term.flag_in", at, 145, "0V");
+            k.Wire((at, 130), (at, 155));  // sous le tableau des contacts de la bobine
+            k.Flag("iec.term.flag_in", at, 155, "0V");
         }
         k.Wire((x, 35), (x + 15, 35), (x + 15, 45));
         return k.Build(ReversingStarter, "Départs moteurs",
@@ -254,9 +254,9 @@ public static class StarterMacros
         string[] labels = { "Ligne", "{{TEMPO}}", "Étoile", "Triangle" };
         for (int i = 0; i < 4; i++)
         {
-            k.Text(x + i * 30 + 9, 141, labels[i], 2.5);
-            k.Wire((x + i * 30, 150), (x + i * 30, 160));
-            k.Flag("iec.term.flag_in", x + i * 30, 160, "0V");
+            k.Text(x + i * 30 + 8, 135, labels[i], 2.5);   // au-dessus du repère de la bobine voisine
+            k.Wire((x + i * 30, 150), (x + i * 30, 170));  // sous le tableau des contacts de la bobine
+            k.Flag("iec.term.flag_in", x + i * 30, 170, "0V");
         }
         return k.Build(StarDeltaStarter, "Départs moteurs",
             "Démarrage étoile-triangle d'un moteur à 6 bornes : contacteurs de ligne, d'étoile et de triangle, passage temporisé, verrouillage électrique entre étoile et triangle. Le moteur doit être prévu pour un couplage triangle sur le réseau." + Note,

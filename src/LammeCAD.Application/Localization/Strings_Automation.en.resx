@@ -34,7 +34,7 @@
   <data name="auto.note.nodrive" xml:space="preserve"><value>No drive in your base fits this power.</value></data>
   <data name="auto.note.sectionunknown" xml:space="preserve"><value>Cable cross-section not calculated.</value></data>
   <data name="auto.note.stardeltacurrents" xml:space="preserve"><value>Star-delta: contactors chosen for the current divided by √3.</value></data>
-  <data name="auto.note.drivenotice" xml:space="preserve"><value>Drive: check the upstream protection in the manufacturer's manual.</value></data>
+  <data name="auto.note.drivenotice" xml:space="preserve"><value>Drive: the emergency stop drawn does not cut it off. Wire its safety input or a line contactor, and check the upstream protection in the manual.</value></data>
   <data name="auto.validate" xml:space="preserve"><value>Selection aid, to be validated by an electrician or design office before real use. Coordination, breaking capacity and voltage drop are not checked.</value></data>
   <data name="auto.current.source" xml:space="preserve"><value>Indicative currents from IEC 60947-4-1 annex G (4 poles, 50 Hz). The motor nameplate takes precedence.</value></data>
   <data name="auto.f.name" xml:space="preserve"><value>Motor name</value></data>
