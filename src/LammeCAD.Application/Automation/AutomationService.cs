@@ -136,14 +136,34 @@ public sealed class AutomationService
                 && d.Members.Any(m => m.Symbol.SymbolKey.Contains("breaker_motor", StringComparison.Ordinal)))
                 tx.Update(bare with { ArticleRef = breaker.Article.Reference });
             if (design == null || !d.Members.Any(m => m.Role == SymbolRole.Motor) || _doc.Get(ReferenceData.HolderOf(d).Id) is not { } holder) continue;
-            // hors 400 V, le courant calculé est écrit : les propositions, qui lisent le tableau à 400 V, le retrouvent
-            WriteMotor(tx, holder, design.Request.Power, design.Request.NameplateCurrent ?? (design.Request.Voltage == 400 ? null : design.Current));
+            // hors 400 V, la tension et le courant calculé sont écrits : les propositions les relisent
+            WriteMotor(tx, holder, design.Request.Power, design.Request.NameplateCurrent ?? (design.Request.Voltage == 400 ? null : design.Current), design.Request.Voltage);
         }
+        if (design?.Request.Length is { } length) WriteLength(tx, devices.Where(d => d.Members.Any(m => m.Role == SymbolRole.Motor)), length);
         // bornes de la macro : même règle pour leur référence de démonstration
         foreach (var t in _doc.All<Terminal>().Where(t => t.ArticleRef is { Length: > 0 } r && IsUnknownDemo(r, catalog) && t.Levels.Any(l => l.Symbol is { } s && set.Contains(s.Symbol))).ToList())
             tx.Update(t with { ArticleRef = null });
         if (design != null) SyncReferences(devices.Select(d => d.Anchor.Symbol.Id).ToHashSet());
         tx.Commit();
+    }
+
+    /// <summary>Termine un circuit terminal qui vient d'être posé : longueur du câble, données des références reportées.</summary>
+    public void FinishCircuit(IReadOnlyCollection<EntityId> pasted, CircuitDesign design)
+    {
+        ArgumentNullException.ThrowIfNull(pasted);
+        ArgumentNullException.ThrowIfNull(design);
+        var set = pasted.ToHashSet();
+        using var tx = _doc.Begin(Text.Get("auto.tx.feeder"));
+        if (design.Request.Length is { } length) WriteLength(tx, DeviceModel.Build(_doc.Entities.ToList(), _symbols).Devices.Where(d => d.Members.Any(m => set.Contains(m.Symbol.Id))), length);
+        SyncReferences(set);
+        tx.Commit();
+    }
+
+    /// <summary>Longueur (m) des câbles qui arrivent à ces appareils.</summary>
+    private void WriteLength(Transaction tx, IEnumerable<Device> devices, double length)
+    {
+        var ends = devices.Select(d => d.Component?.Id).OfType<EntityId>().ToHashSet();
+        foreach (var c in _doc.All<Cable>().Where(c => c.To is { } to && ends.Contains(to)).ToList()) tx.Update(c with { Length = length });
     }
 
     /// <summary>Puissance (kW) et courant de plaque (A, facultatif) d'un moteur dessiné ; faux si le symbole n'existe plus.</summary>
@@ -156,10 +176,11 @@ public sealed class AutomationService
         return true;
     }
 
-    private static void WriteMotor(Transaction tx, Entity holder, double kilowatts, double? amps)
+    private static void WriteMotor(Transaction tx, Entity holder, double kilowatts, double? amps, double volts = 400)
     {
         var a = ReferenceData.AttributesOf(holder).With(DesignAdvisor.PowerKeys[0], ReferenceProfiles.Format(kilowatts) + " kW");
         if (amps is { } i) a = a.With(DesignAdvisor.CurrentKeys[0], ReferenceProfiles.Format(i) + " A");
+        if (volts != 400) a = a.With(DesignAdvisor.VoltageKeys[0], ReferenceProfiles.Format(Math.Round(volts)) + " V");
         tx.Update(holder is Component c ? c with { Attributes = a } : ((SymbolInstance)holder) with { Attributes = a });
     }
 

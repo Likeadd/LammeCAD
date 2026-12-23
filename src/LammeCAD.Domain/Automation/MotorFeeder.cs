@@ -31,19 +31,22 @@ public static class MotorCurrents
 
 public enum MotorStart { Direct, Reversing, StarDelta, Soft, Drive }
 
-/// <summary>Demande : puissance, démarrage, tension de réseau et de commande ; <see cref="NameplateCurrent"/> prime sur le tableau.</summary>
+/// <summary>
+/// Demande : puissance, démarrage, tension de réseau et de commande ; <see cref="NameplateCurrent"/> prime sur le tableau. <see cref="Length"/> :
+/// longueur du câble (m), nulle si inconnue.
+/// </summary>
 public sealed record MotorFeederRequest(double Power, MotorStart Start = MotorStart.Direct, double Voltage = 400, double CoilVoltage = 24, string CoilKind = "DC",
-    string Manufacturer = "", double? NameplateCurrent = null);
+    string Manufacturer = "", double? NameplateCurrent = null, double? Length = null);
 
-public enum FeederNote { CurrentUnknown, NoCatalog, NoBreaker, NoContactor, NoDrive, SectionUnknown, StarDeltaCurrents, DriveNotice }
+public enum FeederNote { CurrentUnknown, NoCatalog, NoBreaker, NoContactor, NoDrive, SectionUnknown, StarDeltaCurrents, DriveNotice, LengthUnknown, CableRaised, DropTooHigh }
 
-/// <summary>Départ dimensionné. Une référence nulle = aucun article du catalogue ne convient (motif dans <see cref="Notes"/>).</summary>
+/// <summary>Départ dimensionné. Une référence nulle = aucun article du catalogue ne convient (motif dans <see cref="Notes"/>). <see cref="Drop"/> : chute de tension du câble, nulle sans longueur.</summary>
 public sealed record MotorFeederDesign(MotorFeederRequest Request, double? Current, ReferenceProfile? Breaker, ReferenceProfile? Contactor, ReferenceProfile? Drive,
-    double? Section, IReadOnlyList<FeederNote> Notes);
+    double? Section, IReadOnlyList<FeederNote> Notes, CableDropResult? Drop = null);
 
 /// <summary>
 /// Choix du matériel d'un départ-moteur dans le catalogue de l'utilisateur. Aide au choix : la coordination (type 1 ou 2), le pouvoir de coupure et
-/// la longueur du câble ne sont pas vérifiés.
+/// la chute de tension au démarrage ne sont pas vérifiés.
 /// // À VALIDER par un électricien/BE avant usage réel
 /// </summary>
 public sealed class EquipmentSelector
@@ -142,12 +145,21 @@ public sealed class EquipmentSelector
         if (r.Start == MotorStart.StarDelta) notes.Add(FeederNote.StarDeltaCurrents);
         var section = Section(amps, breaker?.Range?.Max);
         if (section == null) notes.Add(FeederNote.SectionUnknown);
-        return new MotorFeederDesign(r, amps, breaker, contactor, drive, section, notes);
+        CableDropResult? drop = null;
+        if (r.Length is not { } length) notes.Add(FeederNote.LengthUnknown);
+        else if (section is { } s)
+        {
+            drop = CableDrop.Motor(s, length, amps, r.Voltage);
+            if (!drop.Fits) notes.Add(FeederNote.DropTooHigh);
+            else if (drop.Section > s) notes.Add(FeederNote.CableRaised);
+            section = drop.Section;
+        }
+        return new MotorFeederDesign(r, amps, breaker, contactor, drive, section, notes, drop);
     }
 
     /// <summary>
     /// Section du câble moteur (mm²) : cuivre PVC, câble multiconducteur sous conduit (méthode B2), 30 °C, circuit seul, calibre = haut de la plage
-    /// du disjoncteur. La chute de tension n'est pas vérifiée (longueur inconnue).
+    /// du disjoncteur. Chute de tension : <see cref="CableDrop"/>.
     /// </summary>
     public static double? Section(double amps, double? protection = null) =>
         CableSizing.Size(new CableSizingInput

@@ -59,19 +59,20 @@ public sealed partial class MainViewModel
     {
         if (args == null)
         {
-            string name = Text.Get("auto.default.name"), power = "1,5", start = StartLabels[0], amps = "", volts = "400", any = Text.Get("auto.any"), man = any;
+            string name = Text.Get("auto.default.name"), power = "1,5", start = StartLabels[0], amps = "", length = "", volts = "400", any = Text.Get("auto.any"), man = any;
             var fields = new List<FormField>
             {
                 new(Text.Get("auto.f.name"), () => name, v => name = v.Trim()),
                 new(Text.Get("auto.f.power"), () => power, v => power = v),
                 new(Text.Get("auto.f.start"), () => start, v => start = v, StartLabels),
                 new(Text.Get("auto.f.current"), () => amps, v => amps = v),
+                new(Text.Get("auto.f.length"), () => length, v => length = v),
                 new(Text.Get("auto.f.voltage"), () => volts, v => volts = v),
                 new(Text.Get("auto.f.manufacturer"), () => man, v => man = v, EquipmentSelector.Manufacturers.Prepend(any).ToList()),
             };
-            if (!Ui.EditForm(Text.Get("cmd.auto.motor.feeder"), fields, () => FeederError(power, amps, volts))) return;
+            if (!Ui.EditForm(Text.Get("cmd.auto.motor.feeder"), fields, () => FeederError(power, amps, volts, length))) return;
             args = new MotorFeederArgs(name, new MotorFeederRequest(ReferenceProfiles.ParsePower(power)!.Value, InstallationPlanner.ParseStart(start) ?? MotorStart.Direct,
-                ParseNumber(volts)!.Value, Manufacturer: man == any ? "" : man, NameplateCurrent: ParseNumber(amps)));
+                ParseNumber(volts)!.Value, Manufacturer: man == any ? "" : man, NameplateCurrent: ParseNumber(amps), Length: CableDrop.ParseLength(length)));
             var shown = EquipmentSelector.Design(args.Request);
             if (!Ui.AskYesNo(AutomationTexts.Describe(shown) + Environment.NewLine + Environment.NewLine + Text.Get("auto.feeder.confirm"))) return;
         }
@@ -86,9 +87,10 @@ public sealed partial class MainViewModel
     /// <summary>Nombre positif écrit avec une virgule ou un point, unité « A » ou « V » admise ; nul si vide ou illisible.</summary>
     internal static double? ParseNumber(string text) => BreakerSelector.ParseAmps(text.Trim().TrimEnd('V', 'v', 'A', 'a').Trim() + " A") is > 0 and var v ? v : null;
 
-    internal static string? FeederError(string power, string amps, string volts) =>
+    internal static string? FeederError(string power, string amps, string volts, string length = "") =>
         ReferenceProfiles.ParsePower(power) == null ? Text.Get("auto.err.power")
         : amps.Trim().Length > 0 && ParseNumber(amps) == null ? Text.Get("auto.err.current")
+        : length.Trim().Length > 0 && CableDrop.ParseLength(length) == null ? Text.Get("auto.err.length")
         : ParseNumber(volts) == null ? Text.Get("auto.err.voltage") : null;
 
     // ---------- installation ----------
@@ -152,6 +154,7 @@ public sealed partial class MainViewModel
         if (!ShowAdvice(a)) return;
         switch (a.Kind)
         {
+            case AdviceKind.VoltageDrop: break;   // aucune section ne convient : le câble est montré, le choix revient à l'utilisateur
             case AdviceKind.MotorPower: AskMotorPower(a.Subject); break;
             case AdviceKind.PowerContacts or AdviceKind.NoContact when ContactSvc.CoilOf(a.Subject) is { Capacity: null } c && c.Tag.Trim().Length > 0:
                 if (a.SymbolKey != null) ActiveFolio!.SetTool(new InsertSymbolTool(ActiveFolio.Context, a.SymbolKey, c.Tag.Trim()));

@@ -105,7 +105,7 @@ public class ReferenceAutomationTests
     [Fact]
     public void A_direct_feeder_gets_the_finest_range_and_the_smallest_sufficient_contactor()
     {
-        var d = Selector.Design(new MotorFeederRequest(4));
+        var d = Selector.Design(new MotorFeederRequest(4, Length: 20));
         d.Current.Should().Be(8.5);
         d.Breaker!.Article.Reference.Should().Be("A-DM-6-10");
         d.Contactor!.Article.Reference.Should().Be("A-CT-9-24Vcc");
@@ -148,7 +148,7 @@ public class ReferenceAutomationTests
         var big = Selector.Design(new MotorFeederRequest(45));
         (big.Breaker, big.Contactor).Should().Be((null, null));
         big.Notes.Should().Contain(new[] { FeederNote.NoBreaker, FeederNote.NoContactor });
-        new EquipmentSelector(Array.Empty<Article>()).Design(new MotorFeederRequest(4)).Notes.Should().Equal(FeederNote.NoCatalog);
+        new EquipmentSelector(Array.Empty<Article>()).Design(new MotorFeederRequest(4)).Notes.Should().Equal(FeederNote.NoCatalog, FeederNote.LengthUnknown);
         Selector.Design(new MotorFeederRequest(500)).Notes.Should().Equal(FeederNote.CurrentUnknown);
     }
 
@@ -238,4 +238,50 @@ public class ReferenceAutomationTests
         CircuitSelector.Balance(new[] { D(CircuitUse.Lighting, 0.5), D(CircuitUse.Sockets, 3), D(CircuitUse.ThreePhaseSocket, 9), D(CircuitUse.Heating, 2), D(CircuitUse.Heating, 1) })
             .Should().Equal(3, 1, 0, 2, 3);
     }
+
+    [Theory]
+    // calcul à la main : u = (0,0231375 · L / S · cos φ + 0,00008 · L · sin φ) · I, rapporté à 230 V (deux fois en monophasé)
+    [InlineData(100, 1.5, 4.86, false)]
+    [InlineData(150, 2.5, 4.39, true)]
+    public void A_long_motor_cable_gets_the_section_that_holds_the_voltage_drop(double length, double section, double percent, bool raised)
+    {
+        var d = Selector.Design(new MotorFeederRequest(4, Length: length));
+        d.Section.Should().Be(section);
+        d.Drop!.Percent.Should().BeApproximately(percent, 0.01);
+        d.Notes.Contains(FeederNote.CableRaised).Should().Be(raised);
+        d.Notes.Should().NotContain(FeederNote.LengthUnknown);
+    }
+
+    [Fact]
+    public void Lighting_is_held_to_3_percent_and_a_lower_voltage_drops_more()
+    {
+        var d = Circuits.Design(new CircuitRequest(CircuitUse.Lighting, 0.8, Length: 100));
+        d.Section.Should().Be(2.5, "4,67 % en 1,5 mm² ; 2,80 % en 2,5 mm²");
+        d.Drop!.Initial.Should().BeApproximately(4.67, 0.01);
+        d.Drop.Percent.Should().BeApproximately(2.80, 0.01);
+        d.Notes.Should().Contain(CircuitNote.CableRaised);
+        CableDrop.Motor(1.5, 50, 5, 230).Percent.Should().BeApproximately(CableDrop.Motor(1.5, 50, 5, 400).Percent * 230 / (230 / Math.Sqrt(3)), 1e-9);
+    }
+
+    [Fact]
+    public void An_impossible_length_keeps_the_section_of_the_current_and_says_so()
+    {
+        var known = Selector.Design(new MotorFeederRequest(4));
+        var d = Selector.Design(new MotorFeederRequest(4, Length: 100000));
+        d.Section.Should().Be(known.Section);
+        d.Drop!.Fits.Should().BeFalse();
+        d.Notes.Should().Contain(FeederNote.DropTooHigh).And.NotContain(FeederNote.CableRaised);
+        Circuits.Design(new CircuitRequest(CircuitUse.Sockets, 3, Length: 100000)).Notes.Should().Contain(CircuitNote.DropTooHigh);
+    }
+
+    [Theory]
+    [InlineData("35", 35.0)]
+    [InlineData("12,5 m", 12.5)]
+    [InlineData("0", null)]
+    [InlineData("-5", null)]
+    [InlineData("NaN", null)]
+    [InlineData("1e9", null)]
+    [InlineData("loin", null)]
+    [InlineData("", null)]
+    public void Lengths_are_read(string text, double? metres) => CableDrop.ParseLength(text).Should().Be(metres);
 }

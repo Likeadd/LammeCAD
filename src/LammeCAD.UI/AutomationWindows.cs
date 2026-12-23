@@ -136,7 +136,7 @@ public sealed class ProposalsWindow : Window
 /// <summary>Liste des récepteurs, matériel choisi à mesure de la saisie, puis dessin des folios.</summary>
 public sealed class InstallationWindow : Window
 {
-    private static readonly double[] Widths = { 2, 1, 1.6, 1, 1, 2.6, 1 };
+    private static readonly double[] Widths = { 2, 1, 1.6, 1, 1, 1, 2.6, 1.3 };
     private readonly InstallationViewModel _vm;
     private readonly StackPanel _list = new();
 
@@ -150,7 +150,7 @@ public sealed class InstallationWindow : Window
         DataContext = vm;
         Title = Text.Get("auto.inst.title");
         Resources.MergedDictionaries.Add(Visuals.Styles());
-        EquipmentPickerWindow.Modal(this, 1080, 640, 860, 420);
+        EquipmentPickerWindow.Modal(this, 1180, 640, 940, 420);
 
         var voltage = Field(nameof(InstallationViewModel.Voltage), Text.Get("auto.f.voltage"));
         voltage.Width = 70;
@@ -167,7 +167,7 @@ public sealed class InstallationWindow : Window
             e.Margin = new Thickness(0, 0, 14, 6);
             options.Children.Add(e);
         }
-        var head = Columns(new[] { "auto.inst.col.name", "auto.f.power", "auto.inst.col.type", "auto.f.current", "auto.inst.col.current", "auto.inst.col.equipment", "auto.inst.col.section" }
+        var head = Columns(new[] { "auto.inst.col.name", "auto.f.power", "auto.inst.col.type", "auto.f.current", "auto.f.length", "auto.inst.col.current", "auto.inst.col.equipment", "auto.inst.col.section" }
             .Select(k => (FrameworkElement)Visuals.Muted(Text.Get(k), wrap: true)).ToList(), new FrameworkElement());
         head.Margin = new Thickness(13, 0, 19, 4);
         var top = new StackPanel { Children = { AutomationKitUi.Header("auto.installation", Title, Text.Get("auto.inst.subtitle")), options, head } };
@@ -243,7 +243,7 @@ public sealed class InstallationWindow : Window
             var row = Columns(new FrameworkElement[]
             {
                 Field(nameof(ReceiverRow.Name), Text.Get("auto.inst.col.name")), Field(nameof(ReceiverRow.Power), Text.Get("auto.f.power")), start,
-                Field(nameof(ReceiverRow.Amps), Text.Get("auto.f.current")), Computed(nameof(ReceiverRow.Current)), Computed(nameof(ReceiverRow.Equipment)), Computed(nameof(ReceiverRow.Section)),
+                Field(nameof(ReceiverRow.Amps), Text.Get("auto.f.current")), Field(nameof(ReceiverRow.Length), Text.Get("auto.f.length")), Computed(nameof(ReceiverRow.Current)), Computed(nameof(ReceiverRow.Equipment)), Computed(nameof(ReceiverRow.Section)),
             }, AutomationKitUi.Make(this, _vm.Main, Text.Get("auto.inst.remove"), () => _vm.Remove(r), "Modern.Flat"));
             row.DataContext = r;
             var card = Visuals.Card(row, new Thickness(12, 6, 6, 6));

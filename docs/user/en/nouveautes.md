@@ -1,5 +1,9 @@
 # What's new
 
+## Next version
+
+- **Cable length and voltage drop**: the cross-section of the cables drawn takes their length into account, in the assisted motor feeder and in the schematic from a list. A motor cable that is too long is reported in the suggestions.
+
 ## 0.5.0
 
 - **Automation driven by the reference**: assisted motor feeder (`auto.motor.feeder`), complete schematic from the list of motors, lighting, sockets and heating (`auto.installation`), suggestions corrected in one click (`auto.proposals`), remaining contacts of a device (`auto.device.complete`), reference data copied to the schematic (`auto.reference.sync`). See [Drawing automation](automatismes.md).

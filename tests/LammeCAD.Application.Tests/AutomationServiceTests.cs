@@ -37,9 +37,9 @@ public class AutomationServiceTests
         }
 
         /// <summary>Départ posé puis terminé comme par l'assistant.</summary>
-        public MotorFeederDesign Feeder(double kw, MotorStart start = MotorStart.Direct, double x = 100)
+        public MotorFeederDesign Feeder(double kw, MotorStart start = MotorStart.Direct, double x = 100, double? length = null, double volts = 400)
         {
-            var design = Auto.Selector.Design(new MotorFeederRequest(kw, start));
+            var design = Auto.Selector.Design(new MotorFeederRequest(kw, start, volts, Length: length));
             using var tx = M.Doc.Begin("départ");
             var r = M.Svc.Insert(StarterMacros.Find(InstallationPlanner.MacroOf(start))!, M.Folio, new Vector2(x, 80), 0, false, InstallationPlanner.Values(design, "Pompe"), allowNested: true);
             r.Ok.Should().BeTrue(r.Message);
@@ -283,9 +283,9 @@ public class AutomationServiceTests
     [Fact]
     public void Unreadable_loads_are_listed_with_their_line()
     {
-        var (ok, errors) = InstallationPlanner.ParseReceivers("Pompe;4;direct;9,2\n;3\nX;beaucoup\nY;2;à la main\nZ;2;;zéro\n\n");
-        ok.Should().Equal(new Receiver("Pompe", 4, MotorStart.Direct, 9.2));
-        errors.Select(e => e.Line).Should().Equal(2, 3, 4, 5);
+        var (ok, errors) = InstallationPlanner.ParseReceivers("Pompe;4;direct;9,2\n;3\nX;beaucoup\nY;2;à la main\nZ;2;;zéro\nV;2;direct;;loin\nW;2;direct;;35 m\n");
+        ok.Should().Equal(new Receiver("Pompe", 4, MotorStart.Direct, 9.2), new Receiver("W", 2, Length: 35));
+        errors.Select(e => e.Line).Should().Equal(2, 3, 4, 5, 6);
     }
 
     [Fact]
@@ -295,10 +295,80 @@ public class AutomationServiceTests
         {
             using var _ = Text.Use(culture);
             foreach (var k in Enum.GetValues<AdviceKind>()) AutomationTexts.Describe(new Advice(k, EntityId.New(), "-Q1", new[] { "1", "2", "3", "4", "5" })).Should().StartWith("-Q1");
+            foreach (var a in new[] { new Advice(AdviceKind.CableSection, EntityId.New(), "-W1", new[] { "1", "2", "3", "4", "5" }), new Advice(AdviceKind.VoltageDrop, EntityId.New(), "-W1", new[] { "1", "2", "3", "4", "5" }, Section: 4) })
+                AutomationTexts.Describe(a).Should().StartWith("-W1");
             foreach (var n in Enum.GetValues<FeederNote>()) AutomationTexts.Note(n).Should().NotStartWith("auto.");
             foreach (var n in Enum.GetValues<CircuitNote>()) Text.Get("auto.circuit.note." + n.ToString().ToLowerInvariant()).Should().NotStartWith("auto.");
             foreach (var u in Enum.GetValues<CircuitUse>()) InstallationPlanner.ParseUse(InstallationPlanner.UseLabel(u)).Should().Be(u);
             foreach (var s in Enum.GetValues<MotorStart>()) InstallationPlanner.ParseStart(InstallationPlanner.StartLabel(s)).Should().Be(s);
         }
+    }
+
+    [Fact]
+    public void The_length_is_written_on_the_cable_and_the_feeder_needs_no_correction()
+    {
+        var e = new Env();
+        e.Feeder(4, length: 150);
+        var cable = e.M.Doc.All<Cable>().Single();
+        (cable.Length, cable.CrossSection).Should().Be((150, 2.5));
+        e.Auto.Proposals().Should().NotContain(a => a.Kind == AdviceKind.VoltageDrop || a.Kind == AdviceKind.CableSection);
+    }
+
+    [Fact]
+    public void A_cable_that_becomes_too_long_is_reported_then_enlarged_once()
+    {
+        var e = new Env();
+        e.Feeder(4);
+        var cable = e.M.Doc.All<Cable>().Single();
+        e.Update(cable with { Length = 150 });
+        var a = e.Of(AdviceKind.VoltageDrop).Single();
+        a.Section.Should().Be(2.5);
+        AutomationTexts.Describe(a).Should().Contain("7,3 %").And.Contain("150 m");
+        e.Auto.Apply(new[] { a }).Should().Be(1);
+        e.M.Doc.All<Cable>().Single().CrossSection.Should().Be(2.5);
+        e.Of(AdviceKind.VoltageDrop).Should().BeEmpty();
+
+        e.Update(e.M.Doc.All<Cable>().Single() with { Length = 100000 });
+        e.Of(AdviceKind.VoltageDrop).Single().IsAutomatic.Should().BeFalse("aucune section ne convient");
+    }
+
+    [Fact]
+    public void A_cable_too_small_and_too_long_is_corrected_in_one_proposal()
+    {
+        var e = new Env();
+        e.Feeder(1.5);
+        var m = e.Comp("M");
+        e.Update(m with { Attributes = m.Attributes.With("power", "7,5 kW") });
+        e.Update(e.M.Doc.All<Cable>().Single() with { Length = 200 });
+        e.Auto.Apply(e.Auto.Proposals());
+        e.Auto.Proposals().Should().NotContain(a => a.IsAutomatic);
+    }
+
+    [Fact]
+    public void A_motor_on_230_V_is_checked_at_its_own_voltage()
+    {
+        var e = new Env();
+        var d = e.Feeder(1.5, length: 100, volts: 230);
+        e.Comp("M").Attributes["voltage"].Should().Be("230 V");
+        d.Drop!.Fits.Should().BeTrue();
+        e.Auto.Proposals().Should().NotContain(a => a.IsAutomatic);
+        // une section de moins ne tient plus en 230 V, alors qu'elle tiendrait en 400 V
+        var cable = e.M.Doc.All<Cable>().Single();
+        CableDrop.Motor(1.5, 100, d.Current!.Value, 400).Fits.Should().BeTrue();
+        e.Update(cable with { CrossSection = 1.5 });
+        e.Auto.Proposals().Should().Contain(a => a.Subject == cable.Id && a.Section == d.Section);
+    }
+
+    [Fact]
+    public void The_list_writes_the_length_of_motor_and_circuit_cables()
+    {
+        var e = new Env();
+        foreach (var x in AutomationKit.CircuitArticles()) e.Articles.Upsert(x);
+        var before = e.M.Snapshot();
+        var (loads, _) = InstallationPlanner.ParseReceivers("Pompe;4;direct;;150\nBureaux;0,8;éclairage;;100\nPostes;3;prises");
+        e.Planner.Generate(e.Planner.Plan(new InstallationRequest(loads))).Applied.Should().BeTrue();
+        e.M.Doc.All<Cable>().Select(c => (c.Length, c.CrossSection)).Should().BeEquivalentTo(new[] { (150, 2.5), (100, 2.5), (0.0, 2.5) });
+        e.M.Doc.Undo();
+        e.M.Snapshot().Should().Equal(before);
     }
 }

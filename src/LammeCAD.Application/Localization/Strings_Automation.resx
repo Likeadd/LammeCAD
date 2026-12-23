@@ -35,7 +35,7 @@
   <data name="auto.note.sectionunknown" xml:space="preserve"><value>Section du câble non calculée.</value></data>
   <data name="auto.note.stardeltacurrents" xml:space="preserve"><value>Étoile-triangle : contacteurs choisis pour le courant divisé par √3.</value></data>
   <data name="auto.note.drivenotice" xml:space="preserve"><value>Variateur : l'arrêt d'urgence coupe son contacteur de ligne. Ordre de marche, réglages, entrée de sécurité et protection amont à compléter d'après la notice du fabricant.</value></data>
-  <data name="auto.validate" xml:space="preserve"><value>Aide au choix, à valider par un électricien ou un bureau d'études avant usage réel. Coordination, pouvoir de coupure et chute de tension non vérifiés.</value></data>
+  <data name="auto.validate" xml:space="preserve"><value>Aide au choix, à valider par un électricien ou un bureau d'études avant usage réel. Coordination, pouvoir de coupure et chute de tension en amont du tableau ou au démarrage non vérifiés.</value></data>
   <data name="auto.current.source" xml:space="preserve"><value>Courants indicatifs d'après IEC 60947-4-1 annexe G (4 pôles, 50 Hz). La plaque du moteur prime.</value></data>
   <data name="auto.f.name" xml:space="preserve"><value>Nom du moteur</value></data>
   <data name="auto.f.power" xml:space="preserve"><value>Puissance (kW)</value></data>
@@ -118,5 +118,18 @@
   <data name="auto.circuit.note.overload" xml:space="preserve"><value>Trop de puissance pour un seul circuit : partagez-la en plusieurs lignes.</value></data>
   <data name="auto.circuit.note.sectionunknown" xml:space="preserve"><value>Section du câble non calculée.</value></data>
   <data name="auto.circuit.note.powerfactor" xml:space="preserve"><value>Courant calculé pour cos φ = 1 ; saisissez le courant réel s'il est connu.</value></data>
-  <data name="auto.circuit.source" xml:space="preserve"><value>Calibres et sections usuels de la NF C 15-100. Chute de tension, pouvoir de coupure et nombre de points par circuit non vérifiés.</value></data>
+  <data name="auto.circuit.source" xml:space="preserve"><value>Calibres et sections usuels de la NF C 15-100. Pouvoir de coupure et nombre de points par circuit non vérifiés.</value></data>
+  <data name="auto.f.length" xml:space="preserve"><value>Longueur du câble (m), facultatif</value></data>
+  <data name="auto.err.length" xml:space="preserve"><value>Longueur illisible (exemple : 35).</value></data>
+  <data name="auto.recv.badlength" xml:space="preserve"><value>longueur illisible « {0} » pour « {1} »</value></data>
+  <data name="auto.design.drop" xml:space="preserve"><value>Chute de tension : {0} % sur {1} m (limite retenue : {2} %)</value></data>
+  <data name="auto.note.lengthunknown" xml:space="preserve"><value>Longueur du câble non saisie : chute de tension non vérifiée.</value></data>
+  <data name="auto.note.cableraised" xml:space="preserve"><value>Section augmentée pour limiter la chute de tension : vérifiez que les bornes des appareils l'acceptent.</value></data>
+  <data name="auto.note.droptoohigh" xml:space="preserve"><value>Câble trop long : aucune section du tableau (300 mm² au plus) ne tient la chute de tension.</value></data>
+  <data name="auto.circuit.note.lengthunknown" xml:space="preserve"><value>Longueur du câble non saisie : chute de tension non vérifiée.</value></data>
+  <data name="auto.circuit.note.cableraised" xml:space="preserve"><value>Section augmentée pour limiter la chute de tension : vérifiez que les bornes des appareils l'acceptent.</value></data>
+  <data name="auto.circuit.note.droptoohigh" xml:space="preserve"><value>Câble trop long : aucune section du tableau (300 mm² au plus) ne tient la chute de tension.</value></data>
+  <data name="auto.advice.cablesection.length" xml:space="preserve"><value>{0} : câble de {1} mm² vers {3}, {2} mm² calculés pour {4} A sur {5} m.</value></data>
+  <data name="auto.advice.voltagedrop" xml:space="preserve"><value>{0} : chute de tension de {4} % sur {2} m vers {3} avec {1} mm², pour {5} % au plus.</value></data>
+  <data name="auto.advice.voltagedrop.none" xml:space="preserve"><value>{0} : chute de tension de {4} % sur {2} m vers {3} avec {1} mm², pour {5} % au plus. Aucune section du tableau ne suffit : rapprochez le départ ou partagez la charge.</value></data>
 </root>

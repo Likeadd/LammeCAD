@@ -12,10 +12,10 @@ using LammeCAD.Domain.Potentials;
 namespace LammeCAD.Application.Automation;
 
 /// <summary>
-/// Récepteur à alimenter : nom, puissance (kW), démarrage, courant de plaque s'il est connu. <see cref="Circuit"/> non nul : ce n'est pas un moteur
+/// Récepteur à alimenter : nom, puissance (kW), démarrage, courant de plaque et longueur du câble (m) s'ils sont connus. <see cref="Circuit"/> non nul : ce n'est pas un moteur
 /// mais un circuit d'éclairage, de prises ou de chauffage, et <see cref="Start"/> est ignoré.
 /// </summary>
-public sealed record Receiver(string Name, double Power, MotorStart Start = MotorStart.Direct, double? NameplateCurrent = null, CircuitUse? Circuit = null);
+public sealed record Receiver(string Name, double Power, MotorStart Start = MotorStart.Direct, double? NameplateCurrent = null, CircuitUse? Circuit = null, double? Length = null);
 
 /// <summary>Installation à dessiner. <see cref="Supply"/> : alimentation 24 V ; <see cref="EmergencyStop"/> : arrêt d'urgence coupant les commandes.</summary>
 public sealed record InstallationRequest(IReadOnlyList<Receiver> Receivers, double Voltage = 400, string Manufacturer = "", bool Supply = true, bool EmergencyStop = true);
@@ -83,7 +83,7 @@ public sealed class InstallationPlanner
         return d;
     }
 
-    /// <summary>« Pompe 1 ; 4 ; direct » par ligne : nom, puissance en kW, démarrage ou usage (facultatif), courant de plaque (facultatif). Erreurs par ligne.</summary>
+    /// <summary>« Pompe 1 ; 4 ; direct » par ligne : nom, puissance en kW, démarrage ou usage (facultatif), courant de plaque et longueur en m (facultatifs). Erreurs par ligne.</summary>
     public static (IReadOnlyList<Receiver> Receivers, IReadOnlyList<GenerationMessage> Errors) ParseReceivers(string? text)
     {
         var list = new List<Receiver>();
@@ -102,7 +102,9 @@ public sealed class InstallationPlanner
             if (start == null) { errors.Add(new GenerationMessage(n, Text.Format("auto.recv.badstart", Cell(2), Cell(0)))); continue; }
             double? amps = null;
             if (Cell(3).Length > 0 && (amps = BreakerSelector.ParseAmps(Cell(3))) is not > 0) { errors.Add(new GenerationMessage(n, Text.Format("auto.recv.badcurrent", Cell(3), Cell(0)))); continue; }
-            list.Add(new Receiver(Cell(0), kw, start.Value, amps, use));
+            double? length = null;
+            if (Cell(4).Length > 0 && (length = CableDrop.ParseLength(Cell(4))) == null) { errors.Add(new GenerationMessage(n, Text.Format("auto.recv.badlength", Cell(4), Cell(0)))); continue; }
+            list.Add(new Receiver(Cell(0), kw, start.Value, amps, use, length));
         }
         if (list.Count > MaxReceivers) errors.Add(new GenerationMessage(0, Text.Format("auto.recv.toomany", list.Count, MaxReceivers)));
         return (list, errors);
@@ -152,8 +154,8 @@ public sealed class InstallationPlanner
     {
         ArgumentNullException.ThrowIfNull(request);
         var selector = _automation.Selector;
-        var designs = request.Receivers.Select(r => r.Circuit != null ? null : selector.Design(new MotorFeederRequest(r.Power, r.Start, request.Voltage, Manufacturer: request.Manufacturer, NameplateCurrent: r.NameplateCurrent))).ToList();
-        var circuits = request.Receivers.Select(r => r.Circuit is { } use ? selector.Circuits.Design(new CircuitRequest(use, r.Power, request.Voltage, request.Manufacturer, r.NameplateCurrent)) : null).ToList();
+        var designs = request.Receivers.Select(r => r.Circuit != null ? null : selector.Design(new MotorFeederRequest(r.Power, r.Start, request.Voltage, Manufacturer: request.Manufacturer, NameplateCurrent: r.NameplateCurrent, Length: r.Length))).ToList();
+        var circuits = request.Receivers.Select(r => r.Circuit is { } use ? selector.Circuits.Design(new CircuitRequest(use, r.Power, request.Voltage, request.Manufacturer, r.NameplateCurrent, r.Length)) : null).ToList();
         static ValueMap Map(IReadOnlyDictionary<string, string> values) => values.Aggregate(ValueMap.Empty, (m, kv) => m.With(kv.Key, kv.Value));
         static RecipeMacro Macro(string name, ValueMap values, int line) => new(name, values, "", ValueList<RecipeFill>.Empty, line);
         var folios = new List<RecipeFolio>();
@@ -194,7 +196,7 @@ public sealed class InstallationPlanner
         {
             if (row.Line > 0 && plan.Request.EmergencyStop) Protect(tx, row.Pasted);
             _automation.FinishFeeder(row.Pasted, row.Line > 0 ? plan.Designs[row.Line - 1] : null);
-            if (row.Line > 0 && plan.Circuits[row.Line - 1] != null) _automation.SyncReferences(row.Pasted.ToHashSet());
+            if (row.Line > 0 && plan.Circuits[row.Line - 1] is { } circuit) _automation.FinishCircuit(row.Pasted, circuit);
         }
         tx.Commit();
         return result;

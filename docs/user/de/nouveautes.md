@@ -1,5 +1,9 @@
 # Neuigkeiten
 
+## Nächste Version
+
+- **Kabellänge und Spannungsfall**: Der Querschnitt der gezeichneten Kabel berücksichtigt ihre Länge, im Motorabgang und im Schaltplan aus einer Liste. Ein zu langes Motorkabel erscheint in den Vorschlägen.
+
 ## 0.5.0
 
 - **Automatik anhand der Artikelnummer**: Motorabgang mit Assistent (`auto.motor.feeder`), vollständiger Schaltplan aus der Liste von Motoren, Beleuchtung, Steckdosen und Heizung (`auto.installation`), Vorschläge mit Korrektur per Klick (`auto.proposals`), restliche Kontakte eines Geräts (`auto.device.complete`), Artikeldaten im Schaltplan (`auto.reference.sync`). Siehe [Zeichenautomatik](automatismes.md).

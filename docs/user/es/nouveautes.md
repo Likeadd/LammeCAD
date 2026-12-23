@@ -1,5 +1,9 @@
 # Novedades
 
+## Próxima versión
+
+- **Longitud del cable y caída de tensión**: la sección de los cables dibujados tiene en cuenta su longitud, en la salida de motor y en el esquema desde una lista. Un cable de motor demasiado largo se señala en las propuestas.
+
 ## 0.5.0
 
 - **Automatismos guiados por la referencia**: salida de motor asistida (`auto.motor.feeder`), esquema completo desde la lista de motores, alumbrado, tomas y calefacción (`auto.installation`), propuestas corregidas con un clic (`auto.proposals`), contactos restantes de un aparato (`auto.device.complete`), datos de las referencias copiados en el esquema (`auto.reference.sync`). Véase [Automatismos de dibujo](automatismes.md).

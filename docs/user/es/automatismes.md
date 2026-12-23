@@ -14,7 +14,7 @@ Si conoce la corriente de la placa del motor, introdúzcala: sustituye al valor 
 
 ## Todo el esquema desde una lista
 
-Menú **Insertar**, `auto.installation`. Añada sus receptores uno a uno, o lea una tabla Excel o CSV cuyas columnas sean, en orden: nombre, potencia, arranque o uso, corriente. El material se elige mientras escribe. Se crea una hoja por motor, con la alimentación de 24 V y la parada de emergencia si las deja marcadas. Un solo deshacer lo retira todo.
+Menú **Insertar**, `auto.installation`. Añada sus receptores uno a uno, o lea una tabla Excel o CSV cuyas columnas sean, en orden: nombre, potencia, arranque o uso, corriente, longitud del cable en metros. Las dos últimas son opcionales. El material se elige mientras escribe. Se crea una hoja por motor, con la alimentación de 24 V y la parada de emergencia si las deja marcadas. Un solo deshacer lo retira todo.
 
 La parada de emergencia dibujada corta la alimentación de los mandos. No sustituye un estudio de seguridad de la máquina. Un variador se corta con su contactor de línea; su orden de marcha, sus ajustes y su entrada de seguridad deben completarse según su manual.
 
@@ -22,13 +22,17 @@ La parada de emergencia dibujada corta la alimentación de los mandos. No sustit
 
 La columna del arranque acepta también alumbrado, tomas de corriente, calefacción y toma trifásica. LammeCAD elige entonces una protección de 30 mA: un disyuntor diferencial o, si no lo hay, un interruptor diferencial seguido de un disyuntor. Los circuitos se dibujan uno al lado del otro, con bornes, cable y conductor de protección, y se reparten entre las tres fases. Una potencia excesiva para un solo circuito se señala: repártala en varias líneas.
 
+### Longitud del cable y caída de tensión
+
+Introduzca la longitud del cable, en la salida de motor o en la lista: LammeCAD calcula la caída de tensión y aumenta la sección si supera el 5 %, o el 3 % para el alumbrado. La longitud se anota en el cable dibujado. Sin longitud, la sección se calcula solo para la corriente, y la ventana lo recuerda.
+
 ## Las propuestas
 
 Menú **Verificación**, `auto.proposals`. La ventana sigue abierta mientras dibuja y señala:
 
 - un disyuntor motor cuyo rango no contiene la corriente del motor;
 - un contactor demasiado pequeño, o una bobina alimentada a otra tensión que la suya;
-- un cable menor que la sección calculada;
+- un cable de motor menor que la sección calculada, o demasiado largo para su sección si se ha introducido su longitud;
 - un aparato sin referencia, una bobina sin contacto, un motor sin potencia.
 
 Un botón muestra el aparato en su hoja; el otro corrige, o abre la ventana que permite hacerlo. Todas las correcciones directas se aplican y se deshacen en un solo paso.
@@ -45,6 +49,8 @@ Para terminar un contactor o un relé, seleccione su bobina y luego `auto.device
 
 - Las corrientes proceden de una tabla indicativa (IEC 60947-4-1 anexo G, 4 polos, 50 Hz): la placa del motor prevalece.
 - Los calibres y secciones de los circuitos de alumbrado, tomas y calefacción son los valores usuales de la norma francesa NF C 15-100, con cos φ = 1. No se comprueba el número de puntos por circuito.
-- No se comprueban la coordinación, el poder de corte, la caída de tensión ni la longitud del cable.
+- La caída de tensión se calcula del cuadro al receptor, cable de cobre, con cos φ = 0,85 para un motor y 1 para un circuito. No se cuentan la caída aguas arriba del cuadro ni la del arranque de un motor.
+- Los límites del 5 % y del 3 % son los de una instalación alimentada por la red pública en Francia.
+- No se comprueban la coordinación ni el poder de corte.
 - El mando de las salidas dibujadas es de 24 V continua.
 - Un dato ausente de la ficha de un artículo queda ausente: nunca se adivina.

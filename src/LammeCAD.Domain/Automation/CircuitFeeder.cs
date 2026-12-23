@@ -6,24 +6,27 @@ namespace LammeCAD.Domain.Automation;
 /// <summary>Usage d'un circuit terminal. <see cref="ThreePhaseSocket"/> : prise 3P+N+T ; les autres sont en phase et neutre.</summary>
 public enum CircuitUse { Lighting, Sockets, Heating, ThreePhaseSocket }
 
-/// <summary>Demande : usage, puissance (kW), tension entre phases, fabricant préféré ; <see cref="NameplateCurrent"/> prime sur la puissance.</summary>
-public sealed record CircuitRequest(CircuitUse Use, double Power, double Voltage = 400, string Manufacturer = "", double? NameplateCurrent = null);
+/// <summary>
+/// Demande : usage, puissance (kW), tension entre phases, fabricant préféré ; <see cref="NameplateCurrent"/> prime sur la puissance.
+/// <see cref="Length"/> : longueur du câble (m), nulle si inconnue.
+/// </summary>
+public sealed record CircuitRequest(CircuitUse Use, double Power, double Voltage = 400, string Manufacturer = "", double? NameplateCurrent = null, double? Length = null);
 
-public enum CircuitNote { NoCatalog, NoProtection, Overload, SectionUnknown, PowerFactor }
+public enum CircuitNote { NoCatalog, NoProtection, Overload, SectionUnknown, PowerFactor, LengthUnknown, CableRaised, DropTooHigh }
 
 /// <summary>
 /// Circuit dimensionné. <see cref="Residual"/> nul : <see cref="Protection"/> est un disjoncteur différentiel (ou rien n'a été trouvé) ; sinon
 /// <see cref="Protection"/> est un disjoncteur placé sous l'interrupteur différentiel <see cref="Residual"/>.
 /// </summary>
 public sealed record CircuitDesign(CircuitRequest Request, double Current, double Rating, ReferenceProfile? Protection, ReferenceProfile? Residual,
-    double? Section, IReadOnlyList<CircuitNote> Notes)
+    double? Section, IReadOnlyList<CircuitNote> Notes, CableDropResult? Drop = null)
 {
     public bool ThreePhase => Request.Use == CircuitUse.ThreePhaseSocket;
 }
 
 /// <summary>
 /// Choix de la protection d'un circuit terminal (éclairage, prises, chauffage), différentiel 30 mA dans tous les cas. Aide au choix : pouvoir de
-/// coupure, sélectivité, longueur du câble et nombre de points par circuit ne sont pas vérifiés.
+/// coupure, sélectivité et nombre de points par circuit ne sont pas vérifiés.
 /// // À VALIDER par un électricien/BE avant usage réel
 /// </summary>
 public sealed class CircuitSelector
@@ -64,7 +67,7 @@ public sealed class CircuitSelector
     {
         ArgumentNullException.ThrowIfNull(r);
         if (r.NameplateCurrent is { } amps) return amps;
-        double volts = r.Use == CircuitUse.ThreePhaseSocket ? r.Voltage * Math.Sqrt(3) : Math.Abs(r.Voltage - 400) < 1e-9 ? 230 : r.Voltage / Math.Sqrt(3);
+        double volts = r.Use == CircuitUse.ThreePhaseSocket ? r.Voltage * Math.Sqrt(3) : CableDrop.PhaseVoltage(r.Voltage);
         return Math.Round(r.Power * 1000 / volts, 2);
     }
 
@@ -91,7 +94,16 @@ public sealed class CircuitSelector
         double? section = wanted > max + 1e-9 ? null : SectionOf(amps, rating, r.Use == CircuitUse.ThreePhaseSocket, minSection);
         if (section == null && !notes.Contains(CircuitNote.Overload)) notes.Add(CircuitNote.SectionUnknown);
         if (r.NameplateCurrent == null) notes.Add(CircuitNote.PowerFactor);
-        return new CircuitDesign(r, amps, rating, protection, residual, section, notes);
+        CableDropResult? drop = null;
+        if (r.Length is not { } length) notes.Add(CircuitNote.LengthUnknown);
+        else if (section is { } s)
+        {
+            drop = CableDrop.Circuit(r.Use, s, length, amps, r.Voltage);
+            if (!drop.Fits) notes.Add(CircuitNote.DropTooHigh);
+            else if (drop.Section > s) notes.Add(CircuitNote.CableRaised);
+            section = drop.Section;
+        }
+        return new CircuitDesign(r, amps, rating, protection, residual, section, notes, drop);
     }
 
     private (ReferenceProfile? Protection, ReferenceProfile? Residual)? Find(CircuitUse use, double wanted, double max, Func<ReferenceProfile, bool> allowed)

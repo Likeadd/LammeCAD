@@ -10,7 +10,13 @@ public static class AutomationTexts
     {
         ArgumentNullException.ThrowIfNull(a);
         var args = new object[] { a.Device.Length > 0 ? a.Device : Text.Get("auto.advice.notag") }.Concat(a.Args).ToArray();
-        return Text.Format("auto.advice." + a.Kind.ToString().ToLowerInvariant(), args);
+        var key = a switch
+        {
+            { Kind: AdviceKind.VoltageDrop, Section: null } => "voltagedrop.none",
+            { Kind: AdviceKind.CableSection, Args.Count: > 4 } => "cablesection.length",
+            _ => a.Kind.ToString().ToLowerInvariant(),
+        };
+        return Text.Format("auto.advice." + key, args);
     }
 
     /// <summary>Libellé du bouton de la proposition.</summary>
@@ -22,11 +28,22 @@ public static class AutomationTexts
             { Kind: AdviceKind.MotorReference, Reference: { } r } => Text.Format("auto.act.use", r),
             { Reference: { } r } => Text.Format("auto.act.replace", r),
             { Section: { } s } => Text.Format("auto.act.section", ReferenceProfiles.Format(s)),
+            { Kind: AdviceKind.VoltageDrop } => Text.Get("auto.show"),
             { Kind: AdviceKind.ReferenceData } => Text.Get("auto.act.sync"),
             { Kind: AdviceKind.PowerContacts or AdviceKind.NoContact } => Text.Get("auto.act.contacts"),
             { Kind: AdviceKind.MotorPower } => Text.Get("auto.act.properties"),
             _ => Text.Get("auto.act.choose"),
         };
+    }
+
+    /// <summary>Section et chute de tension du câble, « 4 mm² (2,1 %) » ; vide sans section.</summary>
+    public static string Cable(double? section, CableDropResult? drop) => section is not { } s ? ""
+        : ReferenceProfiles.Format(s) + " mm²" + (drop == null ? "" : " (" + ReferenceProfiles.Format(Math.Round(drop.Percent, 1)) + " %)");
+
+    private static void AddDrop(List<string> lines, double? length, CableDropResult? drop)
+    {
+        if (length is { } l && drop != null)
+            lines.Add(Text.Format("auto.design.drop", ReferenceProfiles.Format(Math.Round(drop.Percent, 1)), ReferenceProfiles.Format(l), ReferenceProfiles.Format(drop.Limit)));
     }
 
     public static string Note(FeederNote n) => Text.Get("auto.note." + n.ToString().ToLowerInvariant());
@@ -57,6 +74,7 @@ public static class AutomationTexts
         if (d.Residual != null) lines.Add(Text.Format("auto.circuit.rccb", Name(d.Residual)));
         lines.Add(Text.Format(d.Residual != null ? "auto.circuit.breaker" : "auto.circuit.rcbo", Name(d.Protection)));
         if (d.Section is { } s) lines.Add(Text.Format("auto.design.section", ReferenceProfiles.Format(s)));
+        AddDrop(lines, d.Request.Length, d.Drop);
         lines.AddRange(d.Notes.Select(n => Text.Get("auto.circuit.note." + n.ToString().ToLowerInvariant())));
         lines.Add("");
         lines.Add(Text.Get("auto.circuit.source"));
@@ -77,6 +95,7 @@ public static class AutomationTexts
             if (d.Request.Start == MotorStart.Drive) lines.Add(Text.Format("auto.design.drive", Name(d.Drive)));
         }
         if (d.Section is { } s) lines.Add(Text.Format("auto.design.section", ReferenceProfiles.Format(s)));
+        AddDrop(lines, d.Request.Length, d.Drop);
         lines.AddRange(d.Notes.Select(Note));
         lines.Add("");
         if (d.Request.NameplateCurrent == null) lines.Add(Text.Get("auto.current.source"));

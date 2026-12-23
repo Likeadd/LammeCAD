@@ -35,7 +35,7 @@
   <data name="auto.note.sectionunknown" xml:space="preserve"><value>Cable cross-section not calculated.</value></data>
   <data name="auto.note.stardeltacurrents" xml:space="preserve"><value>Star-delta: contactors chosen for the current divided by √3.</value></data>
   <data name="auto.note.drivenotice" xml:space="preserve"><value>Drive: the emergency stop cuts its line contactor. Complete the run command, settings, safety input and upstream protection from the manufacturer's manual.</value></data>
-  <data name="auto.validate" xml:space="preserve"><value>Selection aid, to be validated by an electrician or design office before real use. Coordination, breaking capacity and voltage drop are not checked.</value></data>
+  <data name="auto.validate" xml:space="preserve"><value>Selection aid, to be validated by an electrician or design office before real use. Coordination, breaking capacity and voltage drop upstream of the board or during starting are not checked.</value></data>
   <data name="auto.current.source" xml:space="preserve"><value>Indicative currents from IEC 60947-4-1 annex G (4 poles, 50 Hz). The motor nameplate takes precedence.</value></data>
   <data name="auto.f.name" xml:space="preserve"><value>Motor name</value></data>
   <data name="auto.f.power" xml:space="preserve"><value>Power (kW)</value></data>
@@ -118,5 +118,18 @@
   <data name="auto.circuit.note.overload" xml:space="preserve"><value>Too much power for one circuit: split it into several lines.</value></data>
   <data name="auto.circuit.note.sectionunknown" xml:space="preserve"><value>Cable cross-section not calculated.</value></data>
   <data name="auto.circuit.note.powerfactor" xml:space="preserve"><value>Current calculated for cos φ = 1; enter the actual current if you know it.</value></data>
-  <data name="auto.circuit.source" xml:space="preserve"><value>Usual ratings and cross-sections of NF C 15-100. Voltage drop, breaking capacity and number of points per circuit not checked.</value></data>
+  <data name="auto.circuit.source" xml:space="preserve"><value>Usual ratings and cross-sections of NF C 15-100. Breaking capacity and number of points per circuit not checked.</value></data>
+  <data name="auto.f.length" xml:space="preserve"><value>Cable length (m), optional</value></data>
+  <data name="auto.err.length" xml:space="preserve"><value>Unreadable length (example: 35).</value></data>
+  <data name="auto.recv.badlength" xml:space="preserve"><value>unreadable length "{0}" for "{1}"</value></data>
+  <data name="auto.design.drop" xml:space="preserve"><value>Voltage drop: {0} % over {1} m (limit used: {2} %)</value></data>
+  <data name="auto.note.lengthunknown" xml:space="preserve"><value>Cable length not entered: voltage drop not checked.</value></data>
+  <data name="auto.note.cableraised" xml:space="preserve"><value>Cross-section increased to limit the voltage drop: check that the device terminals accept it.</value></data>
+  <data name="auto.note.droptoohigh" xml:space="preserve"><value>Cable too long: no cross-section of the table (300 mm² at most) keeps the voltage drop within the limit.</value></data>
+  <data name="auto.circuit.note.lengthunknown" xml:space="preserve"><value>Cable length not entered: voltage drop not checked.</value></data>
+  <data name="auto.circuit.note.cableraised" xml:space="preserve"><value>Cross-section increased to limit the voltage drop: check that the device terminals accept it.</value></data>
+  <data name="auto.circuit.note.droptoohigh" xml:space="preserve"><value>Cable too long: no cross-section of the table (300 mm² at most) keeps the voltage drop within the limit.</value></data>
+  <data name="auto.advice.cablesection.length" xml:space="preserve"><value>{0}: {1} mm² cable to {3}, {2} mm² calculated for {4} A over {5} m.</value></data>
+  <data name="auto.advice.voltagedrop" xml:space="preserve"><value>{0}: voltage drop of {4} % over {2} m to {3} with {1} mm², for {5} % at most.</value></data>
+  <data name="auto.advice.voltagedrop.none" xml:space="preserve"><value>{0}: voltage drop of {4} % over {2} m to {3} with {1} mm², for {5} % at most. No cross-section of the table is enough: move the feeder closer or split the load.</value></data>
 </root>

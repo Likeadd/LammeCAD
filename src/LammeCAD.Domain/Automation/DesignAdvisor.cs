@@ -21,6 +21,8 @@ public enum AdviceKind
     ContactorRating,
     /// <summary>Câble moteur plus petit que la section calculée.</summary>
     CableSection,
+    /// <summary>Câble moteur assez gros pour le courant, mais trop long : chute de tension au-dessus de la limite.</summary>
+    VoltageDrop,
     /// <summary>Disjoncteur ou contacteur de moteur sans référence : référence trouvée d'après le moteur.</summary>
     MotorReference,
     /// <summary>Moteur sans puissance : rien ne peut être dimensionné.</summary>
@@ -57,6 +59,9 @@ public static partial class DesignAdvisor
 
     /// <summary>Attributs lus pour le courant de plaque d'un moteur (A), puis pour sa puissance.</summary>
     public static readonly string[] CurrentKeys = { "current", "courant", "in" }, PowerKeys = { "power", "puissance" };
+
+    /// <summary>Attributs lus pour la tension entre phases d'un moteur (V), écrits quand elle n'est pas de 400 V.</summary>
+    public static readonly string[] VoltageKeys = { "voltage", "tension" };
 
     public static IReadOnlyList<Advice> Advise(IEnumerable<Entity> entities, ISymbolCatalog symbols, PotentialResult potentials, IArticleCatalog? catalog,
         EquipmentSelector? selector = null, double voltage = 400)
@@ -136,6 +141,8 @@ public static partial class DesignAdvisor
         if (!ThreePhaseRx().IsMatch(m.Symbol.SymbolKey)) return;
         var (protections, contactors, crossedDrive) = ctx.Upstream(m);
         if (protections.Count == 0 && contactors.Count == 0) return;
+        // une seule tension écrite ; « 230/400 V » dépend du couplage et n'est pas interprété
+        if (SingleVoltsRx().Match(Attr(d, VoltageKeys) ?? "") is { Success: true } own) voltage = double.Parse(own.Groups[1].Value, CultureInfo.InvariantCulture);
         var amps = BreakerSelector.ParseAmps(Attr(d, CurrentKeys)) ?? (ReferenceProfiles.ParsePower(Attr(d, PowerKeys)) is { } kw ? MotorCurrents.At(kw, voltage) : null);
         if (amps is not { } current)
         {
@@ -181,12 +188,25 @@ public static partial class DesignAdvisor
                 else sized.Remove(dev.Id);
             }
         if (EquipmentSelector.Section(current, protection) is { } section)
-            foreach (var cable in all.OfType<Cable>().Where(c => d.Component != null && (c.To == d.Component.Id || c.From == d.Component.Id) && c.CoreCount >= 3 && c.CrossSection > 0 && c.CrossSection < section - 1e-9))
-                list.Add(new Advice(AdviceKind.CableSection, cable.Id, cable.Tag, new[] { N(cable.CrossSection), N(section), d.Tag, N(protection ?? current) }, Section: section));
+            foreach (var cable in all.OfType<Cable>().Where(c => d.Component != null && (c.To == d.Component.Id || c.From == d.Component.Id) && c.CoreCount >= 3 && c.CrossSection > 0))
+            {
+                bool small = cable.CrossSection < section - 1e-9;
+                var from = small ? section : cable.CrossSection;
+                // longueur saisie : la section proposée tient aussi la chute de tension
+                var drop = cable.Length > 0 && double.IsFinite(cable.Length) ? CableDrop.Motor(from, cable.Length, current, voltage) : null;
+                if (small)
+                    list.Add(new Advice(AdviceKind.CableSection, cable.Id, cable.Tag, drop?.Section > section
+                        ? new[] { N(cable.CrossSection), N(drop.Section), d.Tag, N(protection ?? current), N(cable.Length) }
+                        : new[] { N(cable.CrossSection), N(section), d.Tag, N(protection ?? current) }, Section: drop?.Section ?? section));
+                else if (drop is { } x && (!x.Fits || x.Section > from))
+                    list.Add(new Advice(AdviceKind.VoltageDrop, cable.Id, cable.Tag, new[] { N(from), N(cable.Length), d.Tag, N(Math.Round(x.Initial, 1)), N(x.Limit) }, Section: x.Fits ? x.Section : null));
+            }
     }
 
     [GeneratedRegex(@"^iec\.(motor\.3ph|mach\.(gearmotor|motor_brake|motor_squirrel_6t))$", RegexOptions.CultureInvariant)]
     private static partial Regex ThreePhaseRx();
+    [GeneratedRegex(@"^([1-9]\d{1,3})\s*V?$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex SingleVoltsRx();
     [GeneratedRegex(@"^[+-]?\s*(\d+(?:[.,]\d+)?)\s*V\s*(AC|DC|CA|CC|~|=)?", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex VoltsRx();
 

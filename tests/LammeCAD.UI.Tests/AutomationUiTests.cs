@@ -47,7 +47,7 @@ public class AutomationUiTests
     public void The_assistant_sizes_the_feeder_and_places_it_in_one_step()
     {
         using var rig = new Rig();
-        var ui = new FakeUi { FormEdit = f => { FakeUi.Fill(f, Text.Get("auto.f.name"), "Pompe P1"); FakeUi.Fill(f, Text.Get("auto.f.power"), "4"); } };
+        var ui = new FakeUi { FormEdit = f => { FakeUi.Fill(f, Text.Get("auto.f.name"), "Pompe P1"); FakeUi.Fill(f, Text.Get("auto.f.power"), "4"); FakeUi.Fill(f, Text.Get("auto.f.length"), "150"); } };
         var vm = Vm(rig, ui);
         int steps = vm.Doc.UndoHistory.Count;
         vm.Registry.Execute("auto.motor.feeder").Should().BeTrue();
@@ -58,6 +58,7 @@ public class AutomationUiTests
         Comp(vm, "Q").ArticleRef.Should().Be("A-DM-6-10");
         Comp(vm, "KM").Attributes[ReferenceData.Contacts].Should().Be("3P+1NO+1NC");
         vm.Doc.All<TextItem>().Should().Contain(t => t.Text == "Pompe P1");
+        vm.Doc.All<Cable>().Single().Length.Should().Be(150);
     }
 
     [Fact]
@@ -85,6 +86,10 @@ public class AutomationUiTests
         w.Rows[0].Power = "4";
         w.Rows[0].Equipment.Should().Be("A-DM-6-10, A-CT-9-24Vcc");
         w.Rows[0].Current.Should().Be("8,5 A");
+        w.Rows[0].Length = "loin";
+        w.Rows[0].Equipment.Should().Be(Text.Get("auto.err.length"));
+        w.Rows[0].Length = "150";
+        w.Rows[0].Section.Should().Be("2,5 mm² (4,4 %)");
         w.Add();
         w.Rows[1].Power = "x";
         w.Generate().Should().BeFalse();
@@ -103,10 +108,10 @@ public class AutomationUiTests
     {
         using var rig = new Rig();
         var ui = new FakeUi { OpenFile = rig.Project("recepteurs.csv") };
-        File.WriteAllText(ui.OpenFile, "Nom;Puissance;Démarrage;Courant\nPompe;4;direct;8,2\nTapis;1,5;variateur;\nErreur;;;\n");
+        File.WriteAllText(ui.OpenFile, "Nom;Puissance;Démarrage;Courant;Longueur\nPompe;4;direct;8,2;35\nTapis;1,5;variateur;\nErreur;;;\n");
         var w = new InstallationViewModel(Vm(rig, ui));
         w.Import();
-        w.Rows.Select(r => (r.Name, r.Power, r.Start, r.Amps)).Should().Equal(("Pompe", "4", MotorStart.Direct, "8,2"), ("Tapis", "1,5", MotorStart.Drive, ""));
+        w.Rows.Select(r => (r.Name, r.Power, r.Start, r.Amps, r.Length)).Should().Equal(("Pompe", "4", MotorStart.Direct, "8,2", "35"), ("Tapis", "1,5", MotorStart.Drive, "", ""));
         w.Status.Should().Be(Text.Format("auto.inst.imported", 2, 1));
     }
 
