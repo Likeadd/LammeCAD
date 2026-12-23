@@ -1,4 +1,4 @@
-// Après `vite build` : contenu de l'accueil lisible sans JavaScript, robots.txt et sitemap.xml.
+// Après `vite build` : liste hors ligne du service worker, contenu de l'accueil lisible sans JavaScript, robots.txt et sitemap.xml.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -22,6 +22,12 @@ const html = fs.readFileSync(file, 'utf8');
 const anchor = '<div id="root"></div>';
 if (!html.includes(anchor)) throw new Error('Point d’insertion introuvable dans dist/index.html');
 fs.writeFileSync(file, html.replace(anchor, () => `${anchor}\n    <noscript>${renderHome()}</noscript>`));
+
+const swFile = path.join(dist, 'sw.js');
+const sw = fs.readFileSync(swFile, 'utf8');
+if (!sw.includes('const LAZY = [];')) throw new Error('Liste LAZY introuvable dans dist/sw.js');
+const modules = fs.readdirSync(path.join(dist, 'assets')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `/assets/${f}`);
+fs.writeFileSync(swFile, sw.replace('const LAZY = [];', () => `const LAZY = ${JSON.stringify(modules)};`));
 
 fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
 fs.writeFileSync(

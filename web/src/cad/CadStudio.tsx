@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type {
   Camera,
@@ -87,7 +87,6 @@ import { Inspector, type InspectorTab } from './Inspector';
 import { Icon } from '../components/Icons';
 import { Modal } from '../components/Modal';
 import { ACCOUNTS_ENABLED } from '../config';
-import { AccountPanel } from '../account/AccountPanel';
 import { fetchIsPro, loadAccount, type CloudAccount } from '../account/cloud';
 
 type DragState =
@@ -166,6 +165,8 @@ function ProjectNameInput({ name, onCommit }: { name: string; onCommit: (name: s
     />
   );
 }
+
+const AccountPanel = lazy(() => import('../account/AccountPanel').then((m) => ({ default: m.AccountPanel })));
 
 export function CadStudio({ fullscreen = false }: { fullscreen?: boolean } = {}) {
   const [symbols, setSymbols] = useState<SymbolDef[]>([]);
@@ -2410,19 +2411,21 @@ function CadWorkspace({
       )}
 
       {accountOpen && (
-        <AccountPanel
-          project={stored}
-          isPro={isPro}
-          onAccount={refreshPlan}
-          onClose={() => setAccountOpen(false)}
-          onOpenProject={(next) => {
-            confirmReplace(() => {
-              setGuideMode(null);
-              resetWorkspace(next);
-              showToast('Projet ouvert depuis le serveur');
-            });
-          }}
-        />
+        <Suspense>
+          <AccountPanel
+            project={stored}
+            isPro={isPro}
+            onAccount={refreshPlan}
+            onClose={() => setAccountOpen(false)}
+            onOpenProject={(next) => {
+              confirmReplace(() => {
+                setGuideMode(null);
+                resetWorkspace(next);
+                showToast('Projet ouvert depuis le serveur');
+              });
+            }}
+          />
+        </Suspense>
       )}
 
       <div className="cad-status">

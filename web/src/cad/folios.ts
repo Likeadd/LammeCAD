@@ -32,7 +32,7 @@ function fromFolios(project: ProjectState, folios: FolioState[]): ProjectState {
 }
 
 /** Entities of one folio. */
-export function folioEntities(project: ProjectState, index: number): Entity[] {
+function folioEntities(project: ProjectState, index: number): Entity[] {
   return index === 0 ? project.entities : project.extraFolios?.[index - 1]?.entities ?? [];
 }
 
@@ -84,7 +84,7 @@ export function moveFolio(project: ProjectState, from: number, to: number): Proj
 }
 
 /** Column number (1 to 20) of a point on the folio, as printed on the frame. */
-export function folioColumn(x: number): number {
+function folioColumn(x: number): number {
   const colW = (FOLIO.width - 2 * FOLIO.inner) / FOLIO.columns;
   return Math.min(FOLIO.columns, Math.max(1, Math.floor((x - FOLIO.inner) / colW) + 1));
 }
@@ -142,9 +142,4 @@ export function crossReferences(project: ProjectState, symbolMap: Map<string, Sy
 /** Where an entity lives: folio index, or -1. */
 export function findEntityFolio(project: ProjectState, id: string): number {
   return allFolios(project).findIndex((f) => f.entities.some((e) => e.id === id));
-}
-
-/** Symbols of the whole project, for tagging so that tags stay unique across folios. */
-export function projectEntities(project: ProjectState): Entity[] {
-  return allFolios(project).flatMap((f) => f.entities);
 }

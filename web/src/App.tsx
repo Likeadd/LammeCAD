@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Header } from './sections/Header';
 import { Hero } from './sections/Hero';
 import { FeatureSections } from './sections/FeatureSections';
@@ -8,14 +8,17 @@ import { Pricing } from './sections/Pricing';
 import { Faq } from './sections/Faq';
 import { Footer } from './sections/Footer';
 import { LegalPage, type LegalKind } from './sections/Legal';
-import { GuidePage } from './guide/GuidePage';
-import { guideFromHash } from './guide/content';
 import { Marquee } from './components/Marquee';
-import { CadStudio } from './cad/CadStudio';
+import { LazyCadStudio } from './cad/LazyCadStudio';
+
+const GuidePage = lazy(() => import('./guide/GuidePage').then((m) => ({ default: m.GuidePage })));
 
 /** `#atelier` opens the workshop alone, full screen (phone, installed app). */
 const currentHash = () => (typeof window === 'undefined' ? '' : window.location.hash.toLowerCase());
 const isAtelierHash = () => currentHash() === '#atelier';
+
+/** `#guide` or `#guide/<topic>`, null elsewhere. */
+const guideHash = () => (/^#guide(\/|$)/.test(currentHash()) ? currentHash() : null);
 
 const HASHES: Record<string, LegalKind> = {
   '#mentions-legales': 'mentions',
@@ -29,13 +32,13 @@ function legalFromHash(): LegalKind | null {
 export default function App() {
   const [legal, setLegal] = useState<LegalKind | null>(() => legalFromHash());
   const [atelier, setAtelier] = useState(() => isAtelierHash());
-  const [guide, setGuide] = useState(() => guideFromHash(currentHash()));
+  const [guide, setGuide] = useState(() => guideHash());
 
   useEffect(() => {
     const onHash = () => {
       setLegal(legalFromHash());
       setAtelier(isAtelierHash());
-      setGuide(guideFromHash(currentHash()));
+      setGuide(guideHash());
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -62,7 +65,7 @@ export default function App() {
   if (atelier) {
     return (
       <main className="atelier-full">
-        <CadStudio fullscreen />
+        <LazyCadStudio fullscreen />
       </main>
     );
   }
@@ -73,7 +76,9 @@ export default function App() {
       <Header key={legal ?? (guide ? 'guide' : 'home')} page={guide ? 'guide' : undefined} />
       {guide ? (
         <main>
-          <GuidePage platform={guide.platform} topic={guide.topic} />
+          <Suspense fallback={<div className="guide-page" />}>
+            <GuidePage hash={guide} />
+          </Suspense>
         </main>
       ) : legal ? (
         <main>

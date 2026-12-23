@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Icon } from '../components/Icons';
-import { searchGuide, type Block, type Platform } from './content';
+import { guideFromHash, searchGuide, type Block, type Platform } from './content';
 
 /** **bold** and `key` marks of the guide texts. */
 function inline(text: string): ReactNode[] {
@@ -76,7 +76,8 @@ const PLATFORMS: { id: Platform; href: string; label: string }[] = [
   { id: 'windows', href: '#guide/windows', label: 'Logiciel Windows' }
 ];
 
-export function GuidePage({ platform, topic }: { platform: Platform; topic: string | null }) {
+export function GuidePage({ hash }: { hash: string }) {
+  const { platform, topic } = guideFromHash(hash);
   const [query, setQuery] = useState('');
   const chapters = useMemo(() => searchGuide(platform, query), [platform, query]);
 

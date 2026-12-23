@@ -63,21 +63,9 @@
   font-size: clamp(3rem, 5.6vw, 6.4rem);
 }
 
-.hero-grid-lines,
-.hero-stage-halo,
-.hero-float,
-.hero-node,
-.app-theater-glow,
-.app-chip,
 .media-frame img,
 .media-frame img.media-fade {
   animation: none;
-}
-
-.hero-callout strong {
-  display: flex;
-  align-items: center;
-  font-size: 13px;
 }
 
 /* Espacement régulier entre les sections */
@@ -110,7 +98,6 @@
 .section-kicker,
 .feature-label,
 .feature-number,
-.media-bar em,
 .hero-meta,
 .marquee-item,
 .footer-col p,
@@ -132,8 +119,6 @@
 .pricing-note,
 .footer-bottom,
 .price-amount span,
-.hero-callout span,
-.hero-float figcaption,
 .preorder-note,
 .footer-cta p,
 .feature-index a {
@@ -405,7 +390,7 @@
 
 .reveal .word > span,
 .reveal :is(.feature-list, .price-features) > li,
-.reveal:is(.news-card, .case-card) ul > li {
+.reveal.case-card ul > li {
   opacity: 1;
   transform: none;
   transition: none;

@@ -50,7 +50,7 @@ export function symbolBounds(def: SymbolDef): Bounds {
   return bounds;
 }
 
-export function transformPoint(e: SymbolEntity, local: Point): Point {
+function transformPoint(e: SymbolEntity, local: Point): Point {
   const rad = (e.rotation * Math.PI) / 180;
   const cs = Math.round(Math.cos(rad));
   const sn = Math.round(Math.sin(rad));

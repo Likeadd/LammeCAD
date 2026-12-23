@@ -40,7 +40,7 @@ export function Hero() {
         <div className="hero-stage" aria-label="Aperçu de LammeCAD">
           <figure className="hero-visual">
             <img
-              src="/visuals/hero-folio.png"
+              src="/visuals/hero-folio.webp"
               alt="Folio A3 dessiné avec LammeCAD : circuit de commande 24 V avec arrêt d’urgence, marche, arrêt, relais K1, voyant et alarme."
               loading="eager"
               decoding="async"

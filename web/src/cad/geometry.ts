@@ -9,7 +9,7 @@ export const uid = () =>
     ? crypto.randomUUID()
     : `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
 
-export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function distToSegment(p: Point, a: Point, b: Point): number {
   const dx = b.x - a.x;
@@ -19,10 +19,6 @@ export function distToSegment(p: Point, a: Point, b: Point): number {
   let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2;
   t = clamp(t, 0, 1);
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
-}
-
-export function pointOnSegment(p: Point, a: Point, b: Point, tolerance: number): boolean {
-  return distToSegment(p, a, b) <= tolerance;
 }
 
 export function snapToGrid(p: Point, step = FOLIO.grid): Point {

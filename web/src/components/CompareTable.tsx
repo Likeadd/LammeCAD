@@ -1,5 +1,5 @@
 // Comparaison détaillée Gratuit (en ligne) / Pro (Windows), affichée dans les tarifs.
-export const COMPARE: { label: string; browser: string; desktop: string }[] = [
+const COMPARE: { label: string; browser: string; desktop: string }[] = [
   { label: 'Symboles', browser: '646 symboles', desktop: '646 symboles' },
   { label: 'Folios', browser: 'Jusqu’à 50 folios A3', desktop: 'Folios illimités, formats personnalisés' },
   { label: 'Câblage', browser: 'Oui', desktop: 'Oui' },

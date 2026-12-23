@@ -1,8 +1,10 @@
 // Atelier hors ligne : la page et ses fichiers restent en cache après la première visite.
 // Page d'accueil et bibliothèque de symboles : réseau d'abord (dernière version en ligne), cache sinon.
 // Fichiers versionnés (/assets/) : cache d'abord, leur nom change à chaque mise à jour.
-const CACHE = 'lammecad-v2';
+const CACHE = 'lammecad-v3';
 const PRECACHE = ['/symbols.json', '/manifest.webmanifest', '/icon-192.png'];
+// Modules chargés à la demande (atelier, guide) : liste écrite par scripts/prerender.mjs après la construction.
+const LAZY = [];
 
 async function precache() {
   const cache = await caches.open(CACHE);
@@ -11,7 +13,7 @@ async function precache() {
   if (!page.ok) throw new Error('Accueil indisponible');
   const html = await page.clone().text();
   const assets = [...new Set(html.match(/\/assets\/[^"'\s)]+/g) ?? [])];
-  await cache.addAll([...PRECACHE, ...assets]);
+  await cache.addAll([...new Set([...PRECACHE, ...LAZY, ...assets])]);
   await cache.put('/', page);
 }
 
@@ -45,7 +47,7 @@ async function networkFirst(event, key) {
 }
 
 async function cacheFirst(event) {
-  const hit = await caches.match(event.request);
+  const hit = await caches.match(event.request, { ignoreVary: true });
   if (hit) return hit;
   const response = await fetch(event.request);
   if (response.ok) {

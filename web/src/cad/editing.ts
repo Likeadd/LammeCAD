@@ -52,7 +52,7 @@ export function findWireAttachments(
  * Moves the first (atStart) or last point of a wire by (dx, dy), keeping its first
  * segment horizontal or vertical: the neighbouring corner slides along with it.
  */
-export function dragWireEnd(points: Point[], atStart: boolean, dx: number, dy: number): Point[] {
+function dragWireEnd(points: Point[], atStart: boolean, dx: number, dy: number): Point[] {
   if (dx === 0 && dy === 0) return points;
   // Clicked points in the middle of a straight run are not corners: they must not slide.
   const clean = dropDuplicatePoints(points);

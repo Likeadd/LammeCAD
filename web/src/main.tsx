@@ -12,6 +12,9 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>
 );
 
+// Onglet resté ouvert pendant une mise à jour : ses modules à la demande n'existent plus, la page se recharge.
+window.addEventListener('vite:preloadError', () => window.location.reload());
+
 // Atelier utilisable hors ligne une fois visité (pas en développement : Vite sert les fichiers à la volée).
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

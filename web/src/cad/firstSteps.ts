@@ -57,7 +57,7 @@ export type LessonStep = 'pick' | 'place' | 'second' | 'wire' | 'tag' | 'export'
 export const LESSON_STEPS: LessonStep[] = ['pick', 'place', 'second', 'wire', 'tag', 'export'];
 
 /** True when one wire joins pins of two different symbols. */
-export function hasPinToPinWire(entities: Entity[], symbolMap: Map<string, SymbolDef>): boolean {
+function hasPinToPinWire(entities: Entity[], symbolMap: Map<string, SymbolDef>): boolean {
   const pins = allPins(entities, symbolMap);
   const at = (p: { x: number; y: number }) =>
     pins.filter((pin) => Math.hypot(pin.x - p.x, pin.y - p.y) < 0.1).map((pin) => pin.entityId);

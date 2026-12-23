@@ -24,7 +24,7 @@ export function cleanArticleRef(raw: unknown): ArticleRef | undefined {
   return { reference, manufacturer: text(a.manufacturer, 80), designation: text(a.designation, 400) };
 }
 
-export function parseArticles(json: string): Article[] {
+function parseArticles(json: string): Article[] {
   let data: unknown;
   try {
     data = JSON.parse(json);

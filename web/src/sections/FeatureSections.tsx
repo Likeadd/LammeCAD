@@ -36,7 +36,7 @@ const FEATURES: Feature[] = [
       'Folios illimités, cartouches et révisions avec Pro',
       'Renvois bobine / contacts pour tous, calques avec Pro'
     ],
-    image: '/screenshots/atelier-demo.png',
+    image: '/screenshots/atelier-demo.webp',
     alt: 'Atelier en ligne LammeCAD : bibliothèque de symboles, folio A3 câblé et panneau de propriétés.',
     accent: '#bacfa3',
     link: '#application',
@@ -57,7 +57,7 @@ const FEATURES: Feature[] = [
       'Recherche par norme, famille et mot-clé',
       'Broches, renvois et étiquettes gérés par le moteur'
     ],
-    image: '/screenshots/planche-ctrl.png',
+    image: '/screenshots/planche-ctrl.webp',
     alt: 'Planche de symboles de commande IEC dessinée par LammeCAD : boutons poussoirs, contacts, bobines, voyants.',
     accent: '#e9e778',
     link: '#application',
@@ -79,7 +79,7 @@ const FEATURES: Feature[] = [
       'Classes de conducteurs : puissance, commande, neutre, PE, signal',
       'Potentiels calculés et numérotation des fils par potentiel'
     ],
-    image: '/screenshots/atelier-potentiels.png',
+    image: '/screenshots/atelier-potentiels.webp',
     alt: 'Folio câblé dans l’atelier LammeCAD, avec la liste des cinq potentiels calculés et leurs broches.',
     accent: '#85a1c5',
     link: '#tarifs',
@@ -101,7 +101,7 @@ const FEATURES: Feature[] = [
       'Règles activables et gravité par règle dans l’application',
       'Export du contrôle en Excel, CSV, PDF et JSON'
     ],
-    image: '/screenshots/atelier-controle.png',
+    image: '/screenshots/atelier-controle.webp',
     alt: 'Panneau Contrôle de l’atelier LammeCAD : trois broches non connectées et un repère H1 en double.',
     accent: '#f76c46',
     link: '#tarifs',
@@ -123,7 +123,7 @@ const FEATURES: Feature[] = [
       'Import DXF, Excel et projets .seexpprj',
       'Macros, révisions et documents joints'
     ],
-    image: '/screenshots/planche-term.png',
+    image: '/screenshots/planche-term.webp',
     alt: 'Planche de bornes et connecteurs dessinée par LammeCAD : bornes simples, doubles, terre, neutre, fusibles.',
     accent: '#c6af88',
     link: '#tarifs',

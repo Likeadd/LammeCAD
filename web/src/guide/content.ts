@@ -371,7 +371,7 @@ const WINDOWS: Chapter[] = [
           'Les outils pour dessiner sont en bas. Les espaces de travail sont à gauche. Tout le reste est dans le menu.',
           {
             figure: {
-              src: '/screenshots/lammecad-clair.png',
+              src: '/screenshots/lammecad-clair.webp',
               width: 1920,
               height: 1080,
               alt: 'Le logiciel LammeCAD pour Windows, espace Symboles ouvert',
@@ -646,11 +646,10 @@ const WINDOWS: Chapter[] = [
   }
 ];
 
-export const GUIDE: Record<Platform, Chapter[]> = { atelier: ATELIER, windows: WINDOWS };
+const GUIDE: Record<Platform, Chapter[]> = { atelier: ATELIER, windows: WINDOWS };
 
-/** Page asked by the hash, or null when the hash is not a guide one. */
-export function guideFromHash(hash: string): { platform: Platform; topic: string | null } | null {
-  if (hash !== '#guide' && !hash.startsWith('#guide/')) return null;
+/** Page asked by a guide hash; an unknown topic opens the workshop guide. */
+export function guideFromHash(hash: string): { platform: Platform; topic: string | null } {
   const id = hash.slice('#guide/'.length);
   if (id === 'windows') return { platform: 'windows', topic: null };
   for (const platform of ['atelier', 'windows'] as const) {

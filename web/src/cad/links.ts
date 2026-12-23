@@ -26,7 +26,7 @@ const linkRole = (def: SymbolDef | undefined) => def?.role === 'offPageOut' || d
 const labelOf = (e: SymbolEntity) => (e.tag.trim().endsWith('?') ? '' : e.tag.trim());
 
 /** Links of the project by tag, in folio order. */
-export function linkEnds(project: ProjectState, symbolMap: Map<string, SymbolDef>): Map<string, End[]> {
+function linkEnds(project: ProjectState, symbolMap: Map<string, SymbolDef>): Map<string, End[]> {
   const byLabel = new Map<string, End[]>();
   allFolios(project).forEach((folio, index) => {
     for (const e of folio.entities) {

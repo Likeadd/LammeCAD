@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CadStudio } from '../cad/CadStudio';
+import { LazyCadStudio } from '../cad/LazyCadStudio';
 import { Reveal } from '../components/Reveal';
 import { Icon } from '../components/Icons';
 import { Words } from '../components/Words';
@@ -23,10 +23,6 @@ const STEPS = [
   }
 ];
 
-
-
-
-
 const SMALL_SCREEN = '(max-width: 760px)';
 
 /** Sur téléphone, la page montre une capture : l'atelier s'ouvre en plein écran, où il a la place. */
@@ -40,11 +36,11 @@ function StudioOrPreview() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  if (!small) return <CadStudio />;
+  if (!small) return <LazyCadStudio />;
   return (
     <div className="app-mobile-preview">
       <img
-        src="/screenshots/atelier-demo.png"
+        src="/screenshots/atelier-demo.webp"
         alt="Atelier en ligne LammeCAD : bibliothèque de symboles, folio A3 câblé et panneau de propriétés."
         loading="lazy"
         decoding="async"

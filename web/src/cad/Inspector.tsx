@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useState, type ReactNode } from 'react';
 import type {
   Entity,
   Issue,
@@ -195,6 +195,11 @@ export const Inspector = memo(function Inspector({
     return e && e.kind === 'symbol' && e.tag ? e.tag : '?';
   };
 
+  const editActions = <EditActions onDuplicate={onDuplicate} onDelete={onDelete} />;
+  const transformActions = (
+    <EditActions onRotate={onRotate} onMirror={onMirror} onDuplicate={onDuplicate} onDelete={onDelete} />
+  );
+
   return (
     <aside className="cad-panel cad-inspector" data-guide="inspector" aria-label="Inspecteur">
       <button type="button" className="cad-panel-close" onClick={onClose}>
@@ -294,20 +299,7 @@ export const Inspector = memo(function Inspector({
                 <h3>{selectedEntities.length} objets sélectionnés</h3>
                 <p>Déplacez la sélection ensemble ou appliquez une action.</p>
               </div>
-              <div className="action-grid">
-                <button type="button" className="btn-soft" onClick={onRotate}>
-                  <Icon name="rotate" size={15} /> Pivoter
-                </button>
-                <button type="button" className="btn-soft" onClick={onMirror}>
-                  <Icon name="mirror" size={15} /> Miroir
-                </button>
-                <button type="button" className="btn-soft" onClick={onDuplicate}>
-                  <Icon name="copy" size={15} /> Dupliquer
-                </button>
-                <button type="button" className="btn-soft danger" onClick={onDelete}>
-                  <Icon name="trash" size={15} /> Supprimer
-                </button>
-              </div>
+              {transformActions}
             </>
           )}
 
@@ -319,10 +311,7 @@ export const Inspector = memo(function Inspector({
               potentials={potentials}
               onUpdate={onUpdate}
               onHighlightNet={onHighlightNet}
-              onDuplicate={onDuplicate}
-              onDelete={onDelete}
-              onRotate={onRotate}
-              onMirror={onMirror}
+              actions={transformActions}
             />
           )}
 
@@ -355,13 +344,12 @@ export const Inspector = memo(function Inspector({
               potentials={potentials}
               onUpdate={onUpdate}
               onHighlightNet={onHighlightNet}
-              onDuplicate={onDuplicate}
-              onDelete={onDelete}
+              actions={editActions}
             />
           )}
 
           {single?.kind === 'text' && (
-            <TextProps entity={single} onUpdate={onUpdate} onDuplicate={onDuplicate} onDelete={onDelete} />
+            <TextProps entity={single} onUpdate={onUpdate} actions={editActions} />
           )}
 
           {single?.kind === 'shape' && (
@@ -373,14 +361,7 @@ export const Inspector = memo(function Inspector({
               <div className="inspector-empty compact">
                 <p>Forme graphique. Utilisez les poignées pour la déplacer, ou supprimez-la.</p>
               </div>
-              <div className="action-grid">
-                <button type="button" className="btn-soft" onClick={onDuplicate}>
-                  <Icon name="copy" size={15} /> Dupliquer
-                </button>
-                <button type="button" className="btn-soft danger" onClick={onDelete}>
-                  <Icon name="trash" size={15} /> Supprimer
-                </button>
-              </div>
+              {editActions}
             </>
           )}
         </div>
@@ -510,6 +491,40 @@ export const Inspector = memo(function Inspector({
   );
 });
 
+/** Buttons on the selection; rotate and mirror only where they apply. */
+function EditActions({
+  onRotate,
+  onMirror,
+  onDuplicate,
+  onDelete
+}: {
+  onRotate?: () => void;
+  onMirror?: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="action-grid">
+      {onRotate && (
+        <button type="button" className="btn-soft" onClick={onRotate}>
+          <Icon name="rotate" size={15} /> Pivoter
+        </button>
+      )}
+      {onMirror && (
+        <button type="button" className="btn-soft" onClick={onMirror}>
+          <Icon name="mirror" size={15} /> Miroir
+        </button>
+      )}
+      <button type="button" className="btn-soft" onClick={onDuplicate}>
+        <Icon name="copy" size={15} /> Dupliquer
+      </button>
+      <button type="button" className="btn-soft danger" onClick={onDelete}>
+        <Icon name="trash" size={15} /> Supprimer
+      </button>
+    </div>
+  );
+}
+
 function SymbolProps({
   isPro,
   entity,
@@ -517,10 +532,7 @@ function SymbolProps({
   potentials,
   onUpdate,
   onHighlightNet,
-  onDuplicate,
-  onDelete,
-  onRotate,
-  onMirror
+  actions
 }: {
   isPro: boolean;
   entity: SymbolEntity;
@@ -528,10 +540,7 @@ function SymbolProps({
   potentials: PotentialResult;
   onUpdate: (patch: Record<string, unknown>) => void;
   onHighlightNet: (index: number | null) => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
-  onRotate: () => void;
-  onMirror: () => void;
+  actions: ReactNode;
 }) {
   const pins = getPins(entity, def);
   return (
@@ -595,20 +604,7 @@ function SymbolProps({
           })}
         </ul>
       </div>
-      <div className="action-grid">
-        <button type="button" className="btn-soft" onClick={onRotate}>
-          <Icon name="rotate" size={15} /> Pivoter
-        </button>
-        <button type="button" className="btn-soft" onClick={onMirror}>
-          <Icon name="mirror" size={15} /> Miroir
-        </button>
-        <button type="button" className="btn-soft" onClick={onDuplicate}>
-          <Icon name="copy" size={15} /> Dupliquer
-        </button>
-        <button type="button" className="btn-soft danger" onClick={onDelete}>
-          <Icon name="trash" size={15} /> Supprimer
-        </button>
-      </div>
+      {actions}
     </>
   );
 }
@@ -678,16 +674,14 @@ function WireProps({
   potentials,
   onUpdate,
   onHighlightNet,
-  onDuplicate,
-  onDelete
+  actions
 }: {
   isPro: boolean;
   entity: WireEntity;
   potentials: PotentialResult;
   onUpdate: (patch: Record<string, unknown>) => void;
   onHighlightNet: (index: number | null) => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
+  actions: ReactNode;
 }) {
   const netIndex = potentials.wireNet[entity.id];
   const net = netIndex !== undefined ? potentials.nets[netIndex] : null;
@@ -751,14 +745,7 @@ function WireProps({
           <strong>—</strong>
         )}
       </div>}
-      <div className="action-grid">
-        <button type="button" className="btn-soft" onClick={onDuplicate}>
-          <Icon name="copy" size={15} /> Dupliquer
-        </button>
-        <button type="button" className="btn-soft danger" onClick={onDelete}>
-          <Icon name="trash" size={15} /> Supprimer
-        </button>
-      </div>
+      {actions}
       <p className="cad-panel-note">
         {isPro
           ? 'Le numéro est porté par le potentiel : tous les fils connectés reçoivent le même numéro lors de la numérotation automatique.'
@@ -771,13 +758,11 @@ function WireProps({
 function TextProps({
   entity,
   onUpdate,
-  onDuplicate,
-  onDelete
+  actions
 }: {
   entity: TextEntity;
   onUpdate: (patch: Record<string, unknown>) => void;
-  onDuplicate: () => void;
-  onDelete: () => void;
+  actions: ReactNode;
 }) {
   return (
     <>
@@ -792,14 +777,7 @@ function TextProps({
         <NumberField label="Y" value={entity.y} onChange={(v) => onUpdate({ y: v })} />
       </div>
       <NumberField label="Hauteur" value={entity.height} step={0.5} onChange={(v) => onUpdate({ height: Math.max(1, v) })} />
-      <div className="action-grid">
-        <button type="button" className="btn-soft" onClick={onDuplicate}>
-          <Icon name="copy" size={15} /> Dupliquer
-        </button>
-        <button type="button" className="btn-soft danger" onClick={onDelete}>
-          <Icon name="trash" size={15} /> Supprimer
-        </button>
-      </div>
+      {actions}
     </>
   );
 }

@@ -31,7 +31,7 @@ const TAG = /^([A-Z]+)(\d+)(:.*)?$/;
  * Next free tags for a group of entities. Parts of one device keep a common tag, and the
  * terminals of one strip (X1:1, X1:2) keep a common strip.
  */
-export function retag(entities: Entity[], used: Iterable<string>): Entity[] {
+function retag(entities: Entity[], used: Iterable<string>): Entity[] {
   const taken = new Set([...used].map((t) => t.split(':')[0]));
   const renamed = new Map<string, string>();
   return entities.map((e) => {
@@ -53,7 +53,7 @@ export function retag(entities: Entity[], used: Iterable<string>): Entity[] {
   });
 }
 
-export function boundsOf(entities: Entity[], symbolMap: Map<string, SymbolDef>): Bounds {
+function boundsOf(entities: Entity[], symbolMap: Map<string, SymbolDef>): Bounds {
   const all = entities.map((e) => entityBounds(e, symbolMap));
   return {
     minX: Math.min(...all.map((b) => b.minX)),
@@ -64,7 +64,7 @@ export function boundsOf(entities: Entity[], symbolMap: Map<string, SymbolDef>):
 }
 
 /** First free place of the folio for a group, scanned from the top left; null when there is none. */
-export function freeSpot(size: Bounds, existing: Bounds[]): Point | null {
+function freeSpot(size: Bounds, existing: Bounds[]): Point | null {
   const gap = 10;
   const step = FOLIO.grid * 2;
   const titleBlock = { minX: 230, minY: 247, maxX: FOLIO.width, maxY: FOLIO.height };
